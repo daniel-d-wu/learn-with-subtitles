@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn with Subtitles — My Words</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --card: #fff; --ink: #1d1d1b; --muted: #6b6b66; --line: #e4e4df;
+    --accent: #e8590c; --accent-soft: #fff1e6; --star: #f59f00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161615; --card: #1f1f1d; --ink: #ecece8; --muted: #9a9a93; --line: #33332f;
+            --accent: #ff8a3d; --accent-soft: #3a2616; --star: #ffc94d; }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { padding: 28px 32px 8px; }
+  h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: var(--muted); }
+  main { padding: 12px 32px 48px; max-width: 1200px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 16px 0 20px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .tile b { display: block; font-size: 26px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .tile span { color: var(--muted); font-size: 12px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .tabs { display: flex; gap: 4px; margin-right: 8px; }
+  .tabs button { border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 6px 12px;
+                 border-radius: 999px; cursor: pointer; font: inherit; }
+  .tabs button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  input[type=search], select { font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px;
+                               background: var(--card); color: var(--ink); }
+  input[type=search] { width: 220px; }
+  label.chk { color: var(--muted); display: flex; gap: 4px; align-items: center; cursor: pointer; }
+  .spacer { flex: 1; }
+  .btn { font: inherit; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card);
+         color: var(--ink); cursor: pointer; }
+  .wrap { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: auto; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { position: sticky; top: 0; background: var(--card); font-size: 12px; color: var(--muted); font-weight: 600;
+       cursor: pointer; user-select: none; white-space: nowrap; }
+  th.sorted { color: var(--ink); }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  td.w { font-weight: 600; white-space: nowrap; }
+  td.ex { color: var(--muted); max-width: 420px; }
+  td.ex mark { background: var(--accent-soft); color: inherit; border-radius: 3px; padding: 0 2px; }
+  .star { color: var(--star); }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 999px; background: var(--bg);
+         border: 1px solid var(--line); color: var(--muted); }
+  .more { text-align: center; padding: 12px; }
+  .empty { padding: 48px 24px; text-align: center; color: var(--muted); }
+  .empty h2 { color: var(--ink); font-size: 16px; margin: 0 0 8px; }
+  .note { color: var(--muted); font-size: 12px; margin-top: 10px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>My Words</h1>
+  <p id="sub">Every word you've heard in videos you watched with the extension.</p>
+</header>
+<main>
+  <div id="empty" class="empty">
+    <h2>Waiting for your data…</h2>
+    <p>Open this page in Chrome with the <b>Learn with Subtitles</b> extension installed, and your words load automatically.<br>
+       Your data stays in your browser: nothing is uploaded.</p>
+    <p>Or load an export file: <input type="file" id="file" accept=".jsonl,.json,.ndjson"></p>
+  </div>
+
+  <div id="app" hidden>
+    <div class="tiles">
+      <div class="tile"><b id="t-unique">0</b><span>different words heard</span></div>
+      <div class="tile"><b id="t-total">0</b><span>words heard in total</span></div>
+      <div class="tile"><b id="t-min">0</b><span>minutes watched</span></div>
+      <div class="tile"><b id="t-vids">0</b><span>videos</span></div>
+      <div class="tile"><b id="t-saved">0</b><span>saved words &amp; phrases</span></div>
+    </div>
+
+    <div class="bar">
+      <div class="tabs">
+        <button id="tab-words" class="on">All words</button>
+        <button id="tab-saved">Saved</button>
+      </div>
+      <select id="lang"></select>
+      <input type="search" id="q" placeholder="Search words…">
+      <label class="chk" id="f-wrap"><input type="checkbox" id="f-looked"> Looked up</label>
+      <label class="chk" id="f-wrap2"><input type="checkbox" id="f-saved"> Saved</label>
+      <span class="spacer"></span>
+      <button class="btn" id="csv">Download CSV</button>
+    </div>
+
+    <div class="wrap"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+    <div class="more" id="more" hidden><button class="btn" id="more-btn">Show more</button></div>
+    <p class="note">Words are counted as written in the subtitles, so different forms (<i>geht</i>, <i>ging</i>) are
+      counted separately for now. A word counts as heard when its subtitle line overlaps a part of the video you watched.</p>
+  </div>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const PAGE = 300;
+  const LANGS = { de: 'German', en: 'English', es: 'Spanish', fr: 'French', it: 'Italian', pt: 'Portuguese',
+    nl: 'Dutch', ja: 'Japanese', ko: 'Korean', zh: 'Chinese', ru: 'Russian', pl: 'Polish', tr: 'Turkish', sv: 'Swedish' };
+  const langName = c => LANGS[String(c || '').split('-')[0]] || (c ? c : 'Unknown');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const fmt = n => Math.round(n).toLocaleString();
+  const $ = id => document.getElementById(id);
+  const WORD = /[\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*/gu;
+
+  let D = null;                     // computed data
+  const V = { tab: 'words', lang: '', q: '', looked: false, saved: false, sort: 'heard', dir: -1, shown: PAGE };
+
+  // ---------- compute ----------
+  function compute(records) {
+    const exps = [], tracks = {}, lookups = [], saved = [];
+    for (const r of records) {
+      if (!r || typeof r !== 'object') continue;
+      if (r.rec === 'exposure') exps.push(r);
+      else if (r.rec === 'track') (tracks[r.content_id] = tracks[r.content_id] || []).push(r);
+      else if (r.rec === 'lookup') lookups.push(r);
+      else if (r.rec === 'saved') saved.push(r);
+    }
+    const words = new Map();          // key: lang|lower
+    let total = 0, minutes = 0;
+    const vids = new Set();
+
+    for (const x of exps) {
+      minutes += x.minutes || 0;
+      vids.add(x.content_id);
+      const list = tracks[x.content_id] || [];
+      const tr = list.find(t => t.lang === x.track_lang && t.kind === x.track_kind) ||
+                 list.find(t => t.kind !== 'asr' && t.lang && x.audio_lang && t.lang.split('-')[0] === x.audio_lang.split('-')[0]) ||
+                 list.find(t => t.kind === 'asr');
+      if (!tr || !Array.isArray(tr.cues)) continue;
+      const ranges = x.ranges || [];
+      const lang = x.audio_lang || tr.audio_lang || tr.lang || '';
+      const day = x.watched_on || '';
+      for (const [s, e, text] of tr.cues) {
+        if (!ranges.some(([a, b]) => s <= b && e >= a)) continue;
+        const found = String(text || '').match(WORD) || [];
+        for (const raw of found) {
+          const key = lang + '|' + raw.toLowerCase();
+          let w = words.get(key);
+          if (!w) {
+            w = { key, lang, lower: raw.toLowerCase(), forms: {}, heard: 0, vids: new Set(), first: day, last: day,
+                  example: text, exampleTitle: x.title || '', looked: 0, saved: false };
+            words.set(key, w);
+          }
+          w.forms[raw] = (w.forms[raw] || 0) + 1;
+          w.heard++; total++;
+          w.vids.add(x.content_id);
+          if (day && (!w.first || day < w.first)) w.first = day;
+          if (day && (!w.last || day > w.last)) { w.last = day; w.example = text; w.exampleTitle = x.title || ''; }
+        }
+      }
+    }
+    for (const l of lookups) {
+      const key = (l.audio_lang || '') + '|' + String(l.word || '').toLowerCase();
+      const w = words.get(key);
+      if (w) w.looked++;
+    }
+    for (const s of saved) {
+      if (s.phrase) continue;
+      const key = (s.lang || '') + '|' + String(s.text || '').toLowerCase();
+      const w = words.get(key);
+      if (w) w.saved = true;
+    }
+    const list = [...words.values()].map(w => {
+      // Sentence starts capitalize words (Ich, Das): show the lower-case form when it occurs at all.
+      const display = w.forms[w.lower] ? w.lower : Object.entries(w.forms).sort((a, b) => b[1] - a[1])[0][0];
+      return Object.assign(w, { display, videos: w.vids.size });
+    });
+    const langs = [...new Set(list.map(w => w.lang))].sort((a, b) =>
+      list.filter(w => w.lang === b).length - list.filter(w => w.lang === a).length);
+    return { list, saved: saved.sort((a, b) => String(b.t).localeCompare(String(a.t))), total, minutes,
+             videos: vids.size, langs };
+  }
+
+  // ---------- render ----------
+  const WCOLS = [
+    ['display', 'Word'], ['lang', 'Language'], ['heard', 'Times heard', 'n'], ['videos', 'Videos', 'n'],
+    ['first', 'First heard'], ['looked', 'Looked up', 'n'], ['saved', 'Saved'], ['example', 'Last heard in'],
+  ];
+  const SCOLS = [['text', 'Word / phrase'], ['lang', 'Language'], ['gloss', 'Meaning'], ['saved_on', 'Saved on'], ['cue_text', 'From the line']];
+
+  function rowsWords() {
+    const q = V.q.trim().toLowerCase();
+    let r = D.list.filter(w => (!V.lang || w.lang === V.lang) && (!q || w.lower.includes(q)) &&
+      (!V.looked || w.looked > 0) && (!V.saved || w.saved));
+    const k = V.sort, d = V.dir;
+    r.sort((a, b) => {
+      const x = a[k], y = b[k];
+      if (typeof x === 'number' || typeof x === 'boolean') return (Number(x) - Number(y)) * d || b.heard - a.heard;
+      return String(x).localeCompare(String(y), undefined, { sensitivity: 'base' }) * d;
+    });
+    return r;
+  }
+  function rowsSaved() {
+    const q = V.q.trim().toLowerCase();
+    return D.saved.filter(s => (!V.lang || s.lang === V.lang) && (!q || String(s.text).toLowerCase().includes(q)));
+  }
+  function highlight(text, word) {
+    const t = String(text || '');
+    if (!word) return esc(t);
+    const re = new RegExp('(^|[^\\p{L}])(' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![\\p{L}])', 'giu');
+    let out = '', last = 0, m;
+    while ((m = re.exec(t))) {
+      const at = m.index + m[1].length;
+      out += esc(t.slice(last, at)) + '<mark>' + esc(m[2]) + '</mark>';
+      last = at + m[2].length;
+    }
+    return out + esc(t.slice(last));
+  }
+
+  function render() {
+    $('t-unique').textContent = fmt(D.list.filter(w => !V.lang || w.lang === V.lang).length);
+    $('t-total').textContent = fmt(D.list.filter(w => !V.lang || w.lang === V.lang).reduce((s, w) => s + w.heard, 0));
+    $('t-min').textContent = fmt(D.minutes);
+    $('t-vids').textContent = fmt(D.videos);
+    $('t-saved').textContent = fmt(D.saved.length);
+    $('tab-words').classList.toggle('on', V.tab === 'words');
+    $('tab-saved').classList.toggle('on', V.tab === 'saved');
+    $('f-wrap').hidden = $('f-wrap2').hidden = V.tab !== 'words';
+
+    const head = document.querySelector('#tbl thead'), body = document.querySelector('#tbl tbody');
+    if (V.tab === 'words') {
+      head.innerHTML = '<tr>' + WCOLS.map(([k, l, c]) =>
+        `<th data-k="${k}" class="${c || ''} ${V.sort === k ? 'sorted' : ''}">${l}${V.sort === k ? (V.dir < 0 ? ' ↓' : ' ↑') : ''}</th>`).join('') + '</tr>';
+      const r = rowsWords();
+      body.innerHTML = r.length ? r.slice(0, V.shown).map(w => `<tr>
+        <td class="w">${esc(w.display)}</td>
+        <td><span class="tag">${esc(langName(w.lang))}</span></td>
+        <td class="n">${fmt(w.heard)}</td>
+        <td class="n">${fmt(w.videos)}</td>
+        <td>${esc(w.first)}</td>
+        <td class="n">${w.looked || ''}</td>
+        <td>${w.saved ? '<span class="star">★</span>' : ''}</td>
+        <td class="ex">${highlight(w.example, w.display)}</td></tr>`).join('')
+        : '<tr><td colspan="8" class="empty">No words match.</td></tr>';
+      $('more').hidden = r.length <= V.shown;
+    } else {
+      head.innerHTML = '<tr>' + SCOLS.map(([, l]) => `<th>${l}</th>`).join('') + '</tr>';
+      const r = rowsSaved();
+      body.innerHTML = r.length ? r.map(s => `<tr>
+        <td class="w">${esc(s.text)}${s.phrase ? ' <span class="tag">phrase</span>' : ''}</td>
+        <td><span class="tag">${esc(langName(s.lang))}</span></td>
+        <td>${esc(s.gloss || '')}</td>
+        <td>${esc(s.saved_on || '')}</td>
+        <td class="ex">${highlight(s.cue_text, s.text)}${s.title ? `<br><span class="tag">${esc(s.title)}</span>` : ''}</td></tr>`).join('')
+        : '<tr><td colspan="5" class="empty">Nothing saved yet. Use ☆ Save in the video sidebar.</td></tr>';
+      $('more').hidden = true;
+    }
+  }
+
+  function show(records, from) {
+    D = compute(records);
+    $('empty').hidden = true; $('app').hidden = false;
+    $('sub').textContent = `Every word you've heard in videos you watched with the extension · ${from}`;
+    $('lang').innerHTML = '<option value="">All languages</option>' +
+      D.langs.map(l => `<option value="${esc(l)}">${esc(langName(l))}</option>`).join('');
+    if (D.langs.length === 1) { V.lang = D.langs[0]; $('lang').value = V.lang; }
+    render();
+  }
+
+  // ---------- events ----------
+  document.querySelector('#tbl thead').addEventListener('click', e => {
+    const th = e.target.closest('th[data-k]');
+    if (!th) return;
+    const k = th.dataset.k;
+    if (V.sort === k) V.dir = -V.dir; else { V.sort = k; V.dir = ['display', 'lang', 'first', 'example'].includes(k) ? 1 : -1; }
+    V.shown = PAGE; render();
+  });
+  $('tab-words').onclick = () => { V.tab = 'words'; render(); };
+  $('tab-saved').onclick = () => { V.tab = 'saved'; render(); };
+  $('lang').onchange = e => { V.lang = e.target.value; V.shown = PAGE; render(); };
+  $('q').oninput = e => { V.q = e.target.value; V.shown = PAGE; render(); };
+  $('f-looked').onchange = e => { V.looked = e.target.checked; V.shown = PAGE; render(); };
+  $('f-saved').onchange = e => { V.saved = e.target.checked; V.shown = PAGE; render(); };
+  $('more-btn').onclick = () => { V.shown += PAGE; render(); };
+  $('csv').onclick = () => {
+    const cell = v => /[",\n]/.test(String(v ?? '')) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v ?? '');
+    let rows;
+    if (V.tab === 'words') rows = [['word', 'language', 'times_heard', 'videos', 'first_heard', 'last_heard', 'looked_up', 'saved', 'last_line'],
+      ...rowsWords().map(w => [w.display, w.lang, w.heard, w.videos, w.first, w.last, w.looked, w.saved, w.example])];
+    else rows = [['text', 'language', 'meaning', 'saved_on', 'line', 'video'],
+      ...rowsSaved().map(s => [s.text, s.lang, s.gloss, s.saved_on, s.cue_text, s.title])];
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.map(cell).join(',')).join('\n')], { type: 'text/csv' }));
+    a.download = V.tab === 'words' ? 'my_words.csv' : 'my_saved.csv';
+    a.click();
+  };
+  $('file').onchange = async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const text = await f.text();
+    const recs = text.split(/\r?\n/).filter(Boolean).map(l => { try { return JSON.parse(l); } catch { return null; } });
+    show(recs, `loaded from ${f.name}`);
+  };
+
+  // The extension's bridge script answers with the records kept in Chrome (nothing leaves the browser).
+  let live = false;
+  window.addEventListener('message', e => {
+    if (e.source !== window || !e.data || e.data.__lomb !== 'data' || !Array.isArray(e.data.records)) return;
+    live = true;
+    show(e.data.records, 'live from the extension');
+  });
+  const ask = () => window.postMessage({ __lomb: 'request' }, location.origin);
+  ask(); setTimeout(() => { if (!live) ask(); }, 800);
+})();
+</script>
+</body>
+</html>

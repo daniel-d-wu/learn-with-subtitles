@@ -28,6 +28,14 @@ is exposed to.
 - One-click on/off switch, plus separate toggles for the overlay, side panel,
   English subtitles and hover dictionary.
 
+## My Words dashboard
+
+A dashboard of every word you have heard, with how often and in which videos, plus your saved
+words and phrases: <https://daniel-d-wu.github.io/learn-with-subtitles/>
+
+Open it from the extension's popup (**My words**). The page reads your data straight from the
+extension in your browser; nothing is uploaded. Without the extension, it can load a JSONL export.
+
 ## Installation
 
 1. Clone or download this repository.

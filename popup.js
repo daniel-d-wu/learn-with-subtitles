@@ -115,6 +115,8 @@ async function render() {
     : '<tr><td class="muted">Watch a YouTube video to start.</td></tr>';
 }
 
+document.getElementById('dash').onclick = () => chrome.tabs.create({ url: 'https://daniel-d-wu.github.io/learn-with-subtitles/' });
+
 document.getElementById('export').onclick = async () => {
   const { exps, tracks, lookups, saved } = await load();
   if (!exps.length && !saved.length) { document.getElementById('note').textContent = 'Nothing to export yet.'; return; }

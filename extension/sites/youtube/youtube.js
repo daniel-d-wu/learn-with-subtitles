@@ -54,19 +54,28 @@
   const settings = {
     enabled: true, overlay: true, sidebar: true, second: true, secondLang: 'en', autopause: false,
     hoverDict: true,      // hover a word in the overlay: pause + definition
+    ytCaptions: false,    // Lomb overlay off + sidebar on: show YouTube's own captions (false = nothing on the video)
     panelFloat: null,     // null = docked in YouTube's right column; {x, y, w, h} = floating
   };
+  // Auto-pause is never saved: it starts off on every page and is only on after the
+  // user turns it on in this tab (Q or the ⏸ button). Otherwise playback is never
+  // interrupted without the user doing something.
+  const saveSettings = () => {
+    const { autopause, ...rest } = settings;
+    return chrome.storage.local.set({ settings: rest });
+  };
   chrome.storage.local.get('settings').then(r => {
-    Object.assign(settings, r.settings || {});
+    const stored = r.settings || {};
+    Object.assign(settings, stored, { autopause: false });
+    if ('autopause' in stored) saveSettings();   // drop a value saved by older versions
     applySettings();
   });
-  const saveSettings = () => chrome.storage.local.set({ settings: { ...settings } });
 
   // React live to the popup's on/off switch (and other setting changes).
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local' || !changes.settings) return;
     const wasOn = settings.enabled;
-    Object.assign(settings, changes.settings.newValue || {});
+    Object.assign(settings, changes.settings.newValue || {}, { autopause: settings.autopause });
     if (wasOn && !settings.enabled) startVideo(null);       // save, then switch everything off
     if (!wasOn && settings.enabled) S.vid = undefined;      // next tick starts fresh
     if (showsUi() && !S.track) S.enableTries = 0;           // UI turned back on: load the track
@@ -461,18 +470,26 @@
   // ---------- hover dictionary ----------
   // Hover a word: the video pauses and an English definition appears (English Wiktionary).
   // Leaving the subtitles closes it and resumes playback if the hover paused it.
-  const hover = { open: false, timer: 0, span: null, pausedByUs: false, tip: null, seq: 0 };
+  const hover = { open: false, timer: 0, span: null, next: null, pausedByUs: false, tip: null, seq: 0 };
   const dictCache = new Map();
 
   function hookHover(ov) {
-    ov.addEventListener('mouseover', e => {
+    // Open only when the pointer actually moves onto a word. When a new line is drawn
+    // under a resting cursor, Chrome fires mouse events at the same position; those
+    // must not count as a hover, or the video would pause at every new line.
+    let lastX = null, lastY = null;
+    ov.addEventListener('mousemove', e => {
+      if (e.screenX === lastX && e.screenY === lastY) return;
+      lastX = e.screenX; lastY = e.screenY;
       const w = e.target.closest('.lomb-ex-ov') || e.target.closest('.lomb-w');
-      if (!w || !settings.hoverDict || w === hover.span) return;
+      if (!w) { clearTimeout(hover.timer); hover.next = null; return; }
+      if (!settings.hoverDict || w === hover.span || w === hover.next) return;
       clearTimeout(hover.timer);
-      hover.timer = setTimeout(() => openWord(w), 120);
+      hover.next = w;
+      hover.timer = setTimeout(() => { hover.next = null; openWord(w); }, 120);
     });
     ov.addEventListener('mouseout', e => {
-      if (e.target.closest('.lomb-w') || e.target.closest('.lomb-ex-ov')) clearTimeout(hover.timer);
+      if (e.target.closest('.lomb-w') || e.target.closest('.lomb-ex-ov')) { clearTimeout(hover.timer); hover.next = null; }
       if (!ov.contains(e.relatedTarget)) closeHover();
     });
   }
@@ -524,6 +541,7 @@
 
   function closeHover() {
     clearTimeout(hover.timer);
+    hover.next = null;
     if (!hover.open) return;
     hover.open = false;
     hover.seq++;
@@ -774,7 +792,7 @@
     { cat: `${L} phrases`, tag: 'phrase' }, { cat: `${L} colloquialisms`, tag: 'colloquial' },
     { cat: `${L} slang`, tag: 'slang' }, { cat: `${L} vulgarities`, tag: 'vulgar' },
   ];
-  const EXPR_CACHE_VER = 4;          // 4: German list ships with the extension (lists/de.json)
+  const EXPR_CACHE_VER = 4;          // 4: German list ships with the extension (extension/lists/de.json)
   const BUNDLED_LISTS = new Set(['de']);
   const EXPR_RETRY_MS = 10 * 60 * 1000;       // after a failed download, try again in 10 minutes
   const SLANG_TAGS = new Set(['colloquial', 'slang', 'vulgar']);
@@ -1167,8 +1185,8 @@
       `<div class="lomb-row2">` +
         `<span class="lomb-stats" title="${esc(exprStatus())}">` +
           (n ? `${seen}/${n} · ${pct}%` : '') + ` · ${fmtTime(watched)}` + (S.exprList && !S.exprList.error ? ` · ${nExpr} expr.` : '') + `</span>` +
-        `<span class="lomb-btns">${btn('overlay', 'Subs', 'Subtitle overlay on the video')}` +
-          (base(settings.secondLang) !== S.audio ? btn('second', secondLabel, 'Translation line') : '') +
+        `<span class="lomb-btns">${btn('overlay', 'Subs', 'Lomb subtitles on the video (off: nothing on the video, or YouTube captions if chosen in the popup)')}` +
+          (settings.overlay && base(settings.secondLang) !== S.audio ? btn('second', secondLabel, 'Translation line') : '') +
           `${btn('autopause', '⏸', 'Auto-pause after each line (Q). Keys: A previous · S repeat · D next')}</span>` +
       `</div>` +
       (S.exprList && S.exprList.error
@@ -1385,6 +1403,11 @@
 
   function applySettings() {
     document.documentElement.classList.toggle('lomb-hide-ov', !settings.overlay);
+    // Sidebar only: Lomb switched the player's captions to the spoken language to get the
+    // transcript, so hide them too unless the user chose YouTube's captions in the popup.
+    // Logging-only mode (sidebar off too) leaves the player's captions alone.
+    document.documentElement.classList.toggle('lomb-hide-yt',
+      !!settings.enabled && !settings.overlay && !!settings.sidebar && !settings.ytCaptions);
     if (!settings.sidebar) removePanel();
     else if (panel) placePanel();
     renderPanelHeader();

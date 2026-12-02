@@ -17,25 +17,29 @@ async function loadSettings() {
   showPower();
   showOpts();
 }
-const optOverlay = document.getElementById('optOverlay');
+const optVideo = document.getElementById('optVideo');
 const optSidebar = document.getElementById('optSidebar');
 const optSecond = document.getElementById('optSecond');
 const optHover = document.getElementById('optHover');
+// Subtitles on the video: Lomb's overlay, YouTube's own captions, or nothing (sidebar only).
+const videoMode = () => (settings.overlay !== false ? 'lomb' : settings.ytCaptions ? 'youtube' : 'none');
 function showOpts() {
-  optOverlay.checked = settings.overlay !== false;
+  optVideo.value = videoMode();
   optSidebar.checked = settings.sidebar !== false;
   optSecond.checked = settings.second !== false;
+  optSecond.disabled = videoMode() !== 'lomb';   // the English line is part of Lomb's overlay
   optHover.checked = settings.hoverDict !== false;
-  document.body.classList.toggle('logonly', !optOverlay.checked && !optSidebar.checked);
+  document.body.classList.toggle('logonly', videoMode() !== 'lomb' && !optSidebar.checked);
 }
-async function setOpt(key, val) {
+async function setOpts(patch) {
   const cur = (await chrome.storage.local.get('settings')).settings || {};
-  settings = Object.assign(cur, { [key]: val });
+  settings = Object.assign(cur, patch);
   if (settings.enabled === undefined) settings.enabled = true;
   await chrome.storage.local.set({ settings });
   showOpts();
 }
-optOverlay.onchange = () => setOpt('overlay', optOverlay.checked);
+const setOpt = (key, val) => setOpts({ [key]: val });
+optVideo.onchange = () => setOpts({ overlay: optVideo.value === 'lomb', ytCaptions: optVideo.value === 'youtube' });
 optSidebar.onchange = () => setOpt('sidebar', optSidebar.checked);
 optSecond.onchange = () => setOpt('second', optSecond.checked);
 optHover.onchange = () => setOpt('hoverDict', optHover.checked);

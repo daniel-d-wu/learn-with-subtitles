@@ -44,11 +44,19 @@
     </div>
   </div>
   <div class="opts">
-    <label class="opt"><input type="checkbox" id="optOverlay"> Subtitle overlay</label>
-    <label class="opt"><input type="checkbox" id="optSidebar"> Sidebar</label>
+    <label class="opt">Subtitles on video
+      <select id="optVideo">
+        <option value="lomb">Lomb</option>
+        <option value="youtube">YouTube captions</option>
+        <option value="none">Nothing</option>
+      </select>
+    </label>
   </div>
   <div class="opts">
+    <label class="opt"><input type="checkbox" id="optSidebar"> Sidebar</label>
     <label class="opt"><input type="checkbox" id="optSecond"> English subtitles</label>
+  </div>
+  <div class="opts">
     <label class="opt"><input type="checkbox" id="optHover"> Hover dictionary</label>
   </div>
   <p class="hint" id="logOnlyHint">Logging only: Lomb shows nothing on YouTube and leaves its captions alone, but still records what you watch.</p>

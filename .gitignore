@@ -1,3 +1,6 @@
+# Kept on this computer only: research notes/experiments and old versions
+research/
+archive/
 # Exported viewing data (personal)
 *.jsonl
 lomb_export*

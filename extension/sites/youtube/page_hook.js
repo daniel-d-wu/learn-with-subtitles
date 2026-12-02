@@ -1,12 +1,12 @@
 // Lomb Input: page hook. Runs inside YouTube's own page (MAIN world).
 //
 // 1. Watches the requests YouTube's player makes for subtitle files
-//    (/api/timedtext) and hands a copy of each response to content.js.
+//    (/api/timedtext) and hands a copy of each response to youtube.js.
 //    The player's own request carries YouTube's valid token, so the file is real.
-// 2. On request from content.js, works out the video's spoken language and switches
+// 2. On request from youtube.js, works out the video's spoken language and switches
 //    the player's captions to that language's track, which makes the player
 //    download it (captured by 1).
-// 3. On request from content.js, re-fetches a captured subtitle URL with small
+// 3. On request from youtube.js, re-fetches a captured subtitle URL with small
 //    changes (json3 format, translation for the second line).
 
 (() => {
@@ -107,7 +107,7 @@
     } catch (e) {}
   }
 
-  // --- messages from content.js ---
+  // --- messages from youtube.js ---
   window.addEventListener('message', async e => {
     if (e.source !== window || !e.data || !e.data.__lombReq) return;
     const d = e.data;

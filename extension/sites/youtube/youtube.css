@@ -1,8 +1,10 @@
 /* Lomb Input: overlay + transcript panel. */
 
 /* YouTube's own captions are replaced by the overlay. */
-/* Hidden only while the Lomb overlay is on; with it off, YouTube's (or another tool's) captions show. */
-html.lomb-active:not(.lomb-hide-ov) #movie_player .ytp-caption-window-container { display: none !important; }
+/* Hidden while the Lomb overlay is on, and in sidebar-only mode ("Nothing" on the video).
+   With "YouTube captions" chosen, YouTube's (or another tool's) captions show. */
+html.lomb-active:not(.lomb-hide-ov) #movie_player .ytp-caption-window-container,
+html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !important; }
 
 /* ---------- overlay on the video ---------- */
 .lomb-ov {

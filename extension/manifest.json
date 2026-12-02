@@ -8,7 +8,7 @@
     "unlimitedStorage"
   ],
   "action": {
-    "default_popup": "popup.html",
+    "default_popup": "popup/popup.html",
     "default_title": "Lomb Input"
   },
   "content_scripts": [
@@ -17,7 +17,7 @@
         "https://www.youtube.com/*"
       ],
       "js": [
-        "page_hook.js"
+        "sites/youtube/page_hook.js"
       ],
       "run_at": "document_start",
       "world": "MAIN"
@@ -27,10 +27,10 @@
         "https://www.youtube.com/*"
       ],
       "js": [
-        "content.js"
+        "sites/youtube/youtube.js"
       ],
       "css": [
-        "overlay.css"
+        "sites/youtube/youtube.css"
       ],
       "run_at": "document_start"
     },

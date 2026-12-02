@@ -25,8 +25,10 @@ is exposed to.
   for analysis.
 
 **Control**
-- One-click on/off switch, plus separate toggles for the overlay, side panel,
+- One-click on/off switch, plus separate toggles for the side panel,
   English subtitles and hover dictionary.
+- Choose what shows on the video: Lomb's subtitles, YouTube's own captions, or
+  nothing (sidebar transcript only), for videos with subtitles burned into the picture.
 
 ## My Words dashboard
 
@@ -36,12 +38,19 @@ words and phrases: <https://daniel-d-wu.github.io/learn-with-subtitles/>
 Open it from the extension's popup (**My words**). The page reads your data straight from the
 extension in your browser; nothing is uploaded. Without the extension, it can load a JSONL export.
 
+## Repository layout
+
+| Folder | What it is |
+|---|---|
+| `extension/` | The Chrome extension (one for every site). `sites/youtube/` holds the YouTube-specific scripts; other sites get their own folder under `sites/`. `dashboard_bridge.js` hands the dashboard your data. |
+| `dashboard/` | The My Words website. `.github/workflows/dashboard.yml` publishes it to GitHub Pages whenever it changes on `main` (Pages source must be set to **GitHub Actions**). |
+
 ## Installation
 
 1. Clone or download this repository.
 2. Open `chrome://extensions` in Chrome.
 3. Enable **Developer mode**.
-4. Click **Load unpacked** and select the repository folder.
+4. Click **Load unpacked** and select the `extension` folder.
 5. Open any YouTube video with subtitles.
 
 ## Keyboard shortcuts
@@ -56,6 +65,6 @@ extension in your browser; nothing is uploaded. Without the extension, it can lo
 ## Data sources
 
 Definitions and the expression list are sourced from
-[Wiktionary](https://en.wiktionary.org/). `lists/de.json` is derived from
+[Wiktionary](https://en.wiktionary.org/). `extension/lists/de.json` is derived from
 Wiktionary categories and is licensed under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

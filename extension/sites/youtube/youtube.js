@@ -470,7 +470,9 @@
   // ---------- hover dictionary ----------
   // Hover a word: the video pauses and an English definition appears (English Wiktionary).
   // Leaving the subtitles closes it and resumes playback if the hover paused it.
-  const hover = { open: false, timer: 0, span: null, next: null, pausedByUs: false, tip: null, seq: 0 };
+  const hover = { open: false, timer: 0, span: null, next: null, exprEl: null, pausedByUs: false, tip: null, seq: 0 };
+  // "Part of: <expression> →" under a word's definition, when the word sits inside an expression.
+  const exprLink = (title, attr) => `<button class="lomb-expr-link" ${attr}>Part of: ${esc(title)} →</button>`;
   const dictCache = new Map();
 
   function hookHover(ov) {
@@ -481,7 +483,9 @@
     ov.addEventListener('mousemove', e => {
       if (e.screenX === lastX && e.screenY === lastY) return;
       lastX = e.screenX; lastY = e.screenY;
-      const w = e.target.closest('.lomb-ex-ov') || e.target.closest('.lomb-w');
+      // The word under the pointer wins over the expression around it; the expression
+      // opens from the gaps between its words or from the "Part of" link in the definition.
+      const w = e.target.closest('.lomb-w') || e.target.closest('.lomb-ex-ov');
       if (!w) { clearTimeout(hover.timer); hover.next = null; return; }
       if (!settings.hoverDict || w === hover.span || w === hover.next) return;
       clearTimeout(hover.timer);
@@ -506,6 +510,7 @@
       hover.tip = document.createElement('div');
       hover.tip.className = 'lomb-tip';
       hover.tip.addEventListener('click', e => {
+        if (e.target.closest('[data-expr]') && hover.exprEl && hover.exprEl.isConnected) { openWord(hover.exprEl); return; }
         const b = e.target.closest('[data-save]');
         if (b && hover.save) { saveItem(hover.save); markSaved(b); }
       });
@@ -514,13 +519,16 @@
     const isExpr = span.classList.contains('lomb-ex-ov');
     const shown = span.textContent.replace(/^[-'’]+|[-'’]+$/g, '');
     const word = isExpr ? span.dataset.title : shown;
+    // A word inside a highlighted expression: offer the expression as a link.
+    hover.exprEl = isExpr ? null : span.closest('.lomb-ex-ov');
+    const partOf = hover.exprEl ? exprLink(hover.exprEl.dataset.title, 'data-expr') : '';
     const seq = ++hover.seq;
-    hover.tip.innerHTML = `<div class="lomb-tip-word">${esc(word)}</div><div class="lomb-tip-muted">Looking up…</div>`;
+    hover.tip.innerHTML = `<div class="lomb-tip-word">${esc(word)}</div><div class="lomb-tip-muted">Looking up…</div>` + partOf;
     placeTip(span);
     (isExpr ? lookupExpr(word) : lookup(word, S.audio)).then(res => {
       if (seq !== hover.seq || !hover.tip) return;
       hover.tip.innerHTML = (isExpr && word.toLowerCase() !== shown.toLowerCase()
-        ? `<div class="lomb-tip-form">Expression: “${esc(shown)}”</div>` : '') + renderDefinition(word, res, true);
+        ? `<div class="lomb-tip-form">Expression: “${esc(shown)}”</div>` : '') + renderDefinition(word, res, true) + partOf;
       placeTip(span);
       const v = getVideo();
       const ci = v ? cueAt(S.cues, v.currentTime) : -1;
@@ -1024,16 +1032,17 @@
     body.append(panelSel, panelList, panelSaved);
     panel.append(panelHead, body);
 
-    // Click an underlined expression or a word = definition + Save; click the time = jump there.
+    // Click a word or an underlined expression = definition + Save; click the time = jump there.
+    // A word inside an expression opens the word; the expression is a "Part of" link away.
     panelList.addEventListener('click', e => {
-      const w = e.target.closest('.lomb-ex') || e.target.closest('.lomb-sw');
+      const w = e.target.closest('.lomb-sw') || e.target.closest('.lomb-ex');
       if (w) { selectItem(w); return; }
       const row = e.target.closest('.lomb-row');
       if (row) seekToCue(Number(row.dataset.i));
     });
     // Hover an expression or a word in the sidebar = definition, without pausing.
     panelList.addEventListener('mouseover', e => {
-      const w = e.target.closest('.lomb-ex') || e.target.closest('.lomb-sw');
+      const w = e.target.closest('.lomb-sw') || e.target.closest('.lomb-ex');
       if (!w || !settings.hoverDict || w === side.span) return;
       clearTimeout(side.timer);
       side.timer = setTimeout(() => openSideTip(w), 350);
@@ -1048,6 +1057,7 @@
       const b = e.target.closest('[data-sel]');
       if (!b) return;
       if (b.dataset.sel === 'clear') clearSel(true);
+      if (b.dataset.sel === 'expr' && S.sel && S.sel.expr && S.sel.expr.isConnected) { selectItem(S.sel.expr); return; }
       if (b.dataset.sel === 'save' && S.sel) {
         saveItem({ text: S.sel.text, words: S.sel.words, res: S.selRes, cueIdx: S.sel.cueIdx, source: 'sidebar' });
         markSaved(b);
@@ -1223,7 +1233,8 @@
     const v = getVideo();
     if (v && !v.paused) { v.pause(); S.selPaused = true; }
     closeSideTip();
-    S.sel = { text, words: tokenizeRaw(text), cueIdx: i, title: isExpr ? el.dataset.title : null };
+    S.sel = { text, words: tokenizeRaw(text), cueIdx: i, title: isExpr ? el.dataset.title : null,
+              expr: isExpr ? null : el.closest('.lomb-ex') };   // expression this word sits in, if any
     renderSelBox(null);
     const seq = ++S.selSeq;
     const res = isExpr ? await lookupExpr(el.dataset.title) : await lookup(text, S.audio);
@@ -1251,9 +1262,10 @@
       : `<div class="lomb-tip-word">${esc(shown)}</div><div class="lomb-tip-muted">Looking up…</div>`;
     const note = S.sel.title && S.sel.title.toLowerCase() !== S.sel.text.toLowerCase()
       ? `<div class="lomb-tip-form">Expression in this line: “${esc(S.sel.text)}”</div>` : '';
+    const partOf = S.sel.expr && S.sel.expr.isConnected ? exprLink(S.sel.expr.dataset.title, 'data-sel="expr"') : '';
     panelSel.innerHTML = note + body +
       `<div class="lomb-sel-btns"><button class="lomb-save" data-sel="save"${res ? '' : ' disabled'}>☆ Save</button>` +
-      `<button class="lomb-icon" data-sel="clear">Close</button></div>`;
+      `<button class="lomb-icon" data-sel="clear">Close</button></div>` + partOf;
     applyTab();
   }
 
@@ -1281,12 +1293,14 @@
     }
     const isExpr = span.classList.contains('lomb-ex');
     const word = isExpr ? span.dataset.title : clean(span.textContent);
+    const ex = isExpr ? null : span.closest('.lomb-ex');
+    const partOf = ex ? `<div class="lomb-tip-form">Part of: ${esc(ex.dataset.title)}</div>` : '';
     const seq = ++side.seq;
-    side.tip.innerHTML = `<div class="lomb-tip-word">${esc(word)}</div><div class="lomb-tip-muted">Looking up…</div>`;
+    side.tip.innerHTML = `<div class="lomb-tip-word">${esc(word)}</div><div class="lomb-tip-muted">Looking up…</div>` + partOf;
     placeSideTip(span);
     (isExpr ? lookupExpr(word) : lookup(word, S.audio)).then(res => {
       if (seq !== side.seq || !side.tip) return;
-      side.tip.innerHTML = renderDefinition(word, res, false);
+      side.tip.innerHTML = renderDefinition(word, res, false) + partOf;
       placeSideTip(span);
     });
   }

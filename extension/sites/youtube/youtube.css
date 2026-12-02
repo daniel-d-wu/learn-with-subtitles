@@ -245,3 +245,13 @@ html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !i
 }
 .lomb-ex-ov .lomb-w:hover, .lomb-ex-ov .lomb-w.on { background: transparent; }
 .lomb-ex-ov:hover, .lomb-ex-ov.on { background: rgba(255, 152, 0, 0.6); }
+
+/* v0.9.1: a word inside an expression can be picked on its own, so it lights up like any word */
+.lomb-ex .lomb-sw:hover { background: rgba(26, 115, 232, 0.2); }
+.lomb-ex-ov .lomb-w:hover, .lomb-ex-ov .lomb-w.on { background: rgba(26, 115, 232, 0.55); }
+.lomb-ex-ov:hover { background: rgba(255, 152, 0, 0.35); }   /* the whole expression lights up when it is opened (.on) */
+.lomb-expr-link {
+  display: block; margin-top: 8px; padding: 0; border: none; background: none; cursor: pointer;
+  font: 500 12px "Roboto", "Arial", sans-serif; color: #e65100; text-align: left;
+}
+.lomb-expr-link:hover { text-decoration: underline; }

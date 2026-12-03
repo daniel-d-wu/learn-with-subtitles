@@ -568,10 +568,15 @@
     try { chrome.runtime.sendMessage({ type: 'wikt', kind, term }, r => res(r || { status: 0, body: '' })); }
     catch (e) { res({ status: 0, body: '' }); }
   });
-  const htmlText = h => {
-    const d = new DOMParser().parseFromString(`<div>${h || ''}</div>`, 'text/html');
-    return (d.body.textContent || '').replace(/\s+/g, ' ').trim();
+  // Wiktionary HTML carries non-text parts: inline <style> rules (".mw-parser-output …{…}"),
+  // scripts and footnote markers. textContent would print them as words, so drop them first.
+  const NON_TEXT = 'style, script, link, meta, sup.reference, .reference, .mw-ref, .noprint, .maintenance-line';
+  const CSS_LEFTOVER = /(?:\.mw-parser-output[^{}]*\{[^{}]*\})+/g;
+  const nodeText = n => {
+    n.querySelectorAll(NON_TEXT).forEach(x => x.remove());
+    return (n.textContent || '').replace(CSS_LEFTOVER, ' ').replace(/\s+/g, ' ').trim();
   };
+  const htmlText = h => nodeText(new DOMParser().parseFromString(`<div>${h || ''}</div>`, 'text/html').body);
   const FORM_OF = /\b(inflection|form|plural|singular|participle|preterite|past tense|present tense|imperative|comparative|superlative|genitive|dative|accusative|nominative|diminutive|feminine|masculine|neuter|alternative spelling|alternative form|obsolete spelling|contraction) of\b/i;
 
   // Look a word up in the given language. Tries the word as written, lowercase and
@@ -642,7 +647,7 @@
           const clone = li.cloneNode(true);
           clone.querySelectorAll('ul, ol, dl, .HQToggle, .nyms').forEach(x => x.remove());
           const a = clone.querySelector('a[title]');
-          return { text: clone.textContent.replace(/\s+/g, ' ').trim(), link: a ? a.getAttribute('title').replace(/#.*$/, '') : null };
+          return { text: nodeText(clone), link: a ? a.getAttribute('title').replace(/#.*$/, '') : null };
         }).filter(d => d.text);
         if (defs.length) groups.push({ pos, defs });
       }

@@ -248,7 +248,7 @@
       body.innerHTML = r.length ? r.map(s => `<tr>
         <td class="w">${esc(s.text)}${s.phrase ? ' <span class="tag">phrase</span>' : ''}</td>
         <td><span class="tag">${esc(langName(s.lang))}</span></td>
-        <td>${esc(s.gloss || '')}</td>
+        <td>${esc(String(s.gloss || '').replace(/(?:\.mw-parser-output[^{}]*\{[^{}]*\})+/g, ' ').replace(/\s+/g, ' ').trim())}</td>
         <td>${esc(s.saved_on || '')}</td>
         <td class="ex">${highlight(s.cue_text, s.text)}${s.title ? `<br><span class="tag">${esc(s.title)}</span>` : ''}</td></tr>`).join('')
         : '<tr><td colspan="5" class="empty">Nothing saved yet. Use ☆ Save in the video sidebar.</td></tr>';

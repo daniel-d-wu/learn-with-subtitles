@@ -42,7 +42,7 @@ extension in your browser; nothing is uploaded. Without the extension, it can lo
 
 | Folder | What it is |
 |---|---|
-| `extension/` | The Chrome extension (one for every site). `sites/youtube/` holds the YouTube-specific scripts; other sites get their own folder under `sites/`. `dashboard_bridge.js` hands the dashboard your data. |
+| `extension/` | The Chrome extension (one for every site). `sites/youtube/` holds the YouTube-specific scripts; other sites get their own folder under `sites/`. `core/` holds code shared across sites (and with the dashboard). `dashboard_bridge.js` hands the dashboard your data. |
 | `dashboard/` | The My Words website. `.github/workflows/dashboard.yml` publishes it to GitHub Pages whenever it changes on `main` (Pages source must be set to **GitHub Actions**). |
 
 ## Installation

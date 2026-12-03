@@ -2,6 +2,16 @@
 // Fetches dictionary entries from English Wiktionary for the hover dictionary and the expression (idiom) list.
 // Only builds Wiktionary URLs itself (never fetches an arbitrary URL from a page).
 
+importScripts('core/saved.js');
+
+// Saved words: fold old one-record-per-click saves (s:<uuid>) into one record per word form.
+// Runs on install, on every extension reload/update and on browser start; does nothing once done.
+const migrate = () => LombSaved.migrateSaved(chrome.storage.local)
+  .then(r => { if (r.merged) console.log(`Lomb: merged ${r.merged} saved records into ${r.items} items`); })
+  .catch(e => console.warn('Lomb: saved-word migration failed', e));
+chrome.runtime.onInstalled.addListener(migrate);
+chrome.runtime.onStartup.addListener(migrate);
+
 const UA = 'LombInput/0.5 (personal language-learning browser extension)';
 
 const URLS = {

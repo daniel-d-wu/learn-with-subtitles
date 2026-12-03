@@ -512,7 +512,7 @@
       hover.tip.addEventListener('click', e => {
         if (e.target.closest('[data-expr]') && hover.exprEl && hover.exprEl.isConnected) { openWord(hover.exprEl); return; }
         const b = e.target.closest('[data-save]');
-        if (b && hover.save) { saveItem(hover.save); markSaved(b); }
+        if (b && hover.save && !b.disabled) saveAndMark(b, hover.save);
       });
       overlay.appendChild(hover.tip);
     }
@@ -533,6 +533,7 @@
       const v = getVideo();
       const ci = v ? cueAt(S.cues, v.currentTime) : -1;
       hover.save = { text: shown, words: tokenizeRaw(shown), res, cueIdx: ci >= 0 ? ci : null, source: 'overlay' };
+      syncSaveBtn(hover.tip.querySelector('[data-save]'), hover.save);
       logLookup(word, res, ci >= 0 ? ci : null, 'overlay');
     });
   }
@@ -993,28 +994,58 @@
   }
 
   // ---------- saved words / phrases ----------
-  // s:<saved_id> -> one saved word or phrase, with its definition and where it came from.
-  function saveItem(o) {
-    const id = crypto.randomUUID();
+  // s:<lang>:<form> -> one saved word form or phrase (see core/saved.js). Saving it again
+  // from another line adds that sighting to the same record instead of a new row.
+  // o: { text, words, res, cueIdx, source }
+  function sighting(o) {
+    const ci = o.cueIdx;
+    return {
+      t: new Date().toISOString(), source: o.source,
+      content_id: S.exp ? S.exp.content_id : 'youtube:' + S.vid, vid: S.vid,
+      title: (S.exp && S.exp.title) || document.title.replace(/^\(\d+\)\s*/, '').replace(/\s*-\s*YouTube$/, ''),
+      exp_id: S.exp ? S.exp.exp_id : null,
+      vt: ci != null && S.cues[ci] ? r3(S.cues[ci].s) : null,
+      cue_idx: ci, cue_text: ci != null && S.cues[ci] ? S.cues[ci].t : null,
+    };
+  }
+  async function saveItem(o) {
     const res = o.res || {};
     const shown = res.lemma && res.lemmaGroups && res.lemmaGroups.length ? res.lemmaGroups : res.groups || [];
-    const gloss = shown.length ? shown[0].defs.slice(0, 2).map(d => d.text).join('; ') : null;
-    const ci = o.cueIdx;
-    chrome.storage.local.set({
-      [`s:${id}`]: {
-        schema: SCHEMA, rec: 'saved', saved_id: id, t: new Date().toISOString(), saved_on: localDate(),
-        text: o.text, words: o.words, lang: S.audio,
-        entry: res.found ? (res.lemma && res.lemmaGroups && res.lemmaGroups.length ? res.lemma : res.term) : null,
-        gloss, phrase: o.words.length > 1, source: o.source,
-        content_id: S.exp ? S.exp.content_id : 'youtube:' + S.vid, vid: S.vid,
-        title: (S.exp && S.exp.title) || document.title.replace(/^\(\d+\)\s*/, '').replace(/\s*-\s*YouTube$/, ''),
-        exp_id: S.exp ? S.exp.exp_id : null,
-        vt: ci != null && S.cues[ci] ? r3(S.cues[ci].s) : null,
-        cue_idx: ci, cue_text: ci != null && S.cues[ci] ? S.cues[ci].t : null,
-      },
-    }).catch(() => {});
+    const item = {
+      text: o.text, words: o.words, lang: S.audio, phrase: o.words.length > 1,
+      gloss: shown.length ? shown[0].defs.slice(0, 2).map(d => d.text).join('; ') : null,
+      entry: res.found ? (res.lemma && res.lemmaGroups && res.lemmaGroups.length ? res.lemma : res.term) : null,
+      base: res.found && res.lemma ? res.lemma : null,     // "wesentliche" -> "wesentlich"; stored, not used yet
+    };
+    const key = LombSaved.savedKey(S.audio, o.text);
+    const cur = (await chrome.storage.local.get(key))[key];
+    const rec = LombSaved.upsertSaved(cur, item, sighting(o));
+    await chrome.storage.local.set({ [key]: rec });
+    return rec;
   }
-  function markSaved(btn) { btn.textContent = '★ Saved'; btn.disabled = true; btn.classList.add('done'); }
+  // Save button: "☆ Save", or "★ Saved · 2×" once the form is saved. If this line is not one of
+  // its sightings yet, the button stays clickable and adds it ("+ this line").
+  async function syncSaveBtn(btn, o) {
+    if (!btn || !o) return;
+    const key = LombSaved.savedKey(S.audio, o.text);
+    let rec;
+    try { rec = (await chrome.storage.local.get(key))[key]; } catch (e) { return; }
+    if (!btn.isConnected) return;
+    showSaveState(btn, rec, o);
+  }
+  function showSaveState(btn, rec, o) {
+    const n = rec ? (LombSaved.isMerged(rec) ? rec.save_count : 1) : 0;
+    const here = rec && LombSaved.hasOccurrence(rec, sighting(o));
+    btn.classList.toggle('done', n > 0);
+    btn.disabled = !!here;
+    btn.textContent = !n ? '☆ Save' : `★ Saved · ${n}×` + (here ? '' : ' · + this line');
+    btn.title = !n ? 'Save to your list' : here ? 'Saved from this line' : 'Already saved; click to add this line too';
+  }
+  async function saveAndMark(btn, o) {
+    btn.disabled = true;
+    try { showSaveState(btn, await saveItem(o), o); }
+    catch (e) { btn.disabled = false; }
+  }
 
   // ---------- UI: transcript panel (docked or floating, draggable) ----------
   const showsUi = () => settings.overlay || settings.sidebar;
@@ -1077,17 +1108,21 @@
       if (!b) return;
       if (b.dataset.sel === 'clear') clearSel(true);
       if (b.dataset.sel === 'expr' && S.sel && S.sel.expr && S.sel.expr.isConnected) { selectItem(S.sel.expr); return; }
-      if (b.dataset.sel === 'save' && S.sel) {
-        saveItem({ text: S.sel.text, words: S.sel.words, res: S.selRes, cueIdx: S.sel.cueIdx, source: 'sidebar' });
-        markSaved(b);
-      }
+      if (b.dataset.sel === 'save' && S.sel && !b.disabled) saveAndMark(b, selSave());
     });
     panelSaved.addEventListener('click', e => {
-      const item = e.target.closest('[data-id]');
-      if (!item) return;
-      if (e.target.closest('[data-del]')) { chrome.storage.local.remove('s:' + item.dataset.id); return; }
-      if (e.target.closest('[data-jump]')) {
-        const it = savedItems.find(x => x.saved_id === item.dataset.id);
+      const item = e.target.closest('[data-key]');
+      const found = item && savedItems.find(x => x.key === item.dataset.key);
+      if (!found) return;
+      if (e.target.closest('[data-del]')) { chrome.storage.local.remove(found.keys); return; }
+      if (e.target.closest('[data-more]')) {
+        if (savedOpen.has(found.key)) savedOpen.delete(found.key); else savedOpen.add(found.key);
+        renderSaved();
+        return;
+      }
+      const jump = e.target.closest('[data-jump]');
+      if (jump) {
+        const it = found.rec.occurrences[Number(jump.dataset.jump)];
         if (!it) return;
         if (it.vid === S.vid && it.vt != null) { const v = getVideo(); if (v) { v.currentTime = it.vt; v.play().catch(() => {}); } }
         else window.open(`https://www.youtube.com/watch?v=${encodeURIComponent(it.vid)}${it.vt != null ? '&t=' + Math.floor(it.vt) + 's' : ''}`, '_blank');
@@ -1285,8 +1320,10 @@
     panelSel.innerHTML = note + body +
       `<div class="lomb-sel-btns"><button class="lomb-save" data-sel="save"${res ? '' : ' disabled'}>☆ Save</button>` +
       `<button class="lomb-icon" data-sel="clear">Close</button></div>` + partOf;
+    if (res) syncSaveBtn(panelSel.querySelector('[data-sel="save"]'), selSave());
     applyTab();
   }
+  const selSave = () => S.sel && { text: S.sel.text, words: S.sel.words, res: S.selRes, cueIdx: S.sel.cueIdx, source: 'sidebar' };
 
   function clearSel(resume) {
     if (S.selEl) S.selEl.classList.remove('sel');
@@ -1342,33 +1379,59 @@
   }
 
   // ---------- sidebar: saved list ----------
-  let savedItems = [];
+  // One row per saved word form / phrase, newest first, with how many lines it was saved from.
+  // A row saved from several lines expands to list them all.
+  let savedItems = [];                  // [{ key, rec }]  key = storage key(s) to delete
+  const savedOpen = new Set();          // expanded rows
   async function refreshSaved() {
     const all = await chrome.storage.local.get(null);
-    savedItems = Object.entries(all).filter(([k]) => k.startsWith('s:')).map(([, v]) => v)
-      .sort((a, b) => String(b.t).localeCompare(String(a.t)));
+    const entries = Object.entries(all).filter(([k, v]) => k.startsWith('s:') && v);
+    // Old one-click records not migrated yet are merged here for display (the background worker
+    // migrates them on reload); deleting a merged row removes all its old keys too.
+    const merged = LombSaved.mergeSaved(entries.map(([, v]) => v));
+    const keysOf = new Map();
+    for (const [k, v] of entries) {
+      if (!v.text) continue;
+      const mk = LombSaved.savedKey(v.lang, v.text);
+      (keysOf.get(mk) || keysOf.set(mk, []).get(mk)).push(k);
+    }
+    savedItems = [...merged].map(([mk, rec]) => ({ key: mk, keys: keysOf.get(mk) || [mk], rec }))
+      .sort((a, b) => String(b.rec.last_saved || b.rec.t).localeCompare(String(a.rec.last_saved || a.rec.t)));
     renderSaved();
     renderPanelHeader();
   }
+  const occLine = (o, i) =>
+    (o.cue_text ? `<div class="lomb-saved-cue">“${esc(o.cue_text)}”</div>` : '') +
+    `<div class="lomb-saved-src" data-jump="${i}" title="Play this moment">▶ ${esc(o.title || o.vid)}${o.vt != null ? ' · ' + fmtTime(o.vt) : ''}</div>`;
   function renderSaved() {
     if (!panelSaved) return;
     if (!savedItems.length) {
       panelSaved.innerHTML = `<div class="lomb-saved-empty">Nothing saved yet. Click words in the transcript (several for a phrase), or hover a word in the subtitles, then press ☆ Save.</div>`;
       return;
     }
-    panelSaved.innerHTML = savedItems.map(it =>
-      `<div class="lomb-saved-item" data-id="${esc(it.saved_id)}">` +
+    panelSaved.innerHTML = savedItems.map(({ key, rec: it }) => {
+      const occs = it.occurrences, n = occs.length, open = savedOpen.has(key);
+      const latest = occs[n - 1];
+      return `<div class="lomb-saved-item" data-key="${esc(key)}">` +
         `<div class="lomb-saved-top"><span class="lomb-saved-text">${esc(it.text)}</span>` +
           (it.entry && it.entry.toLowerCase() !== it.text.toLowerCase() ? `<span class="lomb-saved-entry">→ ${esc(it.entry)}</span>` : '') +
+          (n > 1 ? `<span class="lomb-saved-count" title="Saved from ${n} lines">${n}×</span>` : '') +
           `<span class="lomb-saved-lang">${esc(langName(it.lang))}</span>` +
           `<button class="lomb-icon" data-del title="Remove">✕</button></div>` +
         (it.gloss ? `<div class="lomb-saved-gloss">${esc(it.gloss)}</div>` : '') +
-        (it.cue_text ? `<div class="lomb-saved-cue">“${esc(it.cue_text)}”</div>` : '') +
-        `<div class="lomb-saved-src" data-jump title="Play this moment">▶ ${esc(it.title || it.vid)}${it.vt != null ? ' · ' + fmtTime(it.vt) : ''}</div>` +
-      `</div>`).join('');
+        (open
+          ? `<div class="lomb-saved-occs">${occs.map((o, i) => ({ o, i })).reverse().map(({ o, i }) => `<div class="lomb-saved-occ">${occLine(o, i)}</div>`).join('')}</div>`
+          : occLine(latest, n - 1)) +
+        (n > 1 ? `<button class="lomb-saved-more" data-more>${open ? 'Show latest only' : `All ${n} lines ▾`}</button>` : '') +
+      `</div>`;
+    }).join('');
   }
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && Object.keys(changes).some(k => k.startsWith('s:'))) refreshSaved();
+    if (area !== 'local' || !Object.keys(changes).some(k => k.startsWith('s:'))) return;
+    if (panel) refreshSaved();
+    // Keep open Save buttons in step (e.g. saved in the overlay while the sidebar card is open).
+    if (hover.tip && hover.save) syncSaveBtn(hover.tip.querySelector('[data-save]'), hover.save);
+    if (panelSel && S.sel && S.selRes) syncSaveBtn(panelSel.querySelector('[data-sel="save"]'), selSave());
   });
 
   function renderPanelList() {

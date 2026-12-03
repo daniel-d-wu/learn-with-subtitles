@@ -1,8 +1,11 @@
 # Publishes the My Words dashboard (dashboard/) to GitHub Pages:
 # https://daniel-d-wu.github.io/learn-with-subtitles/
 #
-# Runs when something in dashboard/ (or this file) changes on main, or by hand from the
-# Actions tab. Requires Settings → Pages → Build and deployment → Source: "GitHub Actions".
+# Runs when something in dashboard/ (or this file, or the shared saved-words code) changes on main,
+# or by hand from the Actions tab. Requires Settings → Pages → Build and deployment → Source: "GitHub Actions".
+#
+# extension/core/saved.js (how saved words are stored) is copied in as saved.js, so the dashboard
+# reads saved words exactly the way the extension writes them.
 
 name: Publish dashboard
 
@@ -11,6 +14,7 @@ on:
     branches: [main]
     paths:
       - 'dashboard/**'
+      - 'extension/core/saved.js'
       - '.github/workflows/dashboard.yml'
   workflow_dispatch:
 
@@ -33,6 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/configure-pages@v6
+      - run: cp extension/core/saved.js dashboard/saved.js
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dashboard

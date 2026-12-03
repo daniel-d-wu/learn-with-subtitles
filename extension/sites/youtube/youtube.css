@@ -185,6 +185,14 @@ html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !i
 .lomb-saved-cue { margin-top: 2px; font-style: italic; color: var(--yt-spec-text-secondary, #606060); }
 .lomb-saved-src { margin-top: 3px; font-size: 12px; color: #1a73e8; cursor: pointer; }
 .lomb-saved-src:hover { text-decoration: underline; }
+/* v0.10: one row per saved form, with a count and the lines it was saved from */
+.lomb-save.done:disabled { opacity: 1; }
+.lomb-save.done:not(:disabled):hover { filter: brightness(1.1); }
+.lomb-saved-count { font-size: 11px; font-weight: 600; padding: 0 6px; border-radius: 8px; background: #e6f4ea; color: #137333; }
+.lomb-saved-occs { margin-top: 2px; }
+.lomb-saved-occ { padding: 3px 0 3px 8px; border-left: 2px solid var(--yt-spec-10-percent-layer, rgba(127, 127, 127, 0.25)); margin-top: 4px; }
+.lomb-saved-more { margin-top: 4px; padding: 0; border: 0; background: none; font: 12px "Roboto", "Arial", sans-serif; color: var(--yt-spec-text-secondary, #606060); cursor: pointer; }
+.lomb-saved-more:hover { text-decoration: underline; }
 
 /* ---------- compact sidebar (v0.7) ---------- */
 .lomb-panel { font-size: 13px; }

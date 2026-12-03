@@ -762,6 +762,19 @@
     return [...stems];
   }
 
+  // A word counts as a form of the idiom's verb only if it is built like one: optional
+  // prefixes (ge-, auf-, ver-…), then a stem, then a verb ending (geht, gegeben, verstanden,
+  // isst, aßen, hätte). Matching the stem anywhere in a word made "Verhältnisse" (…iss…)
+  // count as "isst", so "warm essen" underlined "warm für mitteleuropäische Verhältnisse".
+  const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const DE_VERB_PREFIX = `(?:${DE_PREFIXES.map(reEsc).join('|')}){0,3}`;
+  const DE_VERB_ENDING = '(?:e|en|n|nd|end|t|et|st|est|te|tet|ten|test|ete|eten)?(?:e|en|em|er|es)?';
+  function verbFormRe(stems, lang) {
+    const alt = stems.map(reEsc).join('|');
+    if (lang !== 'de') return new RegExp(`(?:${alt})`);    // other languages: stem anywhere in the word, as before
+    return new RegExp(`^${DE_VERB_PREFIX}(?:${alt})${DE_VERB_ENDING}$`);
+  }
+
   function compileIdiom(title, lang) {
     const toks = title.split(/\s+/).map(t => t.replace(/[.,;:!?„“"()]/g, '')).filter(Boolean);
     if (toks.length < 2) return null;
@@ -791,7 +804,8 @@
       }
     }
     const stems = verb ? verbStems(verb, lang) : [];
-    return { title, core: best, stems, needVerb: best.length < 3 && stems.length > 0 };
+    return { title, core: best, stems, verbRe: stems.length ? verbFormRe(stems, lang) : null,
+             needVerb: best.length < 3 && stems.length > 0 };
   }
 
   // Wiktionary lists merged into one expression list per language (deduplicated):
@@ -910,15 +924,15 @@
       for (const c of index.get(tok) || []) {
         if (i + c.core.length > toks.length) continue;
         if (!c.core.every((t, k) => toks[i + k] === t)) continue;
-        if (c.needVerb && !vt.some(t => c.stems.some(st => t.includes(st)))) continue;
+        if (c.needVerb && !vt.some(t => c.verbRe.test(t))) continue;
         let from = i, to = i + c.core.length - 1;
         // Highlight the verb too when it's in the same line, close to the fixed words:
         // "ich [verstehe nur Bahnhof]", "er hat [Gas gegeben]". The span covers the words between.
-        if (c.stems.length) {
+        if (c.verbRe) {
           let best = -1;
           for (let j = Math.max(0, from - VERB_SPAN); j <= Math.min(toks.length - 1, to + VERB_SPAN); j++) {
             if (j >= from && j <= to) continue;
-            if (!c.stems.some(st => toks[j].includes(st))) continue;
+            if (!c.verbRe.test(toks[j])) continue;
             if (best < 0 || Math.abs(j - i) < Math.abs(best - i)) best = j;
           }
           if (best >= 0) { from = Math.min(from, best); to = Math.max(to, best); }

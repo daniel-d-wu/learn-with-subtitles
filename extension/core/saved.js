@@ -43,7 +43,12 @@
       out.phrase = !!item.phrase;
     }
     // Fill in what an earlier save did not know (e.g. the lookup had failed then).
-    for (const f of ['entry', 'gloss', 'base']) if (out[f] == null) out[f] = item[f] == null ? null : item[f];
+    for (const f of ['entry', 'gloss', 'base', 'form_tag']) if (out[f] == null) out[f] = item[f] == null ? null : item[f];
+    // short_gloss: missing = never worked out (the extension fills it in), '' = looked up, nothing usable.
+    if (!out.short_gloss && item.short_gloss != null) {
+      out.short_gloss = item.short_gloss;
+      if (item.short_gloss) { out.base = item.base == null ? null : item.base; out.form_tag = item.form_tag == null ? null : item.form_tag; }
+    }
     const occs = cur ? cur.occurrences.slice() : [];
     if (!occs.some(o => occId(o) === occId(occ))) occs.push(occurrenceOf(occ));
     occs.sort((a, b) => String(a.t).localeCompare(String(b.t)));
@@ -98,5 +103,13 @@
     return { merged: oldKeys.length, items: Object.keys(write).length };
   }
 
-  g.LombSaved = { SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved };
+  // The meaning shown for a saved item: "<base> (<tag>): <short_gloss>", or the short gloss alone,
+  // or (until the short gloss has been worked out) the full gloss.
+  function savedMeaning(r) {
+    if (!r) return '';
+    if (r.short_gloss) return r.base ? `${r.base}${r.form_tag ? ` (${r.form_tag})` : ''}: ${r.short_gloss}` : r.short_gloss;
+    return String(r.gloss || '').replace(/(?:\.mw-parser-output[^{}]*\{[^{}]*\})+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  g.LombSaved = { SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

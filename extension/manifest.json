@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Lomb Input - YouTube",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Subtitle overlay and transcript panel for YouTube that logs which parts of each video you watched, tagged by spoken language.",
   "permissions": [
     "storage",
@@ -28,6 +28,7 @@
       ],
       "js": [
         "core/saved.js",
+        "core/gloss.js",
         "sites/youtube/youtube.js"
       ],
       "css": [

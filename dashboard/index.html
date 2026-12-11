@@ -255,7 +255,7 @@
       body.innerHTML = r.length ? r.map(s => `<tr>
         <td class="w">${esc(s.text)}${s.phrase ? ' <span class="tag">phrase</span>' : ''}</td>
         <td><span class="tag">${esc(langName(s.lang))}</span></td>
-        <td>${esc(String(s.gloss || '').replace(/(?:\.mw-parser-output[^{}]*\{[^{}]*\})+/g, ' ').replace(/\s+/g, ' ').trim())}</td>
+        <td title="${esc(s.gloss || '')}">${esc(LombSaved.savedMeaning(s))}</td>
         <td class="n">${s.save_count > 1 ? s.save_count + '×' : '1'}</td>
         <td>${esc(s.saved_on || '')}</td>
         <td class="ex">${highlight(s.cue_text, s.text)}${s.title ? `<br><span class="tag">${esc(s.title)}</span>` : ''}</td></tr>`).join('')
@@ -294,8 +294,8 @@
     let rows;
     if (V.tab === 'words') rows = [['word', 'language', 'times_heard', 'videos', 'first_heard', 'last_heard', 'looked_up', 'saved', 'last_line'],
       ...rowsWords().map(w => [w.display, w.lang, w.heard, w.videos, w.first, w.last, w.looked, w.saved, w.example])];
-    else rows = [['text', 'language', 'meaning', 'times_saved', 'first_saved', 'last_saved', 'latest_line', 'latest_video'],
-      ...rowsSaved().map(s => [s.text, s.lang, s.gloss, s.save_count, s.first_saved, s.last_saved, s.cue_text, s.title])];
+    else rows = [['text', 'language', 'meaning', 'full_definition', 'times_saved', 'first_saved', 'last_saved', 'latest_line', 'latest_video'],
+      ...rowsSaved().map(s => [s.text, s.lang, LombSaved.savedMeaning(s), s.gloss, s.save_count, s.first_saved, s.last_saved, s.cue_text, s.title])];
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.map(cell).join(',')).join('\n')], { type: 'text/csv' }));
     a.download = V.tab === 'words' ? 'my_words.csv' : 'my_saved.csv';

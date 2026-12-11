@@ -459,6 +459,7 @@
   function setOverlay(main, second, cueIdx) {
     if (!overlay) return;
     if (hover.open) return;                   // keep the line steady while a definition is open
+    if (pick.spans.length) return;            // …and while words are being picked for a phrase
     const exprs = cueIdx >= 0 && S.expr ? S.expr[cueIdx] : null;
     const key = main + '|' + (exprs ? exprs.length : 0);
     if (ovText !== key) renderMain(main, exprs, key);
@@ -495,6 +496,13 @@
     ov.addEventListener('mouseout', e => {
       if (e.target.closest('.lomb-w') || e.target.closest('.lomb-ex-ov')) { clearTimeout(hover.timer); hover.next = null; }
       if (!ov.contains(e.relatedTarget)) closeHover();
+    });
+    // Shift-click words to build a phrase (they may have gaps; the phrase keeps their order).
+    ov.addEventListener('click', e => {
+      const w = e.target.closest('.lomb-w');
+      if (!w || !e.shiftKey) return;
+      e.preventDefault();
+      togglePick(w);
     });
   }
 
@@ -538,6 +546,104 @@
     });
   }
 
+  // ---------- phrase picking: shift-click words in the overlay ----------
+  // Picked words can have gaps ("take … into account"); the phrase is them in line order.
+  // Saving goes through saveItem(), so a phrase is stored like any other saved item (phrase: true).
+  const pick = { spans: [], tip: null, res: null, cueIdx: null, paused: false, seq: 0 };
+  const phraseCache = new Map();
+
+  const pickWord = span => span.textContent.replace(/^[-'’]+|[-'’]+$/g, '');
+  const pickText = () => pick.spans.map(pickWord).join(' ');
+  const pickSave = () => {
+    const text = pickText();
+    return { text, words: tokenizeRaw(text), res: pick.res, cueIdx: pick.cueIdx, source: 'overlay-phrase' };
+  };
+
+  function togglePick(span) {
+    const i = pick.spans.indexOf(span);
+    if (i >= 0) pick.spans.splice(i, 1);
+    else {
+      if (!pick.spans.length) {
+        const v = getVideo();
+        if (v && !v.paused) { v.pause(); pick.paused = true; }
+        const ci = v ? cueAt(S.cues, v.currentTime) : -1;
+        pick.cueIdx = ci >= 0 ? ci : null;
+      }
+      pick.spans.push(span);
+    }
+    pick.spans.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+    renderPick();
+  }
+
+  function clearPick() {
+    pick.spans = []; pick.res = null; pick.cueIdx = null; pick.seq++;
+    if (ovMain) ovMain.querySelectorAll('.lomb-w.picked').forEach(e => e.classList.remove('picked'));
+    if (pick.tip) { pick.tip.remove(); pick.tip = null; }
+    if (pick.paused) {
+      pick.paused = false;
+      const v = getVideo();
+      if (v && v.paused) v.play().catch(() => {});
+    }
+  }
+
+  async function savePick(btn) {
+    const o = pickSave();
+    btn.disabled = true;
+    try {
+      const rec = await saveItem(o);
+      clearPick();                              // ready for the next phrase
+    } catch (e) { btn.disabled = false; }
+  }
+
+  function lookupPhrase(text) {
+    const key = S.audio + '|phrase|' + text.toLowerCase();
+    if (phraseCache.has(key)) return Promise.resolve(phraseCache.get(key));
+    const fail = () => finishLookup({ found: false, phrase: true, term: text, groups: [], lemma: null, lemmaGroups: [] });
+    return definitions(text, S.audio).then(groups => {
+      const res = finishLookup({ found: !!groups.length, phrase: true, term: text, groups, lemma: null, lemmaGroups: [] });
+      phraseCache.set(key, res);
+      return res;
+    }, fail);
+  }
+
+  function renderPick() {
+    if (!overlay) return;
+    ovMain.querySelectorAll('.lomb-w.picked').forEach(e => e.classList.remove('picked'));
+    if (!pick.spans.length) { clearPick(); return; }
+    pick.spans.forEach(s => s.classList.add('picked'));
+    if (!pick.tip) {
+      pick.tip = document.createElement('div');
+      pick.tip.className = 'lomb-tip lomb-pick-tip';
+      pick.tip.addEventListener('click', e => {
+        const b = e.target.closest('[data-pick]');
+        if (!b) return;
+        if (b.dataset.pick === 'clear') clearPick();
+        else if (pick.res && !b.disabled) savePick(b);
+      });
+      overlay.appendChild(pick.tip);
+    }
+    const text = pickText();
+    const seq = ++pick.seq;
+    const buttons = `<div class="lomb-sel-btns"><button class="lomb-save" data-pick="save" disabled>☆ Save phrase</button>` +
+      `<button class="lomb-icon" data-pick="clear">Clear</button></div>`;
+    pick.tip.innerHTML = `<div class="lomb-tip-word">${esc(text)}</div><div class="lomb-tip-muted">Looking up…</div>` + buttons;
+    placeTip(pick.spans[pick.spans.length - 1]);
+    lookupPhrase(text).then(res => {
+      if (seq !== pick.seq || !pick.tip) return;
+      pick.res = res;
+      pick.tip.innerHTML = renderDefinition(text, res, false) + buttons;
+      placeTip(pick.spans[pick.spans.length - 1]);
+      const btn = pick.tip.querySelector('[data-pick="save"]');
+      btn.disabled = false;
+      syncSaveBtn(btn, pickSave());
+    });
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && pick.spans.length) clearPick();
+    if (e.key === 'Escape' && spick.spans.length) clearSpick();
+  });
+
   function placeTip(span) {
     if (!hover.tip || !overlay) return;
     const o = overlay.getBoundingClientRect(), r = span.getBoundingClientRect();
@@ -578,10 +684,11 @@
     return (n.textContent || '').replace(CSS_LEFTOVER, ' ').replace(/\s+/g, ' ').trim();
   };
   const htmlText = h => nodeText(new DOMParser().parseFromString(`<div>${h || ''}</div>`, 'text/html').body);
-  const FORM_OF = /\b(inflection|form|plural|singular|participle|preterite|past tense|present tense|imperative|comparative|superlative|genitive|dative|accusative|nominative|diminutive|feminine|masculine|neuter|alternative spelling|alternative form|obsolete spelling|contraction) of\b/i;
+  const { FORM_OF } = LombGloss;
 
   // Look a word up in the given language. Tries the word as written, lowercase and
   // capitalized (German nouns). Inflected forms also fetch their dictionary form.
+  // res: { found, term, groups, lemma, lemmaGroups, useLemma, formLine, formTag, short }
   async function lookup(word, lang) {
     const key = lang + '|' + word;
     if (dictCache.has(key)) return dictCache.get(key);
@@ -592,20 +699,33 @@
       if (groups.length) { res = { found: true, term: t, groups, lemma: null, lemmaGroups: [] }; break; }
     }
     // "kommt" = "third-person singular present of kommen": also show "kommen".
+    // A form if ANY line is "… of <word>" with a real link: Wiktionary adds sub-lines that are only
+    // case tags ("strong genitive plural"), so requiring every line to match missed most adjectives.
     if (res.found) {
       const defs = res.groups.flatMap(g => g.defs);
-      const formOf = defs.length && defs.every(d => FORM_OF.test(d.text) && d.link);
-      if (formOf) {
-        const lemma = defs[0].link;
-        if (lemma && lemma !== res.term) {
-          res.lemma = lemma;
-          res.lemmaGroups = (await definitions(lemma, lang)).filter(g => g.defs.some(d => !FORM_OF.test(d.text)));
-        }
+      const formDef = defs.find(d => FORM_OF.test(d.text) && d.link && d.link !== res.term);
+      if (formDef) {
+        res.lemma = formDef.link;
+        res.formLine = formDef.text;
+        res.lemmaGroups = (await definitions(res.lemma, lang)).filter(g => g.defs.some(d => LombGloss.isSense(d.text)));
       }
     }
+    finishLookup(res);
     dictCache.set(key, res);
     return res;
   }
+  // The base word's meaning is shown when the word has no meaning of its own (only form-of lines and
+  // grammar tags). Adds the short standard meaning line (`short`), see core/gloss.js.
+  function finishLookup(res) {
+    const own = res.groups.flatMap(g => g.defs).map(d => d.text);
+    res.useLemma = !!(res.lemma && res.lemmaGroups.length && !own.some(LombGloss.isSense));
+    res.formTag = res.useLemma ? LombGloss.formTag(res.formLine) : null;
+    const senses = res.useLemma ? res.lemmaGroups.flatMap(g => g.defs).map(d => d.text) : own;
+    res.short = res.found ? LombGloss.shortGloss(senses) : '';
+    return res;
+  }
+  const meaningOf = res => res && res.found
+    ? LombGloss.meaningLine(res.useLemma ? res.lemma : null, res.formTag, res.short) : '';
 
   // -> [{ pos, defs: [{ text, link }] }]
   async function definitions(term, lang) {
@@ -615,7 +735,7 @@
         const j = JSON.parse(r.body);
         const groups = (j[lang] || []).map(g => ({
           pos: g.partOfSpeech || '',
-          defs: (g.definitions || []).filter(d => d.definition).map(d => ({ text: htmlText(d.definition), link: firstLink(d.definition) })),
+          defs: (g.definitions || []).filter(d => d.definition).map(d => ({ text: htmlText(d.definition), link: defLink(d.definition) })),
         })).filter(g => g.defs.length);
         if (groups.length || r.status === 200) return groups;
       } catch (e) {}
@@ -627,11 +747,15 @@
     return parsePageHtml(h.body, langName(lang));
   }
 
-  function firstLink(html) {
-    const d = new DOMParser().parseFromString(`<div>${html || ''}</div>`, 'text/html');
-    const a = d.querySelector('a[title]');
+  // The word a definition line points to. In "first/third-person singular preterite of gehen" the first
+  // links are grammar terms (title "Appendix:Glossary"), so prefer Wiktionary's form-of link and skip
+  // links into other namespaces (Appendix:, Wiktionary:, Category:, …).
+  function linkIn(root) {
+    const a = root.querySelector('.form-of-definition-link a[title]') ||
+      [...root.querySelectorAll('a[title]')].find(x => !/^[A-Za-z]+:/.test(x.getAttribute('title')));
     return a ? a.getAttribute('title').replace(/#.*$/, '') : null;
   }
+  const defLink = html => linkIn(new DOMParser().parseFromString(`<div>${html || ''}</div>`, 'text/html').body);
 
   function parsePageHtml(html, languageName) {
     const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -647,8 +771,7 @@
         const defs = [...n.children].filter(li => li.tagName === 'LI').map(li => {
           const clone = li.cloneNode(true);
           clone.querySelectorAll('ul, ol, dl, .HQToggle, .nyms').forEach(x => x.remove());
-          const a = clone.querySelector('a[title]');
-          return { text: nodeText(clone), link: a ? a.getAttribute('title').replace(/#.*$/, '') : null };
+          return { text: nodeText(clone), link: linkIn(clone) };
         }).filter(d => d.text);
         if (defs.length) groups.push({ pos, defs });
       }
@@ -664,14 +787,17 @@
     if (!res.found) {
       return `<div class="lomb-tip-word">${esc(word)}</div><div class="lomb-tip-muted">No entry found in Wiktionary.</div>` + saveBtn;
     }
-    let out = `<div class="lomb-tip-word">${esc(res.term)}</div>`;
-    if (res.lemma && res.lemmaGroups.length) {
-      out += `<div class="lomb-tip-form">${esc(res.groups[0].defs[0].text)}</div>` +
+    // First line: the short standard meaning ("gehen (past): go; leave"), then the full definitions.
+    const short = meaningOf(res);
+    let out = `<div class="lomb-tip-word">${esc(res.term)}</div>` +
+      (short ? `<div class="lomb-tip-short">${esc(short)}</div>` : '');
+    if (res.useLemma) {
+      out += `<div class="lomb-tip-form">${esc(res.formLine || res.groups[0].defs[0].text)}</div>` +
              `<div class="lomb-tip-word lomb-tip-lemma">${esc(res.lemma)}</div>` + list(res.lemmaGroups);
     } else {
       out += list(res.groups);
     }
-    const page = encodeURIComponent(res.lemma && res.lemmaGroups.length ? res.lemma : res.term);
+    const page = encodeURIComponent(res.useLemma ? res.lemma : res.term);
     out += `<div class="lomb-tip-foot">${saveBtn}<a class="lomb-tip-src" href="https://en.wiktionary.org/wiki/${page}#${encodeURIComponent(langName(S.audio).replace(/ /g, '_'))}" target="_blank" rel="noopener">Wiktionary</a></div>`;
     return out;
   }
@@ -1008,15 +1134,22 @@
       cue_idx: ci, cue_text: ci != null && S.cues[ci] ? S.cues[ci].t : null,
     };
   }
-  async function saveItem(o) {
-    const res = o.res || {};
-    const shown = res.lemma && res.lemmaGroups && res.lemmaGroups.length ? res.lemmaGroups : res.groups || [];
-    const item = {
-      text: o.text, words: o.words, lang: S.audio, phrase: o.words.length > 1,
-      gloss: shown.length ? shown[0].defs.slice(0, 2).map(d => d.text).join('; ') : null,
-      entry: res.found ? (res.lemma && res.lemmaGroups && res.lemmaGroups.length ? res.lemma : res.term) : null,
-      base: res.found && res.lemma ? res.lemma : null,     // "wesentliche" -> "wesentlich"; stored, not used yet
+  // What a lookup says about a saved item. gloss = the first two full definitions (kept as before);
+  // short_gloss + base + form_tag = the short standard meaning line ("gehen (past): go; leave").
+  function glossFields(res) {
+    res = res || {};
+    const shown = res.useLemma ? res.lemmaGroups : res.groups || [];
+    const senses = shown.flatMap(g => g.defs).filter(d => LombGloss.isSense(d.text) || res.phrase);
+    return {
+      gloss: senses.length ? senses.slice(0, 2).map(d => d.text).join('; ') : null,
+      entry: res.found ? (res.useLemma ? res.lemma : res.term) : null,
+      base: res.found && res.useLemma ? res.lemma : null,     // "energiereicher" -> "energiereich"
+      form_tag: res.found ? res.formTag || null : null,       // past, comparative, … (not case/gender)
+      short_gloss: res.found ? res.short || '' : '',           // '' = looked up, nothing usable
     };
+  }
+  async function saveItem(o) {
+    const item = Object.assign({ text: o.text, words: o.words, lang: S.audio, phrase: o.words.length > 1 }, glossFields(o.res));
     const key = LombSaved.savedKey(S.audio, o.text);
     const cur = (await chrome.storage.local.get(key))[key];
     const rec = LombSaved.upsertSaved(cur, item, sighting(o));
@@ -1041,6 +1174,41 @@
     btn.textContent = !n ? '☆ Save' : `★ Saved · ${n}×` + (here ? '' : ' · + this line');
     btn.title = !n ? 'Save to your list' : here ? 'Saved from this line' : 'Already saved; click to add this line too';
   }
+  // Saved items from before v0.11 have no short meaning line. Look them up again in the background,
+  // at most 5 a minute, and fill in base + form tag + short_gloss. A word Wiktionary does not answer
+  // for (offline, not found) is left for the next page load. Lists show the full gloss until then.
+  const BACKFILL_GAP = 12000;
+  async function backfillShortGloss() {
+    let queue;
+    try {
+      const all = await chrome.storage.local.get(null);
+      queue = Object.keys(all).filter(k => k.startsWith('s:') && LombSaved.isMerged(all[k]) && all[k].short_gloss == null);
+    } catch (e) { return; }
+    for (const key of queue) {
+      await new Promise(r => setTimeout(r, BACKFILL_GAP));
+      if (!chrome.runtime || !chrome.runtime.id) return;           // extension reloaded: this copy is stale
+      if (!settings.enabled) continue;
+      try {
+        const rec = (await chrome.storage.local.get(key))[key];
+        if (!rec || rec.short_gloss != null) continue;              // done meanwhile (another tab, a new save)
+        let res;
+        if (rec.phrase) {                                            // expressions: their list title (entry)
+          const term = rec.entry || rec.text, groups = await definitions(term, rec.lang);
+          res = finishLookup({ found: groups.length > 0, phrase: true, term, groups, lemma: null, lemmaGroups: [] });
+        } else res = await lookup(rec.text, rec.lang);
+        if (!res.found) continue;
+        const f = glossFields(res);
+        const now = (await chrome.storage.local.get(key))[key];
+        if (!now || now.short_gloss != null) continue;
+        await chrome.storage.local.set({ [key]: Object.assign({}, now, {
+          base: f.base, form_tag: f.form_tag, short_gloss: f.short_gloss,
+          gloss: now.gloss || f.gloss, entry: now.entry || f.entry,
+        }) });
+      } catch (e) {}
+    }
+  }
+  setTimeout(backfillShortGloss, 15000);
+
   async function saveAndMark(btn, o) {
     btn.disabled = true;
     try { showSaveState(btn, await saveItem(o), o); }
@@ -1086,6 +1254,7 @@
     // A word inside an expression opens the word; the expression is a "Part of" link away.
     panelList.addEventListener('click', e => {
       const w = e.target.closest('.lomb-sw') || e.target.closest('.lomb-ex');
+      if (w && e.shiftKey && w.classList.contains('lomb-sw')) { toggleSpick(w); return; }   // phrase picking
       if (w) { selectItem(w); return; }
       const row = e.target.closest('.lomb-row');
       if (row) seekToCue(Number(row.dataset.i));
@@ -1104,6 +1273,12 @@
       }
     });
     panelSel.addEventListener('click', e => {
+      const sp = e.target.closest('[data-spick]');
+      if (sp) {
+        if (sp.dataset.spick === 'clear') clearSpick();
+        else if (spick.res && !sp.disabled) saveSpick(sp);
+        return;
+      }
       const b = e.target.closest('[data-sel]');
       if (!b) return;
       if (b.dataset.sel === 'clear') clearSel(true);
@@ -1275,9 +1450,77 @@
     panelSaved.style.display = saved ? '' : 'none';
   }
 
+  // ---------- sidebar phrase picking: shift-click words in the transcript ----------
+  // Same idea as the overlay picks: the box above the transcript shows the phrase, its lookup and Save.
+  const spick = { spans: [], res: null, cueIdx: null, paused: false, seq: 0 };
+  const spickText = () => spick.spans.map(s => s.textContent.replace(/^[-'’]+|[-'’]+$/g, '')).join(' ');
+  const spickSave = () => {
+    const text = spickText();
+    return { text, words: tokenizeRaw(text), res: spick.res, cueIdx: spick.cueIdx, source: 'sidebar-phrase' };
+  };
+
+  function toggleSpick(span) {
+    const k = spick.spans.indexOf(span);
+    if (k >= 0) {
+      spick.spans.splice(k, 1);
+      span.classList.remove('picked');
+    } else {
+      if (!spick.spans.length) {
+        spick.cueIdx = Number(span.closest('.lomb-row').dataset.i);
+        const v = getVideo();
+        if (v && !v.paused) { v.pause(); spick.paused = true; }
+      }
+      span.classList.add('picked');
+      spick.spans.push(span);
+    }
+    spick.spans.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+    if (!spick.spans.length) clearSpick();
+    else renderSpick();
+  }
+
+  function clearSpick() {
+    spick.spans.forEach(s => s.classList.remove('picked'));
+    spick.spans = []; spick.res = null; spick.cueIdx = null; spick.seq++;
+    if (spick.paused) {
+      spick.paused = false;
+      const v = getVideo();
+      if (v && v.paused) v.play().catch(() => {});
+    }
+    renderSelBox(S.sel ? S.selRes : null);     // back to the word box if one is open, else hide
+  }
+
+  async function saveSpick(btn) {
+    const o = spickSave();
+    btn.disabled = true;
+    try { await saveItem(o); clearSpick(); }
+    catch (e) { btn.disabled = false; }
+  }
+
+  function renderSpick() {
+    if (!panelSel) return;
+    const text = spickText();
+    const seq = ++spick.seq;
+    const buttons = `<div class="lomb-sel-btns"><button class="lomb-save" data-spick="save" disabled>☆ Save phrase</button>` +
+      `<button class="lomb-icon" data-spick="clear">Clear</button></div>`;
+    panelSel.innerHTML = `<div class="lomb-tip-word">${esc(text)}</div><div class="lomb-tip-muted">Looking up…</div>` + buttons;
+    panelSel.style.display = '';
+    applyTab();
+    lookupPhrase(text).then(res => {
+      if (seq !== spick.seq || !spick.spans.length) return;
+      spick.res = res;
+      panelSel.innerHTML = renderDefinition(text, res, false) + buttons;
+      panelSel.style.display = '';
+      applyTab();
+      const btn = panelSel.querySelector('[data-spick="save"]');
+      btn.disabled = false;
+      syncSaveBtn(btn, spickSave());
+    });
+  }
+
   // ---------- sidebar: click a word or an underlined expression ----------
   // Shows its definition in a box above the transcript, with Save.
   async function selectItem(el) {
+    if (spick.spans.length) clearSpick();       // a plain click ends a phrase being picked
     const row = el.closest('.lomb-row');
     const i = Number(row.dataset.i);
     const isExpr = el.classList.contains('lomb-ex');
@@ -1303,7 +1546,7 @@
     const key = S.audio + '|expr|' + title;
     if (dictCache.has(key)) return dictCache.get(key);
     const groups = await definitions(title, S.audio);
-    const res = { found: !!groups.length, phrase: true, term: title, groups, lemma: null, lemmaGroups: [] };
+    const res = finishLookup({ found: !!groups.length, phrase: true, term: title, groups, lemma: null, lemmaGroups: [] });
     dictCache.set(key, res);
     return res;
   }
@@ -1418,7 +1661,7 @@
           (n > 1 ? `<span class="lomb-saved-count" title="Saved from ${n} lines">${n}×</span>` : '') +
           `<span class="lomb-saved-lang">${esc(langName(it.lang))}</span>` +
           `<button class="lomb-icon" data-del title="Remove">✕</button></div>` +
-        (it.gloss ? `<div class="lomb-saved-gloss">${esc(it.gloss)}</div>` : '') +
+        (LombSaved.savedMeaning(it) ? `<div class="lomb-saved-gloss" title="${esc(it.gloss || '')}">${esc(LombSaved.savedMeaning(it))}</div>` : '') +
         (open
           ? `<div class="lomb-saved-occs">${occs.map((o, i) => ({ o, i })).reverse().map(({ o, i }) => `<div class="lomb-saved-occ">${occLine(o, i)}</div>`).join('')}</div>`
           : occLine(latest, n - 1)) +

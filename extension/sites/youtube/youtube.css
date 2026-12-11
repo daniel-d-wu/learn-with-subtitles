@@ -1,5 +1,8 @@
 /* Lomb Input: overlay + transcript panel. */
 
+/* Words picked (shift-click) to build a phrase. */
+.lomb-w.picked, .lomb-sw.picked { background: rgba(79, 124, 255, 0.6); border-radius: 3px; }
+
 /* YouTube's own captions are replaced by the overlay. */
 /* Hidden while the Lomb overlay is on, and in sidebar-only mode ("Nothing" on the video).
    With "YouTube captions" chosen, YouTube's (or another tool's) captions show. */
@@ -137,6 +140,7 @@ html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !i
 .lomb-tip-word { font-size: 17px; font-weight: 600; }
 .lomb-tip-lemma { margin-top: 6px; }
 .lomb-tip-form { font-size: 13px; color: #606060; margin-top: 2px; }
+.lomb-tip-short { font-size: 14px; font-weight: 500; color: #0b57d0; margin: 1px 0 4px; }
 .lomb-tip-pos { font-size: 12px; font-style: italic; color: #606060; margin-top: 6px; }
 .lomb-tip ol { margin: 2px 0 0; padding-left: 20px; }
 .lomb-tip li { margin: 2px 0; }

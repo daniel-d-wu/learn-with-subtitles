@@ -1,15 +1,54 @@
 // Runs only on the dashboard page (GitHub Pages; its source is dashboard/ at the repo root). Hands the page the records kept in
-// chrome.storage so it can show them. Nothing is sent anywhere else: the page runs in
-// this browser and has no server.
+// chrome.storage so it can show them, and lets the page delete (and undo deleting) a saved word or phrase.
+// Nothing is sent anywhere else: the page runs in this browser and has no server.
+// core/saved.js is loaded before this file (LombSaved).
 (() => {
   const KEEP = ['x:', 't:', 'l:', 's:'];
+  const post = msg => window.postMessage(msg, location.origin);
   async function send() {
     const all = await chrome.storage.local.get(null);
     const records = Object.entries(all).filter(([k]) => KEEP.some(p => k.startsWith(p))).map(([, v]) => v);
-    window.postMessage({ __lomb: 'data', records }, location.origin);
+    post({ __lomb: 'data', records, canEdit: true });
   }
+
+  // Delete one saved word / phrase: every saved record of that language + form (old one-click records too).
+  // The removed records go back to the page so it can offer Undo.
+  async function del(lang, text) {
+    if (typeof text !== 'string' || !text.trim()) return;
+    const want = LombSaved.savedKey(lang, text);
+    const all = await chrome.storage.local.get(null);
+    const entries = {};
+    for (const [k, v] of Object.entries(all)) {
+      if (!k.startsWith('s:') || !v) continue;
+      if (k === want || (v.text && LombSaved.savedKey(v.lang, v.text) === want)) entries[k] = v;
+    }
+    const keys = Object.keys(entries);
+    if (keys.length) await chrome.storage.local.remove(keys);
+    post({ __lomb: 'deleted', text, entries });
+  }
+  // Undo: put back only saved records (keys starting with "s:").
+  async function restore(entries) {
+    if (!entries || typeof entries !== 'object') return;
+    const ok = {};
+    for (const [k, v] of Object.entries(entries)) {
+      if (typeof k === 'string' && k.startsWith('s:') && v && typeof v === 'object' && v.rec === 'saved') ok[k] = v;
+    }
+    if (Object.keys(ok).length) await chrome.storage.local.set(ok);
+  }
+
   window.addEventListener('message', e => {
-    if (e.source === window && e.data && e.data.__lomb === 'request') send();
+    if (e.source !== window || !e.data) return;
+    const m = e.data;
+    if (m.__lomb === 'request') send();
+    else if (m.__lomb === 'delete') del(m.lang, m.text);
+    else if (m.__lomb === 'restore') restore(m.entries);
+  });
+  // Keep the page in step with changes (a delete here, or a save in a YouTube tab).
+  let t = 0;
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'local' || !Object.keys(changes).some(k => k.startsWith('s:'))) return;
+    clearTimeout(t);
+    t = setTimeout(send, 150);
   });
   send();
 })();

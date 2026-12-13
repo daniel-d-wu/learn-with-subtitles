@@ -55,6 +55,11 @@
   .empty h2 { color: var(--ink); font-size: 16px; margin: 0 0 8px; }
   .note { color: var(--muted); font-size: 12px; margin-top: 10px; }
   a { color: var(--accent); }
+  .del { border: 0; background: none; color: var(--muted); cursor: pointer; font: inherit; padding: 0 4px; border-radius: 6px; }
+  .del:hover { color: #c5221f; background: var(--bg); }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; gap: 14px; align-items: center;
+           padding: 10px 16px; border-radius: 10px; background: #323232; color: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.3); }
+  .toast button { border: 0; background: none; color: #ffb27a; font: inherit; font-weight: 600; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -94,6 +99,7 @@
 
     <div class="wrap"><table id="tbl"><thead></thead><tbody></tbody></table></div>
     <div class="more" id="more" hidden><button class="btn" id="more-btn">Show more</button></div>
+    <div class="toast" id="toast" hidden><span id="toast-msg"></span><button id="toast-undo">Undo</button></div>
     <p class="note">Words are counted as written in the subtitles, so different forms (<i>geht</i>, <i>ging</i>) are
       counted separately for now. A word counts as heard when its subtitle line overlaps a part of the video you watched.</p>
   </div>
@@ -116,6 +122,7 @@
   const WORD = /[\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*/gu;
 
   let D = null;                     // computed data
+  let canEdit = false;              // live data from an extension that can delete saved items
   const V = { tab: 'words', lang: '', q: '', looked: false, saved: false, sort: 'heard', dir: -1, shown: PAGE };
 
   // ---------- compute ----------
@@ -250,16 +257,18 @@
         : '<tr><td colspan="8" class="empty">No words match.</td></tr>';
       $('more').hidden = r.length <= V.shown;
     } else {
-      head.innerHTML = '<tr>' + SCOLS.map(([, l, c]) => `<th class="${c || ''}">${l}</th>`).join('') + '</tr>';
+      head.innerHTML = '<tr>' + SCOLS.map(([, l, c]) => `<th class="${c || ''}">${l}</th>`).join('') +
+        (canEdit ? '<th></th>' : '') + '</tr>';
       const r = rowsSaved();
-      body.innerHTML = r.length ? r.map(s => `<tr>
+      body.innerHTML = r.length ? r.map((s, i) => `<tr>
         <td class="w">${esc(s.text)}${s.phrase ? ' <span class="tag">phrase</span>' : ''}</td>
         <td><span class="tag">${esc(langName(s.lang))}</span></td>
         <td title="${esc(s.gloss || '')}">${esc(LombSaved.savedMeaning(s))}</td>
         <td class="n">${s.save_count > 1 ? s.save_count + '×' : '1'}</td>
         <td>${esc(s.saved_on || '')}</td>
-        <td class="ex">${highlight(s.cue_text, s.text)}${s.title ? `<br><span class="tag">${esc(s.title)}</span>` : ''}</td></tr>`).join('')
-        : '<tr><td colspan="6" class="empty">Nothing saved yet. Use ☆ Save in the video sidebar.</td></tr>';
+        <td class="ex">${highlight(s.cue_text, s.text)}${s.title ? `<br><span class="tag">${esc(s.title)}</span>` : ''}</td>` +
+        (canEdit ? `<td><button class="del" data-del="${i}" title="Delete “${esc(s.text)}” from saved">✕</button></td>` : '') + `</tr>`).join('')
+        : `<tr><td colspan="${canEdit ? 7 : 6}" class="empty">Nothing saved yet. Use ☆ Save in the video sidebar.</td></tr>`;
       $('more').hidden = true;
     }
   }
@@ -270,7 +279,8 @@
     $('sub').textContent = `Every word you've heard in videos you watched with the extension · ${from}`;
     $('lang').innerHTML = '<option value="">All languages</option>' +
       D.langs.map(l => `<option value="${esc(l)}">${esc(langName(l))}</option>`).join('');
-    if (D.langs.length === 1) { V.lang = D.langs[0]; $('lang').value = V.lang; }
+    if (D.langs.length === 1) V.lang = D.langs[0];
+    $('lang').value = V.lang;           // keep the chosen language when the data refreshes
     render();
   }
 
@@ -282,6 +292,28 @@
     if (V.sort === k) V.dir = -V.dir; else { V.sort = k; V.dir = ['display', 'lang', 'first', 'example'].includes(k) ? 1 : -1; }
     V.shown = PAGE; render();
   });
+  // Delete a saved word / phrase (live data only): the extension removes it and sends back what it
+  // removed, so Undo can put it back.
+  document.querySelector('#tbl tbody').addEventListener('click', e => {
+    const b = e.target.closest('[data-del]');
+    if (!b || !canEdit) return;
+    const s = rowsSaved()[Number(b.dataset.del)];
+    if (s) window.postMessage({ __lomb: 'delete', lang: s.lang, text: s.text }, location.origin);
+  });
+  let undo = null, toastTimer = 0;
+  function toast(text, entries) {
+    undo = entries && Object.keys(entries).length ? entries : null;
+    $('toast-msg').textContent = undo ? `Deleted “${text}”` : `“${text}” was already gone`;
+    $('toast-undo').hidden = !undo;
+    $('toast').hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { $('toast').hidden = true; undo = null; }, 8000);
+  }
+  $('toast-undo').onclick = () => {
+    if (undo) window.postMessage({ __lomb: 'restore', entries: undo }, location.origin);
+    undo = null; $('toast').hidden = true; clearTimeout(toastTimer);
+  };
+
   $('tab-words').onclick = () => { V.tab = 'words'; render(); };
   $('tab-saved').onclick = () => { V.tab = 'saved'; render(); };
   $('lang').onchange = e => { V.lang = e.target.value; V.shown = PAGE; render(); };
@@ -306,14 +338,18 @@
     if (!f) return;
     const text = await f.text();
     const recs = text.split(/\r?\n/).filter(Boolean).map(l => { try { return JSON.parse(l); } catch { return null; } });
+    canEdit = false;                  // a file can't be edited from here
     show(recs, `loaded from ${f.name}`);
   };
 
   // The extension's bridge script answers with the records kept in Chrome (nothing leaves the browser).
   let live = false;
   window.addEventListener('message', e => {
-    if (e.source !== window || !e.data || e.data.__lomb !== 'data' || !Array.isArray(e.data.records)) return;
+    if (e.source !== window || !e.data) return;
+    if (e.data.__lomb === 'deleted') { toast(String(e.data.text || ''), e.data.entries); return; }
+    if (e.data.__lomb !== 'data' || !Array.isArray(e.data.records)) return;
     live = true;
+    canEdit = !!e.data.canEdit;       // older extensions don't support deleting from here
     show(e.data.records, 'live from the extension');
   });
   const ask = () => window.postMessage({ __lomb: 'request' }, location.origin);

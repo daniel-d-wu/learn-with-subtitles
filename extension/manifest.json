@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Lomb Input - YouTube",
-  "version": "0.11.0",
+  "version": "0.11.1",
   "description": "Subtitle overlay and transcript panel for YouTube that logs which parts of each video you watched, tagged by spoken language.",
   "permissions": [
     "storage",
@@ -29,6 +29,7 @@
       "js": [
         "core/saved.js",
         "core/gloss.js",
+        "core/sentences.js",
         "sites/youtube/youtube.js"
       ],
       "css": [
@@ -41,6 +42,7 @@
         "https://daniel-d-wu.github.io/learn-with-subtitles/*"
       ],
       "js": [
+        "core/saved.js",
         "dashboard_bridge.js"
       ],
       "run_at": "document_idle"

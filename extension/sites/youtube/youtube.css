@@ -145,6 +145,7 @@ html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !i
 .lomb-tip ol { margin: 2px 0 0; padding-left: 20px; }
 .lomb-tip li { margin: 2px 0; }
 .lomb-tip-muted { color: #606060; margin-top: 4px; }
+.lomb-tip-hint { font-size: 11px; color: #808080; margin-top: 6px; }
 .lomb-tip-src { display: inline-block; margin-top: 8px; font-size: 11px; color: #1a73e8; text-decoration: none; }
 
 /* ---------- sidebar: words, selection, tabs, saved ---------- */
@@ -197,6 +198,10 @@ html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !i
 .lomb-saved-occ { padding: 3px 0 3px 8px; border-left: 2px solid var(--yt-spec-10-percent-layer, rgba(127, 127, 127, 0.25)); margin-top: 4px; }
 .lomb-saved-more { margin-top: 4px; padding: 0; border: 0; background: none; font: 12px "Roboto", "Arial", sans-serif; color: var(--yt-spec-text-secondary, #606060); cursor: pointer; }
 .lomb-saved-more:hover { text-decoration: underline; }
+.lomb-saved-del:hover { color: #c5221f; }
+.lomb-saved-undo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 10px;
+  padding: 6px 10px; border-radius: 8px; background: #323232; color: #fff; font-size: 13px; }
+.lomb-saved-undo .lomb-icon { color: #8ab4f8; font-weight: 600; }
 
 /* ---------- compact sidebar (v0.7) ---------- */
 .lomb-panel { font-size: 13px; }

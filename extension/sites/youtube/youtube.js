@@ -53,6 +53,7 @@
   // ---------- settings ----------
   const settings = {
     enabled: true, overlay: true, sidebar: true, second: true, secondLang: 'en', autopause: false,
+    sentences: true,      // join subtitle lines into full sentences (when the subtitles have punctuation)
     hoverDict: true,      // hover a word in the overlay: pause + definition
     ytCaptions: false,    // Lomb overlay off + sidebar on: show YouTube's own captions (false = nothing on the video)
     panelFloat: null,     // null = docked in YouTube's right column; {x, y, w, h} = floating
@@ -74,8 +75,9 @@
   // React live to the popup's on/off switch (and other setting changes).
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local' || !changes.settings) return;
-    const wasOn = settings.enabled;
+    const wasOn = settings.enabled, wasSentences = settings.sentences;
     Object.assign(settings, changes.settings.newValue || {}, { autopause: settings.autopause });
+    if (settings.sentences !== wasSentences) rebuildCues();
     if (wasOn && !settings.enabled) startVideo(null);       // save, then switch everything off
     if (!wasOn && settings.enabled) S.vid = undefined;      // next tick starts fresh
     if (showsUi() && !S.track) S.enableTries = 0;           // UI turned back on: load the track
@@ -93,7 +95,9 @@
     chosen: null,         // { lang, kind } the player was asked to load
     pending: {},          // subtitle files that arrived before the language was known
     track: null,          // { lang, kind, name }
-    cues: [],             // [{s, e, t}]
+    raw: [],              // [{s, e, t}] the track's lines as YouTube splits them (stored as is)
+    cues: [],             // [{s, e, t}] lines shown: raw, or joined into sentences (see rebuildCues)
+    joined: false,        // cues are sentences (not raw lines)
     second: [],           // translation cues, display only (never stored)
     seen: new Set(),      // indices of cues overlapped by a watched range
     curIdx: -1,
@@ -231,7 +235,7 @@
     if (tlang) {
       if (tlang === settings.secondLang && base(lang) === S.audio) {
         const cues = parseAny(body, kind === 'asr');
-        if (cues.length) S.second = cues;
+        if (cues.length) { S.second = cues; ovText = null; }
       }
       return;
     }
@@ -246,24 +250,53 @@
       return;
     }
     if (S.track && S.track.kind === 'manual' && kind === 'asr') return;   // keep creator-uploaded
-    if (S.track && S.track.kind === kind && S.track.lang === lang && S.cues.length === cues.length) return;
+    if (S.track && S.track.kind === kind && S.track.lang === lang && S.raw.length === cues.length) return;
 
     S.track = { lang, kind, name: q.get('name') || '' };
     S.trackUrl = u.href;
-    S.cues = cues;
-    S.seen = new Set();
-    S.curIdx = -1;
+    S.raw = cues;
     if (S.exp) {
       S.exp.text_source = 'live_track';
       S.exp.track_lang = lang;
       S.exp.track_kind = kind;
-      for (const r of S.exp.ranges) markRange(r[0], r[1]);
     }
-    saveTrack(vid, S.track, cues);
+    saveTrack(vid, S.track, cues);              // the track is stored as YouTube's lines, never as sentences
     setActive(true);
+    rebuildCues();
+    requestSecond(u);
+  }
+
+  // What is shown (overlay, transcript, auto-pause, A / D) = S.cues: YouTube's lines (S.raw), or those
+  // lines joined into full sentences (core/sentences.js) when "Full sentences" is on and the track has
+  // punctuation. Rebuilt when the track arrives or the setting changes; line indexes change then, so
+  // picks, the selected word and auto-pause state are reset.
+  function rebuildCues() {
+    S.cues = settings.sentences ? LombSentences.toSentences(S.raw) : S.raw;
+    S.joined = S.cues !== S.raw;
+    S.seen = new Set();
+    S.curIdx = -1; S.apArm = -1; S.apDone = -1;
+    dropPicks(true);
+    S.sel = null; S.selEl = null; S.selRes = null; S.selSeq++;
+    if (hover.open) closeHover();
+    ovText = null;                              // redraw the overlay line
+    if (S.exp) for (const r of S.exp.ranges) markRange(r[0], r[1]);
+    S.expr = null;
     renderPanelList();
     markExpressions();
-    requestSecond(u);
+  }
+
+  // Translation line for display line i. With full sentences, it is every translated YouTube line whose
+  // middle falls inside the sentence (the translation track has YouTube's line timings), joined.
+  function secondText(i, t) {
+    if (!S.second.length) return '';
+    if (!S.joined) { const j = cueAt(S.second, t); return j >= 0 ? S.second[j].t : ''; }
+    const c = S.cues[i];
+    if (!c) return '';
+    if (c.secFor !== S.second) {
+      c.sec = S.second.filter(x => { const m = (x.s + x.e) / 2; return m >= c.s && m < c.e; }).map(x => x.t).join(' ');
+      c.secFor = S.second;
+    }
+    return c.sec;
   }
 
   function requestSecond(u) {
@@ -341,9 +374,10 @@
     S.exp = vid ? newExposure(vid) : null;
     S.cur = null; S.lastVt = null; S.lastWall = null;
     S.audio = null; S.langStatus = ''; S.lastTracks = []; S.chosen = null; S.pending = {};
-    S.track = null; S.trackUrl = null; S.cues = []; S.second = []; S.seen = new Set();
+    S.track = null; S.trackUrl = null; S.raw = []; S.cues = []; S.joined = false; S.second = []; S.seen = new Set();
     S.sel = null; S.selEl = null; S.selRes = null; S.selSeq++; S.selPaused = false; S.expr = null; S.exprList = null; S.slang = null;
     S.curIdx = -1; S.apArm = -1; S.apDone = -1; S.enableTries = 0; S.nextEnable = 0;
+    dropPicks(false);                           // picks point at lines of the old video
     setActive(false);
   }
 
@@ -431,9 +465,10 @@
   }
 
   // exprs: expressions found in this line ([{ from, to, title }] word indexes), highlighted too.
-  function renderMain(text, exprs, key) {
+  function renderMain(text, exprs, key, cueIdx) {
     ovText = key;
     ovMain.textContent = '';
+    ovMain.dataset.cue = cueIdx;                // which line this is, for phrase picks across lines
     let last = 0, wi = 0, host = ovMain, ex = null;
     for (const m of text.matchAll(WORD_RE)) {
       const startEx = (exprs || []).find(x => x.from === wi);
@@ -447,6 +482,7 @@
       }
       const w = document.createElement('span');
       w.className = 'lomb-w';
+      w.dataset.wi = wi;
       w.textContent = m[0];
       host.append(w);
       last = m.index + m[0].length;
@@ -459,10 +495,15 @@
   function setOverlay(main, second, cueIdx) {
     if (!overlay) return;
     if (hover.open) return;                   // keep the line steady while a definition is open
-    if (pick.spans.length) return;            // …and while words are being picked for a phrase
     const exprs = cueIdx >= 0 && S.expr ? S.expr[cueIdx] : null;
-    const key = main + '|' + (exprs ? exprs.length : 0);
-    if (ovText !== key) renderMain(main, exprs, key);
+    const key = cueIdx + '|' + main + '|' + (exprs ? exprs.length : 0);
+    if (ovText !== key) {
+      renderMain(main, exprs, key, cueIdx);
+      if (pick.items.length) {                // a phrase being picked: keep its words marked on every line
+        markPicked();
+        if (pick.tip) placeTip(pickAnchor(), pick.tip);
+      }
+    }
     const sec = settings.second ? second : '';
     if (ovSecond.textContent !== sec) ovSecond.textContent = sec;
     overlay.classList.toggle('lomb-empty', !main && !sec);
@@ -498,12 +539,21 @@
       if (!ov.contains(e.relatedTarget)) closeHover();
     });
     // Shift-click words to build a phrase (they may have gaps; the phrase keeps their order).
+    // mousedown: keep shift-click from extending the browser's text selection.
+    ov.addEventListener('mousedown', e => {
+      if (e.shiftKey && e.target.closest('.lomb-w')) { e.preventDefault(); clearTextSelection(); }
+    });
     ov.addEventListener('click', e => {
       const w = e.target.closest('.lomb-w');
       if (!w || !e.shiftKey) return;
       e.preventDefault();
       togglePick(w);
     });
+  }
+
+  function clearTextSelection() {
+    const s = window.getSelection();
+    if (s && !s.isCollapsed) s.removeAllRanges();
   }
 
   function openWord(span) {
@@ -547,37 +597,63 @@
   }
 
   // ---------- phrase picking: shift-click words in the overlay ----------
-  // Picked words can have gaps ("take … into account"); the phrase is them in line order.
-  // Saving goes through saveItem(), so a phrase is stored like any other saved item (phrase: true).
-  const pick = { spans: [], tip: null, res: null, cueIdx: null, paused: false, seq: 0 };
+  // Picked words can have gaps ("take … into account") and can come from several lines: each
+  // pick is remembered as { cue, wi, word } (line index, word index in the line), so the overlay
+  // may move on to the next line (A / D, or playing) and the picks survive. The phrase is the
+  // picks in line order. Saving goes through saveItem(), like any other saved item (phrase: true).
+  const pick = { items: [], tip: null, res: null, paused: false, seq: 0 };
   const phraseCache = new Map();
 
   const pickWord = span => span.textContent.replace(/^[-'’]+|[-'’]+$/g, '');
-  const pickText = () => pick.spans.map(pickWord).join(' ');
-  const pickSave = () => {
-    const text = pickText();
-    return { text, words: tokenizeRaw(text), res: pick.res, cueIdx: pick.cueIdx, source: 'overlay-phrase' };
+  const byPos = (a, b) => a.cue - b.cue || a.wi - b.wi;
+  const itemsText = items => items.map(x => x.word).join(' ');
+  // The occurrence of a phrase: its first line (time, cue_idx) and, if it spans lines, the last one.
+  const itemsSave = (items, res, source) => {
+    const text = itemsText(items);
+    return { text, words: tokenizeRaw(text), res, cueIdx: items[0].cue, cueEnd: items[items.length - 1].cue, source };
   };
+  const pickText = () => itemsText(pick.items);
+  const pickSave = () => itemsSave(pick.items, pick.res, 'overlay-phrase');
+
+  // Add or remove one word. Returns false if the span is not a word of a known line.
+  function toggleItem(items, cue, span) {
+    const wi = Number(span.dataset.wi);
+    if (!(cue >= 0) || !(wi >= 0)) return false;
+    const k = items.findIndex(x => x.cue === cue && x.wi === wi);
+    if (k >= 0) items.splice(k, 1);
+    else { items.push({ cue, wi, word: pickWord(span) }); items.sort(byPos); }
+    return true;
+  }
 
   function togglePick(span) {
-    const i = pick.spans.indexOf(span);
-    if (i >= 0) pick.spans.splice(i, 1);
-    else {
-      if (!pick.spans.length) {
-        const v = getVideo();
-        if (v && !v.paused) { v.pause(); pick.paused = true; }
-        const ci = v ? cueAt(S.cues, v.currentTime) : -1;
-        pick.cueIdx = ci >= 0 ? ci : null;
-      }
-      pick.spans.push(span);
+    const cue = ovMain ? Number(ovMain.dataset.cue) : -1;
+    const first = !pick.items.length;
+    if (!toggleItem(pick.items, cue, span)) return;
+    if (first && pick.items.length) {
+      const v = getVideo();
+      if (v && !v.paused) { v.pause(); pick.paused = true; }
     }
-    pick.spans.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
     renderPick();
   }
 
+  // Highlight the picked words of the line the overlay shows now.
+  function markPicked() {
+    if (!ovMain) return;
+    const cue = Number(ovMain.dataset.cue);
+    ovMain.querySelectorAll('.lomb-w').forEach(w =>
+      w.classList.toggle('picked', pick.items.some(x => x.cue === cue && x.wi === Number(w.dataset.wi))));
+  }
+
+  // Forget phrase picks (their line indexes are stale). resume: play again if a pick paused the video.
+  function dropPicks(resume) {
+    if (resume && (pick.items.length || spick.items.length)) { clearPick(); clearSpick(); return; }
+    for (const p of [pick, spick]) { p.items = []; p.res = null; p.paused = false; p.seq++; }
+    if (pick.tip) { pick.tip.remove(); pick.tip = null; }
+  }
+
   function clearPick() {
-    pick.spans = []; pick.res = null; pick.cueIdx = null; pick.seq++;
-    if (ovMain) ovMain.querySelectorAll('.lomb-w.picked').forEach(e => e.classList.remove('picked'));
+    pick.items = []; pick.res = null; pick.seq++;
+    markPicked();
     if (pick.tip) { pick.tip.remove(); pick.tip = null; }
     if (pick.paused) {
       pick.paused = false;
@@ -606,11 +682,16 @@
     }, fail);
   }
 
+  // The picked word shown on screen nearest the end of the phrase (to anchor the box), or the line.
+  function pickAnchor() {
+    const shown = [...ovMain.querySelectorAll('.lomb-w.picked')];
+    return shown.length ? shown[shown.length - 1] : ovMain;
+  }
+
   function renderPick() {
     if (!overlay) return;
-    ovMain.querySelectorAll('.lomb-w.picked').forEach(e => e.classList.remove('picked'));
-    if (!pick.spans.length) { clearPick(); return; }
-    pick.spans.forEach(s => s.classList.add('picked'));
+    if (!pick.items.length) { clearPick(); return; }
+    markPicked();
     if (!pick.tip) {
       pick.tip = document.createElement('div');
       pick.tip.className = 'lomb-tip lomb-pick-tip';
@@ -625,14 +706,15 @@
     const text = pickText();
     const seq = ++pick.seq;
     const buttons = `<div class="lomb-sel-btns"><button class="lomb-save" data-pick="save" disabled>☆ Save phrase</button>` +
-      `<button class="lomb-icon" data-pick="clear">Clear</button></div>`;
+      `<button class="lomb-icon" data-pick="clear">Clear</button></div>` +
+      `<div class="lomb-tip-hint">Shift-click more words · A / D: previous / next line</div>`;
     pick.tip.innerHTML = `<div class="lomb-tip-word">${esc(text)}</div><div class="lomb-tip-muted">Looking up…</div>` + buttons;
-    placeTip(pick.spans[pick.spans.length - 1]);
+    placeTip(pickAnchor(), pick.tip);
     lookupPhrase(text).then(res => {
       if (seq !== pick.seq || !pick.tip) return;
       pick.res = res;
       pick.tip.innerHTML = renderDefinition(text, res, false) + buttons;
-      placeTip(pick.spans[pick.spans.length - 1]);
+      placeTip(pickAnchor(), pick.tip);
       const btn = pick.tip.querySelector('[data-pick="save"]');
       btn.disabled = false;
       syncSaveBtn(btn, pickSave());
@@ -640,18 +722,18 @@
   }
 
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && pick.spans.length) clearPick();
-    if (e.key === 'Escape' && spick.spans.length) clearSpick();
+    if (e.key === 'Escape' && pick.items.length) clearPick();
+    if (e.key === 'Escape' && spick.items.length) clearSpick();
   });
 
-  function placeTip(span) {
-    if (!hover.tip || !overlay) return;
+  function placeTip(span, tip = hover.tip) {
+    if (!tip || !overlay || !span) return;
     const o = overlay.getBoundingClientRect(), r = span.getBoundingClientRect();
-    const tw = hover.tip.offsetWidth;
+    const tw = tip.offsetWidth;
     let left = r.left - o.left + r.width / 2 - tw / 2;
     left = Math.max(-o.left + 8, Math.min(left, window.innerWidth - o.left - tw - 8));
-    hover.tip.style.left = left + 'px';
-    hover.tip.style.bottom = (o.bottom - r.top + 8) + 'px';
+    tip.style.left = left + 'px';
+    tip.style.bottom = (o.bottom - r.top + 8) + 'px';
   }
 
   function closeHover() {
@@ -1122,7 +1204,8 @@
   // ---------- saved words / phrases ----------
   // s:<lang>:<form> -> one saved word form or phrase (see core/saved.js). Saving it again
   // from another line adds that sighting to the same record instead of a new row.
-  // o: { text, words, res, cueIdx, source }
+  // o: { text, words, res, cueIdx, cueEnd?, source }. A phrase picked across lines has cueEnd
+  // (its last line); its cue_text is the lines from first to last, joined.
   function sighting(o) {
     const ci = o.cueIdx;
     return {
@@ -1131,8 +1214,19 @@
       title: (S.exp && S.exp.title) || document.title.replace(/^\(\d+\)\s*/, '').replace(/\s*-\s*YouTube$/, ''),
       exp_id: S.exp ? S.exp.exp_id : null,
       vt: ci != null && S.cues[ci] ? r3(S.cues[ci].s) : null,
-      cue_idx: ci, cue_text: ci != null && S.cues[ci] ? S.cues[ci].t : null,
+      cue_idx: ci, cue_text: ci != null && S.cues[ci] ? linesText(ci, o.cueEnd) : null,
     };
+  }
+  const MAX_CUE_LINES = 4;
+  function linesText(first, last) {
+    if (last == null || last <= first) return S.cues[first].t;
+    const t = i => (S.cues[i] ? S.cues[i].t : '');
+    if (last - first < MAX_CUE_LINES) {
+      const out = [];
+      for (let i = first; i <= last; i++) out.push(t(i));
+      return out.join(' ');
+    }
+    return t(first) + ' … ' + t(last);        // far-apart lines: just the ends
   }
   // What a lookup says about a saved item. gloss = the first two full definitions (kept as before);
   // short_gloss + base + form_tag = the short standard meaning line ("gehen (past): go; leave").
@@ -1259,6 +1353,11 @@
       const row = e.target.closest('.lomb-row');
       if (row) seekToCue(Number(row.dataset.i));
     });
+    // Shift-click normally extends the browser's text selection (a blue band across the transcript).
+    // Stop that on words only, so picking a phrase marks just the picked words.
+    panelList.addEventListener('mousedown', e => {
+      if (e.shiftKey && e.target.closest('.lomb-sw')) { e.preventDefault(); clearTextSelection(); }
+    });
     // Hover an expression or a word in the sidebar = definition, without pausing.
     panelList.addEventListener('mouseover', e => {
       const w = e.target.closest('.lomb-sw') || e.target.closest('.lomb-ex');
@@ -1286,10 +1385,11 @@
       if (b.dataset.sel === 'save' && S.sel && !b.disabled) saveAndMark(b, selSave());
     });
     panelSaved.addEventListener('click', e => {
+      if (e.target.closest('[data-undo]')) { undoDelete(); return; }
       const item = e.target.closest('[data-key]');
       const found = item && savedItems.find(x => x.key === item.dataset.key);
       if (!found) return;
-      if (e.target.closest('[data-del]')) { chrome.storage.local.remove(found.keys); return; }
+      if (e.target.closest('[data-del]')) { deleteSaved(found); return; }
       if (e.target.closest('[data-more]')) {
         if (savedOpen.has(found.key)) savedOpen.delete(found.key); else savedOpen.add(found.key);
         renderSaved();
@@ -1410,7 +1510,7 @@
     const ranges = S.exp ? mergeRanges(S.exp.ranges) : [];
     const watched = ranges.reduce((a, r) => a + (r[1] - r[0]), 0);
     const nExpr = S.expr ? S.expr.reduce((a, x) => a + x.length, 0) : 0;
-    const trackLabel = S.track ? langName(S.audio) + (S.track.kind === 'asr' ? ' · auto' : '') : 'Loading…';
+    const trackLabel = S.track ? langName(S.audio) + (S.track.kind === 'asr' ? ' · auto' : '') + (S.joined ? ' · sentences' : '') : 'Loading…';
     const secondLabel = (settings.secondLang || 'en').toUpperCase();
     const btn = (key, label, tip) =>
       `<button class="lomb-btn${settings[key] ? ' on' : ''}" data-toggle="${key}" title="${tip}">${label}</button>`;
@@ -1446,41 +1546,43 @@
     if (!panel) return;
     const saved = S.tab === 'saved';
     panelList.style.display = saved ? 'none' : '';
-    panelSel.style.display = saved || !S.sel ? 'none' : '';
+    panelSel.style.display = saved || !(S.sel || spick.items.length) ? 'none' : '';
     panelSaved.style.display = saved ? '' : 'none';
   }
 
   // ---------- sidebar phrase picking: shift-click words in the transcript ----------
-  // Same idea as the overlay picks: the box above the transcript shows the phrase, its lookup and Save.
-  const spick = { spans: [], res: null, cueIdx: null, paused: false, seq: 0 };
-  const spickText = () => spick.spans.map(s => s.textContent.replace(/^[-'’]+|[-'’]+$/g, '')).join(' ');
-  const spickSave = () => {
-    const text = spickText();
-    return { text, words: tokenizeRaw(text), res: spick.res, cueIdx: spick.cueIdx, source: 'sidebar-phrase' };
-  };
+  // Same idea as the overlay picks (words from any lines, kept as { cue, wi, word }): the box
+  // above the transcript shows the phrase, its lookup and Save.
+  const spick = { items: [], res: null, paused: false, seq: 0 };
+  const spickText = () => itemsText(spick.items);
+  const spickSave = () => itemsSave(spick.items, spick.res, 'sidebar-phrase');
 
   function toggleSpick(span) {
-    const k = spick.spans.indexOf(span);
-    if (k >= 0) {
-      spick.spans.splice(k, 1);
-      span.classList.remove('picked');
-    } else {
-      if (!spick.spans.length) {
-        spick.cueIdx = Number(span.closest('.lomb-row').dataset.i);
-        const v = getVideo();
-        if (v && !v.paused) { v.pause(); spick.paused = true; }
-      }
-      span.classList.add('picked');
-      spick.spans.push(span);
+    const row = span.closest('.lomb-row');
+    const first = !spick.items.length;
+    if (!row || !toggleItem(spick.items, Number(row.dataset.i), span)) return;
+    if (first && spick.items.length) {
+      const v = getVideo();
+      if (v && !v.paused) { v.pause(); spick.paused = true; }
     }
-    spick.spans.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
-    if (!spick.spans.length) clearSpick();
+    markSpicked();
+    if (!spick.items.length) clearSpick();
     else renderSpick();
   }
 
+  // Highlight picked words in the transcript (also after its rows are rebuilt).
+  function markSpicked() {
+    if (!panelList) return;
+    panelList.querySelectorAll('.lomb-sw.picked').forEach(s => s.classList.remove('picked'));
+    for (const x of spick.items) {
+      const w = panelRows[x.cue] && panelRows[x.cue].querySelector(`.lomb-sw[data-wi="${x.wi}"]`);
+      if (w) w.classList.add('picked');
+    }
+  }
+
   function clearSpick() {
-    spick.spans.forEach(s => s.classList.remove('picked'));
-    spick.spans = []; spick.res = null; spick.cueIdx = null; spick.seq++;
+    spick.items = []; spick.res = null; spick.seq++;
+    markSpicked();
     if (spick.paused) {
       spick.paused = false;
       const v = getVideo();
@@ -1506,7 +1608,7 @@
     panelSel.style.display = '';
     applyTab();
     lookupPhrase(text).then(res => {
-      if (seq !== spick.seq || !spick.spans.length) return;
+      if (seq !== spick.seq || !spick.items.length) return;
       spick.res = res;
       panelSel.innerHTML = renderDefinition(text, res, false) + buttons;
       panelSel.style.display = '';
@@ -1520,7 +1622,7 @@
   // ---------- sidebar: click a word or an underlined expression ----------
   // Shows its definition in a box above the transcript, with Save.
   async function selectItem(el) {
-    if (spick.spans.length) clearSpick();       // a plain click ends a phrase being picked
+    if (spick.items.length) clearSpick();       // a plain click ends a phrase being picked
     const row = el.closest('.lomb-row');
     const i = Number(row.dataset.i);
     const isExpr = el.classList.contains('lomb-ex');
@@ -1643,16 +1745,33 @@
     renderSaved();
     renderPanelHeader();
   }
+  // Delete a saved word / phrase (all its storage keys), with an Undo bar for a few seconds.
+  let lastDeleted = null;               // { text, entries: { key: record }, timer }
+  async function deleteSaved(found) {
+    const entries = await chrome.storage.local.get(found.keys);
+    if (lastDeleted) clearTimeout(lastDeleted.timer);
+    lastDeleted = { text: found.rec.text, entries, timer: setTimeout(() => { lastDeleted = null; renderSaved(); }, 8000) };
+    await chrome.storage.local.remove(found.keys);   // onChanged -> refreshSaved() -> renderSaved()
+  }
+  async function undoDelete() {
+    if (!lastDeleted) return;
+    clearTimeout(lastDeleted.timer);
+    const { entries } = lastDeleted;
+    lastDeleted = null;
+    await chrome.storage.local.set(entries);
+  }
+  const undoBar = () => lastDeleted
+    ? `<div class="lomb-saved-undo">Deleted “${esc(lastDeleted.text)}”<button class="lomb-icon" data-undo>Undo</button></div>` : '';
   const occLine = (o, i) =>
     (o.cue_text ? `<div class="lomb-saved-cue">“${esc(o.cue_text)}”</div>` : '') +
     `<div class="lomb-saved-src" data-jump="${i}" title="Play this moment">▶ ${esc(o.title || o.vid)}${o.vt != null ? ' · ' + fmtTime(o.vt) : ''}</div>`;
   function renderSaved() {
     if (!panelSaved) return;
     if (!savedItems.length) {
-      panelSaved.innerHTML = `<div class="lomb-saved-empty">Nothing saved yet. Click words in the transcript (several for a phrase), or hover a word in the subtitles, then press ☆ Save.</div>`;
+      panelSaved.innerHTML = undoBar() + `<div class="lomb-saved-empty">Nothing saved yet. Click words in the transcript (shift-click several for a phrase), or hover a word in the subtitles, then press ☆ Save.</div>`;
       return;
     }
-    panelSaved.innerHTML = savedItems.map(({ key, rec: it }) => {
+    panelSaved.innerHTML = undoBar() + savedItems.map(({ key, rec: it }) => {
       const occs = it.occurrences, n = occs.length, open = savedOpen.has(key);
       const latest = occs[n - 1];
       return `<div class="lomb-saved-item" data-key="${esc(key)}">` +
@@ -1660,7 +1779,7 @@
           (it.entry && it.entry.toLowerCase() !== it.text.toLowerCase() ? `<span class="lomb-saved-entry">→ ${esc(it.entry)}</span>` : '') +
           (n > 1 ? `<span class="lomb-saved-count" title="Saved from ${n} lines">${n}×</span>` : '') +
           `<span class="lomb-saved-lang">${esc(langName(it.lang))}</span>` +
-          `<button class="lomb-icon" data-del title="Remove">✕</button></div>` +
+          `<button class="lomb-icon lomb-saved-del" data-del title="Delete “${esc(it.text)}” from saved">✕</button></div>` +
         (LombSaved.savedMeaning(it) ? `<div class="lomb-saved-gloss" title="${esc(it.gloss || '')}">${esc(LombSaved.savedMeaning(it))}</div>` : '') +
         (open
           ? `<div class="lomb-saved-occs">${occs.map((o, i) => ({ o, i })).reverse().map(({ o, i }) => `<div class="lomb-saved-occ">${occLine(o, i)}</div>`).join('')}</div>`
@@ -1720,6 +1839,7 @@
       panelRows.push(row);
     });
     panelList.appendChild(frag);
+    markSpicked();
     applyTab();
   }
 
@@ -1758,6 +1878,7 @@
     if (!v || i < 0 || i >= S.cues.length) return;
     v.currentTime = S.cues[i].s + 0.01;
     S.apArm = -1; S.apDone = -1;
+    if (pick.items.length && v.paused) return;   // picking a phrase on the video: step lines, stay paused
     v.play().catch(() => {});
   }
 
@@ -1804,8 +1925,7 @@
     if (v && S.active && S.cues.length) {
       const t = v.currentTime;
       const i = cueAt(S.cues, t);
-      const j = S.second.length ? cueAt(S.second, t) : -1;
-      setOverlay(i >= 0 ? S.cues[i].t : '', j >= 0 ? S.second[j].t : '', i);
+      setOverlay(i >= 0 ? S.cues[i].t : '', secondText(i, t), i);
       const hi = i >= 0 ? i : lastStartedAt(t);
       if (hi >= 0) highlight(hi);
       if (settings.autopause && !v.paused) {

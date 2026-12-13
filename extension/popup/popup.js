@@ -21,6 +21,7 @@ const optVideo = document.getElementById('optVideo');
 const optSidebar = document.getElementById('optSidebar');
 const optSecond = document.getElementById('optSecond');
 const optHover = document.getElementById('optHover');
+const optSentences = document.getElementById('optSentences');
 // Subtitles on the video: Lomb's overlay, YouTube's own captions, or nothing (sidebar only).
 const videoMode = () => (settings.overlay !== false ? 'lomb' : settings.ytCaptions ? 'youtube' : 'none');
 function showOpts() {
@@ -29,6 +30,7 @@ function showOpts() {
   optSecond.checked = settings.second !== false;
   optSecond.disabled = videoMode() !== 'lomb';   // the English line is part of Lomb's overlay
   optHover.checked = settings.hoverDict !== false;
+  optSentences.checked = settings.sentences !== false;
   document.body.classList.toggle('logonly', videoMode() !== 'lomb' && !optSidebar.checked);
 }
 async function setOpts(patch) {
@@ -43,6 +45,7 @@ optVideo.onchange = () => setOpts({ overlay: optVideo.value === 'lomb', ytCaptio
 optSidebar.onchange = () => setOpt('sidebar', optSidebar.checked);
 optSecond.onchange = () => setOpt('second', optSecond.checked);
 optHover.onchange = () => setOpt('hoverDict', optHover.checked);
+optSentences.onchange = () => setOpt('sentences', optSentences.checked);
 
 function showPower() {
   power.classList.toggle('on', settings.enabled);

@@ -726,14 +726,18 @@
     if (e.key === 'Escape' && spick.items.length) clearSpick();
   });
 
+  // The tip sits above the whole subtitle line (centred on the word), never above just the word:
+  // a long line wraps onto several rows, and a tip over a word on row 2 would cover the words of
+  // row 1, so they could no longer be hovered or shift-clicked.
   function placeTip(span, tip = hover.tip) {
     if (!tip || !overlay || !span) return;
     const o = overlay.getBoundingClientRect(), r = span.getBoundingClientRect();
+    const top = Math.min(r.top, ovMain ? ovMain.getBoundingClientRect().top : r.top);
     const tw = tip.offsetWidth;
     let left = r.left - o.left + r.width / 2 - tw / 2;
     left = Math.max(-o.left + 8, Math.min(left, window.innerWidth - o.left - tw - 8));
     tip.style.left = left + 'px';
-    tip.style.bottom = (o.bottom - r.top + 8) + 'px';
+    tip.style.bottom = (o.bottom - top + 8) + 'px';
   }
 
   function closeHover() {
@@ -1707,12 +1711,15 @@
   }
   function placeSideTip(span) {
     if (!side.tip) return;
+    // Above (or below) the whole transcript line, so the tip never covers other words of a
+    // wrapped line (same reason as placeTip).
     const r = span.getBoundingClientRect();
+    const line = (span.closest('.lomb-x') || span).getBoundingClientRect();
     const tw = side.tip.offsetWidth, th = side.tip.offsetHeight;
     let left = r.left + r.width / 2 - tw / 2;
     left = Math.max(8, Math.min(left, window.innerWidth - tw - 8));
-    let top = r.top - th - 8;
-    if (top < 8) top = r.bottom + 8;
+    let top = line.top - th - 8;
+    if (top < 8) top = line.bottom + 8;
     side.tip.style.left = left + 'px';
     side.tip.style.top = top + 'px';
   }

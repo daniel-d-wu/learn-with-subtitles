@@ -583,7 +583,7 @@
     const seq = ++hover.seq;
     hover.tip.innerHTML = `<div class="lomb-tip-word">${esc(word)}</div><div class="lomb-tip-muted">Looking up…</div>` + partOf;
     placeTip(span);
-    (isExpr ? lookupExpr(word) : lookup(word, S.audio)).then(res => {
+    (isExpr ? lookupExpr(word) : lookup(word, S.audio, ovMain ? ovMain.textContent : '')).then(res => {
       if (seq !== hover.seq || !hover.tip) return;
       hover.tip.innerHTML = (isExpr && word.toLowerCase() !== shown.toLowerCase()
         ? `<div class="lomb-tip-form">Expression: “${esc(shown)}”</div>` : '') + renderDefinition(word, res, true) + partOf;
@@ -772,10 +772,48 @@
   const htmlText = h => nodeText(new DOMParser().parseFromString(`<div>${h || ''}</div>`, 'text/html').body);
   const { FORM_OF } = LombGloss;
 
-  // Look a word up in the given language. Tries the word as written, lowercase and
-  // capitalized (German nouns). Inflected forms also fetch their dictionary form.
-  // res: { found, term, groups, lemma, lemmaGroups, useLemma, formLine, formTag, short }
-  async function lookup(word, lang) {
+  // Look a word up: the offline dictionary first (core/dict.js, in the background worker; instant), live
+  // Wiktionary when the language has no offline dictionary or the word is not in it.
+  // line: the subtitle line the word is in (for "Ich halte mich ran." -> ranhalten).
+  // res: { found, term, groups, lemma, lemmaGroups, useLemma, formLine, formTag, short, uses? }
+  //   uses (offline only): [{ word, pos, gloss, senses, base?, tag? }], one line each in the boxes
+  async function lookup(word, lang, line) {
+    const key = 'off|' + lang + '|' + word + '|' + (line || '');
+    if (dictCache.has(key)) return dictCache.get(key);
+    const off = await offlineLookup(word, lang, line);
+    const res = off && off.found ? fromOffline(off) : await lookupLive(word, lang);
+    dictCache.set(key, res);
+    return res;
+  }
+  const offlineLookup = (word, lang, line) => new Promise(done => {
+    if (!lang) { done(null); return; }
+    try {
+      chrome.runtime.sendMessage({ type: 'dict', lang, word, line: line || '' }, r => {
+        if (chrome.runtime.lastError) { done(null); return; }
+        done(r || null);
+      });
+    } catch (e) { done(null); }               // extension reloaded: this page's copy is stale
+  });
+  // Offline answer -> the same shape as a live lookup (so Save, Saved lists and the boxes work unchanged).
+  function fromOffline(off) {
+    const p = off.uses[0];
+    const group = u => ({ pos: u.pos, defs: (u.senses || []).map(text => ({ text })) });
+    const formOf = !!(p.base && p.base.toLowerCase() !== off.word.toLowerCase());
+    return {
+      found: true, source: 'offline', via: off.via, term: off.word, uses: off.uses,
+      groups: off.uses.map(group).filter(x => x.defs.length),
+      lemma: formOf ? p.base : null,
+      lemmaGroups: formOf ? [group(p)].filter(x => x.defs.length) : [],
+      useLemma: formOf,
+      formLine: formOf ? `${p.tag || 'form'} of ${p.base}` : '',
+      formTag: formOf ? p.tag || null : null,
+      short: p.gloss || '',
+    };
+  }
+
+  // Live Wiktionary. Tries the word as written, lowercase and capitalized (German nouns).
+  // Inflected forms also fetch their dictionary form.
+  async function lookupLive(word, lang) {
     const key = lang + '|' + word;
     if (dictCache.has(key)) return dictCache.get(key);
     const tries = [...new Set([word, word.toLowerCase(), word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()])];
@@ -865,28 +903,62 @@
     return groups;
   }
 
+  const NOT_FOUND = '<div class="lomb-tip-muted">No entry found in the dictionary.</div>';
+  const wiktLink = page => `<a class="lomb-tip-src" href="https://en.wiktionary.org/wiki/${encodeURIComponent(page)}#${encodeURIComponent(langName(S.audio).replace(/ /g, '_'))}" target="_blank" rel="noopener">Wiktionary</a>`;
+  // One line per way the word can be read (offline lookups): "adverb · long; in a long time",
+  // "adjective · lang: long; tall", "noun · Krämer (shopkeeper) + Brücke (bridge)".
+  const useLine = u => `<div class="lomb-use"><span class="lomb-use-pos">${esc(u.pos)}</span> ` +
+    `${esc(u.base && u.base.toLowerCase() !== u.word.toLowerCase() ? LombGloss.meaningLine(u.base, u.tag, u.gloss) : u.gloss)}</div>`;
+  const usesHtml = res => res.uses.map(useLine).join('');
+  const pageOf = res => res.uses ? (res.uses[0].base || res.term) : (res.useLemma ? res.lemma : res.term);
+
+  // Hover bubbles (video and sidebar) and the video phrase box.
   function renderDefinition(word, res, withSave) {
+    const saveBtn = withSave ? `<button class="lomb-save" data-save>☆ Save</button>` : '';
+    if (!res.found) return `<div class="lomb-tip-word">${esc(word)}</div>` + NOT_FOUND + saveBtn;
+    if (res.uses) {
+      return `<div class="lomb-tip-word">${esc(res.term)}</div>` + usesHtml(res) +
+        `<div class="lomb-tip-foot">${saveBtn}${wiktLink(pageOf(res))}</div>`;
+    }
+    // Live Wiktionary: the short standard meaning ("gehen (past): go; leave"), then the full definitions.
+    const short = meaningOf(res);
+    return `<div class="lomb-tip-word">${esc(res.term)}</div>` +
+      (short ? `<div class="lomb-tip-short">${esc(short)}</div>` : '') + definitionDetails(res, saveBtn);
+  }
+
+  // Everything under the meaning line: the form ("dative singular of Haus"), the base word's numbered
+  // definitions, the Wiktionary link (and the Save button of the overlay tip, next to that link).
+  function definitionDetails(res, saveBtn = '') {
     const list = groups => groups.slice(0, 2).map(g =>
       `<div class="lomb-tip-pos">${esc(g.pos)}</div><ol>` +
       g.defs.slice(0, 3).map(d => `<li>${esc(d.text)}</li>`).join('') + `</ol>`).join('');
-    const saveBtn = withSave ? `<button class="lomb-save" data-save>☆ Save</button>` : '';
-    if (!res.found) {
-      return `<div class="lomb-tip-word">${esc(word)}</div><div class="lomb-tip-muted">No entry found in Wiktionary.</div>` + saveBtn;
-    }
-    // First line: the short standard meaning ("gehen (past): go; leave"), then the full definitions.
-    const short = meaningOf(res);
-    let out = `<div class="lomb-tip-word">${esc(res.term)}</div>` +
-      (short ? `<div class="lomb-tip-short">${esc(short)}</div>` : '');
-    if (res.useLemma) {
-      out += `<div class="lomb-tip-form">${esc(res.formLine || res.groups[0].defs[0].text)}</div>` +
-             `<div class="lomb-tip-word lomb-tip-lemma">${esc(res.lemma)}</div>` + list(res.lemmaGroups);
+    let out;
+    if (res.uses) {                            // offline: each reading's fuller definitions
+      out = res.uses.filter(u => u.senses && u.senses.length).map(u =>
+        `<div class="lomb-tip-pos">${esc(u.pos)} · ${esc(u.base || u.word)}</div><ol>` +
+        u.senses.map(s => `<li>${esc(s)}</li>`).join('') + `</ol>`).join('');
     } else {
-      out += list(res.groups);
+      out = res.useLemma
+        ? `<div class="lomb-tip-form">${esc(res.formLine || res.groups[0].defs[0].text)}</div>` +
+          `<div class="lomb-tip-word lomb-tip-lemma">${esc(res.lemma)}</div>` + list(res.lemmaGroups)
+        : list(res.groups);
     }
-    const page = encodeURIComponent(res.useLemma ? res.lemma : res.term);
-    out += `<div class="lomb-tip-foot">${saveBtn}<a class="lomb-tip-src" href="https://en.wiktionary.org/wiki/${page}#${encodeURIComponent(langName(S.audio).replace(/ /g, '_'))}" target="_blank" rel="noopener">Wiktionary</a></div>`;
-    return out;
+    return out + `<div class="lomb-tip-foot">${saveBtn}${wiktLink(pageOf(res))}</div>`;
   }
+
+  // Sidebar box (a clicked word, or a phrase being picked): the word and its meaning line(s) only.
+  // The rest (form, numbered definitions, Wiktionary link) waits behind "More" (see moreToggle).
+  function renderCompact(word, res) {
+    if (!res.found) return `<div class="lomb-tip-word">${esc(word)}</div>` + NOT_FOUND;
+    const more = `<div class="lomb-def-more" hidden>${definitionDetails(res)}</div>`;
+    if (res.uses) return `<div class="lomb-tip-word">${esc(word)}</div>` + usesHtml(res) + more;
+    const senses = (res.useLemma ? res.lemmaGroups : res.groups).flatMap(g => g.defs);
+    const meaning = meaningOf(res) || (senses[0] && senses[0].text) || '';
+    return `<div class="lomb-tip-word">${esc(word)}</div>` +
+      (meaning ? `<div class="lomb-tip-short">${esc(meaning)}</div>` : '') + more;
+  }
+  // The "More" button for a box made by renderCompact (always: at least the Wiktionary link is behind it).
+  const moreToggle = res => res && res.found ? `<button class="lomb-icon lomb-more-btn" data-more-def>More</button>` : '';
 
   // Each lookup is logged: looked-up words are a signal of unknown words.
   function logLookup(word, res, cueIdx, source) {
@@ -1354,6 +1426,9 @@
       const w = e.target.closest('.lomb-sw') || e.target.closest('.lomb-ex');
       if (w && e.shiftKey && w.classList.contains('lomb-sw')) { toggleSpick(w); return; }   // phrase picking
       if (w) { selectItem(w); return; }
+      // A shift-click that misses a word (the space beside it, the time) is a missed pick:
+      // don't jump the video to that line and start it playing.
+      if (e.shiftKey) return;
       const row = e.target.closest('.lomb-row');
       if (row) seekToCue(Number(row.dataset.i));
     });
@@ -1376,6 +1451,12 @@
       }
     });
     panelSel.addEventListener('click', e => {
+      const more = e.target.closest('[data-more-def]');
+      if (more) {
+        const box = panelSel.querySelector('.lomb-def-more');
+        if (box) { box.hidden = !box.hidden; more.textContent = box.hidden ? 'More' : 'Less'; }
+        return;
+      }
       const sp = e.target.closest('[data-spick]');
       if (sp) {
         if (sp.dataset.spick === 'clear') clearSpick();
@@ -1563,8 +1644,12 @@
 
   function toggleSpick(span) {
     const row = span.closest('.lomb-row');
+    if (!row) return;
+    const seeded = !spick.items.length && seedFromSel();
     const first = !spick.items.length;
-    if (!row || !toggleItem(spick.items, Number(row.dataset.i), span)) return;
+    // Shift-clicking the word that was just clicked only turns it into the phrase's first word.
+    const again = seeded && spick.items.some(x => x.cue === Number(row.dataset.i) && x.wi === Number(span.dataset.wi));
+    if (!again && !toggleItem(spick.items, Number(row.dataset.i), span) && !seeded) return;
     if (first && spick.items.length) {
       const v = getVideo();
       if (v && !v.paused) { v.pause(); spick.paused = true; }
@@ -1572,6 +1657,22 @@
     markSpicked();
     if (!spick.items.length) clearSpick();
     else renderSpick();
+  }
+
+  // A word (or expression) opened with a plain click, then a shift-click on another word: the clicked
+  // word starts the phrase, as if it had been shift-clicked too. Its box closes; if opening it paused
+  // the video, the phrase takes that over (Clear / Save resumes playback).
+  function seedFromSel() {
+    const el = S.sel && S.selEl;
+    const row = el && el.isConnected && el.closest('.lomb-row');
+    if (!row) return false;
+    const words = el.classList.contains('lomb-sw') ? [el] : [...el.querySelectorAll('.lomb-sw')];
+    for (const w of words) toggleItem(spick.items, Number(row.dataset.i), w);
+    const paused = S.selPaused;
+    S.selPaused = false;
+    clearSel(false);
+    if (paused && spick.items.length) spick.paused = true;
+    return spick.items.length > 0;
   }
 
   // Highlight picked words in the transcript (also after its rows are rebuilt).
@@ -1606,15 +1707,15 @@
     if (!panelSel) return;
     const text = spickText();
     const seq = ++spick.seq;
-    const buttons = `<div class="lomb-sel-btns"><button class="lomb-save" data-spick="save" disabled>☆ Save phrase</button>` +
-      `<button class="lomb-icon" data-spick="clear">Clear</button></div>`;
-    panelSel.innerHTML = `<div class="lomb-tip-word">${esc(text)}</div><div class="lomb-tip-muted">Looking up…</div>` + buttons;
+    const buttons = res => `<div class="lomb-sel-btns"><button class="lomb-save" data-spick="save" disabled>☆ Save phrase</button>` +
+      `<button class="lomb-icon" data-spick="clear">Clear</button>${moreToggle(res)}</div>`;
+    panelSel.innerHTML = `<div class="lomb-tip-word">${esc(text)}</div><div class="lomb-tip-muted">Looking up…</div>` + buttons(null);
     panelSel.style.display = '';
     applyTab();
     lookupPhrase(text).then(res => {
       if (seq !== spick.seq || !spick.items.length) return;
       spick.res = res;
-      panelSel.innerHTML = renderDefinition(text, res, false) + buttons;
+      panelSel.innerHTML = renderCompact(text, res) + buttons(res);
       panelSel.style.display = '';
       applyTab();
       const btn = panelSel.querySelector('[data-spick="save"]');
@@ -1640,7 +1741,7 @@
               expr: isExpr ? null : el.closest('.lomb-ex') };   // expression this word sits in, if any
     renderSelBox(null);
     const seq = ++S.selSeq;
-    const res = isExpr ? await lookupExpr(el.dataset.title) : await lookup(text, S.audio);
+    const res = isExpr ? await lookupExpr(el.dataset.title) : await lookup(text, S.audio, S.cues[i] ? S.cues[i].t : '');
     if (seq !== S.selSeq) return;
     S.selRes = res;
     renderSelBox(res);
@@ -1661,14 +1762,14 @@
     if (!panelSel) return;
     if (!S.sel) { panelSel.style.display = 'none'; panelSel.innerHTML = ''; return; }
     const shown = S.sel.title || S.sel.text;
-    const body = res ? renderDefinition(shown, res, false)
+    const body = res ? renderCompact(shown, res)
       : `<div class="lomb-tip-word">${esc(shown)}</div><div class="lomb-tip-muted">Looking up…</div>`;
     const note = S.sel.title && S.sel.title.toLowerCase() !== S.sel.text.toLowerCase()
       ? `<div class="lomb-tip-form">Expression in this line: “${esc(S.sel.text)}”</div>` : '';
     const partOf = S.sel.expr && S.sel.expr.isConnected ? exprLink(S.sel.expr.dataset.title, 'data-sel="expr"') : '';
     panelSel.innerHTML = note + body +
       `<div class="lomb-sel-btns"><button class="lomb-save" data-sel="save"${res ? '' : ' disabled'}>☆ Save</button>` +
-      `<button class="lomb-icon" data-sel="clear">Close</button></div>` + partOf;
+      `<button class="lomb-icon" data-sel="clear">Close</button>${moreToggle(res)}</div>` + partOf;
     if (res) syncSaveBtn(panelSel.querySelector('[data-sel="save"]'), selSave());
     applyTab();
   }
@@ -1703,7 +1804,8 @@
     const seq = ++side.seq;
     side.tip.innerHTML = `<div class="lomb-tip-word">${esc(word)}</div><div class="lomb-tip-muted">Looking up…</div>` + partOf;
     placeSideTip(span);
-    (isExpr ? lookupExpr(word) : lookup(word, S.audio)).then(res => {
+    const sideRow = span.closest('.lomb-row'), sideCue = sideRow && S.cues[Number(sideRow.dataset.i)];
+    (isExpr ? lookupExpr(word) : lookup(word, S.audio, sideCue ? sideCue.t : '')).then(res => {
       if (seq !== side.seq || !side.tip) return;
       side.tip.innerHTML = renderDefinition(word, res, false) + partOf;
       placeSideTip(span);
@@ -1885,7 +1987,7 @@
     if (!v || i < 0 || i >= S.cues.length) return;
     v.currentTime = S.cues[i].s + 0.01;
     S.apArm = -1; S.apDone = -1;
-    if (pick.items.length && v.paused) return;   // picking a phrase on the video: step lines, stay paused
+    if ((pick.items.length || spick.items.length) && v.paused) return;   // picking a phrase: step lines, stay paused
     v.play().catch(() => {});
   }
 

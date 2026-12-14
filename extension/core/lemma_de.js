@@ -1,0 +1,93 @@
+// German word-shape rules for finding a word's dictionary entry when the word as written has none.
+// Pure text helpers (no dictionary access, no DOM); core/dict.js tries their guesses against the dictionary
+// in order and keeps the first that exists. Examples of what each rule catches:
+//   spoken:      geht's -> geht, hab -> habe, nich -> nicht
+//   separable:   ranzuhalten -> ran + halten (zu-infinitive), rangehalten -> ran + gehalten -> ranhalten,
+//                mitkommt -> mit + kommt -> mitkommen; ran- / rein- / raus- also tried as heran- / herein- / heraus-
+//   endings:     größeren -> groß (adjective / noun endings, umlaut undone)
+//   compounds:   Krämerbrücke -> Krämer + Brücke, Hotelzimmern -> Hotel + Zimmer (joining letters s, es, n, en, e, er)
+//   separated:   "Ich halte mich ran." -> halten + ran -> ranhalten (the particle at the end of the clause)
+(function (g) {
+  'use strict';
+
+  // Spoken / short forms that dictionaries list under another spelling.
+  const SPOKEN = {
+    nich: 'nicht', net: 'nicht', is: 'ist', ham: 'haben', hamma: 'haben', nen: 'einen', ne: 'eine', nem: 'einem',
+    ner: 'einer', grad: 'gerade', vielleich: 'vielleicht', jetz: 'jetzt', isses: 'ist es', gehts: 'geht',
+  };
+
+  // Separable verb prefixes, longest first so "heraus" is tried before "her".
+  const PREFIXES = [
+    'auseinander', 'zusammen', 'entgegen', 'gegenüber', 'beisammen', 'zurück', 'weiter', 'wieder', 'vorbei', 'voraus',
+    'voran', 'hinaus', 'hinein', 'hinauf', 'hinunter', 'hinüber', 'hinweg', 'heraus', 'herein', 'herauf', 'herunter',
+    'herüber', 'heran', 'herum', 'herbei', 'hervor', 'daran', 'darauf', 'davon', 'dazu', 'dabei', 'daher', 'dahin',
+    'empor', 'nieder', 'kaputt', 'kennen', 'fertig', 'runter', 'rüber', 'durch', 'nach', 'fest', 'fort', 'frei', 'hoch',
+    'statt', 'teil', 'rauf', 'raus', 'rein', 'ran', 'rum', 'los', 'mit', 'vor', 'weg', 'hin', 'her', 'ab', 'an', 'auf',
+    'aus', 'bei', 'ein', 'zu', 'um', 'da', 'dar',
+  ];
+  // Colloquial short prefixes and their full forms ("ranhalten" is listed, but "rangucken" may only be "herangucken").
+  const CLIPPED = { ran: 'heran', rein: 'herein', raus: 'heraus', rauf: 'herauf', runter: 'herunter', rüber: 'herüber', rum: 'herum' };
+  // Particles that can stand alone at the end of a clause ("Er kommt heute mit.").
+  const PARTICLES = new Set(PREFIXES.filter(p => !['da', 'dar', 'kennen', 'statt', 'teil', 'fertig', 'kaputt', 'frei', 'fest'].includes(p)));
+
+  // Words starting with a prefix: [{ prefix, rest }], longest prefix first; the rest must be a plausible word.
+  function splitPrefix(word) {
+    const w = word.toLowerCase();
+    return PREFIXES.filter(p => w.startsWith(p) && w.length - p.length >= 3).map(p => ({ prefix: p, rest: w.slice(p.length) }));
+  }
+
+  // Guesses for spoken spellings, in order. -> [{ word, via }]
+  function spoken(word) {
+    const w = word.toLowerCase(), out = [];
+    const m = w.match(/^(.+?)['’](s|n|ne|nen|m)$/);           // geht's, wie's, hab'n
+    if (m) out.push({ word: m[1], via: 'contraction' });
+    if (SPOKEN[w]) out.push({ word: SPOKEN[w], via: 'spoken form' });
+    if (/[^aeiouäöü]$/.test(w) && w.length >= 3) out.push({ word: w + 'e', via: 'spoken form' });   // hab -> habe, glaub -> glaube
+    return out;
+  }
+
+  // Adjective / noun / verb endings, longest first, with and without umlaut. -> [stem, ...]
+  const ENDINGS = ['esten', 'ester', 'estem', 'estes', 'este', 'sten', 'ster', 'stem', 'stes', 'ste', 'eren', 'erem',
+    'eres', 'ere', 'ern', 'er', 'en', 'em', 'es', 'est', 'et', 'st', 'e', 'n', 's', 't'];
+  const deUmlaut = s => s.replace(/äu/g, 'au').replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u');
+  function stems(word) {
+    const w = word.toLowerCase(), out = [];
+    for (const e of ENDINGS) {
+      if (!w.endsWith(e) || w.length - e.length < 3) continue;
+      const s = w.slice(0, -e.length);
+      out.push(s);
+      const d = deUmlaut(s);
+      if (d !== s) out.push(d);
+    }
+    return [...new Set(out)];
+  }
+
+  // Joining letters between the parts of a compound ("Arbeit-s-zimmer", "Kinder-garten").
+  const LINKERS = ['', 's', 'es', 'n', 'en', 'e', 'er', 'ns'];
+  // Ways to split a compound: tails from longest to shortest (min 3 letters: "Bahnhofs-klo"), heads min 3 letters,
+  // each head also without a joining letter. -> [{ head, tail }]
+  function compoundSplits(word) {
+    const w = word.toLowerCase(), out = [];
+    for (let i = 3; i <= w.length - 3; i++) {
+      const head = w.slice(0, i), tail = w.slice(i);
+      for (const l of LINKERS) {
+        if (l && !head.endsWith(l)) continue;
+        const h = l ? head.slice(0, -l.length) : head;
+        if (h.length >= 3) out.push({ head: h, tail });
+      }
+    }
+    return out;
+  }
+
+  // The clause of `line` that holds `word` (cut at punctuation), as lowercase words.
+  function clauseOf(line, word) {
+    const w = word.toLowerCase();
+    for (const part of String(line || '').split(/[.,;:!?…–—"„“”()]+/)) {
+      const toks = (part.match(/[\p{L}\p{M}][\p{L}\p{M}'’-]*/gu) || []).map(t => t.toLowerCase());
+      if (toks.includes(w)) return toks;
+    }
+    return [];
+  }
+
+  g.LombLemmaDe = { SPOKEN, PREFIXES, CLIPPED, PARTICLES, splitPrefix, spoken, stems, deUmlaut, compoundSplits, clauseOf };
+})(typeof globalThis !== 'undefined' ? globalThis : self);

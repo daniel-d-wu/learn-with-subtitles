@@ -2,7 +2,13 @@
 // Fetches dictionary entries from English Wiktionary for the hover dictionary and the expression (idiom) list.
 // Only builds Wiktionary URLs itself (never fetches an arbitrary URL from a page).
 
-importScripts('core/saved.js');
+importScripts('core/saved.js', 'core/lemma_de.js', 'core/dict.js');
+
+// Offline dictionary (dict/<lang>/, see core/dict.js): files shipped inside the extension, read on demand.
+const dict = LombDict.create(path => fetch(chrome.runtime.getURL('dict/' + path)).then(r => {
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}));
 
 // Saved words: fold old one-record-per-click saves (s:<uuid>) into one record per word form.
 // Runs on install, on every extension reload/update and on browser start; does nothing once done.
@@ -28,6 +34,11 @@ const URLS = {
 };
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (msg && msg.type === 'dict' && /^[a-z]{2,3}$/.test(msg.lang || '') && typeof msg.word === 'string' && msg.word.length <= 80) {
+    dict.lookup(msg.lang, msg.word, typeof msg.line === 'string' ? msg.line.slice(0, 600) : '')
+      .then(sendResponse, () => sendResponse({ available: false }));
+    return true;
+  }
   if (msg && msg.type === 'bundled' && /^[a-z]{2,3}$/.test(msg.lang || '')) {   // expression list shipped in lists/
     fetch(chrome.runtime.getURL(`lists/${msg.lang}.json`))
       .then(async r => sendResponse({ status: r.status, body: r.ok ? await r.text() : '' }))

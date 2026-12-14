@@ -141,6 +141,10 @@ html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !i
 .lomb-tip-lemma { margin-top: 6px; }
 .lomb-tip-form { font-size: 13px; color: #606060; margin-top: 2px; }
 .lomb-tip-short { font-size: 14px; font-weight: 500; color: #0b57d0; margin: 1px 0 4px; }
+/* offline dictionary: one line per way the word can be read ("adverb · long", "adjective · lang: long") */
+.lomb-use { margin: 3px 0 0; line-height: 1.35; }
+.lomb-tip-word + .lomb-use { color: #0b57d0; font-weight: 500; }
+.lomb-use-pos { display: inline-block; min-width: 0; margin-right: 6px; font-size: 11px; font-style: italic; font-weight: 400; color: #606060; }
 .lomb-tip-pos { font-size: 12px; font-style: italic; color: #606060; margin-top: 6px; }
 .lomb-tip ol { margin: 2px 0 0; padding-left: 20px; }
 .lomb-tip li { margin: 2px 0; }
@@ -168,6 +172,11 @@ html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !i
 }
 .lomb-selbox ol { margin: 2px 0 0; padding-left: 20px; }
 .lomb-sel-btns { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+/* sidebar box: details (form, numbered definitions, Wiktionary link) hidden behind "More" */
+.lomb-sel-btns .lomb-more-btn { margin-left: auto; font-size: 12px; color: var(--yt-spec-text-secondary, #606060); }
+.lomb-def-more[hidden] { display: none; }
+.lomb-def-more { margin-top: 4px; }
+.lomb-def-more .lomb-tip-form:first-child { margin-top: 0; }
 .lomb-save {
   font: 500 12px "Roboto", "Arial", sans-serif; padding: 4px 12px; border-radius: 14px; cursor: pointer;
   border: 1px solid #1a73e8; background: #1a73e8; color: #fff;

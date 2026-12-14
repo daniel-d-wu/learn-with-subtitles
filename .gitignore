@@ -12,3 +12,5 @@ lomb_export*
 Thumbs.db
 desktop.ini
 .vscode/
+# Raw dictionary downloads (kaikki.org); only the built extension/dict/ is kept
+*.jsonl.gz

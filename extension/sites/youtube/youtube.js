@@ -99,6 +99,7 @@
     cues: [],             // [{s, e, t}] lines shown: raw, or joined into sentences (see rebuildCues)
     joined: false,        // cues are sentences (not raw lines)
     second: [],           // translation cues, display only (never stored)
+    sec: { tries: 0, next: 0, id: 0, fail: 0 },   // loading of the translation (see loadSecond)
     seen: new Set(),      // indices of cues overlapped by a watched range
     curIdx: -1,
     apArm: -1, apDone: -1,
@@ -183,7 +184,7 @@
     const b = (body || '').trimStart();
     try {
       if (b.startsWith('{')) return parseJson3(JSON.parse(b), isAsr);
-      if (b.startsWith('<')) return parseXml(b, isAsr);
+      if (/^(<\?xml[^>]*>\s*)?<(timedtext|transcript)\b/.test(b)) return parseXml(b, isAsr);   // not an HTML error page
       if (b.startsWith('WEBVTT')) return parseVtt(b, isAsr);
     } catch (e) {}
     return [];
@@ -194,7 +195,8 @@
     if (e.source !== window || !e.data || !e.data[TAG]) return;
     if (!settings.enabled) return;
     const d = e.data;
-    if (d.type === 'timedtext' || d.type === 'fetched') onTimedText(d.url, d.body);
+    if (d.type === 'fetched' && d.id === S.sec.id) onSecondAnswer(d);
+    else if (d.type === 'timedtext' || (d.type === 'fetched' && d.status === 200)) onTimedText(d.url, d.body);
     if (d.type === 'tracks' && d.vid === S.vid) onTracks(d);
   });
 
@@ -235,7 +237,7 @@
     if (tlang) {
       if (tlang === settings.secondLang && base(lang) === S.audio) {
         const cues = parseAny(body, kind === 'asr');
-        if (cues.length) { S.second = cues; ovText = null; }
+        if (cues.length) { S.second = cues; S.sec.fail = 0; ovText = null; renderPanelHeader(); }
       }
       return;
     }
@@ -254,6 +256,7 @@
 
     S.track = { lang, kind, name: q.get('name') || '' };
     S.trackUrl = u.href;
+    S.second = []; S.sec = { tries: 0, next: 0, id: 0, fail: 0 };   // loaded by the main loop (loadSecond)
     S.raw = cues;
     if (S.exp) {
       S.exp.text_source = 'live_track';
@@ -263,7 +266,6 @@
     saveTrack(vid, S.track, cues);              // the track is stored as YouTube's lines, never as sentences
     setActive(true);
     rebuildCues();
-    requestSecond(u);
   }
 
   // What is shown (overlay, transcript, auto-pause, A / D) = S.cues: YouTube's lines (S.raw), or those
@@ -293,18 +295,60 @@
     const c = S.cues[i];
     if (!c) return '';
     if (c.secFor !== S.second) {
-      c.sec = S.second.filter(x => { const m = (x.s + x.e) / 2; return m >= c.s && m < c.e; }).map(x => x.t).join(' ');
+      let hits = S.second.filter(x => { const m = (x.s + x.e) / 2; return m >= c.s && m < c.e; });
+      if (!hits.length) {                       // a short piece of a longer line: the line it overlaps most
+        let best = null, most = 0;
+        for (const x of S.second) {
+          const o = Math.min(x.e, c.e) - Math.max(x.s, c.s);
+          if (o > most) { most = o; best = x; }
+        }
+        if (best) hits = [best];
+      }
+      c.sec = hits.map(x => x.t).join(' ');
       c.secFor = S.second;
     }
     return c.sec;
   }
 
-  function requestSecond(u) {
-    if (!settings.second || S.second.length || !S.audio || base(settings.secondLang) === S.audio) return;
-    const t = new URL(u.href);
+  // Load the translation: the spoken-language track's URL + tlang. Called by the main loop, so it also
+  // starts when the line is switched on later. YouTube sometimes refuses translations for a while
+  // (status 429, too many requests), so a failed request is repeated after these waits, then given up
+  // until the user presses Retry in the sidebar.
+  const SECOND_WAIT_MS = [5000, 15000, 30000, 60000, 120000, 0];
+  function loadSecond() {
+    const x = S.sec;
+    if (!settings.second || !settings.overlay || S.second.length || !S.trackUrl || !S.audio ||
+        base(settings.secondLang) === S.audio) return;
+    if (x.tries >= SECOND_WAIT_MS.length || Date.now() < x.next) return;
+    x.next = Date.now() + SECOND_WAIT_MS[x.tries++];
+    const t = new URL(S.trackUrl);
     t.searchParams.set('tlang', settings.secondLang);
     t.searchParams.set('fmt', 'json3');
-    sendPage({ type: 'fetch', id: ++S.fetchId, url: t.href });
+    sendPage({ type: 'fetch', id: (x.id = ++S.fetchId), url: t.href });
+  }
+
+  function onSecondAnswer(d) {
+    if (d.status === 200) onTimedText(d.url, d.body);
+    if (S.second.length) return;
+    S.sec.fail = d.status === 200 ? -1 : d.status || -2;      // -1: empty answer, -2: no connection
+    console.warn('[Lomb] translation line failed, status', d.status, 'try', S.sec.tries);
+    renderPanelHeader();
+  }
+
+  function retrySecond() {
+    S.sec = { tries: 0, next: 0, id: 0, fail: 0 };
+    loadSecond();
+    renderPanelHeader();
+  }
+
+  // Sidebar message while the translation line is on but could not be loaded.
+  function secondWarning() {
+    const f = S.sec.fail;
+    if (!f || S.second.length || !settings.second || !settings.overlay) return '';
+    const why = f === 429 ? 'YouTube is limiting requests' : f === -1 ? 'YouTube sent nothing' :
+      f === -2 ? 'no connection' : 'YouTube error ' + f;
+    const more = S.sec.tries < SECOND_WAIT_MS.length ? ', trying again…' : '';
+    return `<div class="lomb-warn">⚠ ${esc(langName(settings.secondLang))} line unavailable: ${why}${more} <button class="lomb-icon" data-act="retrysecond">Retry</button></div>`;
   }
 
   function saveTrack(vid, track, cues) {
@@ -375,6 +419,7 @@
     S.cur = null; S.lastVt = null; S.lastWall = null;
     S.audio = null; S.langStatus = ''; S.lastTracks = []; S.chosen = null; S.pending = {};
     S.track = null; S.trackUrl = null; S.raw = []; S.cues = []; S.joined = false; S.second = []; S.seen = new Set();
+    S.sec = { tries: 0, next: 0, id: 0, fail: 0 };
     S.sel = null; S.selEl = null; S.selRes = null; S.selSeq++; S.selPaused = false; S.expr = null; S.exprList = null; S.slang = null;
     S.curIdx = -1; S.apArm = -1; S.apDone = -1; S.enableTries = 0; S.nextEnable = 0;
     dropPicks(false);                           // picks point at lines of the old video
@@ -1496,6 +1541,7 @@
       if (act) {
         if (act.dataset.act === 'dock') { settings.panelFloat = null; saveSettings(); ensurePanel(); renderPanelHeader(); }
         if (act.dataset.act === 'hide') { settings.sidebar = false; saveSettings(); applySettings(); }
+        if (act.dataset.act === 'retrysecond') retrySecond();
         if (act.dataset.act === 'retryexpr') {
           const ix = idiomIndex.get(S.audio);
           if (ix) ix.failedAt = 0;
@@ -1507,7 +1553,7 @@
       if (!b) return;
       settings[b.dataset.toggle] = !settings[b.dataset.toggle];
       saveSettings(); applySettings();
-      if (b.dataset.toggle === 'second' && settings.second && S.trackUrl) requestSecond(new URL(S.trackUrl));
+      if (b.dataset.toggle === 'second' && settings.second && !S.second.length) retrySecond();
     });
 
     // Drag by the title bar. Dragging a docked panel pulls it out into a floating one.
@@ -1613,6 +1659,7 @@
           (settings.overlay && base(settings.secondLang) !== S.audio ? btn('second', secondLabel, 'Translation line') : '') +
           `${btn('autopause', '⏸', 'Auto-pause after each line (Q). Keys: A previous · S repeat · D next')}</span>` +
       `</div>` +
+      secondWarning() +
       (S.exprList && S.exprList.error
         ? `<div class="lomb-warn">⚠ Expression list unavailable <button class="lomb-icon" data-act="retryexpr">Retry</button></div>` : '') +
       `<div class="lomb-tabs"><button data-tab="transcript" class="${S.tab === 'saved' ? '' : 'on'}">Transcript</button>` +
@@ -2026,6 +2073,8 @@
       // sidebar both off (logging only), leave the player alone and just copy what it loads.
       sendPage({ type: 'enable', vid, select: showsUi() });
     }
+
+    loadSecond();
 
     const v = getVideo();
     trackPlayback(v);

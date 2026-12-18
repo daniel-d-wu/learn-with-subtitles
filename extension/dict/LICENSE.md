@@ -14,3 +14,7 @@ The files in this folder (`de/`) are Lomb's offline German–English dictionary.
 `dashboard/data/genders_de.json` (the gender of common German nouns) is made from the same Wiktionary data, under
 the same licence. It is limited to the 100,000 most frequent words of the wordfreq list (Robyn Speer,
 https://github.com/rspeer/wordfreq).
+
+`levels_de.json` (here and in `dashboard/data/`) gives the frequency rank and level of German base words. It combines the
+Wiktionary data above with the word frequencies of wordfreq (Robyn Speer, data under CC BY-SA 4.0), and is shared under
+CC BY-SA 4.0. Built by `tools/build_levels_de.js`.

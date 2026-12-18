@@ -2,13 +2,25 @@
 // Fetches dictionary entries from English Wiktionary for the hover dictionary and the expression (idiom) list.
 // Only builds Wiktionary URLs itself (never fetches an arbitrary URL from a page).
 
-importScripts('core/saved.js', 'core/lemma_de.js', 'core/dict.js');
+importScripts('core/saved.js', 'core/lemma_de.js', 'core/dict.js', 'core/levels.js');
 
 // Offline dictionary (dict/<lang>/, see core/dict.js): files shipped inside the extension, read on demand.
 const dict = LombDict.create(path => fetch(chrome.runtime.getURL('dict/' + path)).then(r => {
   if (!r.ok) throw new Error(r.status);
   return r.json();
 }));
+
+// Word levels (dict/levels_<lang>.json, see core/levels.js): read once, at the first lookup. German only for now.
+let levels = null;
+const levelsFor = lang => lang !== 'de' ? Promise.resolve(null)
+  : levels || (levels = fetch(chrome.runtime.getURL('dict/levels_de.json')).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(LombLevels.create).catch(e => { levels = null; console.warn('Lomb: word levels not loaded', e); return null; }));
+// The level of a looked-up word. The dictionary's first reading helps with forms the level list does not have.
+function levelOf(list, word, res) {
+  if (!list) return null;
+  const use = res && res.found ? res.uses[0] : null, inDict = !!use && res.via !== 'compound';
+  return list.find(word, { base: inDict ? use.base || use.word : null, known: inDict && use.pos !== 'name' && use.pos !== 'numeral' });
+}
 
 // Saved words: fold old one-record-per-click saves (s:<uuid>) into one record per word form.
 // Runs on install, on every extension reload/update and on browser start, and when YouTube or the dashboard opens
@@ -46,8 +58,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
   if (msg && msg.type === 'dict' && /^[a-z]{2,3}$/.test(msg.lang || '') && typeof msg.word === 'string' && msg.word.length <= 80) {
-    dict.lookup(msg.lang, msg.word, typeof msg.line === 'string' ? msg.line.slice(0, 600) : '')
-      .then(sendResponse, () => sendResponse({ available: false }));
+    Promise.all([dict.lookup(msg.lang, msg.word, typeof msg.line === 'string' ? msg.line.slice(0, 600) : ''), levelsFor(msg.lang)])
+      .then(([res, list]) => sendResponse(Object.assign({}, res, { level: levelOf(list, msg.word, res) })))
+      .catch(() => sendResponse({ available: false }));
     return true;
   }
   if (msg && msg.type === 'bundled' && /^[a-z]{2,3}$/.test(msg.lang || '')) {   // expression list shipped in lists/

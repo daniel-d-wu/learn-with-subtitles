@@ -288,6 +288,12 @@ html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !i
 .lomb-g-n { color: #15803d; }
 .lomb-g-x { color: #6b7280; }                 /* two genders (der/das Joghurt), plural-only (die Leute) */
 .lomb-g-note { font-size: 11px; font-weight: 400; color: #606060; white-space: nowrap; }
+/* word level (A1 … C1+): a neutral badge, so the colours stay for der / die / das */
+.lomb-lv {
+  display: inline-block; margin-left: 6px; padding: 0 5px; border: 1px solid #c9ccd1; border-radius: 4px;
+  font-size: 11px; font-weight: 500; line-height: 16px; color: #555; vertical-align: 2px; white-space: nowrap; cursor: help;
+}
+html[dark] .lomb-panel .lomb-lv { color: #c4c7cc; border-color: #55585e; }
 /* lighter shades on YouTube's dark theme (the sidebar; definition bubbles stay white) */
 html[dark] .lomb-panel .lomb-g-m { color: #7ab0ff; }
 html[dark] .lomb-panel .lomb-g-f { color: #ff8a80; }

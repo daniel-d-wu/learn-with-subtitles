@@ -1895,9 +1895,16 @@
   // A row saved from several lines expands to list them all.
   let savedItems = [];                  // [{ key, rec }]  key = storage key(s) to delete
   const savedOpen = new Set();          // expanded rows
+  let gendersAsked = false;
   async function refreshSaved() {
     const all = await chrome.storage.local.get(null);
     const entries = Object.entries(all).filter(([k, v]) => k.startsWith('s:') && v);
+    // Nouns saved before v0.13 have no gender yet: let the background add it (once per page load). The list
+    // redraws by itself when the records change.
+    if (!gendersAsked && entries.some(([, v]) => LombSaved.needsGender(v))) {
+      gendersAsked = true;
+      try { chrome.runtime.sendMessage({ type: 'fillGenders' }, () => void chrome.runtime.lastError); } catch (e) { /* stale page */ }
+    }
     // Old one-click records not migrated yet are merged here for display (the background worker
     // migrates them on reload); deleting a merged row removes all its old keys too.
     const merged = LombSaved.mergeSaved(entries.map(([, v]) => v));

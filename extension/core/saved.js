@@ -133,15 +133,17 @@
   }
   // The reading a saved item means, when its gender is worked out later. Only if the first reading is a
   // noun. Nouns spelled the same with other genders (die Leiter = ladder, der Leiter = leader): the one whose
-  // meaning shares most words with the saved meaning.
+  // meaning shares most words with the saved meaning. Saved with the meaning of another kind of word
+  // ("Gehen wir?", go) = not the noun.
   function nounReading(rec, uses) {
     if (!uses || !uses[0] || uses[0].pos !== 'noun') return null;
     const nouns = uses.filter(u => u.pos === 'noun' && u.gender);
-    if (!nouns.length || new Set(nouns.map(u => u.gender)).size === 1) return nouns[0] || null;
-    const words = s => new Set(String(s || '').toLowerCase().match(/\p{L}{3,}/gu) || []);
+    if (!nouns.length) return null;
+    const words = s => new Set((String(s || '').toLowerCase().match(/\p{L}{2,}/gu) || []).filter(w => !/^(to|of|or|an|the|and|in|on|for)$/.test(w)));
     const known = words((rec.short_gloss || '') + ' ' + (rec.gloss || ''));
     const score = u => [...words(u.gloss + ' ' + (u.senses || []).join(' '))].filter(w => known.has(w)).length;
-    return nouns.reduce((a, b) => score(b) > score(a) ? b : a);
+    const best = nouns.reduce((a, b) => score(b) > score(a) ? b : a);
+    return uses.some(u => u.pos !== 'noun' && score(u) > score(best)) ? null : best;
   }
   // What to show for a word: f = { gender, noun_form, noun_base } -> { article, note, cls }.
   //   "die" + Häuser, note "pl. of das Haus"; Hauses (no article), note "form of das Haus"; Leute, note "pl."
@@ -162,14 +164,18 @@
   }
 
   // Fill in the gender of nouns saved before it was stored. lookup(lang, word, line) -> core/dict.js answer.
-  // Records whose reading is not a noun are left as they are. Safe to run again.
+  // Records whose reading is not a noun are left as they are. Safe to run again. A word that cannot be
+  // looked up is skipped, and tried again on the next run.
+  const needsGender = r => !!r && !r.phrase && r.gender == null && !!r.text && !!r.lang;
   async function fillGenders(store, lookup) {
     const all = await store.get(null);
-    const todo = Object.keys(all).filter(k => k.startsWith('s:') && isMerged(all[k]) && !all[k].phrase && all[k].gender == null && all[k].text);
-    let filled = 0;
+    const todo = Object.keys(all).filter(k => k.startsWith('s:') && isMerged(all[k]) && needsGender(all[k]));
+    let filled = 0, failed = 0;
     for (const k of todo) {
       const r = all[k], latest = r.occurrences[r.occurrences.length - 1] || {};
-      const res = await lookup(r.lang, r.text, latest.cue_text || '');
+      const lang = String(r.lang).split('-')[0].toLowerCase();        // "de-DE" -> "de"
+      let res = null;
+      try { res = await lookup(lang, r.text, latest.cue_text || ''); } catch (e) { failed++; continue; }
       const f = res && res.found ? nounFields(nounReading(r, res.uses)) : {};
       if (!f.gender) continue;
       const now = (await store.get(k))[k];       // may have been deleted or saved again meanwhile
@@ -178,8 +184,8 @@
       await store.set({ [k]: Object.assign({}, now, f) });
       filled++;
     }
-    return { checked: todo.length, filled };
+    return { checked: todo.length, filled, failed };
   }
 
-  g.LombSaved = { nounFields, nounParts, nounHtml, articleOf, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning };
+  g.LombSaved = { nounFields, nounParts, nounHtml, articleOf, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

@@ -11,8 +11,11 @@ const dict = LombDict.create(path => fetch(chrome.runtime.getURL('dict/' + path)
 }));
 
 // Saved words: fold old one-record-per-click saves (s:<uuid>) into one record per word form.
-// Runs on install, on every extension reload/update and on browser start; does nothing once done.
-const migrate = () => LombSaved.migrateSaved(chrome.storage.local)
+// Runs on install, on every extension reload/update and on browser start, and when YouTube or the dashboard opens
+// with saved words that have no gender yet ({ type: 'fillGenders' }). One run at a time.
+let migrating = null;
+const migrate = () => migrating || (migrating = runMigration().finally(() => { migrating = null; }));
+const runMigration = () => LombSaved.migrateSaved(chrome.storage.local)
   .then(r => { if (r.merged) console.log(`Lomb: merged ${r.merged} saved records into ${r.items} items`); })
   .catch(e => console.warn('Lomb: saved-word migration failed', e))
   // Then the gender of nouns saved before v0.13 (der / die / das).
@@ -38,6 +41,10 @@ const URLS = {
 };
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (msg && msg.type === 'fillGenders') {     // the page redraws when the records change (storage.onChanged)
+    migrate().then(() => sendResponse({ ok: true }));
+    return true;
+  }
   if (msg && msg.type === 'dict' && /^[a-z]{2,3}$/.test(msg.lang || '') && typeof msg.word === 'string' && msg.word.length <= 80) {
     dict.lookup(msg.lang, msg.word, typeof msg.line === 'string' ? msg.line.slice(0, 600) : '')
       .then(sendResponse, () => sendResponse({ available: false }));

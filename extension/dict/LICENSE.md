@@ -10,3 +10,7 @@ The files in this folder (`de/`) are Lomb's offline German–English dictionary.
 - **Licence:** Wiktionary text is available under the Creative Commons Attribution-ShareAlike 4.0 licence
   (https://creativecommons.org/licenses/by-sa/4.0/). These files are shared under the same licence.
   Credit: Wiktionary contributors.
+
+`dashboard/data/genders_de.json` (the gender of common German nouns) is made from the same Wiktionary data, under
+the same licence. It is limited to the 100,000 most frequent words of the wordfreq list (Robyn Speer,
+https://github.com/rspeer/wordfreq).

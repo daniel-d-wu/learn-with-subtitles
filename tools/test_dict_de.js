@@ -2,6 +2,7 @@
 //   deno run --allow-read tools/test_dict_de.js extension/dict
 import '../extension/core/lemma_de.js';
 import '../extension/core/dict.js';
+import '../extension/core/saved.js';
 
 const dir = Deno.args[0] || 'extension/dict';
 const D = globalThis.LombDict.create(async p => JSON.parse(await Deno.readTextFile(`${dir}/${p}`)));
@@ -41,6 +42,44 @@ const CASES = [
   ["xyzzyq", "", null],
 ];
 let ok = 0, bad = 0;
+
+// Nouns: [word, line, expected "gender[/form]" of the noun readings in order, what the first one shows]
+const { nounFields, nounParts } = globalThis.LombSaved;
+const NOUNS = [
+  ['Tisch', '', 'm', 'der Tisch'],
+  ['Lampe', '', 'f', 'die Lampe'],
+  ['Haus', '', 'n', 'das Haus'],
+  ['Häuser', '', 'n/plural', 'die Häuser (pl. of das Haus)'],
+  ['Leute', '', 'pl', 'die Leute (pl.)'],
+  ['See', '', 'm f', 'der See'],                         // lake, sea
+  ['Leiter', '', 'f m', 'die Leiter'],                   // ladder, leader
+  ['Joghurt', '', 'm|n', 'der/das Joghurt'],
+  ['Meter', '', 'm', 'der Meter'],                       // "das Meter" is dated
+  ['Bände', '', 'm/plural', 'die Bände (pl. of der Band)'],
+  ['Bänder', '', 'n/plural', 'die Bänder (pl. of das Band)'],
+  ['Mäuse', '', 'f/plural pl', 'die Mäuse (pl. of die Maus)'],
+  ['Tische', '', 'm/plural', 'die Tische (pl. of der Tisch)'],
+  ['Häusern', 'in den Häusern', 'n/case', 'Häusern (form of das Haus)'],    // not "die Häusern"
+  ['Hause', 'Ich bin zu Hause.', 'n/case', 'Hause (form of das Haus)'],
+  ['Angestellter', '', 'm/case', 'Angestellter (form of der Angestellte)'], // not "der Angestellter"
+  ['Lämpchen', '', 'n', 'das Lämpchen'],
+  ['Lehrerin', '', 'f', 'die Lehrerin'],
+  ['Krämerbrücke', '', 'f', 'die Krämerbrücke'],         // compound: gender of the last part
+  ['Urlaubsfotos', '', 'n/plural', 'die Urlaubsfotos (pl. of das Urlaubsfoto)'],
+  ['Erste-Hilfe-Kurs', '', 'm', 'der Erste-Hilfe-Kurs'],
+  ['Essen', 'Das Essen ist fertig.', 'n', 'das Essen'],
+  ['essen', 'Wir wollen essen.', '', 'essen'],           // the verb
+  ['lange', 'Das dauert lange.', '', 'lange'],
+];
+for (const [w, line, want, shows] of NOUNS) {
+  const r = await D.lookup('de', w, line);
+  const got = (r.uses || []).filter(u => u.gender).map(u => u.gender + (u.nounForm ? '/' + u.nounForm : '')).join(' ');
+  const p = nounParts(nounFields(r.uses && r.uses[0]));
+  const text = (p.article ? p.article + ' ' : '') + w + (p.note ? ` (${p.note})` : '');
+  const pass = got === want && text === shows;
+  pass ? ok++ : bad++;
+  console.log(`${pass ? 'ok  ' : 'FAIL'} noun ${w.padEnd(16)} ${got.padEnd(14)} ${text}${pass ? '' : `   (wanted ${want} | ${shows})`}`);
+}
 for (const [w, line, want, most] of CASES) {
   const t0 = performance.now();
   const r = await D.lookup('de', w, line);

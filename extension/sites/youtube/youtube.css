@@ -140,10 +140,10 @@ html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !i
 .lomb-tip-word { font-size: 17px; font-weight: 600; }
 .lomb-tip-lemma { margin-top: 6px; }
 .lomb-tip-form { font-size: 13px; color: #606060; margin-top: 2px; }
-.lomb-tip-short { font-size: 14px; font-weight: 500; color: #0b57d0; margin: 1px 0 4px; }
+.lomb-tip-short { font-size: 14px; font-weight: 500; margin: 1px 0 4px; }
 /* offline dictionary: one line per way the word can be read ("adverb · long", "adjective · lang: long") */
 .lomb-use { margin: 3px 0 0; line-height: 1.35; }
-.lomb-tip-word + .lomb-use { color: #0b57d0; font-weight: 500; }
+.lomb-tip-word + .lomb-use { font-weight: 500; }   /* no colour: blue = der (see lomb-g-m) */
 .lomb-use-pos { display: inline-block; min-width: 0; margin-right: 6px; font-size: 11px; font-style: italic; font-weight: 400; color: #606060; }
 .lomb-tip-pos { font-size: 12px; font-style: italic; color: #606060; margin-top: 6px; }
 .lomb-tip ol { margin: 2px 0 0; padding-left: 20px; }
@@ -281,3 +281,16 @@ html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !i
   font: 500 12px "Roboto", "Arial", sans-serif; color: #e65100; text-align: left;
 }
 .lomb-expr-link:hover { text-decoration: underline; }
+
+/* ---------- nouns: article + word in the colour of the gender (der blue, die red, das green) ---------- */
+.lomb-g-m { color: #2563eb; }
+.lomb-g-f { color: #dc2626; }
+.lomb-g-n { color: #15803d; }
+.lomb-g-x { color: #6b7280; }                 /* two genders (der/das Joghurt), plural-only (die Leute) */
+.lomb-g-note { font-size: 11px; font-weight: 400; color: #606060; white-space: nowrap; }
+/* lighter shades on YouTube's dark theme (the sidebar; definition bubbles stay white) */
+html[dark] .lomb-panel .lomb-g-m { color: #7ab0ff; }
+html[dark] .lomb-panel .lomb-g-f { color: #ff8a80; }
+html[dark] .lomb-panel .lomb-g-n { color: #5fd38a; }
+html[dark] .lomb-panel .lomb-g-x { color: #b0b5bd; }
+html[dark] .lomb-panel .lomb-g-note { color: #aaa; }

@@ -14,7 +14,11 @@ const dict = LombDict.create(path => fetch(chrome.runtime.getURL('dict/' + path)
 // Runs on install, on every extension reload/update and on browser start; does nothing once done.
 const migrate = () => LombSaved.migrateSaved(chrome.storage.local)
   .then(r => { if (r.merged) console.log(`Lomb: merged ${r.merged} saved records into ${r.items} items`); })
-  .catch(e => console.warn('Lomb: saved-word migration failed', e));
+  .catch(e => console.warn('Lomb: saved-word migration failed', e))
+  // Then the gender of nouns saved before v0.13 (der / die / das).
+  .then(() => LombSaved.fillGenders(chrome.storage.local, dict.lookup))
+  .then(r => { if (r.filled) console.log(`Lomb: added the gender of ${r.filled} saved nouns`); })
+  .catch(e => console.warn('Lomb: adding genders failed', e));
 chrome.runtime.onInstalled.addListener(migrate);
 chrome.runtime.onStartup.addListener(migrate);
 

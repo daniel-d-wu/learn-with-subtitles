@@ -3,7 +3,9 @@
 // Input: the German entries of the ENGLISH Wiktionary, as extracted by Wiktextract and published on kaikki.org:
 //   https://kaikki.org/dictionary/German/kaikki.org-dictionary-German.jsonl.gz   (~100 MB, not kept in the repo)
 // Run (deno):
-//   deno run --allow-read --allow-write tools/build_dict_de.js <path to .jsonl.gz> extension/dict/de
+//   deno run --allow-read --allow-write tools/build_dict_de.js <path to .jsonl.gz> extension/dict/de dashboard/data/genders_de.json <large_de.msgpack.gz>
+// The last two arguments are optional: the small gender list for the dashboard (see the end of this file), and
+// the wordfreq list it is limited to (https://github.com/rspeer/wordfreq, wordfreq/data/large_de.msgpack.gz).
 //
 // Output (all JSON):
 //   index.json     { version, source, built, chunks: [first key of each chunk], counts }
@@ -11,6 +13,12 @@
 // A use is an array (short keys keep the files small):
 //   meaning of its own:  [word, pos, short, senses]          senses = up to 3 fuller definitions (for "More")
 //   form of a base word: [word, pos, 0, 0, base, tag]        tag = "past participle", "plural", … or 0
+// Nouns have two more fields (a meaning of its own then has 0, 0 in fields 4 and 5):
+//   [6] gender: "m" | "f" | "n" | "pl" (plural-only) | "m|n" (variants with the same meaning) | 0 (not given).
+//       A form carries its base noun's gender. Nouns whose gender depends on the meaning (der See / die See)
+//       have one entry per gender.
+//   [7] "c" = a case form that takes no nominative article ("Hauses", "Häusern"), "a" = adjectival noun in its
+//       strong form ("Angestellter": with the article it is "der Angestellte"). Left out otherwise.
 // A form's meaning is read from its base word's entry at lookup time (see core/dict.js).
 //
 // Wiktionary content is licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/);
@@ -19,8 +27,8 @@
 import '../extension/core/gloss.js';
 const { isSense } = globalThis.LombGloss;
 
-const [input, outDir] = Deno.args;
-if (!input || !outDir) { console.error('usage: build_dict_de.js <kaikki German .jsonl.gz> <out dir>'); Deno.exit(1); }
+const [input, outDir, gendersFile, freqFile] = Deno.args;
+if (!input || !outDir) { console.error('usage: build_dict_de.js <kaikki German .jsonl.gz> <out dir> [genders_de.json [large_de.msgpack.gz]]'); Deno.exit(1); }
 
 const CHUNK_BYTES = 48 * 1024;            // target size of one chunk file
 const SENSE_MAX = 3, SENSE_CHARS = 110;
@@ -85,12 +93,77 @@ function shortOf(texts) {
 // Table entries that are not words: template names, table notes, auxiliaries ("haben"/"sein").
 const SKIP_FORM_TAGS = new Set(['table-tags', 'inflection-template', 'class', 'auxiliary', 'romanization', 'multiword-construction']);
 
+// ---- noun gender ----
+// Split at `sep` outside brackets: "m[Germany]:n[Austria, Switzerland],s" -> ["m[Germany]:n[Austria, Switzerland]", "s"].
+function splitTop(str, sep) {
+  const out = ['']; let depth = 0;
+  for (const c of str) {
+    if ('[<('.includes(c)) depth++;
+    if (']>)'.includes(c)) depth--;
+    if (c === sep && depth <= 0) out.push(''); else out[out.length - 1] += c;
+  }
+  return out;
+}
+// Genders marked like this are left out when the noun has another one ("der Meter", dated: "das Meter").
+const MINOR = /rare|uncommon|dated|archaic|obsolete|formerly|nonstandard|proscribed|regional|when meaning/i;
+const joinGenders = list => ['m', 'f', 'n'].filter(g => list.includes(g)).join('|');
+// { g: "m" | "f" | "n" | "m|n" | "pl" | 0, adj: adjectival noun } from the entry's headword line.
+function genderOf(e) {
+  const h = (e.head_templates || [])[0] || {}, a = h.args || {};
+  if (h.name === 'de-noun') {
+    let spec = String(a['1'] || '');
+    const adj = /^p?\+/.test(spec);
+    if (/^p\+?(?![a-z])|^[mfn]p(?![a-z])/.test(spec)) return { g: 'pl', adj };
+    if (/^(langname|toponym)/.test(spec)) return { g: 'n', adj };
+    if (adj) { const m = String(h.expansion || '').match(/^\S+\s+([mfn])\b/); return { g: m ? m[1] : 0, adj }; }
+    let alts;
+    if (spec.startsWith('(')) alts = [...spec.matchAll(/<([^<>]*)>/g)].map(m => m[1]);   // "((<m,s,en>,<m.weak>))"
+    else { if (spec.startsWith('<')) spec = spec.slice(1); alts = splitTop(splitTop(spec, ',')[0], ':'); }
+    let found = alts.map(x => ({ g: (x.match(/^\s*([mfn])(?![a-z])/) || [])[1], minor: MINOR.test((x.match(/\[([^\]]*)\]/) || [])[1] || '') })).filter(x => x.g);
+    if (found.some(x => !x.minor)) found = found.filter(x => !x.minor);
+    if (found.length) return { g: joinGenders(found.map(x => x.g)), adj };
+  }
+  const head = [a.g, a.g2].map(x => String(x || '').match(/^([mfn])(-|$)/)).filter(Boolean).map(m => m[1]);
+  if (head.length) return { g: joinGenders(head), adj: false };
+  const tags = new Set((e.senses || []).flatMap(x => x.tags || []));
+  if (tags.has('plural-only')) return { g: 'pl', adj: false };
+  const one = [['masculine', 'm'], ['feminine', 'f'], ['neuter', 'n']].filter(([t]) => tags.has(t)).map(x => x[1]);
+  return { g: one.length === 1 ? one[0] : 0, adj: false };
+}
+// Last two fields of a noun form, from its grammar tags; base = gender of the base noun.
+const CASES = ['nominative', 'genitive', 'dative', 'accusative'];
+function formGender(tags, base, adj) {
+  const t = new Set(tags || []), has = x => t.has(x);
+  const number = has('singular') || has('plural'), cases = CASES.some(has);
+  if (!number && !cases) {                   // a word of its own gender: Lämpchen (Lampe), Lehrerin (Lehrer)
+    if (has('diminutive')) return ['n', 0];
+    if (has('feminine') && !has('masculine') && !has('neuter')) return ['f', 0];
+    if (has('masculine') && !has('feminine') && !has('neuter')) return ['m', 0];
+    return [base, 0];
+  }
+  const old = has('archaic') || has('obsolete') || has('dated');
+  // Takes the nominative article: "die Häuser", "der Angestellte", "die Angestellten"; not "Häusern" or
+  // the endings an adjectival noun has without an article ("Angestellte kommen").
+  const nominative = has('nominative') || !cases;
+  const strong = has('weak') ? false : adj || has('strong') || has('mixed');
+  return [base, nominative && !old && !(strong && (has('nominative') || adj)) ? 0 : 'c'];
+}
+const formRank = u => u[7] ? 1 : u[5] === 'plural' ? 3 : 2;
+
 const entries = new Map();                 // key -> uses
 const add = (word, use) => {
   const k = word.toLowerCase();
   let list = entries.get(k);
   if (!list) entries.set(k, list = []);
-  const same = list.find(u => u[0] === use[0] && u[1] === use[1] && (u[4] || 0) === (use[4] || 0));
+  const noun = use[1] === 'noun';
+  // Nouns: one entry per gender (der See = lake, die See = sea); one without gender only if there is no other.
+  const same = list.find(u => u[0] === use[0] && u[1] === use[1] && (u[4] || 0) === (use[4] || 0) && !!u[2] === !!use[2] &&
+    (!noun || u[6] === use[6] || !use[6]));
+  if (same && noun) {
+    // A form in several table cells: "die Häuser" (nominative plural) wins over a plain or a case form.
+    if (!use[2] && formRank(use) > formRank(same)) { same[5] = use[5]; same[7] = use[7]; }
+    return;
+  }
   if (same) {                              // e.g. a form listed in several table cells ("halte": ich halte, halte!)
     if (use[2] && !same[2]) Object.assign(same, use);
     else if (!use[2] && !same[2] && same[5] !== use[5]) {
@@ -103,6 +176,7 @@ const add = (word, use) => {
   list.push(use);
 };
 
+const casual = new Set();                  // own noun entries that are only slang / informal
 let lines = 0, kept = 0, tableForms = 0;
 const f = await Deno.open(input);
 const stream = f.readable.pipeThrough(new DecompressionStream('gzip')).pipeThrough(new TextDecoderStream());
@@ -124,6 +198,7 @@ for await (const chunk of stream) {
     // Meanings of its own: not "form of" / "alternative form of" lines, except that such a line may carry a
     // meaning after a colon or semicolon ("agent noun of lehren: one who teaches, teacher" -> Lehrer = teacher;
     // "agent noun of fahren; driver"). Grammar after the colon ("inflection of lang: strong … singular") is no meaning.
+    const noun = pos === 'noun' ? genderOf(e) : null;
     const own = [];
     for (const s of senses) {
       const last = s.glosses[s.glosses.length - 1];
@@ -145,13 +220,21 @@ for await (const chunk of stream) {
       const texts = own.map(s => s.text);
       const full = [...new Set(own.map(s => s.full))].slice(0, SENSE_MAX).map(s => cut(s, SENSE_CHARS));
       const short = shortOf(texts);
-      if (short) { add(e.word, [e.word, pos, short, full]); kept++; }
+      if (short && !noun) { add(e.word, [e.word, pos, short, full]); kept++; }
+      if (short && noun) {
+        const use = [e.word, pos, short, full, 0, 0, noun.g, noun.adj && /^[mn]$/.test(noun.g) && /[rs]$/.test(e.word) ? 'a' : 0];
+        // Only slang or informal: "Mäuse" = money must not hide the plural of Maus.
+        if (senses.every(s => (s.tags || []).some(t => t === 'slang' || t === 'informal' || t === 'colloquial'))) casual.add(use);
+        add(e.word, use); kept++;
+      }
     } else {
       // Only a form of another word ("Hause" = dative singular of Haus): point to it.
       for (const s of senses) {
         const target = (s.form_of || s.alt_of || [])[0];
         if (!target || !target.word || !ONE_WORD.test(target.word) || target.word === e.word) continue;
-        add(e.word, [e.word, pos, 0, 0, target.word, tagOfLine(s.glosses[0], s.tags, pos)]);
+        const use = [e.word, pos, 0, 0, target.word, tagOfLine(s.glosses[0], s.tags, pos)];
+        if (noun) use.push(...formGender(s.tags, noun.g === 'pl' ? 0 : noun.g, noun.adj));
+        add(e.word, use);
         kept++;
       }
     }
@@ -159,7 +242,9 @@ for await (const chunk of stream) {
     if (own.length) for (const x of e.forms || []) {
       const form = x.form;
       if (!form || form === e.word || !ONE_WORD.test(form) || (x.tags || []).some(t => SKIP_FORM_TAGS.has(t))) continue;
-      add(form, [form, pos, 0, 0, e.word, tagOf(x.tags, pos)]);
+      const use = [form, pos, 0, 0, e.word, tagOf(x.tags, pos)];
+      if (noun) use.push(...formGender(x.tags, noun.g, noun.adj));
+      add(form, use);
       tableForms++;
     }
   }
@@ -175,6 +260,44 @@ for (const [k, list] of entries) {
   const keep = list.filter(u => u[2] || (entries.get(String(u[4]).toLowerCase()) || []).some(b => b[2]));
   dropped += list.length - keep.length;
   if (keep.length) entries.set(k, keep); else entries.delete(k);
+}
+
+// Nouns: gender of forms that only a "form of" page gave (their base noun's), duplicates, variants.
+const isNoun = u => u[1] === 'noun';
+const ownNouns = w => (entries.get(String(w).toLowerCase()) || []).filter(u => isNoun(u) && u[2] && u[0] === w);
+const nounCounts = { own: 0, ownWithGender: 0, forms: 0, formsWithGender: 0, byMeaning: 0, variants: 0, pluralOnly: 0 };
+for (const [k, list] of entries) {
+  let l = list;
+  for (const u of l) if (isNoun(u) && !u[2] && !u[6]) {
+    const known = l.find(x => x !== u && isNoun(x) && !x[2] && x[0] === u[0] && x[4] === u[4] && x[6]);
+    if (known) { if (formRank(u) > formRank(known)) { known[5] = u[5]; known[7] = u[7]; } u.drop = true; continue; }
+    u[6] = (ownNouns(u[4])[0] || [])[6] || 0;
+  }
+  // Same meaning line under two genders = variants of one noun ("der/das Joghurt").
+  for (const u of l) if (isNoun(u) && u[2] && u[6] && u[6] !== 'pl' && !u.drop) {
+    const twins = l.filter(x => x !== u && isNoun(x) && x[0] === u[0] && x[2] === u[2] && x[6] && x[6] !== 'pl' && !x.drop);
+    for (const x of twins) { u[6] = joinGenders([...u[6].split('|'), ...x[6].split('|')]); x.drop = true; }
+  }
+  l = l.filter(u => !u.drop);
+  // "Mäuse": plural of Maus before the slang "money".
+  const at = l.findIndex(u => isNoun(u) && casual.has(u) && u[6] === 'pl');
+  const pl = at < 0 ? -1 : l.findIndex(u => isNoun(u) && !u[2] && formRank(u) === 3 && ownNouns(u[4]).length);
+  if (pl > at) l.splice(at, 0, l.splice(pl, 1)[0]);
+  entries.set(k, l);
+}
+for (const list of entries.values()) {
+  const own = list.filter(u => isNoun(u) && u[2]);
+  nounCounts.own += own.length;
+  for (const u of own) {
+    if (u[6]) nounCounts.ownWithGender++;
+    if (u[6] === 'pl') nounCounts.pluralOnly++;
+    if (String(u[6]).includes('|')) nounCounts.variants++;
+  }
+  if (new Set(own.map(u => u[0] + u[6])).size > new Set(own.map(u => u[0])).size) nounCounts.byMeaning++;
+  for (const u of list) if (isNoun(u)) {
+    if (!u[2]) { nounCounts.forms++; if (u[6]) nounCounts.formsWithGender++; }
+    if (!u[7]) u.length = 7;                // "c" / "a" only where needed
+  }
 }
 
 // Write sorted chunks + index.
@@ -199,9 +322,59 @@ for (const k of keys) {
   if (size >= CHUNK_BYTES) flush();
 }
 flush();
-const counts = { keys: keys.length, entries: kept, tableForms, droppedForms: dropped, chunks: chunks.length, bytes: total };
+const counts = { keys: keys.length, entries: kept, tableForms, droppedForms: dropped, chunks: chunks.length, bytes: total, nouns: nounCounts };
 Deno.writeTextFileSync(`${outDir}/index.json`, JSON.stringify({
-  version: 1, lang: 'de', source: 'English Wiktionary via Wiktextract (kaikki.org), dump 2026-10-01',
+  version: 2, lang: 'de', source: 'English Wiktionary via Wiktextract (kaikki.org), dump 2026-10-01',
   license: 'CC BY-SA 4.0', built: new Date().toISOString().slice(0, 10), chunks, counts,
 }));
 console.log(JSON.stringify({ lines, ...counts }));
+
+// Gender list for the dashboard ("All words" tab), which has no dictionary. { "<lowercase form>": code }:
+//   genders as letters m f n, or p (plural-only); "mf" = more than one ("der/die See")
+//   then, for a form: "+<base>" plural ("häuser": "n+Haus"), "-<base>" other case form ("hauses": "n-Haus"),
+//   "=<base>" the word is an adjectival noun and <base> is its form with the article ("angestellter": "m=Angestellte")
+//   then "?" when the same letters are also a word that is not a noun ("essen": "n?").
+const TOP_WORDS = 100000;
+// The most frequent words of a wordfreq list: msgpack, [header, [words of the top frequency], [next], …].
+async function topWords(path, max) {
+  const stream = (await Deno.open(path)).readable.pipeThrough(new DecompressionStream('gzip'));
+  const b = new Uint8Array(await new Response(stream).arrayBuffer()), dv = new DataView(b.buffer), td = new TextDecoder();
+  let i = 0;
+  const read = () => {
+    const t = b[i++];
+    const many = n => Array.from({ length: n }, read), str = n => td.decode(b.subarray(i, i += n));
+    if (t < 0x80) return t;
+    if (t < 0x90) return many((t & 15) * 2);                 // map, as a flat list (only the header)
+    if (t < 0xa0) return many(t & 15);
+    if (t < 0xc0) return str(t & 31);
+    if (t === 0xd9) return str(b[i++]);
+    if (t === 0xda) { i += 2; return str(dv.getUint16(i - 2)); }
+    if (t === 0xdc) { i += 2; return many(dv.getUint16(i - 2)); }
+    if (t === 0xdd) { i += 4; return many(dv.getUint32(i - 4)); }
+    throw new Error('msgpack type ' + t);
+  };
+  return new Set(read().slice(1).flat().slice(0, max));
+}
+if (gendersFile) {
+  const top = freqFile ? await topWords(freqFile, TOP_WORDS) : null;
+  const words = {};
+  const letters = list => ['m', 'f', 'n'].filter(g => list.some(x => String(x).split('|').includes(g))).join('') || (list.includes('pl') ? 'p' : '');
+  for (const k of keys) {
+    const nouns = entries.get(k).filter(u => isNoun(u) && u[6]);
+    if (!nouns.length || (top && !top.has(k))) continue;
+    const first = nouns[0];
+    const alike = nouns.filter(u => !!u[2] === !!first[2] && u[0] === first[0] && u[4] === first[4]);
+    let code = letters(alike.map(u => u[6]));
+    const adjBase = w => (ownNouns(w).find(u => u[7] === 'a') ? w.slice(0, -1) : w);
+    if (first[7] === 'a') code += '=' + first[0].slice(0, -1);
+    else if (!first[2] && first[7] === 'c') code += '-' + adjBase(first[4]);
+    else if (!first[2] && first[5] === 'plural') code += '+' + adjBase(first[4]);
+    if (entries.get(k).some(u => u[0] === u[0].toLowerCase())) code += '?';
+    words[k] = code;
+  }
+  const text = JSON.stringify({ version: 1, lang: 'de', source: 'English Wiktionary via Wiktextract (kaikki.org), dump 2026-10-01',
+    license: 'CC BY-SA 4.0', words });
+  await Deno.mkdir(gendersFile.replace(/[\\/][^\\/]*$/, ''), { recursive: true });
+  Deno.writeTextFileSync(gendersFile, text);
+  console.log('genders file:', Object.keys(words).length, 'forms,', new TextEncoder().encode(text).length, 'bytes');
+}

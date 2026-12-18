@@ -8,10 +8,12 @@
   :root {
     --bg: #f7f7f5; --card: #fff; --ink: #1d1d1b; --muted: #6b6b66; --line: #e4e4df;
     --accent: #e8590c; --accent-soft: #fff1e6; --star: #f59f00;
+    --g-m: #2563eb; --g-f: #dc2626; --g-n: #15803d; --g-x: #6b7280;   /* der, die, das, two genders / plural-only */
   }
   @media (prefers-color-scheme: dark) {
     :root { --bg: #161615; --card: #1f1f1d; --ink: #ecece8; --muted: #9a9a93; --line: #33332f;
-            --accent: #ff8a3d; --accent-soft: #3a2616; --star: #ffc94d; }
+            --accent: #ff8a3d; --accent-soft: #3a2616; --star: #ffc94d;
+            --g-m: #7ab0ff; --g-f: #ff8a80; --g-n: #5fd38a; --g-x: #a8adb5; }
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -48,6 +50,9 @@
   td.ex { color: var(--muted); max-width: 420px; }
   td.ex mark { background: var(--accent-soft); color: inherit; border-radius: 3px; padding: 0 2px; }
   .star { color: var(--star); }
+  .lomb-g-m { color: var(--g-m); } .lomb-g-f { color: var(--g-f); }
+  .lomb-g-n { color: var(--g-n); } .lomb-g-x { color: var(--g-x); }
+  .lomb-g-note { font-size: 11px; font-weight: 400; color: var(--muted); }
   .tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 999px; background: var(--bg);
          border: 1px solid var(--line); color: var(--muted); }
   .more { text-align: center; padding: 12px; }
@@ -101,7 +106,10 @@
     <div class="more" id="more" hidden><button class="btn" id="more-btn">Show more</button></div>
     <div class="toast" id="toast" hidden><span id="toast-msg"></span><button id="toast-undo">Undo</button></div>
     <p class="note">Words are counted as written in the subtitles, so different forms (<i>geht</i>, <i>ging</i>) are
-      counted separately for now. A word counts as heard when its subtitle line overlaps a part of the video you watched.</p>
+      counted separately for now. A word counts as heard when its subtitle line overlaps a part of the video you watched.<br>
+      German nouns: <span class="lomb-g-m">der</span>, <span class="lomb-g-f">die</span>, <span class="lomb-g-n">das</span>.
+      Genders from <a href="https://en.wiktionary.org" target="_blank" rel="noopener">Wiktionary</a>
+      (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>).</p>
   </div>
 </main>
 
@@ -120,6 +128,25 @@
   const fmt = n => Math.round(n).toLocaleString();
   const $ = id => document.getElementById(id);
   const WORD = /[\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*/gu;
+
+  // Genders of common German nouns (data/genders_de.json, made by tools/build_dict_de.js), for the All words tab.
+  // Saved items carry their own gender. Codes: "n", "mf" (der/die See), "n+Haus" (plural), "n-Haus" (case form),
+  // "m=Angestellte" (form with the article), "p" (plural-only), and "?" when it is also another kind of word.
+  let genders = null;
+  function wordNoun(w) {
+    if (!genders || String(w.lang).split('-')[0] !== 'de' || !Object.hasOwn(genders, w.lower)) return null;
+    // Heard in lower case ("essen") = not the noun. A word that can also be something else ("Essen", "Ich") must
+    // have been capitalized inside a sentence at least once; at a sentence start every word is capitalized.
+    if (w.display === w.lower) return null;
+    const m = genders[w.lower].match(/^([mfnp]+)(?:([+\-=])([^?]+))?(\?)?$/);
+    if (!m || (m[4] && !w.inside)) return null;
+    return { gender: m[1] === 'p' ? 'pl' : m[1].split('').join('|'),
+             noun_form: m[2] ? (m[2] === '+' ? 'plural' : 'case') : null, noun_base: m[3] || null };
+  }
+  const nounCsv = f => [LombSaved.nounParts(f).article, (f && f.gender) || ''];
+  fetch('data/genders_de.json').then(r => r.ok ? r.json() : null)
+    .then(j => { if (j && j.words) { genders = j.words; if (D) render(); } })
+    .catch(() => {});               // opened as a local file: All words without articles
 
   let D = null;                     // computed data
   let canEdit = false;              // live data from an extension that can delete saved items
@@ -152,17 +179,19 @@
       const day = x.watched_on || '';
       for (const [s, e, text] of tr.cues) {
         if (!ranges.some(([a, b]) => s <= b && e >= a)) continue;
-        const found = String(text || '').match(WORD) || [];
-        for (const raw of found) {
+        const t = String(text || '');
+        for (const hit of t.matchAll(WORD)) {
+          const raw = hit[0];
           const key = lang + '|' + raw.toLowerCase();
           let w = words.get(key);
           if (!w) {
             w = { key, lang, lower: raw.toLowerCase(), forms: {}, heard: 0, vids: new Set(), first: day, last: day,
-                  example: text, exampleTitle: x.title || '', looked: 0, saved: false };
+                  example: text, exampleTitle: x.title || '', looked: 0, saved: false, inside: false };
             words.set(key, w);
           }
           w.forms[raw] = (w.forms[raw] || 0) + 1;
           w.heard++; total++;
+          if (!w.inside && raw !== w.lower && /[\p{L}\p{N},;]["“”»)]*\s+["„“»(]*$/u.test(t.slice(0, hit.index))) w.inside = true;
           w.vids.add(x.content_id);
           if (day && (!w.first || day < w.first)) w.first = day;
           if (day && (!w.last || day > w.last)) { w.last = day; w.example = text; w.exampleTitle = x.title || ''; }
@@ -246,7 +275,7 @@
         `<th data-k="${k}" class="${c || ''} ${V.sort === k ? 'sorted' : ''}">${l}${V.sort === k ? (V.dir < 0 ? ' ↓' : ' ↑') : ''}</th>`).join('') + '</tr>';
       const r = rowsWords();
       body.innerHTML = r.length ? r.slice(0, V.shown).map(w => `<tr>
-        <td class="w">${esc(w.display)}</td>
+        <td class="w">${LombSaved.nounHtml(w.display, wordNoun(w))}</td>
         <td><span class="tag">${esc(langName(w.lang))}</span></td>
         <td class="n">${fmt(w.heard)}</td>
         <td class="n">${fmt(w.videos)}</td>
@@ -261,7 +290,7 @@
         (canEdit ? '<th></th>' : '') + '</tr>';
       const r = rowsSaved();
       body.innerHTML = r.length ? r.map((s, i) => `<tr>
-        <td class="w">${esc(s.text)}${s.phrase ? ' <span class="tag">phrase</span>' : ''}</td>
+        <td class="w">${LombSaved.nounHtml(s.text, s)}${s.phrase ? ' <span class="tag">phrase</span>' : ''}</td>
         <td><span class="tag">${esc(langName(s.lang))}</span></td>
         <td title="${esc(s.gloss || '')}">${esc(LombSaved.savedMeaning(s))}</td>
         <td class="n">${s.save_count > 1 ? s.save_count + '×' : '1'}</td>
@@ -324,10 +353,10 @@
   $('csv').onclick = () => {
     const cell = v => /[",\n]/.test(String(v ?? '')) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v ?? '');
     let rows;
-    if (V.tab === 'words') rows = [['word', 'language', 'times_heard', 'videos', 'first_heard', 'last_heard', 'looked_up', 'saved', 'last_line'],
-      ...rowsWords().map(w => [w.display, w.lang, w.heard, w.videos, w.first, w.last, w.looked, w.saved, w.example])];
-    else rows = [['text', 'language', 'meaning', 'full_definition', 'times_saved', 'first_saved', 'last_saved', 'latest_line', 'latest_video'],
-      ...rowsSaved().map(s => [s.text, s.lang, LombSaved.savedMeaning(s), s.gloss, s.save_count, s.first_saved, s.last_saved, s.cue_text, s.title])];
+    if (V.tab === 'words') rows = [['word', 'article', 'gender', 'language', 'times_heard', 'videos', 'first_heard', 'last_heard', 'looked_up', 'saved', 'last_line'],
+      ...rowsWords().map(w => [w.display, ...nounCsv(wordNoun(w)), w.lang, w.heard, w.videos, w.first, w.last, w.looked, w.saved, w.example])];
+    else rows = [['text', 'article', 'gender', 'language', 'meaning', 'full_definition', 'times_saved', 'first_saved', 'last_saved', 'latest_line', 'latest_video'],
+      ...rowsSaved().map(s => [s.text, ...nounCsv(s), s.lang, LombSaved.savedMeaning(s), s.gloss, s.save_count, s.first_saved, s.last_saved, s.cue_text, s.title])];
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.map(cell).join(',')).join('\n')], { type: 'text/csv' }));
     a.download = V.tab === 'words' ? 'my_words.csv' : 'my_saved.csv';

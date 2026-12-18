@@ -954,7 +954,16 @@
   // "adjective · lang: long; tall", "noun · Krämer (shopkeeper) + Brücke (bridge)".
   const useLine = u => `<div class="lomb-use"><span class="lomb-use-pos">${esc(u.pos)}</span> ` +
     `${esc(u.base && u.base.toLowerCase() !== u.word.toLowerCase() ? LombGloss.meaningLine(u.base, u.tag, u.gloss) : u.gloss)}</div>`;
-  const usesHtml = res => res.uses.map(useLine).join('');
+  // Nouns spelled the same with different genders: each line says which one it is
+  // ("der See: lake", "die See: sea").
+  const genderLine = u => `<div class="lomb-use"><span class="lomb-use-pos">${esc(u.pos)}</span> ` +
+    `${LombSaved.nounHtml(u.nounBase || u.word, { gender: u.gender })}${u.tag === 'plural' ? ' (plural)' : ''}: ${esc(u.gloss)}</div>`;
+  const usesHtml = res => {
+    const byGender = new Set(res.uses.filter(u => u.gender).map(u => u.gender)).size > 1;
+    return res.uses.map(u => byGender && u.gender ? genderLine(u) : useLine(u)).join('');
+  };
+  // The word on top of a definition: a noun with its article, in the colour of its gender.
+  const headWord = (word, res) => `<div class="lomb-tip-word">${LombSaved.nounHtml(word, res.uses && LombSaved.nounFields(res.uses[0]))}</div>`;
   const pageOf = res => res.uses ? (res.uses[0].base || res.term) : (res.useLemma ? res.lemma : res.term);
 
   // Hover bubbles (video and sidebar) and the video phrase box.
@@ -962,7 +971,7 @@
     const saveBtn = withSave ? `<button class="lomb-save" data-save>☆ Save</button>` : '';
     if (!res.found) return `<div class="lomb-tip-word">${esc(word)}</div>` + NOT_FOUND + saveBtn;
     if (res.uses) {
-      return `<div class="lomb-tip-word">${esc(res.term)}</div>` + usesHtml(res) +
+      return headWord(res.term, res) + usesHtml(res) +
         `<div class="lomb-tip-foot">${saveBtn}${wiktLink(pageOf(res))}</div>`;
     }
     // Live Wiktionary: the short standard meaning ("gehen (past): go; leave"), then the full definitions.
@@ -996,7 +1005,7 @@
   function renderCompact(word, res) {
     if (!res.found) return `<div class="lomb-tip-word">${esc(word)}</div>` + NOT_FOUND;
     const more = `<div class="lomb-def-more" hidden>${definitionDetails(res)}</div>`;
-    if (res.uses) return `<div class="lomb-tip-word">${esc(word)}</div>` + usesHtml(res) + more;
+    if (res.uses) return headWord(word, res) + usesHtml(res) + more;
     const senses = (res.useLemma ? res.lemmaGroups : res.groups).flatMap(g => g.defs);
     const meaning = meaningOf(res) || (senses[0] && senses[0].text) || '';
     return `<div class="lomb-tip-word">${esc(word)}</div>` +
@@ -1355,13 +1364,15 @@
     res = res || {};
     const shown = res.useLemma ? res.lemmaGroups : res.groups || [];
     const senses = shown.flatMap(g => g.defs).filter(d => LombGloss.isSense(d.text) || res.phrase);
-    return {
+    const noun = res.found && res.uses ? LombSaved.nounFields(res.uses[0]) : {};
+    const plural = noun.noun_form === 'plural' ? noun.noun_base : null;
+    return Object.assign({
       gloss: senses.length ? senses.slice(0, 2).map(d => d.text).join('; ') : null,
       entry: res.found ? (res.useLemma ? res.lemma : res.term) : null,
-      base: res.found && res.useLemma ? res.lemma : null,     // "energiereicher" -> "energiereich"
+      base: res.found && res.useLemma ? res.lemma : plural,   // "energiereicher" -> "energiereich"
       form_tag: res.found ? res.formTag || null : null,       // past, comparative, … (not case/gender)
       short_gloss: res.found ? res.short || '' : '',           // '' = looked up, nothing usable
-    };
+    }, noun);                                                 // gender, noun_form, noun_base
   }
   async function saveItem(o) {
     const item = Object.assign({ text: o.text, words: o.words, lang: S.audio, phrase: o.words.length > 1 }, glossFields(o.res));
@@ -1931,8 +1942,8 @@
       const occs = it.occurrences, n = occs.length, open = savedOpen.has(key);
       const latest = occs[n - 1];
       return `<div class="lomb-saved-item" data-key="${esc(key)}">` +
-        `<div class="lomb-saved-top"><span class="lomb-saved-text">${esc(it.text)}</span>` +
-          (it.entry && it.entry.toLowerCase() !== it.text.toLowerCase() ? `<span class="lomb-saved-entry">→ ${esc(it.entry)}</span>` : '') +
+        `<div class="lomb-saved-top"><span class="lomb-saved-text">${LombSaved.nounHtml(it.text, it)}</span>` +
+          (it.entry && !it.noun_base && it.entry.toLowerCase() !== it.text.toLowerCase() ? `<span class="lomb-saved-entry">→ ${esc(it.entry)}</span>` : '') +
           (n > 1 ? `<span class="lomb-saved-count" title="Saved from ${n} lines">${n}×</span>` : '') +
           `<span class="lomb-saved-lang">${esc(langName(it.lang))}</span>` +
           `<button class="lomb-icon lomb-saved-del" data-del title="Delete “${esc(it.text)}” from saved">✕</button></div>` +

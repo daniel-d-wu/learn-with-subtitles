@@ -5,9 +5,12 @@
 // that holds the word, and keeps recently read chunks in memory.
 // Entry format, per lowercase word: [word, pos, short, senses] (a meaning of its own) or
 // [word, pos, 0, 0, base, tag] (a form of `base`; its meaning is read from the base word's entry).
+// Nouns add [6] gender and [7] "c" | "a" (see tools/build_dict_de.js).
 //
 // lookup(lang, word, line) -> { found, word, uses: [use], via } or { available: false } (no dictionary)
-//   use = { word, pos, gloss, senses, base?, tag?, parts? }   at most MAX_USES, cleanest first
+//   use = { word, pos, gloss, senses, base?, tag?, parts?, gender?, nounForm?, nounBase? }
+//   at most MAX_USES, cleanest first. Nouns: gender "m" | "f" | "n" | "m|n" | "pl"; nounForm "plural", or "case"
+//   for a form that takes no nominative article ("Hauses"); nounBase = the base noun to show with its article.
 // When the word as written is not in the dictionary, the rules in core/lemma_de.js are tried in order
 // (spoken forms, separable verbs, endings, compounds); `via` says which one matched.
 (function (g) {
@@ -42,12 +45,23 @@
 
     const own = u => !!u[2];
     // A word's own meanings (optionally of one part of speech) -> { word, pos, gloss, senses } or null.
-    async function meaningOf(lang, word, pos) {
+    // gender: which of several nouns spelled the same ("Bände" -> der Band = volume, not das Band = tape).
+    async function meaningOf(lang, word, pos, gender) {
       const list = (await probe(lang, word)) || [];
-      const pick = list.find(u => own(u) && u[0] === word && (!pos || u[1] === pos)) ||
+      const pick = (gender && list.find(u => own(u) && u[0] === word && u[1] === pos && u[6] === gender)) ||
+        list.find(u => own(u) && u[0] === word && (!pos || u[1] === pos)) ||
         list.find(u => own(u) && (!pos || u[1] === pos)) || list.find(own);
-      return pick ? { word: pick[0], pos: pick[1], gloss: pick[2], senses: pick[3] || [] } : null;
+      return pick ? { word: pick[0], pos: pick[1], gloss: pick[2], senses: pick[3] || [], withArticle: articleForm(pick) } : null;
     }
+    // "Angestellter" (adjectival noun) takes its article as "der Angestellte".
+    const articleForm = u => u[7] === 'a' ? u[0].slice(0, -1) : u[0];
+    // Gender fields of a use. base = the base noun's form that takes the article (for forms).
+    const nounOf = (u, base) => {
+      if (u[1] !== 'noun' || !u[6]) return {};
+      if (own(u)) return u[7] === 'a' ? { gender: u[6], nounForm: 'case', nounBase: articleForm(u) } : { gender: u[6] };
+      const nounForm = u[7] ? 'case' : u[5] === 'plural' ? 'plural' : null;
+      return nounForm ? { gender: u[6], nounForm, nounBase: base } : { gender: u[6] };
+    };
 
     // Raw entries of the hovered word -> clean uses: case and names sorted out, forms given their base
     // word's meaning, one form per part of speech, at most MAX_USES.
@@ -63,14 +77,21 @@
       // Exact spelling first ("Hause" -> the noun before the verb "hause").
       l.sort((a, b) => (a[0] === shown ? 0 : 1) - (b[0] === shown ? 0 : 1));
       const out = [], ownPos = new Set(l.filter(own).map(u => u[1])), formPos = new Set();
+      // "Mäuse": the plural of Maus is listed before the plural-only slang "money"; show both.
+      const firstNoun = l.find(u => u[1] === 'noun');
+      if (firstNoun && !own(firstNoun) && l.some(u => own(u) && u[1] === 'noun' && u[6] === 'pl')) ownPos.delete('noun');
+      let nounForm = null;
       for (const u of l) {
         if (out.length >= MAX_USES) break;
-        if (own(u)) { out.push({ word: u[0], pos: u[1], gloss: u[2], senses: u[3] || [] }); continue; }
-        if (ownPos.has(u[1]) || formPos.has(u[1])) continue;   // "ranhalten": its own meaning, not "form of heranhalten"
-        const m = await meaningOf(lang, u[4], u[1]);
+        if (own(u)) { out.push(Object.assign({ word: u[0], pos: u[1], gloss: u[2], senses: u[3] || [] }, nounOf(u))); continue; }
+        // One form per part of speech, but both genders of one base noun ("Seen": der See, die See).
+        const twin = nounForm && u[1] === 'noun' && u[4] === nounForm[4] && u[6] !== nounForm[6] && !u[7] === !nounForm[7] && u[5] === nounForm[5];
+        if (ownPos.has(u[1]) || (formPos.has(u[1]) && !twin)) continue;   // "ranhalten": its own meaning, not "form of heranhalten"
+        const m = await meaningOf(lang, u[4], u[1], u[6]);
         if (!m) continue;
         formPos.add(u[1]);
-        out.push({ word: u[0], pos: u[1], gloss: m.gloss, senses: m.senses, base: m.word, tag: u[5] || null });
+        if (u[1] === 'noun') nounForm = nounForm || u;
+        out.push(Object.assign({ word: u[0], pos: u[1], gloss: m.gloss, senses: m.senses, base: m.word, tag: u[5] || null }, nounOf(u, m.withArticle)));
       }
       return out;
     }
@@ -150,24 +171,38 @@
         if (!hl.length) continue;
         const part = u => ({ word: u.base || u.word, gloss: partGloss(u.gloss) });
         const parts = [part(hl[0]), part(tl[0])];
-        return [{ word, pos: tl[0].pos, gloss: parts.map(p => `${p.word} (${p.gloss})`).join(' + '), senses: [], parts, tag: 'compound' }];
+        // A compound noun has the gender of its last part ("Krämerbrücke": die, like Brücke).
+        return [Object.assign({ word, pos: tl[0].pos, gloss: parts.map(p => `${p.word} (${p.gloss})`).join(' + '), senses: [], parts, tag: 'compound' },
+          tailGender(tl[0], b => word.slice(0, word.length - tail.length) + b.toLowerCase()))];
       }
       return null;
     }
+    function tailGender(u, whole) {
+      if (u.pos !== 'noun' || !u.gender) return {};
+      const out = { gender: u.gender };
+      if (u.nounForm) { out.nounForm = u.nounForm; out.nounBase = whole(u.nounBase || u.word); }
+      return out;
+    }
+    // A noun found by dropping an ending or a spoken spelling ("Infos" -> Info) is a form we can't name:
+    // no article on the word itself, only on its base.
+    const asForm = u => u.pos === 'noun' && u.gender ? { nounForm: 'case', nounBase: u.nounBase || u.word } : {};
 
     // Hyphenated words ("Erste-Hilfe-Kurs", "Social-Media-Plattformen"): each part looked up on its own.
     async function hyphenated(lang, word) {
       const pieces = word.split('-').filter(Boolean);
       if (pieces.length < 2) return null;
       const parts = [];
+      let lastUse = null;
       for (const [i, p] of pieces.entries()) {
         // Inner parts lowercase first ("Erste-Hilfe-Kurs": erste = first, not the noun Erste); nouns still match.
         let r = i < pieces.length - 1 ? await lookup(lang, p.toLowerCase(), '', true) : { found: false };
         if (!r.found) r = await lookup(lang, p, '', true);
+        lastUse = r.found ? r.uses[0] : null;
         parts.push(r.found ? { word: r.uses[0].base && !r.uses[0].base.includes('+') ? r.uses[0].base : p, gloss: partGloss(r.uses[0].gloss) } : { word: p, gloss: '' });
       }
       if (!parts.some(p => p.gloss)) return null;
-      return [{ word, pos: 'noun', gloss: parts.map(p => p.gloss ? `${p.word} (${p.gloss})` : p.word).join(' + '), senses: [], parts, tag: 'compound' }];
+      return [Object.assign({ word, pos: 'noun', gloss: parts.map(p => p.gloss ? `${p.word} (${p.gloss})` : p.word).join(' + '), senses: [], parts, tag: 'compound' },
+        lastUse ? tailGender(lastUse, b => word.slice(0, word.lastIndexOf('-') + 1) + b) : {})];
     }
 
     // inner: a part of a hyphenated word (no hyphen rule again).
@@ -186,7 +221,7 @@
       if (!uses.length && L) {
         for (const s of L.spoken(shown)) {
           const u = await expand(lang, (await probe(lang, s.word)) || [], s.word);
-          if (u.length) { uses = u.map(x => Object.assign(x, { word: shown, base: x.base || x.word })); via = s.via; break; }
+          if (u.length) { uses = u.map(x => Object.assign(x, asForm(x), { word: shown, base: x.base || x.word })); via = s.via; break; }
         }
       }
       if (!uses.length && L) { const u = await separable(lang, shown); if (u) { uses = u; via = 'separable verb'; } }
@@ -194,7 +229,7 @@
         // "aussehenden" -> "aussehend" (present participle of aussehen): stems may be forms too.
         for (const s of L.stems(shown)) {
           const u = await expand(lang, (await probe(lang, s)) || [], s);
-          if (u.length) { uses = u.slice(0, 1).map(x => Object.assign(x, { word: shown, base: x.base || x.word })); via = 'ending'; break; }
+          if (u.length) { uses = u.slice(0, 1).map(x => Object.assign(x, asForm(x), { word: shown, base: x.base || x.word })); via = 'ending'; break; }
         }
       }
       if (!uses.length && L) { const u = await separableLoose(lang, shown); if (u) { uses = u; via = 'separable verb'; } }

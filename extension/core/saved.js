@@ -7,11 +7,16 @@
 //         (line + video) the user saved it from. The per-sighting fields of the latest occurrence
 //         are also copied to the top level, so readers of the old one-record-per-click format keep working.
 //
+// Nouns may also have (since v0.13, all optional): gender "m" | "f" | "n" | "m|n" | "pl"; noun_form "plural" or "case"
+// (a form without its own article, "Hauses"); noun_base, the base noun shown with the article.
+//
 // Before schema 4, every click on Save wrote a new s:<uuid> record. migrateSaved() folds those in.
 (function (g) {
   'use strict';
   const SAVED_SCHEMA = 4;
   const OCC_FIELDS = ['t', 'vid', 'content_id', 'title', 'exp_id', 'vt', 'cue_idx', 'cue_text', 'source'];
+
+  const NOUN_FIELDS = ['gender', 'noun_form', 'noun_base'];
 
   const savedForm = text => String(text == null ? '' : text).replace(/\s+/g, ' ').trim().toLowerCase();
   const savedKey = (lang, text) => `s:${lang || ''}:${savedForm(text)}`;
@@ -48,6 +53,9 @@
     if (!out.short_gloss && item.short_gloss != null) {
       out.short_gloss = item.short_gloss;
       if (item.short_gloss) { out.base = item.base == null ? null : item.base; out.form_tag = item.form_tag == null ? null : item.form_tag; }
+    }
+    if (out.gender == null && item.gender) {
+      for (const f of NOUN_FIELDS) if (item[f] != null) out[f] = item[f];
     }
     const occs = cur ? cur.occurrences.slice() : [];
     if (!occs.some(o => occId(o) === occId(occ))) occs.push(occurrenceOf(occ));
@@ -111,5 +119,67 @@
     return String(r.gloss || '').replace(/(?:\.mw-parser-output[^{}]*\{[^{}]*\})+/g, ' ').replace(/\s+/g, ' ').trim();
   }
 
-  g.LombSaved = { SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning };
+  // ---------- nouns: article + gender colour ----------
+  const ARTICLE = { m: 'der', f: 'die', n: 'das', pl: 'die' };
+  const articleOf = gender => String(gender || '').split('|').map(x => ARTICLE[x]).filter(Boolean).join('/');
+  const escHtml = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // A dictionary reading (see core/dict.js) -> the noun fields of a saved record; {} if it is not a noun.
+  function nounFields(use) {
+    if (!use || use.pos !== 'noun' || !use.gender) return {};
+    const out = { gender: use.gender };
+    if (use.nounForm) { out.noun_form = use.nounForm; out.noun_base = use.nounBase || null; }
+    return out;
+  }
+  // The reading a saved item means, when its gender is worked out later. Only if the first reading is a
+  // noun. Nouns spelled the same with other genders (die Leiter = ladder, der Leiter = leader): the one whose
+  // meaning shares most words with the saved meaning.
+  function nounReading(rec, uses) {
+    if (!uses || !uses[0] || uses[0].pos !== 'noun') return null;
+    const nouns = uses.filter(u => u.pos === 'noun' && u.gender);
+    if (!nouns.length || new Set(nouns.map(u => u.gender)).size === 1) return nouns[0] || null;
+    const words = s => new Set(String(s || '').toLowerCase().match(/\p{L}{3,}/gu) || []);
+    const known = words((rec.short_gloss || '') + ' ' + (rec.gloss || ''));
+    const score = u => [...words(u.gloss + ' ' + (u.senses || []).join(' '))].filter(w => known.has(w)).length;
+    return nouns.reduce((a, b) => score(b) > score(a) ? b : a);
+  }
+  // What to show for a word: f = { gender, noun_form, noun_base } -> { article, note, cls }.
+  //   "die" + Häuser, note "pl. of das Haus"; Hauses (no article), note "form of das Haus"; Leute, note "pl."
+  function nounParts(f) {
+    if (!f || !articleOf(f.gender)) return { article: '', note: '', cls: '' };
+    const cls = /^[mfn]$/.test(f.gender) ? 'lomb-g-' + f.gender : 'lomb-g-x';     // x: two genders, plural-only
+    const base = f.noun_base ? `${articleOf(f.gender)} ${f.noun_base}` : '';
+    if (f.noun_form === 'plural') return { article: 'die', note: base && 'pl. of ' + base, cls };
+    if (f.noun_form === 'case') return { article: '', note: base && 'form of ' + base, cls };
+    return { article: articleOf(f.gender), note: f.gender === 'pl' ? 'pl.' : '', cls };
+  }
+  // The word as HTML: article and word in the gender's colour, then the small note. Not a noun: just the word.
+  function nounHtml(text, f) {
+    const p = nounParts(f);
+    if (!p.cls) return escHtml(text);
+    return `<span class="lomb-g ${p.cls}">${p.article ? p.article + ' ' : ''}${escHtml(text)}</span>` +
+      (p.note ? ` <small class="lomb-g-note">${escHtml(p.note)}</small>` : '');
+  }
+
+  // Fill in the gender of nouns saved before it was stored. lookup(lang, word, line) -> core/dict.js answer.
+  // Records whose reading is not a noun are left as they are. Safe to run again.
+  async function fillGenders(store, lookup) {
+    const all = await store.get(null);
+    const todo = Object.keys(all).filter(k => k.startsWith('s:') && isMerged(all[k]) && !all[k].phrase && all[k].gender == null && all[k].text);
+    let filled = 0;
+    for (const k of todo) {
+      const r = all[k], latest = r.occurrences[r.occurrences.length - 1] || {};
+      const res = await lookup(r.lang, r.text, latest.cue_text || '');
+      const f = res && res.found ? nounFields(nounReading(r, res.uses)) : {};
+      if (!f.gender) continue;
+      const now = (await store.get(k))[k];       // may have been deleted or saved again meanwhile
+      if (!now || now.gender != null) continue;
+      if (f.noun_form === 'plural' && now.base == null) f.base = f.noun_base;
+      await store.set({ [k]: Object.assign({}, now, f) });
+      filled++;
+    }
+    return { checked: todo.length, filled };
+  }
+
+  g.LombSaved = { nounFields, nounParts, nounHtml, articleOf, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

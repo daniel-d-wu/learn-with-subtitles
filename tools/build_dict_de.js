@@ -25,6 +25,7 @@
 // the generated files carry the same licence (see extension/dict/LICENSE.md).
 
 import '../extension/core/gloss.js';
+import { fold, readWordfreq } from './wordfreq.js';
 const { isSense } = globalThis.LombGloss;
 
 const [input, outDir, gendersFile, freqFile] = Deno.args;
@@ -336,24 +337,8 @@ console.log(JSON.stringify({ lines, ...counts }));
 //   then "?" when the same letters are also a word that is not a noun ("essen": "n?").
 const TOP_WORDS = 100000;
 // The most frequent words of a wordfreq list: msgpack, [header, [words of the top frequency], [next], …].
-async function topWords(path, max) {
-  const stream = (await Deno.open(path)).readable.pipeThrough(new DecompressionStream('gzip'));
-  const b = new Uint8Array(await new Response(stream).arrayBuffer()), dv = new DataView(b.buffer), td = new TextDecoder();
-  let i = 0;
-  const read = () => {
-    const t = b[i++];
-    const many = n => Array.from({ length: n }, read), str = n => td.decode(b.subarray(i, i += n));
-    if (t < 0x80) return t;
-    if (t < 0x90) return many((t & 15) * 2);                 // map, as a flat list (only the header)
-    if (t < 0xa0) return many(t & 15);
-    if (t < 0xc0) return str(t & 31);
-    if (t === 0xd9) return str(b[i++]);
-    if (t === 0xda) { i += 2; return str(dv.getUint16(i - 2)); }
-    if (t === 0xdc) { i += 2; return many(dv.getUint16(i - 2)); }
-    if (t === 0xdd) { i += 4; return many(dv.getUint32(i - 4)); }
-    throw new Error('msgpack type ' + t);
-  };
-  return new Set(read().slice(1).flat().slice(0, max));
+async function topWords(path, max) {                  // wordfreq spelling: "strasse" for Straße, see fold()
+  return new Set([...(await readWordfreq(path)).keys()].slice(0, max));
 }
 if (gendersFile) {
   const top = freqFile ? await topWords(freqFile, TOP_WORDS) : null;
@@ -361,7 +346,7 @@ if (gendersFile) {
   const letters = list => ['m', 'f', 'n'].filter(g => list.some(x => String(x).split('|').includes(g))).join('') || (list.includes('pl') ? 'p' : '');
   for (const k of keys) {
     const nouns = entries.get(k).filter(u => isNoun(u) && u[6]);
-    if (!nouns.length || (top && !top.has(k))) continue;
+    if (!nouns.length || (top && !top.has(fold(k)))) continue;
     const first = nouns[0];
     const alike = nouns.filter(u => !!u[2] === !!first[2] && u[0] === first[0] && u[4] === first[4]);
     let code = letters(alike.map(u => u[6]));

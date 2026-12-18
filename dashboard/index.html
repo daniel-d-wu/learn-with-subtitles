@@ -55,6 +55,8 @@
   .lomb-g-note { font-size: 11px; font-weight: 400; color: var(--muted); }
   .tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 999px; background: var(--bg);
          border: 1px solid var(--line); color: var(--muted); }
+  .lomb-lv { display: inline-block; font-size: 11px; font-weight: 500; padding: 0 6px; border-radius: 4px; border: 1px solid var(--line);
+             color: var(--ink); white-space: nowrap; cursor: help; }
   .more { text-align: center; padding: 12px; }
   .empty { padding: 48px 24px; text-align: center; color: var(--muted); }
   .empty h2 { color: var(--ink); font-size: 16px; margin: 0 0 8px; }
@@ -71,6 +73,7 @@
 <header>
   <h1>My Words</h1>
   <p id="sub">Every word you've heard in videos you watched with the extension.</p>
+  <p><a href="notes/word-levels.html">How levels work</a></p>
 </header>
 <main>
   <div id="empty" class="empty">
@@ -94,7 +97,8 @@
         <button id="tab-words" class="on">All words</button>
         <button id="tab-saved">Saved</button>
       </div>
-      <select id="lang"></select>
+      <select id="lang" title="Language"></select>
+      <select id="level" title="Level"></select>
       <input type="search" id="q" placeholder="Search words…">
       <label class="chk" id="f-wrap"><input type="checkbox" id="f-looked"> Looked up</label>
       <label class="chk" id="f-wrap2"><input type="checkbox" id="f-saved"> Saved</label>
@@ -109,20 +113,24 @@
       counted separately for now. A word counts as heard when its subtitle line overlaps a part of the video you watched.<br>
       German nouns: <span class="lomb-g-m">der</span>, <span class="lomb-g-f">die</span>, <span class="lomb-g-n">das</span>.
       Genders from <a href="https://en.wiktionary.org" target="_blank" rel="noopener">Wiktionary</a>
-      (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>).</p>
+      (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>).
+      Levels are estimates from word frequency (wordfreq, CC BY-SA 4.0): <a href="notes/word-levels.html">how levels work</a>.</p>
   </div>
 </main>
 
-<!-- saved.js = extension/core/saved.js, copied in by the publish workflow. Opened from the repo
+<!-- saved.js, levels.js = extension/core/…, copied in by the publish workflow. Opened from the repo
      folder instead (no copy), it is loaded from the extension folder. -->
 <script src="saved.js"></script>
 <script>if (!window.LombSaved) document.write('<script src="../extension/core/saved.js"><\/script>');</script>
+<script src="levels.js"></script>
+<script>if (!window.LombLevels) document.write('<script src="../extension/core/levels.js"><\/script>');</script>
 <script>
 (() => {
   'use strict';
   const PAGE = 300;
   const LANGS = { de: 'German', en: 'English', es: 'Spanish', fr: 'French', it: 'Italian', pt: 'Portuguese',
     nl: 'Dutch', ja: 'Japanese', ko: 'Korean', zh: 'Chinese', ru: 'Russian', pl: 'Polish', tr: 'Turkish', sv: 'Swedish' };
+  const baseLang = c => String(c || '').split('-')[0].toLowerCase();      // "de-DE" and "de" are one language
   const langName = c => LANGS[String(c || '').split('-')[0]] || (c ? c : 'Unknown');
   const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const fmt = n => Math.round(n).toLocaleString();
@@ -158,9 +166,38 @@
     .then(j => { if (j && j.words) { genders = j.words; if (D) render(); } })
     .catch(() => {});               // opened as a local file: All words without articles
 
+  // Levels of German words (data/levels_de.json, made by tools/build_levels_de.js; see core/levels.js).
+  let levels = null;
+  const levelCache = new Map();
+  function levelOf(text) {
+    if (!levels || V.lang !== 'de') return null;
+    const k = String(text).toLowerCase();
+    if (!levelCache.has(k)) levelCache.set(k, levels.find(k));
+    return levelCache.get(k);
+  }
+  const wordLevel = w => levelOf(w.lower), savedLevel = s => s.phrase ? null : levelOf(s.text);
+  const levelCell = l => `<td>${LombLevels.badge(l)}</td>`;
+  const levelCsv = l => l ? [(l.approx ? '≈' : '') + l.group, l.band, l.base, l.rank] : ['', '', '', ''];
+  const levelOk = l => !V.level || (l ? l.band : 'none') === V.level;
+  // Most common first (dir 1) or last (dir -1); words without a level always at the end.
+  const byLevel = (a, b, dir) => a && b ? (a.sort - b.sort) * dir : (a ? 0 : 1) - (b ? 0 : 1);
+  fetch('data/levels_de.json').then(r => r.ok ? r.json() : null)
+    .then(j => { if (j) { levels = LombLevels.create(j); if (D) { showLevels(); render(); } } })
+    .catch(() => {});               // opened as a local file: no levels
+  // The Level column and filter: only for a language that has levels.
+  const hasLevels = () => !!levels && V.lang === 'de';
+  function showLevels() {
+    $('level').hidden = !hasLevels();
+    if (!hasLevels()) { V.level = ''; if (V.sort === 'level') { V.sort = 'heard'; V.dir = -1; } V.ssort = 0; return; }
+    $('level').innerHTML = [['', 'All levels'], ...levels.bands.map(b => [b, b]), ['none', 'No level']]
+      .map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
+    $('level').value = V.level;
+  }
+
   let D = null;                     // computed data
   let canEdit = false;              // live data from an extension that can delete saved items
-  const V = { tab: 'words', lang: '', q: '', looked: false, saved: false, sort: 'heard', dir: -1, shown: PAGE };
+  const V = { tab: 'words', lang: null, q: '', looked: false, saved: false, sort: 'heard', dir: -1, shown: PAGE,
+    level: '', ssort: 0 };          // ssort (Saved tab): 0 = newest first, 1 / -1 = by level
 
   // ---------- compute ----------
   function compute(records) {
@@ -173,19 +210,19 @@
       else if (r.rec === 'saved') saved.push(r);
     }
     const words = new Map();          // key: lang|lower
-    let total = 0, minutes = 0;
-    const vids = new Set();
+    const stats = new Map();          // language -> { minutes, vids }: every number on the page is per language
 
     for (const x of exps) {
-      minutes += x.minutes || 0;
-      vids.add(x.content_id);
       const list = tracks[x.content_id] || [];
       const tr = list.find(t => t.lang === x.track_lang && t.kind === x.track_kind) ||
                  list.find(t => t.kind !== 'asr' && t.lang && x.audio_lang && t.lang.split('-')[0] === x.audio_lang.split('-')[0]) ||
                  list.find(t => t.kind === 'asr');
+      const lang = baseLang(x.audio_lang || (tr && (tr.audio_lang || tr.lang)) || x.track_lang);
+      const st = stats.get(lang) || stats.set(lang, { minutes: 0, vids: new Set() }).get(lang);
+      st.minutes += x.minutes || 0;
+      st.vids.add(x.content_id);
       if (!tr || !Array.isArray(tr.cues)) continue;
       const ranges = x.ranges || [];
-      const lang = x.audio_lang || tr.audio_lang || tr.lang || '';
       const day = x.watched_on || '';
       for (const [s, e, text] of tr.cues) {
         if (!ranges.some(([a, b]) => s <= b && e >= a)) continue;
@@ -200,7 +237,7 @@
             words.set(key, w);
           }
           w.forms[raw] = (w.forms[raw] || 0) + 1;
-          w.heard++; total++;
+          w.heard++;
           if (!w.inside && raw !== w.lower && INSIDE.test(t.slice(0, hit.index))) w.inside = true;
           w.vids.add(x.content_id);
           if (day && (!w.first || day < w.first)) w.first = day;
@@ -209,7 +246,7 @@
       }
     }
     for (const l of lookups) {
-      const key = (l.audio_lang || '') + '|' + String(l.word || '').toLowerCase();
+      const key = baseLang(l.audio_lang) + '|' + String(l.word || '').toLowerCase();
       const w = words.get(key);
       if (w) w.looked++;
     }
@@ -218,7 +255,7 @@
     const items = [...LombSaved.mergeSaved(saved).values()];
     for (const s of items) {
       if (s.phrase) continue;
-      const w = words.get((s.lang || '') + '|' + LombSaved.savedForm(s.text));
+      const w = words.get(baseLang(s.lang) + '|' + LombSaved.savedForm(s.text));
       if (w) w.saved = true;
     }
     const list = [...words.values()].map(w => {
@@ -226,26 +263,29 @@
       const display = w.forms[w.lower] ? w.lower : Object.entries(w.forms).sort((a, b) => b[1] - a[1])[0][0];
       return Object.assign(w, { display, videos: w.vids.size });
     });
-    const langs = [...new Set(list.map(w => w.lang))].sort((a, b) =>
-      list.filter(w => w.lang === b).length - list.filter(w => w.lang === a).length);
-    return { list, saved: items.sort((a, b) => String(b.last_saved).localeCompare(String(a.last_saved))), total, minutes,
-             videos: vids.size, langs };
+    // Languages with words heard or saved, the one with the most different words first (shown by default).
+    const count = {};
+    for (const w of list) count[w.lang] = (count[w.lang] || 0) + 1;
+    for (const s of items) count[baseLang(s.lang)] = count[baseLang(s.lang)] || 0;
+    const langs = Object.keys(count).sort((a, b) => !a - !b || count[b] - count[a]);     // "Unknown" last
+    return { list, saved: items.sort((a, b) => String(b.last_saved).localeCompare(String(a.last_saved))), stats, langs };
   }
 
   // ---------- render ----------
   const WCOLS = [
-    ['display', 'Word'], ['lang', 'Language'], ['heard', 'Times heard', 'n'], ['videos', 'Videos', 'n'],
+    ['display', 'Word'], ['level', 'Level'], ['heard', 'Times heard', 'n'], ['videos', 'Videos', 'n'],
     ['first', 'First heard'], ['looked', 'Looked up', 'n'], ['saved', 'Saved'], ['example', 'Last heard in'],
   ];
-  const SCOLS = [['text', 'Word / phrase'], ['lang', 'Language'], ['gloss', 'Meaning'], ['save_count', 'Saved', 'n'],
+  const SCOLS = [['text', 'Word / phrase'], ['level', 'Level'], ['gloss', 'Meaning'], ['save_count', 'Saved', 'n'],
     ['saved_on', 'Last saved'], ['cue_text', 'From the line (latest)']];
 
   function rowsWords() {
     const q = V.q.trim().toLowerCase();
-    let r = D.list.filter(w => (!V.lang || w.lang === V.lang) && (!q || w.lower.includes(q)) &&
-      (!V.looked || w.looked > 0) && (!V.saved || w.saved));
+    let r = D.list.filter(w => w.lang === V.lang && (!q || w.lower.includes(q)) &&
+      (!V.looked || w.looked > 0) && (!V.saved || w.saved) && levelOk(wordLevel(w)));
     const k = V.sort, d = V.dir;
     r.sort((a, b) => {
+      if (k === 'level') return byLevel(wordLevel(a), wordLevel(b), d) || b.heard - a.heard;
       const x = a[k], y = b[k];
       if (typeof x === 'number' || typeof x === 'boolean') return (Number(x) - Number(y)) * d || b.heard - a.heard;
       return String(x).localeCompare(String(y), undefined, { sensitivity: 'base' }) * d;
@@ -254,7 +294,8 @@
   }
   function rowsSaved() {
     const q = V.q.trim().toLowerCase();
-    return D.saved.filter(s => (!V.lang || s.lang === V.lang) && (!q || String(s.text).toLowerCase().includes(q)));
+    const r = D.saved.filter(s => baseLang(s.lang) === V.lang && (!q || String(s.text).toLowerCase().includes(q)) && levelOk(savedLevel(s)));
+    return V.ssort ? r.sort((a, b) => byLevel(savedLevel(a), savedLevel(b), V.ssort)) : r;
   }
   function highlight(text, word) {
     const t = String(text || '');
@@ -270,44 +311,45 @@
   }
 
   function render() {
-    $('t-unique').textContent = fmt(D.list.filter(w => !V.lang || w.lang === V.lang).length);
-    $('t-total').textContent = fmt(D.list.filter(w => !V.lang || w.lang === V.lang).reduce((s, w) => s + w.heard, 0));
-    $('t-min').textContent = fmt(D.minutes);
-    $('t-vids').textContent = fmt(D.videos);
-    $('t-saved').textContent = fmt(D.saved.length);
+    const heard = D.list.filter(w => w.lang === V.lang), st = D.stats.get(V.lang);
+    $('t-unique').textContent = fmt(heard.length);
+    $('t-total').textContent = fmt(heard.reduce((s, w) => s + w.heard, 0));
+    $('t-min').textContent = fmt(st ? st.minutes : 0);
+    $('t-vids').textContent = fmt(st ? st.vids.size : 0);
+    $('t-saved').textContent = fmt(D.saved.filter(s => baseLang(s.lang) === V.lang).length);
     $('tab-words').classList.toggle('on', V.tab === 'words');
     $('tab-saved').classList.toggle('on', V.tab === 'saved');
     $('f-wrap').hidden = $('f-wrap2').hidden = V.tab !== 'words';
 
     const head = document.querySelector('#tbl thead'), body = document.querySelector('#tbl tbody');
+    const lv = hasLevels(), cols = list => list.filter(([k]) => k !== 'level' || lv);
     if (V.tab === 'words') {
-      head.innerHTML = '<tr>' + WCOLS.map(([k, l, c]) =>
+      head.innerHTML = '<tr>' + cols(WCOLS).map(([k, l, c]) =>
         `<th data-k="${k}" class="${c || ''} ${V.sort === k ? 'sorted' : ''}">${l}${V.sort === k ? (V.dir < 0 ? ' ↓' : ' ↑') : ''}</th>`).join('') + '</tr>';
       const r = rowsWords();
       body.innerHTML = r.length ? r.slice(0, V.shown).map(w => `<tr>
-        <td class="w">${LombSaved.nounHtml(w.display, wordNoun(w))}</td>
-        <td><span class="tag">${esc(langName(w.lang))}</span></td>
+        <td class="w">${LombSaved.nounHtml(w.display, wordNoun(w))}</td>${lv ? levelCell(wordLevel(w)) : ''}
         <td class="n">${fmt(w.heard)}</td>
         <td class="n">${fmt(w.videos)}</td>
         <td>${esc(w.first)}</td>
         <td class="n">${w.looked || ''}</td>
         <td>${w.saved ? '<span class="star">★</span>' : ''}</td>
         <td class="ex">${highlight(w.example, w.display)}</td></tr>`).join('')
-        : '<tr><td colspan="8" class="empty">No words match.</td></tr>';
+        : `<tr><td colspan="${lv ? 8 : 7}" class="empty">No words match.</td></tr>`;
       $('more').hidden = r.length <= V.shown;
     } else {
-      head.innerHTML = '<tr>' + SCOLS.map(([, l, c]) => `<th class="${c || ''}">${l}</th>`).join('') +
+      head.innerHTML = '<tr>' + cols(SCOLS).map(([k, l, c]) => k === 'level'
+        ? `<th data-ssort class="${V.ssort ? 'sorted' : ''}" title="Sort by level">${l}${V.ssort ? (V.ssort < 0 ? ' ↓' : ' ↑') : ''}</th>` : `<th class="${c || ''}">${l}</th>`).join('') +
         (canEdit ? '<th></th>' : '') + '</tr>';
       const r = rowsSaved();
       body.innerHTML = r.length ? r.map((s, i) => `<tr>
-        <td class="w">${LombSaved.nounHtml(s.text, savedNoun(s))}${s.phrase ? ' <span class="tag">phrase</span>' : ''}</td>
-        <td><span class="tag">${esc(langName(s.lang))}</span></td>
+        <td class="w">${LombSaved.nounHtml(s.text, savedNoun(s))}${s.phrase ? ' <span class="tag">phrase</span>' : ''}</td>${lv ? levelCell(savedLevel(s)) : ''}
         <td title="${esc(s.gloss || '')}">${esc(LombSaved.savedMeaning(s))}</td>
         <td class="n">${s.save_count > 1 ? s.save_count + '×' : '1'}</td>
         <td>${esc(s.saved_on || '')}</td>
         <td class="ex">${highlight(s.cue_text, s.text)}${s.title ? `<br><span class="tag">${esc(s.title)}</span>` : ''}</td>` +
         (canEdit ? `<td><button class="del" data-del="${i}" title="Delete “${esc(s.text)}” from saved">✕</button></td>` : '') + `</tr>`).join('')
-        : `<tr><td colspan="${canEdit ? 7 : 6}" class="empty">Nothing saved yet. Use ☆ Save in the video sidebar.</td></tr>`;
+        : `<tr><td colspan="${(canEdit ? 6 : 5) + (lv ? 1 : 0)}" class="empty">${V.level || V.q ? 'No saved words match.' : 'Nothing saved yet. Use ☆ Save in the video sidebar.'}</td></tr>`;
       $('more').hidden = true;
     }
   }
@@ -316,19 +358,20 @@
     D = compute(records);
     $('empty').hidden = true; $('app').hidden = false;
     $('sub').textContent = `Every word you've heard in videos you watched with the extension · ${from}`;
-    $('lang').innerHTML = '<option value="">All languages</option>' +
-      D.langs.map(l => `<option value="${esc(l)}">${esc(langName(l))}</option>`).join('');
-    if (D.langs.length === 1) V.lang = D.langs[0];
-    $('lang').value = V.lang;           // keep the chosen language when the data refreshes
+    $('lang').innerHTML = D.langs.map(l => `<option value="${esc(l)}">${esc(langName(l))}</option>`).join('');
+    if (!D.langs.includes(V.lang)) V.lang = D.langs.length ? D.langs[0] : null;     // else keep the chosen one when the data refreshes
+    $('lang').value = V.lang;
+    showLevels();
     render();
   }
 
   // ---------- events ----------
   document.querySelector('#tbl thead').addEventListener('click', e => {
+    if (e.target.closest('th[data-ssort]')) { V.ssort = { 0: 1, 1: -1, [-1]: 0 }[V.ssort]; render(); return; }
     const th = e.target.closest('th[data-k]');
     if (!th) return;
     const k = th.dataset.k;
-    if (V.sort === k) V.dir = -V.dir; else { V.sort = k; V.dir = ['display', 'lang', 'first', 'example'].includes(k) ? 1 : -1; }
+    if (V.sort === k) V.dir = -V.dir; else { V.sort = k; V.dir = ['display', 'level', 'first', 'example'].includes(k) ? 1 : -1; }
     V.shown = PAGE; render();
   });
   // Delete a saved word / phrase (live data only): the extension removes it and sends back what it
@@ -355,7 +398,8 @@
 
   $('tab-words').onclick = () => { V.tab = 'words'; render(); };
   $('tab-saved').onclick = () => { V.tab = 'saved'; render(); };
-  $('lang').onchange = e => { V.lang = e.target.value; V.shown = PAGE; render(); };
+  $('lang').onchange = e => { V.lang = e.target.value; V.shown = PAGE; showLevels(); render(); };
+  $('level').onchange = e => { V.level = e.target.value; V.shown = PAGE; render(); };
   $('q').oninput = e => { V.q = e.target.value; V.shown = PAGE; render(); };
   $('f-looked').onchange = e => { V.looked = e.target.checked; V.shown = PAGE; render(); };
   $('f-saved').onchange = e => { V.saved = e.target.checked; V.shown = PAGE; render(); };
@@ -363,10 +407,10 @@
   $('csv').onclick = () => {
     const cell = v => /[",\n]/.test(String(v ?? '')) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v ?? '');
     let rows;
-    if (V.tab === 'words') rows = [['word', 'article', 'gender', 'language', 'times_heard', 'videos', 'first_heard', 'last_heard', 'looked_up', 'saved', 'last_line'],
-      ...rowsWords().map(w => [w.display, ...nounCsv(wordNoun(w)), w.lang, w.heard, w.videos, w.first, w.last, w.looked, w.saved, w.example])];
-    else rows = [['text', 'article', 'gender', 'language', 'meaning', 'full_definition', 'times_saved', 'first_saved', 'last_saved', 'latest_line', 'latest_video'],
-      ...rowsSaved().map(s => [s.text, ...nounCsv(savedNoun(s)), s.lang, LombSaved.savedMeaning(s), s.gloss, s.save_count, s.first_saved, s.last_saved, s.cue_text, s.title])];
+    if (V.tab === 'words') rows = [['word', 'article', 'gender', 'level_group', 'level_band', 'base', 'base_rank', 'language', 'times_heard', 'videos', 'first_heard', 'last_heard', 'looked_up', 'saved', 'last_line'],
+      ...rowsWords().map(w => [w.display, ...nounCsv(wordNoun(w)), ...levelCsv(wordLevel(w)), w.lang, w.heard, w.videos, w.first, w.last, w.looked, w.saved, w.example])];
+    else rows = [['text', 'article', 'gender', 'level_group', 'level_band', 'base', 'base_rank', 'language', 'meaning', 'full_definition', 'times_saved', 'first_saved', 'last_saved', 'latest_line', 'latest_video'],
+      ...rowsSaved().map(s => [s.text, ...nounCsv(savedNoun(s)), ...levelCsv(savedLevel(s)), s.lang, LombSaved.savedMeaning(s), s.gloss, s.save_count, s.first_saved, s.last_saved, s.cue_text, s.title])];
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.map(cell).join(',')).join('\n')], { type: 'text/csv' }));
     a.download = V.tab === 'words' ? 'my_words.csv' : 'my_saved.csv';

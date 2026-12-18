@@ -4,8 +4,8 @@
 # Runs when something in dashboard/ (or this file, or the shared saved-words code) changes on main,
 # or by hand from the Actions tab. Requires Settings → Pages → Build and deployment → Source: "GitHub Actions".
 #
-# extension/core/saved.js (how saved words are stored) is copied in as saved.js, so the dashboard
-# reads saved words exactly the way the extension writes them.
+# extension/core/saved.js (how saved words are stored) and extension/core/levels.js (word levels) are copied in,
+# so the dashboard reads them exactly the way the extension does.
 
 name: Publish dashboard
 
@@ -15,6 +15,7 @@ on:
     paths:
       - 'dashboard/**'
       - 'extension/core/saved.js'
+      - 'extension/core/levels.js'
       - '.github/workflows/dashboard.yml'
   workflow_dispatch:
 
@@ -37,7 +38,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/configure-pages@v6
-      - run: cp extension/core/saved.js dashboard/saved.js
+      - run: cp extension/core/saved.js extension/core/levels.js dashboard/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dashboard

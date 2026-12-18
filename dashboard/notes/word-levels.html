@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How we sort words into levels</title>
+<style>
+  :root { --bg: #f7f7f5; --card: #fff; --ink: #1d1d1b; --muted: #6b6b66; --line: #e4e4df; --accent: #c2410c; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161615; --card: #1f1f1d; --ink: #ecece8; --muted: #9a9a93; --line: #33332f; --accent: #ff8a3d; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 28px 24px 64px; }
+  h1 { font-size: 26px; line-height: 1.25; letter-spacing: -0.01em; margin: 20px 0 12px; }
+  h2 { font-size: 17px; margin: 28px 0 4px; }
+  p { margin: 0 0 12px; }
+  table { border-collapse: collapse; margin: 8px 0 16px; background: var(--card); border: 1px solid var(--line); }
+  th, td { text-align: left; padding: 6px 20px 6px 14px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  th { font-size: 13px; color: var(--muted); }
+  a { color: var(--accent); }
+  .sources { margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <a href="../">← My Words</a>
+  <h1>How we sort words into levels</h1>
+  <p>Every German word you hear gets an estimated level: A1, A2, B1, B2 or C1+. A word's level comes from how common it
+    is in everyday German: very common words are A1, and the rarer a word, the higher its level. The levels are
+    estimates, not official exam levels.</p>
+
+  <h2>How common is a word?</h2>
+  <p>We use word frequencies from <a href="https://github.com/rspeer/wordfreq" target="_blank" rel="noopener">wordfreq</a>,
+    an open dataset built from subtitles, Wikipedia, news and the web (German as used up to 2021).</p>
+
+  <h2>Forms of the same word count together</h2>
+  <p><i>gehe</i>, <i>geht</i>, <i>ging</i> and <i>gegangen</i> all count as <i>gehen</i>.</p>
+
+  <h2>From rank to level</h2>
+  <table>
+    <thead><tr><th>Level</th><th>Base-word rank</th></tr></thead>
+    <tbody>
+      <tr><td>A1</td><td>1–1,000</td></tr>
+      <tr><td>A2</td><td>1,001–2,000</td></tr>
+      <tr><td>B1.1</td><td>2,001–2,800</td></tr>
+      <tr><td>B1.2</td><td>2,801–4,000</td></tr>
+      <tr><td>B2.1</td><td>4,001–5,700</td></tr>
+      <tr><td>B2.2</td><td>5,701–8,000</td></tr>
+      <tr><td>C1+</td><td>above 8,000</td></tr>
+    </tbody>
+  </table>
+  <p>Higher groups hold more words because each extra word matters less than the one before. We size the groups so that
+    finishing any B group improves your understanding by about the same amount.</p>
+
+  <h2>Special cases</h2>
+  <p>Small frequent words (<i>der</i>, <i>und</i>, <i>doch</i>) are always A1; names and numbers get no level; long
+    compounds we don't know take the level of their last part, plus one step (≈); idioms are shown as expressions.</p>
+
+  <h2>What levels don't mean</h2>
+  <p>They are not the official Goethe-Institut or CEFR lists, and they say how common a word is, not how hard it is for
+    you.</p>
+
+  <p class="sources">Sources: word frequencies from <a href="https://github.com/rspeer/wordfreq" target="_blank" rel="noopener">wordfreq</a>
+    (Robyn Speer, CC BY-SA 4.0); dictionary data from <a href="https://en.wiktionary.org" target="_blank" rel="noopener">Wiktionary</a>
+    (CC BY-SA 4.0). Our level file is shared under
+    <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
+</main>
+</body>
+</html>

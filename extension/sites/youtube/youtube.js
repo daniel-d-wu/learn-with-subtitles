@@ -826,7 +826,8 @@
     const key = 'off|' + lang + '|' + word + '|' + (line || '');
     if (dictCache.has(key)) return dictCache.get(key);
     const off = await offlineLookup(word, lang, line);
-    const res = off && off.found ? fromOffline(off) : await lookupLive(word, lang);
+    const res = off && off.found ? fromOffline(off) : Object.assign({}, await lookupLive(word, lang));
+    res.level = (off && off.level) || null;    // how common the word is (core/levels.js)
     dictCache.set(key, res);
     return res;
   }
@@ -963,20 +964,21 @@
     return res.uses.map(u => byGender && u.gender ? genderLine(u) : useLine(u)).join('');
   };
   // The word on top of a definition: a noun with its article, in the colour of its gender.
-  const headWord = (word, res) => `<div class="lomb-tip-word">${LombSaved.nounHtml(word, res.uses && LombSaved.nounFields(res.uses[0]))}</div>`;
+  // Then the word's level (A1 … C1+).
+  const headWord = (word, res) => `<div class="lomb-tip-word">${LombSaved.nounHtml(word, res.uses && LombSaved.nounFields(res.uses[0]))}${LombLevels.badge(res.level)}</div>`;
   const pageOf = res => res.uses ? (res.uses[0].base || res.term) : (res.useLemma ? res.lemma : res.term);
 
   // Hover bubbles (video and sidebar) and the video phrase box.
   function renderDefinition(word, res, withSave) {
     const saveBtn = withSave ? `<button class="lomb-save" data-save>☆ Save</button>` : '';
-    if (!res.found) return `<div class="lomb-tip-word">${esc(word)}</div>` + NOT_FOUND + saveBtn;
+    if (!res.found) return headWord(word, res) + NOT_FOUND + saveBtn;
     if (res.uses) {
       return headWord(res.term, res) + usesHtml(res) +
         `<div class="lomb-tip-foot">${saveBtn}${wiktLink(pageOf(res))}</div>`;
     }
     // Live Wiktionary: the short standard meaning ("gehen (past): go; leave"), then the full definitions.
     const short = meaningOf(res);
-    return `<div class="lomb-tip-word">${esc(res.term)}</div>` +
+    return headWord(res.term, res) +
       (short ? `<div class="lomb-tip-short">${esc(short)}</div>` : '') + definitionDetails(res, saveBtn);
   }
 

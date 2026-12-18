@@ -130,9 +130,19 @@
   const WORD = /[\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*/gu;
 
   // Genders of common German nouns (data/genders_de.json, made by tools/build_dict_de.js), for the All words tab.
-  // Saved items carry their own gender. Codes: "n", "mf" (der/die See), "n+Haus" (plural), "n-Haus" (case form),
+  // Saved items carry their own gender; one that has none yet is looked up here too (savedNoun). Codes: "n", "mf" (der/die See), "n+Haus" (plural), "n-Haus" (case form),
   // "m=Angestellte" (form with the article), "p" (plural-only), and "?" when it is also another kind of word.
   let genders = null;
+  const INSIDE = /[\p{L}\p{N},;]["“”»)]*\s+["„“»(]*$/u;     // the text before a word: not a sentence start
+  function savedNoun(s) {
+    if (s.gender || s.phrase) return s;
+    const text = String(s.text || ''), lower = text.toLowerCase();
+    const inside = (s.occurrences || [s]).some(o => {
+      const line = String(o.cue_text || ''), at = line.indexOf(text);
+      return at > 0 && INSIDE.test(line.slice(0, at));
+    });
+    return wordNoun({ lang: s.lang, lower, display: text, inside });
+  }
   function wordNoun(w) {
     if (!genders || String(w.lang).split('-')[0] !== 'de' || !Object.hasOwn(genders, w.lower)) return null;
     // Heard in lower case ("essen") = not the noun. A word that can also be something else ("Essen", "Ich") must
@@ -191,7 +201,7 @@
           }
           w.forms[raw] = (w.forms[raw] || 0) + 1;
           w.heard++; total++;
-          if (!w.inside && raw !== w.lower && /[\p{L}\p{N},;]["“”»)]*\s+["„“»(]*$/u.test(t.slice(0, hit.index))) w.inside = true;
+          if (!w.inside && raw !== w.lower && INSIDE.test(t.slice(0, hit.index))) w.inside = true;
           w.vids.add(x.content_id);
           if (day && (!w.first || day < w.first)) w.first = day;
           if (day && (!w.last || day > w.last)) { w.last = day; w.example = text; w.exampleTitle = x.title || ''; }
@@ -290,7 +300,7 @@
         (canEdit ? '<th></th>' : '') + '</tr>';
       const r = rowsSaved();
       body.innerHTML = r.length ? r.map((s, i) => `<tr>
-        <td class="w">${LombSaved.nounHtml(s.text, s)}${s.phrase ? ' <span class="tag">phrase</span>' : ''}</td>
+        <td class="w">${LombSaved.nounHtml(s.text, savedNoun(s))}${s.phrase ? ' <span class="tag">phrase</span>' : ''}</td>
         <td><span class="tag">${esc(langName(s.lang))}</span></td>
         <td title="${esc(s.gloss || '')}">${esc(LombSaved.savedMeaning(s))}</td>
         <td class="n">${s.save_count > 1 ? s.save_count + '×' : '1'}</td>
@@ -356,7 +366,7 @@
     if (V.tab === 'words') rows = [['word', 'article', 'gender', 'language', 'times_heard', 'videos', 'first_heard', 'last_heard', 'looked_up', 'saved', 'last_line'],
       ...rowsWords().map(w => [w.display, ...nounCsv(wordNoun(w)), w.lang, w.heard, w.videos, w.first, w.last, w.looked, w.saved, w.example])];
     else rows = [['text', 'article', 'gender', 'language', 'meaning', 'full_definition', 'times_saved', 'first_saved', 'last_saved', 'latest_line', 'latest_video'],
-      ...rowsSaved().map(s => [s.text, ...nounCsv(s), s.lang, LombSaved.savedMeaning(s), s.gloss, s.save_count, s.first_saved, s.last_saved, s.cue_text, s.title])];
+      ...rowsSaved().map(s => [s.text, ...nounCsv(savedNoun(s)), s.lang, LombSaved.savedMeaning(s), s.gloss, s.save_count, s.first_saved, s.last_saved, s.cue_text, s.title])];
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.map(cell).join(',')).join('\n')], { type: 'text/csv' }));
     a.download = V.tab === 'words' ? 'my_words.csv' : 'my_saved.csv';

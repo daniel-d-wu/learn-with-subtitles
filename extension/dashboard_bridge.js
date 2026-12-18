@@ -5,8 +5,14 @@
 (() => {
   const KEEP = ['x:', 't:', 'l:', 's:'];
   const post = msg => window.postMessage(msg, location.origin);
+  let asked = false;
   async function send() {
     const all = await chrome.storage.local.get(null);
+    // Nouns saved before v0.13 have no gender yet: let the background add it (once per page; changes are sent on).
+    if (!asked && Object.entries(all).some(([k, v]) => k.startsWith('s:') && LombSaved.needsGender(v))) {
+      asked = true;
+      chrome.runtime.sendMessage({ type: 'fillGenders' }, () => void chrome.runtime.lastError);
+    }
     const records = Object.entries(all).filter(([k]) => KEEP.some(p => k.startsWith(p))).map(([, v]) => v);
     post({ __lomb: 'data', records, canEdit: true });
   }

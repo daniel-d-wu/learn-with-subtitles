@@ -20,6 +20,8 @@
   th { font-size: 13px; color: var(--muted); }
   a { color: var(--accent); }
   .sources { margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  .m { color: #2563eb; font-weight: 600; } .f { color: #dc2626; font-weight: 600; }
+  @media (prefers-color-scheme: dark) { .m { color: #7aa7ff; } .f { color: #ff8080; } }
   article { display: none; }
   html[lang=en] article[lang=en], html[lang=de] article[lang=de], html[lang=es] article[lang=es] { display: block; }
   nav { font-size: 13px; color: var(--muted); text-align: right; }
@@ -43,16 +45,17 @@
 <article lang="en">
   <a href="../">← My Words</a>
   <h1>How we sort words into levels</h1>
-  <p>Every German word you hear gets an estimated level: A1, A2, B1, B2 or C1+. A word's level comes from how common it
-    is in everyday German: very common words are A1, and the rarer a word, the higher its level. The levels are
+  <p>Every German or Spanish word you hear gets an estimated level: A1, A2, B1, B2 or C1+. A word's level comes from how
+    common it is in the everyday language: very common words are A1, and the rarer a word, the higher its level. The levels are
     estimates, not official exam levels.</p>
 
   <h2>How common is a word?</h2>
-  <p>We use word frequencies from <a href="https://github.com/rspeer/wordfreq" target="_blank" rel="noopener">wordfreq</a>, an open dataset built from subtitles, Wikipedia, news and the web (German as used
-    up to 2021).</p>
+  <p>We use word frequencies from <a href="https://github.com/rspeer/wordfreq" target="_blank" rel="noopener">wordfreq</a>, an open dataset built from subtitles, Wikipedia, news and the web (the
+    language as used up to 2021).</p>
 
   <h2>Forms of the same word count together</h2>
-  <p><i>gehe</i>, <i>geht</i>, <i>ging</i> and <i>gegangen</i> all count as <i>gehen</i>.</p>
+  <p><i>gehe</i>, <i>geht</i>, <i>ging</i> and <i>gegangen</i> all count as <i>gehen</i>. In Spanish, <i>fui</i>
+    counts for both <i>ir</i> and <i>ser</i>.</p>
 
   <h2>From rank to level</h2>
   <table>
@@ -71,9 +74,15 @@
     finishing any B group improves your understanding by about the same amount.</p>
 
   <h2>Special cases</h2>
-  <p>Small frequent words (<i>der</i>, <i>und</i>, <i>doch</i>) are always A1; names and numbers get no level; long
+  <p>Small frequent words (<i>der</i>, <i>und</i>, <i>que</i>) are always A1; names and numbers get no level; long German
     compounds we don't know take the level of their last part, plus one step. These show a dashed badge. Idioms are shown
     as expressions.</p>
+
+  <h2>Spanish nouns: two colors</h2>
+  <p>German nouns have three colors, Spanish nouns two: <span class="m">el libro</span>, <span class="f">la casa</span>. A few
+    feminine nouns that start with a stressed <i>a</i> take <i>el</i> in the singular: <span class="f">el agua</span>, but
+    <span class="f">las aguas</span>. They keep the color of <i>la</i>, because the color shows the gender, not the article.
+    Nouns for both genders show both articles: <span class="m">el</span>/<span class="f">la</span> <b>estudiante</b>.</p>
 
   <h2>What levels don't mean</h2>
   <p>They are not the official Goethe-Institut or CEFR lists, and they say how common a word is, not how hard it is for
@@ -86,16 +95,17 @@
 <article lang="de">
   <a href="../">← Meine Wörter</a>
   <h1>Wie wir Wörter in Niveaus einteilen</h1>
-  <p>Jedes deutsche Wort, das du hörst, bekommt ein geschätztes Niveau: A1, A2, B1, B2 oder C1+. Das Niveau richtet sich
+  <p>Jedes deutsche oder spanische Wort, das du hörst, bekommt ein geschätztes Niveau: A1, A2, B1, B2 oder C1+. Das Niveau richtet sich
     danach, wie häufig das Wort im Alltag ist: Sehr häufige Wörter sind A1, und je seltener ein Wort ist, desto höher ist
     sein Niveau. Die Niveaus sind Schätzungen, keine offiziellen Prüfungsniveaus.</p>
 
   <h2>Wie häufig ist ein Wort?</h2>
   <p>Wir verwenden Worthäufigkeiten aus <a href="https://github.com/rspeer/wordfreq" target="_blank" rel="noopener">wordfreq</a>, einem offenen Datensatz aus Untertiteln, Wikipedia, Nachrichten und dem Web
-    (deutscher Sprachgebrauch bis 2021).</p>
+    (Sprachgebrauch bis 2021).</p>
 
   <h2>Formen desselben Wortes zählen zusammen</h2>
-  <p><i>gehe</i>, <i>geht</i>, <i>ging</i> und <i>gegangen</i> zählen alle als <i>gehen</i>.</p>
+  <p><i>gehe</i>, <i>geht</i>, <i>ging</i> und <i>gegangen</i> zählen alle als <i>gehen</i>. Im Spanischen zählt
+    <i>fui</i> für <i>ir</i> und für <i>ser</i>.</p>
 
   <h2>Vom Rang zum Niveau</h2>
   <table>
@@ -114,9 +124,16 @@
     dass jede abgeschlossene B-Gruppe dein Verständnis ungefähr gleich stark verbessert.</p>
 
   <h2>Sonderfälle</h2>
-  <p>Kleine, häufige Wörter (<i>der</i>, <i>und</i>, <i>doch</i>) sind immer A1. Namen und Zahlen bekommen kein Niveau.
-    Lange Zusammensetzungen, die wir nicht kennen, bekommen das Niveau ihres letzten Teils plus eine Stufe; ihr Niveau hat
+  <p>Kleine, häufige Wörter (<i>der</i>, <i>und</i>, <i>que</i>) sind immer A1. Namen und Zahlen bekommen kein Niveau.
+    Lange deutsche Zusammensetzungen, die wir nicht kennen, bekommen das Niveau ihres letzten Teils plus eine Stufe; ihr Niveau hat
     einen gestrichelten Rand. Redewendungen werden als Wendungen angezeigt.</p>
+
+  <h2>Spanische Substantive: zwei Farben</h2>
+  <p>Deutsche Substantive haben drei Farben, spanische zwei: <span class="m">el libro</span>, <span class="f">la casa</span>.
+    Einige feminine Substantive, die mit einem betonten <i>a</i> beginnen, stehen im Singular mit <i>el</i>:
+    <span class="f">el agua</span>, aber <span class="f">las aguas</span>. Sie behalten die Farbe von <i>la</i>, denn die Farbe
+    zeigt das Genus, nicht den Artikel. Substantive für beide Genera zeigen beide Artikel:
+    <span class="m">el</span>/<span class="f">la</span> <b>estudiante</b>.</p>
 
   <h2>Was die Niveaus nicht bedeuten</h2>
   <p>Sie sind nicht die offiziellen Listen des Goethe-Instituts oder des GER, und sie sagen, wie häufig ein Wort ist, nicht,
@@ -129,16 +146,17 @@
 <article lang="es">
   <a href="../">← Mis palabras</a>
   <h1>Cómo clasificamos las palabras por niveles</h1>
-  <p>Cada palabra alemana que oyes recibe un nivel estimado: A1, A2, B1, B2 o C1+. El nivel depende de lo común que es la
-    palabra en el alemán cotidiano: las palabras muy comunes son A1 y, cuanto menos común es una palabra, más alto es su
+  <p>Cada palabra alemana o española que oyes recibe un nivel estimado: A1, A2, B1, B2 o C1+. El nivel depende de lo común que es la
+    palabra en la lengua cotidiana: las palabras muy comunes son A1 y, cuanto menos común es una palabra, más alto es su
     nivel. Los niveles son estimaciones, no niveles oficiales de examen.</p>
 
   <h2>¿Qué tan común es una palabra?</h2>
   <p>Usamos frecuencias de palabras de <a href="https://github.com/rspeer/wordfreq" target="_blank" rel="noopener">wordfreq</a>, un conjunto de datos abierto hecho con subtítulos, Wikipedia, noticias y la
-    web (alemán usado hasta 2021).</p>
+    web (la lengua usada hasta 2021).</p>
 
   <h2>Las formas de una misma palabra cuentan juntas</h2>
-  <p><i>gehe</i>, <i>geht</i>, <i>ging</i> y <i>gegangen</i> cuentan todas como <i>gehen</i>.</p>
+  <p><i>gehe</i>, <i>geht</i>, <i>ging</i> y <i>gegangen</i> cuentan todas como <i>gehen</i>. En español,
+    <i>fui</i> cuenta para <i>ir</i> y para <i>ser</i>.</p>
 
   <h2>Del puesto al nivel</h2>
   <table>
@@ -157,9 +175,16 @@
     grupos está pensado para que completar cualquier grupo B mejore tu comprensión más o menos en la misma medida.</p>
 
   <h2>Casos especiales</h2>
-  <p>Las palabras pequeñas y frecuentes (<i>der</i>, <i>und</i>, <i>doch</i>) son siempre A1; los nombres propios y los
-    números no tienen nivel; las palabras compuestas largas que no conocemos reciben el nivel de su última parte más un
+  <p>Las palabras pequeñas y frecuentes (<i>der</i>, <i>und</i>, <i>que</i>) son siempre A1; los nombres propios y los
+    números no tienen nivel; las palabras alemanas compuestas largas que no conocemos reciben el nivel de su última parte más un
     nivel, y se muestran con un borde discontinuo. Los modismos se muestran como expresiones.</p>
+
+  <h2>Sustantivos españoles: dos colores</h2>
+  <p>Los sustantivos alemanes tienen tres colores; los españoles, dos: <span class="m">el libro</span>,
+    <span class="f">la casa</span>. Algunos sustantivos femeninos que empiezan por <i>a</i> tónica llevan <i>el</i> en singular:
+    <span class="f">el agua</span>, pero <span class="f">las aguas</span>. Conservan el color de <i>la</i>, porque el color
+    muestra el género, no el artículo. Los sustantivos con ambos géneros muestran los dos artículos:
+    <span class="m">el</span>/<span class="f">la</span> <b>estudiante</b>.</p>
 
   <h2>Lo que los niveles no significan</h2>
   <p>No son las listas oficiales del Goethe-Institut ni del MCER, y dicen lo común que es una palabra, no lo difícil que es

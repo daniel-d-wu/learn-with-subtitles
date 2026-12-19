@@ -28,6 +28,10 @@
     'form.ofWith': ['form of {base} ({tag})', 'Form von {base} ({tag})', 'forma de {base} ({tag})'],
     'form.nounPlural': ['pl. of {noun}', 'Pl. von „{noun}“', 'pl. de {noun}'],
     'form.nounCase': ['form of {noun}', 'Form von „{noun}“', 'forma de {noun}'],
+    'form.or': ['{note} · or {base}', '{note} · oder {base}', '{note} · o {base}'],
+    'form.small': ['small form of {noun}', 'Verkleinerung von „{noun}“', 'diminutivo de {noun}'],
+    'form.big': ['big form of {noun}', 'Vergrößerung von „{noun}“', 'aumentativo de {noun}'],
+    'form.very': ['very {noun}', 'sehr {noun}', 'muy {noun}'],
     'form.pl': ['pl.', 'Pl.', 'pl.'],
     'form.literal': ['literal', 'wörtlich', 'literal'],
     'tag.form': ['form', 'Form', 'forma'],
@@ -38,6 +42,23 @@
     'tag.comparative': ['comparative', 'Komparativ', 'comparativo'],
     'tag.superlative': ['superlative', 'Superlativ', 'superlativo'],
     'tag.plural': ['plural', 'Plural', 'plural'],
+    'tag.present': ['present', 'Präsens', 'presente'],
+    'tag.preterite': ['preterite', 'Präteritum', 'pretérito'],
+    'tag.present or preterite': ['present or preterite', 'Präsens oder Präteritum', 'presente o pretérito'],
+    'tag.imperfect': ['imperfect', 'Imperfekt', 'imperfecto'],
+    'tag.future': ['future', 'Futur', 'futuro'],
+    'tag.conditional': ['conditional', 'Konditional', 'condicional'],
+    'tag.subjunctive': ['subjunctive', 'Konjunktiv', 'subjuntivo'],
+    'tag.imperfect subjunctive': ['imperfect subjunctive', 'Konjunktiv Imperfekt', 'imperfecto de subjuntivo'],
+    'tag.future subjunctive': ['future subjunctive', 'Konjunktiv Futur', 'futuro de subjuntivo'],
+    'tag.imperative': ['imperative', 'Imperativ', 'imperativo'],
+    'tag.gerund': ['gerund', 'Gerundium', 'gerundio'],
+    'tag.feminine': ['f.', 'f.', 'f.'],
+    'tag.feminine plural': ['f. pl.', 'f. Pl.', 'f. pl.'],
+    'tag.variant': ['variant', 'Variante', 'variante'],
+    'tag.diminutive': ['small form', 'Verkleinerung', 'diminutivo'],
+    'tag.augmentative': ['big form', 'Vergrößerung', 'aumentativo'],
+    'tag.from': ['from {parts}', 'aus {parts}', 'de {parts}'],
     'tag.with': ['with “{word}”', 'mit „{word}“', 'con «{word}»'],
 
     // ---------- kinds of words ----------
@@ -308,6 +329,10 @@
       'German nouns: {der}, {die}, {das}. Genders from {wiktionary} ({license}).',
       'Deutsche Substantive: {der}, {die}, {das}. Genusangaben aus {wiktionary} ({license}).',
       'Sustantivos alemanes: {der}, {die}, {das}. Géneros de {wiktionary} ({license}).'],
+    'html.d.nounsEs': [
+      'Spanish nouns: {el}, {la}. {agua} is feminine: the color shows the gender. Genders from {wiktionary} ({license}).',
+      'Spanische Substantive: {el}, {la}. {agua} ist feminin: Die Farbe zeigt das Genus. Genusangaben aus {wiktionary} ({license}).',
+      'Sustantivos españoles: {el}, {la}. {agua} es femenino: el color muestra el género. Géneros de {wiktionary} ({license}).'],
     'html.d.levels': [
       'Levels are estimates from word frequency (wordfreq, CC BY-SA 4.0): {link}.',
       'Die Niveaus sind Schätzungen nach der Worthäufigkeit (wordfreq, CC BY-SA 4.0): {link}.',
@@ -318,6 +343,7 @@
     'csv.text': ['text', 'Text', 'texto'],
     'csv.article': ['article', 'Artikel', 'artículo'],
     'csv.gender': ['gender', 'Genus', 'género'],
+    'csv.el_with_f': ['el_with_f', 'el_bei_Femininum', 'el_con_femenino'],
     'csv.form': ['form', 'Form', 'forma'],
     'csv.parts': ['parts', 'Bestandteile', 'partes'],
     'csv.level_group': ['level_group', 'Niveaugruppe', 'grupo_de_nivel'],
@@ -370,7 +396,8 @@
   const pos = p => has('pos.' + String(p || '').toLowerCase()) ? t('pos.' + String(p).toLowerCase()) : String(p || '');
   // A stored form tag ("past", 'with “an”') in the user's language.
   function tag(x) {
-    const w = String(x || '').match(/^with “(.+)”$/);
+    const w = String(x || '').match(/^with “(.+)”$/), from = String(x || '').match(/^from (.+)$/);      // dámelo: "from da + me + lo"
+    if (from) return t('tag.from', { parts: from[1] });
     return w ? t('tag.with', { word: w[1] }) : !x ? t('tag.form') : has('tag.' + x) ? t('tag.' + x) : x;
   }
 

@@ -129,12 +129,14 @@
   </div>
 </main>
 
-<!-- i18n.js, saved.js, levels.js, levels.css = extension/core/…, copied in by the publish workflow. Opened from the repo
+<!-- i18n.js, lemma_es.js, saved.js, levels.js, levels.css = extension/core/…, copied in by the publish workflow. Opened from the repo
      folder instead (no copy), it is loaded from the extension folder.
      ?v=dev: the publish workflow puts the commit here. Browsers keep files for 10 minutes; a new address per
      publish means this page never runs with an older copy of its scripts or data. -->
 <script src="i18n.js?v=dev"></script>
 <script>if (!window.LombI18n) document.write('<script src="../extension/core/i18n.js"><\/script>');</script>
+<script src="lemma_es.js?v=dev"></script>
+<script>if (!window.LombLemmaEs) document.write('<script src="../extension/core/lemma_es.js"><\/script>');</script>
 <script src="saved.js?v=dev"></script>
 <script>if (!window.LombSaved) document.write('<script src="../extension/core/saved.js"><\/script>');</script>
 <script src="levels.js?v=dev"></script>
@@ -171,7 +173,8 @@
     const levelsLink = 'notes/word-levels.html?lang=' + LombI18n.lang;
     document.querySelector('.levels-link').href = levelsLink;
     const out = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
-    $('note').innerHTML = t('html.d.note') + '<br>' + t('html.d.nouns', {
+    $('note').innerHTML = t('html.d.note') + '<br>' + t(V && V.lang === 'es' ? 'html.d.nounsEs' : 'html.d.nouns', {
+      el: '<span class="lomb-g-m">el</span>', la: '<span class="lomb-g-f">la</span>', agua: '<span class="lomb-g-f">el agua</span>',
       der: '<span class="lomb-g-m">der</span>', die: '<span class="lomb-g-f">die</span>', das: '<span class="lomb-g-n">das</span>',
       wiktionary: out('https://en.wiktionary.org', 'Wiktionary'), license: out('https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 4.0') }) +
       ' ' + t('html.d.levels', { link: `<a href="${levelsLink}">${esc(t('d.howLevels'))}</a>` });
@@ -187,7 +190,8 @@
   // Genders of common German nouns (data/genders_de.json, made by tools/build_dict_de.js), for the All words tab.
   // Saved items carry their own gender; one that has none yet is looked up here too (savedNoun). Codes: "n", "mf" (der/die See), "n+Haus" (plural), "n-Haus" (case form),
   // "m=Angestellte" (form with the article), "p" (plural-only), and "?" when it is also another kind of word.
-  let genders = null;
+  // Spanish (genders_es.json, made by tools/build_dict_es.js): "m", "f", "mf", "fp" (plural-only: las gafas), "f+canción", "?" the same.
+  const genders = {};                // language -> list
   const INSIDE = /[\p{L}\p{N},;]["“”»)]*\s+["„“»(]*$/u;     // the text before a word: not a sentence start
   function savedNoun(s) {
     if (s.gender || s.phrase) return s;
@@ -199,30 +203,50 @@
     return wordNoun({ lang: s.lang, lower, display: text, inside });
   }
   function wordNoun(w) {
-    if (!genders || String(w.lang).split('-')[0] !== 'de' || !Object.hasOwn(genders, w.lower)) return null;
+    const lang = baseLang(w.lang), list = genders[lang];
+    if (!list || !Object.hasOwn(list, w.lower)) return null;
+    if (lang === 'es') {             // no capital letters to go by: a word that is first of all something else gets no article
+      const m = list[w.lower].match(/^([mf]+)(p)?(?:\+([^?]+))?(\?)?$/);
+      return !m || m[4] ? null : { lang, gender: m[1].split('').join('|'), noun_form: m[2] || m[3] ? 'plural' : null, noun_base: m[3] || null };
+    }
     // Heard in lower case ("essen") = not the noun. A word that can also be something else ("Essen", "Ich") must
     // have been capitalized inside a sentence at least once; at a sentence start every word is capitalized.
     if (w.display === w.lower) return null;
-    const m = genders[w.lower].match(/^([mfnp]+)(?:([+\-=])([^?]+))?(\?)?$/);
+    const m = list[w.lower].match(/^([mfnp]+)(?:([+\-=])([^?]+))?(\?)?$/);
     if (!m || (m[4] && !w.inside)) return null;
     return { gender: m[1] === 'p' ? 'pl' : m[1].split('').join('|'),
              noun_form: m[2] ? (m[2] === '+' ? 'plural' : 'case') : null, noun_base: m[3] || null };
   }
   // A saved item with its noun fields filled in: for the note under the word ("past of gehen", "pl. of das Haus").
   const withNoun = s => Object.assign({}, s, savedNoun(s));
-  const nounCsv = f => [LombSaved.nounParts(f).article, (f && f.gender) || ''];
-  fetch('data/genders_de.json?v=dev').then(r => r.ok ? r.json() : null)
-    .then(j => { if (j && j.words) { genders = j.words; if (D) render(); } })
-    .catch(() => {});               // opened as a local file: All words without articles
+  // article, gender, and "true" for Spanish feminine nouns that take "el" (el agua).
+  const nounCsv = (f, text) => f && baseLang(f.lang) === 'es'
+    ? [LombSaved.nounParts(f, text).article, String(f.gender || '').replace('|', ''), LombSaved.elWithF(f.gender, 'es', text) && f.noun_form !== 'plural' ? 'true' : '']
+    : [LombSaved.nounParts(f).article, (f && f.gender) || '', ''];
 
   // Levels of German words (data/levels_de.json, made by tools/build_levels_de.js; see core/levels.js).
-  let levels = null;
+  // Both lists are loaded when their language is first shown.
+  const LISTED = new Set(['de', 'es']), levelLists = {}, asked = new Set();
+  let levels = null;                 // the list of the language shown
   const levelCache = new Map();
   function levelOf(text) {
-    if (!levels || V.lang !== 'de') return null;
-    const k = String(text).toLowerCase();
-    if (!levelCache.has(k)) levelCache.set(k, levels.find(k));
-    return levelCache.get(k);
+    if (!levels) return null;
+    const k = String(text).toLowerCase(), id = V.lang + '|' + k;
+    if (!levelCache.has(id)) levelCache.set(id, levels.find(k));
+    return levelCache.get(id);
+  }
+  function loadLists(lang) {
+    if (!LISTED.has(lang) || asked.has(lang)) return;
+    asked.add(lang);
+    const get = (url, done) => fetch(url).then(r => r.ok ? r.json() : null).then(j => { if (j) { done(j); if (D && V.lang === lang) { showLevels(); render(); } } })
+      .catch(() => {});              // opened as a local file: no levels, and All words without articles
+    if (lang === 'es') {
+      get('data/genders_es.json?v=dev', j => { genders.es = j.words; });
+      get('data/levels_es.json?v=dev', j => { levelLists.es = LombLevels.create(j, 'es'); });
+    } else {
+      get('data/genders_de.json?v=dev', j => { genders.de = j.words; });
+      get('data/levels_de.json?v=dev', j => { levelLists.de = LombLevels.create(j, 'de'); });
+    }
   }
   const wordLevel = w => levelOf(w.lower), savedLevel = s => {
     const l = isPhrase(s) ? null : levelOf(s.text);
@@ -239,12 +263,11 @@
   const levelOk = l => !V.level || (l ? l.band : 'none') === V.level;
   // Most common first (dir 1) or last (dir -1); words without a level always at the end.
   const byLevel = (a, b, dir) => a && b ? (a.sort - b.sort) * dir : (a ? 0 : 1) - (b ? 0 : 1);
-  fetch('data/levels_de.json?v=dev').then(r => r.ok ? r.json() : null)
-    .then(j => { if (j) { levels = LombLevels.create(j); if (D) { showLevels(); render(); } } })
-    .catch(() => {});               // opened as a local file: no levels
   // The Level column and filter: only for a language that has levels.
-  const hasLevels = () => !!levels && V.lang === 'de';
+  const hasLevels = () => !!levels;
   function showLevels() {
+    loadLists(V.lang);
+    levels = levelLists[V.lang] || null;
     $('level').hidden = !hasLevels();
     if (!hasLevels()) { V.level = ''; for (const s of Object.values(V.sorts)) if (s.k === 'level') { s.k = null; s.dir = 0; } return; }
     $('level').innerHTML = [['', t('d.allLevels')], ...levels.bands.map(b => [b, b]), ['none', t('d.noLevel')]]
@@ -459,10 +482,9 @@
   function show(records, from) {
     D = compute(records);
     $('empty').hidden = true; $('app').hidden = false;
-    source = from; showSource();
+    source = from;
     if (!D.langs.includes(V.lang)) V.lang = D.langs.length ? D.langs[0] : null;     // else keep the chosen one when the data refreshes
-    showLangs(); showLevels();
-    render();
+    showTexts();                       // also the texts that depend on the language shown; draws the table
   }
 
   function showLangs() {
@@ -504,7 +526,7 @@
   };
 
   for (const t of ['words', 'saved', 'phrases']) $('tab-' + t).onclick = () => { V.tab = t; V.shown = PAGE; render(); };
-  $('lang').onchange = e => { V.lang = e.target.value; V.shown = PAGE; showLevels(); render(); };
+  $('lang').onchange = e => { V.lang = e.target.value; V.shown = PAGE; showTexts(); };
   $('level').onchange = e => { V.level = e.target.value; V.shown = PAGE; render(); };
   $('q').oninput = e => { V.q = e.target.value; V.shown = PAGE; render(); };
   $('f-looked').onchange = e => { V.looked = e.target.checked; V.shown = PAGE; render(); };
@@ -513,12 +535,12 @@
   $('csv').onclick = () => {
     const cell = v => /[",\n]/.test(String(v ?? '')) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v ?? '');
     let rows;                          // the column names are in the user's language, the values stay as stored
-    if (V.tab === 'words') rows = [['word', 'article', 'gender', 'level_group', 'level_band', 'level_source', 'base', 'base_rank', 'language', 'times_heard', 'videos', 'first_heard', 'last_heard', 'looked_up', 'saved', 'last_line'],
-      ...rowsWords().map(w => [w.display, ...nounCsv(wordNoun(w)), ...levelCsv(wordLevel(w)), w.lang, w.heard, w.videos, w.first, w.last, w.looked, w.saved, w.example])];
+    if (V.tab === 'words') rows = [['word', 'article', 'gender', 'el_with_f', 'level_group', 'level_band', 'level_source', 'base', 'base_rank', 'language', 'times_heard', 'videos', 'first_heard', 'last_heard', 'looked_up', 'saved', 'last_line'],
+      ...rowsWords().map(w => [w.display, ...nounCsv(wordNoun(w), w.display), ...levelCsv(wordLevel(w)), w.lang, w.heard, w.videos, w.first, w.last, w.looked, w.saved, w.example])];
     else if (V.tab === 'phrases') rows = [['text', 'language', 'meaning', 'full_definition', 'times_saved', 'first_saved', 'last_saved', 'latest_line', 'latest_video'],
       ...rowsSaved('phrases').map(s => [s.text, s.lang, LombSaved.savedMeaning(s), s.gloss, s.save_count, s.first_saved, s.last_saved, s.cue_text, s.title])];
-    else rows = [['text', 'article', 'gender', 'form', 'parts', 'level_group', 'level_band', 'level_source', 'base', 'base_rank', 'language', 'meaning', 'full_definition', 'times_saved', 'first_saved', 'last_saved', 'latest_line', 'latest_video'],
-      ...rowsSaved('saved').map(s => [s.text, ...nounCsv(savedNoun(s)), LombSaved.formName(withNoun(s)), LombSaved.partsLine(s), ...levelCsv(savedLevel(s)), s.lang, LombSaved.savedMeaning(s), s.gloss, s.save_count, s.first_saved, s.last_saved, s.cue_text, s.title])];
+    else rows = [['text', 'article', 'gender', 'el_with_f', 'form', 'parts', 'level_group', 'level_band', 'level_source', 'base', 'base_rank', 'language', 'meaning', 'full_definition', 'times_saved', 'first_saved', 'last_saved', 'latest_line', 'latest_video'],
+      ...rowsSaved('saved').map(s => [s.text, ...nounCsv(savedNoun(s), s.text), LombSaved.formName(withNoun(s)), LombSaved.partsLine(s), ...levelCsv(savedLevel(s)), s.lang, LombSaved.savedMeaning(s), s.gloss, s.save_count, s.first_saved, s.last_saved, s.cue_text, s.title])];
     rows[0] = rows[0].map(name => t('csv.' + name));
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.map(cell).join(',')).join('\n')], { type: 'text/csv' }));

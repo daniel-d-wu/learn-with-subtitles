@@ -2,7 +2,7 @@
 // Fetches dictionary entries from English Wiktionary for the hover dictionary and the expression (idiom) list.
 // Only builds Wiktionary URLs itself (never fetches an arbitrary URL from a page).
 
-importScripts('core/i18n.js', 'core/saved.js', 'core/lemma_de.js', 'core/dict.js', 'core/levels.js');
+importScripts('core/i18n.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/dict.js', 'core/levels.js');
 
 // Offline dictionary (dict/<lang>/, see core/dict.js): files shipped inside the extension, read on demand.
 const dict = LombDict.create(path => fetch(chrome.runtime.getURL('dict/' + path)).then(r => {
@@ -10,11 +10,14 @@ const dict = LombDict.create(path => fetch(chrome.runtime.getURL('dict/' + path)
   return r.json();
 }), lang => levelsFor(lang));
 
-// Word levels (dict/levels_<lang>.json, see core/levels.js): read once, at the first lookup. German only for now.
-let levels = null;
-const levelsFor = lang => lang !== 'de' ? Promise.resolve(null)
-  : levels || (levels = fetch(chrome.runtime.getURL('dict/levels_de.json')).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(LombLevels.create).catch(e => { levels = null; console.warn('Lomb: word levels not loaded', e); return null; }));
+// Word levels (dict/levels_<lang>.json, see core/levels.js): read once, at the first lookup in that language.
+const LEVEL_LANGS = new Set(['de', 'es']), levels = new Map();
+function levelsFor(lang) {
+  if (!LEVEL_LANGS.has(lang)) return Promise.resolve(null);
+  if (!levels.has(lang)) levels.set(lang, fetch(chrome.runtime.getURL(`dict/levels_${lang}.json`)).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(j => LombLevels.create(j, lang)).catch(e => { levels.delete(lang); console.warn('Lomb: word levels not loaded', e); return null; }));
+  return levels.get(lang);
+}
 // The level of a looked-up word. The dictionary's first reading helps with forms the level list does not have.
 function levelOf(list, word, res) {
   if (!list) return null;

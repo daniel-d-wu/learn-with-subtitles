@@ -17,6 +17,12 @@
 // (spoken forms, separable verbs, endings, compounds); `via` says which one matched.
 // A compound split must pass SPLIT_RULES, so that a caption error ("gabungen") does not become "Gabon + gene".
 //
+// Spanish (built by tools/build_dict_es.js, rules in core/lemma_es.js) has no compounds. Its uses can also have:
+//   orBase  the verb form belongs to a second verb too ("fui": base ir, orBase ser); that verb is the next use
+//   tag     a tense, "feminine", "diminutive" …, or "from da + me + lo" for a form with pronouns attached
+//   nounForm "plural" without nounBase = plural-only (las gafas); "diminutive" / "augmentative": made from nounBase
+// The line decides between readings: "me acuerdo" -> acordarse, "el capital" / "la capital", "yo como" -> comer.
+//
 // suggest(lang, word) -> "Did you mean…?" for a word that was not found: at most 2 of [{ word, gloss }], most common first.
 // levels(lang) -> Promise of the word levels (core/levels.js) or null: both rules use its frequency ranks.
 (function (g) {
@@ -30,7 +36,9 @@
     nameTailLetters: 5, nameTailRank: 10000,   // a name may only come first, before a common word of 5+ letters: "Berlin-reise"
     shortTail: 3, shortTailHeadRank: 20000,    // a last part this short needs a common first part: "Bahnhofs-klo", not "Gabun-gen"
   };
+  const ALT_BASE_RANK = 8000;                  // a second verb for a form is only named if it is this common: creo = creer or crear
   const MAX_SUGGESTIONS = 2;
+  const lemmaOf = lang => ({ de: g.LombLemmaDe, es: g.LombLemmaEs }[lang] || null);
 
   // First phrase of a full definition, without notes in brackets (as in tools/build_dict_de.js).
   function phraseOf(def) {
@@ -69,6 +77,7 @@
     }
 
     const own = u => !!u[2];
+    const MADE = new Set(['diminutive', 'augmentative']);
     // A word's own meanings (optionally of one part of speech) -> { word, pos, gloss, senses } or null.
     // gender: which of several nouns spelled the same ("Bände" -> der Band = volume, not das Band = tape).
     async function meaningOf(lang, word, pos, gender) {
@@ -83,6 +92,8 @@
     // Gender fields of a use. base = the base noun's form that takes the article (for forms).
     const nounOf = (u, base) => {
       if (u[1] !== 'noun' || !u[6]) return {};
+      if (own(u) && u[7] === 'p') return { gender: u[6], nounForm: 'plural', nounBase: null };           // las gafas
+      if (MADE.has(u[5])) return { gender: u[6], nounForm: u[5], nounBase: u[4] };                         // cafecito: el café
       if (own(u)) return u[7] === 'a' ? { gender: u[6], nounForm: 'case', nounBase: articleForm(u) } : { gender: u[6] };
       const nounForm = u[7] ? 'case' : u[5] === 'plural' ? 'plural' : null;
       return nounForm ? { gender: u[6], nounForm, nounBase: base } : { gender: u[6] };
@@ -91,7 +102,8 @@
     // Raw entries of the hovered word -> clean uses: case and names sorted out, forms given their base
     // word's meaning, one form per part of speech, at most MAX_USES.
     // midSentence: the word is capitalized but not at the start of a sentence, so (in German) a noun.
-    async function expand(lang, list, shown, midSentence) {
+    // first: the readings to put first (Spanish, from the word before it).
+    async function expand(lang, list, shown, midSentence, first) {
       let l = list.slice();
       const lower = shown === shown.toLowerCase();
       // "lange" (lowercase in the text): not the surname Lange or a noun "Lange".
@@ -101,6 +113,11 @@
       if (l.some(u => u[1] !== 'name')) l = l.filter(u => u[1] !== 'name');
       // Exact spelling first ("Hause" -> the noun before the verb "hause").
       l.sort((a, b) => (a[0] === shown ? 0 : 1) - (b[0] === shown ? 0 : 1));
+      // Spanish "habla" is a verb form far more often than the noun: the reading the level list counts it for comes first.
+      const main = lang === 'es' && await levels(lang).then(list => list && list.baseOf && list.baseOf(shown));
+      if (main) { const is = u => (own(u) && !u[4] ? u[0] : u[4]) === main; l.sort((a, b) => (is(a) ? 0 : 1) - (is(b) ? 0 : 1)); }
+      if (first) l.sort((a, b) => (first(a) ? 0 : 1) - (first(b) ? 0 : 1));
+      const orBase = lang === 'es' ? await twoVerbs(lang, l) : null;
       const out = [], ownPos = new Set(l.filter(own).map(u => u[1])), formPos = new Set();
       // "Mäuse": the plural of Maus is listed before the plural-only slang "money"; show both.
       const firstNoun = l.find(u => u[1] === 'noun');
@@ -108,17 +125,30 @@
       let nounForm = null;
       for (const u of l) {
         if (out.length >= MAX_USES) break;
-        if (own(u)) { out.push(Object.assign({ word: u[0], pos: u[1], gloss: u[2], senses: u[3] || [] }, nounOf(u))); continue; }
+        if (own(u)) { out.push(Object.assign({ word: u[0], pos: u[1], gloss: u[2], senses: u[3] || [] }, u[4] ? { base: u[4], tag: u[5] || null } : {}, nounOf(u))); continue; }
         // One form per part of speech, but both genders of one base noun ("Seen": der See, die See).
         const twin = nounForm && u[1] === 'noun' && u[4] === nounForm[4] && u[6] !== nounForm[6] && !u[7] === !nounForm[7] && u[5] === nounForm[5];
-        if (ownPos.has(u[1]) || (formPos.has(u[1]) && !twin)) continue;   // "ranhalten": its own meaning, not "form of heranhalten"
+        if (ownPos.has(u[1]) || (formPos.has(u[1]) && !twin && !(orBase && u === orBase.second))) continue;   // "ranhalten": its own meaning, not "form of heranhalten"
         const m = await meaningOf(lang, u[4], u[1], u[6]);
         if (!m) continue;
         formPos.add(u[1]);
         if (u[1] === 'noun') nounForm = nounForm || u;
-        out.push(Object.assign({ word: u[0], pos: u[1], gloss: m.gloss, senses: m.senses, base: m.word, tag: u[5] || null }, nounOf(u, m.withArticle)));
+        out.push(Object.assign({ word: u[0], pos: u[1], gloss: m.gloss, senses: m.senses, base: m.word, tag: u[5] || null }, nounOf(u, m.withArticle),
+          orBase && u === orBase.first ? { orBase: orBase.second[4] } : {}));
       }
       return out;
+    }
+    // Spanish: a verb form of two verbs (fui: ir, ser; creo: creer, crear). Puts the more common one first in `l`:
+    // the one the level list counts the form for.
+    async function twoVerbs(lang, l) {
+      const forms = l.filter(u => u[1] === 'verb' && !own(u));
+      if (forms.length < 2) return null;
+      const list = await levels(lang), main = list && list.baseOf && list.baseOf(forms[0][0]);
+      const rank = u => (list && list.rankOf(u[4])) || Infinity, F = g.LombLemmaEs.FIRST_BASE;
+      const by = forms.slice().sort((a, b) => F[a[4]] === b[4] ? -1 : F[b[4]] === a[4] ? 1 : (a[4] === main ? 0 : 1) - (b[4] === main ? 0 : 1) || rank(a) - rank(b));
+      forms.map(u => l.indexOf(u)).forEach((at, i) => { l[at] = by[i]; });
+      const second = by.find(u => u[4] !== by[0][4]);
+      return second && rank(second) <= ALT_BASE_RANK ? { first: by[0], second } : null;
     }
 
     // Verb lemmas a word can be a form of ("halte" -> ["halten"]).
@@ -175,6 +205,75 @@
         }
       }
       return null;
+    }
+
+    // ---------- Spanish ----------
+    // "me acuerdo", "se fue": the pronoun right before the verb points back at its subject, and the dictionary has the
+    // verb with -se -> acordarse, irse.
+    async function pronominal(lang, word, before) {
+      const E = g.LombLemmaEs, list = await levels(lang), hits = [];
+      for (const u of (await probe(lang, word)) || []) {
+        if (own(u) || u[1] !== 'verb' || !E.isReflexive(before, u[6])) continue;
+        const m = await withSe(lang, u[4]);
+        if (m) hits.push({ rank: (list && list.rankOf(u[4])) || Infinity, use: { word, pos: 'verb', gloss: m.gloss, senses: m.senses, base: m.word, tag: u[5] || null } });
+      }
+      return hits.length ? hits.sort((a, b) => (a.use.base === 'irse' ? -1 : b.use.base === 'irse' ? 1 : a.rank - b.rank))[0].use : null;
+    }
+    const withSe = async (lang, verb) => {
+      const u = ((await probe(lang, verb + 'se')) || []).find(x => own(x) && x[1] === 'verb');
+      return u ? { word: u[0], gloss: u[2], senses: u[3] || [] } : null;
+    };
+    // "dámelo" -> da + me + lo, a form of dar.
+    async function attachedPronouns(lang, word) {
+      const E = g.LombLemmaEs;
+      for (const { verbs, pronouns } of E.attached(word)) for (const v of verbs) {
+        const l = ((await probe(lang, v)) || []).filter(u => u[1] === 'verb');
+        const infinitive = l.find(u => own(u) && /[aeií]r$/.test(v));
+        const f = infinitive || l.filter(u => !own(u) && E.TAKES_PRONOUNS.has(u[5])).sort((a, b) => (a[4] === 'ir' ? -1 : b[4] === 'ir' ? 1 : 0))[0];
+        if (!f) continue;
+        const base = infinitive ? f[0] : f[4];
+        // "yéndose", "siéntate": the meaning of irse, sentarse.
+        const self = pronouns.length === 1 && (pronouns[0] === 'se' || (pronouns[0] === 'te' && !infinitive && f[5] !== 'gerund'));
+        const m = (self && await withSe(lang, base)) || await meaningOf(lang, base, 'verb');
+        if (m) return [{ word, pos: 'verb', gloss: m.gloss, senses: m.senses, base: m.word, tag: `from ${[v, ...pronouns].join(' + ')}` }];
+      }
+      return null;
+    }
+    // Spellings tried by rule -> the readings of the first that is a word. kinds = parts of speech it may be.
+    async function knownAs(lang, spelling, kinds) {
+      return (await expand(lang, (await probe(lang, spelling)) || [], spelling)).filter(u => kinds.has(u.pos) && !u.base);
+    }
+    const NOUN_ADJ = new Set(['noun', 'adjective']), ADJ = new Set(['adjective']);
+    async function spanishRules(lang, word) {
+      const E = g.LombLemmaEs, list = await levels(lang), as = (x, more) => Object.assign({}, x, { word, base: x.word }, more);
+      const verb = await attachedPronouns(lang, word);
+      if (verb) return { uses: verb, via: 'pronouns' };
+      for (const b of E.singulars(word)) {
+        const u = await knownAs(lang, b, NOUN_ADJ);
+        if (u.length) return { uses: u.map(x => as(x, Object.assign({ tag: 'plural' }, x.gender ? { nounForm: 'plural', nounBase: x.word } : {}))), via: 'ending' };
+      }
+      for (const { base, tag } of E.masculines(word)) {
+        const u = await knownAs(lang, base, ADJ);
+        if (u.length) return { uses: [as(u[0], { tag })], via: 'ending' };
+      }
+      for (const { bases, tag } of E.built(word)) for (const b of bases) {
+        if (!list || !list.rankOf(b)) continue;
+        const u = await knownAs(lang, b, tag === 'superlative' ? ADJ : NOUN_ADJ);
+        if (!u.length) continue;
+        const noun = u[0].gender && !/s$/.test(word) ? { nounForm: tag, nounBase: u[0].word } : { gender: undefined };
+        return { uses: [as(u[0], Object.assign({ tag }, noun))], via: 'ending' };
+      }
+      // A missing accent: the spelling with one, the most common word if there are several.
+      const right = (await Promise.all(E.accented(word).map(async w => ({ w, l: await probe(lang, w) })))).filter(x => x.l);
+      right.sort((a, b) => ((list && list.rankOf(a.w)) || Infinity) - ((list && list.rankOf(b.w)) || Infinity));
+      return right.length ? { uses: await expand(lang, right[0].l, right[0].w), via: 'accent' } : null;
+    }
+    // Which readings come first, from the word before: "la capital", "el capital", "yo como".
+    function likely(word, before) {
+      const E = g.LombLemmaEs;
+      if (E.BEFORE_VERB.has(before)) return u => u[1] === 'verb';
+      const gender = E.ARTICLES.m.has(before) ? (E.elWithF(word) ? 'f' : 'm') : E.ARTICLES.f.has(before) ? 'f' : null;
+      return gender && (u => u[1] === 'noun' && String(u[6] || '').split('|').includes(gender));
     }
 
     // One part of a split word. gloss = its first meaning phrase, whole ("exam"): the short line (u.gloss) may be
@@ -250,9 +349,18 @@
       // Capitalized after other words in its sentence ("ich bin zu Hause"), not at a sentence start.
       const at = line ? String(line).search(new RegExp(`(^|[^\\p{L}])${shown.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'u')) : -1;
       const midSentence = at > 0 && !/(^|[.!?…:"„“–—-])\s*$/.test(String(line).slice(0, at + 1));
-      let uses = await expand(lang, (await probe(lang, shown)) || [], shown, midSentence), via = uses.length ? 'word' : null;
+      const before = lang === 'es' && line ? g.LombLemmaEs.wordBefore(line, shown) : '';
+      let uses = await expand(lang, (await probe(lang, shown)) || [], shown, midSentence, before ? likely(shown, before) : null), via = uses.length ? 'word' : null;
       const sep = await separated(lang, shown, line);
       if (sep) { uses = [sep].concat(uses.filter(u => u.base !== sep.base)).slice(0, MAX_USES); via = 'separated'; }
+      if (lang === 'es') {
+        const self = before && await pronominal(lang, shown, before);
+        if (self) return { available: true, found: true, word: shown, uses: [self].concat(uses.filter(u => u.pos !== 'verb')).slice(0, MAX_USES), via: 'pronominal' };
+        // Also for a spelling that is only a name ("dia"), unless it is written like one.
+        const onlyName = uses.length && shown === shown.toLowerCase() && uses.every(u => u.pos === 'name');
+        const r = uses.length && !onlyName ? null : await spanishRules(lang, shown);
+        if (r) ({ uses, via } = r);
+      }
       const L = lang === 'de' && g.LombLemmaDe;
       if (!uses.length && L) {
         for (const s of L.spoken(shown)) {
@@ -276,7 +384,7 @@
 
     // Words the captions may have meant: known words one small change away (the language's rules in core/lemma_*.js).
     async function suggest(lang, word) {
-      const L = lang === 'de' ? g.LombLemmaDe : null, list = await levels(lang);
+      const L = lemmaOf(lang), list = await levels(lang);
       const shown = String(word || '').replace(/^[-'’"„“]+|[-'’"“”]+$/g, '');
       if (!L || !list || shown.length < 3 || /\s/.test(shown)) return [];
       const out = [], seen = new Set();

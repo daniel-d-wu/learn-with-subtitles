@@ -830,7 +830,7 @@
   // Wiktionary when the language has no offline dictionary or the word is not in it.
   // line: the subtitle line the word is in (for "Ich halte mich ran." -> ranhalten).
   // res: { found, term, groups, lemma, lemmaGroups, useLemma, formLine, formTag, short, uses? }
-  //   uses (offline only): [{ word, pos, gloss, senses, base?, tag? }], one line each in the boxes
+  //   uses (offline only): [{ word, pos, gloss, senses, base?, tag?, parts? }], one line each in the boxes
   async function lookup(word, lang, line) {
     const key = 'off|' + lang + '|' + word + '|' + (line || '');
     if (dictCache.has(key)) return dictCache.get(key);
@@ -968,7 +968,7 @@
   const wiktLink = page => `<a class="lomb-tip-src" href="https://en.wiktionary.org/wiki/${encodeURIComponent(page)}#${encodeURIComponent(langName(S.audio).replace(/ /g, '_'))}" target="_blank" rel="noopener">Wiktionary</a>`;
   // "past of gehen": shown once under the word when it is the same for every reading of it. Otherwise
   // (lange = long, or a form of lang, or of langen) each reading's line says it.
-  const useNote = u => LombSaved.formNote(Object.assign({ text: u.word, base: u.base, form_tag: u.tag }, LombSaved.nounFields(u)));
+  const useNote = u => LombSaved.formNote(Object.assign({ text: u.word, base: u.base, form_tag: u.tag, parts: u.parts }, LombSaved.nounFields(u)));
   function sharedNote(res) {
     if (!res.found) return '';
     if (!res.uses) return LombSaved.formNote({ text: res.term, base: res.useLemma ? res.lemma : null, form_tag: res.formTag });
@@ -976,8 +976,9 @@
     return notes.every(n => n === notes[0]) ? notes[0] : '';
   }
   // One line per way the word can be read (offline lookups): "adverb · long; in a long time",
-  // "adjective · form of lang · long; tall", "noun · Krämer (shopkeeper) + Brücke (bridge)".
-  const useLine = (u, note) => `<div class="lomb-use"><span class="lomb-use-pos">${esc(u.pos)}${note ? ', ' + esc(note) : ''}</span> ${esc(u.gloss)}</div>`;
+  // "adjective · form of lang · long; tall", "noun · shopkeeper + bridge (literal)", with the parts' fuller meanings on hover.
+  const useLine = (u, note) => `<div class="lomb-use"${LombSaved.isLiteral(u) ? ` title="${esc(LombSaved.partsFull(u.parts))}"` : ''}>` +
+    `<span class="lomb-use-pos">${esc(u.pos)}${note ? ', ' + esc(note) : ''}</span> ${LombSaved.meaningHtml({ parts: u.parts, base: u.base, short_gloss: u.gloss })}</div>`;
   // Nouns spelled the same with different genders: each line says which one it is
   // ("der See: lake", "die See: sea").
   const genderLine = u => `<div class="lomb-use"><span class="lomb-use-pos">${esc(u.pos)}</span> ` +
@@ -1399,7 +1400,8 @@
       base: res.found && res.useLemma ? res.lemma : plural,   // "energiereicher" -> "energiereich"
       form_tag: res.found ? res.formTag || null : null,       // past, comparative, … (not case/gender)
       short_gloss: res.found ? res.short || '' : '',           // '' = looked up, nothing usable
-    }, noun);                                                 // gender, noun_form, noun_base
+    }, noun,                                                  // gender, noun_form, noun_base
+      res.found && res.uses ? LombSaved.partFields(res.uses[0]) : {});   // compounds: parts, and the meaning made of them
   }
   async function saveItem(o) {
     const item = Object.assign({ text: o.text, words: o.words, lang: S.audio, phrase: o.words.length > 1 }, glossFields(o.res));
@@ -1451,12 +1453,14 @@
         } else res = await lookup(rec.text, rec.lang);
         if (!res.found) continue;
         const f = glossFields(res);
+        if (rec.gloss && LombSaved.isLiteral(f)) continue;           // a real definition is better than the parts' meanings
         const now = (await chrome.storage.local.get(key))[key];
         if (!now || now.short_gloss != null) continue;
-        await chrome.storage.local.set({ [key]: Object.assign({}, now, {
+        const next = Object.assign({}, now, {
           base: f.base, form_tag: f.form_tag, short_gloss: f.short_gloss,
           gloss: now.gloss || f.gloss, entry: now.entry || f.entry,
-        }) });
+        });
+        await chrome.storage.local.set({ [key]: Object.assign(next, LombSaved.partsUpdate(next, f)) });
       } catch (e) {}
     }
   }
@@ -1934,9 +1938,9 @@
   async function refreshSaved() {
     const all = await chrome.storage.local.get(null);
     const entries = Object.entries(all).filter(([k, v]) => k.startsWith('s:') && v);
-    // Nouns saved before v0.13 have no gender yet: let the background add it (once per page load). The list
+    // Nouns saved before v0.13 have no gender yet, compounds saved before v0.15 no parts: let the background add them (once per page load). The list
     // redraws by itself when the records change.
-    if (!gendersAsked && entries.some(([, v]) => LombSaved.needsGender(v))) {
+    if (!gendersAsked && entries.some(([, v]) => LombSaved.needsFill(v))) {
       gendersAsked = true;
       try { chrome.runtime.sendMessage({ type: 'fillGenders' }, () => void chrome.runtime.lastError); } catch (e) { /* stale page */ }
     }
@@ -1990,7 +1994,7 @@
           (n > 1 ? `<span class="lomb-saved-count" title="Saved from ${n} lines">${n}×</span>` : '') +
           `<span class="lomb-saved-lang">${esc(langName(it.lang))}</span>` +
           `<button class="lomb-icon lomb-saved-del" data-del title="Delete “${esc(it.text)}” from saved">✕</button></div>` + LombSaved.formNoteHtml(note) +
-        (LombSaved.savedMeaning(it) ? `<div class="lomb-saved-gloss" title="${esc(it.gloss || '')}">${esc(LombSaved.savedMeaning(it))}</div>` : '') +
+        (LombSaved.savedMeaning(it) ? `<div class="lomb-saved-gloss" title="${esc(it.gloss || '')}">${LombSaved.meaningHtml(it)}</div>` : '') +
         (open
           ? `<div class="lomb-saved-occs">${occs.map((o, i) => ({ o, i })).reverse().map(({ o, i }) => `<div class="lomb-saved-occ">${occLine(o, i)}</div>`).join('')}</div>`
           : occLine(latest, n - 1)) +

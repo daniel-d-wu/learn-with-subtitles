@@ -56,7 +56,8 @@
   .lomb-g-m { color: var(--g-m); } .lomb-g-f { color: var(--g-f); }
   .lomb-g-n { color: var(--g-n); } .lomb-g-x { color: var(--g-x); }
   .lomb-g-note { font-size: 11px; font-weight: 400; color: var(--muted); }
-  .lomb-form-note { white-space: normal; }                      /* its own line under the word: "past of gehen" */
+  .lomb-form-note { white-space: normal; max-width: 240px; }                      /* its own line under the word: "past of gehen" */
+  .lomb-literal { margin-left: 3px; padding: 0 6px; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; }   /* after a compound's meaning */
   .tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 999px; background: var(--bg);
          border: 1px solid var(--line); color: var(--muted); }
   .lomb-lv { display: inline-block; font-size: 11px; font-weight: 500; padding: 0 6px; border-radius: 4px; border: 1px solid var(--line);
@@ -408,7 +409,7 @@
       const r = rowsSaved(V.tab);
       body.innerHTML = r.length ? r.map((s, i) => `<tr>
         <td class="w">${LombSaved.nounHtml(s.text, savedNoun(s), true)}${LombSaved.formNoteHtml(LombSaved.formNote(withNoun(s)))}</td>${lv ? levelCell(savedLevel(s), heardWord(s), s.text) : ''}
-        <td title="${esc(s.gloss || '')}">${esc(LombSaved.savedMeaning(s))}</td>
+        <td title="${esc(s.gloss || '')}">${LombSaved.meaningHtml(s)}</td>
         <td class="n">${s.save_count > 1 ? s.save_count + '×' : '1'}</td>
         <td>${esc(s.saved_on || '')}</td>
         <td class="ex">${highlight(s.cue_text, s.text)}${s.title ? `<br><span class="tag">${esc(s.title)}</span>` : ''}</td>` +
@@ -477,8 +478,8 @@
       ...rowsWords().map(w => [w.display, ...nounCsv(wordNoun(w)), ...levelCsv(wordLevel(w)), w.lang, w.heard, w.videos, w.first, w.last, w.looked, w.saved, w.example])];
     else if (V.tab === 'phrases') rows = [['text', 'language', 'meaning', 'full_definition', 'times_saved', 'first_saved', 'last_saved', 'latest_line', 'latest_video'],
       ...rowsSaved('phrases').map(s => [s.text, s.lang, LombSaved.savedMeaning(s), s.gloss, s.save_count, s.first_saved, s.last_saved, s.cue_text, s.title])];
-    else rows = [['text', 'article', 'gender', 'form', 'level_group', 'level_band', 'level_source', 'base', 'base_rank', 'language', 'meaning', 'full_definition', 'times_saved', 'first_saved', 'last_saved', 'latest_line', 'latest_video'],
-      ...rowsSaved('saved').map(s => [s.text, ...nounCsv(savedNoun(s)), LombSaved.formName(withNoun(s)), ...levelCsv(savedLevel(s)), s.lang, LombSaved.savedMeaning(s), s.gloss, s.save_count, s.first_saved, s.last_saved, s.cue_text, s.title])];
+    else rows = [['text', 'article', 'gender', 'form', 'parts', 'level_group', 'level_band', 'level_source', 'base', 'base_rank', 'language', 'meaning', 'full_definition', 'times_saved', 'first_saved', 'last_saved', 'latest_line', 'latest_video'],
+      ...rowsSaved('saved').map(s => [s.text, ...nounCsv(savedNoun(s)), LombSaved.formName(withNoun(s)), LombSaved.partsLine(s), ...levelCsv(savedLevel(s)), s.lang, LombSaved.savedMeaning(s), s.gloss, s.save_count, s.first_saved, s.last_saved, s.cue_text, s.title])];
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.map(cell).join(',')).join('\n')], { type: 'text/csv' }));
     a.download = { words: 'my_words.csv', saved: 'my_saved.csv', phrases: 'my_phrases.csv' }[V.tab];

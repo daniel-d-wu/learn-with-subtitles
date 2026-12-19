@@ -1,7 +1,7 @@
 // Word levels (A1 … C1+): how common a word is, from levels_de.json (made by tools/build_levels_de.js).
 // Shared by the background worker (word box), the YouTube script (badge) and the dashboard.
 //
-// create(data).find(word, opts) -> null (no level) or
+// create(data, lang).find(word, opts) -> null (no level) or
 //   { group: "B1.1", band: "B1", base: "Brücke", rank: 1394 | null, source, sort }
 //   form = true when the word is not written like its base word (ging: gehen).
 //   source = "rank" (from the frequency list), or estimated: "compound" (from the word's last part) or
@@ -12,12 +12,13 @@
 // frequency list -> the last group; otherwise no level. Names and numbers have no level.
 (function (g) {
   'use strict';
+  const { t, num, langName } = g.LombI18n;     // texts in the user's language (core/i18n.js, loaded before this file)
 
   const MIN_TAIL = 4, MIN_HEAD = 3;            // compound: "Krämer" + "brücke"
   const clean = w => String(w == null ? '' : w).replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '').replace(/’/g, "'").toLowerCase();
   const bandOf = group => group.split('.')[0];
 
-  function create(data) {
+  function create(data, lang = 'de') {
     const groups = data.cutoffs.map(([name]) => name);
     const starts = data.cutoffs.map((_, i) => i ? data.cutoffs[i - 1][1] + 1 : 1);     // first rank of each group
     const bases = new Map(Object.entries(data.bases).map(([base, b]) => [base.toLowerCase(), Object.assign({ base }, b)]));
@@ -27,7 +28,7 @@
     // The ranks a group covers (to: null = no end).
     const range = group => { const i = groups.indexOf(group); return { from: starts[i], to: data.cutoffs[i][1] }; };
     const exact = (b, w) => Object.assign({ group: b.group, band: bandOf(b.group), base: b.base, form: b.base.toLowerCase() !== w, rank: b.rank,
-      zipf: b.zipf, source: 'rank', sort: b.rank }, range(b.group));
+      zipf: b.zipf, source: 'rank', sort: b.rank, lang }, range(b.group));
 
     function find(word, opts = {}) {
       const w = clean(word);
@@ -41,10 +42,10 @@
         b = known(w.slice(i));
         if (!b) continue;
         const at = Math.min(groups.indexOf(b.group) + 1, groups.length - 1);
-        return { group: groups[at], band: bandOf(groups[at]), base: b.base, rank: b.rank, source: 'compound', sort: Math.max(b.rank, starts[at]) };
+        return { group: groups[at], band: bandOf(groups[at]), base: b.base, rank: b.rank, source: 'compound', sort: Math.max(b.rank, starts[at]), lang };
       }
       const last = groups[groups.length - 1];
-      return opts.known ? { group: last, band: bandOf(last), base: null, rank: null, source: 'dictionary_only', sort: 1e9 } : null;
+      return opts.known ? { group: last, band: bandOf(last), base: null, rank: null, source: 'dictionary_only', sort: 1e9, lang } : null;
     }
     // The frequency rank of a word's base word, or null.
     const rankOf = word => { const b = known(clean(word)); return b ? b.rank : null; };
@@ -62,56 +63,55 @@
   // "C1+ · estimated: not in our frequency list".
   function title(level) {
     if (!level) return '';
-    if (level.source === 'compound') return `${level.group} · estimated from ${level.base}. This word isn't in our frequency list`;
-    if (level.source === 'dictionary_only') return `${level.group} · estimated: not in our frequency list`;
-    return `${level.group} · rank ${level.rank.toLocaleString('en-US')}`;
+    const { group, base, source } = level;
+    return source === 'compound' ? t('lv.titleCompound', { group, base }) : source === 'dictionary_only' ? t('lv.titleDictionary', { group })
+      : t('lv.titleRank', { group, n: num(level.rank) });
   }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // The small badge: the main band, details in a card on hover (hoverCards). Dashed outline = estimated.
   // you (optional): the user's own history with the word, shown in the card ("5 times in 2 videos").
   const badge = (level, you) => {
     if (!level) return '';
-    const { group, band, base, form, rank, zipf, source, from, to } = level;
+    const { group, band, base, form, rank, zipf, source, from, to, lang } = level;
     return `<span class="lomb-lv${source === 'rank' ? '' : ' lomb-lv-est'}" aria-label="${esc(title(level))}" data-lv="${
-      esc(JSON.stringify({ group, band, base, form, rank, zipf, source, from, to, you }))}">${esc(band)}</span>`;
+      esc(JSON.stringify({ group, band, base, form, rank, zipf, source, from, to, lang, you }))}">${esc(band)}</span>`;
   };
 
   // A word without a level, where a level is expected (the dashboard's Level column): "–", with the reason on hover.
-  const NONE = { unlisted: 'not in our frequency list', name: 'Names and numbers have no level' };
-  const noBadge = (why, you) => `<span class="lomb-lv-none" aria-label="No level: ${NONE[why]}" data-lv="${esc(JSON.stringify({ none: why, you }))}">–</span>`;
+  const noneText = why => t(why === 'name' ? 'lv.noneName' : 'lv.noneUnlisted');
+  const noBadge = (why, you) => `<span class="lomb-lv-none" aria-label="${esc(t('lv.none') + ': ' + noneText(why))}" data-lv="${esc(JSON.stringify({ none: why, you }))}">–</span>`;
 
   // The hover card: level, what it means, where it sits from A1 to C1+, and the numbers behind it.
-  const MEANS = { A1: ['Very common', 'Beginner'], A2: ['Common', 'Elementary'], B1: ['Fairly common', 'Intermediate'],
-    B2: ['Less common', 'Upper intermediate'], 'C1+': ['Rare', 'Advanced'] };
-  const num = n => n.toLocaleString('en-US');
+  const BANDS = ['A1', 'A2', 'B1', 'B2', 'C1+'];
   // zipf = log10(uses per billion words) -> "once every 60,000 words", two digits are enough.
   const every = zipf => num(Number(Math.pow(10, 9 - zipf).toPrecision(2)));
   const rowsHtml = rows => rows.map(([k, v]) => `<div class="lomb-lvtip-row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
   function cardHtml(l) {
     if (l.none) {
-      return `<div class="lomb-lvtip-head"><span class="lomb-lvtip-big">–</span><span><span class="lomb-lvtip-name">No level</span><span class="lomb-lvtip-sub">${NONE[l.none]}</span></span></div>` +
-        (l.you ? `<div class="lomb-lvtip-gap"></div>${rowsHtml([['You heard it', l.you]])}` : '');
+      return `<div class="lomb-lvtip-head"><span class="lomb-lvtip-big">–</span><span><span class="lomb-lvtip-name">${esc(t('lv.none'))}</span><span class="lomb-lvtip-sub">${esc(noneText(l.none))}</span></span></div>` +
+        (l.you ? `<div class="lomb-lvtip-gap"></div>${rowsHtml([[t('lv.heard'), l.you]])}` : '');
     }
-    const [name, stage] = MEANS[l.band] || ['', ''], rows = [];
+    const rows = [], { base, group } = l;
     let why = '';
     if (l.source === 'compound') {
-      why = `This word isn't in our frequency list. We estimate its level from its last part, <b>${esc(l.base)}</b>, plus one step.`;
-      rows.push([`Rank of ${l.base}`, '#' + num(l.rank)]);
+      why = t('html.lv.whyCompound', { base: esc(base) });
+      rows.push([t('lv.rankOf', { base }), t('lv.rankShort', { n: num(l.rank) })]);
     } else if (l.source === 'dictionary_only') {
-      why = "This word is in the dictionary but not in our frequency list, so it is probably rare.";
+      why = esc(t('lv.whyDictionary'));
     } else {
-      rows.push(['Rank', `#${num(l.rank)} most common`]);
-      if (l.zipf) rows.push(['How often', `once every ${every(l.zipf)} words`]);
-      if (l.form) rows.push(['Base word', `${l.base}, all forms together`]);
-      if (l.from) rows.push([`Level ${l.group}`, l.to == null ? `words above ${num(l.from - 1)}` : l.rank > l.to ? 'basic word, always A1' : `words ${num(l.from)} to ${num(l.to)}`]);
+      rows.push([t('lv.rank'), t('lv.rankValue', { n: num(l.rank) })]);
+      if (l.zipf) rows.push([t('lv.often'), t('lv.oftenValue', { n: every(l.zipf) })]);
+      if (l.form) rows.push([t('lv.base'), t('lv.baseValue', { base })]);
+      if (l.from) rows.push([t('lv.level', { group }), l.to == null ? t('lv.above', { n: num(l.from - 1), next: num(l.from) }) : l.rank > l.to ? t('lv.always')
+        : t('lv.range', { from: num(l.from), to: num(l.to) })]);
     }
-    if (l.you) rows.push(['You heard it', l.you]);
-    return `<div class="lomb-lvtip-head"><span class="lomb-lvtip-big">${esc(l.group)}</span><span><span class="lomb-lvtip-name">${name}</span><span class="lomb-lvtip-sub">typically learned at: ${stage}</span></span>` +
-      `${l.source === 'rank' ? '' : '<span class="lomb-lvtip-est">Estimate</span>'}</div>` +
-      `<div class="lomb-lvtip-scale">${Object.keys(MEANS).map(b => `<span${b === l.band ? ' class="on"' : ''}>${b}</span>`).join('')}</div>` +
+    if (l.you) rows.push([t('lv.heard'), l.you]);
+    return `<div class="lomb-lvtip-head"><span class="lomb-lvtip-big">${esc(l.group)}</span><span><span class="lomb-lvtip-name">${esc(t('lv.' + l.band))}</span><span class="lomb-lvtip-sub">${esc(t('lv.learnedAt', { stage: t('stage.' + l.band) }))}</span></span>` +
+      `${l.source === 'rank' ? '' : `<span class="lomb-lvtip-est">${esc(t('lv.estimate'))}</span>`}</div>` +
+      `<div class="lomb-lvtip-scale">${BANDS.map(b => `<span${b === l.band ? ' class="on"' : ''}>${b}</span>`).join('')}</div>` +
       (why ? `<p class="lomb-lvtip-why">${why}</p>` : '') +
       rowsHtml(rows) +
-      '<p class="lomb-lvtip-foot">Based on how common the word is in German. Not an official exam level.</p>';
+      `<p class="lomb-lvtip-foot">${esc(t('lv.foot', { lang: langName(l.lang || 'de') }))}</p>`;
   }
   // Show the card for any badge on the page, now or added later. Call once per page. Styles: levels.css.
   // isDark() -> use the dark card.

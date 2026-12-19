@@ -1,5 +1,6 @@
 // Checks the note under a word that is not in its base form ("past of gehen") and the clean meaning next to it.
 //   deno run --allow-read tools/test_forms.js
+import '../extension/core/i18n.js';
 import '../extension/core/lemma_de.js';
 import '../extension/core/dict.js';
 import '../extension/core/saved.js';

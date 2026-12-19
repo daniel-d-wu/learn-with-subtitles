@@ -8,8 +8,9 @@ is exposed to.
 ## Features
 
 **Interactive subtitles**
-- Clear, readable subtitle overlay on the video, with optional English
-  subtitles shown underneath.
+- Clear, readable subtitle overlay on the video, with optional subtitles in
+  your own language (English, German or Spanish) shown underneath.
+- The interface is available in English, German and Spanish ("Your language" in the popup).
 - Movable side panel with the full transcript, synced to playback.
 - Keyboard controls for replaying, skipping and pausing line by line.
 
@@ -26,7 +27,7 @@ is exposed to.
 
 **Control**
 - One-click on/off switch, plus separate toggles for the side panel,
-  English subtitles and hover dictionary.
+  subtitles in your language and hover dictionary.
 - Choose what shows on the video: Lomb's subtitles, YouTube's own captions, or
   nothing (sidebar transcript only), for videos with subtitles burned into the picture.
 

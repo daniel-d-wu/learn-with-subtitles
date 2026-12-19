@@ -14,7 +14,7 @@
   .off-note { background: #fef7e0; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; color: #5f4b00; display: none; }
   body.off .off-note { display: block; }
   body.off .data { opacity: .45; }
-  .opts { display: flex; gap: 16px; margin: -2px 0 8px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: -2px 0 8px; }
   .opt { min-width: 140px; }
   .opt { display: flex; align-items: center; gap: 5px; cursor: pointer; }
   .hint { display: none; margin: 0 0 10px; font-size: 12px; color: #606060; }
@@ -34,53 +34,70 @@
   button { flex: 1; padding: 7px; border-radius: 16px; border: 1px solid #ccc; background: #fff; cursor: pointer; font: 500 12px Roboto, Arial, sans-serif; }
   button.primary { background: #1a73e8; border-color: #1a73e8; color: #fff; }
   .muted { color: #606060; }
+  .same { margin: 0 0 10px; font-size: 12px; color: #606060; }
+  .ask { background: #e8f0fe; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+  .ask h2 { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: #0f0f0f; text-transform: none; letter-spacing: 0; }
+  .ask p { margin: 0 0 10px; font-size: 12px; color: #3c4043; }
+  .ask .btns { margin-top: 0; }
+  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
   <div class="top">
     <h1>Lomb Input</h1>
     <div class="switch on" id="power" role="switch" aria-checked="true" tabindex="0">
-      <span id="powerLabel">On</span><span class="track"></span>
+      <span id="powerLabel" data-i18n="pop.on">On</span><span class="track"></span>
     </div>
   </div>
+  <!-- Texts: data-i18n keys, see core/i18n.js. Asked once, after the first install. -->
+  <div class="ask" id="ask" hidden>
+    <h2 data-i18n="pop.askLang"></h2>
+    <p data-i18n="pop.askLangWhy"></p>
+    <div class="btns" id="askBtns"></div>
+  </div>
   <div class="opts">
-    <label class="opt">Subtitles on video
+    <label class="opt"><span data-i18n="yourLang"></span> <select id="optLang"></select></label>
+  </div>
+  <div class="opts">
+    <label class="opt"><span data-i18n="pop.video"></span>
       <select id="optVideo">
         <option value="lomb">Lomb</option>
-        <option value="youtube">YouTube captions</option>
-        <option value="none">Nothing</option>
+        <option value="youtube" data-i18n="pop.videoYt"></option>
+        <option value="none" data-i18n="pop.videoNone"></option>
       </select>
     </label>
   </div>
   <div class="opts">
-    <label class="opt"><input type="checkbox" id="optSidebar"> Sidebar</label>
-    <label class="opt"><input type="checkbox" id="optSecond"> English subtitles</label>
+    <label class="opt"><input type="checkbox" id="optSecond"> <span id="secondLabel"></span></label>
   </div>
+  <p class="same" id="sameLang" hidden></p>
   <div class="opts">
-    <label class="opt"><input type="checkbox" id="optHover"> Hover dictionary</label>
-    <label class="opt" title="Join subtitle lines into whole sentences (on the video, in the sidebar, and for auto-pause). Only when the subtitles have punctuation; most auto-generated ones don't."><input type="checkbox" id="optSentences"> Full sentences</label>
+    <label class="opt"><input type="checkbox" id="optSidebar"> <span data-i18n="pop.sidebar"></span></label>
+    <label class="opt"><input type="checkbox" id="optHover"> <span data-i18n="pop.hover"></span></label>
+    <label class="opt" data-i18n-title="pop.sentencesTip"><input type="checkbox" id="optSentences"> <span data-i18n="pop.sentences"></span></label>
   </div>
-  <p class="hint" id="logOnlyHint">Logging only: Lomb shows nothing on YouTube and leaves its captions alone, but still records what you watch.</p>
-  <div class="off-note">Paused: no subtitles overlay and nothing is logged until you switch it back on.</div>
+  <p class="hint" id="logOnlyHint" data-i18n="pop.logOnly"></p>
+  <div class="off-note" data-i18n="pop.paused"></div>
   <div class="data">
     <div class="tiles">
-      <div class="tile"><b id="min">0</b><span>minutes today</span></div>
-      <div class="tile"><b id="lines">0</b><span>lines today</span></div>
-      <div class="tile"><b id="vids">0</b><span>videos today</span></div>
+      <div class="tile"><b id="min">0</b><span data-i18n="pop.minToday"></span></div>
+      <div class="tile"><b id="lines">0</b><span data-i18n="pop.linesToday"></span></div>
+      <div class="tile"><b id="vids">0</b><span data-i18n="pop.videosToday"></span></div>
     </div>
-    <h2>Today by language</h2>
+    <h2 data-i18n="pop.byLang"></h2>
     <table id="langs"></table>
-    <h2>Last 7 days</h2>
+    <h2 data-i18n="pop.days"></h2>
     <table id="days"></table>
-    <h2>Recent videos</h2>
+    <h2 data-i18n="pop.recent"></h2>
     <table id="recent"></table>
     <div class="btns">
-      <button class="primary" id="dash">My words</button>
-      <button id="export">Export JSONL</button>
-      <button id="clear">Clear viewings</button>
+      <button class="primary" id="dash" data-i18n="pop.myWords"></button>
+      <button id="export" data-i18n="pop.export"></button>
+      <button id="clear" data-i18n="pop.clear"></button>
     </div>
     <p class="muted" id="note"></p>
   </div>
+  <script src="../core/i18n.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

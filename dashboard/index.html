@@ -19,7 +19,8 @@
   [hidden] { display: none !important; }
   body { margin: 0; background: var(--bg); color: var(--ink);
          font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  header { padding: 28px 32px 8px; }
+  header { padding: 28px 32px 8px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+  .mylang { display: flex; align-items: center; gap: 8px; align-self: flex-start; color: var(--muted); }
   h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
   header p { margin: 4px 0 0; color: var(--muted); }
   main { padding: 12px 32px 48px; max-width: 1200px; }
@@ -79,61 +80,61 @@
 <link rel="stylesheet" href="levels.css?v=dev" onerror="this.onerror = null; this.href = '../extension/core/levels.css'">
 </head>
 <body>
+<!-- Texts: data-i18n keys, see extension/core/i18n.js; filled in by showTexts(). -->
 <header>
-  <h1>My Words</h1>
-  <p id="sub">Every word you've heard in videos you watched with the extension.</p>
-  <p><a href="notes/word-levels.html">How levels work</a></p>
+  <div>
+    <h1 data-i18n="d.title">My Words</h1>
+    <p id="sub"></p>
+    <p><a class="levels-link" data-i18n="d.howLevels" href="notes/word-levels.html"></a></p>
+  </div>
+  <label class="mylang"><span data-i18n="yourLang"></span> <select id="native"></select></label>
 </header>
 <main>
   <div id="empty" class="empty">
-    <h2>Waiting for your data…</h2>
-    <p>Open this page in Chrome with the <b>Learn with Subtitles</b> extension installed, and your words load automatically.<br>
-       Your data stays in your browser: nothing is uploaded.</p>
-    <p>Or load an export file: <input type="file" id="file" accept=".jsonl,.json,.ndjson"></p>
+    <h2 data-i18n="d.waiting"></h2>
+    <p data-i18n-html="html.d.open"></p>
+    <p><span data-i18n="d.orFile"></span> <input type="file" id="file" accept=".jsonl,.json,.ndjson"></p>
   </div>
 
   <div id="app" hidden>
     <div class="tiles">
-      <div class="tile"><b id="t-unique">0</b><span>different words heard</span></div>
-      <div class="tile"><b id="t-total">0</b><span>words heard in total</span></div>
-      <div class="tile"><b id="t-min">0</b><span>minutes watched</span></div>
-      <div class="tile"><b id="t-vids">0</b><span>videos</span></div>
-      <div class="tile"><b id="t-saved">0</b><span>saved words</span></div>
-      <div class="tile"><b id="t-phrases">0</b><span>saved phrases</span></div>
+      <div class="tile"><b id="t-unique">0</b><span data-i18n="d.tUnique"></span></div>
+      <div class="tile"><b id="t-total">0</b><span data-i18n="d.tTotal"></span></div>
+      <div class="tile"><b id="t-min">0</b><span data-i18n="d.tMin"></span></div>
+      <div class="tile"><b id="t-vids">0</b><span data-i18n="d.tVids"></span></div>
+      <div class="tile"><b id="t-saved">0</b><span data-i18n="d.tSaved"></span></div>
+      <div class="tile"><b id="t-phrases">0</b><span data-i18n="d.tPhrases"></span></div>
     </div>
 
     <div class="bar">
       <div class="tabs">
-        <button id="tab-words" class="on">All words</button>
-        <button id="tab-saved">Saved words</button>
-        <button id="tab-phrases">Saved phrases</button>
+        <button id="tab-words" class="on" data-i18n="d.tabWords"></button>
+        <button id="tab-saved" data-i18n="d.tabSaved"></button>
+        <button id="tab-phrases" data-i18n="d.tabPhrases"></button>
       </div>
-      <select id="lang" title="Language"></select>
-      <select id="level" title="Level"></select>
-      <input type="search" id="q" placeholder="Search words…">
-      <label class="chk" id="f-wrap"><input type="checkbox" id="f-looked"> Looked up</label>
-      <label class="chk" id="f-wrap2"><input type="checkbox" id="f-saved"> Saved</label>
+      <select id="lang" data-i18n-title="d.langTip"></select>
+      <select id="level" data-i18n-title="d.levelTip"></select>
+      <input type="search" id="q" data-i18n-placeholder="d.search">
+      <label class="chk" id="f-wrap"><input type="checkbox" id="f-looked"> <span data-i18n="d.fLooked"></span></label>
+      <label class="chk" id="f-wrap2"><input type="checkbox" id="f-saved"> <span data-i18n="d.fSaved"></span></label>
       <span class="spacer"></span>
-      <button class="btn" id="reset" title="Back to the normal order" hidden>↺ Newest first</button>
-      <button class="btn" id="csv">Download CSV</button>
+      <button class="btn" id="reset" data-i18n-title="d.newestTip" data-i18n="d.newest" hidden></button>
+      <button class="btn" id="csv" data-i18n="d.csv"></button>
     </div>
 
     <div class="wrap"><table id="tbl"><thead></thead><tbody></tbody></table></div>
-    <div class="more" id="more" hidden><button class="btn" id="more-btn">Show more</button></div>
-    <div class="toast" id="toast" hidden><span id="toast-msg"></span><button id="toast-undo">Undo</button></div>
-    <p class="note">Words are counted as written in the subtitles, so different forms (<i>geht</i>, <i>ging</i>) are
-      counted separately for now. A word counts as heard when its subtitle line overlaps a part of the video you watched.<br>
-      German nouns: <span class="lomb-g-m">der</span>, <span class="lomb-g-f">die</span>, <span class="lomb-g-n">das</span>.
-      Genders from <a href="https://en.wiktionary.org" target="_blank" rel="noopener">Wiktionary</a>
-      (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>).
-      Levels are estimates from word frequency (wordfreq, CC BY-SA 4.0): <a href="notes/word-levels.html">how levels work</a>.</p>
+    <div class="more" id="more" hidden><button class="btn" id="more-btn" data-i18n="d.more"></button></div>
+    <div class="toast" id="toast" hidden><span id="toast-msg"></span><button id="toast-undo" data-i18n="undo"></button></div>
+    <p class="note" id="note"></p>
   </div>
 </main>
 
-<!-- saved.js, levels.js, levels.css = extension/core/…, copied in by the publish workflow. Opened from the repo
+<!-- i18n.js, saved.js, levels.js, levels.css = extension/core/…, copied in by the publish workflow. Opened from the repo
      folder instead (no copy), it is loaded from the extension folder.
      ?v=dev: the publish workflow puts the commit here. Browsers keep files for 10 minutes; a new address per
      publish means this page never runs with an older copy of its scripts or data. -->
+<script src="i18n.js?v=dev"></script>
+<script>if (!window.LombI18n) document.write('<script src="../extension/core/i18n.js"><\/script>');</script>
 <script src="saved.js?v=dev"></script>
 <script>if (!window.LombSaved) document.write('<script src="../extension/core/saved.js"><\/script>');</script>
 <script src="levels.js?v=dev"></script>
@@ -142,13 +143,45 @@
 (() => {
   'use strict';
   const PAGE = 300;
-  const LANGS = { de: 'German', en: 'English', es: 'Spanish', fr: 'French', it: 'Italian', pt: 'Portuguese',
-    nl: 'Dutch', ja: 'Japanese', ko: 'Korean', zh: 'Chinese', ru: 'Russian', pl: 'Polish', tr: 'Turkish', sv: 'Swedish' };
+  const { t, tn, num: fmt, date: showDate, langName } = LombI18n;
   const baseLang = c => String(c || '').split('-')[0].toLowerCase();      // "de-DE" and "de" are one language
-  const langName = c => LANGS[String(c || '').split('-')[0]] || (c ? c : 'Unknown');
   const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-  const fmt = n => Math.round(n).toLocaleString();
   const $ = id => document.getElementById(id);
+
+  // ---------- your language ----------
+  // The extension's setting (it arrives with the data, and changes there show here at once). Without the extension it only
+  // changes this page, and is remembered in this browser.
+  const remembered = () => { try { return localStorage.getItem('lomb-lang'); } catch (e) { return null; } };
+  let hasExtension = false, source = null;                                  // source: where the shown data came from, see show()
+  $('native').innerHTML = Object.entries(LombI18n.LANGS).map(([c, name]) => `<option value="${c}">${name}</option>`).join('');
+  $('native').onchange = e => {
+    setLang(e.target.value);
+    if (hasExtension) window.postMessage({ __lomb: 'setLang', lang: LombI18n.lang }, location.origin);
+  };
+  function setLang(lang) {
+    LombI18n.setLang(lang);
+    try { localStorage.setItem('lomb-lang', LombI18n.lang); } catch (e) {}
+    showTexts();
+  }
+  function showTexts() {
+    document.documentElement.lang = LombI18n.lang;
+    document.title = 'Learn with Subtitles — ' + t('d.title');
+    $('native').value = LombI18n.lang;
+    LombI18n.apply(document);
+    const levelsLink = 'notes/word-levels.html?lang=' + LombI18n.lang;
+    document.querySelector('.levels-link').href = levelsLink;
+    const out = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
+    $('note').innerHTML = t('html.d.note') + '<br>' + t('html.d.nouns', {
+      der: '<span class="lomb-g-m">der</span>', die: '<span class="lomb-g-f">die</span>', das: '<span class="lomb-g-n">das</span>',
+      wiktionary: out('https://en.wiktionary.org', 'Wiktionary'), license: out('https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 4.0') }) +
+      ' ' + t('html.d.levels', { link: `<a href="${levelsLink}">${esc(t('d.howLevels'))}</a>` });
+    showSource();
+    if (D) { showLangs(); showLevels(); render(); }
+  }
+  // Under the title: what this page is, and where its data comes from.
+  function showSource() {
+    $('sub').textContent = t('d.sub') + (source ? ' · ' + t(source.key, source.vars) : '');
+  }
   const WORD = /[\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*/gu;
 
   // Genders of common German nouns (data/genders_de.json, made by tools/build_dict_de.js), for the All words tab.
@@ -196,10 +229,9 @@
     return s.not_found && l && l.source === 'compound' ? null : l;        // not a word we know: no level guessed from its ending
   };
   // The level's hover card also says how often the user heard the word (w: its row in All words, if any).
-  const times = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
   // A word without a level gets "–", and the card says why.
   const levelCell = (l, w, text) => {
-    const you = w && `${times(w.heard, 'time', 'times')} in ${times(w.videos, 'video', 'videos')}`;
+    const you = w && t('d.heardIn', { times: tn('d.times', w.heard), videos: tn('d.videos', w.videos) });
     return `<td>${l ? LombLevels.badge(l, you) : LombLevels.noBadge(levels.whyNone(text), you)}</td>`;
   };
   const heardWord = s => D.byKey.get(baseLang(s.lang) + '|' + LombSaved.savedForm(s.text));
@@ -215,7 +247,7 @@
   function showLevels() {
     $('level').hidden = !hasLevels();
     if (!hasLevels()) { V.level = ''; for (const s of Object.values(V.sorts)) if (s.k === 'level') { s.k = null; s.dir = 0; } return; }
-    $('level').innerHTML = [['', 'All levels'], ...levels.bands.map(b => [b, b]), ['none', 'No level']]
+    $('level').innerHTML = [['', t('d.allLevels')], ...levels.bands.map(b => [b, b]), ['none', t('d.noLevel')]]
       .map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
     $('level').value = V.level;
   }
@@ -307,12 +339,12 @@
 
   // ---------- render ----------
   const WCOLS = [
-    ['display', 'Word'], ['level', 'Level'], ['heard', 'Times heard', 'n'], ['videos', 'Videos', 'n'],
-    ['first', 'First heard'], ['last', 'Last heard'], ['looked', 'Looked up', 'n'], ['saved', 'Saved'], ['example', 'Last heard in'],
+    ['display', 'd.cWord'], ['level', 'd.cLevel'], ['heard', 'd.cHeard', 'n'], ['videos', 'd.cVideos', 'n'],
+    ['first', 'd.cFirst'], ['last', 'd.cLast'], ['looked', 'd.cLooked', 'n'], ['saved', 'd.cSaved'], ['example', 'd.cExample'],
   ];
-  const savedCols = name => [['text', name], ['level', 'Level'], ['gloss', 'Meaning'], ['save_count', 'Saved', 'n'],
-    ['saved_on', 'Last saved'], ['cue_text', 'From the line (latest)']];
-  const COLS = { words: WCOLS, saved: savedCols('Word'), phrases: savedCols('Phrase').filter(([k]) => k !== 'level') };
+  const savedCols = name => [['text', name], ['level', 'd.cLevel'], ['gloss', 'd.cMeaning'], ['save_count', 'd.cSaved', 'n'],
+    ['saved_on', 'd.cLastSaved'], ['cue_text', 'd.cLine']];
+  const COLS = { words: WCOLS, saved: savedCols('d.cWord'), phrases: savedCols('d.cPhrase').filter(([k]) => k !== 'level') };
 
   // ---------- sorting ----------
   // Every list starts newest first (last heard / last saved). A click on a header sorts up, a second click down,
@@ -339,9 +371,9 @@
     const { k: by, dir } = V.sorts[tab];
     return '<tr>' + COLS[tab].filter(([k]) => k !== 'level' || lv).map(([k, l, c]) => {
       const on = by === k, newest = !by && NEWEST[tab] === k;
-      const next = !on ? 'sort up' : dir > 0 ? 'sort down' : 'back to newest first';
+      const next = t(!on ? 'd.sortUp' : dir > 0 ? 'd.sortDown' : 'd.sortBack');
       return `<th data-k="${k}" class="${c || ''}${on ? ' sorted' : ''}${newest ? ' newest' : ''}"${on ? ` aria-sort="${dir > 0 ? 'ascending' : 'descending'}"` : ''}>` +
-        `<button title="Click: ${next}">${l}<i>${on ? (dir > 0 ? '↑' : '↓') : newest ? '↓' : '↕'}</i></button></th>`;
+        `<button title="${esc(next)}">${esc(t(l))}<i>${on ? (dir > 0 ? '↑' : '↓') : newest ? '↓' : '↕'}</i></button></th>`;
     }).join('') + (tab !== 'words' && canEdit ? '<th></th>' : '') + '</tr>';
   }
 
@@ -374,7 +406,7 @@
     try { draw(); } catch (e) {
       console.error(e);
       document.querySelector('#tbl thead').innerHTML = '';
-      document.querySelector('#tbl tbody').innerHTML = '<tr><td class="empty">This list could not be shown. Please reload the page (Ctrl+Shift+R).</td></tr>';
+      document.querySelector('#tbl tbody').innerHTML = `<tr><td class="empty">${esc(t('d.broken'))}</td></tr>`;
       $('more').hidden = true;
     }
   }
@@ -401,38 +433,41 @@
         <td class="w">${LombSaved.nounHtml(w.display, wordNoun(w), true)}${LombSaved.formNoteHtml(LombSaved.formNote(Object.assign({ text: w.display }, wordNoun(w))))}</td>${lv ? levelCell(wordLevel(w), w, w.lower) : ''}
         <td class="n">${fmt(w.heard)}</td>
         <td class="n">${fmt(w.videos)}</td>
-        <td>${esc(w.first)}</td>
-        <td>${esc(w.last)}</td>
-        <td class="n">${w.looked || ''}</td>
+        <td>${esc(showDate(w.first))}</td>
+        <td>${esc(showDate(w.last))}</td>
+        <td class="n">${w.looked ? fmt(w.looked) : ''}</td>
         <td>${w.saved ? '<span class="star">★</span>' : ''}</td>
         <td class="ex">${highlight(w.example, w.display)}</td></tr>`).join('')
-        : `<tr><td colspan="${lv ? 9 : 8}" class="empty">No words match.</td></tr>`;
+        : `<tr><td colspan="${lv ? 9 : 8}" class="empty">${esc(t('d.noWords'))}</td></tr>`;
       $('more').hidden = r.length <= V.shown;
     } else {
       head.innerHTML = head2;
       const r = rowsSaved(V.tab);
       body.innerHTML = r.length ? r.map((s, i) => `<tr>
-        <td class="w">${LombSaved.nounHtml(s.text, savedNoun(s), true)}${s.not_found ? '<span class="tag miss">not in dictionary</span>' : ''}${LombSaved.formNoteHtml(LombSaved.formNote(withNoun(s)))}</td>${lv ? levelCell(savedLevel(s), heardWord(s), s.text) : ''}
+        <td class="w">${LombSaved.nounHtml(s.text, savedNoun(s), true)}${s.not_found ? `<span class="tag miss">${esc(t('d.missing'))}</span>` : ''}${LombSaved.formNoteHtml(LombSaved.formNote(withNoun(s)))}</td>${lv ? levelCell(savedLevel(s), heardWord(s), s.text) : ''}
         <td title="${esc(s.gloss || '')}">${LombSaved.meaningHtml(s)}</td>
-        <td class="n">${s.save_count > 1 ? s.save_count + '×' : '1'}</td>
-        <td>${esc(s.saved_on || '')}</td>
+        <td class="n">${s.save_count > 1 ? fmt(s.save_count) + '×' : '1'}</td>
+        <td>${esc(showDate(s.saved_on))}</td>
         <td class="ex">${highlight(s.cue_text, s.text)}${s.title ? `<br><span class="tag">${esc(s.title)}</span>` : ''}</td>` +
-        (canEdit ? `<td><button class="del" data-del="${i}" title="Delete “${esc(s.text)}” from saved">✕</button></td>` : '') + `</tr>`).join('')
-        : `<tr><td colspan="${(canEdit ? 6 : 5) + (lv ? 1 : 0)}" class="empty">${V.tab === 'phrases' ? (V.q ? 'No saved phrases match.' : 'No phrases saved yet. Shift-click several words in the transcript, then press ☆ Save phrase.')
-          : V.level || V.q ? 'No saved words match.' : 'Nothing saved yet. Use ☆ Save in the video sidebar.'}</td></tr>`;
+        (canEdit ? `<td><button class="del" data-del="${i}" title="${esc(t('deleteTip', { text: s.text }))}">✕</button></td>` : '') + `</tr>`).join('')
+        : `<tr><td colspan="${(canEdit ? 6 : 5) + (lv ? 1 : 0)}" class="empty">${esc(t(V.tab === 'phrases' ? (V.q ? 'd.noPhrases' : 'd.emptyPhrases') : V.level || V.q ? 'd.noSaved' : 'd.emptySaved'))}</td></tr>`;
       $('more').hidden = true;
     }
   }
 
+  // from: { key, vars } of the text that says where the data came from.
   function show(records, from) {
     D = compute(records);
     $('empty').hidden = true; $('app').hidden = false;
-    $('sub').textContent = `Every word you've heard in videos you watched with the extension · ${from}`;
-    $('lang').innerHTML = D.langs.map(l => `<option value="${esc(l)}">${esc(langName(l))}</option>`).join('');
+    source = from; showSource();
     if (!D.langs.includes(V.lang)) V.lang = D.langs.length ? D.langs[0] : null;     // else keep the chosen one when the data refreshes
-    $('lang').value = V.lang;
-    showLevels();
+    showLangs(); showLevels();
     render();
+  }
+
+  function showLangs() {
+    $('lang').innerHTML = D.langs.map(l => `<option value="${esc(l)}">${esc(langName(l))}</option>`).join('');
+    $('lang').value = V.lang;
   }
 
   // ---------- events ----------
@@ -457,7 +492,7 @@
   let undo = null, toastTimer = 0;
   function toast(text, entries) {
     undo = entries && Object.keys(entries).length ? entries : null;
-    $('toast-msg').textContent = undo ? `Deleted “${text}”` : `“${text}” was already gone`;
+    $('toast-msg').textContent = t(undo ? 'deleted' : 'd.gone', { text });
     $('toast-undo').hidden = !undo;
     $('toast').hidden = false;
     clearTimeout(toastTimer);
@@ -477,13 +512,14 @@
   $('more-btn').onclick = () => { V.shown += PAGE; render(); };
   $('csv').onclick = () => {
     const cell = v => /[",\n]/.test(String(v ?? '')) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v ?? '');
-    let rows;
+    let rows;                          // the column names are in the user's language, the values stay as stored
     if (V.tab === 'words') rows = [['word', 'article', 'gender', 'level_group', 'level_band', 'level_source', 'base', 'base_rank', 'language', 'times_heard', 'videos', 'first_heard', 'last_heard', 'looked_up', 'saved', 'last_line'],
       ...rowsWords().map(w => [w.display, ...nounCsv(wordNoun(w)), ...levelCsv(wordLevel(w)), w.lang, w.heard, w.videos, w.first, w.last, w.looked, w.saved, w.example])];
     else if (V.tab === 'phrases') rows = [['text', 'language', 'meaning', 'full_definition', 'times_saved', 'first_saved', 'last_saved', 'latest_line', 'latest_video'],
       ...rowsSaved('phrases').map(s => [s.text, s.lang, LombSaved.savedMeaning(s), s.gloss, s.save_count, s.first_saved, s.last_saved, s.cue_text, s.title])];
     else rows = [['text', 'article', 'gender', 'form', 'parts', 'level_group', 'level_band', 'level_source', 'base', 'base_rank', 'language', 'meaning', 'full_definition', 'times_saved', 'first_saved', 'last_saved', 'latest_line', 'latest_video'],
       ...rowsSaved('saved').map(s => [s.text, ...nounCsv(savedNoun(s)), LombSaved.formName(withNoun(s)), LombSaved.partsLine(s), ...levelCsv(savedLevel(s)), s.lang, LombSaved.savedMeaning(s), s.gloss, s.save_count, s.first_saved, s.last_saved, s.cue_text, s.title])];
+    rows[0] = rows[0].map(name => t('csv.' + name));
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.map(cell).join(',')).join('\n')], { type: 'text/csv' }));
     a.download = { words: 'my_words.csv', saved: 'my_saved.csv', phrases: 'my_phrases.csv' }[V.tab];
@@ -495,19 +531,24 @@
     const text = await f.text();
     const recs = text.split(/\r?\n/).filter(Boolean).map(l => { try { return JSON.parse(l); } catch { return null; } });
     canEdit = false;                  // a file can't be edited from here
-    show(recs, `loaded from ${f.name}`);
+    show(recs, { key: 'd.fromFile', vars: { file: f.name } });
   };
 
   // The extension's bridge script answers with the records kept in Chrome (nothing leaves the browser).
   let live = false;
   window.addEventListener('message', e => {
     if (e.source !== window || !e.data) return;
+    if (e.data.settings && LombI18n.isLang(e.data.settings.nativeLang)) {      // also { __lomb: 'settings' }: changed in the popup
+      hasExtension = true;
+      if (e.data.settings.nativeLang !== LombI18n.lang) setLang(e.data.settings.nativeLang);
+    }
     if (e.data.__lomb === 'deleted') { toast(String(e.data.text || ''), e.data.entries); return; }
     if (e.data.__lomb !== 'data' || !Array.isArray(e.data.records)) return;
     live = true;
     canEdit = !!e.data.canEdit;       // older extensions don't support deleting from here
-    show(e.data.records, 'live from the extension');
+    show(e.data.records, { key: 'd.live' });
   });
+  setLang(remembered() || LombI18n.fromBrowser(navigator.language));
   const ask = () => window.postMessage({ __lomb: 'request' }, location.origin);
   ask(); setTimeout(() => { if (!live) ask(); }, 800);
 })();

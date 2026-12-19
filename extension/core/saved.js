@@ -17,10 +17,13 @@
 // Words saved although the dictionary has no entry for them (since v0.16, optional): not_found true, and suggestion, the
 // first "Did you mean…?" word that was offered. Both go away when the word is saved again with a meaning.
 //
+// meaning_lang (since v0.17): the language of short_gloss and gloss, "en".
+//
 // Before schema 4, every click on Save wrote a new s:<uuid> record. migrateSaved() folds those in.
 (function (g) {
   'use strict';
   const SAVED_SCHEMA = 4;
+  const { t, tag } = g.LombI18n;                // texts in the user's language (core/i18n.js, loaded before this file)
   const OCC_FIELDS = ['t', 'vid', 'content_id', 'title', 'exp_id', 'vt', 'cue_idx', 'cue_text', 'source'];
 
   const NOUN_FIELDS = ['gender', 'noun_form', 'noun_base'];
@@ -65,6 +68,7 @@
       for (const f of NOUN_FIELDS) if (item[f] != null) out[f] = item[f];
     }
     Object.assign(out, partsUpdate(out, item));
+    if (hasMeaning(out) && out.meaning_lang == null && item.meaning_lang) out.meaning_lang = item.meaning_lang;
     if (hasMeaning(out)) { delete out.not_found; delete out.suggestion; }
     else if (item.not_found) { out.not_found = true; if (item.suggestion) out.suggestion = item.suggestion; }
     const occs = cur ? cur.occurrences.slice() : [];
@@ -157,7 +161,7 @@
   // The meaning as HTML: a compound's is "shopkeeper + bridge" with a small "literal"; a part without a meaning is
   // shown itself, in italics.
   const meaningHtml = r => !isLiteral(r) ? escHtml(savedMeaning(r))
-    : r.parts.map(p => p.gloss ? escHtml(p.gloss) : `<i>${escHtml(p.word)}</i>`).join(' + ') + ' <small class="lomb-g-note lomb-literal">literal</small>';
+    : r.parts.map(p => p.gloss ? escHtml(p.gloss) : `<i>${escHtml(p.word)}</i>`).join(' + ') + ' <small class="lomb-g-note lomb-literal">' + escHtml(t('form.literal')) + '</small>';
 
   // The line under a word: what it is a form of, and what it is made of ("pl. of die Krämerbrücke · Krämer + Brücke").
   const formNote = r => !r ? '' : [baseNote(r), isLiteral(r) ? partsLine(r) : ''].filter(Boolean).join(' · ');
@@ -169,14 +173,14 @@
     if (noun) return noun;
     if (!r.base || savedForm(r.base) === savedForm(r.text)) return '';
     if (isVerbSplit(r)) return r.base;                                                // "reinfahren": rein + fahren
-    if (/^with /.test(r.form_tag || '')) return `form of ${r.base} (${r.form_tag})`;  // "Ich fange … an": anfangen
-    return `${r.form_tag || 'form'} of ${r.base}`;
+    const vars = { tag: tag(r.form_tag), base: r.base };
+    return t(/^with /.test(r.form_tag || '') ? 'form.ofWith' : 'form.of', vars);      // "Ich fange … an": form of anfangen (with “an”)
   }
-  // The same for the CSV, in a word or two: "past participle", "plural", "case form", "compound", "form"; '' for a base form.
+  // The same for the CSV, in a word or two, always in English (CSV values stay as stored): "past participle", "plural", "case form", "compound", "form"; '' for a base form.
   const formName = r => isLiteral(r) ? 'compound' : !formNote(r) ? '' : r.form_tag || { plural: 'plural', case: 'case form' }[r.noun_form] || 'form';
   const formNoteHtml = note => note ? `<div class="lomb-g-note lomb-form-note">${escHtml(note)}</div>` : '';
 
-  // ---------- nouns: article + gender colour ----------
+  // ---------- nouns: article + gender color ----------
   const ARTICLE = { m: 'der', f: 'die', n: 'das', pl: 'die' };
   const articleOf = gender => String(gender || '').split('|').map(x => ARTICLE[x]).filter(Boolean).join('/');
   const escHtml = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -208,11 +212,11 @@
     if (!f || !articleOf(f.gender)) return { article: '', note: '', cls: '' };
     const cls = /^[mfn]$/.test(f.gender) ? 'lomb-g-' + f.gender : 'lomb-g-x';     // x: two genders, plural-only
     const base = f.noun_base ? `${articleOf(f.gender)} ${f.noun_base}` : '';
-    if (f.noun_form === 'plural') return { article: 'die', note: base && 'pl. of ' + base, cls };
-    if (f.noun_form === 'case') return { article: '', note: base && 'form of ' + base, cls };
-    return { article: articleOf(f.gender), note: f.gender === 'pl' ? 'pl.' : '', cls };
+    if (f.noun_form === 'plural') return { article: 'die', note: base && t('form.nounPlural', { noun: base }), cls };
+    if (f.noun_form === 'case') return { article: '', note: base && t('form.nounCase', { noun: base }), cls };
+    return { article: articleOf(f.gender), note: f.gender === 'pl' ? t('form.pl') : '', cls };
   }
-  // The word as HTML: article and word in the gender's colour, then the small note. Not a noun: just the word.
+  // The word as HTML: article and word in the gender's color, then the small note. Not a noun: just the word.
   // formsBelow: "pl. of das Haus" is left out here, because it is shown under the word (formNote).
   function nounHtml(text, f, formsBelow) {
     const p = nounParts(f);

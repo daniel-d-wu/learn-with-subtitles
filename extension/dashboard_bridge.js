@@ -1,7 +1,8 @@
 // Runs only on the dashboard page (GitHub Pages; its source is dashboard/ at the repo root). Hands the page the records kept in
 // chrome.storage so it can show them, and lets the page delete (and undo deleting) a saved word or phrase.
 // Nothing is sent anywhere else: the page runs in this browser and has no server.
-// core/saved.js is loaded before this file (LombSaved).
+// It also passes on the user's language (settings.nativeLang), and stores it when it is changed on the page.
+// core/i18n.js and core/saved.js are loaded before this file (LombI18n, LombSaved).
 (() => {
   const KEEP = ['x:', 't:', 'l:', 's:'];
   const post = msg => window.postMessage(msg, location.origin);
@@ -14,7 +15,16 @@
       chrome.runtime.sendMessage({ type: 'fillGenders' }, () => void chrome.runtime.lastError);
     }
     const records = Object.entries(all).filter(([k]) => KEEP.some(p => k.startsWith(p))).map(([, v]) => v);
-    post({ __lomb: 'data', records, canEdit: true });
+    post({ __lomb: 'data', records, canEdit: true, settings: shared(all.settings) });
+  }
+  // The settings the page shows.
+  const shared = settings => ({ nativeLang: LombI18n.nativeOf(settings, navigator.language) });
+  async function setLang(lang) {
+    if (!LombI18n.isLang(lang)) return;
+    const settings = (await chrome.storage.local.get('settings')).settings || {};
+    const next = Object.assign({ enabled: true }, settings, { nativeLang: lang, askLang: false });
+    delete next.secondLang;
+    await chrome.storage.local.set({ settings: next });
   }
 
   // Delete one saved word / phrase: every saved record of that language + form (old one-click records too).
@@ -48,10 +58,12 @@
     if (m.__lomb === 'request') send();
     else if (m.__lomb === 'delete') del(m.lang, m.text);
     else if (m.__lomb === 'restore') restore(m.entries);
+    else if (m.__lomb === 'setLang') setLang(m.lang);
   });
   // Keep the page in step with changes (a delete here, or a save in a YouTube tab).
   let t = 0;
   chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && changes.settings) post({ __lomb: 'settings', settings: shared(changes.settings.newValue) });
     if (area !== 'local' || !Object.keys(changes).some(k => k.startsWith('s:'))) return;
     clearTimeout(t);
     t = setTimeout(send, 150);

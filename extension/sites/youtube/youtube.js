@@ -13,7 +13,10 @@
 // Storage (chrome.storage.local), one key per record so tabs never overwrite each other:
 //   x:<YYYY-MM-DD>:<exp_id>        exposure record (one viewing of one video)
 //   t:youtube:<vid>:<lang>:<kind>  track record (full cue list, stored once per video)
-//   settings                       on/off and display toggles
+//   settings                       on/off and display toggles, nativeLang (the user's language)
+//
+// Texts: LombI18n.t(key) in the user's language, see core/i18n.js. The line under the subtitles is YouTube's
+// translation into the same language.
 
 (() => {
   if (window.__lombContent) return;
@@ -30,7 +33,9 @@
   const localDate = (d = new Date()) => d.toLocaleDateString('en-CA'); // YYYY-MM-DD
   const r3 = x => Math.round(x * 1000) / 1000;
   const base = c => String(c || '').split('-')[0].toLowerCase();
-  const langName = code => {
+  const { t: tr, num, langName, pos: posName } = LombI18n;
+  // The English name of a language, for Wiktionary ("German" section, "Category:German idioms"). Labels use langName.
+  const langEnglish = code => {
     try { return new Intl.DisplayNames(['en'], { type: 'language' }).of(code) || code; } catch (e) { return code; }
   };
   const fmtTime = s => {
@@ -52,7 +57,8 @@
 
   // ---------- settings ----------
   const settings = {
-    enabled: true, overlay: true, sidebar: true, second: true, secondLang: 'en', autopause: false,
+    enabled: true, overlay: true, sidebar: true, second: true, autopause: false,
+    nativeLang: LombI18n.fromBrowser(navigator.language),   // the user's language: interface and the second line
     sentences: true,      // join subtitle lines into full sentences (when the subtitles have punctuation)
     hoverDict: true,      // hover a word in the overlay: pause + definition
     ytCaptions: false,    // Lomb overlay off + sidebar on: show YouTube's own captions (false = nothing on the video)
@@ -67,7 +73,9 @@
   };
   chrome.storage.local.get('settings').then(r => {
     const stored = r.settings || {};
-    Object.assign(settings, stored, { autopause: false });
+    Object.assign(settings, stored, { autopause: false, nativeLang: LombI18n.nativeOf(r.settings ? stored : { nativeLang: 'en' }, navigator.language) });
+    delete settings.secondLang;                  // before v0.17: the language of the second line only
+    LombI18n.setLang(settings.nativeLang);
     if ('autopause' in stored) saveSettings();   // drop a value saved by older versions
     applySettings();
   });
@@ -75,13 +83,29 @@
   // React live to the popup's on/off switch (and other setting changes).
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local' || !changes.settings) return;
-    const wasOn = settings.enabled, wasSentences = settings.sentences;
+    const wasOn = settings.enabled, wasSentences = settings.sentences, wasLang = settings.nativeLang;
     Object.assign(settings, changes.settings.newValue || {}, { autopause: settings.autopause });
+    if (settings.nativeLang !== wasLang) changeLang();
     if (settings.sentences !== wasSentences) rebuildCues();
     if (wasOn && !settings.enabled) startVideo(null);       // save, then switch everything off
     if (!wasOn && settings.enabled) S.vid = undefined;      // next tick starts fresh
     if (showsUi() && !S.track) S.enableTries = 0;           // UI turned back on: load the track
     applySettings();
+  });
+
+  // The user picked another language: load the second line again in it, and redraw every text.
+  function changeLang() {
+    LombI18n.setLang(settings.nativeLang);
+    S.second = []; S.sec = { tries: 0, next: 0, id: 0, fail: 0 };
+    ovText = null;
+    closeHover(); closeSideTip();
+    if (pick.items.length) renderPick();
+    renderPanelList(); renderSaved();
+    if (spick.items.length) renderSpick(); else if (S.sel) renderSelBox(S.selRes);
+  }
+  // The popup asks what is spoken in this tab's video (to explain why there may be no second line).
+  if (chrome.runtime.onMessage) chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+    if (msg && msg.type === 'status') reply({ audio: currentVid() ? S.audio : null });
   });
 
   // ---------- state ----------
@@ -235,7 +259,7 @@
     }
     // Translation of the spoken-language track: second line only, never stored.
     if (tlang) {
-      if (tlang === settings.secondLang && base(lang) === S.audio) {
+      if (tlang === settings.nativeLang && base(lang) === S.audio) {
         const cues = parseAny(body, kind === 'asr');
         if (cues.length) { S.second = cues; S.sec.fail = 0; ovText = null; renderPanelHeader(); }
       }
@@ -318,11 +342,11 @@
   function loadSecond() {
     const x = S.sec;
     if (!settings.second || !settings.overlay || S.second.length || !S.trackUrl || !S.audio ||
-        base(settings.secondLang) === S.audio) return;
+        settings.nativeLang === S.audio) return;
     if (x.tries >= SECOND_WAIT_MS.length || Date.now() < x.next) return;
     x.next = Date.now() + SECOND_WAIT_MS[x.tries++];
     const t = new URL(S.trackUrl);
-    t.searchParams.set('tlang', settings.secondLang);
+    t.searchParams.set('tlang', settings.nativeLang);
     t.searchParams.set('fmt', 'json3');
     sendPage({ type: 'fetch', id: (x.id = ++S.fetchId), url: t.href });
   }
@@ -345,10 +369,9 @@
   function secondWarning() {
     const f = S.sec.fail;
     if (!f || S.second.length || !settings.second || !settings.overlay) return '';
-    const why = f === 429 ? 'YouTube is limiting requests' : f === -1 ? 'YouTube sent nothing' :
-      f === -2 ? 'no connection' : 'YouTube error ' + f;
-    const more = S.sec.tries < SECOND_WAIT_MS.length ? ', trying again…' : '';
-    return `<div class="lomb-warn">⚠ ${esc(langName(settings.secondLang))} line unavailable: ${why}${more} <button class="lomb-icon" data-act="retrysecond">Retry</button></div>`;
+    const why = f === 429 ? tr('side.why429') : f === -1 ? tr('side.whyEmpty') : f === -2 ? tr('side.whyOffline') : tr('side.whyError', { n: f });
+    const more = S.sec.tries < SECOND_WAIT_MS.length ? tr('side.again') : '';
+    return `<div class="lomb-warn">⚠ ${esc(tr('side.secondFail', { lang: langName(settings.nativeLang), why }) + more)} <button class="lomb-icon" data-act="retrysecond">${esc(tr('side.retry'))}</button></div>`;
   }
 
   function saveTrack(vid, track, cues) {
@@ -555,11 +578,12 @@
   }
 
   // ---------- hover dictionary ----------
-  // Hover a word: the video pauses and an English definition appears (English Wiktionary).
+  // Hover a word: the video pauses and a definition appears (in English: the dictionary is the English Wiktionary).
   // Leaving the subtitles closes it and resumes playback if the hover paused it.
   const hover = { open: false, timer: 0, span: null, next: null, exprEl: null, pausedByUs: false, tip: null, seq: 0 };
   // "Part of: <expression> →" under a word's definition, when the word sits inside an expression.
-  const exprLink = (title, attr) => `<button class="lomb-expr-link" ${attr}>Part of: ${esc(title)} →</button>`;
+  const exprLink = (title, attr) => `<button class="lomb-expr-link" ${attr}>${esc(tr('box.partOf', { title }))} →</button>`;
+  const lookingUp = () => `<div class="lomb-tip-muted">${esc(tr('box.looking'))}</div>`;
   const dictCache = new Map();
 
   function hookHover(ov) {
@@ -628,12 +652,12 @@
     hover.exprEl = isExpr ? null : span.closest('.lomb-ex-ov');
     const partOf = hover.exprEl ? exprLink(hover.exprEl.dataset.title, 'data-expr') : '';
     const seq = ++hover.seq;
-    hover.tip.innerHTML = `<div class="lomb-tip-word">${esc(word)}</div><div class="lomb-tip-muted">Looking up…</div>` + partOf;
+    hover.tip.innerHTML = `<div class="lomb-tip-word">${esc(word)}</div>` + lookingUp() + partOf;
     placeTip(span);
     (isExpr ? lookupExpr(word) : lookup(word, S.audio, ovMain ? ovMain.textContent : '')).then(res => {
       if (seq !== hover.seq || !hover.tip) return;
       hover.tip.innerHTML = (isExpr && word.toLowerCase() !== shown.toLowerCase()
-        ? `<div class="lomb-tip-form">Expression: “${esc(shown)}”</div>` : '') + renderDefinition(word, res, true) + partOf;
+        ? `<div class="lomb-tip-form">${esc(tr('box.expression', { text: shown }))}</div>` : '') + renderDefinition(word, res, true) + partOf;
       placeTip(span);
       const v = getVideo();
       const ci = v ? cueAt(S.cues, v.currentTime) : -1;
@@ -767,10 +791,10 @@
     }
     const text = pickText();
     const seq = ++pick.seq;
-    const buttons = `<div class="lomb-sel-btns"><button class="lomb-save" data-pick="save" disabled>☆ Save phrase</button>` +
-      `<button class="lomb-icon" data-pick="clear">Clear</button></div>` +
-      `<div class="lomb-tip-hint">Shift-click more words · A / D: previous / next line</div>`;
-    pick.tip.innerHTML = `<div class="lomb-tip-word">${esc(text)}</div><div class="lomb-tip-muted">Looking up…</div>` + buttons;
+    const buttons = `<div class="lomb-sel-btns"><button class="lomb-save" data-pick="save" disabled>${esc(tr('box.savePhrase'))}</button>` +
+      `<button class="lomb-icon" data-pick="clear">${esc(tr('box.clear'))}</button></div>` +
+      `<div class="lomb-tip-hint">${esc(tr('box.pickHint'))}</div>`;
+    pick.tip.innerHTML = `<div class="lomb-tip-word">${esc(text)}</div>` + lookingUp() + buttons;
     placeTip(pickAnchor(), pick.tip);
     lookupPhrase(text).then(res => {
       if (seq !== pick.seq || !pick.tip) return;
@@ -788,7 +812,7 @@
     if (e.key === 'Escape' && spick.items.length) clearSpick();
   });
 
-  // The tip sits above the whole subtitle line (centred on the word), never above just the word:
+  // The tip sits above the whole subtitle line (centered on the word), never above just the word:
   // a long line wraps onto several rows, and a tip over a word on row 2 would cover the words of
   // row 1, so they could no longer be hovered or shift-clicked.
   function placeTip(span, tip = hover.tip) {
@@ -940,7 +964,7 @@
     // Fallback: read the language's section from the full page HTML.
     const h = await wikt('html', term);
     if (h.status !== 200) { if (h.status !== 404) net.failed = true; return []; }
-    return parsePageHtml(h.body, langName(lang));
+    return parsePageHtml(h.body, langEnglish(lang));
   }
 
   // The word a definition line points to. In "first/third-person singular preterite of gehen" the first
@@ -977,16 +1001,18 @@
 
   // Nothing found: why, and for a single word what the captions may have meant. Auto-generated captions mishear words.
   function missHtml(res) {
-    if (res.stale) return '<div class="lomb-tip-muted">Lomb was updated. Refresh this page to use the dictionary again.</div><button class="lomb-icon lomb-refresh" data-lomb-refresh>↻ Refresh page</button>';
+    if (res.stale) return `<div class="lomb-tip-muted">${esc(tr('box.stale'))}</div><button class="lomb-icon lomb-refresh" data-lomb-refresh>${esc(tr('box.refresh'))}</button>`;
     const misheard = !res.failed && !res.phrase && S.track && S.track.kind === 'asr';
-    return `<div class="lomb-tip-muted">${res.failed ? 'The dictionary could not be reached. Try again in a moment.' : 'Not in the dictionary.'}${misheard ? ' Possibly a caption error.' : ''}</div>` + suggestHtml(res.suggest);
+    return `<div class="lomb-tip-muted">${esc(tr(res.failed ? 'box.failed' : 'box.missing') + (misheard ? ' ' + tr('box.misheard') : ''))}</div>` + suggestHtml(res.suggest);
   }
-  const suggestHtml = list => !list || !list.length ? '' : '<div class="lomb-suggest">Did you mean: ' +
-    list.map(s => `<button class="lomb-suggest-btn" data-suggest="${esc(s.word)}">${esc(s.word)}</button> (${esc(s.gloss)})`).join(' or ') + '?</div>';
+  const suggestHtml = list => !list || !list.length ? '' : '<div class="lomb-suggest">' + tr('html.box.meant', {
+    list: list.map(s => `<button class="lomb-suggest-btn" data-suggest="${esc(s.word)}">${esc(s.word)}</button> (${esc(s.gloss)})`).join(` ${esc(tr('box.or'))} `) }) + '</div>';
+  // Until there are dictionaries in other languages: say that the meanings are in English.
+  const englishNote = () => settings.nativeLang === 'en' ? '' : `<div class="lomb-tip-hint">${esc(tr('box.inEnglish'))}</div>`;
   document.addEventListener('click', e => {
     if (e.target.closest && e.target.closest('[data-lomb-refresh]')) { e.stopPropagation(); location.reload(); }
   }, true);
-  const wiktLink = page => `<a class="lomb-tip-src" href="https://en.wiktionary.org/wiki/${encodeURIComponent(page)}#${encodeURIComponent(langName(S.audio).replace(/ /g, '_'))}" target="_blank" rel="noopener">Wiktionary</a>`;
+  const wiktLink = page => `<a class="lomb-tip-src" href="https://en.wiktionary.org/wiki/${encodeURIComponent(page)}#${encodeURIComponent(langEnglish(S.audio).replace(/ /g, '_'))}" target="_blank" rel="noopener">Wiktionary</a>`;
   // "past of gehen": shown once under the word when it is the same for every reading of it. Otherwise
   // (lange = long, or a form of lang, or of langen) each reading's line says it.
   const useNote = u => LombSaved.formNote(Object.assign({ text: u.word, base: u.base, form_tag: u.tag, parts: u.parts }, LombSaved.nounFields(u)));
@@ -999,16 +1025,16 @@
   // One line per way the word can be read (offline lookups): "adverb · long; in a long time",
   // "adjective · form of lang · long; tall", "noun · shopkeeper + bridge (literal)", with the parts' fuller meanings on hover.
   const useLine = (u, note) => `<div class="lomb-use"${LombSaved.isLiteral(u) ? ` title="${esc(LombSaved.partsFull(u.parts))}"` : ''}>` +
-    `<span class="lomb-use-pos">${esc(u.pos)}${note ? ', ' + esc(note) : ''}</span> ${LombSaved.meaningHtml({ parts: u.parts, base: u.base, short_gloss: u.gloss })}</div>`;
+    `<span class="lomb-use-pos">${esc(posName(u.pos))}${note ? ', ' + esc(note) : ''}</span> ${LombSaved.meaningHtml({ parts: u.parts, base: u.base, short_gloss: u.gloss })}</div>`;
   // Nouns spelled the same with different genders: each line says which one it is
   // ("der See: lake", "die See: sea").
-  const genderLine = u => `<div class="lomb-use"><span class="lomb-use-pos">${esc(u.pos)}</span> ` +
-    `${LombSaved.nounHtml(u.nounBase || u.word, { gender: u.gender })}${u.tag === 'plural' ? ' (plural)' : ''}: ${esc(u.gloss)}</div>`;
+  const genderLine = u => `<div class="lomb-use"><span class="lomb-use-pos">${esc(posName(u.pos))}</span> ` +
+    `${LombSaved.nounHtml(u.nounBase || u.word, { gender: u.gender })}${u.tag === 'plural' ? ` (${esc(tr('tag.plural'))})` : ''}: ${esc(u.gloss)}</div>`;
   const usesHtml = res => {
     const byGender = new Set(res.uses.filter(u => u.gender).map(u => u.gender)).size > 1, shared = sharedNote(res);
     return res.uses.map(u => byGender && u.gender ? genderLine(u) : useLine(u, shared ? '' : useNote(u))).join('');
   };
-  // The word on top of a definition: a noun with its article, in the colour of its gender.
+  // The word on top of a definition: a noun with its article, in the color of its gender.
   // Then the word's level (A1 … C1+), and under it what it is a form of.
   const headWord = (word, res) => `<div class="lomb-tip-word">${LombSaved.nounHtml(word, res.uses && LombSaved.nounFields(res.uses[0]), true)}${LombLevels.badge(res.level)}</div>` +
     LombSaved.formNoteHtml(sharedNote(res));
@@ -1017,28 +1043,28 @@
 
   // Hover bubbles (video and sidebar) and the video phrase box.
   function renderDefinition(word, res, withSave) {
-    const saveBtn = withSave && !res.stale ? `<button class="lomb-save" data-save>☆ Save</button>` : '';
+    const saveBtn = withSave && !res.stale ? `<button class="lomb-save" data-save>${esc(tr('box.saveWord'))}</button>` : '';
     if (!res.found) return headWord(word, res) + missHtml(res) + saveBtn;
     if (res.uses) {
-      return headWord(res.term, res) + usesHtml(res) +
+      return headWord(res.term, res) + usesHtml(res) + englishNote() +
         `<div class="lomb-tip-foot">${saveBtn}${wiktLink(pageOf(res))}</div>`;
     }
     // Live Wiktionary: the short standard meaning ("go; leave"), then the full definitions.
     const short = meaningOf(res);
     return headWord(res.term, res) +
-      (short ? `<div class="lomb-tip-short">${esc(short)}</div>` : '') + definitionDetails(res, saveBtn);
+      (short ? `<div class="lomb-tip-short">${esc(short)}</div>` : '') + englishNote() + definitionDetails(res, saveBtn);
   }
 
   // Everything under the meaning line: the form ("dative singular of Haus"), the base word's numbered
   // definitions, the Wiktionary link (and the Save button of the overlay tip, next to that link).
   function definitionDetails(res, saveBtn = '') {
     const list = groups => groups.slice(0, 2).map(g =>
-      `<div class="lomb-tip-pos">${esc(g.pos)}</div><ol>` +
+      `<div class="lomb-tip-pos">${esc(posName(g.pos))}</div><ol>` +
       g.defs.slice(0, 3).map(d => `<li>${esc(d.text)}</li>`).join('') + `</ol>`).join('');
     let out;
     if (res.uses) {                            // offline: each reading's fuller definitions
       out = res.uses.filter(u => u.senses && u.senses.length).map(u =>
-        `<div class="lomb-tip-pos">${esc(u.pos)} · ${esc(u.base || u.word)}</div><ol>` +
+        `<div class="lomb-tip-pos">${esc(posName(u.pos))} · ${esc(u.base || u.word)}</div><ol>` +
         u.senses.map(s => `<li>${esc(s)}</li>`).join('') + `</ol>`).join('');
     } else {
       out = res.useLemma
@@ -1054,14 +1080,14 @@
   function renderCompact(word, res) {
     if (!res.found) return `<div class="lomb-tip-word">${esc(word)}</div>` + missHtml(res);
     const more = `<div class="lomb-def-more" hidden>${definitionDetails(res)}</div>`;
-    if (res.uses) return headWord(word, res) + usesHtml(res) + more;
+    if (res.uses) return headWord(word, res) + usesHtml(res) + englishNote() + more;
     const senses = (res.useLemma ? res.lemmaGroups : res.groups).flatMap(g => g.defs);
     const meaning = meaningOf(res) || (senses[0] && senses[0].text) || '';
     return `<div class="lomb-tip-word">${esc(word)}</div>` + LombSaved.formNoteHtml(sharedNote(res)) +
-      (meaning ? `<div class="lomb-tip-short">${esc(meaning)}</div>` : '') + more;
+      (meaning ? `<div class="lomb-tip-short">${esc(meaning)}</div>` : '') + englishNote() + more;
   }
   // The "More" button for a box made by renderCompact (always: at least the Wiktionary link is behind it).
-  const moreToggle = res => res && res.found ? `<button class="lomb-icon lomb-more-btn" data-more-def>More</button>` : '';
+  const moreToggle = res => res && res.found ? `<button class="lomb-icon lomb-more-btn" data-more-def>${esc(tr('box.more'))}</button>` : '';
 
   // Each lookup is logged: looked-up words are a signal of unknown words.
   function logLookup(word, res, cueIdx, source) {
@@ -1253,7 +1279,7 @@
       if (stale) {
         const entries = {};                         // title -> [tags]
         const lists = {}, failed = [];
-        for (const { cat, tag } of EXPR_CATEGORIES(langName(lang))) {
+        for (const { cat, tag } of EXPR_CATEGORIES(langEnglish(lang))) {
           const r = await fetchCategory(cat);
           lists[cat] = r.titles.length;
           if (!r.ok) failed.push(`${cat} (${r.status})`);
@@ -1263,7 +1289,7 @@
           cached = { v: EXPR_CACHE_VER, fetched_at: new Date().toISOString(), lang, lists, failed, entries };
           chrome.storage.local.set({ [key]: cached }).catch(() => {});
         } else {
-          error = 'download failed: ' + failed.join(', ');
+          error = { key: 'side.exprDownload', vars: { list: failed.join(', ') } };
           if (!cached || cached.v !== EXPR_CACHE_VER) cached = null;   // keep an older good list if there is one
         }
       }
@@ -1292,7 +1318,7 @@
       index.slang = slang;
       index.lists = cached ? cached.lists : null;
       index.failed = cached ? cached.failed : null;
-      index.error = error || (!cached ? 'no list' : null);
+      index.error = error || (!cached ? { key: 'side.exprNone' } : null);
       index.failedAt = index.error ? Date.now() : 0;
       idiomIndex.set(lang, index);
       idiomLoading.delete(lang);
@@ -1431,7 +1457,7 @@
     return Object.assign({ not_found: true }, meant ? { suggestion: meant.word } : {});
   }
   async function saveItem(o) {
-    const item = Object.assign({ text: o.text, words: o.words, lang: S.audio, phrase: o.words.length > 1 }, glossFields(o.res));
+    const item = Object.assign({ text: o.text, words: o.words, lang: S.audio, phrase: o.words.length > 1, meaning_lang: 'en' }, glossFields(o.res));
     const key = LombSaved.savedKey(S.audio, o.text);
     const cur = (await chrome.storage.local.get(key))[key];
     const rec = LombSaved.upsertSaved(cur, item, sighting(o));
@@ -1453,8 +1479,8 @@
     const here = rec && LombSaved.hasOccurrence(rec, sighting(o));
     btn.classList.toggle('done', n > 0);
     btn.disabled = !!here;
-    btn.textContent = !n ? '☆ Save' : `★ Saved · ${n}×` + (here ? '' : ' · + this line');
-    btn.title = !n ? 'Save to your list' : here ? 'Saved from this line' : 'Already saved; click to add this line too';
+    btn.textContent = !n ? tr('box.saveWord') : tr('box.saved', { n }) + (here ? '' : tr('box.addLine'));
+    btn.title = tr(!n ? 'box.saveTip' : here ? 'box.savedHere' : 'box.savedElsewhere');
   }
   // Saved items from before v0.11 have no short meaning line. Look them up again in the background,
   // at most 5 a minute, and fill in base + form tag + short_gloss. A word Wiktionary does not answer
@@ -1568,7 +1594,7 @@
       const more = e.target.closest('[data-more-def]');
       if (more) {
         const box = panelSel.querySelector('.lomb-def-more');
-        if (box) { box.hidden = !box.hidden; more.textContent = box.hidden ? 'More' : 'Less'; }
+        if (box) { box.hidden = !box.hidden; more.textContent = tr(box.hidden ? 'box.more' : 'box.less'); }
         return;
       }
       const sp = e.target.closest('[data-spick]');
@@ -1712,37 +1738,37 @@
     const ranges = S.exp ? mergeRanges(S.exp.ranges) : [];
     const watched = ranges.reduce((a, r) => a + (r[1] - r[0]), 0);
     const nExpr = S.expr ? S.expr.reduce((a, x) => a + x.length, 0) : 0;
-    const trackLabel = S.track ? langName(S.audio) + (S.track.kind === 'asr' ? ' · auto' : '') + (S.joined ? ' · sentences' : '') : 'Loading…';
-    const secondLabel = (settings.secondLang || 'en').toUpperCase();
+    const trackLabel = S.track ? langName(S.audio) + (S.track.kind === 'asr' ? ' · ' + tr('side.auto') : '') + (S.joined ? ' · ' + tr('side.sentences') : '') : tr('side.loading');
+    const secondLabel = settings.nativeLang.toUpperCase();
     const btn = (key, label, tip) =>
-      `<button class="lomb-btn${settings[key] ? ' on' : ''}" data-toggle="${key}" title="${tip}">${label}</button>`;
+      `<button class="lomb-btn${settings[key] ? ' on' : ''}" data-toggle="${key}" title="${esc(tr(tip))}">${esc(label)}</button>`;
     panelHead.innerHTML =
-      `<div class="lomb-bar" title="Drag to move">` +
+      `<div class="lomb-bar" title="${esc(tr('side.drag'))}">` +
         `<span class="lomb-grip">⠿</span><span class="lomb-title">Lomb</span>` +
-        `<span class="lomb-sub">${trackLabel}</span>` +
-        (settings.panelFloat ? `<button class="lomb-icon" data-act="dock" title="Put back next to the video">Dock</button>` : '') +
-        `<button class="lomb-icon" data-act="hide" title="Hide sidebar (turn back on in the popup)">✕</button>` +
+        `<span class="lomb-sub">${esc(trackLabel)}</span>` +
+        (settings.panelFloat ? `<button class="lomb-icon" data-act="dock" title="${esc(tr('side.dockTip'))}">${esc(tr('side.dock'))}</button>` : '') +
+        `<button class="lomb-icon" data-act="hide" title="${esc(tr('side.hideTip'))}">✕</button>` +
       `</div>` +
       `<div class="lomb-row2">` +
         `<span class="lomb-stats" title="${esc(exprStatus())}">` +
-          (n ? `${seen}/${n} · ${pct}%` : '') + ` · ${fmtTime(watched)}` + (S.exprList && !S.exprList.error ? ` · ${nExpr} expr.` : '') + `</span>` +
-        `<span class="lomb-btns">${btn('overlay', 'Subs', 'Lomb subtitles on the video (off: nothing on the video, or YouTube captions if chosen in the popup)')}` +
-          (settings.overlay && base(settings.secondLang) !== S.audio ? btn('second', secondLabel, 'Translation line') : '') +
-          `${btn('autopause', '⏸', 'Auto-pause after each line (Q). Keys: A previous · S repeat · D next')}</span>` +
+          (n ? `${seen}/${n} · ${pct}%` : '') + ` · ${fmtTime(watched)}` + (S.exprList && !S.exprList.error ? ' · ' + esc(tr('side.expr', { n: num(nExpr) })) : '') + `</span>` +
+        `<span class="lomb-btns">${btn('overlay', tr('side.subs'), 'side.subsTip')}` +
+          (settings.overlay && settings.nativeLang !== S.audio ? btn('second', secondLabel, 'side.secondTip') : '') +
+          `${btn('autopause', '⏸', 'side.pauseTip')}</span>` +
       `</div>` +
       secondWarning() +
       (S.exprList && S.exprList.error
-        ? `<div class="lomb-warn">⚠ Expression list unavailable <button class="lomb-icon" data-act="retryexpr">Retry</button></div>` : '') +
-      `<div class="lomb-tabs"><button data-tab="transcript" class="${S.tab === 'saved' ? '' : 'on'}">Transcript</button>` +
-      `<button data-tab="saved" class="${S.tab === 'saved' ? 'on' : ''}">Saved (${savedItems.length})</button></div>`;
+        ? `<div class="lomb-warn">⚠ ${esc(tr('side.exprFail'))} <button class="lomb-icon" data-act="retryexpr">${esc(tr('side.retry'))}</button></div>` : '') +
+      `<div class="lomb-tabs"><button data-tab="transcript" class="${S.tab === 'saved' ? '' : 'on'}">${esc(tr('side.transcript'))}</button>` +
+      `<button data-tab="saved" class="${S.tab === 'saved' ? 'on' : ''}">${esc(tr('side.saved', { n: num(savedItems.length) }))}</button></div>`;
   }
 
   function exprStatus() {
     const x = S.exprList;
-    if (!x) return 'Expression list: loading…';
-    if (x.error) return 'Expression list: ' + x.error;
-    return `Lines seen · time watched · expressions found\nExpression list: ${x.total} entries (${x.usable} multi-word, ${x.slang} slang/colloquial words)` +
-      (x.failed && x.failed.length ? `\nNot downloaded: ${x.failed.join(', ')}` : '');
+    if (!x) return tr('side.exprLoading');
+    if (x.error) return tr('side.exprError', { error: tr(x.error.key, x.error.vars) });
+    return tr('side.exprStatus', { total: num(x.total), usable: num(x.usable), slang: num(x.slang) }) +
+      (x.failed && x.failed.length ? '\n' + tr('side.exprMissing', { list: x.failed.join(', ') }) : '');
   }
 
   function applyTab() {
@@ -1830,9 +1856,9 @@
     if (!panelSel) return;
     const text = spickText();
     const seq = ++spick.seq;
-    const buttons = res => `<div class="lomb-sel-btns"><button class="lomb-save" data-spick="save" disabled>☆ Save phrase</button>` +
-      `<button class="lomb-icon" data-spick="clear">Clear</button>${moreToggle(res)}</div>`;
-    panelSel.innerHTML = `<div class="lomb-tip-word">${esc(text)}</div><div class="lomb-tip-muted">Looking up…</div>` + buttons(null);
+    const buttons = res => `<div class="lomb-sel-btns"><button class="lomb-save" data-spick="save" disabled>${esc(tr('box.savePhrase'))}</button>` +
+      `<button class="lomb-icon" data-spick="clear">${esc(tr('box.clear'))}</button>${moreToggle(res)}</div>`;
+    panelSel.innerHTML = `<div class="lomb-tip-word">${esc(text)}</div>` + lookingUp() + buttons(null);
     panelSel.style.display = '';
     applyTab();
     lookupPhrase(text).then(res => {
@@ -1898,13 +1924,13 @@
     if (!S.sel) { panelSel.style.display = 'none'; panelSel.innerHTML = ''; return; }
     const shown = S.sel.title || S.sel.text;
     const body = res ? renderCompact(shown, res)
-      : `<div class="lomb-tip-word">${esc(shown)}</div><div class="lomb-tip-muted">Looking up…</div>`;
+      : `<div class="lomb-tip-word">${esc(shown)}</div>` + lookingUp();
     const note = S.sel.title && S.sel.title.toLowerCase() !== S.sel.text.toLowerCase()
-      ? `<div class="lomb-tip-form">Expression in this line: “${esc(S.sel.text)}”</div>` : '';
+      ? `<div class="lomb-tip-form">${esc(tr('box.expressionHere', { text: S.sel.text }))}</div>` : '';
     const partOf = S.sel.expr && S.sel.expr.isConnected ? exprLink(S.sel.expr.dataset.title, 'data-sel="expr"') : '';
     panelSel.innerHTML = note + body +
-      `<div class="lomb-sel-btns"><button class="lomb-save" data-sel="save"${res && !res.stale ? '' : ' disabled'}>☆ Save</button>` +
-      `<button class="lomb-icon" data-sel="clear">Close</button>${moreToggle(res)}</div>` + partOf;
+      `<div class="lomb-sel-btns"><button class="lomb-save" data-sel="save"${res && !res.stale ? '' : ' disabled'}>${esc(tr('box.saveWord'))}</button>` +
+      `<button class="lomb-icon" data-sel="clear">${esc(tr('box.close'))}</button>${moreToggle(res)}</div>` + partOf;
     if (res) syncSaveBtn(panelSel.querySelector('[data-sel="save"]'), selSave());
     applyTab();
   }
@@ -1945,9 +1971,9 @@
     const isExpr = span.classList.contains('lomb-ex');
     const word = isExpr ? span.dataset.title : clean(span.textContent);
     const ex = isExpr ? null : span.closest('.lomb-ex');
-    const partOf = ex ? `<div class="lomb-tip-form">Part of: ${esc(ex.dataset.title)}</div>` : '';
+    const partOf = ex ? `<div class="lomb-tip-form">${esc(tr('box.partOf', { title: ex.dataset.title }))}</div>` : '';
     const seq = ++side.seq;
-    side.tip.innerHTML = `<div class="lomb-tip-word">${esc(word)}</div><div class="lomb-tip-muted">Looking up…</div>` + partOf;
+    side.tip.innerHTML = `<div class="lomb-tip-word">${esc(word)}</div>` + lookingUp() + partOf;
     placeSideTip(span);
     const sideRow = span.closest('.lomb-row'), sideCue = sideRow && S.cues[Number(sideRow.dataset.i)];
     (isExpr ? lookupExpr(word) : lookup(word, S.audio, sideCue ? sideCue.t : '')).then(res => {
@@ -2022,14 +2048,14 @@
     await chrome.storage.local.set(entries);
   }
   const undoBar = () => lastDeleted
-    ? `<div class="lomb-saved-undo">Deleted “${esc(lastDeleted.text)}”<button class="lomb-icon" data-undo>Undo</button></div>` : '';
+    ? `<div class="lomb-saved-undo">${esc(tr('deleted', { text: lastDeleted.text }))}<button class="lomb-icon" data-undo>${esc(tr('undo'))}</button></div>` : '';
   const occLine = (o, i) =>
     (o.cue_text ? `<div class="lomb-saved-cue">“${esc(o.cue_text)}”</div>` : '') +
-    `<div class="lomb-saved-src" data-jump="${i}" title="Play this moment">▶ ${esc(o.title || o.vid)}${o.vt != null ? ' · ' + fmtTime(o.vt) : ''}</div>`;
+    `<div class="lomb-saved-src" data-jump="${i}" title="${esc(tr('side.play'))}">▶ ${esc(o.title || o.vid)}${o.vt != null ? ' · ' + fmtTime(o.vt) : ''}</div>`;
   function renderSaved() {
     if (!panelSaved) return;
     if (!savedItems.length) {
-      panelSaved.innerHTML = undoBar() + `<div class="lomb-saved-empty">Nothing saved yet. Click words in the transcript (shift-click several for a phrase), or hover a word in the subtitles, then press ☆ Save.</div>`;
+      panelSaved.innerHTML = undoBar() + `<div class="lomb-saved-empty">${esc(tr('side.empty'))}</div>`;
       return;
     }
     panelSaved.innerHTML = undoBar() + savedItems.map(({ key, rec: it }) => {
@@ -2039,14 +2065,14 @@
       return `<div class="lomb-saved-item" data-key="${esc(key)}">` +
         `<div class="lomb-saved-top"><span class="lomb-saved-text">${LombSaved.nounHtml(it.text, it, true)}</span>` +
           (it.entry && !note && it.entry.toLowerCase() !== it.text.toLowerCase() ? `<span class="lomb-saved-entry">→ ${esc(it.entry)}</span>` : '') +
-          (n > 1 ? `<span class="lomb-saved-count" title="Saved from ${n} lines">${n}×</span>` : '') +
+          (n > 1 ? `<span class="lomb-saved-count" title="${esc(tr('side.savedFrom', { n: num(n) }))}">${n}×</span>` : '') +
           `<span class="lomb-saved-lang">${esc(langName(it.lang))}</span>` +
-          `<button class="lomb-icon lomb-saved-del" data-del title="Delete “${esc(it.text)}” from saved">✕</button></div>` + LombSaved.formNoteHtml(note) +
+          `<button class="lomb-icon lomb-saved-del" data-del title="${esc(tr('deleteTip', { text: it.text }))}">✕</button></div>` + LombSaved.formNoteHtml(note) +
         (LombSaved.savedMeaning(it) ? `<div class="lomb-saved-gloss" title="${esc(it.gloss || '')}">${LombSaved.meaningHtml(it)}</div>` : '') +
         (open
           ? `<div class="lomb-saved-occs">${occs.map((o, i) => ({ o, i })).reverse().map(({ o, i }) => `<div class="lomb-saved-occ">${occLine(o, i)}</div>`).join('')}</div>`
           : occLine(latest, n - 1)) +
-        (n > 1 ? `<button class="lomb-saved-more" data-more>${open ? 'Show latest only' : `All ${n} lines ▾`}</button>` : '') +
+        (n > 1 ? `<button class="lomb-saved-more" data-more>${esc(open ? tr('side.latestOnly') : tr('side.allLines', { n: num(n) }))}</button>` : '') +
       `</div>`;
     }).join('');
   }
@@ -2087,7 +2113,7 @@
         const w = document.createElement('span');
         w.className = 'lomb-sw';
         const sl = !ex && S.slang && S.slang.get(clean(m[0]).toLowerCase());
-        if (sl) { w.classList.add('lomb-slang'); w.title = sl.join(' / '); }
+        if (sl) { w.classList.add('lomb-slang'); w.title = sl.map(x => tr('slang.' + x)).join(' / '); }
         w.dataset.wi = wi;
         w.textContent = m[0];
         host.append(w);

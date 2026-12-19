@@ -1,5 +1,6 @@
 // Checks the offline German dictionary and the base-word rules on known cases.
 //   deno run --allow-read tools/test_dict_de.js extension/dict
+import '../extension/core/i18n.js';
 import '../extension/core/lemma_de.js';
 import '../extension/core/dict.js';
 import '../extension/core/saved.js';

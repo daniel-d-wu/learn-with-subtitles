@@ -20,10 +20,27 @@
   th { font-size: 13px; color: var(--muted); }
   a { color: var(--accent); }
   .sources { margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  article { display: none; }
+  html[lang=en] article[lang=en], html[lang=de] article[lang=de], html[lang=es] article[lang=es] { display: block; }
+  nav { font-size: 13px; color: var(--muted); text-align: right; }
+  html[lang=en] nav [hreflang=en], html[lang=de] nav [hreflang=de], html[lang=es] nav [hreflang=es] { color: inherit; text-decoration: none; font-weight: 600; }
 </style>
+<script>
+  // One version per language: ?lang=, else the language last used on My Words, else the browser's, else English.
+  (function () {
+    var kept = null;
+    try { kept = localStorage.getItem('lomb-lang'); } catch (e) {}
+    var lang = [new URLSearchParams(location.search).get('lang'), kept, String(navigator.language).slice(0, 2)]
+      .filter(function (x) { return ['en', 'de', 'es'].indexOf(x) >= 0; })[0] || 'en';
+    document.documentElement.lang = lang;
+    document.addEventListener('DOMContentLoaded', function () { document.title = document.querySelector('article[lang=' + lang + '] h1').textContent; });
+  })();
+</script>
 </head>
 <body>
 <main>
+<nav><a hreflang="en" href="?lang=en">English</a> · <a hreflang="de" href="?lang=de">Deutsch</a> · <a hreflang="es" href="?lang=es">Español</a></nav>
+<article lang="en">
   <a href="../">← My Words</a>
   <h1>How we sort words into levels</h1>
   <p>Every German word you hear gets an estimated level: A1, A2, B1, B2 or C1+. A word's level comes from how common it
@@ -31,8 +48,8 @@
     estimates, not official exam levels.</p>
 
   <h2>How common is a word?</h2>
-  <p>We use word frequencies from <a href="https://github.com/rspeer/wordfreq" target="_blank" rel="noopener">wordfreq</a>,
-    an open dataset built from subtitles, Wikipedia, news and the web (German as used up to 2021).</p>
+  <p>We use word frequencies from <a href="https://github.com/rspeer/wordfreq" target="_blank" rel="noopener">wordfreq</a>, an open dataset built from subtitles, Wikipedia, news and the web (German as used
+    up to 2021).</p>
 
   <h2>Forms of the same word count together</h2>
   <p><i>gehe</i>, <i>geht</i>, <i>ging</i> and <i>gegangen</i> all count as <i>gehen</i>.</p>
@@ -62,10 +79,95 @@
   <p>They are not the official Goethe-Institut or CEFR lists, and they say how common a word is, not how hard it is for
     you.</p>
 
-  <p class="sources">Sources: word frequencies from <a href="https://github.com/rspeer/wordfreq" target="_blank" rel="noopener">wordfreq</a>
-    (Robyn Speer, CC BY-SA 4.0); dictionary data from <a href="https://en.wiktionary.org" target="_blank" rel="noopener">Wiktionary</a>
-    (CC BY-SA 4.0). Our level file is shared under
-    <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
+  <p class="sources">Sources: word frequencies from <a href="https://github.com/rspeer/wordfreq" target="_blank" rel="noopener">wordfreq</a> (Robyn Speer, CC BY-SA 4.0); dictionary data from <a href="https://en.wiktionary.org" target="_blank" rel="noopener">Wiktionary</a>
+    (CC BY-SA 4.0). Our level file is shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
+</article>
+
+<article lang="de">
+  <a href="../">← Meine Wörter</a>
+  <h1>Wie wir Wörter in Niveaus einteilen</h1>
+  <p>Jedes deutsche Wort, das du hörst, bekommt ein geschätztes Niveau: A1, A2, B1, B2 oder C1+. Das Niveau richtet sich
+    danach, wie häufig das Wort im Alltag ist: Sehr häufige Wörter sind A1, und je seltener ein Wort ist, desto höher ist
+    sein Niveau. Die Niveaus sind Schätzungen, keine offiziellen Prüfungsniveaus.</p>
+
+  <h2>Wie häufig ist ein Wort?</h2>
+  <p>Wir verwenden Worthäufigkeiten aus <a href="https://github.com/rspeer/wordfreq" target="_blank" rel="noopener">wordfreq</a>, einem offenen Datensatz aus Untertiteln, Wikipedia, Nachrichten und dem Web
+    (deutscher Sprachgebrauch bis 2021).</p>
+
+  <h2>Formen desselben Wortes zählen zusammen</h2>
+  <p><i>gehe</i>, <i>geht</i>, <i>ging</i> und <i>gegangen</i> zählen alle als <i>gehen</i>.</p>
+
+  <h2>Vom Rang zum Niveau</h2>
+  <table>
+    <thead><tr><th>Niveau</th><th>Rang der Grundform</th></tr></thead>
+    <tbody>
+      <tr><td>A1</td><td>1–1.000</td></tr>
+      <tr><td>A2</td><td>1.001–2.000</td></tr>
+      <tr><td>B1.1</td><td>2.001–2.800</td></tr>
+      <tr><td>B1.2</td><td>2.801–4.000</td></tr>
+      <tr><td>B2.1</td><td>4.001–5.700</td></tr>
+      <tr><td>B2.2</td><td>5.701–8.000</td></tr>
+      <tr><td>C1+</td><td>über 8.000</td></tr>
+    </tbody>
+  </table>
+  <p>Höhere Gruppen enthalten mehr Wörter, weil jedes weitere Wort weniger bringt als das vorige. Die Gruppen sind so groß,
+    dass jede abgeschlossene B-Gruppe dein Verständnis ungefähr gleich stark verbessert.</p>
+
+  <h2>Sonderfälle</h2>
+  <p>Kleine, häufige Wörter (<i>der</i>, <i>und</i>, <i>doch</i>) sind immer A1. Namen und Zahlen bekommen kein Niveau.
+    Lange Zusammensetzungen, die wir nicht kennen, bekommen das Niveau ihres letzten Teils plus eine Stufe; ihr Niveau hat
+    einen gestrichelten Rand. Redewendungen werden als Wendungen angezeigt.</p>
+
+  <h2>Was die Niveaus nicht bedeuten</h2>
+  <p>Sie sind nicht die offiziellen Listen des Goethe-Instituts oder des GER, und sie sagen, wie häufig ein Wort ist, nicht,
+    wie schwer es für dich ist.</p>
+
+  <p class="sources">Quellen: Worthäufigkeiten aus <a href="https://github.com/rspeer/wordfreq" target="_blank" rel="noopener">wordfreq</a> (Robyn Speer, CC BY-SA 4.0); Wörterbuchdaten aus <a href="https://en.wiktionary.org" target="_blank" rel="noopener">Wiktionary</a>
+    (CC BY-SA 4.0). Unsere Niveaudatei steht unter <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
+</article>
+
+<article lang="es">
+  <a href="../">← Mis palabras</a>
+  <h1>Cómo clasificamos las palabras por niveles</h1>
+  <p>Cada palabra alemana que oyes recibe un nivel estimado: A1, A2, B1, B2 o C1+. El nivel depende de lo común que es la
+    palabra en el alemán cotidiano: las palabras muy comunes son A1 y, cuanto menos común es una palabra, más alto es su
+    nivel. Los niveles son estimaciones, no niveles oficiales de examen.</p>
+
+  <h2>¿Qué tan común es una palabra?</h2>
+  <p>Usamos frecuencias de palabras de <a href="https://github.com/rspeer/wordfreq" target="_blank" rel="noopener">wordfreq</a>, un conjunto de datos abierto hecho con subtítulos, Wikipedia, noticias y la
+    web (alemán usado hasta 2021).</p>
+
+  <h2>Las formas de una misma palabra cuentan juntas</h2>
+  <p><i>gehe</i>, <i>geht</i>, <i>ging</i> y <i>gegangen</i> cuentan todas como <i>gehen</i>.</p>
+
+  <h2>Del puesto al nivel</h2>
+  <table>
+    <thead><tr><th>Nivel</th><th>Puesto de la forma básica</th></tr></thead>
+    <tbody>
+      <tr><td>A1</td><td>1–1.000</td></tr>
+      <tr><td>A2</td><td>1.001–2.000</td></tr>
+      <tr><td>B1.1</td><td>2.001–2.800</td></tr>
+      <tr><td>B1.2</td><td>2.801–4.000</td></tr>
+      <tr><td>B2.1</td><td>4.001–5.700</td></tr>
+      <tr><td>B2.2</td><td>5.701–8.000</td></tr>
+      <tr><td>C1+</td><td>más de 8.000</td></tr>
+    </tbody>
+  </table>
+  <p>Los grupos más altos tienen más palabras porque cada palabra adicional aporta menos que la anterior. El tamaño de los
+    grupos está pensado para que completar cualquier grupo B mejore tu comprensión más o menos en la misma medida.</p>
+
+  <h2>Casos especiales</h2>
+  <p>Las palabras pequeñas y frecuentes (<i>der</i>, <i>und</i>, <i>doch</i>) son siempre A1; los nombres propios y los
+    números no tienen nivel; las palabras compuestas largas que no conocemos reciben el nivel de su última parte más un
+    nivel, y se muestran con un borde discontinuo. Los modismos se muestran como expresiones.</p>
+
+  <h2>Lo que los niveles no significan</h2>
+  <p>No son las listas oficiales del Goethe-Institut ni del MCER, y dicen lo común que es una palabra, no lo difícil que es
+    para ti.</p>
+
+  <p class="sources">Fuentes: frecuencias de palabras de <a href="https://github.com/rspeer/wordfreq" target="_blank" rel="noopener">wordfreq</a> (Robyn Speer, CC BY-SA 4.0); datos de diccionario de <a href="https://en.wiktionary.org" target="_blank" rel="noopener">Wiktionary</a>
+    (CC BY-SA 4.0). Nuestro archivo de niveles se comparte bajo <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
+</article>
 </main>
 </body>
 </html>

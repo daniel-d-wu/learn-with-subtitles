@@ -1,5 +1,6 @@
 // Checks the word levels on known cases, the way the extension (with the dictionary) and the dashboard (without) look them up.
 //   deno run --allow-read tools/test_levels_de.js
+import '../extension/core/i18n.js';
 import '../extension/core/levels.js';
 const read = p => Deno.readTextFileSync(new URL(p, import.meta.url));
 const text = read('../dashboard/data/levels_de.json'), data = JSON.parse(text);

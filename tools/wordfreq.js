@@ -28,3 +28,6 @@ export async function readWordfreq(path) {
   read().slice(1).forEach((words, step) => { for (const w of words) out.set(w, { freq: 10 ** (-step / 100), n: out.size + 1 }); });
   return out;
 }
+
+// For other languages: lower case only. Accents and ñ are kept (Spanish año and ano are different words).
+export const lower = w => w.toLowerCase();

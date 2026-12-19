@@ -1,10 +1,10 @@
-// Word levels (A1 … C1+): how common a word is, from levels_de.json (made by tools/build_levels_de.js).
+// Word levels (A1 … C1+): how common a word is, from levels_<lang>.json (made by tools/build_levels_de.js and _es.js).
 // Shared by the background worker (word box), the YouTube script (badge) and the dashboard.
 //
 // create(data, lang).find(word, opts) -> null (no level) or
 //   { group: "B1.1", band: "B1", base: "Brücke", rank: 1394 | null, source, sort }
 //   form = true when the word is not written like its base word (ging: gehen).
-//   source = "rank" (from the frequency list), or estimated: "compound" (from the word's last part) or
+//   source = "rank" (from the frequency list), or estimated: "compound" (from the word's last part, German only) or
 //   "dictionary_only" (in the dictionary, not in the list). Estimated levels get a dashed badge.
 //   sort = number to sort by (the rank; an estimated word comes at the start of its group at the earliest).
 // Order: the form's base word; the word itself; opts.base (the base word the dictionary found); a compound by the
@@ -38,7 +38,7 @@
       if (none.has(w)) return null;
       b = opts.base ? known(clean(opts.base)) : null;
       if (b) return exact(b, w);
-      for (let i = MIN_HEAD; i <= w.length - MIN_TAIL; i++) {
+      for (let i = MIN_HEAD; lang === 'de' && i <= w.length - MIN_TAIL; i++) {      // only German builds words this way
         b = known(w.slice(i));
         if (!b) continue;
         const at = Math.min(groups.indexOf(b.group) + 1, groups.length - 1);
@@ -49,13 +49,15 @@
     }
     // The frequency rank of a word's base word, or null.
     const rankOf = word => { const b = known(clean(word)); return b ? b.rank : null; };
+    // The base word the list counts a form for (creo: creer), or null.
+    const baseOf = word => { const b = known(clean(word)); return b ? b.base : null; };
     // The known words among `list`, most common base word first: [{ word, base, rank }]. Capitalized like the base word.
     const rankedOf = list => list.map(w => ({ w, b: known(w) })).filter(x => x.b)
       .map(({ w, b }) => ({ word: b.base[0] === b.base[0].toLowerCase() ? w : w[0].toUpperCase() + w.slice(1), base: b.base, rank: b.rank }))
       .sort((a, b) => a.rank - b.rank || a.word.length - b.word.length);
     // Why a word has no level: names and numbers never get one, other words are not in the list.
     const whyNone = word => none.has(clean(word)) ? 'name' : 'unlisted';
-    return { find, whyNone, rankOf, rankedOf, bands: [...new Set(groups.map(bandOf))] };
+    return { find, whyNone, rankOf, baseOf, rankedOf, bands: [...new Set(groups.map(bandOf))] };
   }
 
   // The level in one line, for screen readers (what people see on hover is the card below).

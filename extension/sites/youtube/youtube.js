@@ -1015,11 +1015,13 @@
   const wiktLink = page => `<a class="lomb-tip-src" href="https://en.wiktionary.org/wiki/${encodeURIComponent(page)}#${encodeURIComponent(langEnglish(S.audio).replace(/ /g, '_'))}" target="_blank" rel="noopener">Wiktionary</a>`;
   // "past of gehen": shown once under the word when it is the same for every reading of it. Otherwise
   // (lange = long, or a form of lang, or of langen) each reading's line says it.
-  const useNote = u => LombSaved.formNote(Object.assign({ text: u.word, base: u.base, form_tag: u.tag, parts: u.parts }, LombSaved.nounFields(u)));
+  const nounOf = u => Object.assign({ lang: S.audio }, LombSaved.nounFields(u));       // the language decides the article: der / el
+  const useNote = u => LombSaved.formNote(Object.assign({ text: u.word, base: u.base, base_alt: u.orBase, form_tag: u.tag, parts: u.parts }, nounOf(u)));
   function sharedNote(res) {
     if (!res.found) return '';
     if (!res.uses) return LombSaved.formNote({ text: res.term, base: res.useLemma ? res.lemma : null, form_tag: res.formTag });
-    const notes = res.uses.map(useNote);
+    const notes = res.uses.map(useNote), [a, b] = res.uses;
+    if (a.orBase && res.uses.length === 2 && b.base === a.orBase) return notes[0];     // "fui": preterite of ir · or ser
     return notes.every(n => n === notes[0]) ? notes[0] : '';
   }
   // One line per way the word can be read (offline lookups): "adverb · long; in a long time",
@@ -1029,14 +1031,15 @@
   // Nouns spelled the same with different genders: each line says which one it is
   // ("der See: lake", "die See: sea").
   const genderLine = u => `<div class="lomb-use"><span class="lomb-use-pos">${esc(posName(u.pos))}</span> ` +
-    `${LombSaved.nounHtml(u.nounBase || u.word, { gender: u.gender })}${u.tag === 'plural' ? ` (${esc(tr('tag.plural'))})` : ''}: ${esc(u.gloss)}</div>`;
+    `${LombSaved.nounHtml(u.nounBase || u.word, { gender: u.gender, lang: S.audio })}${u.tag === 'plural' ? ` (${esc(tr('tag.plural'))})` : ''}: ${esc(u.gloss)}</div>`;
   const usesHtml = res => {
     const byGender = new Set(res.uses.filter(u => u.gender).map(u => u.gender)).size > 1, shared = sharedNote(res);
-    return res.uses.map(u => byGender && u.gender ? genderLine(u) : useLine(u, shared ? '' : useNote(u))).join('');
+    const which = u => shared && res.uses[0].orBase ? u.base : '';                     // the two verbs: each line says which one it is
+    return res.uses.map(u => byGender && u.gender ? genderLine(u) : useLine(u, shared ? which(u) : useNote(u))).join('');
   };
   // The word on top of a definition: a noun with its article, in the color of its gender.
   // Then the word's level (A1 … C1+), and under it what it is a form of.
-  const headWord = (word, res) => `<div class="lomb-tip-word">${LombSaved.nounHtml(word, res.uses && LombSaved.nounFields(res.uses[0]), true)}${LombLevels.badge(res.level)}</div>` +
+  const headWord = (word, res) => `<div class="lomb-tip-word">${LombSaved.nounHtml(word, res.uses && nounOf(res.uses[0]), true)}${LombLevels.badge(res.level)}</div>` +
     LombSaved.formNoteHtml(sharedNote(res));
   LombLevels.hoverCards(document, () => document.documentElement.hasAttribute('dark'));            // the card shown when hovering over a level badge
   const pageOf = res => res.uses ? (res.uses[0].base || res.term) : (res.useLemma ? res.lemma : res.term);
@@ -1189,7 +1192,63 @@
     return new RegExp(`^${DE_VERB_PREFIX}(?:${alt})${DE_VERB_ENDING}$`);
   }
 
+  // ---- Spanish: the verb comes first ("echar de menos", "tomar el pelo") ----
+  // Accents are ignored when comparing verb forms ("echándote").
+  const ES_INFINITIVE = /^([a-záéíóúñü]*(?:ar|er|ir|ír))(?:se|les?|l[oa]s?|me|te)*$/;
+  const ES_NOT_VERBS = new Set(['mar', 'aparte', 'tercer']);
+  const ES_PLACEHOLDER = /^(alguien|algo|uno|su|sus|fulano)$/;
+  const ES_STOP = new Set('a al ante con de del desde en entre por para sin sobre y o que se lo la el los las un una ya si sí ello no ni más'.split(' '));
+  // Whole forms of the shortest verbs; stems of other irregular verbs (regular stems and vowel changes are worked out below).
+  const ES_FORMS = {
+    dar: 'd(?:oy|[aei]|as|amos|ais|an|iste|io|imos|isteis|ieron|es|emos|eis|en|ab.+|ar.*|ier.+|ies.+|ando|ad[oa]?s?)',
+    ir: '(?:v(?:oy|a|as|amos|ais|an|ay.+|ete)|fu(?:i|e|iste|imos|isteis|eron|er.+|es.+)|iba.*|ir.*|yendo|ido)',
+    ser: '(?:soy|eres|es|somos|sois|son|era.*|ser.*|sea.*|siendo|sido|fu(?:i|e|iste|imos|isteis|eron|er.+|es.+))',
+    ver: 'v(?:eo|es|e|emos|eis|en|i|iste|io|imos|isteis|ieron|ei?a.*|er.*|ier.+|ies.+|iendo|ist[oa]s?)',
+    haber: '(?:h(?:e|as|a|emos|an|ay.*|ab.*|ub.*))',
+    estar: 'est(?:oy|as?|amos|ais|an|ab.+|uv.+|ar.*|e.*|ando|ado)',
+    oír: '(?:oig.+|oy.+|o[ií].*)', reír: 'r[ií].*',
+  };
+  const ES_STEMS = {
+    tener: ['teng', 'tuv', 'tendr'], poner: ['pong', 'pus', 'pondr', 'puest', 'pon'], hacer: ['hag', 'hic', 'hiz', 'har', 'hech', 'haz'], decir: ['dig', 'dij', 'dir', 'dich', 'dic', 'di'],
+    venir: ['veng', 'vin', 'vendr', 'ven'], salir: ['salg', 'saldr', 'sal'], traer: ['traig', 'traj', 'tray'], caer: ['caig', 'cay'], saber: ['se', 'sup', 'sabr', 'sep'],
+    poder: ['pud', 'podr'], querer: ['quis', 'querr'], morir: ['muert'], abrir: ['abiert'], romper: ['rot'], volver: ['vuelt'], escribir: ['escrit'], cubrir: ['cubiert'],
+    valer: ['valg', 'valdr'], andar: ['anduv'], seguir: ['sig'], oler: ['huel'],
+  };
+  const ES_ENDING = '(?:o|as?|amos|ais|an|es?|emos|eis|en|i|imos|is|aste|asteis|aron|iste|io|isteis|ieron|eron|yo|yeron|aba(?:s|n|mos|is)?|ia(?:s|n|mos|is)?' +
+    '|[aei]?r(?:e|as|an|a|emos|eis|ia(?:s|n|mos|is)?)?|(?:a|ie|e|ye)(?:r|s)[ae](?:s|n|mos|is)?|[aei]d|[aei]r|ando|iendo|yendo|endo|[ai]?d[oa]s?|[oa]s?)?';
+  const ES_PRONOUNS = '(?:me|te|se|nos|os|les?|l[oa]s?){0,2}';
+  function esVerbRe(verb) {
+    const { plain } = LombLemmaEs, v = plain(verb);
+    let alt = ES_FORMS[verb] || ES_FORMS[v];
+    if (!alt) {
+      const root = v.slice(0, -2), stems = new Set([root]);
+      const last = root.match(/^(.*)([eou])([^aeiou]*)$/);                      // pensar: piens-, pedir: pid-, contar: cuent-, jugar: jueg-
+      if (last) for (const x of { e: ['ie', 'i'], o: ['ue', 'u'], u: ['ue'] }[last[2]]) stems.add(last[1] + x + last[3]);
+      for (const s of [...stems]) for (const [from, to] of [[/c$/, 'qu'], [/c$/, 'zc'], [/c$/, 'z'], [/z$/, 'c'], [/g$/, 'gu'], [/g$/, 'j'], [/gu$/, 'g']]) if (from.test(s)) stems.add(s.replace(from, to));
+      (ES_STEMS[v] || []).forEach(x => stems.add(x));
+      alt = `(?:${[...stems].map(reEsc).join('|')})${ES_ENDING}`;
+    }
+    const re = new RegExp(`^(?:${alt})${ES_PRONOUNS}$`);
+    return { test: word => re.test(plain(word)) };
+  }
+  // c.near = how many words before the fixed part the verb may stand: "te echo mucho de menos", but "dar pena" only close together.
+  function compileSpanish(title) {
+    let toks = title.split(/\s+/).map(t => t.replace(/[.,;:!?¡¿„“"()]/g, '').toLowerCase()).filter(Boolean);
+    if (toks.length > 2 && toks[0] === 'no') toks = toks.slice(1);              // "no ser para tanto"
+    if (toks.length < 2) return null;
+    const m = ES_NOT_VERBS.has(toks[0]) ? null : toks[0].match(ES_INFINITIVE), verb = m && m[1];
+    let best = [], cur = [];
+    for (const t of verb ? toks.slice(1) : toks) {
+      if (ES_PLACEHOLDER.test(t)) { cur = []; continue; }
+      cur.push(t);
+      if (cur.length > best.length) best = cur.slice();
+    }
+    if (!best.length || best.join('').length < 3 || best.every(t => ES_STOP.has(t)) || (best.length === 1 && !verb)) return null;
+    return { title, core: best, stems: [], verbRe: verb ? esVerbRe(verb) : null, needVerb: !!verb && best.length < 3, near: best.length === 1 ? 3 : VERB_SPAN };
+  }
+
   function compileIdiom(title, lang) {
+    if (lang === 'es') return compileSpanish(title);
     const toks = title.split(/\s+/).map(t => t.replace(/[.,;:!?„“"()]/g, '')).filter(Boolean);
     if (toks.length < 2) return null;
     let verb = null;
@@ -1234,7 +1293,7 @@
     { cat: `${L} slang`, tag: 'slang' }, { cat: `${L} vulgarities`, tag: 'vulgar' },
   ];
   const EXPR_CACHE_VER = 4;          // 4: German list ships with the extension (extension/lists/de.json)
-  const BUNDLED_LISTS = new Set(['de']);
+  const BUNDLED_LISTS = new Set(['de', 'es']);
   const EXPR_RETRY_MS = 10 * 60 * 1000;       // after a failed download, try again in 10 minutes
   const SLANG_TAGS = new Set(['colloquial', 'slang', 'vulgar']);
   const COMMON_WORDS = new Set(('der die das den dem des und ist ich du er sie es wir ihr nicht ein eine so was wie aber auch ' +
@@ -1338,7 +1397,7 @@
       for (const c of index.get(tok) || []) {
         if (i + c.core.length > toks.length) continue;
         if (!c.core.every((t, k) => toks[i + k] === t)) continue;
-        if (c.needVerb && !vt.some(t => c.verbRe.test(t))) continue;
+        if (c.needVerb && !(c.near ? toks.slice(Math.max(0, i - c.near), i) : vt).some(t => c.verbRe.test(t))) continue;
         let from = i, to = i + c.core.length - 1;
         // Highlight the verb too when it's in the same line, close to the fixed words:
         // "ich [verstehe nur Bahnhof]", "er hat [Gas gegeben]". The span covers the words between.
@@ -1445,6 +1504,7 @@
       gloss: senses.length ? senses.slice(0, 2).map(d => d.text).join('; ') : null,
       entry: res.found ? (res.useLemma ? res.lemma : res.term) : null,
       base: res.found && res.useLemma ? res.lemma : plural,   // "energiereicher" -> "energiereich"
+      base_alt: res.found && res.uses ? res.uses[0].orBase || null : null,    // "fui": base ir, base_alt ser
       form_tag: res.found ? res.formTag || null : null,       // past, comparative, … (not case/gender)
       short_gloss: res.found ? res.short || '' : '',           // '' = looked up, nothing usable
     }, missFields(res), noun,                                                  // gender, noun_form, noun_base

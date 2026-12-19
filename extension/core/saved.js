@@ -10,6 +10,9 @@
 // Nouns may also have (since v0.13, all optional): gender "m" | "f" | "n" | "m|n" | "pl"; noun_form "plural" or "case"
 // (a form without its own article, "Hauses"); noun_base, the base noun shown with the article.
 //
+// Spanish (since v0.18): gender "m" | "f" | "m|f"; noun_form also "diminutive" | "augmentative"; "plural" without noun_base is
+// a plural-only noun (las gafas). base_alt (optional): the second verb a form belongs to ("fui": base ir, base_alt ser).
+//
 // Words the dictionary only knows by splitting them also have (since v0.15, optional): parts [{ word, gloss }].
 // Compounds (Krämer + Brücke): short_gloss is the parts' meanings, gloss the parts with their fuller definitions.
 // Separable verbs: base is "rein + fahren", and the meaning is the verb's.
@@ -59,6 +62,7 @@
     }
     // Fill in what an earlier save did not know (e.g. the lookup had failed then).
     for (const f of ['entry', 'gloss', 'base', 'form_tag']) if (out[f] == null) out[f] = item[f] == null ? null : item[f];
+    if (out.base_alt == null && item.base_alt && item.base === out.base) out.base_alt = item.base_alt;
     // short_gloss: missing = never worked out (the extension fills it in), '' = looked up, nothing usable.
     if (!out.short_gloss && item.short_gloss != null) {
       out.short_gloss = item.short_gloss;
@@ -174,15 +178,26 @@
     if (!r.base || savedForm(r.base) === savedForm(r.text)) return '';
     if (isVerbSplit(r)) return r.base;                                                // "reinfahren": rein + fahren
     const vars = { tag: tag(r.form_tag), base: r.base };
+    if (/^from /.test(r.form_tag || '')) return vars.tag;                             // "dámelo": from da + me + lo
+    if (MADE_FROM[r.form_tag]) return t(MADE_FROM[r.form_tag], { noun: r.base });      // "rapidísimo": very rápido
+    if (r.base_alt) return t('form.or', { note: t('form.of', vars), base: r.base_alt });   // "fui": preterite of ir · or ser
     return t(/^with /.test(r.form_tag || '') ? 'form.ofWith' : 'form.of', vars);      // "Ich fange … an": form of anfangen (with “an”)
   }
   // The same for the CSV, in a word or two, always in English (CSV values stay as stored): "past participle", "plural", "case form", "compound", "form"; '' for a base form.
   const formName = r => isLiteral(r) ? 'compound' : !formNote(r) ? '' : r.form_tag || { plural: 'plural', case: 'case form' }[r.noun_form] || 'form';
+  const MADE_FROM = { diminutive: 'form.small', augmentative: 'form.big', superlative: 'form.very' };
   const formNoteHtml = note => note ? `<div class="lomb-g-note lomb-form-note">${escHtml(note)}</div>` : '';
 
   // ---------- nouns: article + gender color ----------
-  const ARTICLE = { m: 'der', f: 'die', n: 'das', pl: 'die' };
-  const articleOf = gender => String(gender || '').split('|').map(x => ARTICLE[x]).filter(Boolean).join('/');
+  // Spanish: el / la, plural los / las. Feminine nouns with a stressed a- at the start take "el" in the singular
+  // (el agua), still in the color of "la": the color shows the gender. noun = the word itself, for that rule.
+  const ARTICLE = { de: { m: 'der', f: 'die', n: 'das', pl: 'die' }, es: { m: 'el', f: 'la' } };
+  const PLURAL = { de: { m: 'die', f: 'die', n: 'die', pl: 'die' }, es: { m: 'los', f: 'las' } };
+  const langOf = lang => ARTICLE[String(lang || 'de').split('-')[0].toLowerCase()] ? String(lang || 'de').split('-')[0].toLowerCase() : 'de';
+  const elWithF = (gender, lang, noun) => gender === 'f' && langOf(lang) === 'es' && !!g.LombLemmaEs && g.LombLemmaEs.elWithF(noun);
+  const articlesOf = (gender, lang, noun, plural) => String(gender || '').split('|')
+    .map(x => [elWithF(gender, lang, noun) && !plural ? 'el' : (plural ? PLURAL : ARTICLE)[langOf(lang)][x], x]).filter(([a]) => a);
+  const articleOf = (gender, lang, noun, plural) => [...new Set(articlesOf(gender, lang, noun, plural).map(x => x[0]))].join('/');
   const escHtml = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // A dictionary reading (see core/dict.js) -> the noun fields of a saved record; {} if it is not a noun.
@@ -206,22 +221,28 @@
     const best = nouns.reduce((a, b) => score(b) > score(a) ? b : a);
     return uses.some(u => u.pos !== 'noun' && score(u) > score(best)) ? null : best;
   }
-  // What to show for a word: f = { gender, noun_form, noun_base } -> { article, note, cls }.
+  // What to show for a word: f = { gender, noun_form, noun_base, lang } -> { article, note, cls }. No lang = German.
   //   "die" + Häuser, note "pl. of das Haus"; Hauses (no article), note "form of das Haus"; Leute, note "pl."
-  function nounParts(f) {
-    if (!f || !articleOf(f.gender)) return { article: '', note: '', cls: '' };
+  //   "las" + canciones, note "pl. of la canción"; "el" + cafecito, note "small form of el café"
+  function nounParts(f, text) {
+    const lang = f && f.lang, noun = text || (f && f.text);
+    if (!f || !articleOf(f.gender, lang)) return { article: '', note: '', cls: '' };
     const cls = /^[mfn]$/.test(f.gender) ? 'lomb-g-' + f.gender : 'lomb-g-x';     // x: two genders, plural-only
-    const base = f.noun_base ? `${articleOf(f.gender)} ${f.noun_base}` : '';
-    if (f.noun_form === 'plural') return { article: 'die', note: base && t('form.nounPlural', { noun: base }), cls };
+    const base = f.noun_base ? `${articleOf(f.gender, lang, f.noun_base)} ${f.noun_base}` : '';
+    if (f.noun_form === 'plural') return { article: articleOf(f.gender, lang, '', true), note: base && t('form.nounPlural', { noun: base }), cls };
+    if (MADE_FROM[f.noun_form]) return { article: articleOf(f.gender, lang, noun), note: base && t(MADE_FROM[f.noun_form], { noun: base }), cls };
     if (f.noun_form === 'case') return { article: '', note: base && t('form.nounCase', { noun: base }), cls };
-    return { article: articleOf(f.gender), note: f.gender === 'pl' ? t('form.pl') : '', cls };
+    return { article: articleOf(f.gender, lang, noun), note: f.gender === 'pl' ? t('form.pl') : '', cls };
   }
   // The word as HTML: article and word in the gender's color, then the small note. Not a noun: just the word.
   // formsBelow: "pl. of das Haus" is left out here, because it is shown under the word (formNote).
+  // Spanish nouns with both genders (el/la estudiante): each article in its own color.
   function nounHtml(text, f, formsBelow) {
-    const p = nounParts(f);
+    const p = nounParts(f, text);
     if (!p.cls) return escHtml(text);
-    return `<span class="lomb-g ${p.cls}">${p.article ? p.article + ' ' : ''}${escHtml(text)}</span>` +
+    const both = langOf(f.lang) === 'es' && String(f.gender).includes('|');
+    const article = both && p.article ? articlesOf(f.gender, f.lang, text, f.noun_form === 'plural').map(([a, x]) => `<span class="lomb-g-${x}">${a}</span>`).join('/') : p.article;
+    return `<span class="lomb-g ${p.cls}">${article ? article + ' ' : ''}${escHtml(text)}</span>` +
       (p.note && !(formsBelow && f.noun_form) ? ` <small class="lomb-g-note">${escHtml(p.note)}</small>` : '');
   }
 
@@ -243,6 +264,7 @@
       const now = (await store.get(k))[k];       // may have been deleted or saved again meanwhile
       if (!now || now.gender != null) continue;
       if (f.noun_form === 'plural' && now.base == null) f.base = f.noun_base;
+      if (f.noun_form === 'plural' && !f.noun_base) delete f.base;
       await store.set({ [k]: Object.assign({}, now, f) });
       filled++;
     }
@@ -275,5 +297,5 @@
   // Records the background worker can complete from the offline dictionary ({ type: 'fillGenders' }).
   const needsFill = r => needsGender(r) || needsParts(r);
 
-  g.LombSaved = { isLiteral, partsLine, partsFull, partFields, partsUpdate, meaningHtml, needsParts, fillParts, needsFill, nounFields, nounParts, nounHtml, articleOf, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formName, formNoteHtml };
+  g.LombSaved = { isLiteral, partsLine, partsFull, partFields, partsUpdate, meaningHtml, needsParts, fillParts, needsFill, nounFields, nounParts, nounHtml, articleOf, elWithF, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formName, formNoteHtml };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

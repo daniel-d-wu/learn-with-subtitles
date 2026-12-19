@@ -10,6 +10,10 @@
 // Nouns may also have (since v0.13, all optional): gender "m" | "f" | "n" | "m|n" | "pl"; noun_form "plural" or "case"
 // (a form without its own article, "Hauses"); noun_base, the base noun shown with the article.
 //
+// Words the dictionary only knows by splitting them also have (since v0.15, optional): parts [{ word, gloss }].
+// Compounds (Krämer + Brücke): short_gloss is the parts' meanings, gloss the parts with their fuller definitions.
+// Separable verbs: base is "rein + fahren", and the meaning is the verb's.
+//
 // Before schema 4, every click on Save wrote a new s:<uuid> record. migrateSaved() folds those in.
 (function (g) {
   'use strict';
@@ -57,6 +61,7 @@
     if (out.gender == null && item.gender) {
       for (const f of NOUN_FIELDS) if (item[f] != null) out[f] = item[f];
     }
+    Object.assign(out, partsUpdate(out, item));
     const occs = cur ? cur.occurrences.slice() : [];
     if (!occs.some(o => occId(o) === occId(occ))) occs.push(occurrenceOf(occ));
     occs.sort((a, b) => String(a.t).localeCompare(String(b.t)));
@@ -119,20 +124,50 @@
     return String(r.gloss || '').replace(/(?:\.mw-parser-output[^{}]*\{[^{}]*\})+/g, ' ').replace(/\s+/g, ' ').trim();
   }
 
-  // The line under a word that is not in its base form: "past participle of verpacken", "comparative of eng",
+  // ---------- split words: compounds (Krämer + Brücke) and separable verbs (rein + fahren) ----------
+  const isSplit = r => !!r && Array.isArray(r.parts) && r.parts.length > 1;
+  const isVerbSplit = r => String((r && r.base) || '').includes(' + ');
+  // A compound without an entry of its own: its meaning is only the meanings of its parts.
+  const isLiteral = r => isSplit(r) && !isVerbSplit(r);
+  // "Krämer + Brücke", "rein + fahren"; '' for a word that is not split.
+  const partsLine = r => isSplit(r) ? r.parts.map(p => p.word).join(' + ') : isVerbSplit(r) ? r.base : '';
+  // "Krämer: shopkeeper (person who …) · Brücke: bridge", for the hover text.
+  const partsFull = parts => parts.filter(p => p.full || p.gloss).map(p => `${p.word}: ${p.full || p.gloss}`).join(' · ');
+  // A dictionary reading (see core/dict.js) -> the fields of a saved record; {} if the word was not split.
+  function partFields(use) {
+    if (!isSplit(use)) return {};
+    const out = { parts: use.parts.map(p => ({ word: p.word, gloss: p.gloss || '' })) };
+    return isLiteral(use) ? Object.assign(out, { short_gloss: use.gloss, gloss: partsFull(use.parts) }) : out;
+  }
+  // What a record takes over from f = { base, parts, short_gloss, gloss }: the parts, and for a compound the meaning.
+  // A real meaning the record already has is kept: only "Krämer (shopkeeper) + …" (before v0.15) or nothing is replaced.
+  const isGlued = r => String(r.short_gloss || '').includes(' + ');
+  const noMeaning = r => !r.short_gloss && !r.gloss;
+  function partsUpdate(rec, f) {
+    if (rec.parts || !isSplit(f)) return {};
+    if (!isLiteral(f)) return rec.base === f.base ? { parts: f.parts } : {};
+    return isGlued(rec) || noMeaning(rec) ? { parts: f.parts, short_gloss: f.short_gloss, gloss: rec.gloss || f.gloss } : {};
+  }
+  // The meaning as HTML: a compound's is "shopkeeper + bridge" with a small "literal"; a part without a meaning is
+  // shown itself, in italics.
+  const meaningHtml = r => !isLiteral(r) ? escHtml(savedMeaning(r))
+    : r.parts.map(p => p.gloss ? escHtml(p.gloss) : `<i>${escHtml(p.word)}</i>`).join(' + ') + ' <small class="lomb-g-note lomb-literal">literal</small>';
+
+  // The line under a word: what it is a form of, and what it is made of ("pl. of die Krämerbrücke · Krämer + Brücke").
+  const formNote = r => !r ? '' : [baseNote(r), isLiteral(r) ? partsLine(r) : ''].filter(Boolean).join(' · ');
+  // For a word that is not in its base form: "past participle of verpacken", "comparative of eng",
   // "form of gehen", nouns "pl. of das Haus" / "form of das Haus"; '' for a base form.
   // r = { text, base, form_tag, gender, noun_form, noun_base } (a saved record has these fields).
-  function formNote(r) {
-    if (!r) return '';
+  function baseNote(r) {
     const noun = r.noun_form ? nounParts(r).note : '';
     if (noun) return noun;
     if (!r.base || savedForm(r.base) === savedForm(r.text)) return '';
-    if (r.base.includes(' + ')) return 'from ' + r.base;                              // "reinfahren": rein + fahren
+    if (isVerbSplit(r)) return r.base;                                                // "reinfahren": rein + fahren
     if (/^with /.test(r.form_tag || '')) return `form of ${r.base} (${r.form_tag})`;  // "Ich fange … an": anfangen
     return `${r.form_tag || 'form'} of ${r.base}`;
   }
-  // The same for the CSV, in a word or two: "past participle", "plural", "case form", "form"; '' for a base form.
-  const formName = r => !formNote(r) ? '' : r.form_tag || { plural: 'plural', case: 'case form' }[r.noun_form] || 'form';
+  // The same for the CSV, in a word or two: "past participle", "plural", "case form", "compound", "form"; '' for a base form.
+  const formName = r => isLiteral(r) ? 'compound' : !formNote(r) ? '' : r.form_tag || { plural: 'plural', case: 'case form' }[r.noun_form] || 'form';
   const formNoteHtml = note => note ? `<div class="lomb-g-note lomb-form-note">${escHtml(note)}</div>` : '';
 
   // ---------- nouns: article + gender colour ----------
@@ -204,5 +239,29 @@
     return { checked: todo.length, filled, failed };
   }
 
-  g.LombSaved = { nounFields, nounParts, nounHtml, articleOf, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formName, formNoteHtml };
+  // Fill in the parts of split words saved before they were stored. Like fillGenders: offline, safe to run again.
+  const needsParts = r => !!r && !r.phrase && !r.parts && !!r.text && !!r.lang && (isGlued(r) || isVerbSplit(r) || noMeaning(r));
+  async function fillParts(store, lookup) {
+    const all = await store.get(null);
+    const todo = Object.keys(all).filter(k => k.startsWith('s:') && isMerged(all[k]) && needsParts(all[k]));
+    let filled = 0, failed = 0;
+    for (const k of todo) {
+      const r = all[k], latest = r.occurrences[r.occurrences.length - 1] || {};
+      let use = null;
+      try {
+        const res = await lookup(String(r.lang).split('-')[0].toLowerCase(), r.text, latest.cue_text || '');
+        use = res && res.found ? res.uses[0] : null;
+      } catch (e) { failed++; continue; }
+      const now = use && (await store.get(k))[k];          // may have been deleted or saved again meanwhile
+      const f = now ? partsUpdate(now, Object.assign({ base: use.base }, partFields(use))) : {};
+      if (!f.parts) continue;
+      await store.set({ [k]: Object.assign({}, now, f) });
+      filled++;
+    }
+    return { checked: todo.length, filled, failed };
+  }
+  // Records the background worker can complete from the offline dictionary ({ type: 'fillGenders' }).
+  const needsFill = r => needsGender(r) || needsParts(r);
+
+  g.LombSaved = { isLiteral, partsLine, partsFull, partFields, partsUpdate, meaningHtml, needsParts, fillParts, needsFill, nounFields, nounParts, nounHtml, articleOf, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formName, formNoteHtml };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

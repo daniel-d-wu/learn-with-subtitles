@@ -24,7 +24,7 @@ function levelOf(list, word, res) {
 
 // Saved words: fold old one-record-per-click saves (s:<uuid>) into one record per word form.
 // Runs on install, on every extension reload/update and on browser start, and when YouTube or the dashboard opens
-// with saved words that have no gender yet ({ type: 'fillGenders' }). One run at a time.
+// with saved words that have no gender or no parts yet ({ type: 'fillGenders' }). One run at a time.
 let migrating = null;
 const migrate = () => migrating || (migrating = runMigration().finally(() => { migrating = null; }));
 const runMigration = () => LombSaved.migrateSaved(chrome.storage.local)
@@ -33,7 +33,11 @@ const runMigration = () => LombSaved.migrateSaved(chrome.storage.local)
   // Then the gender of nouns saved before v0.13 (der / die / das).
   .then(() => LombSaved.fillGenders(chrome.storage.local, dict.lookup))
   .then(r => { if (r.filled) console.log(`Lomb: added the gender of ${r.filled} saved nouns`); })
-  .catch(e => console.warn('Lomb: adding genders failed', e));
+  .catch(e => console.warn('Lomb: adding genders failed', e))
+  // And the parts of compounds saved before v0.15 (Krämer + Brücke).
+  .then(() => LombSaved.fillParts(chrome.storage.local, dict.lookup))
+  .then(r => { if (r.filled) console.log(`Lomb: added the parts of ${r.filled} saved words`); })
+  .catch(e => console.warn('Lomb: adding word parts failed', e));
 chrome.runtime.onInstalled.addListener(migrate);
 chrome.runtime.onStartup.addListener(migrate);
 

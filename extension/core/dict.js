@@ -11,6 +11,8 @@
 //   use = { word, pos, gloss, senses, base?, tag?, parts?, gender?, nounForm?, nounBase? }
 //   at most MAX_USES, cleanest first. Nouns: gender "m" | "f" | "n" | "m|n" | "pl"; nounForm "plural", or "case"
 //   for a form that takes no nominative article ("Hauses"); nounBase = the base noun to show with its article.
+//   parts = [{ word, gloss, full }]: the word was only found by splitting it. Compounds (tag "compound"): gloss is the
+//   parts' meanings ("shopkeeper + bridge"). Separable verbs (base "rein + fahren"): gloss is the verb's meaning.
 // When the word as written is not in the dictionary, the rules in core/lemma_de.js are tried in order
 // (spoken forms, separable verbs, endings, compounds); `via` says which one matched.
 (function (g) {
@@ -18,6 +20,18 @@
 
   const MAX_USES = 3;
   const MAX_CHUNKS = 48;                       // ~2.3 MB of parsed chunks kept in memory
+
+  // First phrase of a full definition, without notes in brackets (as in tools/build_dict_de.js).
+  function phraseOf(def) {
+    let x = String(def || '').replace(/^\s*as an? [^:]{1,40}:\s*/i, '');
+    x = x.replace(/\s*[(\[][^()\[\]]*…$/, '');            // a long definition can be cut inside a note
+    for (let i = 0; i < 3; i++) x = x.replace(/\[[^\[\]]*\]/g, ' ').replace(/\([^()]*\)/g, ' ');
+    for (let p of x.split(/[;,]/)) {
+      p = p.replace(/\s+/g, ' ').trim().replace(/^to\s+(?=\S)/i, '').replace(/^[\s.:–-]+|[\s.:–-]+$/g, '');
+      if (p) return p;
+    }
+    return '';
+  }
 
   function create(loadJson) {
     const index = new Map();                   // lang -> Promise(index) | null
@@ -137,7 +151,7 @@
     }
 
     // A separable verb the dictionary does not list ("reinfahren"): prefix + the verb's meaning,
-    // shown as "rein + fahren: drive". Lowercase words only (German verbs are lowercase).
+    // shown as "go at speed", with "rein + fahren" under the word. Lowercase words only (German verbs are lowercase).
     async function separableLoose(lang, word) {
       const L = g.LombLemmaDe;
       if (word !== word.toLowerCase()) return null;
@@ -146,14 +160,20 @@
         const bases = rest.startsWith('zu') && rest.length > 4 ? [rest.slice(2)] : await verbBases(lang, rest);
         for (const b of bases) {
           const m = await meaningOf(lang, b, 'verb');
-          if (m) return [{ word, pos: 'verb', gloss: m.gloss, senses: m.senses, base: `${prefix} + ${m.word}`, tag: null }];
+          if (m) return [{ word, pos: 'verb', gloss: m.gloss, senses: m.senses, base: `${prefix} + ${m.word}`, tag: null, parts: [{ word: prefix, gloss: '', full: '' }, part(m.word, m)] }];
         }
       }
       return null;
     }
 
-    // Short meaning of one part of a compound: its first phrase ("Prüfung (exam)", not the whole definition).
-    const partGloss = s => { const p = String(s).split(/[;,]\s*/)[0].trim(); return p.length > 28 ? p.slice(0, 27).replace(/\s+\S*$/, '') + '…' : p; };
+    // One part of a split word. gloss = its first meaning phrase, whole ("exam"): the short line (u.gloss) may be
+    // cut with "…", then the phrase is read from the full definitions. full = its first two definitions.
+    function part(word, u) {
+      let gloss = String(u.gloss || '').split(/[;,]\s*/)[0].trim();
+      if (gloss.endsWith('…')) gloss = (u.senses || []).map(phraseOf).find(p => p.startsWith(gloss.slice(0, -1))) || gloss;
+      return { word, gloss, full: (u.senses || []).slice(0, 2).join('; ') || u.gloss || '' };
+    }
+    const partsGloss = parts => parts.map(p => p.gloss || p.word).join(' + ');
     const CONTENT = new Set(['noun', 'verb', 'adjective', 'adverb']);
     const FUNCTION = new Set(['article', 'determiner', 'pronoun', 'conjunction', 'interjection', 'particle']);
     const cap1 = s => s[0].toUpperCase() + s.slice(1);
@@ -169,10 +189,9 @@
         if (!tl.length) continue;
         const hl = (await expand(lang, (await probe(lang, head)) || [], cap1(head))).filter(u => !FUNCTION.has(u.pos));
         if (!hl.length) continue;
-        const part = u => ({ word: u.base || u.word, gloss: partGloss(u.gloss) });
-        const parts = [part(hl[0]), part(tl[0])];
+        const parts = [hl[0], tl[0]].map(u => part(u.base || u.word, u));
         // A compound noun has the gender of its last part ("Krämerbrücke": die, like Brücke).
-        return [Object.assign({ word, pos: tl[0].pos, gloss: parts.map(p => `${p.word} (${p.gloss})`).join(' + '), senses: [], parts, tag: 'compound' },
+        return [Object.assign({ word, pos: tl[0].pos, gloss: partsGloss(parts), senses: [], parts, tag: 'compound' },
           tailGender(tl[0], b => word.slice(0, word.length - tail.length) + b.toLowerCase()))];
       }
       return null;
@@ -197,11 +216,13 @@
         // Inner parts lowercase first ("Erste-Hilfe-Kurs": erste = first, not the noun Erste); nouns still match.
         let r = i < pieces.length - 1 ? await lookup(lang, p.toLowerCase(), '', true) : { found: false };
         if (!r.found) r = await lookup(lang, p, '', true);
-        lastUse = r.found ? r.uses[0] : null;
-        parts.push(r.found ? { word: r.uses[0].base && !r.uses[0].base.includes('+') ? r.uses[0].base : p, gloss: partGloss(r.uses[0].gloss) } : { word: p, gloss: '' });
+        const u = lastUse = r.found ? r.uses[0] : null;
+        if (!u) parts.push({ word: p, gloss: '', full: '' });
+        else if (u.tag === 'compound') parts.push(...u.parts);               // a part that is a compound itself
+        else parts.push(part(u.parts ? p : u.base || u.word, u));
       }
       if (!parts.some(p => p.gloss)) return null;
-      return [Object.assign({ word, pos: 'noun', gloss: parts.map(p => p.gloss ? `${p.word} (${p.gloss})` : p.word).join(' + '), senses: [], parts, tag: 'compound' },
+      return [Object.assign({ word, pos: 'noun', gloss: partsGloss(parts), senses: [], parts, tag: 'compound' },
         lastUse ? tailGender(lastUse, b => word.slice(0, word.lastIndexOf('-') + 1) + b) : {})];
     }
 

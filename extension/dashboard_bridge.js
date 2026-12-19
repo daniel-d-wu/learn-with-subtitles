@@ -8,8 +8,8 @@
   let asked = false;
   async function send() {
     const all = await chrome.storage.local.get(null);
-    // Nouns saved before v0.13 have no gender yet: let the background add it (once per page; changes are sent on).
-    if (!asked && Object.entries(all).some(([k, v]) => k.startsWith('s:') && LombSaved.needsGender(v))) {
+    // Nouns saved before v0.13 have no gender yet, and compounds saved before v0.15 no parts: let the background add them (once per page; changes are sent on).
+    if (!asked && Object.entries(all).some(([k, v]) => k.startsWith('s:') && LombSaved.needsFill(v))) {
       asked = true;
       chrome.runtime.sendMessage({ type: 'fillGenders' }, () => void chrome.runtime.lastError);
     }

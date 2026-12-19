@@ -614,6 +614,8 @@
       hover.tip.className = 'lomb-tip';
       hover.tip.addEventListener('click', e => {
         if (e.target.closest('[data-expr]') && hover.exprEl && hover.exprEl.isConnected) { openWord(hover.exprEl); return; }
+        const meant = e.target.closest('[data-suggest]');
+        if (meant && hover.span) { openSuggested(meant.dataset.suggest); return; }
         const b = e.target.closest('[data-save]');
         if (b && hover.save && !b.disabled) saveAndMark(b, hover.save);
       });
@@ -638,6 +640,19 @@
       hover.save = { text: shown, words: tokenizeRaw(shown), res, cueIdx: ci >= 0 ? ci : null, source: 'overlay' };
       syncSaveBtn(hover.tip.querySelector('[data-save]'), hover.save);
       logLookup(word, res, ci >= 0 ? ci : null, 'overlay');
+    });
+  }
+
+  // A "Did you mean…?" word was clicked: the bubble shows that word, and Save saves it (with the line as it was written).
+  function openSuggested(word) {
+    const seq = ++hover.seq, cueIdx = hover.save ? hover.save.cueIdx : null;
+    lookup(word, S.audio, '').then(res => {
+      if (seq !== hover.seq || !hover.tip) return;
+      hover.tip.innerHTML = renderDefinition(word, res, true);
+      placeTip(hover.span);
+      hover.save = { text: word, words: tokenizeRaw(word), res, cueIdx, source: 'overlay' };
+      syncSaveBtn(hover.tip.querySelector('[data-save]'), hover.save);
+      logLookup(word, res, cueIdx, 'overlay');
     });
   }
 
@@ -837,6 +852,7 @@
     const off = await offlineLookup(word, lang, line);
     const res = off && off.found ? fromOffline(off) : Object.assign({}, await lookupLive(word, lang));
     res.level = (off && off.level) || null;    // how common the word is (core/levels.js)
+    if (!res.found) res.suggest = (off && off.suggest) || [];      // "Did you mean…?" words: [{ word, gloss }]
     if (!noAnswer(res)) dictCache.set(key, res);
     return res;
   }
@@ -959,9 +975,14 @@
     return groups;
   }
 
-  const missHtml = res => res.stale
-    ? '<div class="lomb-tip-muted">Lomb was updated. Refresh this page to use the dictionary again.</div><button class="lomb-icon lomb-refresh" data-lomb-refresh>↻ Refresh page</button>'
-    : `<div class="lomb-tip-muted">${res.failed ? 'The dictionary could not be reached. Try again in a moment.' : 'No entry found in the dictionary.'}</div>`;
+  // Nothing found: why, and for a single word what the captions may have meant. Auto-generated captions mishear words.
+  function missHtml(res) {
+    if (res.stale) return '<div class="lomb-tip-muted">Lomb was updated. Refresh this page to use the dictionary again.</div><button class="lomb-icon lomb-refresh" data-lomb-refresh>↻ Refresh page</button>';
+    const misheard = !res.failed && !res.phrase && S.track && S.track.kind === 'asr';
+    return `<div class="lomb-tip-muted">${res.failed ? 'The dictionary could not be reached. Try again in a moment.' : 'Not in the dictionary.'}${misheard ? ' Possibly a caption error.' : ''}</div>` + suggestHtml(res.suggest);
+  }
+  const suggestHtml = list => !list || !list.length ? '' : '<div class="lomb-suggest">Did you mean: ' +
+    list.map(s => `<button class="lomb-suggest-btn" data-suggest="${esc(s.word)}">${esc(s.word)}</button> (${esc(s.gloss)})`).join(' or ') + '?</div>';
   document.addEventListener('click', e => {
     if (e.target.closest && e.target.closest('[data-lomb-refresh]')) { e.stopPropagation(); location.reload(); }
   }, true);
@@ -1400,8 +1421,14 @@
       base: res.found && res.useLemma ? res.lemma : plural,   // "energiereicher" -> "energiereich"
       form_tag: res.found ? res.formTag || null : null,       // past, comparative, … (not case/gender)
       short_gloss: res.found ? res.short || '' : '',           // '' = looked up, nothing usable
-    }, noun,                                                  // gender, noun_form, noun_base
+    }, missFields(res), noun,                                                  // gender, noun_form, noun_base
       res.found && res.uses ? LombSaved.partFields(res.uses[0]) : {});   // compounds: parts, and the meaning made of them
+  }
+  // A word the dictionary does not have (not: a phrase, or a lookup that got no answer).
+  function missFields(res) {
+    if (res.found !== false || res.phrase || res.failed || res.stale) return {};
+    const meant = (res.suggest || [])[0];
+    return Object.assign({ not_found: true }, meant ? { suggestion: meant.word } : {});
   }
   async function saveItem(o) {
     const item = Object.assign({ text: o.text, words: o.words, lang: S.audio, phrase: o.words.length > 1 }, glossFields(o.res));
@@ -1550,6 +1577,8 @@
         else if (spick.res && !sp.disabled && !boxJustOpened()) saveSpick(sp);
         return;
       }
+      const meant = e.target.closest('[data-suggest]');
+      if (meant && S.sel && !boxJustOpened()) { selectSuggested(meant.dataset.suggest); return; }
       const b = e.target.closest('[data-sel]');
       if (!b) return;
       if (b.dataset.sel === 'clear') clearSel(true);
@@ -1842,6 +1871,15 @@
     renderSelBox(res);
     logLookup(text, res, i, 'sidebar');
   }
+  // "Did you mean…?" in the box: show (and let the user save) that word instead.
+  async function selectSuggested(word) {
+    const seq = ++S.selSeq, sel = Object.assign({}, S.sel, { text: word, words: tokenizeRaw(word) });
+    const res = await lookup(word, S.audio, '');
+    if (seq !== S.selSeq) return;
+    S.sel = sel; S.selRes = res;
+    renderSelBox(res);
+    logLookup(word, res, sel.cueIdx, 'sidebar');
+  }
   const tokenizeRaw = text => [...text.matchAll(WORD_RE)].map(m => clean(m[0]));
 
   async function lookupExpr(title) {
@@ -1892,6 +1930,16 @@
       side.tip = document.createElement('div');
       side.tip.className = 'lomb-tip lomb-tip-side';
       side.tip.addEventListener('mouseleave', closeSideTip);
+      side.tip.addEventListener('click', e => {
+        const meant = e.target.closest('[data-suggest]');
+        if (!meant || !side.span) return;
+        const word = meant.dataset.suggest, seq = ++side.seq;
+        lookup(word, S.audio, '').then(res => {
+          if (seq !== side.seq || !side.tip) return;
+          side.tip.innerHTML = renderDefinition(word, res, false);
+          placeSideTip(side.span);
+        });
+      });
       document.body.appendChild(side.tip);
     }
     const isExpr = span.classList.contains('lomb-ex');

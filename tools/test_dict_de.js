@@ -3,9 +3,12 @@
 import '../extension/core/lemma_de.js';
 import '../extension/core/dict.js';
 import '../extension/core/saved.js';
+import '../extension/core/levels.js';
 
 const dir = Deno.args[0] || 'extension/dict';
-const D = globalThis.LombDict.create(async p => JSON.parse(await Deno.readTextFile(`${dir}/${p}`)));
+const file = async p => JSON.parse(await Deno.readTextFile(`${dir}/${p}`));
+const levels = globalThis.LombLevels.create(await file('levels_de.json'));
+const D = globalThis.LombDict.create(file, async () => levels);
 const show = r => !r.found ? '(not found)' :
   r.uses.map(u => `${u.pos} · ${u.base ? `${u.base}${u.tag ? ` (${u.tag})` : ''}: ` : ''}${u.gloss}`).join('  |  ') + `   [${r.via}]`;
 
@@ -40,6 +43,13 @@ const CASES = [
   ["Erste-Hilfe-Kurs", "", "Kurs"],
   ["Infos", "", "Info"],
   ["xyzzyq", "", null],
+  ['Gabungen', '', null],                        // caption error: not "Gabon + gene"
+  ['gabungen', '', null],
+  ['Berlinreise', '', 'Berlin + journey'],       // a name first, a common word of 5+ letters last
+  ['Krämerbrücke', '', 'shopkeeper + bridge'],
+  ['Stadtführung', '', 'compound'],
+  ['Kaffeemaschinenreparatur', '', 'coffeemaker + repair'],
+  ['Dorfbad', '', 'village + bath'],             // short last part, common first part
 ];
 let ok = 0, bad = 0;
 
@@ -88,6 +98,17 @@ for (const [w, line, want, most] of CASES) {
   const pass = want === null ? !r.found : r.found && first.includes(want) && (!most || r.uses.length <= most);
   pass ? ok++ : bad++;
   console.log(`${pass ? 'ok  ' : 'FAIL'} ${w.padEnd(14)} ${ms.padStart(6)} ms  ${show(r)}`);
+}
+// "Did you mean…?" for words that were not found: at most 2, most common first.
+for (const [w, want] of [
+  ['Gabungen', 'Begabungen (talent)'], ['gabungen', 'Begabungen (talent)'],            // a prefix the captions lost
+  ['Strase', 'Straße (street; carriageway) | Strafe (punishment; penalty)'],           // ß; one letter
+  ['Vorfaht', 'Vorfahrt'], ['Schuhle', 'Schule'], ['xyzzyq', ''],
+]) {
+  const got = (await D.suggest('de', w)).map(s => `${s.word} (${s.gloss})`).join(' | ');
+  const pass = want ? got.startsWith(want) : got === '';
+  pass ? ok++ : bad++;
+  console.log(`${pass ? 'ok  ' : 'FAIL'} did you mean: ${w.padEnd(12)} ${got || '(nothing)'}`);
 }
 console.log(`${ok} ok, ${bad} failed`);
 if (bad) Deno.exit(1);

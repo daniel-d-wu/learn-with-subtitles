@@ -78,5 +78,11 @@ check('refill: nothing left to ask for', Object.values(store).some(needsParts), 
 // Saving a word again keeps its parts; a first save stores them.
 const k = await first('Krämerbrücke'), saved = upsertSaved(null, { text: k.word, words: [k.word], lang: 'de', base: null, ...nounFields(k), short_gloss: k.gloss, ...partFields(k) }, occ);
 check('save: parts are stored, without the fuller text', [saved.parts, saved.short_gloss], [at('krämerbrücke').parts, 'shopkeeper + bridge']);
+
+// A word the dictionary does not have: marked, and unmarked once it has a meaning.
+const miss = upsertSaved(null, { text: 'Gabungen', words: ['Gabungen'], lang: 'de', short_gloss: '', not_found: true, suggestion: 'Begabungen' }, occ);
+check('save: not in the dictionary', [miss.not_found, miss.suggestion], [true, 'Begabungen']);
+const found = upsertSaved(miss, { text: 'Gabungen', words: ['Gabungen'], lang: 'de', short_gloss: 'talent', gloss: 'talent' }, occ);
+check('save: found later', ['not_found' in found, 'suggestion' in found], [false, false]);
 console.log(`${ok} ok, ${bad} failed`);
 if (bad) Deno.exit(1);

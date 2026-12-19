@@ -60,6 +60,7 @@
   .lomb-literal { margin-left: 3px; padding: 0 6px; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; }   /* after a compound's meaning */
   .tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 999px; background: var(--bg);
          border: 1px solid var(--line); color: var(--muted); }
+  .miss { margin-left: 6px; font-weight: 400; }                                      /* "not in dictionary", after a saved word */
   .lomb-lv { display: inline-block; font-size: 11px; font-weight: 500; padding: 0 6px; border-radius: 4px; border: 1px solid var(--line);
              color: var(--ink); white-space: nowrap; cursor: default; }
   .lomb-lv-est { border-style: dashed; border-color: currentColor; }   /* estimated: the word is not in the frequency list */
@@ -190,7 +191,10 @@
     if (!levelCache.has(k)) levelCache.set(k, levels.find(k));
     return levelCache.get(k);
   }
-  const wordLevel = w => levelOf(w.lower), savedLevel = s => isPhrase(s) ? null : levelOf(s.text);
+  const wordLevel = w => levelOf(w.lower), savedLevel = s => {
+    const l = isPhrase(s) ? null : levelOf(s.text);
+    return s.not_found && l && l.source === 'compound' ? null : l;        // not a word we know: no level guessed from its ending
+  };
   // The level's hover card also says how often the user heard the word (w: its row in All words, if any).
   const times = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
   // A word without a level gets "–", and the card says why.
@@ -408,7 +412,7 @@
       head.innerHTML = head2;
       const r = rowsSaved(V.tab);
       body.innerHTML = r.length ? r.map((s, i) => `<tr>
-        <td class="w">${LombSaved.nounHtml(s.text, savedNoun(s), true)}${LombSaved.formNoteHtml(LombSaved.formNote(withNoun(s)))}</td>${lv ? levelCell(savedLevel(s), heardWord(s), s.text) : ''}
+        <td class="w">${LombSaved.nounHtml(s.text, savedNoun(s), true)}${s.not_found ? '<span class="tag miss">not in dictionary</span>' : ''}${LombSaved.formNoteHtml(LombSaved.formNote(withNoun(s)))}</td>${lv ? levelCell(savedLevel(s), heardWord(s), s.text) : ''}
         <td title="${esc(s.gloss || '')}">${LombSaved.meaningHtml(s)}</td>
         <td class="n">${s.save_count > 1 ? s.save_count + '×' : '1'}</td>
         <td>${esc(s.saved_on || '')}</td>

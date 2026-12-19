@@ -295,8 +295,8 @@ html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !i
   display: inline-block; margin-left: 6px; padding: 0 5px; border: 1px solid #c9ccd1; border-radius: 4px;
   font-size: 11px; font-weight: 500; line-height: 16px; color: #555; vertical-align: 2px; white-space: nowrap; cursor: default;
 }
-.lomb-lv-est { border-style: dashed; }        /* estimated: the word is not in the frequency list */
 html[dark] .lomb-panel .lomb-lv { color: #c4c7cc; border-color: #55585e; }
+.lomb-lv-est, html[dark] .lomb-panel .lomb-lv-est { border-style: dashed; border-color: currentColor; }   /* estimated: the word is not in the frequency list */
 /* lighter shades on YouTube's dark theme (the sidebar; definition bubbles stay white) */
 html[dark] .lomb-panel .lomb-g-m { color: #7ab0ff; }
 html[dark] .lomb-panel .lomb-g-f { color: #ff8a80; }

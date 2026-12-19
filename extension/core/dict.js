@@ -15,11 +15,22 @@
 //   parts' meanings ("shopkeeper + bridge"). Separable verbs (base "rein + fahren"): gloss is the verb's meaning.
 // When the word as written is not in the dictionary, the rules in core/lemma_de.js are tried in order
 // (spoken forms, separable verbs, endings, compounds); `via` says which one matched.
+// A compound split must pass SPLIT_RULES, so that a caption error ("gabungen") does not become "Gabon + gene".
+//
+// suggest(lang, word) -> "Did you mean…?" for a word that was not found: at most 2 of [{ word, gloss }], most common first.
+// levels(lang) -> Promise of the word levels (core/levels.js) or null: both rules use its frequency ranks.
 (function (g) {
   'use strict';
 
   const MAX_USES = 3;
   const MAX_CHUNKS = 48;                       // ~2.3 MB of parsed chunks kept in memory
+
+  // When a compound split is believable. Ranks are base-word ranks (1 = most common word).
+  const SPLIT_RULES = {
+    nameTailLetters: 5, nameTailRank: 10000,   // a name may only come first, before a common word of 5+ letters: "Berlin-reise"
+    shortTail: 3, shortTailHeadRank: 20000,    // a last part this short needs a common first part: "Bahnhofs-klo", not "Gabun-gen"
+  };
+  const MAX_SUGGESTIONS = 2;
 
   // First phrase of a full definition, without notes in brackets (as in tools/build_dict_de.js).
   function phraseOf(def) {
@@ -33,7 +44,7 @@
     return '';
   }
 
-  function create(loadJson) {
+  function create(loadJson, levels = async () => null) {
     const index = new Map();                   // lang -> Promise(index) | null
     const chunks = new Map();                  // "lang/NNN" -> Promise(object), most recently used last
 
@@ -181,14 +192,18 @@
     // Compound nouns: longest known last part, then a known first part. "Krämerbrücke" -> Krämer + Brücke.
     // The last part must be a content word (a 3-letter one a noun: "Bahnhofs-klo", not "aussehen-der").
     async function compound(lang, word) {
-      const L = g.LombLemmaDe;
+      const L = g.LombLemmaDe, list = await levels(lang);
+      const rank = u => (list && list.rankOf(u.base || u.word)) || Infinity;
+      const believable = (h, t, tail) => !list ||
+        ((h.pos !== 'name' || (tail.length >= SPLIT_RULES.nameTailLetters && rank(t) <= SPLIT_RULES.nameTailRank)) && t.pos !== 'name' &&
+        (tail.length > SPLIT_RULES.shortTail || rank(h) <= SPLIT_RULES.shortTailHeadRank));
       const noun = word[0] !== word[0].toLowerCase();
       for (const { head, tail } of L.compoundSplits(word)) {
         const tl = (await expand(lang, (await probe(lang, tail)) || [], cap1(tail)))
           .filter(u => CONTENT.has(u.pos) && (!noun || u.pos === 'noun') && (tail.length > 3 || u.pos === 'noun'));
         if (!tl.length) continue;
         const hl = (await expand(lang, (await probe(lang, head)) || [], cap1(head))).filter(u => !FUNCTION.has(u.pos));
-        if (!hl.length) continue;
+        if (!hl.length || !believable(hl[0], tl[0], tail)) continue;
         const parts = [hl[0], tl[0]].map(u => part(u.base || u.word, u));
         // A compound noun has the gender of its last part ("Krämerbrücke": die, like Brücke).
         return [Object.assign({ word, pos: tl[0].pos, gloss: partsGloss(parts), senses: [], parts, tag: 'compound' },
@@ -259,8 +274,29 @@
       return { available: true, found: uses.length > 0, word: shown, uses, via };
     }
 
-    return { lookup, probe };
+    // Words the captions may have meant: known words one small change away (the language's rules in core/lemma_*.js).
+    async function suggest(lang, word) {
+      const L = lang === 'de' ? g.LombLemmaDe : null, list = await levels(lang);
+      const shown = String(word || '').replace(/^[-'’"„“]+|[-'’"“”]+$/g, '');
+      if (!L || !list || shown.length < 3 || /\s/.test(shown)) return [];
+      const out = [], seen = new Set();
+      for (const c of list.rankedOf(L.similar(shown))) {
+        if (seen.has(c.base)) continue;        // one form per base word: not both "Begabung" and "Begabungen"
+        let w = c.word, r = await lookup(lang, w, '');
+        if (shown[0] !== shown[0].toLowerCase() && w === w.toLowerCase()) {      // "Vorfaht": the noun Vorfahrt, not the verb form "vorfahrt"
+          const n = await lookup(lang, cap1(w), '');
+          if (n.found && n.uses[0].pos === 'noun' && n.uses[0].word === cap1(w)) { w = cap1(w); r = n; }
+        }
+        if (!r.found || !r.uses[0].gloss) continue;
+        seen.add(c.base);
+        out.push({ word: w, gloss: r.uses[0].gloss });
+        if (out.length === MAX_SUGGESTIONS) break;
+      }
+      return out;
+    }
+
+    return { lookup, probe, suggest };
   }
 
-  g.LombDict = { create };
+  g.LombDict = { create, SPLIT_RULES };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

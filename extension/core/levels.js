@@ -46,9 +46,15 @@
       const last = groups[groups.length - 1];
       return opts.known ? { group: last, band: bandOf(last), base: null, rank: null, source: 'dictionary_only', sort: 1e9 } : null;
     }
+    // The frequency rank of a word's base word, or null.
+    const rankOf = word => { const b = known(clean(word)); return b ? b.rank : null; };
+    // The known words among `list`, most common base word first: [{ word, base, rank }]. Capitalized like the base word.
+    const rankedOf = list => list.map(w => ({ w, b: known(w) })).filter(x => x.b)
+      .map(({ w, b }) => ({ word: b.base[0] === b.base[0].toLowerCase() ? w : w[0].toUpperCase() + w.slice(1), base: b.base, rank: b.rank }))
+      .sort((a, b) => a.rank - b.rank || a.word.length - b.word.length);
     // Why a word has no level: names and numbers never get one, other words are not in the list.
     const whyNone = word => none.has(clean(word)) ? 'name' : 'unlisted';
-    return { find, whyNone, bands: [...new Set(groups.map(bandOf))] };
+    return { find, whyNone, rankOf, rankedOf, bands: [...new Set(groups.map(bandOf))] };
   }
 
   // The level in one line, for screen readers (what people see on hover is the card below).

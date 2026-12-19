@@ -8,7 +8,7 @@ importScripts('core/saved.js', 'core/lemma_de.js', 'core/dict.js', 'core/levels.
 const dict = LombDict.create(path => fetch(chrome.runtime.getURL('dict/' + path)).then(r => {
   if (!r.ok) throw new Error(r.status);
   return r.json();
-}));
+}), lang => levelsFor(lang));
 
 // Word levels (dict/levels_<lang>.json, see core/levels.js): read once, at the first lookup. German only for now.
 let levels = null;
@@ -19,7 +19,13 @@ const levelsFor = lang => lang !== 'de' ? Promise.resolve(null)
 function levelOf(list, word, res) {
   if (!list) return null;
   const use = res && res.found ? res.uses[0] : null, inDict = !!use && res.via !== 'compound';
-  return list.find(word, { base: inDict ? use.base || use.word : null, known: inDict && use.pos !== 'name' && use.pos !== 'numeral' });
+  const level = list.find(word, { base: inDict ? use.base || use.word : null, known: inDict && use.pos !== 'name' && use.pos !== 'numeral' });
+  return !use && level && level.source === 'compound' ? null : level;      // not a word we know: no guessed level either
+}
+// The answer to { type: 'dict' }: the lookup, the word's level, and "Did you mean…?" words when nothing was found.
+async function answer(lang, word, line) {
+  const [res, list] = await Promise.all([dict.lookup(lang, word, line), levelsFor(lang)]);
+  return Object.assign({}, res, { level: levelOf(list, word, res), suggest: res.available && !res.found ? await dict.suggest(lang, word) : [] });
 }
 
 // Saved words: fold old one-record-per-click saves (s:<uuid>) into one record per word form.
@@ -62,8 +68,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
   if (msg && msg.type === 'dict' && /^[a-z]{2,3}$/.test(msg.lang || '') && typeof msg.word === 'string' && msg.word.length <= 80) {
-    Promise.all([dict.lookup(msg.lang, msg.word, typeof msg.line === 'string' ? msg.line.slice(0, 600) : ''), levelsFor(msg.lang)])
-      .then(([res, list]) => sendResponse(Object.assign({}, res, { level: levelOf(list, msg.word, res) })))
+    answer(msg.lang, msg.word, typeof msg.line === 'string' ? msg.line.slice(0, 600) : '')
+      .then(sendResponse)
       .catch(() => sendResponse({ available: false }));
     return true;
   }

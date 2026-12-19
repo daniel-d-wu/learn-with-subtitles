@@ -14,6 +14,9 @@
 // Compounds (Krämer + Brücke): short_gloss is the parts' meanings, gloss the parts with their fuller definitions.
 // Separable verbs: base is "rein + fahren", and the meaning is the verb's.
 //
+// Words saved although the dictionary has no entry for them (since v0.16, optional): not_found true, and suggestion, the
+// first "Did you mean…?" word that was offered. Both go away when the word is saved again with a meaning.
+//
 // Before schema 4, every click on Save wrote a new s:<uuid> record. migrateSaved() folds those in.
 (function (g) {
   'use strict';
@@ -62,6 +65,8 @@
       for (const f of NOUN_FIELDS) if (item[f] != null) out[f] = item[f];
     }
     Object.assign(out, partsUpdate(out, item));
+    if (hasMeaning(out)) { delete out.not_found; delete out.suggestion; }
+    else if (item.not_found) { out.not_found = true; if (item.suggestion) out.suggestion = item.suggestion; }
     const occs = cur ? cur.occurrences.slice() : [];
     if (!occs.some(o => occId(o) === occId(occ))) occs.push(occurrenceOf(occ));
     occs.sort((a, b) => String(a.t).localeCompare(String(b.t)));
@@ -143,6 +148,7 @@
   // A real meaning the record already has is kept: only "Krämer (shopkeeper) + …" (before v0.15) or nothing is replaced.
   const isGlued = r => String(r.short_gloss || '').includes(' + ');
   const noMeaning = r => !r.short_gloss && !r.gloss;
+  const hasMeaning = r => !noMeaning(r);
   function partsUpdate(rec, f) {
     if (rec.parts || !isSplit(f)) return {};
     if (!isLiteral(f)) return rec.base === f.base ? { parts: f.parts } : {};
@@ -255,7 +261,9 @@
       const now = use && (await store.get(k))[k];          // may have been deleted or saved again meanwhile
       const f = now ? partsUpdate(now, Object.assign({ base: use.base }, partFields(use))) : {};
       if (!f.parts) continue;
-      await store.set({ [k]: Object.assign({}, now, f) });
+      const next = Object.assign({}, now, f);
+      delete next.not_found; delete next.suggestion;
+      await store.set({ [k]: next });
       filled++;
     }
     return { checked: todo.length, filled, failed };

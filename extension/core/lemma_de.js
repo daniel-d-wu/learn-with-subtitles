@@ -7,6 +7,7 @@
 //   endings:     größeren -> groß (adjective / noun endings, umlaut undone)
 //   compounds:   Krämerbrücke -> Krämer + Brücke, Hotelzimmern -> Hotel + Zimmer (joining letters s, es, n, en, e, er)
 //   separated:   "Ich halte mich ran." -> halten + ran -> ranhalten (the particle at the end of the clause)
+//   similar:     gabungen -> begabungen (what a caption error may stand for; see suggest() in core/dict.js)
 (function (g) {
   'use strict';
 
@@ -89,5 +90,22 @@
     return [];
   }
 
-  g.LombLemmaDe = { SPOKEN, PREFIXES, CLIPPED, PARTICLES, splitPrefix, spoken, stems, deUmlaut, compoundSplits, clauseOf };
+  // Spellings a caption error may stand for: a missing prefix, one letter off, umlaut or ß written differently.
+  const LOST_PREFIXES = ['be', 'ge', 'ver', 'er', 'zer', 'ent', 'emp', 'miss'];
+  const LETTERS = 'abcdefghijklmnopqrstuvwxyzäöüß';
+  const SWAPS = [['ä', 'a'], ['ö', 'o'], ['ü', 'u'], ['ß', 'ss']];
+  function similar(word) {
+    const w = word.toLowerCase(), out = new Set(LOST_PREFIXES.map(p => p + w));
+    for (let i = 0; i <= w.length; i++) {
+      const a = w.slice(0, i), b = w.slice(i);
+      for (const c of LETTERS) { out.add(a + c + b); if (b) out.add(a + c + b.slice(1)); }
+      if (b) out.add(a + b.slice(1));
+      if (b.length > 1) out.add(a + b[1] + b[0] + b.slice(2));
+      for (const [x, y] of SWAPS) for (const [from, to] of [[x, y], [y, x]]) if (b.startsWith(from)) out.add(a + to + b.slice(from.length));
+    }
+    out.delete(w);
+    return [...out];
+  }
+
+  g.LombLemmaDe = { similar, SPOKEN, PREFIXES, CLIPPED, PARTICLES, splitPrefix, spoken, stems, deUmlaut, compoundSplits, clauseOf };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

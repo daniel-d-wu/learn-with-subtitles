@@ -12,6 +12,11 @@ The files in this folder are Lomb's offline German–English (`de/`) and Spanish
   (https://creativecommons.org/licenses/by-sa/4.0/). These files are shared under the same license.
   Credit: Wiktionary contributors.
 
+`de-es/` (German words, meanings in Spanish) and `es-de/` (Spanish words, meanings in German) are made the same way from two other
+Wiktionary editions, also under CC BY-SA 4.0: the Spanish Wiktionary (https://es.wiktionary.org) and the German Wiktionary
+(https://de.wiktionary.org), dumps dated 2026-12-01, from kaikki.org. Only the meanings are kept. Built by `tools/build_meanings.js`.
+Credit: the contributors of each edition.
+
 `dashboard/data/genders_de.json` and `genders_es.json` (the gender of common nouns) are made from the same Wiktionary data, under
 the same license. They are limited to the 100,000 most frequent words of the wordfreq list (Robyn Speer,
 https://github.com/rspeer/wordfreq).

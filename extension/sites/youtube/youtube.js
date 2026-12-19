@@ -98,10 +98,17 @@
     LombI18n.setLang(settings.nativeLang);
     S.second = []; S.sec = { tries: 0, next: 0, id: 0, fail: 0 };
     ovText = null;
+    dictCache.clear(); phraseCache.clear();      // meanings are looked up in the user's language
     closeHover(); closeSideTip();
     if (pick.items.length) renderPick();
     renderPanelList(); renderSaved();
-    if (spick.items.length) renderSpick(); else if (S.sel) renderSelBox(S.selRes);
+    if (spick.items.length) renderSpick(); else if (S.sel) { renderSelBox(S.selRes); if (S.selRes) refreshSel(); }
+  }
+  // The word box again, with the meaning in the new language.
+  async function refreshSel() {
+    const seq = S.selSeq, res = S.sel.title ? await lookupExpr(S.sel.title) : await lookup(S.sel.text, S.audio, S.cues[S.sel.cueIdx] ? S.cues[S.sel.cueIdx].t : '');
+    if (seq !== S.selSeq || !S.sel) return;
+    S.selRes = res; renderSelBox(res);
   }
   // The popup asks what is spoken in this tab's video (to explain why there may be no second line).
   if (chrome.runtime.onMessage) chrome.runtime.onMessage.addListener((msg, sender, reply) => {
@@ -760,10 +767,10 @@
     if (phraseCache.has(key)) return Promise.resolve(phraseCache.get(key));
     const fail = () => finishLookup({ found: false, phrase: true, term: text, groups: [], lemma: null, lemmaGroups: [] });
     const net = { failed: false };
-    return definitions(text, S.audio, net).then(groups => {
-      const res = finishLookup({ found: !!groups.length, phrase: true, term: text, groups, lemma: null, lemmaGroups: [] });
+    return definitions(text, S.audio, net).then(async groups => {
+      const res = await addLocal(finishLookup({ found: !!groups.length, phrase: true, term: text, groups, lemma: null, lemmaGroups: [] }), S.audio);
       if (!res.found && net.failed) res.failed = true;
-      if (!noAnswer(res)) phraseCache.set(key, res);
+      if (!noAnswer(res) && !res.late) phraseCache.set(key, res);
       return res;
     }, fail);
   }
@@ -877,9 +884,26 @@
     const res = off && off.found ? fromOffline(off) : Object.assign({}, await lookupLive(word, lang));
     res.level = (off && off.level) || null;    // how common the word is (core/levels.js)
     if (!res.found) res.suggest = (off && off.suggest) || [];      // "Did you mean…?" words: [{ word, gloss }]
-    if (!noAnswer(res)) dictCache.set(key, res);
+    res.late = !!(off && off.late);              // a translation was not ready: ask again next time
+    if (!res.uses) await addLocal(res, lang);
+    if (!noAnswer(res) && !res.late) dictCache.set(key, res);
     return res;
   }
+  // The meaning in the user's language (core/meanings.js): the offline dictionary's answer already has it, per reading
+  // (u.local). Adds it to a live lookup or an expression: res.local = { lang, short, src, full? }.
+  const addLocal = (res, lang) => new Promise(done => {
+    if (!res.found || !res.short || settings.nativeLang === 'en' || settings.nativeLang === lang) { done(res); return; }
+    const pos = res.phrase ? '' : ((res.useLemma ? res.lemmaGroups : res.groups)[0] || {}).pos || '';
+    try {
+      chrome.runtime.sendMessage({ type: 'local', lang, word: res.useLemma ? res.lemma : res.term, pos, gloss: res.short }, r => {
+        if (!chrome.runtime.lastError && r) { if (r.local) res.local = r.local; if (r.late) res.late = true; }
+        done(res);
+      });
+    } catch (e) { done(res); }
+  });
+  const localOf = x => x && x.local && x.local.lang === settings.nativeLang ? x.local : null;
+  // A reading (or a live lookup) as a record core/saved.js can show: with its meaning in the user's language.
+  const shownAs = u => ({ parts: u.parts, base: u.base, short_gloss: u.gloss || u.short || '', gloss: LombSaved.isLiteral(u) ? LombSaved.partsFull(u.parts) : '', meanings: localOf(u) ? { [u.local.lang]: u.local } : null });
   const offlineLookup = (word, lang, line) => new Promise(done => {
     if (!lang) { done(null); return; }
     try {
@@ -1006,9 +1030,17 @@
     return `<div class="lomb-tip-muted">${esc(tr(res.failed ? 'box.failed' : 'box.missing') + (misheard ? ' ' + tr('box.misheard') : ''))}</div>` + suggestHtml(res.suggest);
   }
   const suggestHtml = list => !list || !list.length ? '' : '<div class="lomb-suggest">' + tr('html.box.meant', {
-    list: list.map(s => `<button class="lomb-suggest-btn" data-suggest="${esc(s.word)}">${esc(s.word)}</button> (${esc(s.gloss)})`).join(` ${esc(tr('box.or'))} `) }) + '</div>';
-  // Until there are dictionaries in other languages: say that the meanings are in English.
-  const englishNote = () => settings.nativeLang === 'en' ? '' : `<div class="lomb-tip-hint">${esc(tr('box.inEnglish'))}</div>`;
+    list: list.map(s => `<button class="lomb-suggest-btn" data-suggest="${esc(s.word)}">${esc(s.word)}</button> (${esc((localOf(s) || { short: s.gloss }).short)})`).join(` ${esc(tr('box.or'))} `) }) + '</div>';
+  // Where a meaning in the user's language comes from, and a note if one is only in English. (Machine translations are
+  // marked next to the meaning.)
+  function sourceNote(res) {
+    if (settings.nativeLang === 'en') return '';
+    const items = res.uses || [res], to = settings.nativeLang, dict = items.find(u => localOf(u) && u.local.src === 'dict' && !LombSaved.isLiteral(u));
+    const page = dict && (res.uses ? dict.nounBase || dict.base || dict.word : pageOf(res)).split(' + ').pop();
+    const notes = [dict && `<a class="lomb-tip-src" href="https://${to}.wiktionary.org/wiki/${encodeURIComponent(page)}" target="_blank" rel="noopener">Wiktionary (${to})</a>`,
+      items.every(localOf) ? '' : esc(tr('box.inEnglish'))].filter(Boolean);
+    return notes.length ? `<div class="lomb-tip-hint">${notes.join(' · ')}</div>` : '';
+  }
   document.addEventListener('click', e => {
     if (e.target.closest && e.target.closest('[data-lomb-refresh]')) { e.stopPropagation(); location.reload(); }
   }, true);
@@ -1026,12 +1058,13 @@
   }
   // One line per way the word can be read (offline lookups): "adverb · long; in a long time",
   // "adjective · form of lang · long; tall", "noun · shopkeeper + bridge (literal)", with the parts' fuller meanings on hover.
-  const useLine = (u, note) => `<div class="lomb-use"${LombSaved.isLiteral(u) ? ` title="${esc(LombSaved.partsFull(u.parts))}"` : ''}>` +
-    `<span class="lomb-use-pos">${esc(posName(u.pos))}${note ? ', ' + esc(note) : ''}</span> ${LombSaved.meaningHtml({ parts: u.parts, base: u.base, short_gloss: u.gloss })}</div>`;
+  const useLine = (u, note) => `<div class="lomb-use"${hoverTitle(u)}>` +
+    `<span class="lomb-use-pos">${esc(posName(u.pos))}${note ? ', ' + esc(note) : ''}</span> ${LombSaved.meaningHtml(shownAs(u))}</div>`;
+  const hoverTitle = u => { const text = LombSaved.hoverText(shownAs(u)); return text ? ` title="${esc(text)}"` : ''; };
   // Nouns spelled the same with different genders: each line says which one it is
   // ("der See: lake", "die See: sea").
-  const genderLine = u => `<div class="lomb-use"><span class="lomb-use-pos">${esc(posName(u.pos))}</span> ` +
-    `${LombSaved.nounHtml(u.nounBase || u.word, { gender: u.gender, lang: S.audio })}${u.tag === 'plural' ? ` (${esc(tr('tag.plural'))})` : ''}: ${esc(u.gloss)}</div>`;
+  const genderLine = u => `<div class="lomb-use"${hoverTitle(u)}><span class="lomb-use-pos">${esc(posName(u.pos))}</span> ` +
+    `${LombSaved.nounHtml(u.nounBase || u.word, { gender: u.gender, lang: S.audio })}${u.tag === 'plural' ? ` (${esc(tr('tag.plural'))})` : ''}: ${LombSaved.meaningHtml(shownAs(u))}</div>`;
   const usesHtml = res => {
     const byGender = new Set(res.uses.filter(u => u.gender).map(u => u.gender)).size > 1, shared = sharedNote(res);
     const which = u => shared && res.uses[0].orBase ? u.base : '';                     // the two verbs: each line says which one it is
@@ -1049,13 +1082,13 @@
     const saveBtn = withSave && !res.stale ? `<button class="lomb-save" data-save>${esc(tr('box.saveWord'))}</button>` : '';
     if (!res.found) return headWord(word, res) + missHtml(res) + saveBtn;
     if (res.uses) {
-      return headWord(res.term, res) + usesHtml(res) + englishNote() +
+      return headWord(res.term, res) + usesHtml(res) + sourceNote(res) +
         `<div class="lomb-tip-foot">${saveBtn}${wiktLink(pageOf(res))}</div>`;
     }
     // Live Wiktionary: the short standard meaning ("go; leave"), then the full definitions.
     const short = meaningOf(res);
     return headWord(res.term, res) +
-      (short ? `<div class="lomb-tip-short">${esc(short)}</div>` : '') + englishNote() + definitionDetails(res, saveBtn);
+      (short ? `<div class="lomb-tip-short"${hoverTitle(res)}>${LombSaved.meaningHtml(shownAs(res))}</div>` : '') + sourceNote(res) + definitionDetails(res, saveBtn);
   }
 
   // Everything under the meaning line: the form ("dative singular of Haus"), the base word's numbered
@@ -1075,6 +1108,9 @@
           `<div class="lomb-tip-word lomb-tip-lemma">${esc(res.lemma)}</div>` + list(res.lemmaGroups)
         : list(res.groups);
     }
+    // In the user's language: that dictionary's definitions first, then the English ones under their own heading.
+    const local = (res.uses || [res]).filter(u => localOf(u) && u.local.src === 'dict').map(u => `<div>${esc(u.local.full || u.local.short)}</div>`);
+    if (local.length) out = `<div class="lomb-tip-pos">${esc(langName(settings.nativeLang))}</div>${[...new Set(local)].join('')}<div class="lomb-tip-pos">${esc(langName('en'))}</div>` + out;
     return out + `<div class="lomb-tip-foot">${saveBtn}${wiktLink(pageOf(res))}</div>`;
   }
 
@@ -1083,11 +1119,11 @@
   function renderCompact(word, res) {
     if (!res.found) return `<div class="lomb-tip-word">${esc(word)}</div>` + missHtml(res);
     const more = `<div class="lomb-def-more" hidden>${definitionDetails(res)}</div>`;
-    if (res.uses) return headWord(word, res) + usesHtml(res) + englishNote() + more;
+    if (res.uses) return headWord(word, res) + usesHtml(res) + sourceNote(res) + more;
     const senses = (res.useLemma ? res.lemmaGroups : res.groups).flatMap(g => g.defs);
     const meaning = meaningOf(res) || (senses[0] && senses[0].text) || '';
     return `<div class="lomb-tip-word">${esc(word)}</div>` + LombSaved.formNoteHtml(sharedNote(res)) +
-      (meaning ? `<div class="lomb-tip-short">${esc(meaning)}</div>` : '') + englishNote() + more;
+      (meaning ? `<div class="lomb-tip-short"${hoverTitle(res)}>${localOf(res) ? LombSaved.meaningHtml(shownAs(res)) : esc(meaning)}</div>` : '') + sourceNote(res) + more;
   }
   // The "More" button for a box made by renderCompact (always: at least the Wiktionary link is behind it).
   const moreToggle = res => res && res.found ? `<button class="lomb-icon lomb-more-btn" data-more-def>${esc(tr('box.more'))}</button>` : '';
@@ -1508,7 +1544,12 @@
       form_tag: res.found ? res.formTag || null : null,       // past, comparative, … (not case/gender)
       short_gloss: res.found ? res.short || '' : '',           // '' = looked up, nothing usable
     }, missFields(res), noun,                                                  // gender, noun_form, noun_base
+      localFields(res.uses ? res.uses[0] : res),
       res.found && res.uses ? LombSaved.partFields(res.uses[0]) : {});   // compounds: parts, and the meaning made of them
+  }
+  function localFields(u) {
+    const m = localOf(u);
+    return m ? { meanings: { [m.lang]: Object.assign({ short: m.short, src: m.src }, m.full ? { full: m.full } : {}) } } : {};
   }
   // A word the dictionary does not have (not: a phrase, or a lookup that got no answer).
   function missFields(res) {
@@ -1522,6 +1563,7 @@
     const cur = (await chrome.storage.local.get(key))[key];
     const rec = LombSaved.upsertSaved(cur, item, sighting(o));
     await chrome.storage.local.set({ [key]: rec });
+    if (LombSaved.needsMeaning(rec, settings.nativeLang)) chrome.runtime.sendMessage({ type: 'fillMeanings' }, () => void chrome.runtime.lastError);
     return rec;
   }
   // Save button: "☆ Save", or "★ Saved · 2×" once the form is saved. If this line is not one of
@@ -1562,7 +1604,7 @@
         let res;
         if (rec.phrase) {                                            // expressions: their list title (entry)
           const term = rec.entry || rec.text, groups = await definitions(term, rec.lang);
-          res = finishLookup({ found: groups.length > 0, phrase: true, term, groups, lemma: null, lemmaGroups: [] });
+          res = await addLocal(finishLookup({ found: groups.length > 0, phrase: true, term, groups, lemma: null, lemmaGroups: [] }), rec.lang);
         } else res = await lookup(rec.text, rec.lang);
         if (!res.found) continue;
         const f = glossFields(res);
@@ -1572,7 +1614,7 @@
         const next = Object.assign({}, now, {
           base: f.base, form_tag: f.form_tag, short_gloss: f.short_gloss,
           gloss: now.gloss || f.gloss, entry: now.entry || f.entry,
-        });
+        }, f.meanings && !now.meanings ? { meanings: f.meanings } : {});
         await chrome.storage.local.set({ [key]: Object.assign(next, LombSaved.partsUpdate(next, f)) });
       } catch (e) {}
     }
@@ -1973,9 +2015,9 @@
     if (dictCache.has(key)) return dictCache.get(key);
     const net = { failed: false };
     const groups = await definitions(title, S.audio, net);
-    const res = finishLookup({ found: !!groups.length, phrase: true, term: title, groups, lemma: null, lemmaGroups: [] });
+    const res = await addLocal(finishLookup({ found: !!groups.length, phrase: true, term: title, groups, lemma: null, lemmaGroups: [] }), S.audio);
     if (!res.found && net.failed) res.failed = true;
-    if (!noAnswer(res)) dictCache.set(key, res);
+    if (!noAnswer(res) && !res.late) dictCache.set(key, res);
     return res;
   }
 
@@ -2072,9 +2114,9 @@
   async function refreshSaved() {
     const all = await chrome.storage.local.get(null);
     const entries = Object.entries(all).filter(([k, v]) => k.startsWith('s:') && v);
-    // Nouns saved before v0.13 have no gender yet, compounds saved before v0.15 no parts: let the background add them (once per page load). The list
+    // Nouns saved before v0.13 have no gender yet, compounds saved before v0.15 no parts, and words may have no meaning in the user's language: let the background add them (once per page load). The list
     // redraws by itself when the records change.
-    if (!gendersAsked && entries.some(([, v]) => LombSaved.needsFill(v))) {
+    if (!gendersAsked && entries.some(([, v]) => LombSaved.needsFill(v) || LombSaved.needsMeaning(v, settings.nativeLang))) {
       gendersAsked = true;
       try { chrome.runtime.sendMessage({ type: 'fillGenders' }, () => void chrome.runtime.lastError); } catch (e) { /* stale page */ }
     }
@@ -2128,7 +2170,7 @@
           (n > 1 ? `<span class="lomb-saved-count" title="${esc(tr('side.savedFrom', { n: num(n) }))}">${n}×</span>` : '') +
           `<span class="lomb-saved-lang">${esc(langName(it.lang))}</span>` +
           `<button class="lomb-icon lomb-saved-del" data-del title="${esc(tr('deleteTip', { text: it.text }))}">✕</button></div>` + LombSaved.formNoteHtml(note) +
-        (LombSaved.savedMeaning(it) ? `<div class="lomb-saved-gloss" title="${esc(it.gloss || '')}">${LombSaved.meaningHtml(it)}</div>` : '') +
+        (LombSaved.savedMeaning(it) ? `<div class="lomb-saved-gloss" title="${esc(LombSaved.hoverText(it))}">${LombSaved.meaningHtml(it)}</div>` : '') +
         (open
           ? `<div class="lomb-saved-occs">${occs.map((o, i) => ({ o, i })).reverse().map(({ o, i }) => `<div class="lomb-saved-occ">${occLine(o, i)}</div>`).join('')}</div>`
           : occLine(latest, n - 1)) +

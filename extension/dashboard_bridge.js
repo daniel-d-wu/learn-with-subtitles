@@ -8,9 +8,10 @@
   const post = msg => window.postMessage(msg, location.origin);
   let asked = false;
   async function send() {
-    const all = await chrome.storage.local.get(null);
-    // Nouns saved before v0.13 have no gender yet, and compounds saved before v0.15 no parts: let the background add them (once per page; changes are sent on).
-    if (!asked && Object.entries(all).some(([k, v]) => k.startsWith('s:') && LombSaved.needsFill(v))) {
+    const all = await chrome.storage.local.get(null), native = LombI18n.nativeOf(all.settings, navigator.language);
+    // Nouns saved before v0.13 have no gender yet, and compounds saved before v0.15 no parts,
+    // and words may have no meaning in the user's language yet: let the background add them (once per page; changes are sent on).
+    if (!asked && Object.entries(all).some(([k, v]) => k.startsWith('s:') && (LombSaved.needsFill(v) || LombSaved.needsMeaning(v, native)))) {
       asked = true;
       chrome.runtime.sendMessage({ type: 'fillGenders' }, () => void chrome.runtime.lastError);
     }
@@ -25,6 +26,7 @@
     const next = Object.assign({ enabled: true }, settings, { nativeLang: lang, askLang: false });
     delete next.secondLang;
     await chrome.storage.local.set({ settings: next });
+    chrome.runtime.sendMessage({ type: 'fillMeanings' }, () => void chrome.runtime.lastError);
   }
 
   // Delete one saved word / phrase: every saved record of that language + form (old one-click records too).

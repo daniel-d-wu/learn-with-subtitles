@@ -15,7 +15,10 @@ is exposed to.
 - Keyboard controls for replaying, skipping and pausing line by line.
 
 **In-context dictionary**
-- Hover over any word to pause the video and see its English definition.
+- Hover over any word to pause the video and see what it means. German and Spanish have an offline dictionary with base forms,
+  der/die/das and el/la in color, and an estimated level (A1 to C1+) for each word.
+- Meanings in English, or in German or Spanish if that is your language: from a small dictionary in that language, otherwise
+  translated on your computer by Chrome and marked as machine-translated.
 - Automatic detection of idioms, fixed expressions and slang
   (e.g. *nur Bahnhof verstehen*), highlighted directly in the subtitles.
 - Save words and expressions to a personal list for later review.

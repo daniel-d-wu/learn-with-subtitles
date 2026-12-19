@@ -21,12 +21,14 @@
 // first "Did you mean…?" word that was offered. Both go away when the word is saved again with a meaning.
 //
 // meaning_lang (since v0.17): the language of short_gloss and gloss, "en".
+// meanings (since v0.19, optional): the meaning in the user's language, { <lang>: { short, src, full? } }. src "dict" = from a
+// dictionary in that language, "mt" = machine-translated from short_gloss. short_gloss and gloss stay English.
 //
 // Before schema 4, every click on Save wrote a new s:<uuid> record. migrateSaved() folds those in.
 (function (g) {
   'use strict';
   const SAVED_SCHEMA = 4;
-  const { t, tag } = g.LombI18n;                // texts in the user's language (core/i18n.js, loaded before this file)
+  const I = g.LombI18n, { t, tag } = I;                // texts in the user's language (core/i18n.js, loaded before this file)
   const OCC_FIELDS = ['t', 'vid', 'content_id', 'title', 'exp_id', 'vt', 'cue_idx', 'cue_text', 'source'];
 
   const NOUN_FIELDS = ['gender', 'noun_form', 'noun_base'];
@@ -75,6 +77,7 @@
     if (hasMeaning(out) && out.meaning_lang == null && item.meaning_lang) out.meaning_lang = item.meaning_lang;
     if (hasMeaning(out)) { delete out.not_found; delete out.suggestion; }
     else if (item.not_found) { out.not_found = true; if (item.suggestion) out.suggestion = item.suggestion; }
+    for (const [lang, m] of Object.entries(item.meanings || {})) Object.assign(out, withMeaning(out, Object.assign({ lang }, m)));
     const occs = cur ? cur.occurrences.slice() : [];
     if (!occs.some(o => occId(o) === occId(occ))) occs.push(occurrenceOf(occ));
     occs.sort((a, b) => String(a.t).localeCompare(String(b.t)));
@@ -129,10 +132,29 @@
     return { merged: oldKeys.length, items: Object.keys(write).length };
   }
 
-  // The meaning shown for a saved item: the short gloss, or (until that has been worked out) the full gloss.
-  // The base word is not part of it: see formNote.
+  // ---------- the meaning in the user's language ----------
+  // r.meanings[<the interface language>], or null: then the English meaning is shown.
+  const localMeaning = r => (r && r.meanings && r.meanings[I.lang] && r.meanings[I.lang].short) ? r.meanings[I.lang] : null;
+  // Worth looking for a meaning in language `to`? Not in the language of the word itself.
+  const needsMeaning = (r, to) => !!r && !!to && to !== 'en' && !!r.lang && String(r.lang).split('-')[0].toLowerCase() !== to &&
+    !!(r.short_gloss || r.gloss) && !(r.meanings && r.meanings[to]);
+  // Adds one meaning { lang, short, src, full? }. A dictionary's replaces a machine translation, not the other way round.
+  function withMeaning(rec, m) {
+    const old = rec.meanings || {}, had = old[m.lang];
+    if (!m.short || (had && !(had.src === 'mt' && m.src === 'dict'))) return {};
+    return { meanings: Object.assign({}, old, { [m.lang]: Object.assign({ short: m.short, src: m.src }, m.full ? { full: m.full } : {}) }) };
+  }
+  // Hover text of a meaning: the full definition; for a meaning in the user's language also the English one.
+  function hoverText(r) {
+    const m = localMeaning(r), english = (r && (r.gloss || r.short_gloss)) || '';
+    return !m ? (r && r.gloss) || '' : [m.full, english && t('box.english', { text: english })].filter(Boolean).join('\n');
+  }
+
+  // The meaning shown for a saved item, in the user's language if there is one. Otherwise in English: the short gloss, or
+  // (until that has been worked out) the full gloss. The base word is not part of it: see formNote.
   function savedMeaning(r) {
     if (!r) return '';
+    if (localMeaning(r)) return localMeaning(r).short;
     if (r.short_gloss) return r.short_gloss;
     return String(r.gloss || '').replace(/(?:\.mw-parser-output[^{}]*\{[^{}]*\})+/g, ' ').replace(/\s+/g, ' ').trim();
   }
@@ -164,8 +186,13 @@
   }
   // The meaning as HTML: a compound's is "shopkeeper + bridge" with a small "literal"; a part without a meaning is
   // shown itself, in italics.
-  const meaningHtml = r => !isLiteral(r) ? escHtml(savedMeaning(r))
-    : r.parts.map(p => p.gloss ? escHtml(p.gloss) : `<i>${escHtml(p.word)}</i>`).join(' + ') + ' <small class="lomb-g-note lomb-literal">' + escHtml(t('form.literal')) + '</small>';
+  // In the user's language: marked when it was translated by a machine.
+  const small = text => ` <small class="lomb-g-note lomb-literal">${escHtml(text)}</small>`;
+  function meaningHtml(r) {
+    const m = localMeaning(r), literal = isLiteral(r) ? small(t('form.literal')) : '';
+    if (m) return escHtml(m.short) + literal + (m.src === 'mt' ? small(t('box.machine')) : '');
+    return !literal ? escHtml(savedMeaning(r)) : r.parts.map(p => p.gloss ? escHtml(p.gloss) : `<i>${escHtml(p.word)}</i>`).join(' + ') + literal;
+  }
 
   // The line under a word: what it is a form of, and what it is made of ("pl. of die Krämerbrücke · Krämer + Brücke").
   const formNote = r => !r ? '' : [baseNote(r), isLiteral(r) ? partsLine(r) : ''].filter(Boolean).join(' · ');
@@ -297,5 +324,5 @@
   // Records the background worker can complete from the offline dictionary ({ type: 'fillGenders' }).
   const needsFill = r => needsGender(r) || needsParts(r);
 
-  g.LombSaved = { isLiteral, partsLine, partsFull, partFields, partsUpdate, meaningHtml, needsParts, fillParts, needsFill, nounFields, nounParts, nounHtml, articleOf, elWithF, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formName, formNoteHtml };
+  g.LombSaved = { localMeaning, needsMeaning, withMeaning, hoverText, isLiteral, partsLine, partsFull, partFields, partsUpdate, meaningHtml, needsParts, fillParts, needsFill, nounFields, nounParts, nounHtml, articleOf, elWithF, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formName, formNoteHtml };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

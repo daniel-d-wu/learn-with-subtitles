@@ -25,12 +25,14 @@ function showTexts() {
   showOpts();
   showAsk();
   showSameLang();
+  showTranslator();
   render();
 }
 // ---------- your language ----------
 const optLang = document.getElementById('optLang');
 optLang.innerHTML = Object.entries(LombI18n.LANGS).map(([code, name]) => `<option value="${code}">${name}</option>`).join('');
-const pickLang = async lang => { await setOpts({ nativeLang: lang, askLang: false }); showTexts(); };
+const pickLang = async lang => { await setOpts({ nativeLang: lang, askLang: false }); showTexts(); fillMeanings(); };
+const fillMeanings = () => chrome.runtime.sendMessage({ type: 'fillMeanings' }, () => void chrome.runtime.lastError);
 optLang.onchange = () => pickLang(optLang.value);
 // Asked once after the first install; the browser's language is the highlighted button.
 function showAsk() {
@@ -53,6 +55,45 @@ function showSameLang() {
     });
   });
 }
+// Chrome's on-device translator, for meanings our dictionaries in the user's language do not have (core/meanings.js).
+// The language pack needs a click here. Nothing is shown if this browser has no translator, or once it is downloaded.
+const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
+const mtBox = document.getElementById('mt'), mtText = document.getElementById('mtText'), mtGet = document.getElementById('mtGet');
+const mtPair = lang => ({ sourceLanguage: 'en', targetLanguage: lang });
+let mtBusy = false;
+async function showTranslator() {
+  const lang = settings.nativeLang, name = LombI18n.LANGS[lang];
+  if (mtBusy) return;
+  mtBox.hidden = true;
+  if (lang === 'en' || !('Translator' in self)) return;
+  let state;
+  try { state = await within(Translator.availability(mtPair(lang)), 5000); } catch (e) { return; }
+  if (lang !== settings.nativeLang || mtBusy) return;
+  if (state === 'available') { mtReady(lang); return; }
+  if (state !== 'downloadable' && state !== 'downloading') return;
+  mtText.textContent = t('pop.mtWhy');
+  mtGet.textContent = t('pop.mtGet', { lang: name });
+  mtGet.hidden = mtBox.hidden = false;
+}
+async function mtReady(lang) {
+  const mt = (await chrome.storage.local.get('mt')).mt || {};
+  if (mt[lang]) return;
+  await chrome.storage.local.set({ mt: Object.assign({}, mt, { [lang]: true }) });
+  fillMeanings();
+}
+mtGet.onclick = async () => {
+  const lang = settings.nativeLang, busy = n => { mtText.textContent = t('pop.mtBusy', { n }); };
+  mtBusy = true; mtGet.hidden = true; busy(0);
+  try {
+    const tr = await Translator.create(Object.assign(mtPair(lang), { monitor: m => m.addEventListener('downloadprogress', e => busy(Math.round(e.loaded * 100))) }));
+    tr.destroy();
+    await mtReady(lang);
+    mtBusy = false; mtBox.hidden = true;
+  } catch (e) {
+    console.warn('Lomb: translator download failed', e);
+    mtBusy = false; mtText.textContent = t('pop.mtFail'); mtGet.hidden = false;
+  }
+};
 chrome.storage.onChanged.addListener((changes, area) => {
   const now = area === 'local' && changes.settings && changes.settings.newValue;
   if (!now || !now.nativeLang || now.nativeLang === settings.nativeLang) return;

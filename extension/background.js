@@ -2,7 +2,7 @@
 // Fetches dictionary entries from English Wiktionary for the hover dictionary and the expression (idiom) list.
 // Only builds Wiktionary URLs itself (never fetches an arbitrary URL from a page).
 
-importScripts('core/i18n.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/dict.js', 'core/levels.js');
+importScripts('core/i18n.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/dict.js', 'core/levels.js', 'core/meanings.js');
 
 // Offline dictionary (dict/<lang>/, see core/dict.js): files shipped inside the extension, read on demand.
 const dict = LombDict.create(path => fetch(chrome.runtime.getURL('dict/' + path)).then(r => {
@@ -28,8 +28,43 @@ function levelOf(list, word, res) {
 // The answer to { type: 'dict' }: the lookup, the word's level, and "Did you mean…?" words when nothing was found.
 async function answer(lang, word, line) {
   const [res, list] = await Promise.all([dict.lookup(lang, word, line), levelsFor(lang)]);
-  return Object.assign({}, res, { level: levelOf(list, word, res), suggest: res.available && !res.found ? await dict.suggest(lang, word) : [] });
+  return meanings.addTo(Object.assign({}, res, { level: levelOf(list, word, res), suggest: res.available && !res.found ? await dict.suggest(lang, word) : [] }), lang, await nativeLang());
 }
+
+// ---------- meanings in the user's language (core/meanings.js) ----------
+const nativeLang = async () => LombI18n.nativeOf((await chrome.storage.local.get('settings')).settings || { nativeLang: 'en' }, navigator.language);
+// Chrome's on-device translator runs in a hidden page (translate/translate.html). Storage: mt = { es: true } for the languages
+// downloaded in the popup, m:<lang>:<English text> = a translation, so that each meaning is translated once.
+const MT_KEY = 'mt', translating = new Map();
+function translate(text, to) {
+  const key = `m:${to}:${text}`;
+  if (!translating.has(key)) translating.set(key, translateNew(key, text, to).catch(() => null).finally(() => translating.delete(key)));
+  return translating.get(key);
+}
+async function translateNew(key, text, to) {
+  const stored = await chrome.storage.local.get([key, MT_KEY]);
+  if (stored[key]) return stored[key];
+  if (!(stored[MT_KEY] || {})[to] || !chrome.offscreen) return null;
+  await openTranslator();
+  const r = await new Promise(done => chrome.runtime.sendMessage({ type: 'mt', text, to }, x => done(chrome.runtime.lastError ? null : x)));
+  if (r && r.gone) await chrome.storage.local.set({ [MT_KEY]: Object.assign({}, stored[MT_KEY], { [to]: false }) });   // Chrome removed the language pack: the popup offers it again
+  if (!r || !r.text) return null;
+  await chrome.storage.local.set({ [key]: r.text });
+  return r.text;
+}
+let opening = null;
+async function openTranslator() {
+  if (await chrome.offscreen.hasDocument()) return;
+  opening = opening || chrome.offscreen.createDocument({ url: 'translate/translate.html', reasons: ['WORKERS'],
+    justification: 'Runs the built-in on-device translator, which is not available in a service worker.' }).finally(() => { opening = null; });
+  await opening;
+}
+const meanings = LombMeanings.create({ dict, translate });
+// Saved words that have no meaning in the user's language yet. One run at a time; a later call waits and runs again.
+let filling = Promise.resolve();
+const fillMeanings = () => filling = filling.then(async () => meanings.fillSaved(chrome.storage.local, await nativeLang()))
+  .then(r => { if (r.filled) console.log(`Lomb: added meanings in the user's language to ${r.filled} saved words`); })
+  .catch(e => console.warn('Lomb: adding meanings failed', e));
 
 // Saved words: fold old one-record-per-click saves (s:<uuid>) into one record per word form.
 // Runs on install, on every extension reload/update and on browser start, and when YouTube or the dashboard opens
@@ -46,7 +81,8 @@ const runMigration = () => LombSaved.migrateSaved(chrome.storage.local)
   // And the parts of compounds saved before v0.15 (Krämer + Brücke).
   .then(() => LombSaved.fillParts(chrome.storage.local, dict.lookup))
   .then(r => { if (r.filled) console.log(`Lomb: added the parts of ${r.filled} saved words`); })
-  .catch(e => console.warn('Lomb: adding word parts failed', e));
+  .catch(e => console.warn('Lomb: adding word parts failed', e))
+  .then(() => { fillMeanings(); });
 chrome.runtime.onInstalled.addListener(migrate);
 // The user's language (settings.nativeLang, since v0.17). A new install starts with the browser's language and the popup asks
 // once (askLang); an update keeps the language of the second subtitle line (secondLang), which was English unless changed.
@@ -80,6 +116,15 @@ const URLS = {
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg && msg.type === 'fillGenders') {     // the page redraws when the records change (storage.onChanged)
     migrate().then(() => sendResponse({ ok: true }));
+    return true;
+  }
+  // The language was changed, a word was saved without a meaning in it, or the translator was downloaded.
+  if (msg && msg.type === 'fillMeanings') { fillMeanings().then(() => sendResponse({ ok: true })); return true; }
+  if (msg && msg.type === 'mtIdle') { if (chrome.offscreen) chrome.offscreen.closeDocument().catch(() => {}); return; }
+  // The meaning of one word or expression that was not looked up in the offline dictionary.
+  if (msg && msg.type === 'local' && /^[a-z]{2,3}$/.test(msg.lang || '') && typeof msg.word === 'string' && msg.word.length <= 200 && typeof msg.gloss === 'string') {
+    nativeLang().then(to => meanings.addTo({ uses: [{ word: msg.word, pos: String(msg.pos || '').toLowerCase(), gloss: msg.gloss.slice(0, 300) }] }, msg.lang, to))
+      .then(r => sendResponse({ local: r.uses[0].local || null, late: !!r.late })).catch(() => sendResponse({}));
     return true;
   }
   if (msg && msg.type === 'dict' && /^[a-z]{2,3}$/.test(msg.lang || '') && typeof msg.word === 'string' && msg.word.length <= 80) {

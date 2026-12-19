@@ -18,6 +18,11 @@
   const STRINGS = {
     // ---------- shared ----------
     'yourLang': ['Your language', 'Deine Sprache', 'Tu idioma'],
+    'colors': ['Colors', 'Farben', 'Colores'],
+    'colors.gender': ['Gender colors', 'Genusfarben', 'Colores por género'],
+    'colors.custom': ['Custom', 'Eigene Farben', 'Personalizado'],
+    'colors.none': ['No colors', 'Keine Farben', 'Sin colores'],
+    'colors.soon': ['coming soon', 'kommt bald', 'próximamente'],
     'unknownLang': ['Unknown language', 'Unbekannte Sprache', 'Idioma desconocido'],
     'undo': ['Undo', 'Rückgängig', 'Deshacer'],
     'deleted': ['Deleted “{text}”', '„{text}“ gelöscht', 'Se eliminó «{text}»'],
@@ -341,6 +346,10 @@
       'Spanish nouns: {el}, {la}. {agua} is feminine: the color shows the gender. Genders from {wiktionary} ({license}).',
       'Spanische Substantive: {el}, {la}. {agua} ist feminin: Die Farbe zeigt das Genus. Genusangaben aus {wiktionary} ({license}).',
       'Sustantivos españoles: {el}, {la}. {agua} es femenino: el color muestra el género. Géneros de {wiktionary} ({license}).'],
+    'html.d.nounsPlain': [
+      'Genders of nouns from {wiktionary} ({license}).',
+      'Genusangaben der Substantive aus {wiktionary} ({license}).',
+      'Géneros de los sustantivos de {wiktionary} ({license}).'],
     'html.d.levels': [
       'Levels are estimates from word frequency (wordfreq, CC BY-SA 4.0): {link}.',
       'Die Niveaus sind Schätzungen nach der Worthäufigkeit (wordfreq, CC BY-SA 4.0): {link}.',

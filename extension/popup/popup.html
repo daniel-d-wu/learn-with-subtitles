@@ -34,6 +34,14 @@
   button { flex: 1; padding: 7px; border-radius: 16px; border: 1px solid #ccc; background: #fff; cursor: pointer; font: 500 12px Roboto, Arial, sans-serif; }
   button.primary { background: #1a73e8; border-color: #1a73e8; color: #fff; }
   .muted { color: #606060; }
+  .colors { display: block; }
+  .colors > b { display: block; margin-bottom: 4px; font-weight: 400; }
+  .lomb-color-opt { display: flex; align-items: center; gap: 5px; padding: 2px 0; cursor: pointer; }
+  .lomb-color-opt[data-off] { color: #8a8a8a; cursor: default; }
+  .lomb-color-opt input { margin: 2px 2px 2px 0; }
+  .lomb-color-opt small { margin-left: 4px; font-size: 12px; } .lomb-color-opt small i { font-weight: 500; }
+  .lomb-color-opt[data-off] small { font-size: 11px; }
+  .lomb-c-m { color: #2563eb; } .lomb-c-f { color: #dc2626; } .lomb-c-n { color: #15803d; }
   .same { margin: 0 0 10px; font-size: 12px; color: #606060; }
   .ask { background: #e8f0fe; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
   .ask h2 { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: #0f0f0f; text-transform: none; letter-spacing: 0; }
@@ -58,6 +66,7 @@
   <div class="opts">
     <label class="opt"><span data-i18n="yourLang"></span> <select id="optLang"></select></label>
   </div>
+  <div class="opts colors" role="radiogroup" aria-labelledby="colorsLabel"><b id="colorsLabel" data-i18n="colors"></b><div id="colors"></div></div>
   <div class="opts">
     <label class="opt"><span data-i18n="pop.video"></span>
       <select id="optVideo">
@@ -102,6 +111,7 @@
     <p class="muted" id="note"></p>
   </div>
   <script src="../core/i18n.js"></script>
+  <script src="../core/colors.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

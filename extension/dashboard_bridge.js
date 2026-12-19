@@ -1,8 +1,8 @@
 // Runs only on the dashboard page (GitHub Pages; its source is dashboard/ at the repo root). Hands the page the records kept in
 // chrome.storage so it can show them, and lets the page delete (and undo deleting) a saved word or phrase.
 // Nothing is sent anywhere else: the page runs in this browser and has no server.
-// It also passes on the user's language (settings.nativeLang), and stores it when it is changed on the page.
-// core/i18n.js and core/saved.js are loaded before this file (LombI18n, LombSaved).
+// It also passes on the user's language (settings.nativeLang) and the color theme (settings.colorTheme), and stores them when they
+// are changed on the page. core/i18n.js, core/saved.js and core/colors.js are loaded before this file.
 (() => {
   const KEEP = ['x:', 't:', 'l:', 's:'];
   const post = msg => window.postMessage(msg, location.origin);
@@ -19,7 +19,12 @@
     post({ __lomb: 'data', records, canEdit: true, settings: shared(all.settings) });
   }
   // The settings the page shows.
-  const shared = settings => ({ nativeLang: LombI18n.nativeOf(settings, navigator.language) });
+  const shared = settings => ({ nativeLang: LombI18n.nativeOf(settings, navigator.language), colorTheme: LombColors.themeOf(settings) });
+  async function setColors(theme) {
+    if (!LombColors.isTheme(theme)) return;
+    const settings = (await chrome.storage.local.get('settings')).settings || {};
+    await chrome.storage.local.set({ settings: Object.assign({ enabled: true }, settings, { colorTheme: theme }) });
+  }
   async function setLang(lang) {
     if (!LombI18n.isLang(lang)) return;
     const settings = (await chrome.storage.local.get('settings')).settings || {};
@@ -61,6 +66,7 @@
     else if (m.__lomb === 'delete') del(m.lang, m.text);
     else if (m.__lomb === 'restore') restore(m.entries);
     else if (m.__lomb === 'setLang') setLang(m.lang);
+    else if (m.__lomb === 'setColors') setColors(m.theme);
   });
   // Keep the page in step with changes (a delete here, or a save in a YouTube tab).
   let t = 0;

@@ -720,9 +720,11 @@
     const key = S.audio + '|phrase|' + text.toLowerCase();
     if (phraseCache.has(key)) return Promise.resolve(phraseCache.get(key));
     const fail = () => finishLookup({ found: false, phrase: true, term: text, groups: [], lemma: null, lemmaGroups: [] });
-    return definitions(text, S.audio).then(groups => {
+    const net = { failed: false };
+    return definitions(text, S.audio, net).then(groups => {
       const res = finishLookup({ found: !!groups.length, phrase: true, term: text, groups, lemma: null, lemmaGroups: [] });
-      phraseCache.set(key, res);
+      if (!res.found && net.failed) res.failed = true;
+      if (!noAnswer(res)) phraseCache.set(key, res);
       return res;
     }, fail);
   }
@@ -761,7 +763,7 @@
       pick.tip.innerHTML = renderDefinition(text, res, false) + buttons;
       placeTip(pickAnchor(), pick.tip);
       const btn = pick.tip.querySelector('[data-pick="save"]');
-      btn.disabled = false;
+      btn.disabled = !!res.stale;
       syncSaveBtn(btn, pickSave());
     });
   }
@@ -817,6 +819,13 @@
   const htmlText = h => nodeText(new DOMParser().parseFromString(`<div>${h || ''}</div>`, 'text/html').body);
   const { FORM_OF } = LombGloss;
 
+  // When the extension is reloaded or updated, pages that were already open lose their connection to it until
+  // they are refreshed: no lookups, no saving, no logging.
+  const isStale = () => { try { return !chrome.runtime.id; } catch (e) { return true; } };
+  // A lookup that got no answer (not the same as "no entry"): never remembered, so the next try asks again.
+  //   res.stale = this page must be refreshed, res.failed = the dictionary could not be reached
+  const noAnswer = res => { if (!res.found && isStale()) res.stale = true; return !!(res.stale || res.failed); };
+
   // Look a word up: the offline dictionary first (core/dict.js, in the background worker; instant), live
   // Wiktionary when the language has no offline dictionary or the word is not in it.
   // line: the subtitle line the word is in (for "Ich halte mich ran." -> ranhalten).
@@ -828,7 +837,7 @@
     const off = await offlineLookup(word, lang, line);
     const res = off && off.found ? fromOffline(off) : Object.assign({}, await lookupLive(word, lang));
     res.level = (off && off.level) || null;    // how common the word is (core/levels.js)
-    dictCache.set(key, res);
+    if (!noAnswer(res)) dictCache.set(key, res);
     return res;
   }
   const offlineLookup = (word, lang, line) => new Promise(done => {
@@ -863,9 +872,10 @@
     const key = lang + '|' + word;
     if (dictCache.has(key)) return dictCache.get(key);
     const tries = [...new Set([word, word.toLowerCase(), word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()])];
+    const net = { failed: false };
     let res = { found: false, term: word, groups: [], lemma: null, lemmaGroups: [] };
     for (const t of tries) {
-      const groups = await definitions(t, lang);
+      const groups = await definitions(t, lang, net);
       if (groups.length) { res = { found: true, term: t, groups, lemma: null, lemmaGroups: [] }; break; }
     }
     // "kommt" = "third-person singular present of kommen": also show "kommen".
@@ -881,7 +891,8 @@
       }
     }
     finishLookup(res);
-    dictCache.set(key, res);
+    if (!res.found && net.failed) res.failed = true;
+    if (!noAnswer(res)) dictCache.set(key, res);
     return res;
   }
   // The base word's meaning is shown when the word has no meaning of its own (only form-of lines and
@@ -896,8 +907,8 @@
   }
   const meaningOf = res => res && res.found ? res.short : '';
 
-  // -> [{ pos, defs: [{ text, link }] }]
-  async function definitions(term, lang) {
+  // -> [{ pos, defs: [{ text, link }] }]; net.failed is set when Wiktionary gave no answer at all
+  async function definitions(term, lang, net = {}) {
     const r = await wikt('def', term);
     if (r.status === 200) {
       try {
@@ -912,7 +923,7 @@
     if (r.status === 404) return [];
     // Fallback: read the language's section from the full page HTML.
     const h = await wikt('html', term);
-    if (h.status !== 200) return [];
+    if (h.status !== 200) { if (h.status !== 404) net.failed = true; return []; }
     return parsePageHtml(h.body, langName(lang));
   }
 
@@ -948,7 +959,12 @@
     return groups;
   }
 
-  const NOT_FOUND = '<div class="lomb-tip-muted">No entry found in the dictionary.</div>';
+  const missHtml = res => res.stale
+    ? '<div class="lomb-tip-muted">Lomb was updated. Refresh this page to use the dictionary again.</div><button class="lomb-icon lomb-refresh" data-lomb-refresh>↻ Refresh page</button>'
+    : `<div class="lomb-tip-muted">${res.failed ? 'The dictionary could not be reached. Try again in a moment.' : 'No entry found in the dictionary.'}</div>`;
+  document.addEventListener('click', e => {
+    if (e.target.closest && e.target.closest('[data-lomb-refresh]')) { e.stopPropagation(); location.reload(); }
+  }, true);
   const wiktLink = page => `<a class="lomb-tip-src" href="https://en.wiktionary.org/wiki/${encodeURIComponent(page)}#${encodeURIComponent(langName(S.audio).replace(/ /g, '_'))}" target="_blank" rel="noopener">Wiktionary</a>`;
   // "past of gehen": shown once under the word when it is the same for every reading of it. Otherwise
   // (lange = long, or a form of lang, or of langen) each reading's line says it.
@@ -979,8 +995,8 @@
 
   // Hover bubbles (video and sidebar) and the video phrase box.
   function renderDefinition(word, res, withSave) {
-    const saveBtn = withSave ? `<button class="lomb-save" data-save>☆ Save</button>` : '';
-    if (!res.found) return headWord(word, res) + NOT_FOUND + saveBtn;
+    const saveBtn = withSave && !res.stale ? `<button class="lomb-save" data-save>☆ Save</button>` : '';
+    if (!res.found) return headWord(word, res) + missHtml(res) + saveBtn;
     if (res.uses) {
       return headWord(res.term, res) + usesHtml(res) +
         `<div class="lomb-tip-foot">${saveBtn}${wiktLink(pageOf(res))}</div>`;
@@ -1014,7 +1030,7 @@
   // Sidebar box (a clicked word, or a phrase being picked): the word and its meaning line(s) only.
   // The rest (form, numbered definitions, Wiktionary link) waits behind "More" (see moreToggle).
   function renderCompact(word, res) {
-    if (!res.found) return `<div class="lomb-tip-word">${esc(word)}</div>` + NOT_FOUND;
+    if (!res.found) return `<div class="lomb-tip-word">${esc(word)}</div>` + missHtml(res);
     const more = `<div class="lomb-def-more" hidden>${definitionDetails(res)}</div>`;
     if (res.uses) return headWord(word, res) + usesHtml(res) + more;
     const senses = (res.useLemma ? res.lemmaGroups : res.groups).flatMap(g => g.defs);
@@ -1027,7 +1043,7 @@
 
   // Each lookup is logged: looked-up words are a signal of unknown words.
   function logLookup(word, res, cueIdx, source) {
-    if (!S.exp) return;
+    if (!S.exp || res.stale || res.failed || isStale()) return;
     const v = getVideo();
     const vt = v ? r3(v.currentTime) : null;
     const i = cueIdx != null ? cueIdx : -1;
@@ -1793,7 +1809,7 @@
       panelSel.style.display = '';
       applyTab();
       const btn = panelSel.querySelector('[data-spick="save"]');
-      btn.disabled = false;
+      btn.disabled = !!res.stale;
       syncSaveBtn(btn, spickSave());
     });
   }
@@ -1827,9 +1843,11 @@
   async function lookupExpr(title) {
     const key = S.audio + '|expr|' + title;
     if (dictCache.has(key)) return dictCache.get(key);
-    const groups = await definitions(title, S.audio);
+    const net = { failed: false };
+    const groups = await definitions(title, S.audio, net);
     const res = finishLookup({ found: !!groups.length, phrase: true, term: title, groups, lemma: null, lemmaGroups: [] });
-    dictCache.set(key, res);
+    if (!res.found && net.failed) res.failed = true;
+    if (!noAnswer(res)) dictCache.set(key, res);
     return res;
   }
 
@@ -1843,7 +1861,7 @@
       ? `<div class="lomb-tip-form">Expression in this line: “${esc(S.sel.text)}”</div>` : '';
     const partOf = S.sel.expr && S.sel.expr.isConnected ? exprLink(S.sel.expr.dataset.title, 'data-sel="expr"') : '';
     panelSel.innerHTML = note + body +
-      `<div class="lomb-sel-btns"><button class="lomb-save" data-sel="save"${res ? '' : ' disabled'}>☆ Save</button>` +
+      `<div class="lomb-sel-btns"><button class="lomb-save" data-sel="save"${res && !res.stale ? '' : ' disabled'}>☆ Save</button>` +
       `<button class="lomb-icon" data-sel="clear">Close</button>${moreToggle(res)}</div>` + partOf;
     if (res) syncSaveBtn(panelSel.querySelector('[data-sel="save"]'), selSave());
     applyTab();

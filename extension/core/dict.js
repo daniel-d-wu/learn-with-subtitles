@@ -24,7 +24,7 @@
     const chunks = new Map();                  // "lang/NNN" -> Promise(object), most recently used last
 
     function getIndex(lang) {
-      if (!index.has(lang)) index.set(lang, loadJson(`${lang}/index.json`).catch(() => null));
+      if (!index.has(lang)) index.set(lang, loadJson(`${lang}/index.json`).catch(() => { index.delete(lang); return null; }));
       return index.get(lang);
     }
     async function probe(lang, key) {
@@ -37,7 +37,7 @@
       const id = `${lang}/${String(at).padStart(3, '0')}`;
       let p = chunks.get(id);
       if (p) chunks.delete(id);                // move to the end (most recently used)
-      else p = loadJson(`${id}.json`).catch(() => ({}));
+      else p = loadJson(`${id}.json`).catch(() => { chunks.delete(id); return {}; });   // not remembered: the next lookup tries again
       chunks.set(id, p);
       if (chunks.size > MAX_CHUNKS) chunks.delete(chunks.keys().next().value);
       return (await p)[k] || null;

@@ -974,6 +974,7 @@
   // Then the word's level (A1 … C1+), and under it what it is a form of.
   const headWord = (word, res) => `<div class="lomb-tip-word">${LombSaved.nounHtml(word, res.uses && LombSaved.nounFields(res.uses[0]), true)}${LombLevels.badge(res.level)}</div>` +
     LombSaved.formNoteHtml(sharedNote(res));
+  LombLevels.hoverCards(document, () => document.documentElement.hasAttribute('dark'));            // the card shown when hovering over a level badge
   const pageOf = res => res.uses ? (res.uses[0].base || res.term) : (res.useLemma ? res.lemma : res.term);
 
   // Hover bubbles (video and sidebar) and the video phrase box.
@@ -1526,14 +1527,14 @@
       const sp = e.target.closest('[data-spick]');
       if (sp) {
         if (sp.dataset.spick === 'clear') clearSpick();
-        else if (spick.res && !sp.disabled) saveSpick(sp);
+        else if (spick.res && !sp.disabled && !boxJustOpened()) saveSpick(sp);
         return;
       }
       const b = e.target.closest('[data-sel]');
       if (!b) return;
       if (b.dataset.sel === 'clear') clearSel(true);
       if (b.dataset.sel === 'expr' && S.sel && S.sel.expr && S.sel.expr.isConnected) { selectItem(S.sel.expr); return; }
-      if (b.dataset.sel === 'save' && S.sel && !b.disabled) saveAndMark(b, selSave());
+      if (b.dataset.sel === 'save' && S.sel && !b.disabled && !boxJustOpened()) saveAndMark(b, selSave());
     });
     panelSaved.addEventListener('click', e => {
       if (e.target.closest('[data-undo]')) { undoDelete(); return; }
@@ -1707,12 +1708,17 @@
   // Same idea as the overlay picks (words from any lines, kept as { cue, wi, word }): the box
   // above the transcript shows the phrase, its lookup and Save.
   const spick = { items: [], res: null, paused: false, seq: 0 };
+  // The box opens above the transcript and pushes its lines down, so its Save button can appear right where a
+  // word was just clicked. A double-click, or a quick click on the next word, must not save: Save waits a moment.
+  let boxAt = -1e9;
+  const boxJustOpened = () => performance.now() - boxAt < 700;
   const spickText = () => itemsText(spick.items);
   const spickSave = () => itemsSave(spick.items, spick.res, 'sidebar-phrase');
 
   function toggleSpick(span) {
     const row = span.closest('.lomb-row');
     if (!row) return;
+    boxAt = performance.now();
     const seeded = !spick.items.length && seedFromSel();
     const first = !spick.items.length;
     // Shift-clicking the word that was just clicked only turns it into the phrase's first word.
@@ -1796,6 +1802,7 @@
   // Shows its definition in a box above the transcript, with Save.
   async function selectItem(el) {
     if (spick.items.length) clearSpick();       // a plain click ends a phrase being picked
+    boxAt = performance.now();
     const row = el.closest('.lomb-row');
     const i = Number(row.dataset.i);
     const isExpr = el.classList.contains('lomb-ex');

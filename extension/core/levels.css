@@ -1,0 +1,33 @@
+/* The card that opens when you hover over a level badge (LombLevels.hoverCards in levels.js).
+   Shared: loaded by the extension on YouTube, and copied next to the dashboard by the publish workflow. */
+.lomb-lvtip {
+  --ink: #1d1d1b; --soft: #63635e; --line: #e6e6e1; --fill: #f3f3f0; --card: #fff;
+  position: fixed; z-index: 2147483647; box-sizing: border-box; width: 350px; max-width: calc(100vw - 16px); padding: 20px 22px 18px;
+  border: 1px solid var(--line); border-radius: 22px; background: var(--card); color: var(--ink);
+  font: 400 14px/1.45 "Roboto", "Segoe UI", "Arial", sans-serif; text-align: left; white-space: normal; letter-spacing: 0;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .24), 0 3px 10px rgba(0, 0, 0, .08); pointer-events: none;
+  transform-origin: var(--arrow, 50%) top; animation: lomb-lvtip-in .18s cubic-bezier(.2, .9, .3, 1.2);
+}
+.lomb-lvtip.above { transform-origin: var(--arrow, 50%) bottom; }
+.lomb-lvtip.dark { --ink: #f1f3f4; --soft: #a9aeb6; --line: #43474e; --fill: #34383e; --card: #26292e; }
+.lomb-lvtip::after {
+  content: ""; position: absolute; left: var(--arrow, 50%); top: -8px; width: 14px; height: 14px; margin-left: -7px; box-sizing: border-box;
+  background: inherit; border: solid var(--line); border-width: 1px 0 0 1px; border-radius: 3px 0 0 0; transform: rotate(45deg);
+}
+.lomb-lvtip.above::after { top: auto; bottom: -8px; border-width: 0 1px 1px 0; border-radius: 0 0 3px 0; }
+.lomb-lvtip-head { display: flex; align-items: center; gap: 13px; }
+.lomb-lvtip-big { flex: none; min-width: 58px; padding: 9px 11px; box-sizing: border-box; border-radius: 14px; background: var(--ink); color: var(--card);
+  font-size: 20px; font-weight: 700; line-height: 1.2; text-align: center; }
+.lomb-lvtip-name { display: block; font-size: 17px; font-weight: 700; line-height: 1.25; }
+.lomb-lvtip-sub { display: block; color: var(--soft); font-size: 13px; }
+.lomb-lvtip-est { margin-left: auto; padding: 2px 9px; border: 1px dashed var(--soft); border-radius: 999px; color: var(--soft); font-size: 12px; }
+.lomb-lvtip-scale { display: flex; gap: 4px; margin: 16px 0 14px; }
+.lomb-lvtip-scale span { flex: 1; border-radius: 999px; background: var(--fill); color: var(--soft); font-size: 12px; line-height: 24px; text-align: center; }
+.lomb-lvtip-scale span.on { background: var(--ink); color: var(--card); font-weight: 700; }
+.lomb-lvtip-why { margin: 0 0 8px; }
+.lomb-lvtip-row { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-top: 1px solid var(--line); }
+.lomb-lvtip-row span { flex: none; color: var(--soft); }
+.lomb-lvtip-row b { font-weight: 600; text-align: right; }
+.lomb-lvtip-foot { margin: 0; padding-top: 10px; border-top: 1px solid var(--line); color: var(--soft); font-size: 12px; }
+@keyframes lomb-lvtip-in { from { opacity: 0; transform: scale(.94); } }
+@media (prefers-reduced-motion: reduce) { .lomb-lvtip { animation: none; } }

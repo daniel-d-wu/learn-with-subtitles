@@ -27,11 +27,19 @@ check('Krämerbrücke: estimated from Brücke, one group up', compound && compou
   groups.indexOf(compound.group) === groups.indexOf(bridge.group) + 1, compound);
 const only = at('qwrtz', { known: true });
 check('in the dictionary, not in the list: C1+', only && only.group === 'C1+' && only.source === 'dictionary_only', only);
-const { title, badge } = globalThis.LombLevels, lamp = at('Lampe');
+const { title, badge, cardHtml } = globalThis.LombLevels, lamp = at('Lampe');
 check('hover text: ranked', /^B1\.2 · rank \d,\d{3}$/.test(title(lamp)), title(lamp));
 check('hover text: estimated from a compound', title(compound) === "B1.1 · estimated from Brücke. This word isn't in our frequency list", title(compound));
 check('hover text: dictionary only', title(only) === 'C1+ · estimated: not in our frequency list', title(only));
 check('dashed badge for estimates only', [compound, only].every(l => badge(l).includes('lomb-lv-est')) && !badge(lamp).includes('lomb-lv-est'));
+const card = l => cardHtml(l).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+check('hover card: ranked', card(lamp).startsWith('B1.2 Fairly common Intermediate A1 A2 B1 B2 C1+ Rank #3,695 most common How often once every 60,000 words Level B1.2 words 2,801 to 4,000 Based on'), card(lamp));
+check('hover card: a form names its base word', /Base word gehen, all forms together/.test(card(at('ging'))) && !/Base word/.test(card(at('gehen'))), card(at('ging')));
+check('hover card: basic words above the A1 ranks', /Level A1 basic word, always A1/.test(card(at('desto'))), card(at('desto')));
+check('hover card: last level has no end', /Level C1\+ words above 8,000/.test(card(at('Joghurt'))), card(at('Joghurt')));
+check('hover card: estimates say so', /Estimate .*last part, Brücke , plus one step\. Rank of Brücke #1,394/.test(card(compound)) && /Estimate .*probably rare\./.test(card(only)), [card(compound), card(only)]);
+check('hover card: the user\'s own history', /You heard it 5 times in 2 videos/.test(card(Object.assign({}, lamp, { you: '5 times in 2 videos' }))));
+check('no browser tooltip on the badge', !/ title=/.test(badge(lamp)), badge(lamp));
 check('no "≈" in a badge or hover text', ![lamp, compound, only].some(l => /≈/.test(badge(l))));
 check('the base word from the dictionary helps', (at('xging', { base: 'gehen' }) || {}).base === 'gehen', at('xging', { base: 'gehen' }));
 

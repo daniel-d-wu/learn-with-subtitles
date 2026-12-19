@@ -53,10 +53,12 @@
   .lomb-g-m { color: var(--g-m); } .lomb-g-f { color: var(--g-f); }
   .lomb-g-n { color: var(--g-n); } .lomb-g-x { color: var(--g-x); }
   .lomb-g-note { font-size: 11px; font-weight: 400; color: var(--muted); }
+  .lomb-form-note { white-space: normal; }                      /* its own line under the word: "past of gehen" */
   .tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 999px; background: var(--bg);
          border: 1px solid var(--line); color: var(--muted); }
   .lomb-lv { display: inline-block; font-size: 11px; font-weight: 500; padding: 0 6px; border-radius: 4px; border: 1px solid var(--line);
              color: var(--ink); white-space: nowrap; cursor: help; }
+  .lomb-lv-est { border-style: dashed; }                        /* estimated: the word is not in the frequency list */
   .more { text-align: center; padding: 12px; }
   .empty { padding: 48px 24px; text-align: center; color: var(--muted); }
   .empty h2 { color: var(--ink); font-size: 16px; margin: 0 0 8px; }
@@ -161,6 +163,8 @@
     return { gender: m[1] === 'p' ? 'pl' : m[1].split('').join('|'),
              noun_form: m[2] ? (m[2] === '+' ? 'plural' : 'case') : null, noun_base: m[3] || null };
   }
+  // A saved item with its noun fields filled in: for the note under the word ("past of gehen", "pl. of das Haus").
+  const withNoun = s => Object.assign({}, s, savedNoun(s));
   const nounCsv = f => [LombSaved.nounParts(f).article, (f && f.gender) || ''];
   fetch('data/genders_de.json').then(r => r.ok ? r.json() : null)
     .then(j => { if (j && j.words) { genders = j.words; if (D) render(); } })
@@ -177,7 +181,7 @@
   }
   const wordLevel = w => levelOf(w.lower), savedLevel = s => s.phrase ? null : levelOf(s.text);
   const levelCell = l => `<td>${LombLevels.badge(l)}</td>`;
-  const levelCsv = l => l ? [(l.approx ? '≈' : '') + l.group, l.band, l.base, l.rank] : ['', '', '', ''];
+  const levelCsv = l => l ? [l.group, l.band, l.source, l.base, l.rank] : ['', '', '', '', ''];
   const levelOk = l => !V.level || (l ? l.band : 'none') === V.level;
   // Most common first (dir 1) or last (dir -1); words without a level always at the end.
   const byLevel = (a, b, dir) => a && b ? (a.sort - b.sort) * dir : (a ? 0 : 1) - (b ? 0 : 1);
@@ -343,7 +347,7 @@
         (canEdit ? '<th></th>' : '') + '</tr>';
       const r = rowsSaved();
       body.innerHTML = r.length ? r.map((s, i) => `<tr>
-        <td class="w">${LombSaved.nounHtml(s.text, savedNoun(s))}${s.phrase ? ' <span class="tag">phrase</span>' : ''}</td>${lv ? levelCell(savedLevel(s)) : ''}
+        <td class="w">${LombSaved.nounHtml(s.text, savedNoun(s), true)}${s.phrase ? ' <span class="tag">phrase</span>' : ''}${LombSaved.formNoteHtml(LombSaved.formNote(withNoun(s)))}</td>${lv ? levelCell(savedLevel(s)) : ''}
         <td title="${esc(s.gloss || '')}">${esc(LombSaved.savedMeaning(s))}</td>
         <td class="n">${s.save_count > 1 ? s.save_count + '×' : '1'}</td>
         <td>${esc(s.saved_on || '')}</td>
@@ -407,10 +411,10 @@
   $('csv').onclick = () => {
     const cell = v => /[",\n]/.test(String(v ?? '')) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v ?? '');
     let rows;
-    if (V.tab === 'words') rows = [['word', 'article', 'gender', 'level_group', 'level_band', 'base', 'base_rank', 'language', 'times_heard', 'videos', 'first_heard', 'last_heard', 'looked_up', 'saved', 'last_line'],
+    if (V.tab === 'words') rows = [['word', 'article', 'gender', 'level_group', 'level_band', 'level_source', 'base', 'base_rank', 'language', 'times_heard', 'videos', 'first_heard', 'last_heard', 'looked_up', 'saved', 'last_line'],
       ...rowsWords().map(w => [w.display, ...nounCsv(wordNoun(w)), ...levelCsv(wordLevel(w)), w.lang, w.heard, w.videos, w.first, w.last, w.looked, w.saved, w.example])];
-    else rows = [['text', 'article', 'gender', 'level_group', 'level_band', 'base', 'base_rank', 'language', 'meaning', 'full_definition', 'times_saved', 'first_saved', 'last_saved', 'latest_line', 'latest_video'],
-      ...rowsSaved().map(s => [s.text, ...nounCsv(savedNoun(s)), ...levelCsv(savedLevel(s)), s.lang, LombSaved.savedMeaning(s), s.gloss, s.save_count, s.first_saved, s.last_saved, s.cue_text, s.title])];
+    else rows = [['text', 'article', 'gender', 'form', 'level_group', 'level_band', 'level_source', 'base', 'base_rank', 'language', 'meaning', 'full_definition', 'times_saved', 'first_saved', 'last_saved', 'latest_line', 'latest_video'],
+      ...rowsSaved().map(s => [s.text, ...nounCsv(savedNoun(s)), LombSaved.formName(withNoun(s)), ...levelCsv(savedLevel(s)), s.lang, LombSaved.savedMeaning(s), s.gloss, s.save_count, s.first_saved, s.last_saved, s.cue_text, s.title])];
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.map(cell).join(',')).join('\n')], { type: 'text/csv' }));
     a.download = V.tab === 'words' ? 'my_words.csv' : 'my_saved.csv';

@@ -894,8 +894,7 @@
     res.short = res.found ? LombGloss.shortGloss(senses) : '';
     return res;
   }
-  const meaningOf = res => res && res.found
-    ? LombGloss.meaningLine(res.useLemma ? res.lemma : null, res.formTag, res.short) : '';
+  const meaningOf = res => res && res.found ? res.short : '';
 
   // -> [{ pos, defs: [{ text, link }] }]
   async function definitions(term, lang) {
@@ -951,21 +950,30 @@
 
   const NOT_FOUND = '<div class="lomb-tip-muted">No entry found in the dictionary.</div>';
   const wiktLink = page => `<a class="lomb-tip-src" href="https://en.wiktionary.org/wiki/${encodeURIComponent(page)}#${encodeURIComponent(langName(S.audio).replace(/ /g, '_'))}" target="_blank" rel="noopener">Wiktionary</a>`;
+  // "past of gehen": shown once under the word when it is the same for every reading of it. Otherwise
+  // (lange = long, or a form of lang, or of langen) each reading's line says it.
+  const useNote = u => LombSaved.formNote(Object.assign({ text: u.word, base: u.base, form_tag: u.tag }, LombSaved.nounFields(u)));
+  function sharedNote(res) {
+    if (!res.found) return '';
+    if (!res.uses) return LombSaved.formNote({ text: res.term, base: res.useLemma ? res.lemma : null, form_tag: res.formTag });
+    const notes = res.uses.map(useNote);
+    return notes.every(n => n === notes[0]) ? notes[0] : '';
+  }
   // One line per way the word can be read (offline lookups): "adverb · long; in a long time",
-  // "adjective · lang: long; tall", "noun · Krämer (shopkeeper) + Brücke (bridge)".
-  const useLine = u => `<div class="lomb-use"><span class="lomb-use-pos">${esc(u.pos)}</span> ` +
-    `${esc(u.base && u.base.toLowerCase() !== u.word.toLowerCase() ? LombGloss.meaningLine(u.base, u.tag, u.gloss) : u.gloss)}</div>`;
+  // "adjective · form of lang · long; tall", "noun · Krämer (shopkeeper) + Brücke (bridge)".
+  const useLine = (u, note) => `<div class="lomb-use"><span class="lomb-use-pos">${esc(u.pos)}${note ? ', ' + esc(note) : ''}</span> ${esc(u.gloss)}</div>`;
   // Nouns spelled the same with different genders: each line says which one it is
   // ("der See: lake", "die See: sea").
   const genderLine = u => `<div class="lomb-use"><span class="lomb-use-pos">${esc(u.pos)}</span> ` +
     `${LombSaved.nounHtml(u.nounBase || u.word, { gender: u.gender })}${u.tag === 'plural' ? ' (plural)' : ''}: ${esc(u.gloss)}</div>`;
   const usesHtml = res => {
-    const byGender = new Set(res.uses.filter(u => u.gender).map(u => u.gender)).size > 1;
-    return res.uses.map(u => byGender && u.gender ? genderLine(u) : useLine(u)).join('');
+    const byGender = new Set(res.uses.filter(u => u.gender).map(u => u.gender)).size > 1, shared = sharedNote(res);
+    return res.uses.map(u => byGender && u.gender ? genderLine(u) : useLine(u, shared ? '' : useNote(u))).join('');
   };
   // The word on top of a definition: a noun with its article, in the colour of its gender.
-  // Then the word's level (A1 … C1+).
-  const headWord = (word, res) => `<div class="lomb-tip-word">${LombSaved.nounHtml(word, res.uses && LombSaved.nounFields(res.uses[0]))}${LombLevels.badge(res.level)}</div>`;
+  // Then the word's level (A1 … C1+), and under it what it is a form of.
+  const headWord = (word, res) => `<div class="lomb-tip-word">${LombSaved.nounHtml(word, res.uses && LombSaved.nounFields(res.uses[0]), true)}${LombLevels.badge(res.level)}</div>` +
+    LombSaved.formNoteHtml(sharedNote(res));
   const pageOf = res => res.uses ? (res.uses[0].base || res.term) : (res.useLemma ? res.lemma : res.term);
 
   // Hover bubbles (video and sidebar) and the video phrase box.
@@ -976,7 +984,7 @@
       return headWord(res.term, res) + usesHtml(res) +
         `<div class="lomb-tip-foot">${saveBtn}${wiktLink(pageOf(res))}</div>`;
     }
-    // Live Wiktionary: the short standard meaning ("gehen (past): go; leave"), then the full definitions.
+    // Live Wiktionary: the short standard meaning ("go; leave"), then the full definitions.
     const short = meaningOf(res);
     return headWord(res.term, res) +
       (short ? `<div class="lomb-tip-short">${esc(short)}</div>` : '') + definitionDetails(res, saveBtn);
@@ -1010,7 +1018,7 @@
     if (res.uses) return headWord(word, res) + usesHtml(res) + more;
     const senses = (res.useLemma ? res.lemmaGroups : res.groups).flatMap(g => g.defs);
     const meaning = meaningOf(res) || (senses[0] && senses[0].text) || '';
-    return `<div class="lomb-tip-word">${esc(word)}</div>` +
+    return `<div class="lomb-tip-word">${esc(word)}</div>` + LombSaved.formNoteHtml(sharedNote(res)) +
       (meaning ? `<div class="lomb-tip-short">${esc(meaning)}</div>` : '') + more;
   }
   // The "More" button for a box made by renderCompact (always: at least the Wiktionary link is behind it).
@@ -1361,7 +1369,7 @@
     return t(first) + ' … ' + t(last);        // far-apart lines: just the ends
   }
   // What a lookup says about a saved item. gloss = the first two full definitions (kept as before);
-  // short_gloss + base + form_tag = the short standard meaning line ("gehen (past): go; leave").
+  // short_gloss = the short standard meaning ("go; leave"); base + form_tag = the note under the word ("past of gehen").
   function glossFields(res) {
     res = res || {};
     const shown = res.useLemma ? res.lemmaGroups : res.groups || [];
@@ -1948,14 +1956,15 @@
       return;
     }
     panelSaved.innerHTML = undoBar() + savedItems.map(({ key, rec: it }) => {
+      const note = LombSaved.formNote(it);
       const occs = it.occurrences, n = occs.length, open = savedOpen.has(key);
       const latest = occs[n - 1];
       return `<div class="lomb-saved-item" data-key="${esc(key)}">` +
-        `<div class="lomb-saved-top"><span class="lomb-saved-text">${LombSaved.nounHtml(it.text, it)}</span>` +
-          (it.entry && !it.noun_base && it.entry.toLowerCase() !== it.text.toLowerCase() ? `<span class="lomb-saved-entry">→ ${esc(it.entry)}</span>` : '') +
+        `<div class="lomb-saved-top"><span class="lomb-saved-text">${LombSaved.nounHtml(it.text, it, true)}</span>` +
+          (it.entry && !note && it.entry.toLowerCase() !== it.text.toLowerCase() ? `<span class="lomb-saved-entry">→ ${esc(it.entry)}</span>` : '') +
           (n > 1 ? `<span class="lomb-saved-count" title="Saved from ${n} lines">${n}×</span>` : '') +
           `<span class="lomb-saved-lang">${esc(langName(it.lang))}</span>` +
-          `<button class="lomb-icon lomb-saved-del" data-del title="Delete “${esc(it.text)}” from saved">✕</button></div>` +
+          `<button class="lomb-icon lomb-saved-del" data-del title="Delete “${esc(it.text)}” from saved">✕</button></div>` + LombSaved.formNoteHtml(note) +
         (LombSaved.savedMeaning(it) ? `<div class="lomb-saved-gloss" title="${esc(it.gloss || '')}">${esc(LombSaved.savedMeaning(it))}</div>` : '') +
         (open
           ? `<div class="lomb-saved-occs">${occs.map((o, i) => ({ o, i })).reverse().map(({ o, i }) => `<div class="lomb-saved-occ">${occLine(o, i)}</div>`).join('')}</div>`

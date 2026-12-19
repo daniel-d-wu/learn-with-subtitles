@@ -17,15 +17,22 @@ for (const [w, base, band] of [
   ['Berlin', null], ['Nürnberg', null], ['zwei', null], ['xyzzyq', null], ['zu Hause', null], ['', null],
 ]) {
   const r = at(w);
-  check(`${w || '(empty)'} -> ${base || 'no level'}`, base ? r && r.base === base && !r.approx && (!band || r.band === band) : r === null, r);
+  check(`${w || '(empty)'} -> ${base || 'no level'}`, base ? r && r.base === base && r.source === 'rank' && (!band || r.band === band) : r === null, r);
 }
 const go = ['gehen', 'ging', 'gegangen'].map(w => { const r = at(w); return r.rank + r.group; });
 check('gehen, ging, gegangen: same rank and group', new Set(go).size === 1, go);
 
 const groups = data.cutoffs.map(x => x[0]), bridge = at('Brücke'), compound = at('Krämerbrücke');
-check('Krämerbrücke: estimated from Brücke, one group up', compound && compound.approx && compound.base === 'Brücke' &&
+check('Krämerbrücke: estimated from Brücke, one group up', compound && compound.source === 'compound' && compound.group === 'B1.1' && compound.base === 'Brücke' &&
   groups.indexOf(compound.group) === groups.indexOf(bridge.group) + 1, compound);
-check('in the dictionary, not in the list: C1+', (at('qwrtz', { known: true }) || {}).group === 'C1+', at('qwrtz', { known: true }));
+const only = at('qwrtz', { known: true });
+check('in the dictionary, not in the list: C1+', only && only.group === 'C1+' && only.source === 'dictionary_only', only);
+const { title, badge } = globalThis.LombLevels, lamp = at('Lampe');
+check('hover text: ranked', /^B1\.2 · rank \d,\d{3}$/.test(title(lamp)), title(lamp));
+check('hover text: estimated from a compound', title(compound) === "B1.1 · estimated from Brücke. This word isn't in our frequency list", title(compound));
+check('hover text: dictionary only', title(only) === 'C1+ · estimated: not in our frequency list', title(only));
+check('dashed badge for estimates only', [compound, only].every(l => badge(l).includes('lomb-lv-est')) && !badge(lamp).includes('lomb-lv-est'));
+check('no "≈" in a badge or hover text', ![lamp, compound, only].some(l => /≈/.test(badge(l))));
 check('the base word from the dictionary helps', (at('xging', { base: 'gehen' }) || {}).base === 'gehen', at('xging', { base: 'gehen' }));
 
 const fn = JSON.parse(read('levels_overrides_de.json')).function_words;

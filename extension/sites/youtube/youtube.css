@@ -143,7 +143,7 @@ html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !i
 .lomb-tip-short { font-size: 14px; font-weight: 500; margin: 1px 0 4px; }
 /* offline dictionary: one line per way the word can be read ("adverb · long", "adjective · lang: long") */
 .lomb-use { margin: 3px 0 0; line-height: 1.35; }
-.lomb-tip-word + .lomb-use { font-weight: 500; }   /* no colour: blue = der (see lomb-g-m) */
+.lomb-tip-word + .lomb-use, .lomb-form-note + .lomb-use { font-weight: 500; }   /* no colour: blue = der (see lomb-g-m) */
 .lomb-use-pos { display: inline-block; min-width: 0; margin-right: 6px; font-size: 11px; font-style: italic; font-weight: 400; color: #606060; }
 .lomb-tip-pos { font-size: 12px; font-style: italic; color: #606060; margin-top: 6px; }
 .lomb-tip ol { margin: 2px 0 0; padding-left: 20px; }
@@ -288,11 +288,13 @@ html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !i
 .lomb-g-n { color: #15803d; }
 .lomb-g-x { color: #6b7280; }                 /* two genders (der/das Joghurt), plural-only (die Leute) */
 .lomb-g-note { font-size: 11px; font-weight: 400; color: #606060; white-space: nowrap; }
+.lomb-form-note { line-height: 1.35; white-space: normal; }          /* its own line under the word: "past of gehen" */
 /* word level (A1 … C1+): a neutral badge, so the colours stay for der / die / das */
 .lomb-lv {
   display: inline-block; margin-left: 6px; padding: 0 5px; border: 1px solid #c9ccd1; border-radius: 4px;
   font-size: 11px; font-weight: 500; line-height: 16px; color: #555; vertical-align: 2px; white-space: nowrap; cursor: help;
 }
+.lomb-lv-est { border-style: dashed; }        /* estimated: the word is not in the frequency list */
 html[dark] .lomb-panel .lomb-lv { color: #c4c7cc; border-color: #55585e; }
 /* lighter shades on YouTube's dark theme (the sidebar; definition bubbles stay white) */
 html[dark] .lomb-panel .lomb-g-m { color: #7ab0ff; }

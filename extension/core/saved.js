@@ -111,13 +111,29 @@
     return { merged: oldKeys.length, items: Object.keys(write).length };
   }
 
-  // The meaning shown for a saved item: "<base> (<tag>): <short_gloss>", or the short gloss alone,
-  // or (until the short gloss has been worked out) the full gloss.
+  // The meaning shown for a saved item: the short gloss, or (until that has been worked out) the full gloss.
+  // The base word is not part of it: see formNote.
   function savedMeaning(r) {
     if (!r) return '';
-    if (r.short_gloss) return r.base ? `${r.base}${r.form_tag ? ` (${r.form_tag})` : ''}: ${r.short_gloss}` : r.short_gloss;
+    if (r.short_gloss) return r.short_gloss;
     return String(r.gloss || '').replace(/(?:\.mw-parser-output[^{}]*\{[^{}]*\})+/g, ' ').replace(/\s+/g, ' ').trim();
   }
+
+  // The line under a word that is not in its base form: "past participle of verpacken", "comparative of eng",
+  // "form of gehen", nouns "pl. of das Haus" / "form of das Haus"; '' for a base form.
+  // r = { text, base, form_tag, gender, noun_form, noun_base } (a saved record has these fields).
+  function formNote(r) {
+    if (!r) return '';
+    const noun = r.noun_form ? nounParts(r).note : '';
+    if (noun) return noun;
+    if (!r.base || savedForm(r.base) === savedForm(r.text)) return '';
+    if (r.base.includes(' + ')) return 'from ' + r.base;                              // "reinfahren": rein + fahren
+    if (/^with /.test(r.form_tag || '')) return `form of ${r.base} (${r.form_tag})`;  // "Ich fange … an": anfangen
+    return `${r.form_tag || 'form'} of ${r.base}`;
+  }
+  // The same for the CSV, in a word or two: "past participle", "plural", "case form", "form"; '' for a base form.
+  const formName = r => !formNote(r) ? '' : r.form_tag || { plural: 'plural', case: 'case form' }[r.noun_form] || 'form';
+  const formNoteHtml = note => note ? `<div class="lomb-g-note lomb-form-note">${escHtml(note)}</div>` : '';
 
   // ---------- nouns: article + gender colour ----------
   const ARTICLE = { m: 'der', f: 'die', n: 'das', pl: 'die' };
@@ -156,11 +172,12 @@
     return { article: articleOf(f.gender), note: f.gender === 'pl' ? 'pl.' : '', cls };
   }
   // The word as HTML: article and word in the gender's colour, then the small note. Not a noun: just the word.
-  function nounHtml(text, f) {
+  // formsBelow: "pl. of das Haus" is left out here, because it is shown under the word (formNote).
+  function nounHtml(text, f, formsBelow) {
     const p = nounParts(f);
     if (!p.cls) return escHtml(text);
     return `<span class="lomb-g ${p.cls}">${p.article ? p.article + ' ' : ''}${escHtml(text)}</span>` +
-      (p.note ? ` <small class="lomb-g-note">${escHtml(p.note)}</small>` : '');
+      (p.note && !(formsBelow && f.noun_form) ? ` <small class="lomb-g-note">${escHtml(p.note)}</small>` : '');
   }
 
   // Fill in the gender of nouns saved before it was stored. lookup(lang, word, line) -> core/dict.js answer.
@@ -187,5 +204,5 @@
     return { checked: todo.length, filled, failed };
   }
 
-  g.LombSaved = { nounFields, nounParts, nounHtml, articleOf, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning };
+  g.LombSaved = { nounFields, nounParts, nounHtml, articleOf, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formName, formNoteHtml };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

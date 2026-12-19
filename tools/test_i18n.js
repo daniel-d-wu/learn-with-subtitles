@@ -17,7 +17,7 @@ check('HTML only in "html." texts', keys.filter(k => !k.startsWith('html.') && S
 check('American spelling', keys.filter(k => /colour|behaviour|grey|favour|licence|centre|[a-z]{3}ise\b(?<!exercise|otherwise|precise)/i.test(STRINGS[k][0])), []);
 
 // Keys in the code: t('…'), tr('…'), tn('…'), data-i18n…="…", and quoted strings that look like a key.
-const files = ['extension/core/saved.js', 'extension/core/levels.js', 'extension/popup/popup.js', 'extension/popup/popup.html',
+const files = ['extension/core/saved.js', 'extension/core/levels.js', 'extension/core/colors.js', 'extension/popup/popup.js', 'extension/popup/popup.html',
   'extension/sites/youtube/youtube.js', 'dashboard/index.html'];
 const used = new Set(), families = [...new Set(keys.map(k => k.split('.')[0]))].join('|');
 for (const f of files) {

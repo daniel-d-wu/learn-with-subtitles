@@ -42,6 +42,11 @@ function showAsk() {
     .map(([code, name]) => `<button data-lang="${code}"${code === settings.nativeLang ? ' class="primary"' : ''}>${name}</button>`).join('');
 }
 document.getElementById('askBtns').onclick = e => { const b = e.target.closest('[data-lang]'); if (b) pickLang(b.dataset.lang); };
+// ---------- colors of nouns (core/colors.js) ----------
+let videoLang = null;                  // the previews use the language of the video in this tab: der · die · das, or el · la
+const showColors = () => { document.getElementById('colors').innerHTML = LombColors.optionsHtml(settings, videoLang); };
+document.getElementById('colors').onchange = e => setOpt('colorTheme', e.target.value);
+
 // The video in this tab is in the user's language: say why there is no second line.
 function showSameLang() {
   const p = document.getElementById('sameLang');
@@ -49,7 +54,9 @@ function showSameLang() {
   chrome.tabs.query({ active: true, currentWindow: true }, tabs => {
     if (!tabs || !tabs[0]) return;
     chrome.tabs.sendMessage(tabs[0].id, { type: 'status' }, r => {
-      if (chrome.runtime.lastError || !r || r.audio !== settings.nativeLang) return;
+      if (chrome.runtime.lastError || !r) return;
+      if (r.audio && r.audio !== videoLang) { videoLang = r.audio; showColors(); }
+      if (r.audio !== settings.nativeLang) return;
       p.textContent = t('pop.sameLang', { lang: langName(r.audio) });
       p.hidden = false;
     });
@@ -96,8 +103,10 @@ mtGet.onclick = async () => {
 };
 chrome.storage.onChanged.addListener((changes, area) => {
   const now = area === 'local' && changes.settings && changes.settings.newValue;
-  if (!now || !now.nativeLang || now.nativeLang === settings.nativeLang) return;
-  settings = now; showTexts();
+  if (!now) return;
+  const lang = now.nativeLang && now.nativeLang !== settings.nativeLang, colors = LombColors.themeOf(now) !== LombColors.themeOf(settings);
+  if (lang || colors) settings = now;
+  if (lang) showTexts(); else if (colors) showColors();
 });
 
 const optVideo = document.getElementById('optVideo');
@@ -109,6 +118,7 @@ const optSentences = document.getElementById('optSentences');
 const videoMode = () => (settings.overlay !== false ? 'lomb' : settings.ytCaptions ? 'youtube' : 'none');
 function showOpts() {
   optLang.value = settings.nativeLang;
+  showColors();
   document.getElementById('secondLabel').textContent = t('pop.second', { lang: LombI18n.LANGS[settings.nativeLang] });
   optVideo.value = videoMode();
   optSidebar.checked = settings.sidebar !== false;

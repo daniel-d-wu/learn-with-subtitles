@@ -20,7 +20,14 @@
   body { margin: 0; background: var(--bg); color: var(--ink);
          font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   header { padding: 28px 32px 8px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
-  .mylang { display: flex; align-items: center; gap: 8px; align-self: flex-start; color: var(--muted); }
+  .mylang { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+  .mysets { align-self: flex-start; display: grid; gap: 8px; }
+  .mycolors { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); }
+  #colors { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .lomb-color-opt { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); cursor: pointer; }
+  .lomb-color-opt[data-off] { color: var(--muted); cursor: default; }
+  .lomb-color-opt input { margin: 0; } .lomb-color-opt small { font-size: 12px; }
+  .lomb-c-m { color: var(--g-m); } .lomb-c-f { color: var(--g-f); } .lomb-c-n { color: var(--g-n); }
   h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
   header p { margin: 4px 0 0; color: var(--muted); }
   main { padding: 12px 32px 48px; max-width: 1200px; }
@@ -56,6 +63,7 @@
   .star { color: var(--star); }
   .lomb-g-m { color: var(--g-m); } .lomb-g-f { color: var(--g-f); }
   .lomb-g-n { color: var(--g-n); } .lomb-g-x { color: var(--g-x); }
+  html[data-lomb-colors="none"] :is(.lomb-g-m, .lomb-g-f, .lomb-g-n, .lomb-g-x) { color: inherit; }   /* "No colors", see core/colors.js */
   .lomb-g-note { font-size: 11px; font-weight: 400; color: var(--muted); }
   .lomb-form-note { white-space: normal; max-width: 240px; }                      /* its own line under the word: "past of gehen" */
   .lomb-literal { margin-left: 3px; padding: 0 6px; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; }   /* after a compound's meaning */
@@ -87,7 +95,10 @@
     <p id="sub"></p>
     <p><a class="levels-link" data-i18n="d.howLevels" href="notes/word-levels.html"></a></p>
   </div>
-  <label class="mylang"><span data-i18n="yourLang"></span> <select id="native"></select></label>
+  <div class="mysets">
+    <label class="mylang"><span data-i18n="yourLang"></span> <select id="native"></select></label>
+    <div class="mycolors" role="radiogroup" aria-labelledby="colorsLabel"><span id="colorsLabel" data-i18n="colors"></span><span id="colors"></span></div>
+  </div>
 </header>
 <main>
   <div id="empty" class="empty">
@@ -130,7 +141,7 @@
   </div>
 </main>
 
-<!-- i18n.js, lemma_es.js, saved.js, levels.js, levels.css = extension/core/…, copied in by the publish workflow. Opened from the repo
+<!-- i18n.js, lemma_es.js, saved.js, levels.js, colors.js, levels.css = extension/core/…, copied in by the publish workflow. Opened from the repo
      folder instead (no copy), it is loaded from the extension folder.
      ?v=dev: the publish workflow puts the commit here. Browsers keep files for 10 minutes; a new address per
      publish means this page never runs with an older copy of its scripts or data. -->
@@ -142,6 +153,8 @@
 <script>if (!window.LombSaved) document.write('<script src="../extension/core/saved.js"><\/script>');</script>
 <script src="levels.js?v=dev"></script>
 <script>if (!window.LombLevels) document.write('<script src="../extension/core/levels.js"><\/script>');</script>
+<script src="colors.js?v=dev"></script>
+<script>if (!window.LombColors) document.write('<script src="../extension/core/colors.js"><\/script>');</script>
 <script>
 (() => {
   'use strict';
@@ -154,7 +167,7 @@
   // ---------- your language ----------
   // The extension's setting (it arrives with the data, and changes there show here at once). Without the extension it only
   // changes this page, and is remembered in this browser.
-  const remembered = () => { try { return localStorage.getItem('lomb-lang'); } catch (e) { return null; } };
+  const remembered = (key = 'lomb-lang') => { try { return localStorage.getItem(key); } catch (e) { return null; } };
   let hasExtension = false, source = null;                                  // source: where the shown data came from, see show()
   $('native').innerHTML = Object.entries(LombI18n.LANGS).map(([c, name]) => `<option value="${c}">${name}</option>`).join('');
   $('native').onchange = e => {
@@ -166,15 +179,29 @@
     try { localStorage.setItem('lomb-lang', LombI18n.lang); } catch (e) {}
     showTexts();
   }
+  // ---------- colors of nouns (extension/core/colors.js): the extension's setting too, kept the same way ----------
+  const look = { colorTheme: remembered('lomb-colors') };
+  function setColors(theme) {
+    look.colorTheme = theme;
+    try { localStorage.setItem('lomb-colors', theme); } catch (e) {}
+    LombColors.apply(look);
+    showTexts();                       // the options, and the line under the table that explains the colors
+  }
+  $('colors').onchange = e => {
+    setColors(e.target.value);
+    if (hasExtension) window.postMessage({ __lomb: 'setColors', theme: look.colorTheme }, location.origin);
+  };
+  LombColors.apply(look);
   function showTexts() {
     document.documentElement.lang = LombI18n.lang;
     document.title = 'Learn with Subtitles — ' + t('d.title');
     $('native').value = LombI18n.lang;
     LombI18n.apply(document);
+    $('colors').innerHTML = LombColors.optionsHtml(look, V && V.lang);
     const levelsLink = 'notes/word-levels.html?lang=' + LombI18n.lang;
     document.querySelector('.levels-link').href = levelsLink;
     const out = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
-    $('note').innerHTML = t('html.d.note') + '<br>' + t(V && V.lang === 'es' ? 'html.d.nounsEs' : 'html.d.nouns', {
+    $('note').innerHTML = t('html.d.note') + '<br>' + t(LombColors.themeOf(look) === 'none' ? 'html.d.nounsPlain' : V && V.lang === 'es' ? 'html.d.nounsEs' : 'html.d.nouns', {
       el: '<span class="lomb-g-m">el</span>', la: '<span class="lomb-g-f">la</span>', agua: '<span class="lomb-g-f">el agua</span>',
       der: '<span class="lomb-g-m">der</span>', die: '<span class="lomb-g-f">die</span>', das: '<span class="lomb-g-n">das</span>',
       wiktionary: out('https://en.wiktionary.org', 'Wiktionary'), license: out('https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 4.0') }) +
@@ -568,6 +595,8 @@
     if (e.source !== window || !e.data) return;
     if (e.data.settings && LombI18n.isLang(e.data.settings.nativeLang)) {      // also { __lomb: 'settings' }: changed in the popup
       hasExtension = true;
+      const theme = e.data.settings.colorTheme;
+      if (theme && theme !== LombColors.themeOf(look)) setColors(theme);                                    // missing: an extension from before v0.20
       if (e.data.settings.nativeLang !== LombI18n.lang) setLang(e.data.settings.nativeLang);
     }
     if (e.data.__lomb === 'deleted') { toast(String(e.data.text || ''), e.data.entries); return; }

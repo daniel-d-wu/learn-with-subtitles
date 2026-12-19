@@ -62,6 +62,7 @@
     sentences: true,      // join subtitle lines into full sentences (when the subtitles have punctuation)
     hoverDict: true,      // hover a word in the overlay: pause + definition
     ytCaptions: false,    // Lomb overlay off + sidebar on: show YouTube's own captions (false = nothing on the video)
+    colorTheme: 'gender', // colors of nouns: 'gender' | 'none' ('custom' is reserved), see core/colors.js
     panelFloat: null,     // null = docked in YouTube's right column; {x, y, w, h} = floating
   };
   // Auto-pause is never saved: it starts off on every page and is only on after the
@@ -2251,6 +2252,7 @@
   }
 
   function applySettings() {
+    LombColors.apply(settings);
     document.documentElement.classList.toggle('lomb-hide-ov', !settings.overlay);
     // Sidebar only: Lomb switched the player's captions to the spoken language to get the
     // transcript, so hide them too unless the user chose YouTube's captions in the popup.

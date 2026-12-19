@@ -82,11 +82,5 @@
     return cap(parts.join('; '), max);
   }
 
-  // The line shown for a saved item or on top of a tooltip: "gehen (past): go; leave" or "steep; gruff".
-  function meaningLine(base, tag, short) {
-    if (!short) return '';
-    return base ? `${base}${tag ? ` (${tag})` : ''}: ${short}` : short;
-  }
-
-  g.LombGloss = { FORM_OF, isGrammarOnly, isFormOf, isSense, formTag, firstPhrase, shortGloss, meaningLine };
+  g.LombGloss = { FORM_OF, isGrammarOnly, isFormOf, isSense, formTag, firstPhrase, shortGloss };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

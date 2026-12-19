@@ -14,3 +14,7 @@ desktop.ini
 .vscode/
 # Raw dictionary downloads (kaikki.org); only the built extension/dict/ is kept
 *.jsonl.gz
+# Working files of the PM and the engineer
+ops/
+CLAUDE.md
+.claude/

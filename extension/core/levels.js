@@ -46,7 +46,9 @@
       const last = groups[groups.length - 1];
       return opts.known ? { group: last, band: bandOf(last), base: null, rank: null, source: 'dictionary_only', sort: 1e9 } : null;
     }
-    return { find, bands: [...new Set(groups.map(bandOf))] };
+    // Why a word has no level: names and numbers never get one, other words are not in the list.
+    const whyNone = word => none.has(clean(word)) ? 'name' : 'unlisted';
+    return { find, whyNone, bands: [...new Set(groups.map(bandOf))] };
   }
 
   // The level in one line, for screen readers (what people see on hover is the card below).
@@ -68,13 +70,22 @@
       esc(JSON.stringify({ group, band, base, form, rank, zipf, source, from, to, you }))}">${esc(band)}</span>`;
   };
 
+  // A word without a level, where a level is expected (the dashboard's Level column): "–", with the reason on hover.
+  const NONE = { unlisted: 'not in our frequency list', name: 'Names and numbers have no level' };
+  const noBadge = (why, you) => `<span class="lomb-lv-none" aria-label="No level: ${NONE[why]}" data-lv="${esc(JSON.stringify({ none: why, you }))}">–</span>`;
+
   // The hover card: level, what it means, where it sits from A1 to C1+, and the numbers behind it.
   const MEANS = { A1: ['Very common', 'Beginner'], A2: ['Common', 'Elementary'], B1: ['Fairly common', 'Intermediate'],
     B2: ['Less common', 'Upper intermediate'], 'C1+': ['Rare', 'Advanced'] };
   const num = n => n.toLocaleString('en-US');
   // zipf = log10(uses per billion words) -> "once every 60,000 words", two digits are enough.
   const every = zipf => num(Number(Math.pow(10, 9 - zipf).toPrecision(2)));
+  const rowsHtml = rows => rows.map(([k, v]) => `<div class="lomb-lvtip-row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
   function cardHtml(l) {
+    if (l.none) {
+      return `<div class="lomb-lvtip-head"><span class="lomb-lvtip-big">–</span><span><span class="lomb-lvtip-name">No level</span><span class="lomb-lvtip-sub">${NONE[l.none]}</span></span></div>` +
+        (l.you ? `<div class="lomb-lvtip-gap"></div>${rowsHtml([['You heard it', l.you]])}` : '');
+    }
     const [name, stage] = MEANS[l.band] || ['', ''], rows = [];
     let why = '';
     if (l.source === 'compound') {
@@ -89,11 +100,11 @@
       if (l.from) rows.push([`Level ${l.group}`, l.to == null ? `words above ${num(l.from - 1)}` : l.rank > l.to ? 'basic word, always A1' : `words ${num(l.from)} to ${num(l.to)}`]);
     }
     if (l.you) rows.push(['You heard it', l.you]);
-    return `<div class="lomb-lvtip-head"><span class="lomb-lvtip-big">${esc(l.group)}</span><span><span class="lomb-lvtip-name">${name}</span><span class="lomb-lvtip-sub">${stage}</span></span>` +
+    return `<div class="lomb-lvtip-head"><span class="lomb-lvtip-big">${esc(l.group)}</span><span><span class="lomb-lvtip-name">${name}</span><span class="lomb-lvtip-sub">typically learned at: ${stage}</span></span>` +
       `${l.source === 'rank' ? '' : '<span class="lomb-lvtip-est">Estimate</span>'}</div>` +
       `<div class="lomb-lvtip-scale">${Object.keys(MEANS).map(b => `<span${b === l.band ? ' class="on"' : ''}>${b}</span>`).join('')}</div>` +
       (why ? `<p class="lomb-lvtip-why">${why}</p>` : '') +
-      rows.map(([k, v]) => `<div class="lomb-lvtip-row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('') +
+      rowsHtml(rows) +
       '<p class="lomb-lvtip-foot">Based on how common the word is in German. Not an official exam level.</p>';
   }
   // Show the card for any badge on the page, now or added later. Call once per page. Styles: levels.css.
@@ -116,7 +127,7 @@
       watch = setInterval(() => { if (!el || !el.isConnected) hide(); }, 200);     // its bubble or row is gone
     }
     doc.addEventListener('mouseover', e => {
-      const b = e.target.closest ? e.target.closest('.lomb-lv[data-lv]') : null;
+      const b = e.target.closest ? e.target.closest('[data-lv]') : null;
       if (b === el) return;
       hide();
       if (b) { el = b; wait = setTimeout(show, 120); }
@@ -126,5 +137,5 @@
     doc.addEventListener('mousedown', hide, true);
   }
 
-  g.LombLevels = { create, title, badge, cardHtml, hoverCards };
+  g.LombLevels = { create, title, badge, noBadge, cardHtml, hoverCards };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

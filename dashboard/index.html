@@ -61,7 +61,8 @@
          border: 1px solid var(--line); color: var(--muted); }
   .lomb-lv { display: inline-block; font-size: 11px; font-weight: 500; padding: 0 6px; border-radius: 4px; border: 1px solid var(--line);
              color: var(--ink); white-space: nowrap; cursor: default; }
-  .lomb-lv-est { border-style: dashed; }                        /* estimated: the word is not in the frequency list */
+  .lomb-lv-est { border-style: dashed; border-color: currentColor; }   /* estimated: the word is not in the frequency list */
+  .lomb-lv-none { display: inline-block; padding: 0 8px; color: var(--muted); cursor: default; }
   .more { text-align: center; padding: 12px; }
   .empty { padding: 48px 24px; text-align: center; color: var(--muted); }
   .empty h2 { color: var(--ink); font-size: 16px; margin: 0 0 8px; }
@@ -191,7 +192,11 @@
   const wordLevel = w => levelOf(w.lower), savedLevel = s => isPhrase(s) ? null : levelOf(s.text);
   // The level's hover card also says how often the user heard the word (w: its row in All words, if any).
   const times = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
-  const levelCell = (l, w) => `<td>${LombLevels.badge(l, w && `${times(w.heard, 'time', 'times')} in ${times(w.videos, 'video', 'videos')}`)}</td>`;
+  // A word without a level gets "–", and the card says why.
+  const levelCell = (l, w, text) => {
+    const you = w && `${times(w.heard, 'time', 'times')} in ${times(w.videos, 'video', 'videos')}`;
+    return `<td>${l ? LombLevels.badge(l, you) : LombLevels.noBadge(levels.whyNone(text), you)}</td>`;
+  };
   const heardWord = s => D.byKey.get(baseLang(s.lang) + '|' + LombSaved.savedForm(s.text));
   const levelCsv = l => l ? [l.group, l.band, l.source, l.base, l.rank] : ['', '', '', '', ''];
   const levelOk = l => !V.level || (l ? l.band : 'none') === V.level;
@@ -388,7 +393,7 @@
       head.innerHTML = head2;
       const r = rowsWords();
       body.innerHTML = r.length ? r.slice(0, V.shown).map(w => `<tr>
-        <td class="w">${LombSaved.nounHtml(w.display, wordNoun(w))}</td>${lv ? levelCell(wordLevel(w), w) : ''}
+        <td class="w">${LombSaved.nounHtml(w.display, wordNoun(w), true)}${LombSaved.formNoteHtml(LombSaved.formNote(Object.assign({ text: w.display }, wordNoun(w))))}</td>${lv ? levelCell(wordLevel(w), w, w.lower) : ''}
         <td class="n">${fmt(w.heard)}</td>
         <td class="n">${fmt(w.videos)}</td>
         <td>${esc(w.first)}</td>
@@ -402,7 +407,7 @@
       head.innerHTML = head2;
       const r = rowsSaved(V.tab);
       body.innerHTML = r.length ? r.map((s, i) => `<tr>
-        <td class="w">${LombSaved.nounHtml(s.text, savedNoun(s), true)}${LombSaved.formNoteHtml(LombSaved.formNote(withNoun(s)))}</td>${lv ? levelCell(savedLevel(s), heardWord(s)) : ''}
+        <td class="w">${LombSaved.nounHtml(s.text, savedNoun(s), true)}${LombSaved.formNoteHtml(LombSaved.formNote(withNoun(s)))}</td>${lv ? levelCell(savedLevel(s), heardWord(s), s.text) : ''}
         <td title="${esc(s.gloss || '')}">${esc(LombSaved.savedMeaning(s))}</td>
         <td class="n">${s.save_count > 1 ? s.save_count + '×' : '1'}</td>
         <td>${esc(s.saved_on || '')}</td>

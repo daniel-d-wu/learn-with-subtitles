@@ -24,6 +24,7 @@
 .lomb-lvtip-scale { display: flex; gap: 4px; margin: 16px 0 14px; }
 .lomb-lvtip-scale span { flex: 1; border-radius: 999px; background: var(--fill); color: var(--soft); font-size: 12px; line-height: 24px; text-align: center; }
 .lomb-lvtip-scale span.on { background: var(--ink); color: var(--card); font-weight: 700; }
+.lomb-lvtip-gap { height: 14px; }
 .lomb-lvtip-why { margin: 0 0 8px; }
 .lomb-lvtip-row { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-top: 1px solid var(--line); }
 .lomb-lvtip-row span { flex: none; color: var(--soft); }

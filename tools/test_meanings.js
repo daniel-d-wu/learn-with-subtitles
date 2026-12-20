@@ -8,6 +8,7 @@ const dict = LombDict.create(async p => read(p), async l => lists[l] || null);
 let on = true;
 const asked = [];
 const M = LombMeanings.create({ dict, translate: async (text, to) => { asked.push(text); return on ? `[${to}] ${text}.` : null; } });
+const MISSING = 'umdisponieren';             // a verb in the big dictionary, not in German–Spanish
 let ok = 0, bad = 0;
 const check = (name, got, want) => { const pass = JSON.stringify(got) === JSON.stringify(want); pass ? ok++ : bad++;
   console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}${pass ? '' : `   got ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`}`); };
@@ -23,30 +24,56 @@ const first = s => s.split(';')[0];
 check('der See and die See', await both('de', 'es', 'See'), ['f mar', 'm lago']);
 check('el capital and la capital', await both('es', 'de', 'capital'), ['f Hauptstadt', 'm Kapital']);
 check('ging: looked up as gehen', await srcOf('de', 'es', 'ging'), 'dict');
-check('machen: not in the dictionary, so translated, as a verb', await firstOf('de', 'es', 'machen').then(l => [l.src, /^\[es\] to \w+/.test(l.short), l.short.endsWith('.')]), ['mt', true, false]);
-check('Krämerbrücke: both parts, marked when one is translated', await firstOf('de', 'es', 'Krämerbrücke').then(l => [l.short.split(' + ').length, l.src]), [2, 'mt']);
+check('machen: in the dictionary since v0.22.0', await firstOf('de', 'es', 'machen').then(l => [l.src, first(l.short)]), ['dict', 'hacer']);
+check('A rare word: not in the dictionary, so translated, as a verb', await firstOf('de', 'es', MISSING).then(l => [l.src, /^\[es\] to \w+/.test(l.short), l.short.endsWith('.')]), ['mt', true, false]);
+check('Krämerbrücke: both parts', await firstOf('de', 'es', 'Krämerbrücke').then(l => l.short.split(' + ').length), 2);
 // The tutor: German, Spanish words.
 const casa = await firstOf('es', 'de', 'casa');
 check('casa: from the German dictionary', [casa.src, /Haus/.test(casa.short)], ['dict', true]);
 check('comiendo: looked up as comer', (await firstOf('es', 'de', 'comiendo')).short, (await firstOf('es', 'de', 'comer')).short);
 check('el cafecito is not simply "Kaffee"', (await firstOf('es', 'de', 'cafecito')).src, 'mt');
+// The first meaning of common words, as a person would give it (written by hand, not taken from the sources).
+const COMMON = {
+  de: { Wein: 'vino', gehen: 'ir|caminar', finden: 'encontrar', spielen: 'jugar', Zeit: 'tiempo', noch: 'aún|todavía', sehr: 'muy', Wasser: 'agua', schön: 'bello|bonito|hermoso', kaufen: 'comprar', Bühne: 'escenario|teatro', Eltern: 'padres',
+    einmal: 'una vez', andere: 'otro', müssen: 'deber', Armut: 'pobreza', Fenster: 'ventana', langsam: 'lento', vergessen: 'olvidar', Krankheit: 'enfermedad', Hund: 'perro', kalt: 'frío', trinken: 'beber|tomar', Freundschaft: 'amistad', billig: 'barato',
+    Wetter: 'tiempo', Frühstück: 'desayuno', gefährlich: 'peligroso', lachen: 'reír|reírse', Schlüssel: 'llave', Bahnhof: 'estación|estación de trenes|estación de tren', Himmel: 'cielo', müde: 'cansado', Arzt: 'médico|doctor', schwimmen: 'nadar' },
+  es: { vino: 'Wein', ir: 'gehen', encontrar: 'finden', tiempo: 'Zeit', muy: 'sehr', agua: 'Wasser', comprar: 'kaufen', gimnasio: 'Turnhalle|Fitnessstudio|Gymnasium|Sporthalle', perro: 'Hund', frío: 'kalt', beber: 'trinken', amistad: 'Freundschaft', barato: 'billig|preiswert',
+    caso: 'Fall', llegar: 'ankommen', paloma: 'Taube', ventana: 'Fenster', lento: 'langsam', olvidar: 'vergessen', enfermedad: 'Krankheit', desayuno: 'Frühstück', peligroso: 'gefährlich', llave: 'Schlüssel', cielo: 'Himmel', cansado: 'müde', médico: 'ärztlich|medizinisch|Arzt',
+    nadar: 'schwimmen', valiente: 'tapfer|mutig', cuchara: 'Löffel', lluvia: 'Regen', zapato: 'Schuh', escribir: 'schreiben', feliz: 'glücklich', mesa: 'Tisch', honor: 'Ehre' },
+};
+for (const lang of ['de', 'es']) {
+  const to = lang === 'de' ? 'es' : 'de', wrong = [];
+  for (const [w, ok] of Object.entries(COMMON[lang])) { const l = await firstOf(lang, to, w), got = l && l.src === 'dict' ? first(l.short) : ''; if (!ok.split('|').includes(got)) wrong.push(`${w}: ${got || 'none'}`); }
+  check(`${Object.keys(COMMON[lang]).length} common words, ${lang} to ${to}`, wrong, []);
+}
+check('no slurs at neutral words', JSON.stringify(await M.addTo(await dict.lookup('es', 'negro', ''), 'es', 'de')).includes('Neger'), false);
 // Nothing to do.
 check('English: no meaning added, no translation asked', [await firstOf('de', 'en', 'Haus'), asked.length > 0], [null, true]);
 check('video in the user\'s own language', await firstOf('de', 'de', 'Haus'), null);
 on = false;
-check('no translator: English stays', await firstOf('de', 'es', 'machen'), null);
+check('no translator: English stays', await firstOf('de', 'es', MISSING), null);
 on = true;
 // A slow translator does not hold up the box.
 const slow = LombMeanings.create({ dict, translate: () => new Promise(() => {}) });
-const late = await slow.addTo(await dict.lookup('de', 'machen', ''), 'de', 'es', 30);
+const late = await slow.addTo(await dict.lookup('de', MISSING, ''), 'de', 'es', 30);
 check('slow translator: the answer comes without it', [late.late, late.uses[0].local], [true, undefined]);
 
 // Saved words.
 const rec = (text, more) => S.upsertSaved(null, Object.assign({ text, words: [text], lang: 'de' }, more), { t: '2026-12-01T10:00:00Z', vid: 'v', cue_text: '' });
-const mem = { 's:de:haus': rec('Haus', { short_gloss: 'house; home', gender: 'n' }), 's:de:machen': rec('machen', { short_gloss: (await dict.lookup('de', 'machen', '')).uses[0].gloss }), 's:de:xx': rec('xx', { short_gloss: '', not_found: true }) };
+const mem = { 's:de:haus': rec('Haus', { short_gloss: 'house; home', gender: 'n' }), 's:de:machen': rec(MISSING, { short_gloss: (await dict.lookup('de', MISSING, '')).uses[0].gloss }), 's:de:xx': rec('xx', { short_gloss: '', not_found: true }) };
 const store = { get: async k => k == null ? { ...mem } : { [k]: mem[k] }, set: async o => { Object.assign(mem, o); } };
 check('refill of saved words', await M.fillSaved(store, 'es'), { checked: 2, filled: 2 });
 check('second run: nothing to do', await M.fillSaved(store, 'es'), { checked: 0, filled: 0 });
+// After a dictionary update: old dictionary meanings and translations are replaced, once; the rest stays.
+mem['s:de:haus2'] = Object.assign(rec('Wein', { short_gloss: 'wine', gender: 'm' }), { meanings: { es: { short: 'vid', src: 'dict' }, de: { short: 'x', src: 'mt' } } });
+mem['s:de:gehen'] = Object.assign(rec('finden', { short_gloss: (await dict.lookup('de', 'finden', '')).uses[0].gloss }), { meanings: { es: { short: 'hallar', src: 'mt' } } });
+mem.meaningsDict = { es: 1 };
+check('dictionary update: two saved words change', (await M.fillSaved(store, 'es')).filled, 2);
+check('  Wein: vino; other languages stay', [first(mem['s:de:haus2'].meanings.es.short), mem['s:de:haus2'].meanings.de.short], ['vino', 'x']);
+check('  finden: no longer machine-translated', [first(mem['s:de:gehen'].meanings.es.short), mem['s:de:gehen'].meanings.es.src], ['encontrar', 'dict']);
+check('  a word without a dictionary meaning keeps its translation', mem['s:de:machen'].meanings.es.src, 'mt');
+check('  only once', await M.fillSaved(store, 'es'), { checked: 0, filled: 0 });
+delete mem['s:de:haus2']; delete mem['s:de:gehen'];
 const saved = mem['s:de:haus'], mt = mem['s:de:machen'];
 const show = (lang, r) => { I.setLang(lang); return S.savedMeaning(r); };
 check('Spanish, then English again: nothing is lost', [show('es', saved), show('en', saved), show('de', saved)], [haus.short, 'house; home', 'house; home']);

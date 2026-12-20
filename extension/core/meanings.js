@@ -1,5 +1,6 @@
 // Meanings in the user's language (settings.nativeLang), in the background service worker. Per word, in this order:
-//   1. a dictionary in that language: dict/<learned>-<native>/ (made by tools/build_meanings.js), looked up by base word -> src "dict"
+//   1. our dictionary in that language: dict/<learned>-<native>/ (made by tools/build_meanings.js from Wiktionary's
+//      translation lists; about 9 in 10 of the 5,000 most common words), looked up by base word                          -> src "dict"
 //   2. Chrome's on-device translation of the short English meaning (translate/translate.js)                              -> src "mt"
 //   3. nothing: the English meaning stays, with a note
 // Forms, gender and word parts always come from the big dictionaries (core/dict.js).
@@ -10,6 +11,8 @@
 // create({ dict, translate }): dict = LombDict.create(…); translate(text, to) -> Promise of the translation, or null.
 (function (g) {
   'use strict';
+  // Raise this when the dictionaries are rebuilt: saved words then get the new meanings, once per language (storage: meaningsDict).
+  const DICT_VERSION = 2;
   // A word may only take the meaning of the same kind of word: essen (verb), Essen (noun).
   const kind = pos => pos === 'noun' || pos === 'name' || pos === 'verb' ? pos : 'other';
   // Made from a base word but with a meaning of its own: "cafecito" is not simply "café".
@@ -51,7 +54,9 @@
         return parts.every(Boolean) ? { lang: to, short: parts.map(p => first(p.short)).join(' + '), src: parts.some(p => p.src === 'mt') ? 'mt' : 'dict' } : null;
       }
       const base = verbSplit ? u.base.split(' + ').pop() : MADE.has(u.tag) ? null : u.nounBase || u.base;
-      return (base && await fromDict(lang, to, base, u.pos, u.gender)) || (!verbSplit && await fromDict(lang, to, u.word, u.pos, u.gender)) || byMachine(u.gloss, u.pos, to);
+      // Small words with a meaning of their own here: muy is "sehr", not "viel" (mucho).
+      const own = !verbSplit && kind(u.pos) === 'other' && u.pos !== 'adjective' && u.word !== base && await fromDict(lang, to, u.word, u.pos);
+      return own || (base && await fromDict(lang, to, base, u.pos, u.gender)) || (!verbSplit && await fromDict(lang, to, u.word, u.pos, u.gender)) || byMachine(u.gloss, u.pos, to);
     }
 
     // Adds `local` to every reading and "Did you mean…?" word of a lookup. Waits at most `ms` for translations: `late` is
@@ -70,24 +75,31 @@
     }
 
     // Fills in the meanings of saved words that have none in this language yet. Safe to run again.
+    // After a dictionary update, words that have one are looked up again too, in the dictionary only (no translation needed).
     async function fillSaved(store, to) {
-      const S = g.LombSaved, all = await store.get(null);
-      const todo = Object.keys(all).filter(k => k.startsWith('s:') && S.isMerged(all[k]) && S.needsMeaning(all[k], to));
-      let filled = 0;
+      const S = g.LombSaved, all = await store.get(null), seen = all.meaningsDict || {};
+      const update = !!to && to !== 'en' && seen[to] !== DICT_VERSION, hasOne = r => !!(r && r.meanings && r.meanings[to]);
+      const todo = Object.keys(all).filter(k => k.startsWith('s:') && S.isMerged(all[k]) && (S.needsMeaning(all[k], to) || (update && hasOne(all[k]))));
+      const dictOnly = update ? create({ dict, translate: async () => null }) : null;
+      let filled = 0, failed = false;
       for (const k of todo) {
         const r = all[k], lang = String(r.lang).split('-')[0].toLowerCase(), latest = r.occurrences[r.occurrences.length - 1] || {};
+        const again = hasOne(r), by = again ? dictOnly : { ofUse, ofWord };
         let local = null;
         try {
           // The reading it was saved with has the same English meaning.
           const res = r.phrase ? null : await dict.lookup(lang, r.text, latest.cue_text || '');
           const use = res && res.found && res.uses.find(u => u.gloss === r.short_gloss);
-          local = use ? await ofUse(lang, to, use) : await ofWord(lang, to, r.base || r.entry || r.text, r.gender ? 'noun' : '', r.short_gloss, r.gender);
-        } catch (e) { continue; }
+          local = use ? await by.ofUse(lang, to, use) : await by.ofWord(lang, to, r.base || r.entry || r.text, r.gender ? 'noun' : '', r.short_gloss, r.gender);
+        } catch (e) { failed = true; continue; }
         const now = local && (await store.get(k))[k];       // may have been deleted or saved again meanwhile
-        if (!now || !S.needsMeaning(now, to)) continue;
-        await store.set({ [k]: Object.assign({}, now, S.withMeaning(now, local)) });
+        if (!now || !(again ? hasOne(now) : S.needsMeaning(now, to))) continue;
+        if (again && local.short === now.meanings[to].short && now.meanings[to].src === 'dict') continue;
+        const { [to]: _old, ...others } = now.meanings || {};
+        await store.set({ [k]: Object.assign({}, now, S.withMeaning(again ? Object.assign({}, now, { meanings: others }) : now, local)) });
         filled++;
       }
+      if (update && !failed) await store.set({ meaningsDict: Object.assign({}, (await store.get('meaningsDict')).meaningsDict, { [to]: DICT_VERSION }) });
       return { checked: todo.length, filled };
     }
     return { ofWord, ofUse, addTo, fillSaved };

@@ -563,6 +563,10 @@
     const p = getPlayer();
     if (!p) return;
     if (overlay && overlay.isConnected && overlay.parentElement === p) return;
+    // A new player: boxes of the old overlay go with it (an open one would also keep the line from changing).
+    closeHover();
+    if (pick.tip) { pick.tip.remove(); pick.tip = null; }
+    if (overlay) overlay.remove();
     overlay = document.createElement('div');
     overlay.className = 'lomb-ov';
     ovMain = document.createElement('div'); ovMain.className = 'lomb-ov-main';
@@ -571,6 +575,7 @@
     p.appendChild(overlay);
     ovText = null;
     hookHover(overlay);
+    if (pick.items.length) renderPick();
   }
 
   // exprs: expressions found in this line ([{ from, to, title }] word indexes), highlighted too.
@@ -621,7 +626,9 @@
   // ---------- hover dictionary ----------
   // Hover a word: the video pauses and a definition appears (in English: the dictionary is the English Wiktionary).
   // Leaving the subtitles closes it and resumes playback if the hover paused it.
-  const hover = { open: false, timer: 0, span: null, next: null, exprEl: null, pausedByUs: false, tip: null, seq: 0 };
+  // pinned: the word was clicked, so the box stays until a click elsewhere, Escape or play. quiet: a word under the
+  // pointer that must not reopen its box (it was just closed by play or turned into a phrase).
+  const hover = { open: false, timer: 0, span: null, next: null, exprEl: null, pausedByUs: false, tip: null, seq: 0, pinned: false, quiet: null };
   // "Part of: <expression> →" under a word's definition, when the word sits inside an expression.
   const exprLink = (title, attr) => `<button class="lomb-expr-link" ${attr}>${esc(tr('box.partOf', { title }))} →</button>`;
   const lookingUp = () => `<div class="lomb-tip-muted">${esc(tr('box.looking'))}</div>`;
@@ -638,15 +645,17 @@
       // The word under the pointer wins over the expression around it; the expression
       // opens from the gaps between its words or from the "Part of" link in the definition.
       const w = e.target.closest('.lomb-w') || e.target.closest('.lomb-ex-ov');
+      if (w !== hover.quiet) hover.quiet = null;
       if (!w) { clearTimeout(hover.timer); hover.next = null; return; }
-      if (!settings.hoverDict || w === hover.span || w === hover.next) return;
+      // A clicked (fixed) word or a phrase being picked stays on screen: hovering other words opens nothing.
+      if (!settings.hoverDict || hover.pinned || pick.items.length || w === hover.span || w === hover.next || w === hover.quiet) return;
       clearTimeout(hover.timer);
       hover.next = w;
       hover.timer = setTimeout(() => { hover.next = null; openWord(w); }, 120);
     });
     ov.addEventListener('mouseout', e => {
       if (e.target.closest('.lomb-w') || e.target.closest('.lomb-ex-ov')) { clearTimeout(hover.timer); hover.next = null; }
-      if (!ov.contains(e.relatedTarget)) closeHover();
+      if (!ov.contains(e.relatedTarget) && !hover.pinned) closeHover();
     });
     // Shift-click words to build a phrase (they may have gaps; the phrase keeps their order).
     // mousedown: keep shift-click from extending the browser's text selection.
@@ -655,11 +664,72 @@
     });
     ov.addEventListener('click', e => {
       const w = e.target.closest('.lomb-w');
-      if (!w || !e.shiftKey) return;
+      const el = w || e.target.closest('.lomb-ex-ov');
+      if (!el || e.target.closest('.lomb-tip')) return;       // clicks elsewhere: see "click away" below
       e.preventDefault();
-      togglePick(w);
+      e.stopPropagation();                                    // not a click on the video (YouTube would play / pause)
+      if (e.shiftKey) { if (w) shiftPick(w); return; }
+      clickWord(el);
     });
   }
+
+  // Click a word (or the gap of a highlighted expression): its definition stays on screen and the word
+  // stays highlighted, so more words can be shift-clicked onto it. A plain click ends a phrase being picked;
+  // clicking the fixed word again lets it go.
+  function clickWord(el) {
+    clearTimeout(hover.timer); hover.next = null;
+    const paused = pick.items.length && pick.paused;       // the phrase paused the video: the word keeps it paused
+    if (pick.items.length) clearPick(false);
+    if (hover.pinned && hover.span === el) { closeHover(); return; }
+    if (!hover.open || hover.span !== el) openWord(el);
+    if (paused && !hover.pausedByUs) hover.pausedByUs = true;
+    hover.pinned = true;
+    el.classList.add('picked');
+  }
+
+  // Shift-click. A word that is open (clicked or hovered) becomes the phrase's first word, as if it had been
+  // shift-clicked too: its box closes and, if opening it paused the video, the phrase takes that over.
+  function shiftPick(w) {
+    const cue = ovMain ? Number(ovMain.dataset.cue) : -1;
+    let seeded = false;
+    if (hover.open) {
+      const el = hover.span, paused = hover.pausedByUs, wasPinned = hover.pinned;
+      hover.pausedByUs = false;
+      closeHover(false);
+      hover.quiet = w;                                       // don't reopen the hover box under the pointer
+      if (wasPinned && !pick.items.length && el && el.isConnected) {
+        const words = el.classList.contains('lomb-w') ? [el] : [...el.querySelectorAll('.lomb-w')];
+        for (const x of words) toggleItem(pick.items, cue, x);
+        seeded = pick.items.length > 0;
+      }
+      if (paused) pick.paused = true;
+    }
+    // Shift-clicking the word that was just clicked only turns it into the phrase's first word.
+    if (seeded && pick.items.some(x => x.cue === cue && x.wi === Number(w.dataset.wi))) renderPick();
+    else togglePick(w);
+  }
+
+  // Click away (anywhere but a subtitle word or one of their boxes): the fixed word and the phrase being
+  // picked end. In the player (the video, its controls) YouTube's own click decides about playing; elsewhere
+  // on the page the video plays again if Lomb paused it, as when the pointer leaves the subtitles.
+  window.addEventListener('click', e => {
+    if (!hover.pinned && !pick.items.length) return;
+    const t = e.target;
+    if (!t || !t.closest) return;
+    if (overlay && overlay.contains(t) && t.closest('.lomb-w, .lomb-ex-ov, .lomb-tip')) return;
+    const resume = !(t.closest('#movie_player') || (panel && panel.contains(t)));
+    if (hover.pinned) closeHover(resume);
+    if (pick.items.length) clearPick(resume);
+  }, true);
+
+  // The video starts playing (the play button, the space bar, a click on the video): the word box closes.
+  // Media events don't bubble, so listen while they travel down (capture).
+  document.addEventListener('play', e => {
+    if (!hover.open || e.target !== getVideo()) return;
+    hover.quiet = hover.span;                               // the pointer may still rest on the word
+    hover.pausedByUs = false;
+    closeHover(false);
+  }, true);
 
   function clearTextSelection() {
     const s = window.getSelection();
@@ -670,7 +740,8 @@
     if (!overlay || !span.isConnected) return;
     const v = getVideo();
     if (v && !v.paused) { v.pause(); hover.pausedByUs = true; }
-    if (hover.span) hover.span.classList.remove('on');
+    if (hover.span) hover.span.classList.remove('on', 'picked');
+    hover.pinned = false;
     hover.span = span;
     hover.open = true;
     span.classList.add('on');
@@ -678,7 +749,12 @@
       hover.tip = document.createElement('div');
       hover.tip.className = 'lomb-tip';
       hover.tip.addEventListener('click', e => {
-        if (e.target.closest('[data-expr]') && hover.exprEl && hover.exprEl.isConnected) { openWord(hover.exprEl); return; }
+        if (e.target.closest('[data-expr]') && hover.exprEl && hover.exprEl.isConnected) {
+          const pinned = hover.pinned;
+          openWord(hover.exprEl);
+          if (pinned) { hover.pinned = true; hover.span.classList.add('picked'); }      // a fixed box stays fixed
+          return;
+        }
         const meant = e.target.closest('[data-suggest]');
         if (meant && hover.span) { openSuggested(meant.dataset.suggest); return; }
         const b = e.target.closest('[data-save]');
@@ -783,10 +859,11 @@
     if (pick.tip) { pick.tip.remove(); pick.tip = null; }
   }
 
-  function clearPick() {
+  function clearPick(resume = true) {
     pick.items = []; pick.res = null; pick.seq++;
     markPicked();
     if (pick.tip) { pick.tip.remove(); pick.tip = null; }
+    if (!resume) pick.paused = false;
     if (pick.paused) {
       pick.paused = false;
       const v = getVideo();
@@ -856,6 +933,7 @@
   }
 
   document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && hover.pinned) closeHover();
     if (e.key === 'Escape' && pick.items.length) clearPick();
     if (e.key === 'Escape' && spick.items.length) clearSpick();
   });
@@ -874,15 +952,18 @@
     tip.style.bottom = (o.bottom - top + 8) + 'px';
   }
 
-  function closeHover() {
+  // resume: play again if opening the box paused the video.
+  function closeHover(resume = true) {
     clearTimeout(hover.timer);
     hover.next = null;
     if (!hover.open) return;
     hover.open = false;
+    hover.pinned = false;
     hover.seq++;
-    if (hover.span) hover.span.classList.remove('on');
+    if (hover.span) hover.span.classList.remove('on', 'picked');
     hover.span = null;
     if (hover.tip) { hover.tip.remove(); hover.tip = null; }
+    if (!resume) hover.pausedByUs = false;
     if (hover.pausedByUs) {
       hover.pausedByUs = false;
       const v = getVideo();

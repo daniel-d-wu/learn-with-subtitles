@@ -48,9 +48,18 @@ async function translateNew(key, text, to) {
   await openTranslator();
   const r = await new Promise(done => chrome.runtime.sendMessage({ type: 'mt', text, to }, x => done(chrome.runtime.lastError ? null : x)));
   if (r && r.gone) await chrome.storage.local.set({ [MT_KEY]: Object.assign({}, stored[MT_KEY], { [to]: false }) });   // Chrome removed the language pack: the popup offers it again
+  await noteProblem(r && r.text ? '' : !r ? 'no answer from the translator page' : r.gone ? `language pack "${to}": ${r.state || 'not there'}` : r.error || 'empty translation');
   if (!r || !r.text) return null;
   await chrome.storage.local.set({ [key]: r.text });
   return r.text;
+}
+// The last problem of the translator, shown in the popup (storage key mtProblem). It goes away with the next translation that works.
+let problem = null;
+async function noteProblem(text) {
+  if (problem === null) problem = (await chrome.storage.local.get('mtProblem')).mtProblem || '';
+  if (text === problem) return;
+  problem = text;
+  if (text) { console.warn('Lomb: translator:', text); await chrome.storage.local.set({ mtProblem: text }); } else await chrome.storage.local.remove('mtProblem');
 }
 let opening = null;
 async function openTranslator() {
@@ -74,6 +83,10 @@ const migrate = () => migrating || (migrating = runMigration().finally(() => { m
 const runMigration = () => LombSaved.migrateSaved(chrome.storage.local)
   .then(r => { if (r.merged) console.log(`Lomb: merged ${r.merged} saved records into ${r.items} items`); })
   .catch(e => console.warn('Lomb: saved-word migration failed', e))
+  // Invented compound meanings saved before v0.20.1 ("Gabungen" = Gabon + gene) are checked again.
+  .then(() => LombSaved.recheckCompounds(chrome.storage.local, dict.lookup, dict.suggest))
+  .then(r => { if (r.changed) console.log(`Lomb: corrected ${r.changed} saved compounds`); })
+  .catch(e => console.warn('Lomb: checking saved compounds failed', e))
   // Then the gender of nouns saved before v0.13 (der / die / das).
   .then(() => LombSaved.fillGenders(chrome.storage.local, dict.lookup))
   .then(r => { if (r.filled) console.log(`Lomb: added the gender of ${r.filled} saved nouns`); })

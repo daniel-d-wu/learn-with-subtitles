@@ -4,7 +4,7 @@ import '../extension/core/i18n.js';
 import '../extension/core/lemma_de.js';
 import '../extension/core/dict.js';
 import '../extension/core/saved.js';
-const { formNote, formName, savedMeaning, nounHtml, nounFields, partFields, partsLine, partsFull, meaningHtml, isLiteral, upsertSaved, needsParts, fillParts } = globalThis.LombSaved;
+const { formNote, formName, savedMeaning, nounHtml, nounFields, partFields, partsLine, partsFull, meaningHtml, isLiteral, upsertSaved, needsParts, fillParts, recheckCompounds } = globalThis.LombSaved;
 const D = globalThis.LombDict.create(async p => JSON.parse(await Deno.readTextFile(new URL('../extension/dict/' + p, import.meta.url))));
 let ok = 0, bad = 0;
 const check = (name, got, want) => { const pass = JSON.stringify(got) === JSON.stringify(want); pass ? ok++ : bad++;
@@ -76,6 +76,25 @@ check('refill: a compound saved without a meaning', at('hotelfrühstück').short
 check('refill: a real meaning stays', [at('stadtführung').parts, at('stadtführung').short_gloss], [undefined, 'guided tour']);
 check('refill: separable verb keeps its meaning', [partsLine(at('reinfahren')), isLiteral(at('reinfahren')), at('reinfahren').short_gloss], ['rein + fahren', false, 'go at speed; go']);
 check('refill: nothing left to ask for', Object.values(store).some(needsParts), false);
+// Saved with a compound meaning that is not believed any more (before v0.20.1): the meaning goes, the word and its lines stay.
+const split = (a, b) => ({ parts: [a, b].map(([word, gloss]) => ({ word, gloss })), short_gloss: a[1] + ' + ' + b[1], gloss: `${a[0]}: ${a[1]} · ${b[0]}: ${b[1]}` });
+await import('../extension/core/levels.js');
+const read = async p => JSON.parse(await Deno.readTextFile(new URL('../extension/dict/' + p, import.meta.url))), ranks = globalThis.LombLevels.create(await read('levels_de.json'), 'de');
+const G = globalThis.LombDict.create(read, async () => ranks);                      // the guard needs the word frequencies
+for (const k of Object.keys(store)) delete store[k];
+save('Gabungen', { gender: 'n', noun_form: 'plural', noun_base: 'Gabungen', base: null, ...split(['Gabun', 'Gabon'], ['Gen', 'gene']), meanings: { es: { short: 'Gabón + gen', src: 'mt' } } });
+save('vestehen', { base: null, ...split(['fest', 'firm'], ['Ehe', 'marriage']) });
+save('Berlingen', { short_gloss: 'Berlin (city) + Gen (gene)' });
+save('Krämerbrücke', { gender: 'f', ...split(['Krämer', 'shopkeeper'], ['Brücke', 'bridge']) });
+save('reinfahren', { base: 'rein + fahren', short_gloss: 'go at speed; go' });
+for (const k of Object.keys(store)) { store['s:de:' + k.toLowerCase()] = store[k]; delete store[k]; }
+const before = JSON.stringify([at('krämerbrücke'), at('reinfahren')]), re = await recheckCompounds(fake, G.lookup, G.suggest), re2 = await recheckCompounds(fake, G.lookup, G.suggest);
+check('recheck: corrected once', [re.changed, re2.changed, re.failed], [3, 0, 0]);
+check('recheck: Gabungen', [at('gabungen').parts, at('gabungen').short_gloss, at('gabungen').gloss, at('gabungen').gender, at('gabungen').meanings, at('gabungen').not_found, at('gabungen').suggestion], [undefined, '', null, undefined, undefined, true, 'Begabungen']);
+check('recheck: vestehen', [at('vestehen').short_gloss, at('vestehen').not_found, at('vestehen').suggestion], ['', true, 'verstehen']);
+check('recheck: the lines it was saved from stay', [at('gabungen').occurrences.length, at('gabungen').save_count, at('gabungen').first_saved], [1, 1, occ.t]);
+check('recheck: real compounds and verbs are untouched', JSON.stringify([at('krämerbrücke'), at('reinfahren')]) === before, true);
+check('recheck: without a dictionary nothing is removed', await (async () => { store['s:de:x'] = { ...at('krämerbrücke'), text: 'Gabungen' }; const r = await recheckCompounds(fake, async () => ({ available: false }), G.suggest); delete store['s:de:x']; return [r.changed, r.failed > 0]; })(), [0, true]);
 // Saving a word again keeps its parts; a first save stores them.
 const k = await first('Krämerbrücke'), saved = upsertSaved(null, { text: k.word, words: [k.word], lang: 'de', base: null, ...nounFields(k), short_gloss: k.gloss, ...partFields(k) }, occ);
 check('save: parts are stored, without the fuller text', [saved.parts, saved.short_gloss], [at('krämerbrücke').parts, 'shopkeeper + bridge']);

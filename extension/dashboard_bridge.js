@@ -16,8 +16,10 @@
       chrome.runtime.sendMessage({ type: 'fillGenders' }, () => void chrome.runtime.lastError);
     }
     const records = Object.entries(all).filter(([k]) => KEEP.some(p => k.startsWith(p))).map(([, v]) => v);
-    post({ __lomb: 'data', records, canEdit: true, settings: shared(all.settings) });
+    post({ __lomb: 'data', records, canEdit: true, settings: shared(all.settings), translator: translatorOf(all.mt, native) });
   }
+  // Chrome's translator for the user's language: "missing" = not downloaded yet (the popup does that).
+  const translatorOf = (mt, native) => mt && (mt.none || mt[native]) ? 'ready' : 'missing';
   // The settings the page shows.
   const shared = settings => ({ nativeLang: LombI18n.nativeOf(settings, navigator.language), colorTheme: LombColors.themeOf(settings) });
   async function setColors(theme) {
@@ -72,7 +74,7 @@
   let t = 0;
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && changes.settings) post({ __lomb: 'settings', settings: shared(changes.settings.newValue) });
-    if (area !== 'local' || !Object.keys(changes).some(k => k.startsWith('s:'))) return;
+    if (area !== 'local' || !Object.keys(changes).some(k => k.startsWith('s:') || k === 'mt')) return;
     clearTimeout(t);
     t = setTimeout(send, 150);
   });

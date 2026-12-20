@@ -118,15 +118,13 @@ do {
 const ranked = [...mass].filter(([b, m]) => m > 0 && (ownPos(b).size || fixed.has(b))).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 const groupOf = (b, rank) => functionWords.has(b) ? 'A1' : BAND_CUTOFFS.find(([, max]) => max == null || rank <= max)[0];
 const info = new Map(ranked.map(([b, m], i) => [b, { rank: i + 1, zipf: Math.round((Math.log10(m) + 9) * 100) / 100, group: groupOf(b, i + 1) }]));
-const FIRST = globalThis.LombLemmaEs.FIRST_BASE;           // as in the word box: fui = ir first
-const main = s => { const b = s[0][0], alt = s.find(([x]) => FIRST[x] === b); return alt ? alt[0] : b; };
 const forms = {}, bases = {}, none = [];
 for (const k of [...new Set([...entries.keys(), ...byRule.keys(), ...fixed.keys()])].sort()) {
   if (!byRule.has(k) && isNone(k)) { none.push(k); continue; }
   if (!((freq.get(k) || {}).n <= TOP_WORDS || fixed.has(k))) continue;
   const s = (shares.get(k) || decide(k)).filter(([b]) => info.has(b));
   if (!s.length) continue;
-  const b = main(s);
+  const b = s[0][0];                       // a form of two verbs (fui): the more common one, also in the word box
   bases[b] = info.get(b);
   if (k !== b) forms[k] = b;
 }

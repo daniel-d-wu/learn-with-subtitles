@@ -3,7 +3,7 @@
 // The language pack is downloaded in the popup (it needs a click there). background.js opens this page when it needs a
 // translation, and closes it again when this page reports that it has been idle.
 //
-//   { type: 'mt', text, to } -> { text } | { gone: true } (no translator for this language) | { error }
+//   { type: 'mt', text, to } -> { text } | { gone: true, state } (no translator for this language) | { error }
 (() => {
   'use strict';
   const IDLE_MS = 60000;
@@ -12,11 +12,12 @@
   let idle = 0;
 
   async function run({ text, to }) {
-    if (!('Translator' in self)) return { gone: true };
+    if (!('Translator' in self)) return { gone: true, state: 'no Translator API' };
     try {
       if (!made.has(to)) {
         const pair = { sourceLanguage: 'en', targetLanguage: to };
-        if (await within(Translator.availability(pair), 5000) !== 'available') return { gone: true };
+        const state = await within(Translator.availability(pair), 5000);
+        if (state !== 'available') return { gone: true, state };
         if (!made.has(to)) made.set(to, Translator.create(pair));
       }
       const tr = await within(made.get(to), 20000);

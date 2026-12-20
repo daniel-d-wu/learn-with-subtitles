@@ -133,7 +133,7 @@
       <button class="btn" id="csv" data-i18n="d.csv"></button>
     </div>
 
-    <p class="note" id="english" data-i18n="box.inEnglish" hidden></p>
+    <p class="note" id="english" hidden></p>
     <div class="wrap"><table id="tbl"><thead></thead><tbody></tbody></table></div>
     <div class="more" id="more" hidden><button class="btn" id="more-btn" data-i18n="d.more"></button></div>
     <div class="toast" id="toast" hidden><span id="toast-msg"></span><button id="toast-undo" data-i18n="undo"></button></div>
@@ -496,6 +496,7 @@
       head.innerHTML = head2;
       const r = rowsSaved(V.tab);
       // Some meanings are not there in the user's language (yet): say why they are in English.
+      $('english').textContent = t('box.inEnglish') + (translator === 'missing' ? '. ' + t('box.getMt') + '.' : '');
       $('english').hidden = LombI18n.lang === 'en' || !r.some(s => LombSaved.savedMeaning(s) && !LombSaved.localMeaning(s));
       body.innerHTML = r.length ? r.map((s, i) => `<tr>
         <td class="w">${LombSaved.nounHtml(s.text, savedNoun(s), true)}${s.not_found ? `<span class="tag miss">${esc(t('d.missing'))}</span>` : ''}${LombSaved.formNoteHtml(LombSaved.formNote(withNoun(s)))}</td>${lv ? levelCell(savedLevel(s), heardWord(s), s.text) : ''}
@@ -590,7 +591,7 @@
   };
 
   // The extension's bridge script answers with the records kept in Chrome (nothing leaves the browser).
-  let live = false;
+  let live = false, translator = '';                  // translator: "missing" = Chrome's translator is not downloaded for this language
   window.addEventListener('message', e => {
     if (e.source !== window || !e.data) return;
     if (e.data.settings && LombI18n.isLang(e.data.settings.nativeLang)) {      // also { __lomb: 'settings' }: changed in the popup
@@ -602,6 +603,7 @@
     if (e.data.__lomb === 'deleted') { toast(String(e.data.text || ''), e.data.entries); return; }
     if (e.data.__lomb !== 'data' || !Array.isArray(e.data.records)) return;
     live = true;
+    translator = e.data.translator || '';
     canEdit = !!e.data.canEdit;       // older extensions don't support deleting from here
     show(e.data.records, { key: 'd.live' });
   });

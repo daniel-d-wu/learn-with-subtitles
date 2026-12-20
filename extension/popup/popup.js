@@ -174,28 +174,24 @@ async function load() {
   return { exps, tracks, lookups, saved };
 }
 
-// Lines seen in one exposure: cues of its track that overlap a watched range.
-function linesSeen(exp, tracks) {
-  const list = (tracks[exp.content_id] || []).find(t => t.lang === exp.track_lang && t.kind === exp.track_kind);
-  if (!list) return 0;
-  let n = 0;
-  for (const [s, e] of list.cues) if (exp.ranges.some(([a, b]) => s <= b && e >= a)) n++;
-  return n;
-}
-
 async function render() {
   const { exps, tracks } = await load();
   const today = localDate();
   const byDay = {}, byLangToday = {};
   for (const x of exps) {
-    const lines = linesSeen(x, tracks);
     const d = (byDay[x.watched_on] = byDay[x.watched_on] || { min: 0, lines: 0, vids: new Set() });
-    d.min += x.minutes || 0; d.lines += lines; d.vids.add(x.vid);
+    d.min += x.minutes || 0; d.vids.add(x.vid);
     if (x.watched_on === today) {
-      const k = x.audio_lang || '';
+      const k = LombHeard.langOf(x, LombHeard.trackOf(x, tracks[x.content_id]));
       const l = (byLangToday[k] = byLangToday[k] || { min: 0, lines: 0 });
-      l.min += x.minutes || 0; l.lines += lines;
+      l.min += x.minutes || 0;
     }
+  }
+  // Lines heard, counted like on the dashboard: once a day, with the sound on (core/heard.js).
+  for (const g of LombHeard.perDay(exps, tracks)) {
+    const n = g.lines.filter(l => l.heard).length;
+    byDay[g.day].lines += n;
+    if (g.day === today) byLangToday[g.lang].lines += n;
   }
   const now = byDay[today] || { min: 0, lines: 0, vids: new Set() };
   document.getElementById('min').textContent = fmtMin(now.min);

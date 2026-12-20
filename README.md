@@ -16,7 +16,7 @@ is exposed to.
 
 **In-context dictionary**
 - Hover over any word to pause the video and see what it means. German and Spanish have an offline dictionary with base forms,
-  der/die/das and el/la in color, and an estimated level (A1 to C1+) for each word.
+  der/die/das and el/la in color, and an estimated level (A1 to C1, then "Rare") for each word.
 - Meanings in English, or in German or Spanish if that is your language: from an offline dictionary in that language, otherwise
   translated on your computer by Chrome and marked as machine-translated.
 - Automatic detection of idioms, fixed expressions and slang

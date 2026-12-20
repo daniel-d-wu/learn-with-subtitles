@@ -1,15 +1,16 @@
-// Word levels (A1 … C1+): how common a word is, from levels_<lang>.json (made by tools/build_levels_de.js and _es.js).
+// Word levels (A1 … C1.3, then "Rare", which is no level): how common a word is, from levels_<lang>.json (made by tools/build_levels_de.js and _es.js).
 // Shared by the background worker (word box), the YouTube script (badge) and the dashboard.
 //
 // create(data, lang).find(word, opts) -> null (no level) or
-//   { group: "B1.1", band: "B1", base: "Brücke", rank: 1394 | null, source, sort }
+//   { group: "B1.1", band: "B1",  (rare words: both "Rare", also in the CSV; name() is the text to show)
+//      base: "Brücke", rank: 1394 | null, source, sort }
 //   form = true when the word is not written like its base word (ging: gehen).
 //   source = "rank" (from the frequency list), or estimated: "compound" (from the word's last part, German only) or
 //   "dictionary_only" (in the dictionary, not in the list). Estimated levels get a dashed badge.
 //   sort = number to sort by (the rank; an estimated word comes at the start of its group at the earliest).
 // Order: the form's base word; the word itself; opts.base (the base word the dictionary found); a compound by the
 // longest known word it ends with, one group higher; opts.known = the word is in the dictionary but not in the
-// frequency list -> the last group; otherwise no level. Names and numbers have no level.
+// frequency list -> the last group, Rare; otherwise no level. Names and numbers have no level.
 (function (g) {
   'use strict';
   const { t, num, langName } = g.LombI18n;     // texts in the user's language (core/i18n.js, loaded before this file)
@@ -62,10 +63,11 @@
 
   // The level in one line, for screen readers (what people see on hover is the card below).
   // "B1.2 · rank 3,140"; "B1.1 · estimated from Brücke. This word isn't in our frequency list";
-  // "C1+ · estimated: not in our frequency list".
+  // "Rare · estimated: not in our frequency list".
+  const name = group => group === 'Rare' ? t('lv.rare') : group;
   function title(level) {
     if (!level) return '';
-    const { group, base, source } = level;
+    const { base, source } = level, group = name(level.group);
     return source === 'compound' ? t('lv.titleCompound', { group, base }) : source === 'dictionary_only' ? t('lv.titleDictionary', { group })
       : t('lv.titleRank', { group, n: num(level.rank) });
   }
@@ -75,16 +77,16 @@
   const badge = (level, you) => {
     if (!level) return '';
     const { group, band, base, form, rank, zipf, source, from, to, lang } = level;
-    return `<span class="lomb-lv${source === 'rank' ? '' : ' lomb-lv-est'}" aria-label="${esc(title(level))}" data-lv="${
-      esc(JSON.stringify({ group, band, base, form, rank, zipf, source, from, to, lang, you }))}">${esc(band)}</span>`;
+    return `<span class="lomb-lv${source === 'rank' ? '' : ' lomb-lv-est'}${band === 'Rare' ? ' lomb-lv-rare' : ''}" aria-label="${esc(title(level))}" data-lv="${
+      esc(JSON.stringify({ group, band, base, form, rank, zipf, source, from, to, lang, you }))}">${esc(name(band))}</span>`;
   };
 
   // A word without a level, where a level is expected (the dashboard's Level column): "–", with the reason on hover.
   const noneText = why => t(why === 'name' ? 'lv.noneName' : 'lv.noneUnlisted');
   const noBadge = (why, you) => `<span class="lomb-lv-none" aria-label="${esc(t('lv.none') + ': ' + noneText(why))}" data-lv="${esc(JSON.stringify({ none: why, you }))}">–</span>`;
 
-  // The hover card: level, what it means, where it sits from A1 to C1+, and the numbers behind it.
-  const BANDS = ['A1', 'A2', 'B1', 'B2', 'C1+'];
+  // The hover card: level, what it means, where it sits from A1 to C1, and the numbers behind it.
+  const BANDS = ['A1', 'A2', 'B1', 'B2', 'C1'];
   // zipf = log10(uses per billion words) -> "once every 60,000 words", two digits are enough.
   const every = zipf => num(Number(Math.pow(10, 9 - zipf).toPrecision(2)));
   const rowsHtml = rows => rows.map(([k, v]) => `<div class="lomb-lvtip-row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
@@ -93,24 +95,24 @@
       return `<div class="lomb-lvtip-head"><span class="lomb-lvtip-big">–</span><span><span class="lomb-lvtip-name">${esc(t('lv.none'))}</span><span class="lomb-lvtip-sub">${esc(noneText(l.none))}</span></span></div>` +
         (l.you ? `<div class="lomb-lvtip-gap"></div>${rowsHtml([[t('lv.heard'), l.you]])}` : '');
     }
-    const rows = [], { base, group } = l;
-    let why = '';
+    const rows = [], { base } = l, group = name(l.group), rare = l.group === 'Rare';
+    let why = rare ? esc(t('lv.rareWhy')) : '';
     if (l.source === 'compound') {
-      why = t('html.lv.whyCompound', { base: esc(base) });
+      why += (why && '<br>') + t('html.lv.whyCompound', { base: esc(base) });
       rows.push([t('lv.rankOf', { base }), t('lv.rankShort', { n: num(l.rank) })]);
     } else if (l.source === 'dictionary_only') {
-      why = esc(t('lv.whyDictionary'));
+      why += (why && '<br>') + esc(t('lv.whyDictionary'));
     } else {
       rows.push([t('lv.rank'), t('lv.rankValue', { n: num(l.rank) })]);
       if (l.zipf) rows.push([t('lv.often'), t('lv.oftenValue', { n: every(l.zipf) })]);
       if (l.form) rows.push([t('lv.base'), t('lv.baseValue', { base })]);
-      if (l.from) rows.push([t('lv.level', { group }), l.to == null ? t('lv.above', { n: num(l.from - 1), next: num(l.from) }) : l.rank > l.to ? t('lv.always')
+      if (l.from) rows.push([rare ? group : t('lv.level', { group }), l.to == null ? t('lv.above', { n: num(l.from - 1), next: num(l.from) }) : l.rank > l.to ? t('lv.always')
         : t('lv.range', { from: num(l.from), to: num(l.to) })]);
     }
     if (l.you) rows.push([t('lv.heard'), l.you]);
-    return `<div class="lomb-lvtip-head"><span class="lomb-lvtip-big">${esc(l.group)}</span><span><span class="lomb-lvtip-name">${esc(t('lv.' + l.band))}</span><span class="lomb-lvtip-sub">${esc(t('lv.learnedAt', { stage: t('stage.' + l.band) }))}</span></span>` +
+    return `<div class="lomb-lvtip-head"><span class="lomb-lvtip-big">${esc(group)}</span><span><span class="lomb-lvtip-name">${esc(rare ? t('lv.none') : t('lv.' + l.band))}</span>${rare ? '' : `<span class="lomb-lvtip-sub">${esc(t('lv.learnedAt', { stage: t('stage.' + l.band) }))}</span>`}</span>` +
       `${l.source === 'rank' ? '' : `<span class="lomb-lvtip-est">${esc(t('lv.estimate'))}</span>`}</div>` +
-      `<div class="lomb-lvtip-scale">${BANDS.map(b => `<span${b === l.band ? ' class="on"' : ''}>${b}</span>`).join('')}</div>` +
+      (rare ? '<div class="lomb-lvtip-gap"></div>' : `<div class="lomb-lvtip-scale">${BANDS.map(b => `<span${b === l.band ? ' class="on"' : ''}>${b}</span>`).join('')}</div>`) +
       (why ? `<p class="lomb-lvtip-why">${why}</p>` : '') +
       rowsHtml(rows) +
       `<p class="lomb-lvtip-foot">${esc(t('lv.foot', { lang: langName(l.lang || 'de') }))}</p>`;
@@ -145,5 +147,5 @@
     doc.addEventListener('mousedown', hide, true);
   }
 
-  g.LombLevels = { create, title, badge, noBadge, cardHtml, hoverCards };
+  g.LombLevels = { create, name, title, badge, noBadge, cardHtml, hoverCards };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

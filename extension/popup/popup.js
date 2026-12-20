@@ -42,6 +42,31 @@ function showAsk() {
     .map(([code, name]) => `<button data-lang="${code}"${code === settings.nativeLang ? ' class="primary"' : ''}>${name}</button>`).join('');
 }
 document.getElementById('askBtns').onclick = e => { const b = e.target.closest('[data-lang]'); if (b) pickLang(b.dataset.lang); };
+// ---------- your level (core/my_level.js) ----------
+// Per language being learned: the one picked here, or the one of the video in this tab, or the one watched most.
+let pickedLang = null, watchedLang = null;
+const $ = id => document.getElementById(id);
+function levelLang() {
+  const langs = LombMyLevel.languages(settings.nativeLang, videoLang || watchedLang);
+  return { langs, lang: langs.includes(pickedLang) ? pickedLang : langs[0] };
+}
+function showLevel() {
+  LombMyLevel.set(settings.myLevel);
+  const { langs, lang } = levelLang(), asking = !settings.askLang && !!settings.askLevel, title = LombMyLevel.titleHtml(langs, lang, 'learn');
+  $('askLevel').hidden = !asking;
+  $('levelRow').hidden = asking || !!settings.askLang;
+  $('askLevelTitle').innerHTML = asking ? title : '';
+  $('askLevelBtns').innerHTML = LombMyLevel.buttonsHtml();
+  $('levelTitle').innerHTML = title;
+  $('optLevel').innerHTML = LombMyLevel.optionsHtml(lang);
+  $('levelInfo').textContent = LombMyLevel.infoText(lang);
+  $('levelInfo').hidden = !$('levelInfo').textContent;
+}
+const pickLevel = choice => setOpts({ myLevel: LombMyLevel.withChoice(settings.myLevel, levelLang().lang, choice), askLevel: false });
+$('optLevel').onchange = e => pickLevel(e.target.value);
+$('askLevelBtns').onclick = e => { const b = e.target.closest('[data-level]'); if (b) pickLevel(b.dataset.level); };
+$('askLevelSkip').onclick = () => setOpt('askLevel', false);
+document.addEventListener('change', e => { if (e.target.matches('select.learn')) { pickedLang = e.target.value; showLevel(); } });
 // ---------- colors of nouns (core/colors.js) ----------
 let videoLang = null;                  // the previews use the language of the video in this tab: der · die · das, or el · la
 const showColors = () => { document.getElementById('colors').innerHTML = LombColors.optionsHtml(settings, videoLang); };
@@ -55,7 +80,7 @@ function showSameLang() {
     if (!tabs || !tabs[0]) return;
     chrome.tabs.sendMessage(tabs[0].id, { type: 'status' }, r => {
       if (chrome.runtime.lastError || !r) return;
-      if (r.audio && r.audio !== videoLang) { videoLang = r.audio; showColors(); }
+      if (r.audio && r.audio !== videoLang) { videoLang = r.audio; showColors(); showLevel(); }
       if (r.audio !== settings.nativeLang) return;
       p.textContent = t('pop.sameLang', { lang: langName(r.audio) });
       p.hidden = false;
@@ -108,8 +133,9 @@ chrome.storage.onChanged.addListener((changes, area) => {
   const now = area === 'local' && changes.settings && changes.settings.newValue;
   if (!now) return;
   const lang = now.nativeLang && now.nativeLang !== settings.nativeLang, colors = LombColors.themeOf(now) !== LombColors.themeOf(settings);
-  if (lang || colors) settings = now;
-  if (lang) showTexts(); else if (colors) showColors();
+  const level = JSON.stringify([now.myLevel, now.askLevel]) !== JSON.stringify([settings.myLevel, settings.askLevel]);
+  if (lang || colors || level) settings = now;
+  if (lang) showTexts(); else { if (colors) showColors(); if (level) showLevel(); }
 });
 
 const optVideo = document.getElementById('optVideo');
@@ -122,6 +148,7 @@ const videoMode = () => (settings.overlay !== false ? 'lomb' : settings.ytCaptio
 function showOpts() {
   optLang.value = settings.nativeLang;
   showColors();
+  showLevel();
   document.getElementById('secondLabel').textContent = t('pop.second', { lang: LombI18n.LANGS[settings.nativeLang] });
   optVideo.value = videoMode();
   optSidebar.checked = settings.sidebar !== false;
@@ -177,13 +204,14 @@ async function load() {
 async function render() {
   const { exps, tracks } = await load();
   const today = localDate();
-  const byDay = {}, byLangToday = {};
+  const byDay = {}, byLangToday = {}, minutes = {};
   for (const x of exps) {
+    const of = LombHeard.langOf(x, LombHeard.trackOf(x, tracks[x.content_id]));
+    minutes[of] = (minutes[of] || 0) + (x.minutes || 0);
     const d = (byDay[x.watched_on] = byDay[x.watched_on] || { min: 0, lines: 0, vids: new Set() });
     d.min += x.minutes || 0; d.vids.add(x.vid);
     if (x.watched_on === today) {
-      const k = LombHeard.langOf(x, LombHeard.trackOf(x, tracks[x.content_id]));
-      const l = (byLangToday[k] = byLangToday[k] || { min: 0, lines: 0 });
+      const l = (byLangToday[of] = byLangToday[of] || { min: 0, lines: 0 });
       l.min += x.minutes || 0;
     }
   }
@@ -193,6 +221,8 @@ async function render() {
     byDay[g.day].lines += n;
     if (g.day === today) byLangToday[g.lang].lines += n;
   }
+  const most = Object.keys(minutes).filter(LombMyLevel.canLearn).sort((a, b) => minutes[b] - minutes[a])[0] || null;
+  if (most !== watchedLang) { watchedLang = most; showLevel(); }
   const now = byDay[today] || { min: 0, lines: 0, vids: new Set() };
   document.getElementById('min').textContent = fmtMin(now.min);
   document.getElementById('lines').textContent = num(now.lines);

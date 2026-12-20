@@ -21,7 +21,8 @@
          font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   header { padding: 28px 32px 8px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
   .mylang { display: flex; align-items: center; gap: 8px; color: var(--muted); }
-  .mysets { align-self: flex-start; display: grid; gap: 8px; }
+  .mysets { align-self: flex-start; display: grid; gap: 8px; max-width: 520px; }
+  .mylevel { color: var(--muted); } .mylevel small { display: block; margin-top: 4px; }
   .mycolors { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); }
   #colors { display: flex; flex-wrap: wrap; gap: 4px 14px; }
   .lomb-color-opt { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); cursor: pointer; }
@@ -74,6 +75,7 @@
   .lomb-lv { display: inline-block; font-size: 11px; font-weight: 500; padding: 0 6px; border-radius: 4px; border: 1px solid var(--line);
              color: var(--ink); white-space: nowrap; cursor: default; }
   .lomb-lv-est { border-style: dashed; border-color: currentColor; }   /* estimated: the word is not in the frequency list */
+  .lomb-lv-rare { background: var(--line); color: var(--muted); }      /* beyond C1.3: no level */
   .lomb-lv-none { display: inline-block; padding: 0 8px; color: var(--muted); cursor: default; }
   .more { text-align: center; padding: 12px; }
   .empty { padding: 48px 24px; text-align: center; color: var(--muted); }
@@ -98,6 +100,7 @@
   </div>
   <div class="mysets">
     <label class="mylang"><span data-i18n="yourLang"></span> <select id="native"></select></label>
+    <div class="mylevel" id="levelRow" hidden><label><span id="levelTitle"></span> <select id="myLevel"></select></label><small id="levelInfo" hidden></small></div>
     <div class="mycolors" role="radiogroup" aria-labelledby="colorsLabel"><span id="colorsLabel" data-i18n="colors"></span><span id="colors"></span></div>
   </div>
 </header>
@@ -142,7 +145,7 @@
   </div>
 </main>
 
-<!-- i18n.js, lemma_es.js, saved.js, levels.js, heard.js, colors.js, levels.css = extension/core/…, copied in by the publish workflow. Opened from the repo
+<!-- i18n.js, lemma_es.js, saved.js, levels.js, heard.js, my_level.js, colors.js, levels.css = extension/core/…, copied in by the publish workflow. Opened from the repo
      folder instead (no copy), it is loaded from the extension folder.
      ?v=dev: the publish workflow puts the commit here. Browsers keep files for 10 minutes; a new address per
      publish means this page never runs with an older copy of its scripts or data. -->
@@ -156,6 +159,8 @@
 <script>if (!window.LombLevels) document.write('<script src="../extension/core/levels.js"><\/script>');</script>
 <script src="heard.js?v=dev"></script>
 <script>if (!window.LombHeard) document.write('<script src="../extension/core/heard.js"><\/script>');</script>
+<script src="my_level.js?v=dev"></script>
+<script>if (!window.LombMyLevel) document.write('<script src="../extension/core/my_level.js"><\/script>');</script>
 <script src="colors.js?v=dev"></script>
 <script>if (!window.LombColors) document.write('<script src="../extension/core/colors.js"><\/script>');</script>
 <script>
@@ -195,12 +200,39 @@
     if (hasExtension) window.postMessage({ __lomb: 'setColors', theme: look.colorTheme }, location.origin);
   };
   LombColors.apply(look);
+  // ---------- your level in the language shown (extension/core/my_level.js): the extension's setting too, kept the same way ----------
+  let myLevel = {};
+  try { myLevel = LombMyLevel.clean(JSON.parse(remembered('lomb-level'))); } catch (e) {}
+  function setMyLevel(map) {
+    myLevel = LombMyLevel.clean(map);
+    try { localStorage.setItem('lomb-level', JSON.stringify(myLevel)); } catch (e) {}
+    showMyLevel();
+  }
+  $('myLevel').onchange = e => {
+    const level = e.target.value || null;
+    if (hasExtension) window.postMessage({ __lomb: 'setLevel', lang: V.lang, level }, location.origin);
+    setMyLevel(LombMyLevel.withChoice(myLevel, V.lang, level));
+  };
+  let levelShown = '';                 // redrawn only when something changed, so that an open dropdown stays open
+  function showMyLevel() {
+    const lang = V && V.lang, ok = LombMyLevel.canLearn(lang) && lang !== LombI18n.lang;
+    $('levelRow').hidden = !ok;
+    LombMyLevel.set(myLevel);
+    const state = ok ? [LombI18n.lang, lang, LombMyLevel.choiceFor(lang)].join() : '';
+    if (!ok || state === levelShown) return;
+    levelShown = state;
+    $('levelTitle').innerHTML = LombMyLevel.titleHtml([lang], lang);
+    $('myLevel').innerHTML = LombMyLevel.optionsHtml(lang);
+    $('levelInfo').textContent = LombMyLevel.infoText(lang);
+    $('levelInfo').hidden = !$('levelInfo').textContent;
+  }
   function showTexts() {
     document.documentElement.lang = LombI18n.lang;
     document.title = 'Learn with Subtitles — ' + t('d.title');
     $('native').value = LombI18n.lang;
     LombI18n.apply(document);
     $('colors').innerHTML = LombColors.optionsHtml(look, V && V.lang);
+    showMyLevel();
     const levelsLink = 'notes/word-levels.html?lang=' + LombI18n.lang;
     document.querySelector('.levels-link').href = levelsLink;
     const out = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
@@ -301,7 +333,7 @@
     levels = levelLists[V.lang] || null;
     $('level').hidden = !hasLevels();
     if (!hasLevels()) { V.level = ''; for (const s of Object.values(V.sorts)) if (s.k === 'level') { s.k = null; s.dir = 0; } return; }
-    $('level').innerHTML = [['', t('d.allLevels')], ...levels.bands.map(b => [b, b]), ['none', t('d.noLevel')]]
+    $('level').innerHTML = [['', t('d.allLevels')], ...levels.bands.map(b => [b, LombLevels.name(b)]), ['none', t('d.noLevel')]]
       .map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
     $('level').value = V.level;
   }
@@ -395,9 +427,10 @@
     ['display', 'd.cWord'], ['level', 'd.cLevel'], ['heard', 'd.cHeard', 'n'], ['videos', 'd.cVideos', 'n'],
     ['first', 'd.cFirst'], ['last', 'd.cLast'], ['looked', 'd.cLooked', 'n'], ['saved', 'd.cSaved'], ['example', 'd.cExample'],
   ];
-  const savedCols = name => [['text', name], ['level', 'd.cLevel'], ['gloss', 'd.cMeaning'], ['save_count', 'd.cSaved', 'n'],
-    ['saved_on', 'd.cLastSaved'], ['cue_text', 'd.cLine']];
-  const COLS = { words: WCOLS, saved: savedCols('d.cWord'), phrases: savedCols('d.cPhrase').filter(([k]) => k !== 'level') };
+  // How often a word was saved is only in the CSV (times_saved), not in the table (since v0.23.0). Phrases still show it.
+  const savedCols = (name, not) => [['text', name], ['level', 'd.cLevel'], ['gloss', 'd.cMeaning'], ['save_count', 'd.cSaved', 'n'],
+    ['saved_on', 'd.cLastSaved'], ['cue_text', 'd.cLine']].filter(([k]) => k !== not);
+  const COLS = { words: WCOLS, saved: savedCols('d.cWord', 'save_count'), phrases: savedCols('d.cPhrase', 'level') };
 
   // ---------- sorting ----------
   // Every list starts newest first (last heard / last saved). A click on a header sorts up, a second click down,
@@ -464,6 +497,7 @@
     }
   }
   function draw() {
+    showMyLevel();
     const heard = D.list.filter(w => w.lang === V.lang), st = D.stats.get(V.lang);
     $('t-unique').textContent = fmt(heard.length);
     $('t-total').textContent = fmt(heard.reduce((s, w) => s + w.heard, 0));
@@ -503,11 +537,11 @@
       body.innerHTML = r.length ? r.map((s, i) => `<tr>
         <td class="w">${LombSaved.nounHtml(s.text, savedNoun(s), true)}${s.not_found ? `<span class="tag miss">${esc(t('d.missing'))}</span>` : ''}${LombSaved.formNoteHtml(LombSaved.formNote(withNoun(s)))}</td>${lv ? levelCell(savedLevel(s), heardWord(s), s.text) : ''}
         <td title="${esc(LombSaved.hoverText(s))}">${LombSaved.meaningHtml(s)}</td>
-        <td class="n">${s.save_count > 1 ? fmt(s.save_count) + '×' : '1'}</td>
+        ${V.tab === 'phrases' ? `<td class="n">${s.save_count > 1 ? fmt(s.save_count) + '×' : '1'}</td>` : ''}
         <td>${esc(showDate(s.saved_on))}</td>
         <td class="ex">${highlight(s.cue_text, s.text)}${s.title ? `<br><span class="tag">${esc(s.title)}</span>` : ''}</td>` +
         (canEdit ? `<td><button class="del" data-del="${i}" title="${esc(t('deleteTip', { text: s.text }))}">✕</button></td>` : '') + `</tr>`).join('')
-        : `<tr><td colspan="${(canEdit ? 6 : 5) + (lv ? 1 : 0)}" class="empty">${esc(t(V.tab === 'phrases' ? (V.q ? 'd.noPhrases' : 'd.emptyPhrases') : V.level || V.q ? 'd.noSaved' : 'd.emptySaved'))}</td></tr>`;
+        : `<tr><td colspan="${COLS[V.tab].length + (canEdit ? 1 : 0)}" class="empty">${esc(t(V.tab === 'phrases' ? (V.q ? 'd.noPhrases' : 'd.emptyPhrases') : V.level || V.q ? 'd.noSaved' : 'd.emptySaved'))}</td></tr>`;
       $('more').hidden = true;
     }
   }
@@ -600,6 +634,8 @@
       hasExtension = true;
       const theme = e.data.settings.colorTheme;
       if (theme && theme !== LombColors.themeOf(look)) setColors(theme);                                    // missing: an extension from before v0.20
+      const level = e.data.settings.myLevel;                                                                // missing: before v0.23
+      if (level && JSON.stringify(LombMyLevel.clean(level)) !== JSON.stringify(myLevel)) setMyLevel(level);
       if (e.data.settings.nativeLang !== LombI18n.lang) setLang(e.data.settings.nativeLang);
     }
     if (e.data.__lomb === 'deleted') { toast(String(e.data.text || ''), e.data.entries); return; }

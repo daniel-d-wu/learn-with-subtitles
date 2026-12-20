@@ -16,8 +16,8 @@
 import '../extension/core/lemma_es.js';
 import '../extension/core/dict.js';
 import { lower as fold, readWordfreq } from './wordfreq.js';
+import { BAND_CUTOFFS, coverage } from './level_bands.js';
 
-const BAND_CUTOFFS = [['A1', 1000], ['A2', 2000], ['B1.1', 2800], ['B1.2', 4000], ['B2.1', 5700], ['B2.2', 8000], ['C1+', null]];   // as in build_levels_de.js
 const TOP_WORDS = 100000;
 const PLURAL_VERB = 8;                    // "preguntas" is the plural noun, unless the verb is this much more common
 const NOUN_PLURAL = 10;                   // a noun's singular is at most this much more common than its plural; above, the verb takes it
@@ -138,7 +138,7 @@ Deno.writeTextFileSync(new URL('extension/dict/levels_es.json', ROOT), out);
 const perGroup = {};
 for (const { group } of info.values()) perGroup[group] = (perGroup[group] || 0) + 1;
 console.log(JSON.stringify({ basesRanked: info.size, basesInFile: Object.keys(bases).length, forms: Object.keys(forms).length, none: none.length,
-  bytes: new TextEncoder().encode(out).length, byRule: byRule.size, unknownInTop: unknown, unsettled: moves, perGroup }));
+  bytes: new TextEncoder().encode(out).length, byRule: byRule.size, unknownInTop: unknown, unsettled: moves, perGroup, coverage: coverage(bases) }));
 if (Deno.args.includes('--review')) {
   const at = (a, b) => ranked.slice(a, b).map(x => x[0]).join(' ');
   console.log('\n1-300:', at(0, 300), '\n\n950-1050:', at(950, 1050), '\n\n1950-2020:', at(1950, 2020), '\n\n3950-4020:', at(3950, 4020), '\n\n7950-8020:', at(7950, 8020));

@@ -1127,7 +1127,7 @@
     return res.uses.map(u => byGender && u.gender ? genderLine(u) : useLine(u, shared ? which(u) : useNote(u))).join('');
   };
   // The word on top of a definition: a noun with its article, in the color of its gender.
-  // Then the word's level (A1 … C1+), and under it what it is a form of.
+  // Then the word's level (A1 … C1, or Rare), and under it what it is a form of.
   const headWord = (word, res) => `<div class="lomb-tip-word">${LombSaved.nounHtml(word, res.uses && nounOf(res.uses[0]), true)}${LombLevels.badge(res.level)}</div>` +
     LombSaved.formNoteHtml(sharedNote(res));
   LombLevels.hoverCards(document, () => document.documentElement.hasAttribute('dark'));            // the card shown when hovering over a level badge

@@ -23,7 +23,7 @@
   window.__lombContent = true;
 
   const EXT_VER = chrome.runtime.getManifest().version;
-  const SCHEMA = 3;
+  const SCHEMA = 3, EXPOSURE_SCHEMA = 4;       // viewings: 4 since v0.21.0 (plays)
   const TAG = '__lomb';
   const SAVE_EVERY_MS = 5000;
   const TICK_MS = 150;
@@ -140,6 +140,7 @@
     exp: null,            // current exposure record
     cur: null,            // open watched range [start, end] (element of exp.ranges)
     lastVt: null, lastWall: null,
+    rec: null, sound: true,   // writes exp.plays (core/heard.js); is the sound on?
     audio: null,          // spoken language (base code, e.g. 'de'); null = unknown
     langStatus: '',       // '', 'ok', 'unknown_lang', 'no_tracks'
     chosen: null,         // { lang, kind } the player was asked to load
@@ -415,11 +416,11 @@
   // ---------- exposure ----------
   function newExposure(vid) {
     return {
-      schema: SCHEMA, rec: 'exposure', exp_id: crypto.randomUUID(),
+      schema: EXPOSURE_SCHEMA, rec: 'exposure', exp_id: crypto.randomUUID(),
       capture: 'live', device: 'desktop_chrome', site: 'youtube', vid,
       content_id: 'youtube:' + vid, title: '', channel: '', url: location.href,
       watched_on: localDate(), t_start: new Date().toISOString(), t_end: null,
-      play_s: 0, muted_s: 0, minutes: 0, ranges: [], dur: null,
+      play_s: 0, muted_s: 0, minutes: 0, ranges: [], plays: [], dur: null,
       audio_lang: null, audio_lang_source: null,
       text_source: 'none', track_lang: null, track_kind: null, ext_ver: EXT_VER,
     };
@@ -457,7 +458,7 @@
     readMeta();
     e.t_end = new Date().toISOString();
     e.minutes = r3(e.play_s / 60);
-    const rec = Object.assign({}, e, { ranges: mergeRanges(e.ranges), play_s: r3(e.play_s), muted_s: r3(e.muted_s) });
+    const rec = Object.assign({}, e, { ranges: mergeRanges(e.ranges), plays: LombHeard.stored(e.plays), play_s: r3(e.play_s), muted_s: r3(e.muted_s) });
     chrome.storage.local.set({ [`x:${e.watched_on}:${e.exp_id}`]: rec }).catch(() => {});
   }
 
@@ -465,6 +466,7 @@
     saveExposure(true);
     S.vid = vid;
     S.exp = vid ? newExposure(vid) : null;
+    S.rec = S.exp && LombHeard.recorder(S.exp.plays);
     S.cur = null; S.lastVt = null; S.lastWall = null;
     S.audio = null; S.langStatus = ''; S.lastTracks = []; S.chosen = null; S.pending = {};
     S.track = null; S.trackUrl = null; S.raw = []; S.cues = []; S.joined = false; S.second = []; S.seen = new Set();
@@ -475,12 +477,23 @@
     setActive(false);
   }
 
+  // Jumps and the sound switch are taken from the video's own events, so that a line half skipped or half muted is measured right.
+  const soundOn = v => !v.muted && v.volume !== 0;
+  document.addEventListener('seeking', e => { if (S.rec && e.target === getVideo()) S.rec.seek(); }, true);
+  document.addEventListener('volumechange', e => {
+    const v = e.target;
+    if (!S.rec || v !== getVideo() || soundOn(v) === S.sound) return;
+    trackPlayback(v);                           // up to here it was as before
+    S.sound = soundOn(v);
+  }, true);
+
   // Extend the watched range while the video plays normally; start a new one after a jump.
   function trackPlayback(v) {
     const p = getPlayer();
     const ad = p && p.classList.contains('ad-showing');
     if (!S.exp || !v || v.paused || v.seeking || v.ended || ad || v.readyState < 2) {
       S.cur = null; S.lastVt = null;
+      if (S.rec && (ad || !v || v.ended)) S.rec.cut();
       return;
     }
     const t = v.currentTime, now = performance.now();
@@ -491,12 +504,14 @@
         const from = S.cur[1];
         S.cur[1] = t;
         S.exp.play_s += dw;
-        if (v.muted || v.volume === 0) S.exp.muted_s += dw;
+        if (!soundOn(v)) S.exp.muted_s += dw;
+        S.rec.played(S.lastVt, t, S.sound);
         markRange(from, t);
       } else {
         S.cur = null;                           // jump (seek / skip): close the range
+        S.rec.cut();
       }
-    }
+    } else { S.rec.landed(); S.sound = soundOn(v); }
     S.lastVt = t; S.lastWall = now;
   }
 

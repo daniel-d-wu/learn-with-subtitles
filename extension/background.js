@@ -104,7 +104,7 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   if (LombI18n.isLang(settings.nativeLang)) return;
   const fresh = reason === 'install' && !settings.secondLang;
   const next = Object.assign({}, settings, { nativeLang: fresh ? LombI18n.fromBrowser(navigator.language) : LombI18n.isLang(settings.secondLang) ? settings.secondLang : 'en' });
-  if (fresh) next.askLang = true;
+  if (fresh) next.askLang = next.askLevel = true;      // the popup asks for the language, then for the level (core/my_level.js)
   if (next.enabled === undefined) next.enabled = true;
   delete next.secondLang;
   await chrome.storage.local.set({ settings: next });

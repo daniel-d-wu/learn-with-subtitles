@@ -4,6 +4,7 @@
 import '../extension/core/i18n.js';
 import '../extension/core/saved.js';
 import '../extension/core/levels.js';
+import '../extension/core/my_level.js';
 const I = globalThis.LombI18n, { STRINGS, t } = I;
 const read = p => Deno.readTextFileSync(new URL('../' + p, import.meta.url));
 let ok = 0, bad = 0;
@@ -17,7 +18,7 @@ check('HTML only in "html." texts', keys.filter(k => !k.startsWith('html.') && S
 check('American spelling', keys.filter(k => /colour|behaviour|grey|favour|licence|centre|[a-z]{3}ise\b(?<!exercise|otherwise|precise)/i.test(STRINGS[k][0])), []);
 
 // Keys in the code: t('…'), tr('…'), tn('…'), data-i18n…="…", and quoted strings that look like a key.
-const files = ['extension/core/saved.js', 'extension/core/levels.js', 'extension/core/colors.js', 'extension/popup/popup.js', 'extension/popup/popup.html',
+const files = ['extension/core/saved.js', 'extension/core/levels.js', 'extension/core/colors.js', 'extension/core/my_level.js', 'extension/popup/popup.js', 'extension/popup/popup.html',
   'extension/sites/youtube/youtube.js', 'dashboard/index.html'];
 const used = new Set(), families = [...new Set(keys.map(k => k.split('.')[0]))].join('|');
 for (const f of files) {
@@ -27,10 +28,10 @@ for (const f of files) {
 }
 const known = k => k in STRINGS || `${k}.one` in STRINGS;
 check('every key in the code exists', [...used].filter(k => !known(k)), []);
-// Keys put together at run time: 'pos.' + …, 'tag.' + …, 'csv.' + …, 'slang.' + …, 'lv.' / 'stage.' + band.
+// Keys put together at run time: 'pos.' + …, 'tag.' + …, 'csv.' + …, 'slang.' + …, 'lv.' / 'stage.' / 'my.' + level.
 const csv = [...read('dashboard/index.html').matchAll(/rows = \[\[([^\]]+)\]/g)].flatMap(m => [...m[1].matchAll(/'(\w+)'/g)].map(x => 'csv.' + x[1]));
 check('every CSV column has a name', csv.filter(k => !(k in STRINGS)), []);
-const built = /^(pos|tag|csv|slang|stage|lv\.(A|B|C))/;
+const built = /^(pos|tag|csv|slang|stage|(lv|my)\.(A|B|C)\d)/;
 check('no unused texts', keys.filter(k => !built.test(k) && !used.has(k) && !used.has(k.replace(/\.(one|other)$/, '')) && !['yourLang', 'undo', 'deleted', 'deleteTip', 'unknownLang'].includes(k)), []);
 
 // What a German or Spanish speaker sees.

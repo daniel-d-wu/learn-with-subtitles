@@ -295,12 +295,14 @@ html[data-lomb-colors="none"] :is(.lomb-g-m, .lomb-g-f, .lomb-g-n, .lomb-g-x) { 
 .lomb-g-note { font-size: 11px; font-weight: 400; color: #606060; white-space: nowrap; }
 .lomb-form-note { line-height: 1.35; white-space: normal; }          /* its own line under the word: "past of gehen" */
 .lomb-literal { margin-left: 3px; padding: 0 5px; border: 1px solid currentColor; border-radius: 999px; font-size: 10px; opacity: .8; }   /* after a compound's meaning */
-/* word level (A1 … C1+): a neutral badge, so the colors stay for der / die / das */
+/* word level (A1 … C1, Rare): a neutral badge, so the colors stay for der / die / das */
 .lomb-lv {
   display: inline-block; margin-left: 6px; padding: 0 5px; border: 1px solid #c9ccd1; border-radius: 4px;
   font-size: 11px; font-weight: 500; line-height: 16px; color: #555; vertical-align: 2px; white-space: nowrap; cursor: default;
 }
+.lomb-lv-rare { background: #e8e9eb; color: #6b6f76; }               /* beyond C1.3: no level */
 html[dark] .lomb-panel .lomb-lv { color: #c4c7cc; border-color: #55585e; }
+html[dark] .lomb-panel .lomb-lv-rare { background: #3a3d42; color: #a9aeb6; }
 .lomb-lv-est, html[dark] .lomb-panel .lomb-lv-est { border-style: dashed; border-color: currentColor; }   /* estimated: the word is not in the frequency list */
 /* lighter shades on YouTube's dark theme (the sidebar; definition bubbles stay white) */
 html[dark] .lomb-panel .lomb-g-m { color: #7ab0ff; }

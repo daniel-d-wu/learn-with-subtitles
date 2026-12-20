@@ -1,4 +1,4 @@
-// Builds the word-level list: how common every German base word is, and its level group (A1 … C1+).
+// Builds the word-level list: how common every German base word is, and its level group (A1 … C1.3, Rare).
 //
 // Input: the built dictionary (extension/dict/de, from build_dict_de.js), the wordfreq German list
 //   (https://github.com/rspeer/wordfreq, wordfreq/data/large_de.msgpack.gz) and tools/levels_overrides_de.json.
@@ -21,9 +21,8 @@
 import '../extension/core/lemma_de.js';
 import '../extension/core/dict.js';
 import { fold, readWordfreq } from './wordfreq.js';
+import { BAND_CUTOFFS, coverage } from './level_bands.js';
 
-// Last rank of each group; the last group has no end. Change the levels here.
-const BAND_CUTOFFS = [['A1', 1000], ['A2', 2000], ['B1.1', 2800], ['B1.2', 4000], ['B2.1', 5700], ['B2.2', 8000], ['C1+', null]];
 const TOP_WORDS = 100000;                 // forms kept in the file: those among the most frequent wordfreq words
 
 const ROOT = new URL('..', import.meta.url);
@@ -195,7 +194,7 @@ Deno.writeTextFileSync(new URL('extension/dict/levels_de.json', ROOT), out);
 const perGroup = {};
 for (const { group } of info.values()) perGroup[group] = (perGroup[group] || 0) + 1;
 console.log(JSON.stringify({ basesRanked: info.size, basesInFile: Object.keys(bases).length, forms: Object.keys(forms).length, none: none.length,
-  bytes: new TextEncoder().encode(out).length, byRule: byRule.length, unknownInTop: unknown, unsettled: moves, perGroup }));
+  bytes: new TextEncoder().encode(out).length, byRule: byRule.length, unknownInTop: unknown, unsettled: moves, perGroup, coverage: coverage(bases) }));
 console.log('top 20:', ranked.slice(0, 20).map(([b]) => label(b)).join(', '));
 if (Deno.args.includes('--review')) {
   const at = (a, b) => ranked.slice(a, b).map(([x]) => label(x)).join(' ');

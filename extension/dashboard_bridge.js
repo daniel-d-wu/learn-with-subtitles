@@ -1,8 +1,8 @@
 // Runs only on the dashboard page (GitHub Pages; its source is dashboard/ at the repo root). Hands the page the records kept in
 // chrome.storage so it can show them, and lets the page delete (and undo deleting) a saved word or phrase.
 // Nothing is sent anywhere else: the page runs in this browser and has no server.
-// It also passes on the user's language (settings.nativeLang) and the color theme (settings.colorTheme), and stores them when they
-// are changed on the page. core/i18n.js, core/saved.js and core/colors.js are loaded before this file.
+// It also passes on the user's language (settings.nativeLang), the color theme (settings.colorTheme) and the user's level per language
+// (settings.myLevel), and stores them when they are changed on the page. core/i18n.js, saved.js, colors.js and my_level.js are loaded first.
 (() => {
   const KEEP = ['x:', 't:', 'l:', 's:'];
   const post = msg => window.postMessage(msg, location.origin);
@@ -21,7 +21,12 @@
   // Chrome's translator for the user's language: "missing" = not downloaded yet (the popup does that).
   const translatorOf = (mt, native) => mt && (mt.none || mt[native]) ? 'ready' : 'missing';
   // The settings the page shows.
-  const shared = settings => ({ nativeLang: LombI18n.nativeOf(settings, navigator.language), colorTheme: LombColors.themeOf(settings) });
+  const shared = settings => ({ nativeLang: LombI18n.nativeOf(settings, navigator.language), colorTheme: LombColors.themeOf(settings), myLevel: LombMyLevel.clean(settings && settings.myLevel) });
+  async function setLevel(lang, level) {
+    if (!LombMyLevel.canLearn(lang) || !(level === null || LombMyLevel.isChoice(level))) return;
+    const settings = (await chrome.storage.local.get('settings')).settings || {};
+    await chrome.storage.local.set({ settings: Object.assign({ enabled: true }, settings, { myLevel: LombMyLevel.withChoice(settings.myLevel, lang, level), askLevel: false }) });
+  }
   async function setColors(theme) {
     if (!LombColors.isTheme(theme)) return;
     const settings = (await chrome.storage.local.get('settings')).settings || {};
@@ -69,6 +74,7 @@
     else if (m.__lomb === 'restore') restore(m.entries);
     else if (m.__lomb === 'setLang') setLang(m.lang);
     else if (m.__lomb === 'setColors') setColors(m.theme);
+    else if (m.__lomb === 'setLevel') setLevel(m.lang, m.level);
   });
   // Keep the page in step with changes (a delete here, or a save in a YouTube tab).
   let t = 0;

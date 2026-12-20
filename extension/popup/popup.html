@@ -48,6 +48,11 @@
   .ask h2 { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: #0f0f0f; text-transform: none; letter-spacing: 0; }
   .ask p { margin: 0 0 10px; font-size: 12px; color: #3c4043; }
   .ask .btns { margin-top: 0; }
+  .levels { display: grid; gap: 6px; }
+  .levels button { text-align: left; padding: 7px 12px; font-weight: 400; } .levels b { display: inline-block; width: 24px; }
+  .levels .estimate { margin-top: 6px; text-align: center; font-weight: 500; color: #1a56c4; border-color: #1a73e8; }
+  .skip { display: block; margin: 8px auto 0; padding: 2px 8px; border: 0; background: none; color: #3c4043; text-decoration: underline; font-weight: 400; }
+  #levelRow .opt { flex-wrap: wrap; } #levelTitle select { font: inherit; } .info { margin: 0; font-size: 12px; color: #606060; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -66,6 +71,16 @@
   </div>
   <div class="opts">
     <label class="opt"><span data-i18n="yourLang"></span> <select id="optLang"></select></label>
+  </div>
+  <!-- "Your level": asked once after the language, then a row of its own (core/my_level.js). -->
+  <div class="ask" id="askLevel" hidden>
+    <h2 id="askLevelTitle"></h2>
+    <div class="levels" id="askLevelBtns"></div>
+    <button class="skip" id="askLevelSkip" data-i18n="my.skip"></button>
+  </div>
+  <div class="opts" id="levelRow">
+    <label class="opt"><span id="levelTitle"></span> <select id="optLevel"></select></label>
+    <p class="info" id="levelInfo" hidden></p>
   </div>
   <div class="opts colors" role="radiogroup" aria-labelledby="colorsLabel"><b id="colorsLabel" data-i18n="colors"></b><div id="colors"></div></div>
   <div class="opts">
@@ -114,6 +129,7 @@
   <script src="../core/i18n.js"></script>
   <script src="../core/colors.js"></script>
   <script src="../core/heard.js"></script>
+  <script src="../core/my_level.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

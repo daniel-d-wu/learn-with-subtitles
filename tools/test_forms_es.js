@@ -72,7 +72,7 @@ check('Español', [inLang('es', saved), inLang('es', dame)], ['pretérito de ser
 
 // Levels of common words, and no level for names and numbers.
 for (const [w, base, band] of [['fui', 'ser', 'A1'], ['casa', 'casa', 'A1'], ['casas', 'casa', 'A1'], ['habla', 'hablar', 'A1'], ['sé', 'saber', 'A1'], ['canciones', 'canción', 'A1'], ['agua', 'agua', 'A1'],
-  ['el', 'el', 'A1'], ['quizás', 'quizá', 'A1'], ['increíble', 'increíble', 'A1'], ['zapato', 'zapato', 'A2'], ['cerveza', 'cerveza', 'A2'], ['bruja', 'bruja', 'B1'], ['mariposa', 'mariposa', 'B2'], ['relámpago', 'relámpago', 'C1+'], ['dámelo', 'dar', 'A1'],
+  ['el', 'el', 'A1'], ['quizás', 'quizá', 'A1'], ['increíble', 'increíble', 'A1'], ['zapato', 'zapato', 'A2'], ['cerveza', 'cerveza', 'A2'], ['bruja', 'bruja', 'B1'], ['mariposa', 'mariposa', 'B2'], ['relámpago', 'relámpago', 'C1'], ['dámelo', 'dar', 'A1'],
   ['niñas', 'niña', 'A1'], ['Madrid', null], ['tres', null], ['xyzzyq', null]]) {
   const l = L.find(w, { base: ((await D.lookup('es', w, '')).uses || [])[0]?.base });
   check(`level of ${w}`, l && [l.base, l.band], base && [base, band]);

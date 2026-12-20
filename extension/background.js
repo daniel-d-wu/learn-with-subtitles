@@ -2,7 +2,7 @@
 // Fetches dictionary entries from English Wiktionary for the hover dictionary and the expression (idiom) list.
 // Only builds Wiktionary URLs itself (never fetches an arbitrary URL from a page).
 
-importScripts('core/i18n.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/dict.js', 'core/levels.js', 'core/meanings.js');
+importScripts('core/i18n.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/dict.js', 'core/reading.js', 'core/levels.js', 'core/meanings.js');
 
 // Offline dictionary (dict/<lang>/, see core/dict.js): files shipped inside the extension, read on demand.
 const dict = LombDict.create(path => fetch(chrome.runtime.getURL('dict/' + path)).then(r => {
@@ -22,13 +22,22 @@ function levelsFor(lang) {
 function levelOf(list, word, res) {
   if (!list) return null;
   const use = res && res.found ? res.uses[0] : null, inDict = !!use && res.via !== 'compound';
-  const level = list.find(word, { base: inDict ? use.base || use.word : null, known: inDict && use.pos !== 'name' && use.pos !== 'numeral' });
+  const base = use && /\s/.test(use.base || '') ? use.word : use && (use.base || use.word);     // "Wiedersehen", short for a phrase: the word itself
+  const level = list.find(word, { base: inDict ? base : null, known: inDict && use.pos !== 'name' && use.pos !== 'numeral' });
   return !use && level && level.source === 'compound' ? null : level;      // not a word we know: no guessed level either
 }
 // The answer to { type: 'dict' }: the lookup, the word's level, and "Did you mean…?" words when nothing was found.
-async function answer(lang, word, line) {
-  const [res, list] = await Promise.all([dict.lookup(lang, word, line), levelsFor(lang)]);
-  return meanings.addTo(Object.assign({}, res, { level: levelOf(list, word, res), suggest: res.available && !res.found ? await dict.suggest(lang, word) : [] }), lang, await nativeLang());
+// The readings are put in order for the line by core/reading.js: ctx = { at, expr, second } from the page. The dictionary
+// gives a few more readings than are shown, so that the one the line means can come first. The translated line is in
+// the user's language: in English it is compared with the readings at once, otherwise once their meanings are there.
+const CANDIDATES = 5;
+async function answer(lang, word, line, ctx = {}) {
+  const [found, list, to] = await Promise.all([dict.lookup(lang, word, line, false, CANDIDATES), levelsFor(lang), nativeLang()]);
+  const keep = LombDict.MAX_USES, base = { lang, word, line, at: ctx.at, expr: ctx.expr, keep };
+  const res = !found.found ? found : Object.assign({}, found, { uses: LombReading.choose(found.uses, Object.assign(base, to === 'en' ? { second: ctx.second, secondLang: 'en' } : {})).uses });
+  const out = await meanings.addTo(Object.assign({}, res, { level: levelOf(list, word, res), suggest: res.available && !res.found ? await dict.suggest(lang, word) : [] }), lang, to);
+  if (out.found && ctx.second && to !== 'en' && to !== lang) out.uses = LombReading.choose(out.uses, { lang, second: ctx.second, secondLang: to, keep }).uses;
+  return out;
 }
 
 // ---------- meanings in the user's language (core/meanings.js) ----------
@@ -141,7 +150,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
   if (msg && msg.type === 'dict' && /^[a-z]{2,3}$/.test(msg.lang || '') && typeof msg.word === 'string' && msg.word.length <= 80) {
-    answer(msg.lang, msg.word, typeof msg.line === 'string' ? msg.line.slice(0, 600) : '')
+    const ctx = { at: Number.isInteger(msg.at) && msg.at >= 0 ? msg.at : undefined, expr: typeof msg.expr === 'string' ? msg.expr.slice(0, 120) : '', second: typeof msg.second === 'string' ? msg.second.slice(0, 600) : '' };
+    answer(msg.lang, msg.word, typeof msg.line === 'string' ? msg.line.slice(0, 600) : '', ctx)
       .then(sendResponse)
       .catch(() => sendResponse({ available: false }));
     return true;

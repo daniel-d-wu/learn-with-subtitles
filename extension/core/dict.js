@@ -5,7 +5,9 @@
 // that holds the word, and keeps recently read chunks in memory.
 // Entry format, per lowercase word: [word, pos, short, senses] (a meaning of its own) or
 // [word, pos, 0, 0, base, tag] (a form of `base`; its meaning is read from the base word's entry).
-// Nouns add [6] gender and [7] "c" | "a" (see tools/build_dict_de.js).
+// [word, pos, short, senses, phrase, "short form" | "one word"]: short for a phrase ("Wiedersehen" = auf Wiedersehen), with
+// the phrase's meaning; the reading has base = the phrase. Nouns add [6] gender and [7] "c" | "a" (see tools/build_dict_de.js).
+// The readings come in the dictionary's order; core/reading.js puts them in order for the line (background.js).
 //
 // lookup(lang, word, line) -> { found, word, uses: [use], via } or { available: false } (no dictionary)
 //   use = { word, pos, gloss, senses, base?, tag?, parts?, gender?, nounForm?, nounBase? }
@@ -103,7 +105,7 @@
     // word's meaning, one form per part of speech, at most MAX_USES.
     // midSentence: the word is capitalized but not at the start of a sentence, so (in German) a noun.
     // first: the readings to put first (Spanish, from the word before it).
-    async function expand(lang, list, shown, midSentence, first) {
+    async function expand(lang, list, shown, midSentence, first, max = MAX_USES) {
       let l = list.slice();
       const lower = shown === shown.toLowerCase();
       // "lange" (lowercase in the text): not the surname Lange or a noun "Lange".
@@ -124,7 +126,7 @@
       if (firstNoun && !own(firstNoun) && l.some(u => own(u) && u[1] === 'noun' && u[6] === 'pl')) ownPos.delete('noun');
       let nounForm = null;
       for (const u of l) {
-        if (out.length >= MAX_USES) break;
+        if (out.length >= max) break;
         if (own(u)) { out.push(Object.assign({ word: u[0], pos: u[1], gloss: u[2], senses: u[3] || [] }, u[4] ? { base: u[4], tag: u[5] || null } : {}, nounOf(u))); continue; }
         // One form per part of speech, but both genders of one base noun ("Seen": der See, die See).
         const twin = nounForm && u[1] === 'noun' && u[4] === nounForm[4] && u[6] !== nounForm[6] && !u[7] === !nounForm[7] && u[5] === nounForm[5];
@@ -341,8 +343,9 @@
         lastUse ? tailGender(lastUse, b => word.slice(0, word.lastIndexOf('-') + 1) + b) : {})];
     }
 
-    // inner: a part of a hyphenated word (no hyphen rule again).
-    async function lookup(lang, word, line, inner) {
+    // inner: a part of a hyphenated word (no hyphen rule again). max: how many readings at most (more for the reading
+    // chooser, core/reading.js, which puts them in order for the line and keeps MAX_USES).
+    async function lookup(lang, word, line, inner, max = MAX_USES) {
       const idx = await getIndex(lang);
       if (!idx) return { available: false };
       const shown = String(word || '').replace(/^[-'’"„“]+|[-'’"“”]+$/g, '');
@@ -351,12 +354,12 @@
       const at = line ? String(line).search(new RegExp(`(^|[^\\p{L}])${shown.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'u')) : -1;
       const midSentence = at > 0 && !/(^|[.!?…:"„“–—-])\s*$/.test(String(line).slice(0, at + 1));
       const before = lang === 'es' && line ? g.LombLemmaEs.wordBefore(line, shown) : '';
-      let uses = await expand(lang, (await probe(lang, shown)) || [], shown, midSentence, before ? likely(shown, before) : null), via = uses.length ? 'word' : null;
+      let uses = await expand(lang, (await probe(lang, shown)) || [], shown, midSentence, before ? likely(shown, before) : null, max), via = uses.length ? 'word' : null;
       const sep = await separated(lang, shown, line);
-      if (sep) { uses = [sep].concat(uses.filter(u => u.base !== sep.base)).slice(0, MAX_USES); via = 'separated'; }
+      if (sep) { uses = [sep].concat(uses.filter(u => u.base !== sep.base)).slice(0, max); via = 'separated'; }
       if (lang === 'es') {
         const self = before && await pronominal(lang, shown, before);
-        if (self) return { available: true, found: true, word: shown, uses: [self].concat(uses.filter(u => u.pos !== 'verb')).slice(0, MAX_USES), via: 'pronominal' };
+        if (self) return { available: true, found: true, word: shown, uses: [self].concat(uses.filter(u => u.pos !== 'verb')).slice(0, max), via: 'pronominal' };
         // Also for a spelling that is only a name ("dia"), unless it is written like one.
         const onlyName = uses.length && shown === shown.toLowerCase() && uses.every(u => u.pos === 'name');
         const r = uses.length && !onlyName ? null : await spanishRules(lang, shown);
@@ -407,5 +410,5 @@
     return { lookup, probe, suggest };
   }
 
-  g.LombDict = { create, SPLIT_RULES };
+  g.LombDict = { create, SPLIT_RULES, MAX_USES };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

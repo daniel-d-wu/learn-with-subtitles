@@ -49,6 +49,8 @@
     'form.nounCase': ['form of {noun}', 'Form von „{noun}“', 'forma de {noun}'],
     'form.or': ['{note} · or {base}', '{note} · oder {base}', '{note} · o {base}'],
     'form.small': ['small form of {noun}', 'Verkleinerung von „{noun}“', 'diminutivo de {noun}'],
+    'form.short': ['short for {noun}', 'kurz für „{noun}“', 'forma corta de {noun}'],
+    'form.oneWord': ['also written {noun}', 'auch „{noun}“ geschrieben', 'también se escribe {noun}'],
     'form.big': ['big form of {noun}', 'Vergrößerung von „{noun}“', 'aumentativo de {noun}'],
     'form.very': ['very {noun}', 'sehr {noun}', 'muy {noun}'],
     'form.pl': ['pl.', 'Pl.', 'pl.'],
@@ -221,6 +223,7 @@
     // ---------- word box, hover bubble ----------
     'box.looking': ['Looking up…', 'Wird nachgeschlagen …', 'Buscando…'],
     'box.partOf': ['Part of: {title}', 'Teil von: {title}', 'Parte de: {title}'],
+    'box.partOfMeans': ['Part of “{title}”: {meaning}', 'Teil von „{title}“: {meaning}', 'Parte de «{title}»: {meaning}'],
     'box.expression': ['Expression: “{text}”', 'Wendung: „{text}“', 'Expresión: «{text}»'],
     'box.expressionHere': ['Expression in this line: “{text}”', 'Wendung in dieser Zeile: „{text}“', 'Expresión en esta línea: «{text}»'],
     'box.saveWord': ['☆ Save', '☆ Speichern', '☆ Guardar'],

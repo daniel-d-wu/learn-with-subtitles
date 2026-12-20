@@ -1090,9 +1090,10 @@
   // marked next to the meaning.)
   function sourceNote(res) {
     if (settings.nativeLang === 'en') return '';
-    const items = res.uses || [res], to = settings.nativeLang, dict = items.find(u => localOf(u) && u.local.src === 'dict' && !LombSaved.isLiteral(u));
+    const items = res.uses || [res], dict = items.find(u => localOf(u) && u.local.src === 'dict' && !LombSaved.isLiteral(u));
     const page = dict && (res.uses ? dict.nounBase || dict.base || dict.word : pageOf(res)).split(' + ').pop();
-    const notes = [dict && `<a class="lomb-tip-src" href="https://${to}.wiktionary.org/wiki/${encodeURIComponent(page)}" target="_blank" rel="noopener">Wiktionary (${to})</a>`,
+    const from = String(S.audio || '').split('-')[0];          // the translations are listed at the word in its own edition
+    const notes = [dict && `<a class="lomb-tip-src" href="https://${from}.wiktionary.org/wiki/${encodeURIComponent(page)}" target="_blank" rel="noopener">Wiktionary (${from})</a>`,
       items.every(localOf) ? '' : esc(tr(res.late ? 'box.translating' : 'box.inEnglish') + (res.late || translatorReady() ? '' : '. ' + tr('box.getMt')))].filter(Boolean);
     return notes.length ? `<div class="lomb-tip-hint">${notes.join(' · ')}</div>` : '';
   }

@@ -63,7 +63,7 @@ function showSameLang() {
   });
 }
 // Chrome's on-device translator, for meanings our dictionaries in the user's language do not have (core/meanings.js).
-// The language pack needs a click here. The box always says where things stand, because without it most meanings stay in English.
+// The language pack needs a click here. The box always says where things stand, because without it about one word in ten stays in English.
 const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
 const mtBox = document.getElementById('mt'), mtText = document.getElementById('mtText'), mtGet = document.getElementById('mtGet');
 const mtPair = lang => ({ sourceLanguage: 'en', targetLanguage: lang });

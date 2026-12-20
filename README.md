@@ -19,6 +19,7 @@ is exposed to.
   der/die/das and el/la in color, and an estimated level (A1 to C1, then "Rare") for each word.
 - Meanings in English, or in German or Spanish if that is your language: from an offline dictionary in that language, otherwise
   translated on your computer by Chrome and marked as machine-translated.
+- German explained in German, Spanish explained in Spanish: choose the language of the video as your language.
 - Automatic detection of idioms, fixed expressions and slang
   (e.g. *nur Bahnhof verstehen*), highlighted directly in the subtitles.
 - Save words and expressions to a personal list for later review.

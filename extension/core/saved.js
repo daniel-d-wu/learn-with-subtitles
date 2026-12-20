@@ -135,9 +135,8 @@
   // ---------- the meaning in the user's language ----------
   // r.meanings[<the interface language>], or null: then the English meaning is shown.
   const localMeaning = r => (r && r.meanings && r.meanings[I.lang] && r.meanings[I.lang].short) ? r.meanings[I.lang] : null;
-  // Worth looking for a meaning in language `to`? Not in the language of the word itself.
-  const needsMeaning = (r, to) => !!r && !!to && to !== 'en' && !!r.lang && String(r.lang).split('-')[0].toLowerCase() !== to &&
-    !!(r.short_gloss || r.gloss) && !(r.meanings && r.meanings[to]);
+  // Worth looking for a meaning in language `to`? Also in the language of the word itself: then it is a definition.
+  const needsMeaning = (r, to) => !!r && !!to && to !== 'en' && !!r.lang && !!(r.short_gloss || r.gloss) && !(r.meanings && r.meanings[to]);
   // Adds one meaning { lang, short, src, full? }. A dictionary's replaces a machine translation, not the other way round.
   function withMeaning(rec, m) {
     const old = rec.meanings || {}, had = old[m.lang];
@@ -190,7 +189,7 @@
   const small = text => ` <small class="lomb-g-note lomb-literal">${escHtml(text)}</small>`;
   function meaningHtml(r) {
     const m = localMeaning(r), literal = isLiteral(r) ? small(t('form.literal')) : '';
-    if (m) return escHtml(m.short) + literal + (m.src === 'mt' ? small(t('box.machine')) : '');
+    if (m) return escHtml(m.short) + (m.short.includes(' + ') ? literal : '') + (m.src === 'mt' ? small(t('box.machine')) : '');
     return !literal ? escHtml(savedMeaning(r)) : r.parts.map(p => p.gloss ? escHtml(p.gloss) : `<i>${escHtml(p.word)}</i>`).join(' + ') + literal;
   }
 

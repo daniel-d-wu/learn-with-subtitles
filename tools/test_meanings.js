@@ -49,7 +49,26 @@ for (const lang of ['de', 'es']) {
 check('no slurs at neutral words', JSON.stringify(await M.addTo(await dict.lookup('es', 'negro', ''), 'es', 'de')).includes('Neger'), false);
 // Nothing to do.
 check('English: no meaning added, no translation asked', [await firstOf('de', 'en', 'Haus'), asked.length > 0], [null, true]);
-check('video in the user\'s own language', await firstOf('de', 'de', 'Haus'), null);
+// A video in the user's own language: definitions in it, never a translation.
+const before = asked.length;
+const OWN = { de: { Haus: /Gebäude/, ging: /zu Fuß/, Wein: /Getränk/, finden: /entdecken/, Häuser: /Gebäude/, müde: /./, doch: /verneint|aber|trotzdem/, weil: /Grund/, erklärt: /erklären|deutlich|verständlich/, Frühstück: /Mahlzeit|Essen/, umdisponieren: /Planung/ },
+  es: { casa: /vivir/, llegué: /lugar/, vino: /bebida/, cansado: /./, desayuno: /comida/, muy: /grado/, quiero: /deseo/ } };
+for (const [lang, list] of Object.entries(OWN)) {
+  const wrong = [];
+  for (const [w, want] of Object.entries(list)) { const l = await firstOf(lang, lang, w); if (!l || l.src !== 'dict' || !want.test(l.short)) wrong.push(`${w}: ${l && l.short}`); }
+  check(`${Object.keys(list).length} common words explained in their own language: ${lang}`, wrong, []);
+}
+check('der See and die See are explained differently', new Set((await M.addTo(await dict.lookup('de', 'See', ''), 'de', 'de')).uses.filter(u => u.gender).map(u => u.local.short)).size, 2);
+const gut = (await M.addTo(await dict.lookup('de', 'deutlich', ''), 'de', 'de')).uses.map(u => u.local && u.local.short);
+check('the same definition is not shown twice', new Set(gut).size, gut.length);
+check('Krämerbrücke: explained by its last part', /^Brücke: \p{L}/u.test((await firstOf('de', 'de', 'Krämerbrücke')).short), true);
+check('a word without a definition is not sent to the translator', [await M.ofWord('de', 'de', 'Xyzzy', 'noun', 'thing'), asked.length], [null, before]);
+check('no raw marks in the definitions', Object.entries({ de: 'de-de', es: 'es-es' }).flatMap(([, p]) => read(p + '/index.json').chunks.flatMap((_, i) => Object.entries(read(`${p}/${String(i).padStart(3, '0')}.json`)).filter(([, l]) => l.some(u => !u[2] || u[2].length > 170 || / \| |\^\(|\[\d|[₀-₎]/.test(u[2]))).map(([k]) => k))).slice(0, 10), []);
+// Saved words get them too.
+const own = { 's:de:ging': { schema: 4, rec: 'saved', text: 'ging', words: ['ging'], lang: 'de', phrase: false, base: 'gehen', form_tag: 'past', short_gloss: 'go; walk', meaning_lang: 'en', occurrences: [{ t: '2026-12-01T10:00:00Z', vid: 'v', cue_text: 'Er ging.' }], save_count: 1 } };
+const ownStore = { get: async k => structuredClone(k === null ? own : { [k]: own[k] }), set: async o => void Object.assign(own, structuredClone(o)) };
+await M.fillSaved(ownStore, "de");
+check('saved words: the definition is added, English stays', [own['s:de:ging'].meanings.de.src, /zu Fuß/.test(own['s:de:ging'].meanings.de.short), own['s:de:ging'].short_gloss], ['dict', true, 'go; walk']);
 on = false;
 check('no translator: English stays', await firstOf('de', 'es', MISSING), null);
 on = true;

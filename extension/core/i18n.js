@@ -247,6 +247,7 @@
     'html.box.meant': ['Did you mean: {list}?', 'Meintest du: {list}?', '¿Quisiste decir: {list}?'],
     'box.or': ['or', 'oder', 'o'],
     'box.inEnglish': ['Meanings in English for now', 'Bedeutungen vorerst auf Englisch', 'Significados en inglés por ahora'],
+    'box.onlyEnglish': ['Only explained in English', 'Nur auf Englisch erklärt', 'Solo explicado en inglés'],
     'box.getMt': ['To translate the rest, click the Lomb icon in Chrome and download the translation', 'Um auch die übrigen zu übersetzen, klicke in Chrome auf das Lomb-Symbol und lade die Übersetzung herunter', 'Para traducir el resto, haz clic en el icono de Lomb en Chrome y descarga la traducción'],
     'box.translating': ['Translating…', 'Wird übersetzt …', 'Traduciendo…'],
     'box.machine': ['machine-translated', 'maschinell übersetzt', 'traducción automática'],

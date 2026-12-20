@@ -215,7 +215,7 @@
   };
   let levelShown = '';                 // redrawn only when something changed, so that an open dropdown stays open
   function showMyLevel() {
-    const lang = V && V.lang, ok = LombMyLevel.canLearn(lang) && lang !== LombI18n.lang;
+    const lang = V && V.lang, ok = LombMyLevel.canLearn(lang);
     $('levelRow').hidden = !ok;
     LombMyLevel.set(myLevel);
     const state = ok ? [LombI18n.lang, lang, LombMyLevel.choiceFor(lang)].join() : '';
@@ -532,7 +532,7 @@
       head.innerHTML = head2;
       const r = rowsSaved(V.tab);
       // Some meanings are not there in the user's language (yet): say why they are in English.
-      $('english').textContent = t('box.inEnglish') + (translator === 'missing' ? '. ' + t('box.getMt') + '.' : '');
+      $('english').textContent = LombI18n.lang === V.lang ? t('box.onlyEnglish') + '.' : t('box.inEnglish') + (translator === 'missing' ? '. ' + t('box.getMt') + '.' : '');
       $('english').hidden = LombI18n.lang === 'en' || !r.some(s => LombSaved.savedMeaning(s) && !LombSaved.localMeaning(s));
       body.innerHTML = r.length ? r.map((s, i) => `<tr>
         <td class="w">${LombSaved.nounHtml(s.text, savedNoun(s), true)}${s.not_found ? `<span class="tag miss">${esc(t('d.missing'))}</span>` : ''}${LombSaved.formNoteHtml(LombSaved.formNote(withNoun(s)))}</td>${lv ? levelCell(savedLevel(s), heardWord(s), s.text) : ''}

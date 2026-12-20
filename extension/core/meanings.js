@@ -3,6 +3,8 @@
 //      translation lists; about 9 in 10 of the 5,000 most common words), looked up by base word                          -> src "dict"
 //   2. Chrome's on-device translation of the short English meaning (translate/translate.js)                              -> src "mt"
 //   3. nothing: the English meaning stays, with a note
+// A video in the user's own language (German words for a German speaker, since v0.24.0): definitions in that language, from
+// dict/<lang>-<lang>/ (tools/build_definitions.js). No machine translation: from English back into German it would only give the word.
 // Forms, gender and word parts always come from the big dictionaries (core/dict.js).
 //
 // A meaning: { lang, short, src: "dict" | "mt", full? }   full = the dictionary's fuller definitions, if they say more.
@@ -12,7 +14,7 @@
 (function (g) {
   'use strict';
   // Raise this when the dictionaries are rebuilt: saved words then get the new meanings, once per language (storage: meaningsDict).
-  const DICT_VERSION = 2;
+  const DICT_VERSION = 3;
   // A word may only take the meaning of the same kind of word: essen (verb), Essen (noun).
   const kind = pos => pos === 'noun' || pos === 'name' || pos === 'verb' ? pos : 'other';
   // Made from a base word but with a meaning of its own: "cafecito" is not simply "café".
@@ -21,21 +23,23 @@
   const fits = (a, b) => !/^[mfn]/.test(a || '') || !b || b.split('|').some(x => a.split('|').includes(x));
   const AUX = /^(can|could|may|might|must|shall|should|will|would|to)\b/;
   const first = short => String(short || '').split(/[;,]\s*/)[0].trim();
-  // Is there anything to look up? Not for English, and not when the video is in the user's own language.
-  const wanted = (lang, to) => !!to && to !== 'en' && !!lang && lang !== to;
+  // Is there anything to look up? Not for English: the big dictionaries have those meanings.
+  const wanted = (lang, to) => !!to && to !== 'en' && !!lang;
+  const SEP = ' · ';                // between full definitions (they can have commas and semicolons themselves)
 
   function create({ dict, translate }) {
-    async function fromDict(lang, to, word, pos, gender) {
+    // english: the English meaning of the reading; two readings can differ in nothing else.
+    async function fromDict(lang, to, word, pos, gender, english) {
       const list = ((await dict.probe(`${lang}-${to}`, word)) || []).filter(u => (!pos || kind(u[1]) === kind(pos)) && fits(gender, u[4]));
-      const u = list.find(x => x[0] === word && x[1] === pos) || list.find(x => x[0] === word) || list[0];
+      const u = (english && list.find(x => x[0] === word && x[1] === pos && x[5] === english)) || list.find(x => x[0] === word && x[1] === pos) || list.find(x => x[0] === word) || list[0];
       if (!u) return null;
-      const full = (u[3] || []).join('; ');
+      const full = (u[3] || []).map(s => s || u[2]).join(lang === to ? SEP : '; ');
       return Object.assign({ lang: to, short: u[2], src: 'dict' }, full && full !== u[2] ? { full } : {});
     }
     // Verbs are translated as "to go; to leave": "leave" alone could be read as an order.
-    async function byMachine(gloss, pos, to) {
+    async function byMachine(lang, gloss, pos, to) {
       const text = String(gloss || '').trim();
-      if (!text) return null;
+      if (!text || lang === to) return null;
       const asVerb = pos === 'verb' && !text.endsWith('…');
       const out = await translate(asVerb ? text.split('; ').map(x => AUX.test(x) ? x : 'to ' + x).join('; ') : text, to);
       let short = String(out || '').replace(/\s+/g, ' ').replace(/[.\s]+$/, '').trim();
@@ -43,20 +47,25 @@
       return short ? { lang: to, short, src: 'mt' } : null;
     }
     // One word with its English meaning (no dictionary reading: expressions, live Wiktionary).
-    const ofWord = async (lang, to, word, pos, gloss, gender) => !wanted(lang, to) ? null : (await fromDict(lang, to, word, pos, gender)) || byMachine(gloss, pos, to);
+    const ofWord = async (lang, to, word, pos, gloss, gender) => !wanted(lang, to) ? null : (await fromDict(lang, to, word, pos, gender, gloss)) || byMachine(lang, gloss, pos, to);
 
     // A reading from core/dict.js.
     async function ofUse(lang, to, u) {
       if (!wanted(lang, to) || !u) return null;
       const split = u.parts && u.parts.length > 1, verbSplit = String(u.base || '').includes(' + ');
+      if (split && !verbSplit && lang === to) {  // its own definition, or that of its last part: a Krämerbrücke is a Brücke
+        const own = await fromDict(lang, to, u.word, u.pos, u.gender), last = u.parts[u.parts.length - 1].word;
+        const part = own || await fromDict(lang, to, last, u.pos) || await fromDict(lang, to, last, '');
+        return !part || own ? own : { lang: to, short: `${last}: ${part.short}`, src: 'dict' };
+      }
       if (split && !verbSplit) {                // Krämer + Brücke: the parts' meanings, as in English
         const parts = await Promise.all(u.parts.map(async p => p.gloss ? ofWord(lang, to, p.word, '', p.gloss) : { short: p.word, src: 'dict' }));
         return parts.every(Boolean) ? { lang: to, short: parts.map(p => first(p.short)).join(' + '), src: parts.some(p => p.src === 'mt') ? 'mt' : 'dict' } : null;
       }
-      const base = verbSplit ? u.base.split(' + ').pop() : MADE.has(u.tag) ? null : u.nounBase || u.base;
+      const base = verbSplit ? u.base.split(' + ').pop() : MADE.has(u.tag) && lang !== to ? null : u.nounBase || u.base;
       // Small words with a meaning of their own here: muy is "sehr", not "viel" (mucho).
       const own = !verbSplit && kind(u.pos) === 'other' && u.pos !== 'adjective' && u.word !== base && await fromDict(lang, to, u.word, u.pos);
-      return own || (base && await fromDict(lang, to, base, u.pos, u.gender)) || (!verbSplit && await fromDict(lang, to, u.word, u.pos, u.gender)) || byMachine(u.gloss, u.pos, to);
+      return own || (base && await fromDict(lang, to, base, u.pos, u.gender, u.gloss)) || (!verbSplit && await fromDict(lang, to, u.word, u.pos, u.gender, u.gloss)) || byMachine(lang, u.gloss, u.pos, to);
     }
 
     // Adds `local` to every reading and "Did you mean…?" word of a lookup. Waits at most `ms` for translations: `late` is
@@ -71,6 +80,8 @@
         if (local === 'late') res.late = true; else if (local) x.local = local;
       }));
       clearTimeout(timer);
+      // English has "good", "well" and "okay" for gut; the German definition can be the same one: say it once.
+      if (lang === to && res.uses) res.uses = res.uses.filter((u, i, all) => !u.local || all.findIndex(x => x.local && x.local.short === u.local.short && x.base === u.base && x.gender === u.gender) === i);
       return res;
     }
 
@@ -104,5 +115,5 @@
     }
     return { ofWord, ofUse, addTo, fillSaved };
   }
-  g.LombMeanings = { create, wanted };
+  g.LombMeanings = { create, wanted, SEP };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

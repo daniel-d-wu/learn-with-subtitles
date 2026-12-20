@@ -321,8 +321,37 @@
     }
     return { checked: todo.length, filled, failed };
   }
+  // Compounds saved before a split had to be believable ("Gabungen" = Gabon + gene): looked up again. A split the dictionary
+  // still makes is kept; otherwise the invented meaning goes, and the word gets what the dictionary says now: another
+  // reading, or "not in dictionary" with a suggestion. The word and its occurrences stay. Safe to run again.
+  async function recheckCompounds(store, lookup, suggest) {
+    const all = await store.get(null), names = r => (r.parts || []).map(p => p.word).join('+');
+    const todo = Object.keys(all).filter(k => k.startsWith('s:') && isMerged(all[k]) && !all[k].phrase && langOf(all[k].lang) === 'de' && !isVerbSplit(all[k]) && (isLiteral(all[k]) || isGlued(all[k])));
+    let changed = 0, failed = 0;
+    for (const k of todo) {
+      const r = all[k], latest = r.occurrences[r.occurrences.length - 1] || {};
+      let res = null, meant = [];
+      try {
+        res = await lookup('de', r.text, latest.cue_text || '');
+        if (res && res.available && !res.found) meant = await suggest('de', r.text);
+      } catch (e) { res = null; }
+      if (!res || !res.available) { failed++; continue; }
+      const use = res.found ? res.uses[0] : null;
+      if (use && isLiteral(use) && (!r.parts || names(use) === names(r))) continue;       // without parts: fillParts adds them
+      const now = (await store.get(k))[k];                                                // may have been deleted or saved again meanwhile
+      if (!now || names(now) !== names(r) || now.short_gloss !== r.short_gloss) continue;
+      const next = Object.assign({}, now), own = now.gloss && !now.gloss.includes(' + ') && !(now.parts || []).some(p => now.gloss.includes(p.word + ': ')) ? now.gloss : '';
+      for (const f of ['parts', 'base', 'base_alt', 'form_tag', 'gender', 'noun_form', 'noun_base', 'meanings', 'not_found', 'suggestion']) delete next[f];
+      Object.assign(next, use
+        ? Object.assign({ base: use.base || null, form_tag: use.tag && use.tag !== 'compound' ? use.tag : null, short_gloss: use.gloss || '', gloss: own || (use.senses || []).slice(0, 2).join('; ') || use.gloss || null }, nounFields(use), partFields(use))
+        : Object.assign({ base: null, form_tag: null, short_gloss: '', gloss: own || null }, own ? {} : { not_found: true }, !own && meant[0] ? { suggestion: meant[0].word } : {}));
+      await store.set({ [k]: next });
+      changed++;
+    }
+    return { checked: todo.length, changed, failed };
+  }
   // Records the background worker can complete from the offline dictionary ({ type: 'fillGenders' }).
   const needsFill = r => needsGender(r) || needsParts(r);
 
-  g.LombSaved = { localMeaning, needsMeaning, withMeaning, hoverText, isLiteral, partsLine, partsFull, partFields, partsUpdate, meaningHtml, needsParts, fillParts, needsFill, nounFields, nounParts, nounHtml, articleOf, elWithF, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formName, formNoteHtml };
+  g.LombSaved = { localMeaning, needsMeaning, withMeaning, hoverText, isLiteral, partsLine, partsFull, partFields, partsUpdate, meaningHtml, needsParts, fillParts, recheckCompounds, needsFill, nounFields, nounParts, nounHtml, articleOf, elWithF, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formName, formNoteHtml };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

@@ -44,8 +44,8 @@ check('English', seen('en'), ['past of gehen', 'pl. of das Haus', 'form of anfan
   'B1.2 Fairly common typically learned at: Intermediate', '1,234', '12,346', '2026-12-19', 'German', 'Unknown language', '1 time', '1,200 times', 'noun', 'suffix']);
 check('Deutsch', seen('de'), ['Präteritum von gehen', 'Pl. von „das Haus“', 'Form von anfangen (mit „an“)', 'Form von gehen', 'B1.2 · Rang 3.695', 'x + y wörtlich',
   'B1.2 Ziemlich häufig typische Lernstufe: Mittelstufe', '1.234', '12.346', '19.12.2026', 'Deutsch', 'Unbekannte Sprache', '1-mal', '1.200-mal', 'Substantiv', 'suffix']);
-check('Español', seen('es'), ['pasado de gehen', 'pl. de das Haus', 'forma de anfangen (con «an»)', 'forma de gehen', 'B1.2 · puesto 3.695', 'x + y literal',
-  'B1.2 Bastante común se suele aprender en el nivel: Intermedio', '1.234', '12.346', '19.12.2026', 'Alemán', 'Idioma desconocido', '1 vez', '1.200 veces', 'sustantivo', 'suffix']);
+check('Español', seen('es'), ['pasado de gehen', 'pl. de das Haus', 'forma de anfangen (con «an»)', 'forma de gehen', 'B1.2 · puesto 3695', 'x + y literal',
+  'B1.2 Bastante común se suele aprender en el nivel: Intermedio', '1234', '12.346', '19/12/2026', 'Alemán', 'Idioma desconocido', '1 vez', '1200 veces', 'sustantivo', 'suffix']);
 check('a noun is colored the same in every language', nounHtml('Haus', { gender: 'n' }), '<span class="lomb-g lomb-g-n">das Haus</span>');
 
 // The user's language from stored settings and the browser.

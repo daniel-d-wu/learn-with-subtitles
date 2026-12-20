@@ -162,6 +162,14 @@
       'El diccionario en tu idioma es pequeño. Chrome puede traducir los demás significados en este ordenador, tras una única descarga.'],
     'pop.mtGet': ['Download translation for {lang}', 'Übersetzung für {lang} herunterladen', 'Descargar la traducción para {lang}'],
     'pop.mtBusy': ['Downloading… {n} %. Keep this window open.', 'Wird heruntergeladen … {n} %. Lass dieses Fenster offen.', 'Descargando… {n} %. No cierres esta ventana.'],
+    'pop.mtReady': ['Translation for {lang} is ready on this computer.', 'Die Übersetzung für {lang} ist auf diesem Computer bereit.', 'La traducción para {lang} está lista en este ordenador.'],
+    'pop.mtNone': ['This browser has no built-in translator. Meanings that are not in our small dictionary stay in English.',
+      'Dieser Browser hat keinen eingebauten Übersetzer. Bedeutungen, die nicht in unserem kleinen Wörterbuch stehen, bleiben auf Englisch.',
+      'Este navegador no tiene traductor integrado. Los significados que no están en nuestro pequeño diccionario se quedan en inglés.'],
+    'pop.mtSilent': ["Chrome's translator does not answer, so most meanings stay in English. Restart Chrome and open this window again.",
+      'Der Übersetzer von Chrome antwortet nicht, deshalb bleiben die meisten Bedeutungen auf Englisch. Starte Chrome neu und öffne dieses Fenster noch einmal.',
+      'El traductor de Chrome no responde, así que la mayoría de los significados se quedan en inglés. Reinicia Chrome y vuelve a abrir esta ventana.'],
+    'pop.mtError': ["Chrome's translator reports a problem: {error}", 'Der Übersetzer von Chrome meldet ein Problem: {error}', 'El traductor de Chrome informa de un problema: {error}'],
     'pop.mtFail': ['The download did not work. Try again later.', 'Der Download hat nicht geklappt. Versuche es später noch einmal.', 'La descarga no ha funcionado. Inténtalo más tarde.'],
     'pop.logOnly': ['Logging only: Lomb shows nothing on YouTube and leaves its captions alone, but still records what you watch.',
       'Nur aufzeichnen: Lomb zeigt auf YouTube nichts an und lässt die Untertitel in Ruhe, zeichnet aber auf, was du ansiehst.',
@@ -221,6 +229,8 @@
     'html.box.meant': ['Did you mean: {list}?', 'Meintest du: {list}?', '¿Quisiste decir: {list}?'],
     'box.or': ['or', 'oder', 'o'],
     'box.inEnglish': ['Meanings in English for now', 'Bedeutungen vorerst auf Englisch', 'Significados en inglés por ahora'],
+    'box.getMt': ['To translate the rest, click the Lomb icon in Chrome and download the translation', 'Um auch die übrigen zu übersetzen, klicke in Chrome auf das Lomb-Symbol und lade die Übersetzung herunter', 'Para traducir el resto, haz clic en el icono de Lomb en Chrome y descarga la traducción'],
+    'box.translating': ['Translating…', 'Wird übersetzt …', 'Traduciendo…'],
     'box.machine': ['machine-translated', 'maschinell übersetzt', 'traducción automática'],
     'box.english': ['English: {text}', 'Englisch: {text}', 'Inglés: {text}'],
 
@@ -397,13 +407,14 @@
     return vars ? text.replace(/\{(\w+)\}/g, (m, k) => vars[k] == null ? m : vars[k]) : text;
   }
 
-  // Numbers: 1,234 in English, 1.234 in German and Spanish (as in the spec; Spanish would leave out the dot below 10,000).
-  const num = (n, digits = 0) => Number(n).toLocaleString(lang === 'en' ? 'en-US' : 'de-DE', { maximumFractionDigits: digits });
+  // Numbers as the language writes them: 1,234 in English, 1.234 in German, 1234 and 12.345 in Spanish.
+  const LOCALE = { en: 'en-US', de: 'de-DE', es: 'es-ES' };
+  const num = (n, digits = 0) => new Intl.NumberFormat(LOCALE[lang], { maximumFractionDigits: digits }).format(Number(n));
   const tn = (key, n, vars) => t(`${key}.${n === 1 ? 'one' : 'other'}`, Object.assign({ n: num(n) }, vars));
-  // A stored day "2026-12-19" -> "19.12.2026"; English keeps it as it is.
+  // A stored day "2026-12-19" -> "19.12.2026" in German, "19/12/2026" in Spanish; English keeps it as it is.
   const date = day => {
     const m = String(day || '').match(/^(\d{4})-(\d\d)-(\d\d)/);
-    return !m ? String(day || '') : lang === 'en' ? m[0] : `${m[3]}.${m[2]}.${m[1]}`;
+    return !m ? String(day || '') : lang === 'en' ? m[0] : [m[3], m[2], m[1]].join(lang === 'es' ? '/' : '.');
   };
   // The name of any language in the user's language, capitalized ("Alemán"), for labels.
   function langName(code) {

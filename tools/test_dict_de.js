@@ -100,10 +100,17 @@ for (const [w, line, want, most] of CASES) {
   pass ? ok++ : bad++;
   console.log(`${pass ? 'ok  ' : 'FAIL'} ${w.padEnd(14)} ${ms.padStart(6)} ms  ${show(r)}`);
 }
+// A compound's last part decides what it is: a lowercase word cannot end in a noun.
+for (const [w, want] of [['vestehen', ''], ['gabungen', ''], ['tischlampe', ''], ['Tischlampe', 'noun'], ['giftgrün', 'adjective'], ['eiskalt', 'adjective'], ['hellblau', 'adjective'], ['knallrot', 'adjective'], ['zuckersüß', 'adjective']]) {
+  const r = await D.lookup('de', w, ''), got = r.found ? r.uses[0].pos : '', pass = got === want;
+  pass ? ok++ : bad++;
+  console.log(`${pass ? 'ok  ' : 'FAIL'} ${w.padEnd(14)} ${got || 'not found'} ${r.found ? r.via + ' ' + (r.uses[0].parts || []).map(p => p.word).join(' + ') : ''}`);
+}
 // "Did you mean…?" for words that were not found: at most 2, most common first.
 for (const [w, want] of [
   ['Gabungen', 'Begabungen (talent)'], ['gabungen', 'Begabungen (talent)'],            // a prefix the captions lost
   ['Strase', 'Straße (street; carriageway) | Strafe (punishment; penalty)'],           // ß; one letter
+  ['vestehen', 'verstehen'],                                                           // not "fest + Ehe"
   ['Vorfaht', 'Vorfahrt'], ['Schuhle', 'Schule'], ['xyzzyq', ''],
 ]) {
   const got = (await D.suggest('de', w)).map(s => `${s.word} (${s.gloss})`).join(' | ');

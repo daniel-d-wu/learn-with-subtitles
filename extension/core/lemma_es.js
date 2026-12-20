@@ -99,9 +99,6 @@
   // Does the pronoun before a verb form point back at its subject? "me acuerdo" (1s) yes, "me dijo" (3s) no.
   const isReflexive = (pronoun, persons) => !!REFLEXIVE[pronoun] && String(persons || '').includes(REFLEXIVE[pronoun]);
 
-  // ir and ser share their preterite: ir is shown first (PM, spanish-learning.md), otherwise the verb the level list has.
-  const FIRST_BASE = { ir: 'ser' };
-
   // ---------- caption errors ----------
   const LETTERS = 'abcdefghijklmnñopqrstuvwxyzáéíóú';
   const SWAPS = [['n', 'ñ'], ['b', 'v'], ['ll', 'y'], ['c', 's'], ['s', 'z'], ['c', 'z'], ['g', 'j'], ['qu', 'k']];
@@ -120,5 +117,5 @@
     return [...out];
   }
 
-  g.LombLemmaEs = { accented, attached, TAKES_PRONOUNS, singulars, masculines, built, elWithF, wordBefore, isReflexive, BEFORE_VERB, ARTICLES, FIRST_BASE, similar, plain };
+  g.LombLemmaEs = { accented, attached, TAKES_PRONOUNS, singulars, masculines, built, elWithF, wordBefore, isReflexive, BEFORE_VERB, ARTICLES, similar, plain };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

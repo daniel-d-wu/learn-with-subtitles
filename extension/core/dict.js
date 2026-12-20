@@ -18,7 +18,7 @@
 // A compound split must pass SPLIT_RULES, so that a caption error ("gabungen") does not become "Gabon + gene".
 //
 // Spanish (built by tools/build_dict_es.js, rules in core/lemma_es.js) has no compounds. Its uses can also have:
-//   orBase  the verb form belongs to a second verb too ("fui": base ir, orBase ser); that verb is the next use
+//   orBase  the verb form belongs to a second verb too ("fui": base ser, orBase ir); that verb is the next use
 //   tag     a tense, "feminine", "diminutive" …, or "from da + me + lo" for a form with pronouns attached
 //   nounForm "plural" without nounBase = plural-only (las gafas); "diminutive" / "augmentative": made from nounBase
 // The line decides between readings: "me acuerdo" -> acordarse, "el capital" / "la capital", "yo como" -> comer.
@@ -138,14 +138,14 @@
       }
       return out;
     }
-    // Spanish: a verb form of two verbs (fui: ir, ser; creo: creer, crear). Puts the more common one first in `l`:
+    // Spanish: a verb form of two verbs (fui: ser, ir; creo: creer, crear). Puts the more common one first in `l`:
     // the one the level list counts the form for.
     async function twoVerbs(lang, l) {
       const forms = l.filter(u => u[1] === 'verb' && !own(u));
       if (forms.length < 2) return null;
       const list = await levels(lang), main = list && list.baseOf && list.baseOf(forms[0][0]);
-      const rank = u => (list && list.rankOf(u[4])) || Infinity, F = g.LombLemmaEs.FIRST_BASE;
-      const by = forms.slice().sort((a, b) => F[a[4]] === b[4] ? -1 : F[b[4]] === a[4] ? 1 : (a[4] === main ? 0 : 1) - (b[4] === main ? 0 : 1) || rank(a) - rank(b));
+      const rank = u => (list && list.rankOf(u[4])) || Infinity;
+      const by = forms.slice().sort((a, b) => (a[4] === main ? 0 : 1) - (b[4] === main ? 0 : 1) || rank(a) - rank(b));
       forms.map(u => l.indexOf(u)).forEach((at, i) => { l[at] = by[i]; });
       const second = by.find(u => u[4] !== by[0][4]);
       return second && rank(second) <= ALT_BASE_RANK ? { first: by[0], second } : null;
@@ -289,7 +289,8 @@
     const cap1 = s => s[0].toUpperCase() + s.slice(1);
 
     // Compound nouns: longest known last part, then a known first part. "Krämerbrücke" -> Krämer + Brücke.
-    // The last part must be a content word (a 3-letter one a noun: "Bahnhofs-klo", not "aussehen-der").
+    // The last part must be a content word (a 3-letter one a noun: "Bahnhofs-klo", not "aussehen-der"), and it decides what the
+    // word is: a noun only if the word is capitalized. "hellblau" may be split, "vestehen" is not "fest + Ehe".
     async function compound(lang, word) {
       const L = g.LombLemmaDe, list = await levels(lang);
       const rank = u => (list && list.rankOf(u.base || u.word)) || Infinity;
@@ -298,9 +299,9 @@
         (tail.length > SPLIT_RULES.shortTail || rank(h) <= SPLIT_RULES.shortTailHeadRank));
       const noun = word[0] !== word[0].toLowerCase();
       for (const { head, tail } of L.compoundSplits(word)) {
-        const tl = (await expand(lang, (await probe(lang, tail)) || [], cap1(tail)))
-          .filter(u => CONTENT.has(u.pos) && (!noun || u.pos === 'noun') && (tail.length > 3 || u.pos === 'noun'));
-        if (!tl.length) continue;
+        const ends = await expand(lang, (await probe(lang, tail)) || [], cap1(tail));
+        const tl = ends.filter(u => CONTENT.has(u.pos) && (u.pos === 'noun') === noun && (tail.length > 3 || noun));
+        if (!tl.length || (!noun && tl.every(u => u.pos === 'verb') && ends.some(u => u.pos === 'noun'))) continue;      // "tischlampe": not a form of "lampen"
         const hl = (await expand(lang, (await probe(lang, head)) || [], cap1(head))).filter(u => !FUNCTION.has(u.pos));
         if (!hl.length || !believable(hl[0], tl[0], tail)) continue;
         const parts = [hl[0], tl[0]].map(u => part(u.base || u.word, u));

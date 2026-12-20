@@ -19,7 +19,7 @@ const article = r => [...nounHtml(r.text, Object.assign({}, r), true).matchAll(/
 
 // [word, line, base, note, article]
 for (const [w, line, base, note, art] of [
-  ['fui', 'Ayer fui al cine.', 'ir', 'preterite of ir · or ser', ''],
+  ['fui', 'Ayer fui al cine.', 'ser', 'preterite of ser · or ir', ''],
   ['dámelo', 'Dámelo, por favor.', 'dar', 'from da + me + lo', ''],
   ['vámonos', '¡Vámonos!', 'ir', 'from vamos + nos', ''],
   ['diciéndole', 'Estaba diciéndole la verdad.', 'decir', 'from diciendo + le', ''],
@@ -43,7 +43,7 @@ for (const [w, line, base, note, art] of [
   ['está', 'Está aquí.', 'estar', 'present of estar', ''], ['esta', 'esta casa', 'este', 'f. of este', ''],
   ['cancion', 'una cancion', undefined, '', 'la[f]'],
   // more of the spec's examples, and their counterparts
-  ['cómpralo', '', 'comprar', 'from compra + lo', ''], ['fue', 'Se fue a casa.', 'irse', 'preterite of irse', ''], ['fue', 'Fue ayer.', 'ir', 'preterite of ir · or ser', ''],
+  ['cómpralo', '', 'comprar', 'from compra + lo', ''], ['fue', 'Se fue a casa.', 'irse', 'preterite of irse', ''], ['fue', 'Fue ayer.', 'ser', 'preterite of ser · or ir', ''],
   ['dijo', 'Me dijo que no.', 'decir', 'preterite of decir', ''], ['siéntate', '', 'sentarse', 'from sienta + te', ''], ['hacerlo', '', 'hacer', 'from hacer + lo', ''],
   ['creo', 'Creo que sí.', 'creer', 'present of creer · or crear', ''], ['habla', 'Ella habla español.', 'hablar', 'present of hablar', ''], ['como', 'Yo como pan.', 'comer', 'present of comer', ''],
   ['hablamos', '', 'hablar', 'present or preterite of hablar', ''], ['profesora', '', 'profesor', 'f. of profesor', 'la[f]'], ['dia', 'todo el dia', undefined, '', 'el[m]'], ['razon', 'sin razon', undefined, '', 'la[f]'],
@@ -57,21 +57,21 @@ for (const w of ['esta', 'está', 'el', 'él', 'si', 'sí', 'tu', 'tú', 'mas', 
   check(`${w} stays ${w}`, [r.found, r.via, r.found && r.uses[0].word], [true, 'word', w]);
 }
 const fui = (await D.lookup('es', 'fui', '')).uses;
-check('fui: both meanings', fui.map(u => [u.base, /^go/.test(u.gloss) || /^be/.test(u.gloss)]), [['ir', true], ['ser', true]]);
+check('fui: both meanings', fui.map(u => [u.base, /^go/.test(u.gloss) || /^be/.test(u.gloss)]), [['ser', true], ['ir', true]]);
 const cap = (await D.lookup('es', 'capital', 'la capital')).uses.filter(u => u.pos === 'noun');
 check('capital: both meanings, the one in the line first', cap.map(u => [u.gender, u.gloss]), [['f', 'capital (city)'], ['m', '(finance) capital']]);
 check('no compounds in Spanish', (await D.lookup('es', 'casalibro', '')).found, false);
 const saved = upsertSaved(null, { text: 'fui', words: ['fui'], ...record(fui[0], 'fui'), meaning_lang: 'en' }, { t: '2026-12-19T10:00:00Z', vid: 'v', cue_text: 'Ayer fui.' });
-check('saved: both verbs', [formNote(saved), formName(saved)], ['preterite of ir · or ser', 'preterite']);
+check('saved: both verbs', [formNote(saved), formName(saved)], ['preterite of ser · or ir', 'preterite']);
 
 // In the user's language.
 const I = globalThis.LombI18n, inLang = (lang, r) => { I.setLang(lang); const n = formNote(r); I.setLang('en'); return n; };
 const dame = record((await D.lookup('es', 'dámelo', '')).uses[0]);
-check('Deutsch', [inLang('de', saved), inLang('de', dame)], ['Präteritum von ir · oder ser', 'aus da + me + lo']);
-check('Español', [inLang('es', saved), inLang('es', dame)], ['pretérito de ir · o ser', 'de da + me + lo']);
+check('Deutsch', [inLang('de', saved), inLang('de', dame)], ['Präteritum von ser · oder ir', 'aus da + me + lo']);
+check('Español', [inLang('es', saved), inLang('es', dame)], ['pretérito de ser · o ir', 'de da + me + lo']);
 
 // Levels of common words, and no level for names and numbers.
-for (const [w, base, band] of [['fui', 'ir', 'A1'], ['casa', 'casa', 'A1'], ['casas', 'casa', 'A1'], ['habla', 'hablar', 'A1'], ['sé', 'saber', 'A1'], ['canciones', 'canción', 'A1'], ['agua', 'agua', 'A1'],
+for (const [w, base, band] of [['fui', 'ser', 'A1'], ['casa', 'casa', 'A1'], ['casas', 'casa', 'A1'], ['habla', 'hablar', 'A1'], ['sé', 'saber', 'A1'], ['canciones', 'canción', 'A1'], ['agua', 'agua', 'A1'],
   ['el', 'el', 'A1'], ['quizás', 'quizá', 'A1'], ['increíble', 'increíble', 'A1'], ['zapato', 'zapato', 'A2'], ['cerveza', 'cerveza', 'A2'], ['bruja', 'bruja', 'B1'], ['mariposa', 'mariposa', 'B2'], ['relámpago', 'relámpago', 'C1+'], ['dámelo', 'dar', 'A1'],
   ['niñas', 'niña', 'A1'], ['Madrid', null], ['tres', null], ['xyzzyq', null]]) {
   const l = L.find(w, { base: ((await D.lookup('es', w, '')).uses || [])[0]?.base });

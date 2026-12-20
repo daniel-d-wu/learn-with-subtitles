@@ -63,7 +63,7 @@ function showSameLang() {
   });
 }
 // Chrome's on-device translator, for meanings our dictionaries in the user's language do not have (core/meanings.js).
-// The language pack needs a click here. Nothing is shown if this browser has no translator, or once it is downloaded.
+// The language pack needs a click here. The box always says where things stand, because without it most meanings stay in English.
 const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
 const mtBox = document.getElementById('mt'), mtText = document.getElementById('mtText'), mtGet = document.getElementById('mtGet');
 const mtPair = lang => ({ sourceLanguage: 'en', targetLanguage: lang });
@@ -72,20 +72,23 @@ async function showTranslator() {
   const lang = settings.nativeLang, name = LombI18n.LANGS[lang];
   if (mtBusy) return;
   mtBox.hidden = true;
-  if (lang === 'en' || !('Translator' in self)) return;
-  let state;
-  try { state = await within(Translator.availability(mtPair(lang)), 5000); } catch (e) { return; }
+  if (lang === 'en') return;
+  let state = 'unavailable';
+  if ('Translator' in self) try { state = await within(Translator.availability(mtPair(lang)), 5000); } catch (e) { state = 'silent'; }
+  const { mt = {}, mtProblem } = await chrome.storage.local.get(['mt', 'mtProblem']);
   if (lang !== settings.nativeLang || mtBusy) return;
-  if (state === 'available') { mtReady(lang); return; }
-  if (state !== 'downloadable' && state !== 'downloading') return;
-  mtText.textContent = t('pop.mtWhy');
+  const none = state === 'unavailable', offer = state === 'downloadable' || state === 'downloading';
+  if (!!mt.none !== none) await chrome.storage.local.set({ mt: Object.assign({}, mt, { none }) });      // the word box then does not point here
+  if (state === 'available') mtReady(lang);
+  mtText.textContent = state === 'silent' ? t('pop.mtSilent') : none ? t('pop.mtNone') : offer ? t('pop.mtWhy') : mtProblem ? t('pop.mtError', { error: mtProblem }) : t('pop.mtReady', { lang: name });
   mtGet.textContent = t('pop.mtGet', { lang: name });
-  mtGet.hidden = mtBox.hidden = false;
+  mtBox.classList.toggle('quiet', !offer && state !== 'silent' && !mtProblem);
+  mtGet.hidden = !offer; mtBox.hidden = false;
 }
 async function mtReady(lang) {
   const mt = (await chrome.storage.local.get('mt')).mt || {};
   if (mt[lang]) return;
-  await chrome.storage.local.set({ mt: Object.assign({}, mt, { [lang]: true }) });
+  await chrome.storage.local.set({ mt: Object.assign({}, mt, { [lang]: true, none: false }) });
   fillMeanings();
 }
 mtGet.onclick = async () => {
@@ -95,10 +98,10 @@ mtGet.onclick = async () => {
     const tr = await Translator.create(Object.assign(mtPair(lang), { monitor: m => m.addEventListener('downloadprogress', e => busy(Math.round(e.loaded * 100))) }));
     tr.destroy();
     await mtReady(lang);
-    mtBusy = false; mtBox.hidden = true;
+    mtBusy = false; showTranslator();
   } catch (e) {
     console.warn('Lomb: translator download failed', e);
-    mtBusy = false; mtText.textContent = t('pop.mtFail'); mtGet.hidden = false;
+    mtBusy = false; mtText.textContent = t('pop.mtFail') + (e && e.message ? ` (${e.message})` : ''); mtGet.hidden = false;
   }
 };
 chrome.storage.onChanged.addListener((changes, area) => {

@@ -81,6 +81,17 @@
     applySettings();
   });
 
+  // Is Chrome's translator downloaded for the user's language (storage key mt, set by the popup)? mt.none: this browser has none.
+  let mt = {};
+  const translatorReady = () => !!(mt.none || mt[settings.nativeLang]);
+  chrome.storage.local.get('mt').then(r => { mt = r.mt || {}; });
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'local' || !changes.mt) return;
+    mt = changes.mt.newValue || {};
+    dictCache.clear(); phraseCache.clear();      // words looked up so far have no translation
+    if (S.sel && S.selRes) refreshSel();
+  });
+
   // React live to the popup's on/off switch (and other setting changes).
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local' || !changes.settings) return;
@@ -110,7 +121,14 @@
     const seq = S.selSeq, res = S.sel.title ? await lookupExpr(S.sel.title) : await lookup(S.sel.text, S.audio, S.cues[S.sel.cueIdx] ? S.cues[S.sel.cueIdx].t : '');
     if (seq !== S.selSeq || !S.sel) return;
     S.selRes = res; renderSelBox(res);
+    selWhenTranslated(res, seq);
   }
+  // The open word box, when a late translation comes in.
+  const selWhenTranslated = (res, seq) => whenTranslated(res, () => S.sel.title ? lookupExpr(S.sel.title) : lookup(S.sel.text, S.audio, S.sel.suggested || !S.cues[S.sel.cueIdx] ? '' : S.cues[S.sel.cueIdx].t), r => {
+    if (seq !== S.selSeq || !S.sel) return false;
+    if (panelSel && panelSel.querySelector('.lomb-def-more:not([hidden])')) { S.selRes = r; return true; }      // "More" is open: do not close it
+    S.selRes = r; renderSelBox(r); return true;
+  });
   // The popup asks what is spoken in this tab's video (to explain why there may be no second line).
   if (chrome.runtime.onMessage) chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     if (msg && msg.type === 'status') reply({ audio: currentVid() ? S.audio : null });
@@ -662,8 +680,9 @@
     const seq = ++hover.seq;
     hover.tip.innerHTML = `<div class="lomb-tip-word">${esc(word)}</div>` + lookingUp() + partOf;
     placeTip(span);
-    (isExpr ? lookupExpr(word) : lookup(word, S.audio, ovMain ? ovMain.textContent : '')).then(res => {
-      if (seq !== hover.seq || !hover.tip) return;
+    const line = ovMain ? ovMain.textContent : '', look = () => isExpr ? lookupExpr(word) : lookup(word, S.audio, line);
+    const draw = res => {
+      if (seq !== hover.seq || !hover.tip) return false;
       hover.tip.innerHTML = (isExpr && word.toLowerCase() !== shown.toLowerCase()
         ? `<div class="lomb-tip-form">${esc(tr('box.expression', { text: shown }))}</div>` : '') + renderDefinition(word, res, true) + partOf;
       placeTip(span);
@@ -671,7 +690,13 @@
       const ci = v ? cueAt(S.cues, v.currentTime) : -1;
       hover.save = { text: shown, words: tokenizeRaw(shown), res, cueIdx: ci >= 0 ? ci : null, source: 'overlay' };
       syncSaveBtn(hover.tip.querySelector('[data-save]'), hover.save);
-      logLookup(word, res, ci >= 0 ? ci : null, 'overlay');
+      return ci >= 0 ? { cue: ci } : {};
+    };
+    look().then(res => {
+      const at = draw(res);
+      if (!at) return;
+      logLookup(word, res, at.cue ?? null, 'overlay');
+      whenTranslated(res, look, r => hover.tip && hover.tip.querySelector('.lomb-def-more:not([hidden])') ? true : draw(r));
     });
   }
 
@@ -902,6 +927,20 @@
       });
     } catch (e) { done(res); }
   });
+  // A translation can take a few seconds, above all the first one: the box opens with the English meaning, and is drawn again
+  // when the translation is there. again() looks the word up again; show(res) draws it, and returns false if the box is gone.
+  const LATE_MS = [800, 1500, 3000, 6000, 10000];
+  async function whenTranslated(res, again, show) {
+    const lang = S.audio;
+    for (const ms of LATE_MS) {
+      if (!res.late) return;
+      await new Promise(done => setTimeout(done, ms));
+      if (lang !== S.audio || isStale()) return;
+      const next = res.uses || !res.found ? await again() : await addLocal(Object.assign({}, res, { late: false }), lang);
+      if ((!next.late || next.uses) && show(next) === false) return;
+      res = next;
+    }
+  }
   const localOf = x => x && x.local && x.local.lang === settings.nativeLang ? x.local : null;
   // A reading (or a live lookup) as a record core/saved.js can show: with its meaning in the user's language.
   const shownAs = u => ({ parts: u.parts, base: u.base, short_gloss: u.gloss || u.short || '', gloss: LombSaved.isLiteral(u) ? LombSaved.partsFull(u.parts) : '', meanings: localOf(u) ? { [u.local.lang]: u.local } : null });
@@ -1039,7 +1078,7 @@
     const items = res.uses || [res], to = settings.nativeLang, dict = items.find(u => localOf(u) && u.local.src === 'dict' && !LombSaved.isLiteral(u));
     const page = dict && (res.uses ? dict.nounBase || dict.base || dict.word : pageOf(res)).split(' + ').pop();
     const notes = [dict && `<a class="lomb-tip-src" href="https://${to}.wiktionary.org/wiki/${encodeURIComponent(page)}" target="_blank" rel="noopener">Wiktionary (${to})</a>`,
-      items.every(localOf) ? '' : esc(tr('box.inEnglish'))].filter(Boolean);
+      items.every(localOf) ? '' : esc(tr(res.late ? 'box.translating' : 'box.inEnglish') + (res.late || translatorReady() ? '' : '. ' + tr('box.getMt')))].filter(Boolean);
     return notes.length ? `<div class="lomb-tip-hint">${notes.join(' · ')}</div>` : '';
   }
   document.addEventListener('click', e => {
@@ -1054,7 +1093,7 @@
     if (!res.found) return '';
     if (!res.uses) return LombSaved.formNote({ text: res.term, base: res.useLemma ? res.lemma : null, form_tag: res.formTag });
     const notes = res.uses.map(useNote), [a, b] = res.uses;
-    if (a.orBase && res.uses.length === 2 && b.base === a.orBase) return notes[0];     // "fui": preterite of ir · or ser
+    if (a.orBase && res.uses.length === 2 && b.base === a.orBase) return notes[0];     // "fui": preterite of ser · or ir
     return notes.every(n => n === notes[0]) ? notes[0] : '';
   }
   // One line per way the word can be read (offline lookups): "adverb · long; in a long time",
@@ -1541,7 +1580,7 @@
       gloss: senses.length ? senses.slice(0, 2).map(d => d.text).join('; ') : null,
       entry: res.found ? (res.useLemma ? res.lemma : res.term) : null,
       base: res.found && res.useLemma ? res.lemma : plural,   // "energiereicher" -> "energiereich"
-      base_alt: res.found && res.uses ? res.uses[0].orBase || null : null,    // "fui": base ir, base_alt ser
+      base_alt: res.found && res.uses ? res.uses[0].orBase || null : null,    // "fui": base ser, base_alt ir
       form_tag: res.found ? res.formTag || null : null,       // past, comparative, … (not case/gender)
       short_gloss: res.found ? res.short || '' : '',           // '' = looked up, nothing usable
     }, missFields(res), noun,                                                  // gender, noun_form, noun_base
@@ -1999,15 +2038,17 @@
     S.selRes = res;
     renderSelBox(res);
     logLookup(text, res, i, 'sidebar');
+    selWhenTranslated(res, seq);
   }
   // "Did you mean…?" in the box: show (and let the user save) that word instead.
   async function selectSuggested(word) {
-    const seq = ++S.selSeq, sel = Object.assign({}, S.sel, { text: word, words: tokenizeRaw(word) });
+    const seq = ++S.selSeq, sel = Object.assign({}, S.sel, { text: word, words: tokenizeRaw(word), title: null, suggested: true });
     const res = await lookup(word, S.audio, '');
     if (seq !== S.selSeq) return;
     S.sel = sel; S.selRes = res;
     renderSelBox(res);
     logLookup(word, res, sel.cueIdx, 'sidebar');
+    selWhenTranslated(res, seq);
   }
   const tokenizeRaw = text => [...text.matchAll(WORD_RE)].map(m => clean(m[0]));
 
@@ -2079,11 +2120,14 @@
     side.tip.innerHTML = `<div class="lomb-tip-word">${esc(word)}</div>` + lookingUp() + partOf;
     placeSideTip(span);
     const sideRow = span.closest('.lomb-row'), sideCue = sideRow && S.cues[Number(sideRow.dataset.i)];
-    (isExpr ? lookupExpr(word) : lookup(word, S.audio, sideCue ? sideCue.t : '')).then(res => {
-      if (seq !== side.seq || !side.tip) return;
+    const look = () => isExpr ? lookupExpr(word) : lookup(word, S.audio, sideCue ? sideCue.t : '');
+    const draw = res => {
+      if (seq !== side.seq || !side.tip) return false;
       side.tip.innerHTML = renderDefinition(word, res, false) + partOf;
       placeSideTip(span);
-    });
+      return true;
+    };
+    look().then(res => { if (draw(res)) whenTranslated(res, look, draw); });
   }
   function placeSideTip(span) {
     if (!side.tip) return;

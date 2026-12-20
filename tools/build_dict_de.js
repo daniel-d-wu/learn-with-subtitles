@@ -13,6 +13,8 @@
 // A use is an array (short keys keep the files small):
 //   meaning of its own:  [word, pos, short, senses]          senses = up to 3 fuller definitions (for "More")
 //   form of a base word: [word, pos, 0, 0, base, tag]        tag = "past participle", "plural", … or 0
+//   short for a phrase:  [word, pos, short, senses, phrase, "short form" | "one word"]   "Wiedersehen" (interjection) = short for
+//                        "auf Wiedersehen", with the phrase's meaning (Wiktionary only says "alternative form of auf Wiedersehen")
 // Nouns have two more fields (a meaning of its own then has 0, 0 in fields 4 and 5):
 //   [6] gender: "m" | "f" | "n" | "pl" (plural-only) | "m|n" (variants with the same meaning) | 0 (not given).
 //       A form carries its base noun's gender. Nouns whose gender depends on the meaning (der See / die See)
@@ -178,6 +180,19 @@ const add = (word, use) => {
 };
 
 const casual = new Set();                  // own noun entries that are only slang / informal
+// Words that are short for a phrase ("Wiedersehen" for "auf Wiedersehen", "Mahlzeit", "LG" for "liebe Grüße"), and the
+// meanings of phrases. Wiktionary gives such a word no meaning of its own, only "alternative form of <phrase>"; it gets the
+// phrase's meaning, once the whole file has been read. Not for nouns (their rows have gender fields in those places).
+const SHORT_TAGS = new Set(['alt-of', 'abbreviation', 'ellipsis', 'clipping', 'initialism', 'acronym', 'contraction']);
+const shortFor = s => (s.tags || []).some(t => SHORT_TAGS.has(t)) && ([...(s.alt_of || []), ...(s.form_of || [])].find(x => x && / /.test(x.word || '')) || {}).word;
+const phrases = new Map(), pending = [];
+function notePhrase(e, pos) {
+  const k = e.word.toLowerCase();
+  if (phrases.has(k)) return;
+  const texts = (e.senses || []).filter(s => s.glosses && s.glosses.length && !(s.tags || []).some(t => t === 'form-of' || t === 'alt-of')).map(s => s.glosses[s.glosses.length - 1]);
+  const short = texts.length ? shortOf(texts) : '';
+  if (short) phrases.set(k, { short, full: [...new Set(texts)].slice(0, SENSE_MAX).map(t => cut(t, SENSE_CHARS)), pos });
+}
 let lines = 0, kept = 0, tableForms = 0;
 const f = await Deno.open(input);
 const stream = f.readable.pipeThrough(new DecompressionStream('gzip')).pipeThrough(new TextDecoderStream());
@@ -191,6 +206,7 @@ for await (const chunk of stream) {
     lines++;
     const e = JSON.parse(line);
     const pos = POS[e.pos];
+    if (pos && e.word && / /.test(e.word)) { notePhrase(e, pos); continue; }
     if (!pos || !e.word || !ONE_WORD.test(e.word)) continue;
     let senses = (e.senses || []).filter(s => s.glosses && s.glosses.length);
     // Archaic / obsolete senses only when there is nothing else ("Hause" is not shown as archaic "Hausen").
@@ -216,6 +232,7 @@ for await (const chunk of stream) {
       const INFLECTION = /inflection|singular|plural|person|participle|tense|present|past|preterite|imperative|subjunctive|comparative|superlative|genitive|dative|accusative|nominative|infinitive|form|spelling/i;
       const m = !INFLECTION.test(head) && all.match(/\bof\s+[^:;]+?[:;]\s*(.+)$/);
       if (m && isSense(m[1])) own.push({ text: m[1], full: m[1] });
+      else if (pos !== 'noun' && shortFor(s)) pending.push({ word: e.word, pos, phrase: shortFor(s) });   // no meaning of its own on that line
     }
     if (own.length) {
       const texts = own.map(s => s.text);
@@ -231,6 +248,8 @@ for await (const chunk of stream) {
     } else {
       // Only a form of another word ("Hause" = dative singular of Haus): point to it.
       for (const s of senses) {
+        const phrase = pos !== 'noun' && shortFor(s);
+        if (phrase) pending.push({ word: e.word, pos, phrase });        // and still a form of a single word, if the line names one
         const target = (s.form_of || s.alt_of || [])[0];
         if (!target || !target.word || !ONE_WORD.test(target.word) || target.word === e.word) continue;
         const use = [e.word, pos, 0, 0, target.word, tagOfLine(s.glosses[0], s.tags, pos)];
@@ -249,6 +268,18 @@ for await (const chunk of stream) {
       tableForms++;
     }
   }
+}
+
+let shortForms = 0;
+for (const p of pending) {
+  const m = phrases.get(p.phrase.toLowerCase());
+  if (!m) continue;                        // "tschüss which was deprecated …": not a phrase that has an entry
+  // A name only if the word has no meaning yet (BRD, EU), not a second one (Deutschland = "German Reich", Gladbach = "a city").
+  if (p.pos === 'name' && (entries.get(p.word.toLowerCase()) || []).some(u => u[2])) continue;
+  // "bitteschön" is "bitte schön" written as one word; "Wiedersehen" is short for "auf Wiedersehen".
+  const joined = p.word.toLowerCase() === p.phrase.toLowerCase().replace(/[\s-]+/g, '');
+  add(p.word, [p.word, p.pos, m.short, m.full, p.phrase, joined ? 'one word' : 'short form']);
+  shortForms++; kept++;
 }
 
 // Within a key: own meanings first, then forms; nouns before names (Krämer the shopkeeper before Krämer the surname).
@@ -323,7 +354,7 @@ for (const k of keys) {
   if (size >= CHUNK_BYTES) flush();
 }
 flush();
-const counts = { keys: keys.length, entries: kept, tableForms, droppedForms: dropped, chunks: chunks.length, bytes: total, nouns: nounCounts };
+const counts = { keys: keys.length, entries: kept, shortForms, tableForms, droppedForms: dropped, chunks: chunks.length, bytes: total, nouns: nounCounts };
 Deno.writeTextFileSync(`${outDir}/index.json`, JSON.stringify({
   version: 2, lang: 'de', source: 'English Wiktionary via Wiktextract (kaikki.org), dump 2026-10-01',
   license: 'CC BY-SA 4.0', built: new Date().toISOString().slice(0, 10), chunks, counts,

@@ -118,13 +118,13 @@
   }
   // The word box again, with the meaning in the new language.
   async function refreshSel() {
-    const seq = S.selSeq, res = S.sel.title ? await lookupExpr(S.sel.title) : await lookup(S.sel.text, S.audio, S.cues[S.sel.cueIdx] ? S.cues[S.sel.cueIdx].t : '');
+    const seq = S.selSeq, res = S.sel.title ? await lookupExpr(S.sel.title) : await lookup(S.sel.text, S.audio, S.cues[S.sel.cueIdx] ? S.cues[S.sel.cueIdx].t : '', S.sel.ctx);
     if (seq !== S.selSeq || !S.sel) return;
     S.selRes = res; renderSelBox(res);
     selWhenTranslated(res, seq);
   }
   // The open word box, when a late translation comes in.
-  const selWhenTranslated = (res, seq) => whenTranslated(res, () => S.sel.title ? lookupExpr(S.sel.title) : lookup(S.sel.text, S.audio, S.sel.suggested || !S.cues[S.sel.cueIdx] ? '' : S.cues[S.sel.cueIdx].t), r => {
+  const selWhenTranslated = (res, seq) => whenTranslated(res, () => S.sel.title ? lookupExpr(S.sel.title) : lookup(S.sel.text, S.audio, S.sel.suggested || !S.cues[S.sel.cueIdx] ? '' : S.cues[S.sel.cueIdx].t, S.sel.suggested ? {} : S.sel.ctx), r => {
     if (seq !== S.selSeq || !S.sel) return false;
     if (panelSel && panelSel.querySelector('.lomb-def-more:not([hidden])')) { S.selRes = r; return true; }      // "More" is open: do not close it
     S.selRes = r; renderSelBox(r); return true;
@@ -630,7 +630,21 @@
   // pointer that must not reopen its box (it was just closed by play or turned into a phrase).
   const hover = { open: false, timer: 0, span: null, next: null, exprEl: null, pausedByUs: false, tip: null, seq: 0, pinned: false, quiet: null };
   // "Part of: <expression> →" under a word's definition, when the word sits inside an expression.
-  const exprLink = (title, attr) => `<button class="lomb-expr-link" ${attr}>${esc(tr('box.partOf', { title }))} →</button>`;
+  // It is first in the box: a word inside an expression mostly means what the expression means. Its meaning is filled in
+  // once known (fillExpr): "Part of “auf keinen Fall”: under no circumstances →".
+  const exprMeant = new Map();             // S.audio|title -> the expression's short meaning
+  const exprLabel = title => { const m = exprMeant.get(S.audio + '|' + title); return m ? tr('box.partOfMeans', { title, meaning: m }) : tr('box.partOf', { title }); };
+  const exprLink = (title, attr) => `<button class="lomb-expr-link lomb-expr-first" ${attr} data-title="${esc(title)}">${esc(exprLabel(title))} →</button>`;
+  function fillExpr(box, title) {
+    if (!box || !title || exprMeant.has(S.audio + '|' + title)) return;
+    const lang = S.audio;
+    lookupExpr(title).then(res => {
+      const m = res && res.found ? (localOf(res) || {}).short || res.short : '';
+      if (!m || lang !== S.audio) return;
+      exprMeant.set(lang + '|' + title, m);
+      box.querySelectorAll('[data-title]').forEach(b => { if (b.dataset.title === title) b.textContent = exprLabel(title) + (b.classList.contains('lomb-expr-link') ? ' →' : ''); });
+    });
+  }
   const lookingUp = () => `<div class="lomb-tip-muted">${esc(tr('box.looking'))}</div>`;
   const dictCache = new Map();
 
@@ -767,15 +781,17 @@
     const word = isExpr ? span.dataset.title : shown;
     // A word inside a highlighted expression: offer the expression as a link.
     hover.exprEl = isExpr ? null : span.closest('.lomb-ex-ov');
-    const partOf = hover.exprEl ? exprLink(hover.exprEl.dataset.title, 'data-expr') : '';
+    const partOf = () => hover.exprEl ? exprLink(hover.exprEl.dataset.title, 'data-expr') : '';
     const seq = ++hover.seq;
-    hover.tip.innerHTML = `<div class="lomb-tip-word">${esc(word)}</div>` + lookingUp() + partOf;
+    hover.tip.innerHTML = partOf() + `<div class="lomb-tip-word">${esc(word)}</div>` + lookingUp();
     placeTip(span);
-    const line = ovMain ? ovMain.textContent : '', look = () => isExpr ? lookupExpr(word) : lookup(word, S.audio, line);
+    if (hover.exprEl) fillExpr(hover.tip, hover.exprEl.dataset.title);
+    const ctx = isExpr ? {} : ctxOf(span, ovMain ? Number(ovMain.dataset.cue) : -1, hover.exprEl);
+    const line = ovMain ? ovMain.textContent : '', look = () => isExpr ? lookupExpr(word) : lookup(word, S.audio, line, ctx);
     const draw = res => {
       if (seq !== hover.seq || !hover.tip) return false;
       hover.tip.innerHTML = (isExpr && word.toLowerCase() !== shown.toLowerCase()
-        ? `<div class="lomb-tip-form">${esc(tr('box.expression', { text: shown }))}</div>` : '') + renderDefinition(word, res, true) + partOf;
+        ? `<div class="lomb-tip-form">${esc(tr('box.expression', { text: shown }))}</div>` : '') + partOf() + renderDefinition(word, res, true);
       placeTip(span);
       const v = getVideo();
       const ci = v ? cueAt(S.cues, v.currentTime) : -1;
@@ -997,12 +1013,13 @@
   // Look a word up: the offline dictionary first (core/dict.js, in the background worker; instant), live
   // Wiktionary when the language has no offline dictionary or the word is not in it.
   // line: the subtitle line the word is in (for "Ich halte mich ran." -> ranhalten).
+  // ctx: for the reading chooser (core/reading.js, run in the background): { at, expr, second }, see ctxOf().
   // res: { found, term, groups, lemma, lemmaGroups, useLemma, formLine, formTag, short, uses? }
   //   uses (offline only): [{ word, pos, gloss, senses, base?, tag?, parts? }], one line each in the boxes
-  async function lookup(word, lang, line) {
-    const key = 'off|' + lang + '|' + word + '|' + (line || '');
+  async function lookup(word, lang, line, ctx = {}) {
+    const key = 'off|' + lang + '|' + word + '|' + (line || '') + '|' + (ctx.at ?? '') + '|' + (ctx.expr || '') + '|' + (ctx.second || '');
     if (dictCache.has(key)) return dictCache.get(key);
-    const off = await offlineLookup(word, lang, line);
+    const off = await offlineLookup(word, lang, line, ctx);
     const res = off && off.found ? fromOffline(off) : Object.assign({}, await lookupLive(word, lang));
     res.level = (off && off.level) || null;    // how common the word is (core/levels.js)
     if (!res.found) res.suggest = (off && off.suggest) || [];      // "Did you mean…?" words: [{ word, gloss }]
@@ -1040,10 +1057,14 @@
   const localOf = x => x && x.local && x.local.lang === settings.nativeLang ? x.local : null;
   // A reading (or a live lookup) as a record core/saved.js can show: with its meaning in the user's language.
   const shownAs = u => ({ parts: u.parts, base: u.base, short_gloss: u.gloss || u.short || '', gloss: LombSaved.isLiteral(u) ? LombSaved.partsFull(u.parts) : '', meanings: localOf(u) ? { [u.local.lang]: u.local } : null });
-  const offlineLookup = (word, lang, line) => new Promise(done => {
+  // What the reading chooser needs from the page: which word of the line it is (as the line is split into words), the
+  // expression around it, and the line's translation (the second subtitle line, if it is loaded).
+  const secondOf = i => i >= 0 && S.cues[i] && S.second.length ? secondText(i, (S.cues[i].s + S.cues[i].e) / 2) : '';
+  const ctxOf = (span, cueIdx, exprEl) => ({ at: Number(span.dataset.wi), expr: exprEl && exprEl.isConnected ? exprEl.dataset.title || '' : '', second: secondOf(cueIdx) });
+  const offlineLookup = (word, lang, line, ctx = {}) => new Promise(done => {
     if (!lang) { done(null); return; }
     try {
-      chrome.runtime.sendMessage({ type: 'dict', lang, word, line: line || '' }, r => {
+      chrome.runtime.sendMessage({ type: 'dict', lang, word, line: line || '', at: Number.isInteger(ctx.at) ? ctx.at : null, expr: ctx.expr || '', second: ctx.second || '' }, r => {
         if (chrome.runtime.lastError) { done(null); return; }
         done(r || null);
       });
@@ -2135,7 +2156,8 @@
               expr: isExpr ? null : el.closest('.lomb-ex') };   // expression this word sits in, if any
     renderSelBox(null);
     const seq = ++S.selSeq;
-    const res = isExpr ? await lookupExpr(el.dataset.title) : await lookup(text, S.audio, S.cues[i] ? S.cues[i].t : '');
+    S.sel.ctx = isExpr ? {} : ctxOf(el, i, S.sel.expr);
+    const res = isExpr ? await lookupExpr(el.dataset.title) : await lookup(text, S.audio, S.cues[i] ? S.cues[i].t : '', S.sel.ctx);
     if (seq !== S.selSeq) return;
     S.selRes = res;
     renderSelBox(res);
@@ -2174,9 +2196,10 @@
     const note = S.sel.title && S.sel.title.toLowerCase() !== S.sel.text.toLowerCase()
       ? `<div class="lomb-tip-form">${esc(tr('box.expressionHere', { text: S.sel.text }))}</div>` : '';
     const partOf = S.sel.expr && S.sel.expr.isConnected ? exprLink(S.sel.expr.dataset.title, 'data-sel="expr"') : '';
-    panelSel.innerHTML = note + body +
+    panelSel.innerHTML = partOf + note + body +
       `<div class="lomb-sel-btns"><button class="lomb-save" data-sel="save"${res && !res.stale ? '' : ' disabled'}>${esc(tr('box.saveWord'))}</button>` +
-      `<button class="lomb-icon" data-sel="clear">${esc(tr('box.close'))}</button>${moreToggle(res)}</div>` + partOf;
+      `<button class="lomb-icon" data-sel="clear">${esc(tr('box.close'))}</button>${moreToggle(res)}</div>`;
+    if (partOf) fillExpr(panelSel, S.sel.expr.dataset.title);
     if (res) syncSaveBtn(panelSel.querySelector('[data-sel="save"]'), selSave());
     applyTab();
   }
@@ -2217,15 +2240,17 @@
     const isExpr = span.classList.contains('lomb-ex');
     const word = isExpr ? span.dataset.title : clean(span.textContent);
     const ex = isExpr ? null : span.closest('.lomb-ex');
-    const partOf = ex ? `<div class="lomb-tip-form">${esc(tr('box.partOf', { title: ex.dataset.title }))}</div>` : '';
+    const partOf = () => ex ? `<div class="lomb-tip-form lomb-part-of" data-title="${esc(ex.dataset.title)}">${esc(exprLabel(ex.dataset.title))}</div>` : '';
     const seq = ++side.seq;
-    side.tip.innerHTML = `<div class="lomb-tip-word">${esc(word)}</div>` + lookingUp() + partOf;
+    side.tip.innerHTML = partOf() + `<div class="lomb-tip-word">${esc(word)}</div>` + lookingUp();
     placeSideTip(span);
-    const sideRow = span.closest('.lomb-row'), sideCue = sideRow && S.cues[Number(sideRow.dataset.i)];
-    const look = () => isExpr ? lookupExpr(word) : lookup(word, S.audio, sideCue ? sideCue.t : '');
+    if (ex) fillExpr(side.tip, ex.dataset.title);
+    const sideRow = span.closest('.lomb-row'), sideI = sideRow ? Number(sideRow.dataset.i) : -1, sideCue = S.cues[sideI];
+    const ctx = isExpr ? {} : ctxOf(span, sideI, ex);
+    const look = () => isExpr ? lookupExpr(word) : lookup(word, S.audio, sideCue ? sideCue.t : '', ctx);
     const draw = res => {
       if (seq !== side.seq || !side.tip) return false;
-      side.tip.innerHTML = renderDefinition(word, res, false) + partOf;
+      side.tip.innerHTML = partOf() + renderDefinition(word, res, false);
       placeSideTip(span);
       return true;
     };

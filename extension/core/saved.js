@@ -211,7 +211,8 @@
   }
   // The same for the CSV, in a word or two, always in English (CSV values stay as stored): "past participle", "plural", "case form", "compound", "form"; '' for a base form.
   const formName = r => isLiteral(r) ? 'compound' : !formNote(r) ? '' : r.form_tag || { plural: 'plural', case: 'case form' }[r.noun_form] || 'form';
-  const MADE_FROM = { diminutive: 'form.small', augmentative: 'form.big', superlative: 'form.very' };
+  // "Wiedersehen": short for auf Wiedersehen; "zuhause": also written zu Hause (core/dict.js).
+  const MADE_FROM = { diminutive: 'form.small', augmentative: 'form.big', superlative: 'form.very', 'short form': 'form.short', 'one word': 'form.oneWord' };
   const formNoteHtml = note => note ? `<div class="lomb-g-note lomb-form-note">${escHtml(note)}</div>` : '';
 
   // ---------- nouns: article + gender color ----------

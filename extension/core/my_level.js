@@ -19,8 +19,9 @@
   const estimateLevel = lang => null;
   const myLevelFor = lang => choiceFor(lang) === 'estimate' ? estimateLevel(lang) : choiceFor(lang);
 
-  // The languages to ask about: not the user's own; the one being watched or shown first.
-  const languages = (native, first) => LEARN.filter(l => l !== native).sort((a, b) => (b === first) - (a === first));
+  // The languages to ask about, the one being watched or shown first. The interface language only if it is the one being watched:
+  // some learn German with everything in German (since v0.24.0).
+  const languages = (native, first) => LEARN.filter(l => l !== native || l === first).sort((a, b) => (b === first) - (a === first));
   // <option>s of the dropdown. "Let us estimate for you" reads "Estimating…" once chosen.
   function optionsHtml(lang) {
     const now = choiceFor(lang), est = now === 'estimate' && estimateLevel(lang);

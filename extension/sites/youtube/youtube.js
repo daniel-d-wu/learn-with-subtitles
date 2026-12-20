@@ -933,7 +933,7 @@
   // The meaning in the user's language (core/meanings.js): the offline dictionary's answer already has it, per reading
   // (u.local). Adds it to a live lookup or an expression: res.local = { lang, short, src, full? }.
   const addLocal = (res, lang) => new Promise(done => {
-    if (!res.found || !res.short || settings.nativeLang === 'en' || settings.nativeLang === lang) { done(res); return; }
+    if (!res.found || !res.short || settings.nativeLang === 'en') { done(res); return; }
     const pos = res.phrase ? '' : ((res.useLemma ? res.lemmaGroups : res.groups)[0] || {}).pos || '';
     try {
       chrome.runtime.sendMessage({ type: 'local', lang, word: res.useLemma ? res.lemma : res.term, pos, gloss: res.short }, r => {
@@ -1084,17 +1084,19 @@
     const misheard = !res.failed && !res.phrase && S.track && S.track.kind === 'asr';
     return `<div class="lomb-tip-muted">${esc(tr(res.failed ? 'box.failed' : 'box.missing') + (misheard ? ' ' + tr('box.misheard') : ''))}</div>` + suggestHtml(res.suggest);
   }
+  const brief = s => s.length <= 60 ? s : s.slice(0, 60).replace(/[\s,;:(]+\S*$/, '') + ' …';      // a definition in brackets
   const suggestHtml = list => !list || !list.length ? '' : '<div class="lomb-suggest">' + tr('html.box.meant', {
-    list: list.map(s => `<button class="lomb-suggest-btn" data-suggest="${esc(s.word)}">${esc(s.word)}</button> (${esc((localOf(s) || { short: s.gloss }).short)})`).join(` ${esc(tr('box.or'))} `) }) + '</div>';
+    list: list.map(s => `<button class="lomb-suggest-btn" data-suggest="${esc(s.word)}">${esc(s.word)}</button> (${esc(brief((localOf(s) || { short: s.gloss }).short))})`).join(` ${esc(tr('box.or'))} `) }) + '</div>';
   // Where a meaning in the user's language comes from, and a note if one is only in English. (Machine translations are
   // marked next to the meaning.)
   function sourceNote(res) {
     if (settings.nativeLang === 'en') return '';
+    const same = settings.nativeLang === String(S.audio || '').split('-')[0];          // definitions in the video's own language
     const items = res.uses || [res], dict = items.find(u => localOf(u) && u.local.src === 'dict' && !LombSaved.isLiteral(u));
     const page = dict && (res.uses ? dict.nounBase || dict.base || dict.word : pageOf(res)).split(' + ').pop();
     const from = String(S.audio || '').split('-')[0];          // the translations are listed at the word in its own edition
     const notes = [dict && `<a class="lomb-tip-src" href="https://${from}.wiktionary.org/wiki/${encodeURIComponent(page)}" target="_blank" rel="noopener">Wiktionary (${from})</a>`,
-      items.every(localOf) ? '' : esc(tr(res.late ? 'box.translating' : 'box.inEnglish') + (res.late || translatorReady() ? '' : '. ' + tr('box.getMt')))].filter(Boolean);
+      items.every(localOf) ? '' : same ? (items.some(localOf) ? '' : esc(tr('box.onlyEnglish'))) : esc(tr(res.late ? 'box.translating' : 'box.inEnglish') + (res.late || translatorReady() ? '' : '. ' + tr('box.getMt')))].filter(Boolean);
     return notes.length ? `<div class="lomb-tip-hint">${notes.join(' · ')}</div>` : '';
   }
   document.addEventListener('click', e => {
@@ -1165,7 +1167,10 @@
         : list(res.groups);
     }
     // In the user's language: that dictionary's definitions first, then the English ones under their own heading.
-    const local = (res.uses || [res]).filter(u => localOf(u) && u.local.src === 'dict').map(u => `<div>${esc(u.local.full || u.local.short)}</div>`);
+    const local = (res.uses || [res]).filter(u => localOf(u) && u.local.src === 'dict').map(u => {
+      const all = String(u.local.full || u.local.short).split(settings.nativeLang === S.audio ? ' · ' : '\n');       // LombMeanings.SEP
+      return all.length > 1 ? `<ol>${all.map(d => `<li>${esc(d)}</li>`).join('')}</ol>` : `<div>${esc(all[0])}</div>`;
+    });
     if (local.length) out = `<div class="lomb-tip-pos">${esc(langName(settings.nativeLang))}</div>${[...new Set(local)].join('')}<div class="lomb-tip-pos">${esc(langName('en'))}</div>` + out;
     return out + `<div class="lomb-tip-foot">${saveBtn}${wiktLink(pageOf(res))}</div>`;
   }

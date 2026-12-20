@@ -19,6 +19,12 @@ read in both directions, and the short definitions each has for words of the oth
 English meanings above and the wordfreq ranks, and cut to the first few. Some are corrected by hand
 (`tools/meanings_overrides.json`). Built by `tools/build_meanings.js`. Credit: the contributors of each edition.
 
+`de-de/` (German words explained in German) and `es-es/` (Spanish words explained in Spanish) are the definitions of the German and
+the Spanish Wiktionary (same editions, dumps, source and license as above). **Changes:** the senses are put in order with the help of
+the English meanings above, cut to the first few and shortened, and references between senses are removed or written out. Some are
+replaced by definitions written by hand (`tools/definitions_overrides.json`). Built by `tools/build_definitions.js`. Credit: the
+contributors of each edition.
+
 `dashboard/data/genders_de.json` and `genders_es.json` (the gender of common nouns) are made from the same Wiktionary data, under
 the same license. They are limited to the 100,000 most frequent words of the wordfreq list (Robyn Speer,
 https://github.com/rspeer/wordfreq).

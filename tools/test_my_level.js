@@ -15,7 +15,7 @@ check('"estimate": no level yet, and a line that says so', [M.choiceFor('es'), M
 check('the dropdown reads "Estimating…" once chosen', [/selected>Estimating…/.test(M.optionsHtml('es')), /Estimating/.test(M.optionsHtml('de')), /"B1" selected>B1 · follow clear/.test(M.optionsHtml('de'))], [true, false, true]);
 check('back to "not chosen" leaves the other language alone', M.withChoice(map, 'de', null), { es: 'estimate' });
 check('unknown levels and languages are dropped', [M.clean({ de: 'C2', es: 'A2', fr: 'B1', x: 1 }), M.withChoice(map, 'de', 'B1.2'), M.clean(null)], [{ es: 'A2' }, { es: 'estimate' }, {}]);
-check('languages to ask about', [M.languages('en', null), M.languages('en', 'es'), M.languages('de', 'de'), M.languages('es', null), M.languages('en', 'fr')], [['de', 'es'], ['es', 'de'], ['es'], ['de'], ['de', 'es']]);
+check('languages to ask about', [M.languages('en', null), M.languages('en', 'es'), M.languages('de', 'de'), M.languages('de', null), M.languages('es', null), M.languages('en', 'fr')], [['de', 'es'], ['es', 'de'], ['de', 'es'], ['es'], ['de'], ['de', 'es']]);
 check('first-run question: five levels and the estimate', [...M.buttonsHtml().matchAll(/data-level="(\w+)"/g)].map(m => m[1]), ['A1', 'A2', 'B1', 'B2', 'C1', 'estimate']);
 const title = (lang, langs, l) => { I.setLang(lang); const x = plain(M.titleHtml(langs, l, 'learn')); I.setLang('en'); return x; };
 check('title', [title('en', ['de'], 'de'), title('de', ['es'], 'es'), title('es', ['de'], 'de'), title('en', ['de', 'es'], 'es')], ['Your level in German', 'Dein Niveau in Spanisch', 'Tu nivel de alemán', 'Your level in |German|Spanish|']);

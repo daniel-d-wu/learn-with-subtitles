@@ -280,6 +280,10 @@ html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !i
 .lomb-ex .lomb-sw:hover { background: rgba(26, 115, 232, 0.2); }
 .lomb-ex-ov .lomb-w:hover, .lomb-ex-ov .lomb-w.on { background: rgba(26, 115, 232, 0.55); }
 .lomb-ex-ov:hover { background: rgba(255, 152, 0, 0.35); }   /* the whole expression lights up when it is opened (.on) */
+/* v0.24.1: a clicked word stays fixed (its box stays open) and looks like a picked phrase word, with a ring so it
+   reads as "held"; words shift-clicked onto it look the same. */
+.lomb-w.picked, .lomb-w.on.picked, .lomb-ex-ov .lomb-w.picked { background: rgba(79, 124, 255, 0.6); box-shadow: 0 0 0 2px #8ab4ff; }
+.lomb-ex-ov.picked { background: rgba(255, 152, 0, 0.6); box-shadow: 0 0 0 2px #ffcc80; }
 .lomb-expr-link {
   display: block; margin-top: 8px; padding: 0; border: none; background: none; cursor: pointer;
   font: 500 12px "Roboto", "Arial", sans-serif; color: #e65100; text-align: left;

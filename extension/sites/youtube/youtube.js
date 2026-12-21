@@ -57,7 +57,7 @@
 
   // ---------- settings ----------
   const settings = {
-    enabled: true, overlay: true, sidebar: true, second: true, autopause: false,
+    enabled: true, overlay: true, sidebar: true, second: true, lineBy: 'lomb', autopause: false,   // lineBy: who makes the second line, Lomb (default since 0.26.2) or YouTube
     nativeLang: LombI18n.fromBrowser(navigator.language),   // the user's language: interface and the second line
     sentences: true,      // join subtitle lines into full sentences (when the subtitles have punctuation)
     hoverDict: true,      // hover a word in the overlay: pause + definition
@@ -94,11 +94,17 @@
 
   // React live to the popup's on/off switch (and other setting changes).
   chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && changes.lineReady) {        // the translator for Lomb's line was just downloaded in the popup
+      lineGone = '';
+      for (const [k, v] of lineTr) if (v === false) lineTr.delete(k);
+      renderPanelHeader();
+    }
     if (area !== 'local' || !changes.settings) return;
-    const wasOn = settings.enabled, wasSentences = settings.sentences, wasLang = settings.nativeLang;
+    const wasOn = settings.enabled, wasSentences = settings.sentences, wasLang = settings.nativeLang, wasLineBy = settings.lineBy;
     Object.assign(settings, changes.settings.newValue || {}, { autopause: settings.autopause });
     if (settings.nativeLang !== wasLang) changeLang();
     if (settings.sentences !== wasSentences) rebuildCues();
+    if (settings.lineBy !== wasLineBy || settings.nativeLang !== wasLang) { lineGone = ''; dictCache.clear(); renderPanelHeader(); }
     if (wasOn && !settings.enabled) startVideo(null);       // save, then switch everything off
     if (!wasOn && settings.enabled) S.vid = undefined;      // next tick starts fresh
     if (showsUi() && !S.track) S.enableTries = 0;           // UI turned back on: load the track
@@ -341,6 +347,11 @@
   // Translation line for display line i. With full sentences, it is every translated YouTube line whose
   // middle falls inside the sentence (the translation track has YouTube's line timings), joined.
   function secondText(i, t) {
+    if (lombLineOn()) {                          // Lomb's own line: '' while it is being translated, YouTube's if that fails
+      const c = S.cues[i], v = c && c.t ? lombLine(i) : '';
+      if (typeof v === 'string') return v;
+      if (v === null) return '';
+    }
     if (!S.second.length) return '';
     if (!S.joined) { const j = cueAt(S.second, t); return j >= 0 ? S.second[j].t : ''; }
     const c = S.cues[i];
@@ -392,8 +403,41 @@
     renderPanelHeader();
   }
 
+  // Lomb's own translation line (popup: "Lomb translates whole sentences"): each line as Lomb shows it, translated whole by
+  // Chrome's on-device translator (background.js translateLine), so the translator sees the sentence and not YouTube's
+  // pieces ("Wiedersehen." alone = "Reunion."). In memory only; the next two lines are asked ahead.
+  const lineTr = new Map();                     // 'from|to|text' -> text | null (asked) | false (failed)
+  let lineGone = '';                            // the language pack is missing: YouTube's line, and the sidebar says why
+  const lombLineOn = () => settings.lineBy !== 'youtube' && !lineGone && settings.second && settings.overlay && S.audio && settings.nativeLang !== S.audio;
+  const lineKey = text => S.audio + '|' + settings.nativeLang + '|' + text;
+  function lombLine(i) {
+    for (const j of [i, i + 1, i + 2]) askLine(j);
+    const v = lineTr.get(lineKey(S.cues[i].t));
+    return v === undefined ? null : v;
+  }
+  function askLine(j) {
+    const c = S.cues[j];
+    if (!c || !c.t || lineGone) return;
+    const k = lineKey(c.t);
+    if (lineTr.has(k)) return;
+    lineTr.set(k, null);
+    try {
+      chrome.runtime.sendMessage({ type: 'mtLine', text: c.t.replace(/\s+/g, ' ').trim(), from: S.audio, to: settings.nativeLang }, r => {
+        if (chrome.runtime.lastError || !r || !r.text) {
+          lineTr.set(k, false);
+          if (r && r.gone && !lineGone) { lineGone = r.state || 'missing'; renderPanelHeader(); }
+          if (r && r.error) console.warn('[Lomb] line translation failed:', r.error);
+          return;
+        }
+        lineTr.set(k, r.text);
+      });
+    } catch (e) { lineTr.set(k, false); }      // extension reloaded: this page's copy is stale
+  }
+
   // Sidebar message while the translation line is on but could not be loaded.
   function secondWarning() {
+    if (settings.lineBy !== 'youtube' && lineGone && settings.second && settings.overlay)
+      return `<div class="lomb-warn">⚠ ${esc(tr('side.lineNoPack', { from: langName(S.audio), to: langName(settings.nativeLang) }))}</div>`;
     const f = S.sec.fail;
     if (!f || S.second.length || !settings.second || !settings.overlay) return '';
     const why = f === 429 ? tr('side.why429') : f === -1 ? tr('side.whyEmpty') : f === -2 ? tr('side.whyOffline') : tr('side.whyError', { n: f });
@@ -1064,7 +1108,7 @@
   const offlineLookup = (word, lang, line, ctx = {}) => new Promise(done => {
     if (!lang) { done(null); return; }
     try {
-      chrome.runtime.sendMessage({ type: 'dict', lang, word, line: line || '', at: Number.isInteger(ctx.at) ? ctx.at : null, expr: ctx.expr || '', second: ctx.second || '' }, r => {
+      chrome.runtime.sendMessage({ type: 'dict', lang, word, line: line || '', at: Number.isInteger(ctx.at) ? ctx.at : null, expr: ctx.expr || '', second: ctx.second || '', secondMT: !!ctx.second }, r => {   // the second line is YouTube's machine translation
         if (chrome.runtime.lastError) { done(null); return; }
         done(r || null);
       });

@@ -34,9 +34,9 @@ const CANDIDATES = 5;
 async function answer(lang, word, line, ctx = {}) {
   const [found, list, to] = await Promise.all([dict.lookup(lang, word, line, false, CANDIDATES), levelsFor(lang), nativeLang()]);
   const keep = LombDict.MAX_USES, base = { lang, word, line, at: ctx.at, expr: ctx.expr, keep };
-  const res = !found.found ? found : Object.assign({}, found, { uses: LombReading.choose(found.uses, Object.assign(base, to === 'en' ? { second: ctx.second, secondLang: 'en' } : {})).uses });
+  const res = !found.found ? found : Object.assign({}, found, { uses: LombReading.choose(found.uses, Object.assign({}, base, to === 'en' ? { second: ctx.second, secondLang: 'en', secondMT: ctx.secondMT } : {})).uses });
   const out = await meanings.addTo(Object.assign({}, res, { level: levelOf(list, word, res), suggest: res.available && !res.found ? await dict.suggest(lang, word) : [] }), lang, to);
-  if (out.found && ctx.second && to !== 'en' && to !== lang) out.uses = LombReading.choose(out.uses, { lang, second: ctx.second, secondLang: to, keep }).uses;
+  if (out.found && ctx.second && to !== 'en' && to !== lang) out.uses = LombReading.choose(out.uses, Object.assign({}, base, { second: ctx.second, secondLang: to, secondMT: ctx.secondMT })).uses;
   return out;
 }
 
@@ -78,6 +78,21 @@ async function openTranslator() {
   await opening;
 }
 const meanings = LombMeanings.create({ dict, translate });
+// Lomb's own translation line (setting lineBy 'lomb', the default; 'youtube' = YouTube's line): a whole subtitle line, from the video's language to the user's.
+// Kept in memory only, never stored, like YouTube's line. -> { text } | { gone, state } (no language pack) | { error }
+// Short forms are written out first (LombReading.spellOut: "Wiedersehen." -> "Auf Wiedersehen."), which translators get right.
+const lineCache = new Map();
+async function translateLine(text, from, to) {
+  const key = from + '|' + to + '|' + text;
+  if (lineCache.has(key)) return lineCache.get(key);
+  if (!chrome.offscreen) return { gone: true, state: 'no offscreen documents' };
+  const sent = await LombReading.spellOut(from, text, w => dict.lookup(from, w, text, false, CANDIDATES)).catch(() => text);
+  await openTranslator();
+  const r = await new Promise(done => chrome.runtime.sendMessage({ type: 'mt', text: sent, from, to }, x => done(chrome.runtime.lastError ? null : x)));
+  const out = r || { error: 'no answer from the translator page' };
+  if (out.text) { lineCache.set(key, out); if (lineCache.size > 3000) lineCache.delete(lineCache.keys().next().value); }
+  return out;
+}
 // Saved words that have no meaning in the user's language yet. One run at a time; a later call waits and runs again.
 let filling = Promise.resolve();
 const fillMeanings = () => filling = filling.then(async () => meanings.fillSaved(chrome.storage.local, await nativeLang()))
@@ -142,6 +157,10 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
   // The language was changed, a word was saved without a meaning in it, or the translator was downloaded.
   if (msg && msg.type === 'fillMeanings') { fillMeanings().then(() => sendResponse({ ok: true })); return true; }
+  if (msg && msg.type === 'mtLine' && LombI18n.LANGS[msg.from] && LombI18n.LANGS[msg.to] && msg.from !== msg.to && typeof msg.text === 'string' && msg.text.length <= 1000) {
+    translateLine(msg.text, msg.from, msg.to).then(sendResponse).catch(e => sendResponse({ error: String(e) }));
+    return true;
+  }
   if (msg && msg.type === 'mtIdle') { if (chrome.offscreen) chrome.offscreen.closeDocument().catch(() => {}); return; }
   // The meaning of one word or expression that was not looked up in the offline dictionary.
   if (msg && msg.type === 'local' && /^[a-z]{2,3}$/.test(msg.lang || '') && typeof msg.word === 'string' && msg.word.length <= 200 && typeof msg.gloss === 'string') {
@@ -150,7 +169,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
   if (msg && msg.type === 'dict' && /^[a-z]{2,3}$/.test(msg.lang || '') && typeof msg.word === 'string' && msg.word.length <= 80) {
-    const ctx = { at: Number.isInteger(msg.at) && msg.at >= 0 ? msg.at : undefined, expr: typeof msg.expr === 'string' ? msg.expr.slice(0, 120) : '', second: typeof msg.second === 'string' ? msg.second.slice(0, 600) : '' };
+    const ctx = { at: Number.isInteger(msg.at) && msg.at >= 0 ? msg.at : undefined, expr: typeof msg.expr === 'string' ? msg.expr.slice(0, 120) : '', second: typeof msg.second === 'string' ? msg.second.slice(0, 600) : '', secondMT: msg.secondMT === true };
     answer(msg.lang, msg.word, typeof msg.line === 'string' ? msg.line.slice(0, 600) : '', ctx)
       .then(sendResponse)
       .catch(() => sendResponse({ available: false }));

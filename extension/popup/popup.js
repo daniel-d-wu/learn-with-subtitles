@@ -80,7 +80,7 @@ function showSameLang() {
     if (!tabs || !tabs[0]) return;
     chrome.tabs.sendMessage(tabs[0].id, { type: 'status' }, r => {
       if (chrome.runtime.lastError || !r) return;
-      if (r.audio && r.audio !== videoLang) { videoLang = r.audio; showColors(); showLevel(); }
+      if (r.audio && r.audio !== videoLang) { videoLang = r.audio; showColors(); showLevel(); showLinePack(); }
       if (r.audio !== settings.nativeLang) return;
       p.textContent = t('pop.sameLang', { lang: langName(r.audio) });
       p.hidden = false;
@@ -141,6 +141,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
 const optVideo = document.getElementById('optVideo');
 const optSidebar = document.getElementById('optSidebar');
 const optSecond = document.getElementById('optSecond');
+const optLineLomb = document.getElementById('optLineLomb');
 const optHover = document.getElementById('optHover');
 const optSentences = document.getElementById('optSentences');
 // Subtitles on the video: Lomb's overlay, YouTube's own captions, or nothing (sidebar only).
@@ -154,6 +155,9 @@ function showOpts() {
   optSidebar.checked = settings.sidebar !== false;
   optSecond.checked = settings.second !== false;
   optSecond.disabled = videoMode() !== 'lomb';   // the second line is part of Lomb's overlay
+  optLineLomb.checked = settings.lineBy !== 'youtube';     // Lomb's line unless the user chose YouTube's (default since 0.26.2)
+  optLineLomb.disabled = optSecond.disabled || !optSecond.checked;
+  showLinePack();
   optHover.checked = settings.hoverDict !== false;
   optSentences.checked = settings.sentences !== false;
   document.body.classList.toggle('logonly', videoMode() !== 'lomb' && !optSidebar.checked);
@@ -171,6 +175,40 @@ const setOpt = (key, val) => setOpts({ [key]: val });
 optVideo.onchange = () => setOpts({ overlay: optVideo.value === 'lomb', ytCaptions: optVideo.value === 'youtube' });
 optSidebar.onchange = () => setOpt('sidebar', optSidebar.checked);
 optSecond.onchange = () => setOpt('second', optSecond.checked);
+optLineLomb.onchange = () => setOpt('lineBy', optLineLomb.checked ? 'lomb' : 'youtube');
+// Lomb's own line needs Chrome's translator from the video's language to the user's: offered here, because the download
+// needs a click. Without the video's language known (no video in this tab): German and Spanish.
+const lineBox = document.getElementById('lineMt'), lineText = document.getElementById('lineMtText'), lineGet = document.getElementById('lineMtGet');
+let lineBusy = false;
+async function showLinePack() {
+  if (lineBusy) return;
+  lineBox.hidden = true;
+  const to = settings.nativeLang;
+  if (settings.lineBy === 'youtube' || settings.second === false) return;
+  for (const from of (videoLang ? [videoLang] : ['de', 'es']).filter(l => l !== to)) {
+    let state = 'unavailable';
+    if ('Translator' in self) try { state = await within(Translator.availability({ sourceLanguage: from, targetLanguage: to }), 5000); } catch (e) { state = 'silent'; }
+    if (state === 'available' || lineBusy) continue;
+    const names = { from: langName(from), to: langName(to) }, offer = state === 'downloadable' || state === 'downloading';
+    lineText.textContent = offer ? t('pop.lineWhy', names) : t('pop.lineNone', names);
+    lineGet.textContent = t('pop.lineGet', names); lineGet.dataset.from = from; lineGet.hidden = !offer;
+    lineBox.hidden = false;
+    return;
+  }
+}
+lineGet.onclick = async () => {
+  const from = lineGet.dataset.from, to = settings.nativeLang, busy = n => { lineText.textContent = t('pop.mtBusy', { n }); };
+  lineBusy = true; lineGet.hidden = true; busy(0);
+  try {
+    const tr = await Translator.create({ sourceLanguage: from, targetLanguage: to, monitor: m => m.addEventListener('downloadprogress', e => busy(Math.round(e.loaded * 100))) });
+    tr.destroy();
+    await chrome.storage.local.set({ lineReady: Date.now() });     // open videos try Lomb's line again (youtube.js)
+    lineBusy = false; showLinePack();
+  } catch (e) {
+    console.warn('Lomb: translator download failed', e);
+    lineBusy = false; lineText.textContent = t('pop.mtFail') + (e && e.message ? ` (${e.message})` : ''); lineGet.hidden = false;
+  }
+};
 optHover.onchange = () => setOpt('hoverDict', optHover.checked);
 optSentences.onchange = () => setOpt('sentences', optSentences.checked);
 

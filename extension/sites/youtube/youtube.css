@@ -300,7 +300,7 @@ html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !i
 .lomb-g-m { color: #2563eb; }
 .lomb-g-f { color: #dc2626; }
 .lomb-g-n { color: #15803d; }
-.lomb-g-x { color: #6b7280; }                 /* two genders (der/das Joghurt), plural-only (die Leute) */
+.lomb-g-x { color: #6b7280; }                 /* plural-only (die Leute); two genders take the first one's color since v0.28.1 */
 html[data-lomb-colors="none"] :is(.lomb-g-m, .lomb-g-f, .lomb-g-n, .lomb-g-x) { color: inherit !important; }   /* "No colors" (core/colors.js); also over the dark shades below */
 .lomb-g-note { font-size: 11px; font-weight: 400; color: #606060; white-space: nowrap; }
 .lomb-form-note { line-height: 1.35; white-space: normal; }          /* its own line under the word: "past of gehen" */

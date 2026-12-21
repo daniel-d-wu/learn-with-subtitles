@@ -33,7 +33,8 @@
   const localDate = (d = new Date()) => d.toLocaleDateString('en-CA'); // YYYY-MM-DD
   const r3 = x => Math.round(x * 1000) / 1000;
   const base = c => String(c || '').split('-')[0].toLowerCase();
-  const { t: tr, num, langName, pos: posName } = LombI18n;
+  const { t: tr, tn, num, langName, pos: posName } = LombI18n;
+  const DASHBOARD = 'https://daniel-d-wu.github.io/learn-with-subtitles/';
   // The English name of a language, for Wiktionary ("German" section, "Category:German idioms"). Labels use langName.
   const langEnglish = code => {
     try { return new Intl.DisplayNames(['en'], { type: 'language' }).of(code) || code; } catch (e) { return code; }
@@ -57,14 +58,19 @@
 
   // ---------- settings ----------
   const settings = {
-    enabled: true, overlay: true, sidebar: true, second: true, lineBy: 'lomb', autopause: false,   // lineBy: who makes the second line, Lomb (default since 0.26.2) or YouTube
+    enabled: true, overlay: true, sidebar: true, second: true, autopause: false,   // second: the line in the user's language, always Lomb's (since v0.27.4; YouTube's only while Chrome's translator is missing)
     nativeLang: LombI18n.fromBrowser(navigator.language),   // the user's language: interface and the second line
-    sentences: true,      // join subtitle lines into full sentences (when the subtitles have punctuation)
     hoverDict: true,      // hover a word in the overlay: pause + definition
-    ytCaptions: false,    // Lomb overlay off + sidebar on: show YouTube's own captions (false = nothing on the video)
     colorTheme: 'gender', // colors of nouns: 'gender' | 'none' ('custom' is reserved), see core/colors.js
     panelFloat: null,     // null = docked in YouTube's right column; {x, y, w, h} = floating
+    // mode: 'hunt' | 'standard' | 'chill' (since v0.28.0, core/suggest.js); not set = the old Hunt switch (settings.hunt), else Standard.
   };
+  // Chill (since v0.28.0): no subtitles and no sidebar, whatever their switches say (they are kept for when Chill is left).
+  // Lomb still reads the captions (switched on in the player and hidden, as with the sidebar alone), so heard counts go on.
+  const mode = () => LombSuggest.modeOf(settings);
+  const chill = () => mode() === 'chill';
+  const ovOn = () => !!settings.overlay && !chill();
+  const sbOn = () => !!settings.sidebar && !chill();
   // Auto-pause is never saved: it starts off on every page and is only on after the
   // user turns it on in this tab (Q or the ⏸ button). Otherwise playback is never
   // interrupted without the user doing something.
@@ -77,6 +83,7 @@
     Object.assign(settings, stored, { autopause: false, nativeLang: LombI18n.nativeOf(r.settings ? stored : { nativeLang: 'en' }, navigator.language) });
     delete settings.secondLang;                  // before v0.17: the language of the second line only
     LombI18n.setLang(settings.nativeLang);
+    LombMyLevel.set(settings.myLevel);
     if ('autopause' in stored) saveSettings();   // drop a value saved by older versions
     applySettings();
   });
@@ -100,14 +107,16 @@
       renderPanelHeader();
     }
     if (area !== 'local' || !changes.settings) return;
-    const wasOn = settings.enabled, wasSentences = settings.sentences, wasLang = settings.nativeLang, wasLineBy = settings.lineBy;
+    const wasOn = settings.enabled, wasLang = settings.nativeLang;
+    const wasHunt = mode() + '|' + JSON.stringify(settings.myLevel || {});
     Object.assign(settings, changes.settings.newValue || {}, { autopause: settings.autopause });
+    LombMyLevel.set(settings.myLevel);
+    if (mode() + '|' + JSON.stringify(settings.myLevel || {}) !== wasHunt) huntChanged();
     if (settings.nativeLang !== wasLang) changeLang();
-    if (settings.sentences !== wasSentences) rebuildCues();
-    if (settings.lineBy !== wasLineBy || settings.nativeLang !== wasLang) { lineGone = ''; dictCache.clear(); renderPanelHeader(); }
+    if (settings.nativeLang !== wasLang) { lineGone = ''; dictCache.clear(); renderPanelHeader(); }
     if (wasOn && !settings.enabled) startVideo(null);       // save, then switch everything off
     if (!wasOn && settings.enabled) S.vid = undefined;      // next tick starts fresh
-    if (showsUi() && !S.track) S.enableTries = 0;           // UI turned back on: load the track
+    if (wantsTrack() && !S.track) S.enableTries = 0;        // UI turned back on: load the track
     applySettings();
   });
 
@@ -330,7 +339,7 @@
   // punctuation. Rebuilt when the track arrives or the setting changes; line indexes change then, so
   // picks, the selected word and auto-pause state are reset.
   function rebuildCues() {
-    S.cues = settings.sentences ? LombSentences.toSentences(S.raw) : S.raw;
+    S.cues = LombSentences.toSentences(S.raw);    // always full sentences (when the subtitles have punctuation; since v0.27.3 not a setting)
     S.joined = S.cues !== S.raw;
     S.seen = new Set();
     S.curIdx = -1; S.apArm = -1; S.apDone = -1;
@@ -342,6 +351,7 @@
     S.expr = null;
     renderPanelList();
     markExpressions();
+    askLevels();
   }
 
   // Translation line for display line i. With full sentences, it is every translated YouTube line whose
@@ -379,7 +389,7 @@
   const SECOND_WAIT_MS = [5000, 15000, 30000, 60000, 120000, 0];
   function loadSecond() {
     const x = S.sec;
-    if (!settings.second || !settings.overlay || S.second.length || !S.trackUrl || !S.audio ||
+    if (!settings.second || !ovOn() || S.second.length || !S.trackUrl || !S.audio ||
         settings.nativeLang === S.audio) return;
     if (x.tries >= SECOND_WAIT_MS.length || Date.now() < x.next) return;
     x.next = Date.now() + SECOND_WAIT_MS[x.tries++];
@@ -403,12 +413,12 @@
     renderPanelHeader();
   }
 
-  // Lomb's own translation line (popup: "Lomb translates whole sentences"): each line as Lomb shows it, translated whole by
+  // Lomb's own translation line (popup: "Line in your native language"; old setting lineBy ignored since v0.27.4): each line as Lomb shows it, translated whole by
   // Chrome's on-device translator (background.js translateLine), so the translator sees the sentence and not YouTube's
   // pieces ("Wiedersehen." alone = "Reunion."). In memory only; the next two lines are asked ahead.
   const lineTr = new Map();                     // 'from|to|text' -> text | null (asked) | false (failed)
   let lineGone = '';                            // the language pack is missing: YouTube's line, and the sidebar says why
-  const lombLineOn = () => settings.lineBy !== 'youtube' && !lineGone && settings.second && settings.overlay && S.audio && settings.nativeLang !== S.audio;
+  const lombLineOn = () => !lineGone && settings.second && ovOn() && S.audio && settings.nativeLang !== S.audio;
   const lineKey = text => S.audio + '|' + settings.nativeLang + '|' + text;
   function lombLine(i) {
     for (const j of [i, i + 1, i + 2]) askLine(j);
@@ -436,10 +446,10 @@
 
   // Sidebar message while the translation line is on but could not be loaded.
   function secondWarning() {
-    if (settings.lineBy !== 'youtube' && lineGone && settings.second && settings.overlay)
+    if (lineGone && settings.second && ovOn())
       return `<div class="lomb-warn">⚠ ${esc(tr('side.lineNoPack', { from: langName(S.audio), to: langName(settings.nativeLang) }))}</div>`;
     const f = S.sec.fail;
-    if (!f || S.second.length || !settings.second || !settings.overlay) return '';
+    if (!f || S.second.length || !settings.second || !ovOn()) return '';
     const why = f === 429 ? tr('side.why429') : f === -1 ? tr('side.whyEmpty') : f === -2 ? tr('side.whyOffline') : tr('side.whyError', { n: f });
     const more = S.sec.tries < SECOND_WAIT_MS.length ? tr('side.again') : '';
     return `<div class="lomb-warn">⚠ ${esc(tr('side.secondFail', { lang: langName(settings.nativeLang), why }) + more)} <button class="lomb-icon" data-act="retrysecond">${esc(tr('side.retry'))}</button></div>`;
@@ -502,13 +512,23 @@
     readMeta();
     e.t_end = new Date().toISOString();
     e.minutes = r3(e.play_s / 60);
+    if (!e.mode) noteMode();
     const rec = Object.assign({}, e, { ranges: mergeRanges(e.ranges), plays: LombHeard.stored(e.plays), play_s: r3(e.play_s), muted_s: r3(e.muted_s) });
-    try { chrome.storage.local.set({ [`x:${e.watched_on}:${e.exp_id}`]: rec }).catch(() => {}); }
+    try { return chrome.storage.local.set({ [`x:${e.watched_on}:${e.exp_id}`]: rec }).catch(() => {}); }
     catch (err) { /* Lomb was reloaded: this copy can no longer write (tick retires it) */ }
+  }
+
+  // The mode of a viewing (since v0.28.0), noted while the video plays: Hunt once Hunt was on while it played (its words were
+  // tinted, so a word not looked up says little), else the last mode it played in. Hunt without a level tints nothing: Standard.
+  function noteMode() {
+    if (!S.exp) return;
+    const m = mode() === 'hunt' && !huntLevel() ? 'standard' : mode();
+    S.exp.mode = S.exp.mode === 'hunt' ? 'hunt' : m;
   }
 
   function startVideo(vid) {
     saveExposure(true);
+    endNote = null;
     S.vid = vid;
     S.exp = vid ? newExposure(vid) : null;
     S.rec = S.exp && LombHeard.recorder(S.exp.plays);
@@ -519,6 +539,7 @@
     S.sel = null; S.selEl = null; S.selRes = null; S.selSeq++; S.selPaused = false; S.expr = null; S.exprList = null; S.slang = null;
     S.curIdx = -1; S.apArm = -1; S.apDone = -1; S.enableTries = 0; S.nextEnable = 0;
     dropPicks(false);                           // picks point at lines of the old video
+    lvOf = new Map(); lvBase = new Map(); lvVid = null;     // Hunt mode: the old video's words
     setActive(false);
   }
 
@@ -549,6 +570,7 @@
         const from = S.cur[1];
         S.cur[1] = t;
         S.exp.play_s += dw;
+        noteMode();
         if (!soundOn(v)) S.exp.muted_s += dw;
         S.rec.played(S.lastVt, t, S.sound);
         markRange(from, t);
@@ -599,6 +621,68 @@
     }
   }
 
+  // ---------- Hunt mode (ops/pm/specs/hunt-mode.md, since v0.27.0) ----------
+  // Words at the learner's level and just above get a soft tint in the overlay and the sidebar (youtube.css .lomb-hunt).
+  // The level group of every word of the video comes from the background worker in one message; which groups are hunted is
+  // LombLevels.huntGroups(the user's level), the same rule everywhere. Off by default; the popup and the sidebar switch it.
+  let lvOf = new Map(), lvVid = null;           // lower-case word -> level group ("B1.2") or null; for which video
+  let lvBase = new Map();                       // lower-case word -> its base word ("ging" -> "gehen"), for the words known (core/suggest.js)
+  const huntLevel = () => mode() === 'hunt' && S.audio && LombMyLevel.canLearn(S.audio) ? LombMyLevel.myLevelFor(S.audio) : null;
+  function huntGroup(word) {
+    const level = huntLevel(), group = level && lvOf.get(String(word).toLowerCase());
+    const w = String(word).toLowerCase();
+    return group && LombLevels.huntGroups(level).includes(group) && !LombLevels.isKnownForHunt(lvBase.get(w) || w, S.audio) ? group : null;
+  }
+  // A level from a lookup (the word box), marked as a hunt word for its card: "Hunt word: in your range (B2.1)".
+  const huntMark = (word, level) => {
+    const lv = huntLevel();
+    return level && lv && LombLevels.huntGroups(lv).includes(level.group) && !LombLevels.isKnownForHunt(level.base || word, S.audio) ? Object.assign({}, level, { hunt: true }) : level;
+  };
+  function askLevels() {
+    if (!huntLevel() || !S.raw.length || lvVid === S.vid) return;
+    const vid = lvVid = S.vid, words = new Set();
+    for (const c of S.raw) for (const w of LombHeard.words(c.t)) words.add(w.toLowerCase());
+    try {
+      chrome.runtime.sendMessage({ type: 'levels', lang: S.audio, words: [...words].slice(0, 20000) }, r => {
+        if (chrome.runtime.lastError || !r || !r.groups || S.vid !== vid) { if (S.vid === vid) lvVid = null; return; }
+        for (const [w, g] of Object.entries(r.groups)) lvOf.set(w, g);
+        for (const [w, b] of Object.entries(r.bases || {})) lvBase.set(w, b);
+        paintHunt();
+      });
+    } catch (e) { lvVid = null; }               // Lomb was reloaded: this copy retires (tick)
+  }
+  // Tint (or untint) the words already on the page: no redraw, so an open word box or a selection stays.
+  function paintHunt() {
+    for (const root of [ovMain, panelList]) if (root) for (const w of root.querySelectorAll('.lomb-w, .lomb-sw')) w.classList.toggle('lomb-hunt', !!huntGroup(w.textContent));
+  }
+  function huntChanged() { askLevels(); paintHunt(); renderPanelHeader(); }
+  // Words answered "I know it" in Suggested words are not hunted (storage key known, core/suggest.js).
+  chrome.storage.local.get('known').then(r => { LombLevels.setKnown(r.known); paintHunt(); }).catch(() => {});
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && changes.known) { LombLevels.setKnown(changes.known.newValue); paintHunt(); }
+  });
+
+  // ---------- end-of-video note (Standard only, since v0.28.0) ----------
+  // When the video itself ends (not on leaving the page) and it has suggested words, one line in the sidebar leads to them.
+  // The background worker counts them from the stored records, the same way as the dashboard (core/suggest.js).
+  let endNote = null;                           // { vid, n, lang }
+  document.addEventListener('ended', e => { if (e.target === getVideo()) videoEnded(); }, true);
+  function videoEnded() {
+    if (mode() !== 'standard' || !sbOn() || !S.exp || !S.audio || !LombMyLevel.canLearn(S.audio)) return;
+    const vid = S.vid, content_id = S.exp.content_id, lang = S.audio;
+    Promise.resolve(saveExposure(true)).then(() => {
+      try {
+        chrome.runtime.sendMessage({ type: 'suggestCount', content_id, lang }, r => {
+          if (chrome.runtime.lastError || !r || !(r.n > 0) || S.vid !== vid || mode() !== 'standard') return;
+          endNote = { vid, n: r.n, lang };
+          renderPanelHeader();
+        });
+      } catch (e) {}                            // Lomb was reloaded
+    });
+  }
+  const endNoteHtml = () => endNote && endNote.vid === S.vid && mode() === 'standard'
+    ? `<a class="lomb-endnote" href="${esc(DASHBOARD + '#suggested:' + endNote.lang)}" target="_blank" rel="noopener">${esc(tn('side.endNote', endNote.n))}</a>` : '';
+
   // ---------- UI: overlay ----------
   // The spoken-language line is split into word spans so each word can be hovered.
   const WORD_RE = LombHeard.WORD_RE;          // the words of a line (core/heard.js): "z.B." is one word
@@ -640,7 +724,7 @@
         ovMain.append(host);
       }
       const w = document.createElement('span');
-      w.className = 'lomb-w';
+      w.className = 'lomb-w' + (huntGroup(m[0]) ? ' lomb-hunt' : '');
       w.dataset.wi = wi;
       w.textContent = m[0];
       host.append(w);
@@ -1115,22 +1199,8 @@
       });
     } catch (e) { done(null); }               // extension reloaded: this page's copy is stale
   });
-  // Offline answer -> the same shape as a live lookup (so Save, Saved lists and the boxes work unchanged).
-  function fromOffline(off) {
-    const p = off.uses[0];
-    const group = u => ({ pos: u.pos, defs: (u.senses || []).map(text => ({ text })) });
-    const formOf = !!(p.base && p.base.toLowerCase() !== off.word.toLowerCase());
-    return {
-      found: true, source: 'offline', via: off.via, term: off.word, uses: off.uses,
-      groups: off.uses.map(group).filter(x => x.defs.length),
-      lemma: formOf ? p.base : null,
-      lemmaGroups: formOf ? [group(p)].filter(x => x.defs.length) : [],
-      useLemma: formOf,
-      formLine: formOf ? `${p.tag || 'form'} of ${p.base}` : '',
-      formTag: formOf ? p.tag || null : null,
-      short: p.gloss || '',
-    };
-  }
+  // Offline answer -> the same shape as a live lookup (so Save, Saved lists and the boxes work unchanged): core/saved.js.
+  const fromOffline = LombSaved.fromOffline;
 
   // Live Wiktionary. Tries the word as written, lowercase and capitalized (German nouns).
   // Inflected forms also fetch their dictionary form.
@@ -1277,7 +1347,7 @@
   };
   // The word on top of a definition: a noun with its article, in the color of its gender.
   // Then the word's level (A1 … C1, or Rare), and under it what it is a form of.
-  const headWord = (word, res) => `<div class="lomb-tip-word">${LombSaved.nounHtml(word, res.uses && nounOf(res.uses[0]), true)}${LombLevels.badge(res.level)}</div>` +
+  const headWord = (word, res) => `<div class="lomb-tip-word">${LombSaved.nounHtml(word, res.uses && nounOf(res.uses[0]), true)}${LombLevels.badge(huntMark(word, res.level))}</div>` +
     LombSaved.formNoteHtml(sharedNote(res));
   LombLevels.hoverCards(document, () => document.documentElement.hasAttribute('dark'));            // the card shown when hovering over a level badge
   const pageOf = res => res.uses ? (res.uses[0].base || res.term) : (res.useLemma ? res.lemma : res.term);
@@ -1738,33 +1808,8 @@
   }
   // What a lookup says about a saved item. gloss = the first two full definitions (kept as before);
   // short_gloss = the short standard meaning ("go; leave"); base + form_tag = the note under the word ("past of gehen").
-  function glossFields(res) {
-    res = res || {};
-    const shown = res.useLemma ? res.lemmaGroups : res.groups || [];
-    const senses = shown.flatMap(g => g.defs).filter(d => LombGloss.isSense(d.text) || res.phrase);
-    const noun = res.found && res.uses ? LombSaved.nounFields(res.uses[0]) : {};
-    const plural = noun.noun_form === 'plural' ? noun.noun_base : null;
-    return Object.assign({
-      gloss: senses.length ? senses.slice(0, 2).map(d => d.text).join('; ') : null,
-      entry: res.found ? (res.useLemma ? res.lemma : res.term) : null,
-      base: res.found && res.useLemma ? res.lemma : plural,   // "energiereicher" -> "energiereich"
-      base_alt: res.found && res.uses ? res.uses[0].orBase || null : null,    // "fui": base ser, base_alt ir
-      form_tag: res.found ? res.formTag || null : null,       // past, comparative, … (not case/gender)
-      short_gloss: res.found ? res.short || '' : '',           // '' = looked up, nothing usable
-    }, missFields(res), noun,                                                  // gender, noun_form, noun_base
-      localFields(res.uses ? res.uses[0] : res),
-      res.found && res.uses ? LombSaved.partFields(res.uses[0]) : {});   // compounds: parts, and the meaning made of them
-  }
-  function localFields(u) {
-    const m = localOf(u);
-    return m ? { meanings: { [m.lang]: Object.assign({ short: m.short, src: m.src }, m.full ? { full: m.full } : {}) } } : {};
-  }
-  // A word the dictionary does not have (not: a phrase, or a lookup that got no answer).
-  function missFields(res) {
-    if (res.found !== false || res.phrase || res.failed || res.stale) return {};
-    const meant = (res.suggest || [])[0];
-    return Object.assign({ not_found: true }, meant ? { suggestion: meant.word } : {});
-  }
+  // The fields a saved record keeps from a lookup (core/saved.js; also used by the dashboard's Save in Suggested words).
+  const glossFields = res => LombSaved.fieldsOf(res, settings.nativeLang);
   async function saveItem(o) {
     const item = Object.assign({ text: o.text, words: o.words, lang: S.audio, phrase: o.words.length > 1, meaning_lang: 'en' }, glossFields(o.res));
     const key = LombSaved.savedKey(S.audio, o.text);
@@ -1836,7 +1881,8 @@
   }
 
   // ---------- UI: transcript panel (docked or floating, draggable) ----------
-  const showsUi = () => settings.overlay || settings.sidebar;
+  const showsUi = () => ovOn() || sbOn();
+  const wantsTrack = () => showsUi() || (chill() && !!settings.enabled);      // Chill: the captions are read, not shown
   let drag = null, resizeObs = null, resizeTimer = 0;
 
   function dockHost() {
@@ -1962,6 +2008,13 @@
       saveSettings(); applySettings();
       if (b.dataset.toggle === 'second' && settings.second && !S.second.length) retrySecond();
     });
+    panelHead.addEventListener('click', e => {
+      const b = e.target.closest('[data-mode]');
+      if (!b || b.disabled) return;
+      settings.mode = b.dataset.mode;
+      delete settings.hunt;                     // replaced by mode (since v0.28.0)
+      saveSettings(); applySettings(); huntChanged();
+    });
 
     // Drag by the title bar. Dragging a docked panel pulls it out into a floating one.
     panelHead.addEventListener('pointerdown', e => {
@@ -2063,14 +2116,24 @@
         `<span class="lomb-stats" title="${esc(exprStatus())}">` +
           (n ? `${seen}/${n} · ${pct}%` : '') + ` · ${fmtTime(watched)}` + (S.exprList && !S.exprList.error ? ' · ' + esc(tr('side.expr', { n: num(nExpr) })) : '') + `</span>` +
         `<span class="lomb-btns">${btn('overlay', tr('side.subs'), 'side.subsTip')}` +
-          (settings.overlay && settings.nativeLang !== S.audio ? btn('second', secondLabel, 'side.secondTip') : '') +
+          (ovOn() && settings.nativeLang !== S.audio ? btn('second', secondLabel, 'side.secondTip') : '') +
+          huntBtn() +
           `${btn('autopause', '⏸', 'side.pauseTip')}</span>` +
       `</div>` +
-      secondWarning() +
+      secondWarning() + endNoteHtml() +
       (S.exprList && S.exprList.error
         ? `<div class="lomb-warn">⚠ ${esc(tr('side.exprFail'))} <button class="lomb-icon" data-act="retryexpr">${esc(tr('side.retry'))}</button></div>` : '') +
       `<div class="lomb-tabs"><button data-tab="transcript" class="${S.tab === 'saved' ? '' : 'on'}">${esc(tr('side.transcript'))}</button>` +
       `<button data-tab="saved" class="${S.tab === 'saved' ? 'on' : ''}">${esc(tr('side.saved', { n: num(savedItems.length) }))}</button></div>`;
+  }
+
+  // The Hunt / Standard switch in the sidebar (since v0.28.0; Chill only in the popup, since there is no sidebar in Chill),
+  // for a language with word levels. Without a level chosen Hunt is off, with the reason.
+  function huntBtn() {
+    if (!S.audio || !LombMyLevel.canLearn(S.audio)) return '';
+    const lv = LombMyLevel.myLevelFor(S.audio), now = mode() === 'hunt' && lv ? 'hunt' : 'standard';
+    const one = (m, label, tip, off) => `<button class="lomb-btn${now === m ? ' on' : ''}" data-mode="${m}"${off ? ' disabled' : ''} title="${esc(tip)}">${esc(label)}</button>`;
+    return `<span class="lomb-seg">` + one('hunt', tr('side.hunt'), tr(lv ? 'side.huntTip' : 'pop.huntNoLevel'), !lv) + one('standard', tr('side.standard'), tr('side.standardTip')) + `</span>`;
   }
 
   function exprStatus() {
@@ -2430,7 +2493,7 @@
           tx.append(host);
         } else if (m.index > last) host.append(c.t.slice(last, m.index));
         const w = document.createElement('span');
-        w.className = 'lomb-sw';
+        w.className = 'lomb-sw' + (huntGroup(m[0]) ? ' lomb-hunt' : '');
         const sl = !ex && S.slang && S.slang.get(clean(m[0]).toLowerCase());
         if (sl) { w.classList.add('lomb-slang'); w.title = sl.map(x => tr('slang.' + x)).join(' / '); }
         w.dataset.wi = wi;
@@ -2469,13 +2532,12 @@
 
   function applySettings() {
     LombColors.apply(settings);
-    document.documentElement.classList.toggle('lomb-hide-ov', !settings.overlay);
-    // Sidebar only: Lomb switched the player's captions to the spoken language to get the
-    // transcript, so hide them too unless the user chose YouTube's captions in the popup.
-    // Logging-only mode (sidebar off too) leaves the player's captions alone.
+    document.documentElement.classList.toggle('lomb-hide-ov', !ovOn());
+    // Sidebar only, or Chill: Lomb switched the player's captions to the spoken language to get the
+    // transcript, so hide them too. Logging-only mode (both switches off, not Chill) leaves the player's captions alone.
     document.documentElement.classList.toggle('lomb-hide-yt',
-      !!settings.enabled && !settings.overlay && !!settings.sidebar && !settings.ytCaptions);
-    if (!settings.sidebar) removePanel();
+      !!settings.enabled && (chill() || (!ovOn() && sbOn())));     // old setting ytCaptions ignored since v0.27.4
+    if (!sbOn()) removePanel();
     else if (panel) placePanel();
     renderPanelHeader();
   }
@@ -2529,16 +2591,16 @@
     if (vid !== S.vid) startVideo(vid);
     if (!vid) return;
 
-    if (S.active && settings.overlay) ensureOverlay();
-    if (S.active && settings.sidebar) ensurePanel();
+    if (S.active && ovOn()) ensureOverlay();
+    if (S.active && sbOn()) ensurePanel();
 
     // Ask the player for the spoken-language track until it arrives.
     if ((!S.track || !S.audio) && S.enableTries < MAX_ENABLE_TRIES && Date.now() >= S.nextEnable) {
       S.enableTries++;
       S.nextEnable = Date.now() + 1500;
       // select = switch the player's captions to the spoken language. With overlay and
-      // sidebar both off (logging only), leave the player alone and just copy what it loads.
-      sendPage({ type: 'enable', vid, select: showsUi() });
+      // sidebar both off (logging only, not Chill), leave the player alone and just copy what it loads.
+      sendPage({ type: 'enable', vid, select: wantsTrack() });
     }
 
     loadSecond();

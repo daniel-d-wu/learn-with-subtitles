@@ -11,40 +11,18 @@
   .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .15s; }
   .switch.on .track { background: #1a73e8; }
   .switch.on .track::after { left: 19px; }
-  .off-note { background: #fef7e0; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; color: #5f4b00; display: none; }
   body.off .off-note { display: block; }
-  body.off .data { opacity: .45; }
-  .opts { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: -2px 0 8px; }
-  .opt { min-width: 140px; }
-  .opt { display: flex; align-items: center; gap: 5px; cursor: pointer; }
-  .hint { display: none; margin: 0 0 10px; font-size: 12px; color: #606060; }
-  body.logonly .hint { display: block; }
-  body.off .opts { opacity: .45; pointer-events: none; }
-  .tiles { display: flex; gap: 8px; margin-bottom: 12px; }
-  .tile { flex: 1; background: #f2f2f2; border-radius: 8px; padding: 8px; }
-  .tile b { display: block; font-size: 18px; }
-  .tile span { color: #606060; font-size: 11px; }
   h2 { font-size: 12px; color: #606060; font-weight: 500; margin: 12px 0 4px; text-transform: uppercase; letter-spacing: .04em; }
-  table { width: 100%; border-collapse: collapse; }
-  td { padding: 3px 0; border-bottom: 1px solid #eee; vertical-align: top; }
-  td.n { text-align: right; white-space: nowrap; padding-left: 8px; font-variant-numeric: tabular-nums; }
-  .vt { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-  .tag { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 8px; background: #e8f0fe; color: #1a56c4; margin-left: 4px; }
   .btns { display: flex; gap: 8px; margin-top: 14px; }
   button { flex: 1; padding: 7px; border-radius: 16px; border: 1px solid #ccc; background: #fff; cursor: pointer; font: 500 12px Roboto, Arial, sans-serif; }
   button.primary { background: #1a73e8; border-color: #1a73e8; color: #fff; }
   .muted { color: #606060; }
-  .colors { display: block; }
-  .colors > b { display: block; margin-bottom: 4px; font-weight: 400; }
   .lomb-color-opt { display: flex; align-items: center; gap: 5px; padding: 2px 0; cursor: pointer; }
   .lomb-color-opt[data-off] { color: #8a8a8a; cursor: default; }
   .lomb-color-opt input { margin: 2px 2px 2px 0; }
   .lomb-color-opt small { margin-left: 4px; font-size: 12px; } .lomb-color-opt small i { font-weight: 500; }
   .lomb-color-opt[data-off] small { font-size: 11px; }
   .lomb-c-m { color: #2563eb; } .lomb-c-f { color: #dc2626; } .lomb-c-n { color: #15803d; }
-  .opt.sub { margin-left: 22px; font-size: 12px; }
-  #mt.quiet { background: none; padding: 0; margin: 6px 0 0; } #mt.quiet p { color: #6b7280; font-size: 12px; margin: 0; } #mt.quiet .btns { display: none; }
-  .same { margin: 0 0 10px; font-size: 12px; color: #606060; }
   .ask { background: #e8f0fe; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
   .ask h2 { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: #0f0f0f; text-transform: none; letter-spacing: 0; }
   .ask p { margin: 0 0 10px; font-size: 12px; color: #3c4043; }
@@ -53,7 +31,39 @@
   .levels button { text-align: left; padding: 7px 12px; font-weight: 400; } .levels b { display: inline-block; width: 24px; }
   .levels .estimate { margin-top: 6px; text-align: center; font-weight: 500; color: #1a56c4; border-color: #1a73e8; }
   .skip { display: block; margin: 8px auto 0; padding: 2px 8px; border: 0; background: none; color: #3c4043; text-decoration: underline; font-weight: 400; }
-  #levelRow .opt { flex-wrap: wrap; } #levelTitle select { font: inherit; } .info { margin: 0; font-size: 12px; color: #606060; }
+  .sec { border-top: 1px solid #e5e5e5; padding: 10px 0 8px; }
+  .sec h2 { margin: 0 0 8px; }
+  .row { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; } .row select { font: inherit; max-width: 100%; } .row.wrap { flex-wrap: wrap; }
+  .check { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; cursor: pointer; } .check input { margin: 0; }
+  .info { margin: -2px 0 8px; font-size: 12px; color: #606060; } .info.under { margin-left: 19px; }
+  .hint { display: none; } body.logonly .hint { display: block; }
+  body.off .sec { opacity: .45; pointer-events: none; }
+  .colors > span { display: block; margin: 4px 0 2px; }
+  .sw { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; cursor: pointer; }
+  .sw.off { color: #9a9a9a; cursor: default; }
+  .hunt { background: #fff8db; border: 1px solid #f0d46a; border-radius: 10px; padding: 10px 12px 8px; margin: 0 0 10px; }
+  .hunt > b { display: block; font-size: 14px; margin: 0 0 6px; }
+  .mode-opt { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 6px; cursor: pointer; }
+  .mode-opt input { margin: 2px 0 0; flex: none; }
+  .mode-opt small { display: block; color: #606060; font-size: 12px; }
+  .mode-opt.off { color: #9a9a9a; cursor: default; }
+  .chill-note { margin: -2px 0 8px; font-size: 12px; color: #606060; font-style: italic; }
+  .hunt-sample { background: rgba(255, 204, 0, 0.45); border-radius: 3px; padding: 0 3px; margin-left: 4px; font-size: 12px; color: inherit; }
+  .hunt .info { margin: 0; }
+  input.toggle { appearance: none; flex: none; width: 38px; height: 22px; margin: 0; border-radius: 11px; background: #bbb; position: relative; cursor: pointer; transition: background .15s; }
+  input.toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .15s; }
+  input.toggle:checked { background: #1a73e8; } input.toggle:checked::after { left: 19px; }
+  input.toggle:disabled { opacity: .5; cursor: default; }
+  .sec .ask { margin: 4px 0 8px; padding: 10px; }
+  .foot { border-top: 1px solid #e5e5e5; padding-top: 12px; text-align: center; }
+  .foot #dash { width: 100%; padding: 9px; font-size: 13px; }
+  .links { margin-top: 8px; color: #909090; font-size: 12px; }
+  button.link { flex: none; padding: 0 2px; border: 0; background: none; color: #606060; font: 12px Roboto, Arial, sans-serif; text-decoration: underline; }
+  button.link:hover { color: #0f0f0f; }
+  .foot .muted { margin: 8px 0 0; font-size: 12px; }
+  .off-note { background: #fef7e0; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; color: #5f4b00; display: none; } body.off .off-note { display: block; }
+  #mt.quiet { background: none; padding: 0; margin: 2px 0 6px; } #mt.quiet p { color: #6b7280; font-size: 12px; margin: 0; } #mt.quiet .btns { display: none; }
+  #levelTitle select { font: inherit; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -64,78 +74,84 @@
       <span id="powerLabel" data-i18n="pop.on">On</span><span class="track"></span>
     </div>
   </div>
+  <div class="off-note" data-i18n="pop.paused"></div>
   <!-- Texts: data-i18n keys, see core/i18n.js. Asked once, after the first install. -->
   <div class="ask" id="ask" hidden>
     <h2 data-i18n="pop.askLang"></h2>
     <p data-i18n="pop.askLangWhy"></p>
     <div class="btns" id="askBtns"></div>
   </div>
-  <div class="opts">
-    <label class="opt"><span data-i18n="yourLang"></span> <select id="optLang"></select></label>
-  </div>
-  <!-- "Your level": asked once after the language, then a row of its own (core/my_level.js). -->
+  <!-- "Your level": asked once after the language (core/my_level.js). -->
   <div class="ask" id="askLevel" hidden>
     <h2 id="askLevelTitle"></h2>
     <div class="levels" id="askLevelBtns"></div>
     <button class="skip" id="askLevelSkip" data-i18n="my.skip"></button>
   </div>
-  <div class="opts" id="levelRow">
-    <label class="opt"><span id="levelTitle"></span> <select id="optLevel"></select></label>
-    <p class="info" id="levelInfo" hidden></p>
+  <!-- Hunt mode, offered once after the first-run level question (since v0.27.0). -->
+  <div class="ask" id="askHunt" hidden>
+    <h2 data-i18n="pop.huntAsk"></h2>
+    <p data-i18n="pop.huntWhy"></p>
+    <div class="btns"><button class="primary" id="askHuntYes" data-i18n="pop.huntYes"></button><button id="askHuntNo" data-i18n="pop.huntNo"></button></div>
   </div>
-  <div class="opts colors" role="radiogroup" aria-labelledby="colorsLabel"><b id="colorsLabel" data-i18n="colors"></b><div id="colors"></div></div>
-  <div class="opts">
-    <label class="opt"><span data-i18n="pop.video"></span>
-      <select id="optVideo">
-        <option value="lomb">Lomb</option>
-        <option value="youtube" data-i18n="pop.videoYt"></option>
-        <option value="none" data-i18n="pop.videoNone"></option>
-      </select>
-    </label>
-  </div>
-  <div class="opts">
-    <label class="opt"><input type="checkbox" id="optSecond"> <span id="secondLabel"></span></label>
-    <label class="opt sub"><input type="checkbox" id="optLineLomb"> <span data-i18n="pop.lineLomb"></span></label>
-  </div>
-  <p class="same" id="sameLang" hidden></p>
-  <div class="ask" id="lineMt" hidden>
-    <p id="lineMtText"></p>
-    <div class="btns"><button class="primary" id="lineMtGet"></button></div>
-  </div>
-  <div class="ask" id="mt" hidden>
-    <p id="mtText"></p>
-    <div class="btns"><button class="primary" id="mtGet"></button></div>
-  </div>
-  <div class="opts">
-    <label class="opt"><input type="checkbox" id="optSidebar"> <span data-i18n="pop.sidebar"></span></label>
-    <label class="opt"><input type="checkbox" id="optHover"> <span data-i18n="pop.hover"></span></label>
-    <label class="opt" data-i18n-title="pop.sentencesTip"><input type="checkbox" id="optSentences"> <span data-i18n="pop.sentences"></span></label>
-  </div>
-  <p class="hint" id="logOnlyHint" data-i18n="pop.logOnly"></p>
-  <div class="off-note" data-i18n="pop.paused"></div>
-  <div class="data">
-    <div class="tiles">
-      <div class="tile"><b id="min">0</b><span data-i18n="pop.minToday"></span></div>
-      <div class="tile"><b id="lines">0</b><span data-i18n="pop.linesToday"></span></div>
-      <div class="tile"><b id="vids">0</b><span data-i18n="pop.videosToday"></span></div>
+
+  <!-- Settings in four sections (since v0.27.2). -->
+  <section class="sec">
+    <h2 data-i18n="pop.secLang"></h2>
+    <label class="row"><span data-i18n="yourLang"></span> <select id="optLang"></select></label>
+    <div id="levelRow">
+      <label class="row wrap"><span id="levelTitle"></span> <select id="optLevel"></select></label>
+      <p class="info" id="levelInfo" hidden></p>
     </div>
-    <h2 data-i18n="pop.byLang"></h2>
-    <table id="langs"></table>
-    <h2 data-i18n="pop.days"></h2>
-    <table id="days"></table>
-    <h2 data-i18n="pop.recent"></h2>
-    <table id="recent"></table>
-    <div class="btns">
-      <button class="primary" id="dash" data-i18n="pop.myWords"></button>
-      <button id="export" data-i18n="pop.export"></button>
-      <button id="clear" data-i18n="pop.clear"></button>
+  </section>
+
+  <!-- Subtitles and sidebar (since v0.27.4): the Mode first, in a card of its own (the main learning setting; Hunt / Standard /
+       Chill since v0.28.0, one for all languages), then plain on/off switches: Lomb's subtitles, the line in the user's
+       language under them, the sidebar. Chill turns those off while it is on, without changing them. -->
+  <section class="sec">
+    <h2 data-i18n="pop.secSubs"></h2>
+    <div class="hunt" id="huntRow" role="radiogroup" aria-labelledby="modeTitle">
+      <b id="modeTitle" data-i18n="pop.mode"></b>
+      <label class="mode-opt" id="modeHuntRow"><input type="radio" name="mode" value="hunt" id="modeHunt">
+        <span><b data-i18n="pop.modeHunt"></b> <mark class="hunt-sample" data-i18n="pop.huntSample"></mark><small data-i18n="pop.modeHuntLine"></small></span></label>
+      <label class="mode-opt"><input type="radio" name="mode" value="standard" id="modeStandard">
+        <span><b data-i18n="pop.modeStandard"></b><small data-i18n="pop.modeStandardLine"></small></span></label>
+      <label class="mode-opt"><input type="radio" name="mode" value="chill" id="modeChill">
+        <span><b data-i18n="pop.modeChill"></b><small data-i18n="pop.modeChillLine"></small></span></label>
+      <p class="info" id="huntInfo" hidden></p>
     </div>
+    <p class="chill-note" id="chillNote" data-i18n="pop.chillOff" hidden></p>
+    <label class="sw"><span data-i18n="pop.overlay"></span> <input type="checkbox" class="toggle" id="optOverlay"></label>
+    <label class="sw" id="optLine"><span data-i18n="pop.line"></span> <input type="checkbox" class="toggle" id="optSecond"></label>
+    <p class="info" id="sameLang" hidden></p>
+    <div class="ask" id="lineMt" hidden>
+      <p id="lineMtText"></p>
+      <div class="btns"><button class="primary" id="lineMtGet"></button></div>
+    </div>
+    <label class="sw"><span data-i18n="pop.sidebar"></span> <input type="checkbox" class="toggle" id="optSidebar"></label>
+    <p class="info hint" id="logOnlyHint" data-i18n="pop.logOnly"></p>
+  </section>
+
+  <section class="sec">
+    <h2 data-i18n="pop.secHover"></h2>
+    <label class="check"><input type="checkbox" id="optHover"> <span data-i18n="pop.hover"></span></label>
+    <div class="colors" role="radiogroup" aria-labelledby="colorsLabel"><span id="colorsLabel" data-i18n="pop.articleColors"></span><div id="colors"></div></div>
+    <div class="ask" id="mt" hidden>
+      <p id="mtText"></p>
+      <div class="btns"><button class="primary" id="mtGet"></button></div>
+    </div>
+  </section>
+
+  <!-- Stats are on the dashboard only (since v0.27.2). -->
+  <div class="foot">
+    <button class="primary" id="dash" data-i18n="pop.myWords"></button>
+    <div class="links"><button class="link" id="export" data-i18n="pop.export"></button> · <button class="link" id="clear" data-i18n="pop.clear"></button></div>
     <p class="muted" id="note"></p>
   </div>
   <script src="../core/i18n.js"></script>
   <script src="../core/colors.js"></script>
-  <script src="../core/heard.js"></script>
+  <script src="../core/heard.js"></script>      <!-- the language watched most, for the level row -->
   <script src="../core/my_level.js"></script>
+  <script src="../core/suggest.js"></script>     <!-- modeOf: Hunt / Standard / Chill -->
   <script src="popup.js"></script>
 </body>
 </html>

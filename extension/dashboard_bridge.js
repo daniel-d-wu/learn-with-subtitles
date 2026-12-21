@@ -3,6 +3,9 @@
 // Nothing is sent anywhere else: the page runs in this browser and has no server.
 // It also passes on the user's language (settings.nativeLang), the color theme (settings.colorTheme) and the user's level per language
 // (settings.myLevel), and stores them when they are changed on the page. core/i18n.js, saved.js, colors.js and my_level.js are loaded first.
+// Suggested words (since v0.28.0): the answers kept for them (known, later, suggestStats; core/suggest.js, loaded first with
+// gloss.js and levels.js), the meanings of the words shown (from the background worker's offline dictionary), and the three
+// buttons: Save, I know it, Not now, each with an Undo.
 (() => {
   const KEEP = ['x:', 't:', 'l:', 's:'];
   const post = msg => window.postMessage(msg, location.origin);
@@ -16,7 +19,8 @@
       chrome.runtime.sendMessage({ type: 'fillGenders' }, () => void chrome.runtime.lastError);
     }
     const records = Object.entries(all).filter(([k]) => KEEP.some(p => k.startsWith(p))).map(([, v]) => v);
-    post({ __lomb: 'data', records, canEdit: true, settings: shared(all.settings), translator: translatorOf(all.mt, native) });
+    const suggest = { known: all.known || {}, later: all.later || {}, stats: all.suggestStats || null };
+    post({ __lomb: 'data', records, canEdit: true, canAnswer: true, suggest, settings: shared(all.settings), translator: translatorOf(all.mt, native) });
   }
   // Chrome's translator for the user's language: "missing" = not downloaded yet (the popup does that).
   const translatorOf = (mt, native) => mt && (mt.none || mt[native]) ? 'ready' : 'missing';
@@ -66,6 +70,94 @@
     if (Object.keys(ok).length) await chrome.storage.local.set(ok);
   }
 
+  // ---------- Suggested words ----------
+  // One change at a time: the answers are read, changed and written back.
+  let queue = Promise.resolve();
+  const serial = fn => (queue = queue.then(fn).catch(err => console.warn('Lomb:', err)));
+  const okWord = (lang, word) => LombMyLevel.canLearn(lang) && typeof word === 'string' && word.length > 0 && word.length <= 80;
+  const okGroup = group => LombLevels.GROUPS.includes(group);
+  const ask = msg => new Promise(done => { setTimeout(() => done(null), 15000); chrome.runtime.sendMessage(msg, r => done(chrome.runtime.lastError ? null : r)); });
+  // The offline dictionary's answer for a word, as the word box reads it (core/saved.js).
+  const lookup = async (lang, word) => { const r = await ask({ type: 'dict', lang, word }); return r && r.found && r.uses && r.uses.length ? LombSaved.fromOffline(r) : r; };
+
+  // The meaning of each word, as the word box shows it (same dictionary, same language).
+  const meant = new Map();                    // lang|word|native -> fields
+  async function meanings(lang, words) {
+    if (!LombMyLevel.canLearn(lang) || !Array.isArray(words)) return;
+    const native = LombI18n.nativeOf((await chrome.storage.local.get('settings')).settings, navigator.language), items = {};
+    const todo = words.filter(w => okWord(lang, w)).slice(0, 300);
+    for (let i = 0; i < todo.length; i += 4) {
+      await Promise.all(todo.slice(i, i + 4).map(async w => {
+        const k = [lang, w, native].join('|');
+        if (!meant.has(k)) { const res = await lookup(lang, w); if (res) meant.set(k, LombSaved.fieldsOf(res, native)); }
+        items[w] = meant.get(k) || null;
+      }));
+    }
+    post({ __lomb: 'meanings', lang, items });
+  }
+  // Words shown on the page for the first time (the "shown" count per level group).
+  const seen = (lang, words) => serial(async () => {
+    if (!LombMyLevel.canLearn(lang) || !words || typeof words !== 'object') return;
+    const next = LombSuggest.addSeen((await chrome.storage.local.get('suggestStats')).suggestStats, lang, words);
+    if (next) await chrome.storage.local.set({ suggestStats: next });
+  });
+  // m: { answer: 'save' | 'known' | 'later', lang, word, level, line, s, vid, content_id, title }
+  const answer = m => serial(async () => {
+    const { lang, word, level } = m;
+    if (!okWord(lang, word) || !okGroup(level) || !['save', 'known', 'later'].includes(m.answer)) return;
+    const key = LombSuggest.wordKey(lang, word), at = new Date().toISOString();
+    const st = await chrome.storage.local.get(['known', 'later', 'suggestStats', 'settings']);
+    const undo = { answer: m.answer, lang, word, level, key };
+    const out = {};
+    if (m.answer === 'known') out.known = Object.assign({}, st.known, { [key]: LombSuggest.knownRecord(word, lang, level, at) });
+    if (m.answer === 'later') out.later = Object.assign({}, st.later, { [key]: { at, level } });
+    if (m.answer === 'save') {
+      const native = LombI18n.nativeOf(st.settings, navigator.language);
+      const res = await lookup(lang, word);
+      const item = Object.assign({ text: word, words: [word], lang, phrase: false, meaning_lang: 'en' }, LombSaved.fieldsOf(res, native));
+      const vid = typeof m.vid === 'string' ? m.vid.slice(0, 40) : null;
+      const occ = { t: at, source: 'suggested', content_id: vid ? 'youtube:' + vid : null, vid, title: String(m.title || '').slice(0, 300), exp_id: null,
+        vt: Number.isFinite(m.s) ? m.s : null, cue_idx: null, cue_text: String(m.line || '').slice(0, 600) };
+      const sk = LombSaved.savedKey(lang, word);
+      const cur = (await chrome.storage.local.get(sk))[sk];
+      out[sk] = LombSaved.upsertSaved(cur, item, occ);
+      undo.saved = { key: sk, before: cur || null };
+    }
+    out.suggestStats = LombSuggest.countAnswer(st.suggestStats, lang, level, m.answer === 'save' ? 'saved' : m.answer, 1);
+    await chrome.storage.local.set(out);
+    if (m.answer === 'save') chrome.runtime.sendMessage({ type: 'fillMeanings' }, () => void chrome.runtime.lastError);
+    post({ __lomb: 'answered', answer: m.answer, word, undo });
+  });
+  // Undo one of the three buttons, or the removal of a Known mark.
+  const takeBack = u => serial(async () => {
+    if (!u || !okWord(u.lang, u.word)) return;
+    const key = LombSuggest.wordKey(u.lang, u.word);
+    const st = await chrome.storage.local.get(['known', 'later', 'suggestStats']);
+    const out = {};
+    if (u.answer === 'unknown') {                 // the Known mark comes back as it was
+      if (u.rec && typeof u.rec === 'object' && u.rec.word === u.word) out.known = Object.assign({}, st.known, { [key]: u.rec });
+    } else {
+      if (!okGroup(u.level)) return;
+      if (u.answer === 'known' && st.known && st.known[key]) { out.known = Object.assign({}, st.known); delete out.known[key]; }
+      if (u.answer === 'later' && st.later && st.later[key]) { out.later = Object.assign({}, st.later); delete out.later[key]; }
+      if (u.answer === 'save' && u.saved && u.saved.key === LombSaved.savedKey(u.lang, u.word)) {
+        if (u.saved.before && u.saved.before.rec === 'saved') out[u.saved.key] = u.saved.before; else await chrome.storage.local.remove(u.saved.key);
+      }
+      out.suggestStats = LombSuggest.countAnswer(st.suggestStats, u.lang, u.level, u.answer === 'save' ? 'saved' : u.answer, -1);
+    }
+    if (Object.keys(out).length) await chrome.storage.local.set(out);
+  });
+  // All words: remove the Known mark of a word (the counts stay: they say what was answered then).
+  const unknown = (lang, word) => serial(async () => {
+    if (!okWord(lang, word)) return;
+    const key = LombSuggest.wordKey(lang, word), known = (await chrome.storage.local.get('known')).known || {};
+    if (!known[key]) return;
+    const rec = known[key], next = Object.assign({}, known);
+    delete next[key];
+    await chrome.storage.local.set({ known: next });
+    post({ __lomb: 'answered', answer: 'unknown', word: rec.word, undo: { answer: 'unknown', lang, word: rec.word, rec } });
+  });
+
   window.addEventListener('message', e => {
     if (e.source !== window || !e.data) return;
     const m = e.data;
@@ -75,12 +167,17 @@
     else if (m.__lomb === 'setLang') setLang(m.lang);
     else if (m.__lomb === 'setColors') setColors(m.theme);
     else if (m.__lomb === 'setLevel') setLevel(m.lang, m.level);
+    else if (m.__lomb === 'meanings') meanings(m.lang, m.words);
+    else if (m.__lomb === 'seen') seen(m.lang, m.words);
+    else if (m.__lomb === 'answer') answer(m);
+    else if (m.__lomb === 'undoAnswer') takeBack(m.undo);
+    else if (m.__lomb === 'unknown') unknown(m.lang, m.word);
   });
   // Keep the page in step with changes (a delete here, or a save in a YouTube tab).
   let t = 0;
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && changes.settings) post({ __lomb: 'settings', settings: shared(changes.settings.newValue) });
-    if (area !== 'local' || !Object.keys(changes).some(k => k.startsWith('s:') || k === 'mt')) return;
+    if (area !== 'local' || !Object.keys(changes).some(k => k.startsWith('s:') || ['mt', 'known', 'later'].includes(k))) return;
     clearTimeout(t);
     t = setTimeout(send, 150);
   });

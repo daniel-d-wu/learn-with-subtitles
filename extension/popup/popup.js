@@ -1,9 +1,7 @@
-// Lomb Input popup: on/off switch, settings, totals by language, JSONL export.
+// Lomb Input popup: on/off switch, settings in four sections, the way to My Words, JSONL export. (Stats: on the dashboard only, since v0.27.2.)
 // Texts in the user's language: core/i18n.js (t, tn), filled in by showTexts().
-const { t, tn, num, langName, date: showDate } = LombI18n;
+const { t, num, langName } = LombI18n;
 
-const localDate = (d = new Date()) => d.toLocaleDateString('en-CA');
-const fmtMin = m => num(m, m < 10 ? 1 : 0);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // ---------- on / off ----------
@@ -61,15 +59,38 @@ function showLevel() {
   $('optLevel').innerHTML = LombMyLevel.optionsHtml(lang);
   $('levelInfo').textContent = LombMyLevel.infoText(lang);
   $('levelInfo').hidden = !$('levelInfo').textContent;
+  // The mode (since v0.28.0; Hunt since v0.27.0). Hunt needs a level for this language; it is offered once after the
+  // first-run level question.
+  const lv = LombMyLevel.myLevelFor(lang), offering = !settings.askLang && !asking && !!settings.askHunt;
+  const mode = LombSuggest.modeOf(settings);
+  for (const m of LombSuggest.MODES) $('mode' + m[0].toUpperCase() + m.slice(1)).checked = mode === m;
+  $('modeHunt').disabled = !lv && mode !== 'hunt';
+  $('modeHuntRow').classList.toggle('off', !lv);
+  $('huntInfo').textContent = lv ? '' : t('pop.huntNoLevel');
+  $('huntInfo').hidden = !!lv;
+  $('askHunt').hidden = !offering;
+  if (offering) $('levelRow').hidden = true;
 }
 const pickLevel = choice => setOpts({ myLevel: LombMyLevel.withChoice(settings.myLevel, levelLang().lang, choice), askLevel: false });
 $('optLevel').onchange = e => pickLevel(e.target.value);
-$('askLevelBtns').onclick = e => { const b = e.target.closest('[data-level]'); if (b) pickLevel(b.dataset.level); };
+$('askLevelBtns').onclick = e => {
+  const b = e.target.closest('[data-level]');
+  if (!b) return;
+  const choice = b.dataset.level;     // a real level: offer Hunt mode next (not for "Let us estimate", which gives no level yet)
+  setOpts({ myLevel: LombMyLevel.withChoice(settings.myLevel, levelLang().lang, choice), askLevel: false, askHunt: LombMyLevel.LEVELS.includes(choice) && LombSuggest.modeOf(settings) !== 'hunt' });
+};
+// settings.mode replaces settings.hunt (an old Hunt switch on arrives as Hunt, off as Standard: LombSuggest.modeOf).
+const setMode = (m, more) => setOpts(Object.assign({ mode: m, hunt: undefined }, more));
+$('huntRow').onchange = e => { if (e.target.name === 'mode' && e.target.checked) setMode(e.target.value); };
+$('askHuntYes').onclick = () => setMode('hunt', { askHunt: false });
+$('askHuntNo').onclick = () => setOpts({ askHunt: false });
 $('askLevelSkip').onclick = () => setOpt('askLevel', false);
-document.addEventListener('change', e => { if (e.target.matches('select.learn')) { pickedLang = e.target.value; showLevel(); } });
+document.addEventListener('change', e => { if (e.target.matches('select.learn')) { pickedLang = e.target.value; showLevel(); showColors(); } });
 // ---------- colors of nouns (core/colors.js) ----------
-let videoLang = null;                  // the previews use the language of the video in this tab: der · die · das, or el · la
-const showColors = () => { document.getElementById('colors').innerHTML = LombColors.optionsHtml(settings, videoLang); };
+let videoLang = null;                  // the language of the video in this tab, if any
+// The preview (der · die · das, or el · la) is in the language of the level row: the one picked there, else the video's, else
+// the one watched most (since v0.27.5; before, German unless a Spanish video was open).
+const showColors = () => { document.getElementById('colors').innerHTML = LombColors.optionsHtml(settings, levelLang().lang); };
 document.getElementById('colors').onchange = e => setOpt('colorTheme', e.target.value);
 
 // The video in this tab is in the user's language: say why there is no second line.
@@ -133,34 +154,36 @@ chrome.storage.onChanged.addListener((changes, area) => {
   const now = area === 'local' && changes.settings && changes.settings.newValue;
   if (!now) return;
   const lang = now.nativeLang && now.nativeLang !== settings.nativeLang, colors = LombColors.themeOf(now) !== LombColors.themeOf(settings);
-  const level = JSON.stringify([now.myLevel, now.askLevel]) !== JSON.stringify([settings.myLevel, settings.askLevel]);
+  const level = JSON.stringify([now.myLevel, now.askLevel, LombSuggest.modeOf(now), now.askHunt]) !== JSON.stringify([settings.myLevel, settings.askLevel, LombSuggest.modeOf(settings), settings.askHunt]);
   if (lang || colors || level) settings = now;
-  if (lang) showTexts(); else { if (colors) showColors(); if (level) showLevel(); }
+  if (lang) showTexts(); else { if (colors) showColors(); if (level) showOpts(); }
 });
 
-const optVideo = document.getElementById('optVideo');
+const optOverlay = document.getElementById('optOverlay');   // Lomb's subtitles on the video
 const optSidebar = document.getElementById('optSidebar');
+const optLine = document.getElementById('optLine');       // the line in the user's language under them (only with Lomb's subtitles)
 const optSecond = document.getElementById('optSecond');
-const optLineLomb = document.getElementById('optLineLomb');
 const optHover = document.getElementById('optHover');
-const optSentences = document.getElementById('optSentences');
-// Subtitles on the video: Lomb's overlay, YouTube's own captions, or nothing (sidebar only).
-const videoMode = () => (settings.overlay !== false ? 'lomb' : settings.ytCaptions ? 'youtube' : 'none');
+const chillOn = () => LombSuggest.modeOf(settings) === 'chill';
+const overlayOn = () => settings.overlay !== false && !chillOn();
 function showOpts() {
   optLang.value = settings.nativeLang;
   showColors();
   showLevel();
-  document.getElementById('secondLabel').textContent = t('pop.second', { lang: LombI18n.LANGS[settings.nativeLang] });
-  optVideo.value = videoMode();
+  // Chill (since v0.28.0): the three switches keep their values but are grayed: "Off in Chill mode".
+  const chill = chillOn();
+  optOverlay.checked = settings.overlay !== false;
   optSidebar.checked = settings.sidebar !== false;
+  optOverlay.disabled = optSidebar.disabled = chill;
+  for (const el of [optOverlay, optSidebar]) el.closest('.sw').classList.toggle('off', chill);
+  $('chillNote').hidden = !chill;
+  // Always Lomb's line (YouTube's only while Chrome's translator is missing); part of Lomb's subtitles, so only with them.
   optSecond.checked = settings.second !== false;
-  optSecond.disabled = videoMode() !== 'lomb';   // the second line is part of Lomb's overlay
-  optLineLomb.checked = settings.lineBy !== 'youtube';     // Lomb's line unless the user chose YouTube's (default since 0.26.2)
-  optLineLomb.disabled = optSecond.disabled || !optSecond.checked;
+  optSecond.disabled = !overlayOn();                    // part of Lomb's subtitles: greyed out without them
+  optLine.classList.toggle('off', !overlayOn());
   showLinePack();
   optHover.checked = settings.hoverDict !== false;
-  optSentences.checked = settings.sentences !== false;
-  document.body.classList.toggle('logonly', videoMode() !== 'lomb' && !optSidebar.checked);
+  document.body.classList.toggle('logonly', !chill && !overlayOn() && !optSidebar.checked);
 }
 async function setOpts(patch) {
   const cur = (await chrome.storage.local.get('settings')).settings || {};
@@ -172,10 +195,9 @@ async function setOpts(patch) {
   showOpts();
 }
 const setOpt = (key, val) => setOpts({ [key]: val });
-optVideo.onchange = () => setOpts({ overlay: optVideo.value === 'lomb', ytCaptions: optVideo.value === 'youtube' });
+optOverlay.onchange = () => setOpt('overlay', optOverlay.checked);
 optSidebar.onchange = () => setOpt('sidebar', optSidebar.checked);
 optSecond.onchange = () => setOpt('second', optSecond.checked);
-optLineLomb.onchange = () => setOpt('lineBy', optLineLomb.checked ? 'lomb' : 'youtube');
 // Lomb's own line needs Chrome's translator from the video's language to the user's: offered here, because the download
 // needs a click. Without the video's language known (no video in this tab): German and Spanish.
 const lineBox = document.getElementById('lineMt'), lineText = document.getElementById('lineMtText'), lineGet = document.getElementById('lineMtGet');
@@ -184,7 +206,7 @@ async function showLinePack() {
   if (lineBusy) return;
   lineBox.hidden = true;
   const to = settings.nativeLang;
-  if (settings.lineBy === 'youtube' || settings.second === false) return;
+  if (settings.second === false || !overlayOn()) return;
   for (const from of (videoLang ? [videoLang] : ['de', 'es']).filter(l => l !== to)) {
     let state = 'unavailable';
     if ('Translator' in self) try { state = await within(Translator.availability({ sourceLanguage: from, targetLanguage: to }), 5000); } catch (e) { state = 'silent'; }
@@ -210,7 +232,6 @@ lineGet.onclick = async () => {
   }
 };
 optHover.onchange = () => setOpt('hoverDict', optHover.checked);
-optSentences.onchange = () => setOpt('sentences', optSentences.checked);
 
 function showPower() {
   power.classList.toggle('on', settings.enabled);
@@ -239,52 +260,16 @@ async function load() {
   return { exps, tracks, lookups, saved };
 }
 
+// The language watched most (minutes), for the level row when no video is open. Stats themselves are on the dashboard.
 async function render() {
   const { exps, tracks } = await load();
-  const today = localDate();
-  const byDay = {}, byLangToday = {}, minutes = {};
+  const minutes = {};
   for (const x of exps) {
     const of = LombHeard.langOf(x, LombHeard.trackOf(x, tracks[x.content_id]));
     minutes[of] = (minutes[of] || 0) + (x.minutes || 0);
-    const d = (byDay[x.watched_on] = byDay[x.watched_on] || { min: 0, lines: 0, vids: new Set() });
-    d.min += x.minutes || 0; d.vids.add(x.vid);
-    if (x.watched_on === today) {
-      const l = (byLangToday[of] = byLangToday[of] || { min: 0, lines: 0 });
-      l.min += x.minutes || 0;
-    }
-  }
-  // Lines heard, counted like on the dashboard: once a day, with the sound on (core/heard.js).
-  for (const g of LombHeard.perDay(exps, tracks)) {
-    const n = g.lines.filter(l => l.heard).length;
-    byDay[g.day].lines += n;
-    if (g.day === today) byLangToday[g.lang].lines += n;
   }
   const most = Object.keys(minutes).filter(LombMyLevel.canLearn).sort((a, b) => minutes[b] - minutes[a])[0] || null;
-  if (most !== watchedLang) { watchedLang = most; showLevel(); }
-  const now = byDay[today] || { min: 0, lines: 0, vids: new Set() };
-  document.getElementById('min').textContent = fmtMin(now.min);
-  document.getElementById('lines').textContent = num(now.lines);
-  document.getElementById('vids').textContent = num(now.vids.size);
-  const cell = text => `<td class="n">${esc(text)}</td>`;
-
-  const langs = Object.entries(byLangToday).sort((a, b) => b[1].min - a[1].min);
-  document.getElementById('langs').innerHTML = langs.length
-    ? langs.map(([k, v]) => `<tr><td>${esc(langName(k))}</td>${cell(t('pop.min', { n: fmtMin(v.min) }))}${cell(tn('pop.lines', v.lines))}</tr>`).join('')
-    : `<tr><td class="muted">${esc(t('pop.nothingToday'))}</td></tr>`;
-
-  const days = [];
-  for (let i = 0; i < 7; i++) {
-    const d = new Date(); d.setDate(d.getDate() - i);
-    const k = localDate(d), v = byDay[k];
-    days.push(`<tr><td>${esc(showDate(k))}</td>${cell(t('pop.min', { n: fmtMin(v ? v.min : 0) }))}${cell(tn('pop.lines', v ? v.lines : 0))}</tr>`);
-  }
-  document.getElementById('days').innerHTML = days.join('');
-
-  const recent = exps.sort((a, b) => String(b.t_end).localeCompare(String(a.t_end))).slice(0, 6);
-  document.getElementById('recent').innerHTML = recent.length
-    ? recent.map(x => `<tr><td><div class="vt">${esc(x.title || x.vid)}<span class="tag">${esc(langName(x.audio_lang))}</span></div></td>` +
-        `<td class="n">${esc(t('pop.min', { n: fmtMin(x.minutes) }))}${x.text_source === 'live_track' ? '' : `<br><span class="muted">${esc(t('pop.noSubs'))}</span>`}</td></tr>`).join('')
-    : `<tr><td class="muted">${esc(t('pop.start'))}</td></tr>`;
+  if (most !== watchedLang) { watchedLang = most; showLevel(); showColors(); }
 }
 
 document.getElementById('dash').onclick = () => chrome.tabs.create({ url: 'https://daniel-d-wu.github.io/learn-with-subtitles/' });
@@ -294,7 +279,12 @@ document.getElementById('export').onclick = async () => {
   if (!exps.length && !saved.length) { document.getElementById('note').textContent = t('pop.nothingExport'); return; }
   const ids = new Set(exps.map(x => x.content_id));
   const trackRecs = Object.entries(tracks).filter(([id]) => ids.has(id)).flatMap(([, v]) => v);
-  const lines = [...exps, ...trackRecs, ...lookups, ...saved].map(r => JSON.stringify(r)).join('\n') + '\n';
+  // Suggested words (since v0.28.0): one line per "I know it" and "Not now" word, and one with the counts per level group.
+  const sug = await chrome.storage.local.get(['known', 'later', 'suggestStats']);
+  const answers = [...Object.values(sug.known || {}).map(k => Object.assign({ rec: 'known' }, k)),
+    ...Object.entries(sug.later || {}).map(([key, v]) => Object.assign({ rec: 'later', lang: key.split('|')[0], word: key.slice(key.indexOf('|') + 1) }, v)),
+    ...(sug.suggestStats ? [{ rec: 'suggest_stats', counts: LombSuggest.counts(sug.suggestStats) }] : [])];
+  const lines = [...exps, ...trackRecs, ...lookups, ...saved, ...answers].map(r => JSON.stringify(r)).join('\n') + '\n';
   const dates = [...exps.map(x => x.watched_on), ...saved.map(x => x.saved_on)].sort();
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([lines], { type: 'application/x-ndjson' }));

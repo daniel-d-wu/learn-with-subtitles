@@ -84,6 +84,21 @@
   a { color: var(--accent); }
   .del { border: 0; background: none; color: var(--muted); cursor: pointer; font: inherit; padding: 0 4px; border-radius: 6px; }
   .del:hover { color: #c5221f; background: var(--bg); }
+  /* Suggested words (since v0.28.0) */
+  .sug-intro { color: var(--muted); margin: 0 0 12px; }
+  .sug-video { margin: 0 0 18px; }
+  .sug-video h3 { margin: 0 0 8px; font-size: 14px; } .sug-video h3 small { color: var(--muted); font-weight: 400; margin-left: 6px; }
+  .sug-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+  .sug-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .sug-top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; } .sug-word { font-size: 16px; font-weight: 600; }
+  .sug-mean { min-height: 1.4em; } .sug-mean.wait { color: var(--muted); }
+  .sug-line { color: var(--muted); font-size: 13px; } .sug-line mark { background: var(--accent-soft); color: var(--ink); border-radius: 3px; padding: 0 2px; }
+  .sug-line a { white-space: nowrap; margin-left: 4px; }
+  .sug-btns { display: flex; gap: 6px; margin-top: auto; } .sug-btns .btn { padding: 4px 10px; }
+  .sug-btns .btn.save { border-color: var(--accent); color: var(--accent); }
+  .sug-card.gone { display: none; }
+  .tag.known { margin-left: 6px; font-weight: 400; cursor: default; } button.tag.known { cursor: pointer; font: 11px system-ui, sans-serif; }
+  button.tag.known:hover { color: var(--ink); }
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; gap: 14px; align-items: center;
            padding: 10px 16px; border-radius: 10px; background: #323232; color: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.3); }
   .toast button { border: 0; background: none; color: #ffb27a; font: inherit; font-weight: 600; cursor: pointer; }
@@ -125,6 +140,7 @@
       <div class="tabs">
         <button id="tab-words" class="on" data-i18n="d.tabWords"></button>
         <button id="tab-saved" data-i18n="d.tabSaved"></button>
+        <button id="tab-suggested" data-i18n="d.tabSuggested"></button>
         <button id="tab-phrases" data-i18n="d.tabPhrases"></button>
       </div>
       <select id="lang" data-i18n-title="d.langTip"></select>
@@ -138,14 +154,15 @@
     </div>
 
     <p class="note" id="english" hidden></p>
-    <div class="wrap"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+    <div class="wrap" id="tblWrap"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+    <div id="sug" hidden></div>
     <div class="more" id="more" hidden><button class="btn" id="more-btn" data-i18n="d.more"></button></div>
     <div class="toast" id="toast" hidden><span id="toast-msg"></span><button id="toast-undo" data-i18n="undo"></button></div>
     <p class="note" id="note"></p>
   </div>
 </main>
 
-<!-- i18n.js, lemma_es.js, saved.js, levels.js, heard.js, my_level.js, colors.js, levels.css = extension/core/…, copied in by the publish workflow. Opened from the repo
+<!-- i18n.js, lemma_es.js, saved.js, levels.js, heard.js, my_level.js, colors.js, suggest.js, levels.css = extension/core/…, copied in by the publish workflow. Opened from the repo
      folder instead (no copy), it is loaded from the extension folder.
      ?v=dev: the publish workflow puts the commit here. Browsers keep files for 10 minutes; a new address per
      publish means this page never runs with an older copy of its scripts or data. -->
@@ -163,10 +180,13 @@
 <script>if (!window.LombMyLevel) document.write('<script src="../extension/core/my_level.js"><\/script>');</script>
 <script src="colors.js?v=dev"></script>
 <script>if (!window.LombColors) document.write('<script src="../extension/core/colors.js"><\/script>');</script>
+<script src="suggest.js?v=dev"></script>
+<script>if (!window.LombSuggest) document.write('<script src="../extension/core/suggest.js"><\/script>');</script>
 <script>
 (() => {
   'use strict';
   const PAGE = 300;
+  const TABS = ['words', 'saved', 'suggested', 'phrases'];
   const { t, tn, num: fmt, date: showDate, langName } = LombI18n;
   const baseLang = c => String(c || '').split('-')[0].toLowerCase();      // "de-DE" and "de" are one language
   const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -344,21 +364,25 @@
   // A saved phrase (more than one word) or a saved word: each has its own tab.
   const isPhrase = s => !!s.phrase || /\S\s+\S/.test(String(s.text || ''));
 
+  const SUG_PAGE = 10;               // Suggested words: videos shown at first, and added by "More videos"
   let D = null;                     // computed data
   let canEdit = false;              // live data from an extension that can delete saved items
   // sorts: per tab, the column (k) and direction (1 up, -1 down); k = null is the normal order, newest first.
   const V = { tab: 'words', lang: null, q: '', looked: false, saved: false, shown: PAGE, level: '',
-    sorts: { words: { k: null, dir: 0 }, saved: { k: null, dir: 0 }, phrases: { k: null, dir: 0 } } };
+    sorts: { words: { k: null, dir: 0 }, saved: { k: null, dir: 0 }, phrases: { k: null, dir: 0 } }, sugVideos: SUG_PAGE };
 
   // ---------- compute ----------
   function compute(records) {
     const exps = [], tracks = {}, lookups = [], saved = [];
+    fileSug = { known: {}, later: {} };
     for (const r of records) {
       if (!r || typeof r !== 'object') continue;
       if (r.rec === 'exposure') exps.push(r);
       else if (r.rec === 'track') (tracks[r.content_id] = tracks[r.content_id] || []).push(r);
       else if (r.rec === 'lookup') lookups.push(r);
       else if (r.rec === 'saved') saved.push(r);
+      else if (r.rec === 'known' && r.word && r.lang) fileSug.known[LombSuggest.wordKey(r.lang, r.word)] = r;      // from an export file
+      else if (r.rec === 'later' && r.word && r.lang) fileSug.later[LombSuggest.wordKey(r.lang, r.word)] = { at: r.at, level: r.level };
     }
     const words = new Map();          // key: lang|lower
     const stats = new Map();          // language -> { minutes, vids }: every number on the page is per language
@@ -419,7 +443,7 @@
     for (const w of list) count[w.lang] = (count[w.lang] || 0) + 1;
     for (const s of items) count[baseLang(s.lang)] = count[baseLang(s.lang)] || 0;
     const langs = Object.keys(count).sort((a, b) => !a - !b || count[b] - count[a]);     // "Unknown" last
-    return { list, byKey: words, saved: items.sort((a, b) => String(b.last_saved).localeCompare(String(a.last_saved))), stats, langs };
+    return { list, byKey: words, saved: items.sort((a, b) => String(b.last_saved).localeCompare(String(a.last_saved))), stats, langs, exps, tracks };
   }
 
   // ---------- render ----------
@@ -505,7 +529,14 @@
     $('t-vids').textContent = fmt(st ? st.vids.size : 0);
     $('t-saved').textContent = fmt(savedOf('saved').length);
     $('t-phrases').textContent = fmt(savedOf('phrases').length);
-    for (const t of ['words', 'saved', 'phrases']) $('tab-' + t).classList.toggle('on', V.tab === t);
+    for (const t of TABS) $('tab-' + t).classList.toggle('on', V.tab === t);
+    const sugTab = V.tab === 'suggested';
+    $('tblWrap').hidden = sugTab; $('sug').hidden = !sugTab; $('q').hidden = sugTab;
+    if (sugTab) {
+      for (const id of ['reset', 'level', 'f-wrap', 'f-wrap2', 'english', 'more']) $(id).hidden = true;
+      drawSuggested();
+      return;
+    }
     $('reset').hidden = !V.sorts[V.tab].k;
     $('level').hidden = !hasLevels() || V.tab === 'phrases';
     $('f-wrap').hidden = $('f-wrap2').hidden = V.tab !== 'words';
@@ -518,7 +549,7 @@
       head.innerHTML = head2;
       const r = rowsWords();
       body.innerHTML = r.length ? r.slice(0, V.shown).map(w => `<tr>
-        <td class="w">${LombSaved.nounHtml(w.display, wordNoun(w), true)}${LombSaved.formNoteHtml(LombSaved.formNote(Object.assign({ text: w.display }, wordNoun(w))))}</td>${lv ? levelCell(wordLevel(w), w, w.lower) : ''}
+        <td class="w">${LombSaved.nounHtml(w.display, wordNoun(w), true)}${knownTag(w)}${LombSaved.formNoteHtml(LombSaved.formNote(Object.assign({ text: w.display }, wordNoun(w))))}</td>${lv ? levelCell(wordLevel(w), w, w.lower) : ''}
         <td class="n">${fmt(w.heard)}</td>
         <td class="n">${fmt(w.videos)}</td>
         <td>${esc(showDate(w.first))}</td>
@@ -546,11 +577,104 @@
     }
   }
 
+  // ---------- Suggested words (ops/pm/specs/chill-mode-and-suggested-words.md, since v0.28.0) ----------
+  // Picked by core/suggest.js from the viewings (not Hunt ones), the saved words and the answers kept by the extension
+  // (known, later). Each card's meaning comes from the extension (dashboard_bridge.js), for the cards shown.
+  let sug = { known: {}, later: {} }, fileSug = { known: {}, later: {} }, canAnswer = false;
+  const answers = () => source && source.key === 'd.live' ? sug : fileSug;
+  const sugMeaning = new Map(), sugAsked = new Set(), sugSeen = new Set();     // word key -> fields (null: not in the dictionary)
+  let sugMemo = null;
+  function suggestions() {
+    const lang = V.lang, level = LombMyLevel.myLevelFor(lang), list = levelLists[lang] || null, a = answers();
+    const key = [D, lang, level, list, a];
+    if (sugMemo && sugMemo.key.every((x, i) => x === key[i])) return sugMemo.out;
+    const out = !list || !level ? [] : LombSuggest.forVideos({ exps: D.exps, tracks: D.tracks, listFor: l => l === lang ? list : null,
+      levelFor: () => level, saved: D.saved, known: a.known, later: a.later, now: Date.now() });
+    sugMemo = { key, out };
+    return out;
+  }
+  const clock = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  let sugShown = [];                   // the videos drawn, for the buttons
+  function drawSuggested() {
+    const box = $('sug'), lang = V.lang, level = LombMyLevel.myLevelFor(lang);
+    sugShown = [];
+    if (LombMyLevel.canLearn(lang) && !level) { box.innerHTML = `<div class="empty"><h2>${esc(t('d.sugNoLevel'))}</h2></div>`; return; }
+    const vids = LombMyLevel.canLearn(lang) ? suggestions() : [];
+    if (!vids.length) { box.innerHTML = `<div class="empty">${esc(t('d.sugEmpty'))}</div>`; return; }
+    const gs = LombSuggest.groupsFor(level);
+    sugShown = vids.slice(0, V.sugVideos);
+    box.innerHTML = `<p class="sug-intro">${esc(t('d.sugIntro', { groups: gs.range.map(LombLevels.name).join(', ') }))}${canAnswer ? '' : ' ' + esc(t('d.sugReadOnly'))}</p>` +
+      sugShown.map((v, vi) => `<section class="sug-video"><h3>${esc(v.title || v.vid)}<small>${esc(tn('d.sugWords', v.words.length))}</small></h3>` +
+        `<div class="sug-cards">${v.words.map((w, wi) => sugCard(v, w, vi, wi)).join('')}</div></section>`).join('') +
+      (vids.length > sugShown.length ? `<div class="more"><button class="btn" data-sug-more>${esc(t('d.sugMore'))}</button></div>` : '');
+    askMeanings(lang);
+    markSeen(lang);
+  }
+  const sugMean = (w, lang) => !sugMeaning.has(w.key) ? '…' : sugMeaning.get(w.key) ? LombSaved.meaningHtml(Object.assign({ text: w.word, lang }, sugMeaning.get(w.key))) || '–' : '–';
+  function sugCard(v, w, vi, wi) {
+    const noun = wordNoun({ lang: v.lang, lower: w.word.toLowerCase(), display: w.word, inside: true });
+    const at = Math.max(0, Math.floor(w.s - 2));
+    return `<div class="sug-card" data-word="${esc(w.word)}">
+      <div class="sug-top"><span class="sug-word">${LombSaved.nounHtml(w.word, noun, true)}</span>${LombLevels.badge(w.level)}</div>
+      <div class="sug-mean${sugMeaning.has(w.key) ? '' : ' wait'}" data-mean="${esc(w.key)}">${sugMean(w, v.lang)}</div>
+      <div class="sug-line">${highlight(w.line, w.form)} <a href="${esc(LombSuggest.linkOf(v.vid, w.s))}" target="_blank" rel="noopener">▶ ${esc(t('d.sugWatch', { time: clock(at) }))}</a></div>` +
+      (canAnswer ? `<div class="sug-btns"><button class="btn save" data-ans="save" data-v="${vi}" data-w="${wi}">${esc(t('d.sugSave'))}</button>` +
+        `<button class="btn" data-ans="known" data-v="${vi}" data-w="${wi}">${esc(t('d.sugKnow'))}</button>` +
+        `<button class="btn" data-ans="later" data-v="${vi}" data-w="${wi}">${esc(t('d.sugLater'))}</button></div>` : '') + `</div>`;
+  }
+  function askMeanings(lang) {
+    if (!canAnswer) return;
+    const words = [];
+    for (const v of sugShown) for (const w of v.words) if (!sugMeaning.has(w.key) && !sugAsked.has(w.key)) { sugAsked.add(w.key); words.push(w.word); }
+    for (let i = 0; i < words.length; i += 300) window.postMessage({ __lomb: 'meanings', lang, words: words.slice(i, i + 300) }, location.origin);
+  }
+  function markSeen(lang) {                    // the "shown" count per level group (core/suggest.js)
+    if (!canAnswer) return;
+    const words = {};
+    for (const v of sugShown) for (const w of v.words) if (!sugSeen.has(w.key)) { sugSeen.add(w.key); words[w.word.toLowerCase()] = w.level.group; }
+    if (Object.keys(words).length) window.postMessage({ __lomb: 'seen', lang, words }, location.origin);
+  }
+  function gotMeanings(lang, items) {
+    for (const [word, f] of Object.entries(items || {})) sugMeaning.set(LombSuggest.wordKey(lang, word), f || null);
+    for (const el of $('sug').querySelectorAll('.sug-mean.wait')) {
+      const k = el.dataset.mean;
+      if (!sugMeaning.has(k)) continue;
+      const w = sugShown.flatMap(v => v.words).find(x => x.key === k);
+      if (w) { el.innerHTML = sugMean(w, V.lang); el.classList.remove('wait'); }
+    }
+  }
+  $('sug').addEventListener('click', e => {
+    if (e.target.closest('[data-sug-more]')) { V.sugVideos += SUG_PAGE; render(); return; }
+    const b = e.target.closest('[data-ans]');
+    if (!b || !canAnswer) return;
+    const v = sugShown[Number(b.dataset.v)], w = v && v.words[Number(b.dataset.w)];
+    if (!w) return;
+    b.closest('.sug-card').classList.add('gone');
+    window.postMessage({ __lomb: 'answer', answer: b.dataset.ans, lang: v.lang, word: w.word, level: w.level.group, line: w.line, s: w.s, vid: v.vid, title: v.title }, location.origin);
+  });
+  // All words: the "Known" mark of a word answered "I know it" (by its base word); a click removes it.
+  function knownTag(w) {
+    const l = wordLevel(w), base = l && l.source === 'rank' && l.base ? l.base : w.lower;
+    if (!answers().known[LombSuggest.wordKey(w.lang, base)]) return '';
+    return canAnswer ? `<button class="tag known" data-unknown="${esc(base)}" title="${esc(t('d.knownTip'))}">${esc(t('d.known'))} ✕</button>` : `<span class="tag known">${esc(t('d.known'))}</span>`;
+  }
+  // #suggested or #suggested:de (the end-of-video note in the YouTube sidebar) opens Suggested words.
+  let wantLang = null;
+  function fromHash() {
+    const m = location.hash.match(/^#suggested(?::([a-z]{2}))?$/);
+    if (!m) return false;
+    V.tab = 'suggested'; V.sugVideos = SUG_PAGE; wantLang = m[1] || null;
+    return true;
+  }
+  fromHash();
+  window.addEventListener('hashchange', () => { if (fromHash() && D) { if (wantLang && D.langs.includes(wantLang)) { V.lang = wantLang; wantLang = null; showTexts(); } else render(); } });
+
   // from: { key, vars } of the text that says where the data came from.
   function show(records, from) {
     D = compute(records);
     $('empty').hidden = true; $('app').hidden = false;
     source = from;
+    if (wantLang && D.langs.includes(wantLang)) { V.lang = wantLang; wantLang = null; }
     if (!D.langs.includes(V.lang)) V.lang = D.langs.length ? D.langs[0] : null;     // else keep the chosen one when the data refreshes
     showTexts();                       // also the texts that depend on the language shown; draws the table
   }
@@ -574,27 +698,29 @@
   // Delete a saved word / phrase (live data only): the extension removes it and sends back what it
   // removed, so Undo can put it back.
   document.querySelector('#tbl tbody').addEventListener('click', e => {
+    const k = e.target.closest('[data-unknown]');
+    if (k && canAnswer) { window.postMessage({ __lomb: 'unknown', lang: V.lang, word: k.dataset.unknown }, location.origin); return; }
     const b = e.target.closest('[data-del]');
     if (!b || !canEdit) return;
     const s = rowsSaved(V.tab)[Number(b.dataset.del)];
     if (s) window.postMessage({ __lomb: 'delete', lang: s.lang, text: s.text }, location.origin);
   });
-  let undo = null, toastTimer = 0;
-  function toast(text, entries) {
-    undo = entries && Object.keys(entries).length ? entries : null;
-    $('toast-msg').textContent = t(undo ? 'deleted' : 'd.gone', { text });
+  let undo = null, toastTimer = 0;               // undo: what the Undo button does
+  function toast(msg, again) {
+    undo = again || null;
+    $('toast-msg').textContent = msg;
     $('toast-undo').hidden = !undo;
     $('toast').hidden = false;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { $('toast').hidden = true; undo = null; }, 8000);
   }
   $('toast-undo').onclick = () => {
-    if (undo) window.postMessage({ __lomb: 'restore', entries: undo }, location.origin);
+    if (undo) undo();
     undo = null; $('toast').hidden = true; clearTimeout(toastTimer);
   };
 
-  for (const t of ['words', 'saved', 'phrases']) $('tab-' + t).onclick = () => { V.tab = t; V.shown = PAGE; render(); };
-  $('lang').onchange = e => { V.lang = e.target.value; V.shown = PAGE; showTexts(); };
+  for (const t of TABS) $('tab-' + t).onclick = () => { V.tab = t; V.shown = PAGE; V.sugVideos = SUG_PAGE; render(); };
+  $('lang').onchange = e => { V.lang = e.target.value; V.shown = PAGE; V.sugVideos = SUG_PAGE; showTexts(); };
   $('level').onchange = e => { V.level = e.target.value; V.shown = PAGE; render(); };
   $('q').oninput = e => { V.q = e.target.value; V.shown = PAGE; render(); };
   $('f-looked').onchange = e => { V.looked = e.target.checked; V.shown = PAGE; render(); };
@@ -605,7 +731,10 @@
   $('csv').onclick = () => {
     const cell = v => /[",\n]/.test(String(v ?? '')) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v ?? '');
     let rows;                          // the column names are in the user's language, the values stay as stored
-    if (V.tab === 'words') rows = [['word', 'article', 'gender', 'el_with_f', 'level_group', 'level_band', 'level_source', 'base', 'base_rank', 'language', 'times_heard', 'shown', 'heard_rule', 'videos', 'first_heard', 'last_heard', 'looked_up', 'saved', 'last_line'],
+    if (V.tab === 'suggested') rows = [['word', 'language', 'level_group', 'known_on', 'check', 'source'],      // the "I know it" words
+      ...Object.values(answers().known).filter(k => k.lang === V.lang).sort((a, b) => String(b.at).localeCompare(String(a.at)))
+        .map(k => [k.word, k.lang, k.level, k.at, k.check ? 'true' : 'false', k.source])];
+    else if (V.tab === 'words') rows = [['word', 'article', 'gender', 'el_with_f', 'level_group', 'level_band', 'level_source', 'base', 'base_rank', 'language', 'times_heard', 'shown', 'heard_rule', 'videos', 'first_heard', 'last_heard', 'looked_up', 'saved', 'last_line'],
       ...rowsWords().map(w => [w.display, ...nounCsv(wordNoun(w), w.display), ...levelCsv(wordLevel(w)), w.lang, w.heard, w.shown, w.rule, w.videos, w.first, w.last, w.looked, w.saved, w.example])];
     else if (V.tab === 'phrases') rows = [['text', 'language', 'meaning', 'meaning_language', 'meaning_source', 'full_definition', 'times_saved', 'first_saved', 'last_saved', 'latest_line', 'latest_video'],
       ...rowsSaved('phrases').map(s => [s.text, s.lang, ...meaningCsv(s), s.gloss, s.save_count, s.first_saved, s.last_saved, s.cue_text, s.title])];
@@ -614,7 +743,7 @@
     rows[0] = rows[0].map(name => t('csv.' + name));
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.map(cell).join(',')).join('\n')], { type: 'text/csv' }));
-    a.download = { words: 'my_words.csv', saved: 'my_saved.csv', phrases: 'my_phrases.csv' }[V.tab];
+    a.download = { words: 'my_words.csv', saved: 'my_saved.csv', phrases: 'my_phrases.csv', suggested: 'my_known.csv' }[V.tab];
     a.click();
   };
   $('file').onchange = async e => {
@@ -622,7 +751,7 @@
     if (!f) return;
     const text = await f.text();
     const recs = text.split(/\r?\n/).filter(Boolean).map(l => { try { return JSON.parse(l); } catch { return null; } });
-    canEdit = false;                  // a file can't be edited from here
+    canEdit = canAnswer = false;      // a file can't be edited from here
     show(recs, { key: 'd.fromFile', vars: { file: f.name } });
   };
 
@@ -638,11 +767,23 @@
       if (level && JSON.stringify(LombMyLevel.clean(level)) !== JSON.stringify(myLevel)) setMyLevel(level);
       if (e.data.settings.nativeLang !== LombI18n.lang) setLang(e.data.settings.nativeLang);
     }
-    if (e.data.__lomb === 'deleted') { toast(String(e.data.text || ''), e.data.entries); return; }
+    if (e.data.__lomb === 'deleted') {
+      const text = String(e.data.text || ''), entries = e.data.entries, has = entries && Object.keys(entries).length;
+      toast(t(has ? 'deleted' : 'd.gone', { text }), has ? () => window.postMessage({ __lomb: 'restore', entries }, location.origin) : null);
+      return;
+    }
+    if (e.data.__lomb === 'meanings') { gotMeanings(e.data.lang, e.data.items); return; }
+    if (e.data.__lomb === 'answered') {
+      const u = e.data.undo, key = { save: 'd.sugSaved', known: 'd.sugKnown', later: 'd.sugLaterDone', unknown: 'd.knownGone' }[e.data.answer];
+      if (key) toast(t(key, { text: String(e.data.word || '') }), u ? () => window.postMessage({ __lomb: 'undoAnswer', undo: u }, location.origin) : null);
+      return;
+    }
     if (e.data.__lomb !== 'data' || !Array.isArray(e.data.records)) return;
     live = true;
     translator = e.data.translator || '';
     canEdit = !!e.data.canEdit;       // older extensions don't support deleting from here
+    canAnswer = !!e.data.canAnswer;   // nor answering Suggested words (before v0.28.0)
+    sug = Object.assign({ known: {}, later: {} }, e.data.suggest);
     show(e.data.records, { key: 'd.live' });
   });
   setLang(remembered() || LombI18n.fromBrowser(navigator.language));

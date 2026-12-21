@@ -255,6 +255,11 @@ html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !i
 
 /* single slang / colloquial words */
 .lomb-sw.lomb-slang { text-decoration: underline dotted #8e24aa; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.lomb-seg { display: inline-flex; }                       /* Hunt | Standard (since v0.28.0) */
+.lomb-seg .lomb-btn:first-child { border-radius: 10px 0 0 10px; }
+.lomb-seg .lomb-btn:last-child { border-radius: 0 10px 10px 0; margin-left: -1px; }
+.lomb-endnote { display: block; margin-top: 6px; padding: 6px 8px; border-radius: 8px; background: #e8f0fe; color: #1a56c4; font-size: 12px; font-weight: 500; text-decoration: none; }
+.lomb-endnote:hover { text-decoration: underline; }
 .lomb-warn { margin-top: 6px; font-size: 12px; color: #b06000; display: flex; align-items: center; gap: 6px; }
 
 /* v0.8.1: expressions clearly visible (sidebar + video subtitles) */
@@ -315,3 +320,15 @@ html[dark] .lomb-panel .lomb-g-f { color: #ff8a80; }
 html[dark] .lomb-panel .lomb-g-n { color: #5fd38a; }
 html[dark] .lomb-panel .lomb-g-x { color: #b0b5bd; }
 html[dark] .lomb-panel .lomb-g-note { color: #aaa; }
+
+/* Hunt mode (since v0.27.0): a soft marker tint behind words at the learner's level and just above. Background only, so
+   article colors, expression underlines and the other marks stay; :where keeps it below hover, selection and picked words. */
+:where(.lomb-w, .lomb-sw).lomb-hunt { background: rgba(255, 204, 0, 0.32); }
+
+/* v0.27.1 (Dan): expressions are no longer marked in the lines (no underline, no orange background or hover): too
+   distracting. They are still found: a word's box offers "Part of: <expression> →", and an expression opened from there
+   (or selected in the sidebar) still lights up below. */
+.lomb-ex, .lomb-ex-ov { background: none; border-bottom: 0; text-decoration: none; padding: 0; border-radius: 0; cursor: inherit; }
+.lomb-ex:hover, .lomb-ex-ov:hover { background: none; }
+.lomb-ex.sel { background: #f57c00; color: #fff; }
+.lomb-ex-ov.on { background: rgba(255, 152, 0, 0.6); }

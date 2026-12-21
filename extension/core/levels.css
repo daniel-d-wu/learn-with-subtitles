@@ -32,3 +32,5 @@
 .lomb-lvtip-foot { margin: 0; padding-top: 10px; border-top: 1px solid var(--line); color: var(--soft); font-size: 12px; }
 @keyframes lomb-lvtip-in { from { opacity: 0; transform: scale(.94); } }
 @media (prefers-reduced-motion: reduce) { .lomb-lvtip { animation: none; } }
+/* Hunt mode: the line in a hunt word's card (since v0.27.0) */
+.lomb-lvtip-hunt { margin: 8px 0 0; padding: 4px 8px; border-radius: 6px; background: rgba(255, 204, 0, 0.28); font-weight: 500; }

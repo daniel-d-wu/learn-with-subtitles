@@ -16,7 +16,7 @@ for (const [level, want] of Object.entries(SUB)) check('sub-band ' + level, same
 // No level, "estimate" (no estimate yet), Rare or nonsense: nothing.
 for (const x of [null, undefined, '', 'estimate', 'Rare', 'B3', 'b1']) check('nothing for ' + JSON.stringify(x), same(L.huntGroups(x), []), L.huntGroups(x));
 check('Rare is never hunted', !Object.keys(TABLE).some(l => L.huntGroups(l).includes('Rare')), null);
-check('known words: none yet', L.isKnownForHunt('Haus', 'de') === false, L.isKnownForHunt('Haus', 'de'));
+check('known words: none yet', L.isKnownForHunt('Haus', 'de') === false, L.isKnownForHunt('Haus', 'de'));     // until setKnown (core/suggest.js)
 
 // The groups match the level files (both languages).
 for (const lang of ['de', 'es']) {

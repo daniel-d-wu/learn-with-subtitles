@@ -163,8 +163,11 @@
     if (end + 1 < GROUPS.length) end++;                                                                // + the first sub-band of the next
     return GROUPS.slice(start, end + 1);
   }
-  // Words the learner already knows are not hunted. Nothing is known yet: the progress column will fill this in.
-  const isKnownForHunt = (word, lang) => false;
+  // Words the learner already knows are not hunted: the "I know it" answers of Suggested words (storage key `known`, see
+  // core/suggest.js), by base word. setKnown(map) is called by the page that has them.
+  let knownWords = {};
+  const setKnown = map => { knownWords = map && typeof map === 'object' ? map : {}; };
+  const isKnownForHunt = (base, lang) => !!base && Object.hasOwn(knownWords, lang + '|' + String(base).toLowerCase());
 
-  g.LombLevels = { create, name, title, badge, noBadge, cardHtml, hoverCards, huntGroups, isKnownForHunt };
+  g.LombLevels = { create, name, title, badge, noBadge, cardHtml, hoverCards, GROUPS, huntGroups, setKnown, isKnownForHunt };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

@@ -354,5 +354,46 @@
   // Records the background worker can complete from the offline dictionary ({ type: 'fillGenders' }).
   const needsFill = r => needsGender(r) || needsParts(r);
 
-  g.LombSaved = { localMeaning, needsMeaning, withMeaning, hoverText, isLiteral, partsLine, partsFull, partFields, partsUpdate, meaningHtml, needsParts, fillParts, recheckCompounds, needsFill, nounFields, nounParts, nounHtml, articleOf, elWithF, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formName, formNoteHtml };
+  // An offline answer of the background worker ({ type: 'dict' }, found) -> the same shape as a live lookup, so Save, the
+  // Saved lists and the word box work unchanged. Used by the YouTube page and the dashboard bridge.
+  function fromOffline(off) {
+    const p = off.uses[0];
+    const group = u => ({ pos: u.pos, defs: (u.senses || []).map(text => ({ text })) });
+    const formOf = !!(p.base && p.base.toLowerCase() !== off.word.toLowerCase());
+    return {
+      found: true, source: 'offline', via: off.via, term: off.word, uses: off.uses,
+      groups: off.uses.map(group).filter(x => x.defs.length),
+      lemma: formOf ? p.base : null,
+      lemmaGroups: formOf ? [group(p)].filter(x => x.defs.length) : [],
+      useLemma: formOf,
+      formLine: formOf ? `${p.tag || 'form'} of ${p.base}` : '',
+      formTag: formOf ? p.tag || null : null,
+      short: p.gloss || '',
+    };
+  }
+  // The fields a saved record keeps from a lookup (fromOffline, or a live lookup of the YouTube page): the meaning, the
+  // base word, the noun, the compound's parts, the meaning in the user's language (native). Needs core/gloss.js.
+  // Used by the YouTube page's Save and by the dashboard's Save in Suggested words (dashboard_bridge.js).
+  function fieldsOf(res, native) {
+    res = res || {};
+    const shown = res.useLemma ? res.lemmaGroups : res.groups || [];
+    const senses = (shown || []).flatMap(x => x.defs).filter(d => g.LombGloss.isSense(d.text) || res.phrase);
+    const noun = res.found && res.uses ? nounFields(res.uses[0]) : {};
+    const plural = noun.noun_form === 'plural' ? noun.noun_base : null;
+    const u = res.uses ? res.uses[0] : res, m = u && u.local && u.local.lang === native ? u.local : null;
+    const meant = (res.suggest || [])[0];
+    return Object.assign({
+      gloss: senses.length ? senses.slice(0, 2).map(d => d.text).join('; ') : null,
+      entry: res.found ? (res.useLemma ? res.lemma : res.term) : null,
+      base: res.found && res.useLemma ? res.lemma : plural,   // "energiereicher" -> "energiereich"
+      base_alt: res.found && res.uses ? res.uses[0].orBase || null : null,    // "fui": base ser, base_alt ir
+      form_tag: res.found ? res.formTag || null : null,       // past, comparative, … (not case/gender)
+      short_gloss: res.found ? res.short || '' : '',           // '' = looked up, nothing usable
+    }, res.found !== false || res.phrase || res.failed || res.stale ? {} : Object.assign({ not_found: true }, meant ? { suggestion: meant.word } : {}),   // a word the dictionary does not have
+      noun,                                                                    // gender, noun_form, noun_base
+      m ? { meanings: { [m.lang]: Object.assign({ short: m.short, src: m.src }, m.full ? { full: m.full } : {}) } } : {},
+      res.found && res.uses ? partFields(res.uses[0]) : {});   // compounds: parts, and the meaning made of them
+  }
+
+  g.LombSaved = { fromOffline, fieldsOf, localMeaning, needsMeaning, withMeaning, hoverText, isLiteral, partsLine, partsFull, partFields, partsUpdate, meaningHtml, needsParts, fillParts, recheckCompounds, needsFill, nounFields, nounParts, nounHtml, articleOf, elWithF, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formName, formNoteHtml };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

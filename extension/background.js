@@ -2,7 +2,7 @@
 // Fetches dictionary entries from English Wiktionary for the hover dictionary and the expression (idiom) list.
 // Only builds Wiktionary URLs itself (never fetches an arbitrary URL from a page).
 
-importScripts('core/i18n.js', 'core/heard.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/dict.js', 'core/reading.js', 'core/levels.js', 'core/meanings.js');
+importScripts('core/i18n.js', 'core/heard.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/dict.js', 'core/reading.js', 'core/levels.js', 'core/meanings.js', 'core/my_level.js', 'core/suggest.js');
 
 // Offline dictionary (dict/<lang>/, see core/dict.js): files shipped inside the extension, read on demand.
 const dict = LombDict.create(path => fetch(chrome.runtime.getURL('dict/' + path)).then(r => {
@@ -93,6 +93,24 @@ async function translateLine(text, from, to) {
   if (out.text) { lineCache.set(key, out); if (lineCache.size > 3000) lineCache.delete(lineCache.keys().next().value); }
   return out;
 }
+// Suggested words of one video (spec chill-mode-and-suggested-words): its viewings and tracks, the saved, known and
+// "Not now" words, and the user's level, all from storage.
+async function suggestCount(content_id, lang) {
+  const [all, list] = await Promise.all([chrome.storage.local.get(null), levelsFor(lang)]);
+  if (!list) return 0;
+  LombMyLevel.set((all.settings || {}).myLevel);
+  const exps = [], tracks = {}, saved = [];
+  for (const v of Object.values(all)) {
+    if (!v || typeof v !== 'object') continue;
+    if (v.rec === 'exposure' && v.content_id === content_id) exps.push(v);
+    else if (v.rec === 'track' && v.content_id === content_id) (tracks[content_id] = tracks[content_id] || []).push(v);
+    else if (v.rec === 'saved') saved.push(v);
+  }
+  const vids = LombSuggest.forVideos({ exps, tracks, listFor: l => l === lang ? list : null, levelFor: LombMyLevel.myLevelFor,
+    saved, known: all.known, later: all.later, now: Date.now() });
+  return vids.reduce((n, v) => n + v.words.length, 0);
+}
+
 // Saved words that have no meaning in the user's language yet. One run at a time; a later call waits and runs again.
 let filling = Promise.resolve();
 const fillMeanings = () => filling = filling.then(async () => meanings.fillSaved(chrome.storage.local, await nativeLang()))
@@ -175,13 +193,23 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       .catch(() => sendResponse({ available: false }));
     return true;
   }
-  // Hunt mode: the level group of each word of a video, at once (core/levels.js; forms count through their base word).
+  // Hunt mode: the level group of each word of a video, at once (core/levels.js; forms count through their base word),
+  // and the base word of each form from the list (for the words answered "I know it", core/suggest.js).
   if (msg && msg.type === 'levels' && LEVEL_LANGS.has(msg.lang) && Array.isArray(msg.words) && msg.words.length <= 20000) {
     levelsFor(msg.lang).then(list => {
-      const groups = {};
-      for (const w of msg.words) if (typeof w === 'string' && w.length <= 80) { const l = list && list.find(w); groups[w] = l ? l.group : null; }
-      sendResponse({ groups });
+      const groups = {}, bases = {};
+      for (const w of msg.words) if (typeof w === 'string' && w.length <= 80) {
+        const l = list && list.find(w);
+        groups[w] = l ? l.group : null;
+        if (l && l.source === 'rank' && l.base && l.base.toLowerCase() !== w) bases[w] = l.base.toLowerCase();
+      }
+      sendResponse({ groups, bases });
     }).catch(() => sendResponse({ groups: {} }));
+    return true;
+  }
+  // The end-of-video note: how many suggested words this video has, counted like the dashboard does (core/suggest.js).
+  if (msg && msg.type === 'suggestCount' && LEVEL_LANGS.has(msg.lang) && typeof msg.content_id === 'string' && msg.content_id.length <= 100) {
+    suggestCount(msg.content_id, msg.lang).then(n => sendResponse({ n })).catch(() => sendResponse({ n: 0 }));
     return true;
   }
   if (msg && msg.type === 'bundled' && /^[a-z]{2,3}$/.test(msg.lang || '')) {   // expression list shipped in lists/

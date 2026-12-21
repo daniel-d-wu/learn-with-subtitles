@@ -59,11 +59,15 @@ function showLevel() {
   $('optLevel').innerHTML = LombMyLevel.optionsHtml(lang);
   $('levelInfo').textContent = LombMyLevel.infoText(lang);
   $('levelInfo').hidden = !$('levelInfo').textContent;
-  // Hunt mode (since v0.27.0): needs a level for this language; offered once after the first-run level question.
+  // The mode (since v0.28.0; Hunt since v0.27.0). Hunt needs a level for this language; it is offered once after the
+  // first-run level question.
   const lv = LombMyLevel.myLevelFor(lang), offering = !settings.askLang && !asking && !!settings.askHunt;
-  $('optHunt').checked = !!settings.hunt && !!lv;
-  $('optHunt').disabled = !lv;
-  $('huntInfo').textContent = t(lv ? 'pop.huntWhy' : 'pop.huntNoLevel');
+  const mode = LombSuggest.modeOf(settings);
+  for (const m of LombSuggest.MODES) $('mode' + m[0].toUpperCase() + m.slice(1)).checked = mode === m;
+  $('modeHunt').disabled = !lv && mode !== 'hunt';
+  $('modeHuntRow').classList.toggle('off', !lv);
+  $('huntInfo').textContent = lv ? '' : t('pop.huntNoLevel');
+  $('huntInfo').hidden = !!lv;
   $('askHunt').hidden = !offering;
   if (offering) $('levelRow').hidden = true;
 }
@@ -73,10 +77,12 @@ $('askLevelBtns').onclick = e => {
   const b = e.target.closest('[data-level]');
   if (!b) return;
   const choice = b.dataset.level;     // a real level: offer Hunt mode next (not for "Let us estimate", which gives no level yet)
-  setOpts({ myLevel: LombMyLevel.withChoice(settings.myLevel, levelLang().lang, choice), askLevel: false, askHunt: LombMyLevel.LEVELS.includes(choice) && !settings.hunt });
+  setOpts({ myLevel: LombMyLevel.withChoice(settings.myLevel, levelLang().lang, choice), askLevel: false, askHunt: LombMyLevel.LEVELS.includes(choice) && LombSuggest.modeOf(settings) !== 'hunt' });
 };
-$('optHunt').onchange = () => setOpt('hunt', $('optHunt').checked);
-$('askHuntYes').onclick = () => setOpts({ hunt: true, askHunt: false });
+// settings.mode replaces settings.hunt (an old Hunt switch on arrives as Hunt, off as Standard: LombSuggest.modeOf).
+const setMode = (m, more) => setOpts(Object.assign({ mode: m, hunt: undefined }, more));
+$('huntRow').onchange = e => { if (e.target.name === 'mode' && e.target.checked) setMode(e.target.value); };
+$('askHuntYes').onclick = () => setMode('hunt', { askHunt: false });
 $('askHuntNo').onclick = () => setOpts({ askHunt: false });
 $('askLevelSkip').onclick = () => setOpt('askLevel', false);
 document.addEventListener('change', e => { if (e.target.matches('select.learn')) { pickedLang = e.target.value; showLevel(); showColors(); } });
@@ -148,9 +154,9 @@ chrome.storage.onChanged.addListener((changes, area) => {
   const now = area === 'local' && changes.settings && changes.settings.newValue;
   if (!now) return;
   const lang = now.nativeLang && now.nativeLang !== settings.nativeLang, colors = LombColors.themeOf(now) !== LombColors.themeOf(settings);
-  const level = JSON.stringify([now.myLevel, now.askLevel, now.hunt, now.askHunt]) !== JSON.stringify([settings.myLevel, settings.askLevel, settings.hunt, settings.askHunt]);
+  const level = JSON.stringify([now.myLevel, now.askLevel, LombSuggest.modeOf(now), now.askHunt]) !== JSON.stringify([settings.myLevel, settings.askLevel, LombSuggest.modeOf(settings), settings.askHunt]);
   if (lang || colors || level) settings = now;
-  if (lang) showTexts(); else { if (colors) showColors(); if (level) showLevel(); }
+  if (lang) showTexts(); else { if (colors) showColors(); if (level) showOpts(); }
 });
 
 const optOverlay = document.getElementById('optOverlay');   // Lomb's subtitles on the video
@@ -158,20 +164,26 @@ const optSidebar = document.getElementById('optSidebar');
 const optLine = document.getElementById('optLine');       // the line in the user's language under them (only with Lomb's subtitles)
 const optSecond = document.getElementById('optSecond');
 const optHover = document.getElementById('optHover');
-const overlayOn = () => settings.overlay !== false;
+const chillOn = () => LombSuggest.modeOf(settings) === 'chill';
+const overlayOn = () => settings.overlay !== false && !chillOn();
 function showOpts() {
   optLang.value = settings.nativeLang;
   showColors();
   showLevel();
-  optOverlay.checked = overlayOn();
+  // Chill (since v0.28.0): the three switches keep their values but are grayed: "Off in Chill mode".
+  const chill = chillOn();
+  optOverlay.checked = settings.overlay !== false;
   optSidebar.checked = settings.sidebar !== false;
+  optOverlay.disabled = optSidebar.disabled = chill;
+  for (const el of [optOverlay, optSidebar]) el.closest('.sw').classList.toggle('off', chill);
+  $('chillNote').hidden = !chill;
   // Always Lomb's line (YouTube's only while Chrome's translator is missing); part of Lomb's subtitles, so only with them.
   optSecond.checked = settings.second !== false;
   optSecond.disabled = !overlayOn();                    // part of Lomb's subtitles: greyed out without them
   optLine.classList.toggle('off', !overlayOn());
   showLinePack();
   optHover.checked = settings.hoverDict !== false;
-  document.body.classList.toggle('logonly', !overlayOn() && !optSidebar.checked);
+  document.body.classList.toggle('logonly', !chill && !overlayOn() && !optSidebar.checked);
 }
 async function setOpts(patch) {
   const cur = (await chrome.storage.local.get('settings')).settings || {};
@@ -267,7 +279,12 @@ document.getElementById('export').onclick = async () => {
   if (!exps.length && !saved.length) { document.getElementById('note').textContent = t('pop.nothingExport'); return; }
   const ids = new Set(exps.map(x => x.content_id));
   const trackRecs = Object.entries(tracks).filter(([id]) => ids.has(id)).flatMap(([, v]) => v);
-  const lines = [...exps, ...trackRecs, ...lookups, ...saved].map(r => JSON.stringify(r)).join('\n') + '\n';
+  // Suggested words (since v0.28.0): one line per "I know it" and "Not now" word, and one with the counts per level group.
+  const sug = await chrome.storage.local.get(['known', 'later', 'suggestStats']);
+  const answers = [...Object.values(sug.known || {}).map(k => Object.assign({ rec: 'known' }, k)),
+    ...Object.entries(sug.later || {}).map(([key, v]) => Object.assign({ rec: 'later', lang: key.split('|')[0], word: key.slice(key.indexOf('|') + 1) }, v)),
+    ...(sug.suggestStats ? [{ rec: 'suggest_stats', counts: LombSuggest.counts(sug.suggestStats) }] : [])];
+  const lines = [...exps, ...trackRecs, ...lookups, ...saved, ...answers].map(r => JSON.stringify(r)).join('\n') + '\n';
   const dates = [...exps.map(x => x.watched_on), ...saved.map(x => x.saved_on)].sort();
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([lines], { type: 'application/x-ndjson' }));

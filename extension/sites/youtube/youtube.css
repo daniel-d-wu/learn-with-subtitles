@@ -255,6 +255,11 @@ html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !i
 
 /* single slang / colloquial words */
 .lomb-sw.lomb-slang { text-decoration: underline dotted #8e24aa; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.lomb-seg { display: inline-flex; }                       /* Hunt | Standard (since v0.28.0) */
+.lomb-seg .lomb-btn:first-child { border-radius: 10px 0 0 10px; }
+.lomb-seg .lomb-btn:last-child { border-radius: 0 10px 10px 0; margin-left: -1px; }
+.lomb-endnote { display: block; margin-top: 6px; padding: 6px 8px; border-radius: 8px; background: #e8f0fe; color: #1a56c4; font-size: 12px; font-weight: 500; text-decoration: none; }
+.lomb-endnote:hover { text-decoration: underline; }
 .lomb-warn { margin-top: 6px; font-size: 12px; color: #b06000; display: flex; align-items: center; gap: 6px; }
 
 /* v0.8.1: expressions clearly visible (sidebar + video subtitles) */

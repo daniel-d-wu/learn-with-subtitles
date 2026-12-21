@@ -3,6 +3,7 @@
 //   deno run --allow-read tools/test_reading.js [dict dir, default extension/dict]
 // How well it does on thousands of sentences: tools/eval_readings.js.
 import '../extension/core/i18n.js';
+import '../extension/core/heard.js';
 import '../extension/core/lemma_de.js';
 import '../extension/core/lemma_es.js';
 import '../extension/core/levels.js';

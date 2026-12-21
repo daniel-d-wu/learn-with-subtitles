@@ -42,7 +42,7 @@
     imperative: 1.5,     // a command form that is not first in its clause
   };
 
-  const WORD_RE = /[\p{L}\p{M}][\p{L}\p{M}'’\-]*/gu;          // as the page splits a line into words (sites/youtube)
+  const WORD_RE = g.LombHeard.WORD_RE;                         // as the page splits a line into words (core/heard.js, loaded first)
   const BOUNDARY = /[.!?…:;,"„“”«»()\[\]–—]/;                   // between two words: they are not read together
   const SENTENCE = /[.!?…:]/;
   const lc = s => String(s || '').toLowerCase();

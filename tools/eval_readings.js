@@ -9,6 +9,7 @@
 //
 //   deno run --allow-read tools/eval_readings.js <bench .jsonl> [dict dir, default extension/dict] [lang, default de] [--show=N] [--half=tune|test|all] [--w=name:value,…]
 import '../extension/core/i18n.js';
+import '../extension/core/heard.js';
 import '../extension/core/lemma_de.js';
 import '../extension/core/lemma_es.js';
 import '../extension/core/levels.js';

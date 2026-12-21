@@ -248,7 +248,7 @@
   function showSource() {
     $('sub').textContent = t('d.sub') + (source ? ' · ' + t(source.key, source.vars) : '');
   }
-  const WORD = /[\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*/gu;
+  const WORD = new RegExp(LombHeard.ABBR + '|' + /[\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*/.source, 'gu');   // "z.B." is one word (core/heard.js)
 
   // Genders of common German nouns (data/genders_de.json, made by tools/build_dict_de.js), for the All words tab.
   // Saved items carry their own gender; one that has none yet is looked up here too (savedNoun). Codes: "n", "mf" (der/die See), "n+Haus" (plural), "n-Haus" (case form),
@@ -376,13 +376,13 @@
       const at = x.t_end || x.t_start || day;                                  // to put the latest viewing first
       for (const { cue: [s, , text], heard, rule } of lines) {
         const t = String(text || '');
-        if (!heard) { for (const [raw] of t.matchAll(WORD)) { const key = lang + '|' + raw.toLowerCase(); shownOnly.set(key, (shownOnly.get(key) || 0) + 1); } continue; }
+        if (!heard) { for (const [raw] of t.matchAll(WORD)) { const key = lang + '|' + LombHeard.wordKey(raw); shownOnly.set(key, (shownOnly.get(key) || 0) + 1); } continue; }
         for (const hit of t.matchAll(WORD)) {
           const raw = hit[0];
-          const key = lang + '|' + raw.toLowerCase();
+          const key = lang + '|' + LombHeard.wordKey(raw);
           let w = words.get(key);
           if (!w) {
-            w = { key, lang, lower: raw.toLowerCase(), forms: {}, heard: 0, rules: new Set(), vids: new Set(), first: day, last: day, at, sec: s,
+            w = { key, lang, lower: LombHeard.wordKey(raw), forms: {}, heard: 0, rules: new Set(), vids: new Set(), first: day, last: day, at, sec: s,
                   example: text, exampleTitle: x.title || '', looked: 0, saved: false, inside: false };
             words.set(key, w);
           }

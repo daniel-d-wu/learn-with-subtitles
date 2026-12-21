@@ -199,6 +199,8 @@
   },
   "_words": "Listed as a name or number first in the dictionary, but mostly an ordinary word.",
   "words": [],
+  "_fillers": "Filled pauses and hesitation sounds: common in speech, but not words to learn. No level. (Real interjections with a meaning stay: oh, ah, eh = anyway.)",
+  "fillers": ["äh", "ähm", "ähh", "ääh", "äähm", "öh", "öhm", "hm", "hmm", "hmmm", "mh", "mhm", "mmh", "mm", "mmm"],
   "_no_level": "Mostly a name, a number or a foreign word: no level.",
   "no_level": [
     "aa",

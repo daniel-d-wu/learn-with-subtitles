@@ -41,6 +41,7 @@ const POS = {                              // kaikki part-of-speech codes we kee
   phrase: 'phrase', prep_phrase: 'phrase', proverb: 'proverb', contraction: 'contraction', postp: 'postposition',
 };
 const ONE_WORD = /^[\p{L}\p{M}][\p{L}\p{M}'’-]*$/u;
+const DOTTED = /^(?:\p{L}{1,5}\.\s?)+$/u;          // abbreviations: "z. B.", "usw.", "Dr." (kept without inner spaces)
 const cut = (s, n) => s.length <= n ? s : s.slice(0, n).replace(/\s+\S*$/, '') + '…';
 
 // Tag shown for a form of a base word. Only the ones a learner needs; case, gender, person are left out.
@@ -205,9 +206,10 @@ for await (const chunk of stream) {
     if (!line) continue;
     lines++;
     const e = JSON.parse(line);
+    if (e.word && DOTTED.test(e.word)) e.word = e.word.replace(/\.\s+/g, '.');   // "z. B." -> "z.B.", as core/dict.js looks it up
     const pos = POS[e.pos];
     if (pos && e.word && / /.test(e.word)) { notePhrase(e, pos); continue; }
-    if (!pos || !e.word || !ONE_WORD.test(e.word)) continue;
+    if (!pos || !e.word || !(ONE_WORD.test(e.word) || DOTTED.test(e.word))) continue;
     let senses = (e.senses || []).filter(s => s.glosses && s.glosses.length);
     // Archaic / obsolete senses only when there is nothing else ("Hause" is not shown as archaic "Hausen").
     const OLD = s => (s.tags || []).some(t => t === 'archaic' || t === 'obsolete');
@@ -232,7 +234,7 @@ for await (const chunk of stream) {
       const INFLECTION = /inflection|singular|plural|person|participle|tense|present|past|preterite|imperative|subjunctive|comparative|superlative|genitive|dative|accusative|nominative|infinitive|form|spelling/i;
       const m = !INFLECTION.test(head) && all.match(/\bof\s+[^:;]+?[:;]\s*(.+)$/);
       if (m && isSense(m[1])) own.push({ text: m[1], full: m[1] });
-      else if (pos !== 'noun' && shortFor(s)) pending.push({ word: e.word, pos, phrase: shortFor(s) });   // no meaning of its own on that line
+      else if (pos !== 'noun' && shortFor(s)) pending.push({ word: e.word, pos, phrase: shortFor(s), gloss: s.glosses[s.glosses.length - 1] });   // no meaning of its own on that line
     }
     if (own.length) {
       const texts = own.map(s => s.text);
@@ -249,7 +251,7 @@ for await (const chunk of stream) {
       // Only a form of another word ("Hause" = dative singular of Haus): point to it.
       for (const s of senses) {
         const phrase = pos !== 'noun' && shortFor(s);
-        if (phrase) pending.push({ word: e.word, pos, phrase });        // and still a form of a single word, if the line names one
+        if (phrase) pending.push({ word: e.word, pos, phrase, gloss: s.glosses[s.glosses.length - 1] });        // and still a form of a single word, if the line names one
         const target = (s.form_of || s.alt_of || [])[0];
         if (!target || !target.word || !ONE_WORD.test(target.word) || target.word === e.word) continue;
         const use = [e.word, pos, 0, 0, target.word, tagOfLine(s.glosses[0], s.tags, pos)];
@@ -259,7 +261,7 @@ for await (const chunk of stream) {
       }
     }
     // Forms from the base word's conjugation / declension table ("rangehalten", "ranzuhalten").
-    if (own.length) for (const x of e.forms || []) {
+    if (own.length && !e.word.includes('.')) for (const x of e.forms || []) {     // not for abbreviations ("c." listed "Capitel")
       const form = x.form;
       if (!form || form === e.word || !ONE_WORD.test(form) || (x.tags || []).some(t => SKIP_FORM_TAGS.has(t))) continue;
       const use = [form, pos, 0, 0, e.word, tagOf(x.tags, pos)];
@@ -272,7 +274,15 @@ for await (const chunk of stream) {
 
 let shortForms = 0;
 for (const p of pending) {
-  const m = phrases.get(p.phrase.toLowerCase());
+  let m = phrases.get(p.phrase.toLowerCase());
+  // Abbreviations with dots, whose long form has no entry: "u. a." = "unter anderen or unter anderem" (one of them), or
+  // the meaning the line gives itself: "o. ä." = "abbreviation of oder ähnlich (“or similar”)".
+  if (!m && p.word.includes('.')) {
+    const one = p.phrase.split(/ or /).find(x => phrases.has(x.toLowerCase()));
+    const said = /\(“([^”]+)”\)/.exec(p.gloss || '');
+    if (one) { m = phrases.get(one.toLowerCase()); p.phrase = one; }
+    else if (said) m = { short: said[1], full: [said[1]] };
+  }
   if (!m) continue;                        // "tschüss which was deprecated …": not a phrase that has an entry
   // A name only if the word has no meaning yet (BRD, EU), not a second one (Deutschland = "German Reich", Gladbach = "a city").
   if (p.pos === 'name' && (entries.get(p.word.toLowerCase()) || []).some(u => u[2])) continue;
@@ -332,6 +342,19 @@ for (const list of entries.values()) {
   }
 }
 
+// Abbreviations with one dot ("usw.", "bzw.", "ca."): the page cannot tell that dot from the end of a sentence, so it
+// looks them up without it. Also filed there, unless that spelling is a word of its own. Only small words (usw, bzw, ca, ggf,
+// inkl, jmd): not nouns ("path." = Pathologie, "mi." = Mittwoch, but "path" and "mi" in a line are English or Italian), and
+// not adjectives and names: they are
+// mostly language names from word histories ("air." = altirisch), and "air" in a line is English.
+const NO_ALIAS = new Set(['noun', 'adjective', 'name']);
+let dotAliases = 0;
+for (const k of [...entries.keys()]) if (/^\p{L}+\.$/u.test(k) && !entries.has(k.slice(0, -1))) {
+  const list = entries.get(k).filter(u => !NO_ALIAS.has(u[1]));
+  if (list.length) { entries.set(k.slice(0, -1), list); dotAliases++; }
+}
+const dotted = [...entries.keys()].filter(k => k.includes('.')).length;
+
 // Write sorted chunks + index.
 const keys = [...entries.keys()].sort();
 await Deno.mkdir(outDir, { recursive: true });
@@ -354,7 +377,7 @@ for (const k of keys) {
   if (size >= CHUNK_BYTES) flush();
 }
 flush();
-const counts = { keys: keys.length, entries: kept, shortForms, tableForms, droppedForms: dropped, chunks: chunks.length, bytes: total, nouns: nounCounts };
+const counts = { keys: keys.length, entries: kept, shortForms, dotted, dotAliases, tableForms, droppedForms: dropped, chunks: chunks.length, bytes: total, nouns: nounCounts };
 Deno.writeTextFileSync(`${outDir}/index.json`, JSON.stringify({
   version: 2, lang: 'de', source: 'English Wiktionary via Wiktextract (kaikki.org), dump 2026-10-01',
   license: 'CC BY-SA 4.0', built: new Date().toISOString().slice(0, 10), chunks, counts,

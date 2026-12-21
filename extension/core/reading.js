@@ -15,10 +15,13 @@
 // example sentences (tools/eval_readings.js: how often the first reading is the one the sentence means).
 //
 // choose(uses, ctx) -> { uses, why }  (uses: the readings in order, at most ctx.keep; why: per reading, the signals that counted)
-//   ctx = { lang, word, line, at?, second?, secondLang?, expr?, keep? }
+//   ctx = { lang, word, line, at?, second?, secondLang?, secondMT?, expr?, keep? }
 //   at          which word of the line it is (index among the words, as the page splits them); else the first one written so
 //   second      the translated line, in secondLang (the user's language); readings are compared by their meaning in it:
 //               the English gloss when secondLang is 'en', else u.local (core/meanings.js)
+//   secondMT    true: the translated line is a machine translation of this line (YouTube's auto-translate, the only
+//               second line the page has). Where the word stands alone the translator saw no more than the word itself,
+//               so its guess is no evidence and is not used ("Wiedersehen." -> "Reunion."). A human translation always counts.
 //   expr        the expression the word is part of ("auf Wiedersehen"), if one was found in the line
 (function (g) {
   'use strict';
@@ -176,7 +179,8 @@
     if (!uses || uses.length < 2) return { uses: (uses || []).slice(0, keep), why: (uses || []).map(() => []) };
     const lang = ctx.lang, x = ctx.line ? around(ctx.line, ctx.word || uses[0].word, ctx.at) : null;
     const gr = x ? grammar(lang, x) : { pts: {}, why: [] };
-    const sec = ctx.second ? uses.map(u => inSecond(u, ctx.second, ctx.secondLang || 'en')) : null;
+    const blind = ctx.secondMT && (!x || x.alone);           // a machine translation of a word on its own: no evidence
+    const sec = ctx.second && !blind ? uses.map(u => inSecond(u, ctx.second, ctx.secondLang || 'en')) : null;
     // The translated line only says something if it tells the readings apart. A reading it cannot check is treated as
     // matching: the line never pushes it down.
     if (sec) for (let i = 0; i < sec.length; i++) if (sec[i] === null) sec[i] = 1;
@@ -198,5 +202,29 @@
     return { uses: scored.slice(0, keep).map(s => s.u), why: scored.slice(0, keep).map(s => s.why) };
   }
 
-  g.LombReading = { choose, around, W };
+  // spellOut(lang, line, lookup) -> the line to give a translator. Words that are short for a phrase are written out where the
+  // chooser takes them that way: translators do not know these short forms (Chrome's: "Wiedersehen." = "reunion.",
+  // "Auf Wiedersehen." = "Goodbye."), the phrase they do. lookup(word) -> the dictionary's answer ({ found, uses }).
+  // The line the user sees stays as it was said; only the translator's copy changes.
+  async function spellOut(lang, line, lookup) {
+    const text = String(line || ''), toks = [...text.matchAll(WORD_RE)];
+    if (!toks.length || toks.length > 80) return text;
+    let out = '', last = 0;
+    for (let i = 0; i < toks.length; i++) {
+      const m = toks[i], w = m[0].replace(/['’\-]+$/, '');
+      let r = null;
+      try { r = await lookup(w); } catch (e) { r = null; }
+      const uses = r && r.found ? r.uses || [] : [];
+      if (!uses.some(u => u.tag === 'short form' && u.base && u.pos !== 'name')) continue;      // names and acronyms: translators know them
+      const best = uses.length > 1 ? choose(uses, { lang, word: w, line: text, at: i, keep: 1 }).uses[0] : uses[0];
+      if (!best || best.tag !== 'short form' || !best.base || best.pos === 'name') continue;
+      const before = text.slice(0, m.index).trimEnd(), start = !before || /[.!?…:"„“«]$/.test(before);
+      const phrase = start ? best.base.charAt(0).toUpperCase() + best.base.slice(1) : best.base;
+      out += text.slice(last, m.index) + phrase;
+      last = m.index + w.length;
+    }
+    return out + text.slice(last);
+  }
+
+  g.LombReading = { choose, around, spellOut, W };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

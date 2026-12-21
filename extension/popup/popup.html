@@ -42,6 +42,7 @@
   .lomb-color-opt small { margin-left: 4px; font-size: 12px; } .lomb-color-opt small i { font-weight: 500; }
   .lomb-color-opt[data-off] small { font-size: 11px; }
   .lomb-c-m { color: #2563eb; } .lomb-c-f { color: #dc2626; } .lomb-c-n { color: #15803d; }
+  .opt.sub { margin-left: 22px; font-size: 12px; }
   #mt.quiet { background: none; padding: 0; margin: 6px 0 0; } #mt.quiet p { color: #6b7280; font-size: 12px; margin: 0; } #mt.quiet .btns { display: none; }
   .same { margin: 0 0 10px; font-size: 12px; color: #606060; }
   .ask { background: #e8f0fe; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
@@ -94,8 +95,13 @@
   </div>
   <div class="opts">
     <label class="opt"><input type="checkbox" id="optSecond"> <span id="secondLabel"></span></label>
+    <label class="opt sub"><input type="checkbox" id="optLineLomb"> <span data-i18n="pop.lineLomb"></span></label>
   </div>
   <p class="same" id="sameLang" hidden></p>
+  <div class="ask" id="lineMt" hidden>
+    <p id="lineMtText"></p>
+    <div class="btns"><button class="primary" id="lineMtGet"></button></div>
+  </div>
   <div class="ask" id="mt" hidden>
     <p id="mtText"></p>
     <div class="btns"><button class="primary" id="mtGet"></button></div>

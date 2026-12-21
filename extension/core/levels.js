@@ -76,9 +76,9 @@
   // you (optional): the user's own history with the word, shown in the card ("5 times in 2 videos").
   const badge = (level, you) => {
     if (!level) return '';
-    const { group, band, base, form, rank, zipf, source, from, to, lang } = level;
+    const { group, band, base, form, rank, zipf, source, from, to, lang, hunt } = level;
     return `<span class="lomb-lv${source === 'rank' ? '' : ' lomb-lv-est'}${band === 'Rare' ? ' lomb-lv-rare' : ''}" aria-label="${esc(title(level))}" data-lv="${
-      esc(JSON.stringify({ group, band, base, form, rank, zipf, source, from, to, lang, you }))}">${esc(name(band))}</span>`;
+      esc(JSON.stringify({ group, band, base, form, rank, zipf, source, from, to, lang, you, hunt }))}">${esc(name(band))}</span>`;
   };
 
   // A word without a level, where a level is expected (the dashboard's Level column): "–", with the reason on hover.
@@ -115,6 +115,7 @@
       (rare ? '<div class="lomb-lvtip-gap"></div>' : `<div class="lomb-lvtip-scale">${BANDS.map(b => `<span${b === l.band ? ' class="on"' : ''}>${b}</span>`).join('')}</div>`) +
       (why ? `<p class="lomb-lvtip-why">${why}</p>` : '') +
       rowsHtml(rows) +
+      (l.hunt ? `<p class="lomb-lvtip-hunt">${esc(t('lv.hunt', { group }))}</p>` : '') +
       `<p class="lomb-lvtip-foot">${esc(t('lv.foot', { lang: langName(l.lang || 'de') }))}</p>`;
   }
   // Show the card for any badge on the page, now or added later. Call once per page. Styles: levels.css.
@@ -147,5 +148,23 @@
     doc.addEventListener('mousedown', hide, true);
   }
 
-  g.LombLevels = { create, name, title, badge, noBadge, cardHtml, hoverCards };
+  // ---------- Hunt mode (ops/pm/specs/hunt-mode.md, since v0.27.0) ----------
+  // The level groups whose words are highlighted while watching: the learner's level and the first sub-band of the next main
+  // level (A1: only A2, since A1 alone would light up almost every word). A sub-band narrows it from there up
+  // ("B1.2" -> B1.2, B2.1), so a future level estimate can use it as it is. Rare, names, numbers and words without a level never.
+  const GROUPS = ['A1', 'A2', 'B1.1', 'B1.2', 'B2.1', 'B2.2', 'C1.1', 'C1.2', 'C1.3'];
+  function huntGroups(level) {
+    if (level === 'A1') return ['A2'];
+    const own = GROUPS.filter(x => bandOf(x) === level);
+    let start = own.length ? GROUPS.indexOf(own[0]) : GROUPS.indexOf(level);
+    if (start < 0) return [];
+    let end = start;
+    while (end + 1 < GROUPS.length && bandOf(GROUPS[end + 1]) === bandOf(GROUPS[start])) end++;       // the rest of the main level
+    if (end + 1 < GROUPS.length) end++;                                                                // + the first sub-band of the next
+    return GROUPS.slice(start, end + 1);
+  }
+  // Words the learner already knows are not hunted. Nothing is known yet: the progress column will fill this in.
+  const isKnownForHunt = (word, lang) => false;
+
+  g.LombLevels = { create, name, title, badge, noBadge, cardHtml, hoverCards, huntGroups, isKnownForHunt };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

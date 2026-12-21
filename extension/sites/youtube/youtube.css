@@ -315,3 +315,15 @@ html[dark] .lomb-panel .lomb-g-f { color: #ff8a80; }
 html[dark] .lomb-panel .lomb-g-n { color: #5fd38a; }
 html[dark] .lomb-panel .lomb-g-x { color: #b0b5bd; }
 html[dark] .lomb-panel .lomb-g-note { color: #aaa; }
+
+/* Hunt mode (since v0.27.0): a soft marker tint behind words at the learner's level and just above. Background only, so
+   article colors, expression underlines and the other marks stay; :where keeps it below hover, selection and picked words. */
+:where(.lomb-w, .lomb-sw).lomb-hunt { background: rgba(255, 204, 0, 0.32); }
+
+/* v0.27.1 (Dan): expressions are no longer marked in the lines (no underline, no orange background or hover): too
+   distracting. They are still found: a word's box offers "Part of: <expression> →", and an expression opened from there
+   (or selected in the sidebar) still lights up below. */
+.lomb-ex, .lomb-ex-ov { background: none; border-bottom: 0; text-decoration: none; padding: 0; border-radius: 0; cursor: inherit; }
+.lomb-ex:hover, .lomb-ex-ov:hover { background: none; }
+.lomb-ex.sel { background: #f57c00; color: #fff; }
+.lomb-ex-ov.on { background: rgba(255, 152, 0, 0.6); }

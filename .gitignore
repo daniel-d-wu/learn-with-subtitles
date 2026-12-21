@@ -12,6 +12,8 @@ lomb_export*
 Thumbs.db
 desktop.ini
 .vscode/
+# Obsidian settings (Dan opens the project folder as a vault)
+.obsidian/
 # Raw dictionary downloads (kaikki.org); only the built extension/dict/ is kept
 *.jsonl.gz
 # Working files of the PM and the engineer

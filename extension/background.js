@@ -78,7 +78,7 @@ async function openTranslator() {
   await opening;
 }
 const meanings = LombMeanings.create({ dict, translate });
-// Lomb's own translation line (setting lineBy 'lomb', the default; 'youtube' = YouTube's line): a whole subtitle line, from the video's language to the user's.
+// Lomb's own translation line (the line under the subtitles; since v0.27.4 always Lomb's, YouTube's only while the translator is missing): a whole subtitle line, from the video's language to the user's.
 // Kept in memory only, never stored, like YouTube's line. -> { text } | { gone, state } (no language pack) | { error }
 // Short forms are written out first (LombReading.spellOut: "Wiedersehen." -> "Auf Wiedersehen."), which translators get right.
 const lineCache = new Map();
@@ -173,6 +173,15 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     answer(msg.lang, msg.word, typeof msg.line === 'string' ? msg.line.slice(0, 600) : '', ctx)
       .then(sendResponse)
       .catch(() => sendResponse({ available: false }));
+    return true;
+  }
+  // Hunt mode: the level group of each word of a video, at once (core/levels.js; forms count through their base word).
+  if (msg && msg.type === 'levels' && LEVEL_LANGS.has(msg.lang) && Array.isArray(msg.words) && msg.words.length <= 20000) {
+    levelsFor(msg.lang).then(list => {
+      const groups = {};
+      for (const w of msg.words) if (typeof w === 'string' && w.length <= 80) { const l = list && list.find(w); groups[w] = l ? l.group : null; }
+      sendResponse({ groups });
+    }).catch(() => sendResponse({ groups: {} }));
     return true;
   }
   if (msg && msg.type === 'bundled' && /^[a-z]{2,3}$/.test(msg.lang || '')) {   // expression list shipped in lists/

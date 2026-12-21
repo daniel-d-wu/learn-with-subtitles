@@ -33,7 +33,8 @@
 
   const NOUN_FIELDS = ['gender', 'noun_form', 'noun_base'];
 
-  const savedForm = text => String(text == null ? '' : text).replace(/\s+/g, ' ').trim().toLowerCase();
+  const savedForm = text => String(text == null ? '' : text).replace(/\s+/g, ' ').trim().toLowerCase()
+    .replace(/^(?:\p{L}{1,5}\.\s?)+$/u, m => m.replace(/\s+/g, ''));   // "z. B." and "z.B." are one saved word
   const savedKey = (lang, text) => `s:${lang || ''}:${savedForm(text)}`;
   const isMerged = r => !!r && Array.isArray(r.occurrences);
   const localDate = t => { const d = new Date(t); return isNaN(d) ? null : d.toLocaleDateString('en-CA'); };

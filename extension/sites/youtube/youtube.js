@@ -503,7 +503,8 @@
     e.t_end = new Date().toISOString();
     e.minutes = r3(e.play_s / 60);
     const rec = Object.assign({}, e, { ranges: mergeRanges(e.ranges), plays: LombHeard.stored(e.plays), play_s: r3(e.play_s), muted_s: r3(e.muted_s) });
-    chrome.storage.local.set({ [`x:${e.watched_on}:${e.exp_id}`]: rec }).catch(() => {});
+    try { chrome.storage.local.set({ [`x:${e.watched_on}:${e.exp_id}`]: rec }).catch(() => {}); }
+    catch (err) { /* Lomb was reloaded: this copy can no longer write (tick retires it) */ }
   }
 
   function startVideo(vid) {
@@ -600,7 +601,7 @@
 
   // ---------- UI: overlay ----------
   // The spoken-language line is split into word spans so each word can be hovered.
-  const WORD_RE = /[\p{L}\p{M}][\p{L}\p{M}'’\-]*/gu;
+  const WORD_RE = LombHeard.WORD_RE;          // the words of a line (core/heard.js): "z.B." is one word
   let ovText = null;
 
   function ensureOverlay() {
@@ -2507,7 +2508,22 @@
   }, true);
 
   // ---------- main loop ----------
+  // After Lomb is reloaded or updated in chrome://extensions, this copy keeps running in an open YouTube tab but has lost
+  // the extension: every chrome.* call fails. Before v0.26.4 the failed save in startVideo stopped every video switch,
+  // so the old video's lines stayed on Home and on the next video until a refresh. Now the copy takes its overlay and
+  // sidebar off the page and stops; YouTube's own captions show until the page is refreshed (which loads the new Lomb).
+  const connected = () => { try { return !!(chrome.runtime && chrome.runtime.id); } catch (e) { return false; } };
+  let tickTimer = 0;
+  function retire() {
+    settings.enabled = false;                   // also ends the page messages (captions) and the key handler
+    clearInterval(tickTimer);
+    try { dropPicks(false); } catch (e) {}
+    try { setActive(false); } catch (e) {}
+    for (const el of document.querySelectorAll('.lomb-ov, .lomb-tip, .lomb-selbox')) el.remove();
+    console.warn('[Lomb] Lomb was reloaded or updated: refresh this page to use it again.');
+  }
   function tick() {
+    if (!connected()) { retire(); return; }
     if (!settings.enabled) return;
     const vid = currentVid();
     if (vid !== S.vid) startVideo(vid);
@@ -2549,7 +2565,7 @@
     saveExposure(false);
   }
 
-  setInterval(tick, TICK_MS);
+  tickTimer = setInterval(tick, TICK_MS);
   document.addEventListener('visibilitychange', () => { if (document.hidden && settings.enabled) saveExposure(true); });
   window.addEventListener('pagehide', () => { if (settings.enabled) saveExposure(true); });
 })();

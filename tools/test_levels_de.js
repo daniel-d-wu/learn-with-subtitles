@@ -34,7 +34,7 @@ check('hover text: estimated from a compound', title(compound) === "B1.1 · esti
 check('hover text: dictionary only', title(only) === 'Rare · estimated: not in our frequency list', title(only));
 check('dashed badge for estimates only', [compound, only].every(l => badge(l).includes('lomb-lv-est')) && !badge(lamp).includes('lomb-lv-est'));
 const card = l => cardHtml(l).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-check('hover card: ranked', card(lamp).startsWith('B1.2 Fairly common typically learned at: Intermediate A1 A2 B1 B2 C1 Rank #3,695 most common How often once every 60,000 words Level B1.2 words 2,801 to 4,000 Based on'), card(lamp));
+check('hover card: ranked', card(lamp).startsWith('B1.2 Fairly common typically learned at: Intermediate A1 A2 B1 B2 C1 Rank #3,691 most common How often once every 60,000 words Level B1.2 words 2,801 to 4,000 Based on'), card(lamp));
 check('hover card: a form names its base word', /Base word gehen, all forms together/.test(card(at('ging'))) && !/Base word/.test(card(at('gehen'))), card(at('ging')));
 check('hover card: basic words above the A1 ranks', /Level A1 basic word, always A1/.test(card(at('desto'))), card(at('desto')));
 // The groups above B2: a word of each rank.

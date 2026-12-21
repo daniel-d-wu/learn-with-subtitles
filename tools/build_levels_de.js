@@ -48,7 +48,7 @@ const fix = (f, b) => { fixed.set(f, b.toLowerCase()); spelled.set(b.toLowerCase
 for (const [f, b] of Object.entries(over.forms)) fix(f, b);
 const functionWords = new Set(Object.keys(over.function_words));
 for (const [b, forms] of Object.entries(over.function_words)) for (const f of [b, ...forms.split(' ').filter(Boolean)]) fix(f, b);
-const asWord = new Set(over.words), noLevel = new Set(over.no_level);
+const asWord = new Set(over.words), noLevel = new Set([...over.no_level, ...(over.fillers || [])]);   // fillers: äh, ähm, hm …
 
 const isOwn = u => !!u[2], isName = u => u[1] === 'name';
 const usesOf = k => (entries.get(k) || []).filter(u => !isName(u));

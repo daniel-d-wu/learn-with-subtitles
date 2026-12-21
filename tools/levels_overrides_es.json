@@ -31,6 +31,8 @@
     "gana": "ganar", "muestra": "mostrar", "paro": "parar", "paros": "paro", "comida": "comida", "comidas": "comida" },
   "_words": "Words that stay a word of their own.",
   "words": ["fe", "fase", "gracias", "casa", "cosa", "mayor", "menor", "mejor", "peor", "tía"],
+  "_fillers": "Filled pauses and hesitation sounds: common in speech, but not words to learn. No level. (eh stays: also a tag, ¿eh?)",
+  "fillers": ["em", "ehm", "ehh", "mm", "mmm", "hm", "hmm", "mhm", "mh"],
   "_no_level": "Names, letters and abbreviations that the dictionary also lists as a word.",
   "no_level": ["james", "paul", "martin", "robin", "ross", "carter", "leon", "simon", "diaz", "inter", "harry", "jack", "george", "asia", "castilla", "turquía", "turquia", "paris", "africa", "maria", "mari", "morelos", "newton"]
 }

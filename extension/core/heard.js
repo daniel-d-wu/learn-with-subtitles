@@ -82,5 +82,14 @@
       return { day: d.day, lang: d.lang, content_id: d.content_id, last: d.last, lines };
     });
   }
-  g.LombHeard = { recorder, stored, perDay, trackOf, langOf, NEW_RULE, OLD_RULE };
+  // The words of a subtitle line, the same everywhere: the YouTube page (overlay, sidebar, lookups), the reading chooser
+  // (core/reading.js: "which word of the line" must match the page) and the dashboard (All words).
+  // Abbreviations with dots stay one word (before v0.26.3 "z.B." was "z" and "B"): letters and dots without spaces
+  // ("z.B.", "d.h.", "u.a.", "i.d.R.", "EE.UU."), or two single letters (or doubled capitals) with a space ("z. B.", "d. h.",
+  // "EE. UU."). A single word with a dot ("usw.", "bzw.") stays a word without it: its dot can also end a sentence.
+  const ABBR = '(?:\\p{L}{1,3}\\.){2,}|(?:\\p{L}|\\p{Lu}{2})\\.\\s(?:\\p{L}|\\p{Lu}{2})\\.';
+  const WORD_RE = new RegExp(ABBR + '|[\\p{L}\\p{M}][\\p{L}\\p{M}\'’\\-]*', 'gu');
+  const words = text => [...String(text || '').matchAll(WORD_RE)].map(m => m[0]);
+  const wordKey = w => String(w).toLowerCase().replace(/\s+/g, '');      // "z. B." and "z.B." are one word
+  g.LombHeard = { recorder, stored, perDay, trackOf, langOf, NEW_RULE, OLD_RULE, ABBR, WORD_RE, words, wordKey };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

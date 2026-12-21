@@ -40,7 +40,7 @@ const fixed = new Map();                                   // by hand: form -> b
 for (const [f, b] of Object.entries(over.forms)) fixed.set(f, b);
 const functionWords = new Set(Object.keys(over.function_words));
 for (const [b, forms] of Object.entries(over.function_words)) for (const f of [b, ...forms.split(' ').filter(Boolean)]) fixed.set(f, b);
-const noLevel = new Set(over.no_level), asWord = new Set(over.words);
+const noLevel = new Set([...over.no_level, ...(over.fillers || [])]), asWord = new Set(over.words);   // fillers: mm, ehm …
 
 const isName = u => u[1] === 'name', usesOf = k => (entries.get(k) || []).filter(u => !isName(u));
 const isOwn = u => !!u[2] && !u[4];                        // cafecito (made from café) is not a base word

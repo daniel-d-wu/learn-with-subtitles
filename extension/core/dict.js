@@ -348,7 +348,7 @@
     async function lookup(lang, word, line, inner, max = MAX_USES) {
       const idx = await getIndex(lang);
       if (!idx) return { available: false };
-      const shown = String(word || '').replace(/^[-'’"„“]+|[-'’"“”]+$/g, '');
+      const shown = String(word || '').replace(/^[-'’"„“]+|[-'’"“”]+$/g, '').replace(/^(?:\p{L}{1,5}\.\s*)+$/u, m => m.replace(/\s+/g, ''));   // "z. B." = "z.B."
       if (!shown) return { available: true, found: false };
       // Capitalized after other words in its sentence ("ich bin zu Hause"), not at a sentence start.
       const at = line ? String(line).search(new RegExp(`(^|[^\\p{L}])${shown.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'u')) : -1;

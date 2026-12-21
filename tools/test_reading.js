@@ -40,6 +40,10 @@ const show = u => u ? `${u.pos}${u.gender ? ' ' + u.gender : ''} ${u.base ? u.ba
 
 // [lang, word, line, ctx, the first reading shown must contain this]
 const CASES = [
+  // Dan, 2026-12-21: "buchen" in "keinen Flug buchen" is the verb (book), not the adjective (beech).
+  ['de', 'buchen', 'keinen Flug buchen, keinen Hotel buchen', {}, 'book'],
+  ['de', 'buchen', 'Wir mussten keinen Flug buchen und kein Hotel buchen.', {}, 'book'],
+  ['de', 'buchen', 'Ich will ein Zimmer buchen.', {}, 'book'],
   // Dan's case: "Wiedersehen" alone is goodbye, not a reunion.
   ['de', 'Wiedersehen', 'Wiedersehen!', {}, 'goodbye'],
   ['de', 'Wiedersehen', 'Tschüss, Wiedersehen.', {}, 'goodbye'],

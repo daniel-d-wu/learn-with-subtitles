@@ -38,6 +38,7 @@
     infinitive: 1,       // "zu" + -en, "para" + -ar: a verb
     clauseEnd: 1,        // German: an infinitive or participle at the end of a clause with a modal, haben or werden: a verb
     clauseEndSein: 0.5,  // the same with sein, where it is often an adjective ("ist bekannt")
+    objectInf: 1,        // German: a lowercase -en word ending its clause right after a noun ("keinen Flug buchen"): a verb
     prep: 1.5,           // after a preposition: not a verb
     imperative: 1.5,     // a command form that is not first in its clause
   };
@@ -90,8 +91,10 @@
     let c = i;
     while (c > 0 && !BOUNDARY.test(gap(toks[c - 1].e, toks[c].s))) c--;
     const tok = toks[i].w;
+    // The word before, as written, when it is not the first of its sentence (where every word is capitalized).
+    const prevAsWritten = prev !== null && !(i - 1 === 0 || SENTENCE.test(i > 1 ? gap(toks[i - 2].e, toks[i - 1].s) : '')) ? toks[i - 1].w : null;
     return {
-      tok, prev, next, clause: toks.slice(c, i).map(t => lc(t.w)), first: c === i,
+      tok, prev, next, prevAsWritten, clause: toks.slice(c, i).map(t => lc(t.w)), first: c === i,
       start: i === 0 || SENTENCE.test(before) || (c === i && /["„“«]/.test(before)),
       alone: prev === null && next === null,
       lower: tok === tok.toLowerCase(),
@@ -120,6 +123,9 @@
       const verbShape = /en$/.test(x.tok) || /^(\p{L}{0,6})?ge\p{L}{2,}(t|en)$/u.test(x.tok) || /iert$/.test(x.tok);
       if (x.lower && !x.next && verbShape && x.clause.some(w => DE.aux.has(w))) add('clause end', 'V', W.clauseEnd);
       else if (x.lower && !x.next && verbShape && x.clause.some(w => DE.sein.has(w))) add('clause end', 'V', W.clauseEndSein);
+      // An object noun, then an infinitive at the end of the clause ("keinen Flug buchen", "ein Hotel buchen"). German nouns are
+      // capitalized; an adjective after its noun would need sein first (caught above). The clause also ends at "und", "oder", …
+      if (x.lower && (!x.next || DE.conj.has(lc(x.next))) && /en$/.test(x.tok) && x.prevAsWritten && /^\p{Lu}/u.test(x.prevAsWritten) && !x.clause.some(w => DE.sein.has(w))) add('object + infinitive', 'V', W.objectInf);
     }
     if (lang === 'es') {
       const p = x.prev, E = ES();

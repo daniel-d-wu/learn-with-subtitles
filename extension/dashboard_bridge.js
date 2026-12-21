@@ -77,20 +77,26 @@
   const okWord = (lang, word) => LombMyLevel.canLearn(lang) && typeof word === 'string' && word.length > 0 && word.length <= 80;
   const okGroup = group => LombLevels.GROUPS.includes(group);
   const ask = msg => new Promise(done => { setTimeout(() => done(null), 15000); chrome.runtime.sendMessage(msg, r => done(chrome.runtime.lastError ? null : r)); });
-  // The offline dictionary's answer for a word, as the word box reads it (core/saved.js).
-  const lookup = async (lang, word) => { const r = await ask({ type: 'dict', lang, word }); return r && r.found && r.uses && r.uses.length ? LombSaved.fromOffline(r) : r; };
+  // The offline dictionary's answer for a word, as the word box reads it (core/saved.js). With the line it was heard in and
+  // its place there (at = word index), the reading that fits the line comes first: "keinen Flug buchen" = book, not beech.
+  const okLine = line => typeof line === 'string' ? line.slice(0, 600) : '';
+  const lookup = async (lang, word, line, at) => {
+    const r = await ask({ type: 'dict', lang, word, line: okLine(line), at: Number.isInteger(at) && at >= 0 ? at : null });
+    return r && r.found && r.uses && r.uses.length ? LombSaved.fromOffline(r) : r;
+  };
 
-  // The meaning of each word, as the word box shows it (same dictionary, same language).
-  const meant = new Map();                    // lang|word|native -> fields
+  // The meaning of each word in the line it was heard in, as the word box shows it (same dictionary, same language).
+  // words: [{ word, line, at }] -> { __lomb: 'meanings', lang, items: [{ word, line, fields }] }
+  const meant = new Map();                    // lang|word|line|at|native -> fields
   async function meanings(lang, words) {
     if (!LombMyLevel.canLearn(lang) || !Array.isArray(words)) return;
-    const native = LombI18n.nativeOf((await chrome.storage.local.get('settings')).settings, navigator.language), items = {};
-    const todo = words.filter(w => okWord(lang, w)).slice(0, 300);
+    const native = LombI18n.nativeOf((await chrome.storage.local.get('settings')).settings, navigator.language), items = [];
+    const todo = words.filter(w => w && okWord(lang, w.word)).slice(0, 300);
     for (let i = 0; i < todo.length; i += 4) {
-      await Promise.all(todo.slice(i, i + 4).map(async w => {
-        const k = [lang, w, native].join('|');
-        if (!meant.has(k)) { const res = await lookup(lang, w); if (res) meant.set(k, LombSaved.fieldsOf(res, native)); }
-        items[w] = meant.get(k) || null;
+      await Promise.all(todo.slice(i, i + 4).map(async ({ word, line, at }) => {
+        const k = [lang, word, okLine(line), at, native].join('|');
+        if (!meant.has(k)) { const res = await lookup(lang, word, line, at); if (res) meant.set(k, LombSaved.fieldsOf(res, native)); }
+        items.push({ word, line: okLine(line), fields: meant.get(k) || null });
       }));
     }
     post({ __lomb: 'meanings', lang, items });
@@ -113,7 +119,7 @@
     if (m.answer === 'later') out.later = Object.assign({}, st.later, { [key]: { at, level } });
     if (m.answer === 'save') {
       const native = LombI18n.nativeOf(st.settings, navigator.language);
-      const res = await lookup(lang, word);
+      const res = await lookup(lang, word, m.line, m.at);
       const item = Object.assign({ text: word, words: [word], lang, phrase: false, meaning_lang: 'en' }, LombSaved.fieldsOf(res, native));
       const vid = typeof m.vid === 'string' ? m.vid.slice(0, 40) : null;
       const occ = { t: at, source: 'suggested', content_id: vid ? 'youtube:' + vid : null, vid, title: String(m.title || '').slice(0, 300), exp_id: null,

@@ -255,7 +255,9 @@
   function nounParts(f, text) {
     const lang = f && f.lang, noun = text || (f && f.text);
     if (!f || !articleOf(f.gender, lang)) return { article: '', note: '', cls: '' };
-    const cls = /^[mfn]$/.test(f.gender) ? 'lomb-g-' + f.gender : 'lomb-g-x';     // x: two genders, plural-only
+    // Two genders (der/das Mittag): the color of the first one (Dan, 2026-12-21; gray before v0.28.1). x (gray): plural-only (die Leute).
+    const first = String(f.gender).split('|')[0];
+    const cls = /^[mfn]$/.test(first) ? 'lomb-g-' + first : 'lomb-g-x';
     const base = f.noun_base ? `${articleOf(f.gender, lang, f.noun_base)} ${f.noun_base}` : '';
     if (f.noun_form === 'plural') return { article: articleOf(f.gender, lang, '', true), note: base && t('form.nounPlural', { noun: base }), cls };
     if (MADE_FROM[f.noun_form]) return { article: articleOf(f.gender, lang, noun), note: base && t(MADE_FROM[f.noun_form], { noun: base }), cls };

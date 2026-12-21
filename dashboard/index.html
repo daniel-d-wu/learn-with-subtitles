@@ -8,7 +8,7 @@
   :root {
     --bg: #f7f7f5; --card: #fff; --ink: #1d1d1b; --muted: #6b6b66; --line: #e4e4df;
     --accent: #e8590c; --accent-soft: #fff1e6; --star: #f59f00;
-    --g-m: #2563eb; --g-f: #dc2626; --g-n: #15803d; --g-x: #6b7280;   /* der, die, das, two genders / plural-only */
+    --g-m: #2563eb; --g-f: #dc2626; --g-n: #15803d; --g-x: #6b7280;   /* der, die, das, plural-only (two genders: the first one's color) */
   }
   @media (prefers-color-scheme: dark) {
     :root { --bg: #161615; --card: #1f1f1d; --ink: #ecece8; --muted: #9a9a93; --line: #33332f;
@@ -582,7 +582,10 @@
   // (known, later). Each card's meaning comes from the extension (dashboard_bridge.js), for the cards shown.
   let sug = { known: {}, later: {} }, fileSug = { known: {}, later: {} }, canAnswer = false;
   const answers = () => source && source.key === 'd.live' ? sug : fileSug;
-  const sugMeaning = new Map(), sugAsked = new Set(), sugSeen = new Set();     // word key -> fields (null: not in the dictionary)
+  const sugMeaning = new Map(), sugAsked = new Set(), sugSeen = new Set();     // meaning key -> fields (null: not in the dictionary)
+  // A word's meaning is looked up in the line it was heard in (the reading that fits it first), so it is kept per word and line.
+  const meanKey = (lang, word, line) => LombSuggest.wordKey(lang, word) + '\n' + String(line || '').slice(0, 600);
+  const atOf = w => LombHeard.words(w.line).findIndex(x => LombHeard.wordKey(x) === LombHeard.wordKey(w.form));
   let sugMemo = null;
   function suggestions() {
     const lang = V.lang, level = LombMyLevel.myLevelFor(lang), list = levelLists[lang] || null, a = answers();
@@ -610,13 +613,13 @@
     askMeanings(lang);
     markSeen(lang);
   }
-  const sugMean = (w, lang) => !sugMeaning.has(w.key) ? '…' : sugMeaning.get(w.key) ? LombSaved.meaningHtml(Object.assign({ text: w.word, lang }, sugMeaning.get(w.key))) || '–' : '–';
+  const sugMean = (w, lang) => { const k = meanKey(lang, w.word, w.line), f = sugMeaning.get(k); return !sugMeaning.has(k) ? '…' : f ? LombSaved.meaningHtml(Object.assign({ text: w.word, lang }, f)) || '–' : '–'; };
   function sugCard(v, w, vi, wi) {
     const noun = wordNoun({ lang: v.lang, lower: w.word.toLowerCase(), display: w.word, inside: true });
     const at = Math.max(0, Math.floor(w.s - 2));
     return `<div class="sug-card" data-word="${esc(w.word)}">
       <div class="sug-top"><span class="sug-word">${LombSaved.nounHtml(w.word, noun, true)}</span>${LombLevels.badge(w.level)}</div>
-      <div class="sug-mean${sugMeaning.has(w.key) ? '' : ' wait'}" data-mean="${esc(w.key)}">${sugMean(w, v.lang)}</div>
+      <div class="sug-mean${sugMeaning.has(meanKey(v.lang, w.word, w.line)) ? '' : ' wait'}" data-v="${vi}" data-w="${wi}">${sugMean(w, v.lang)}</div>
       <div class="sug-line">${highlight(w.line, w.form)} <a href="${esc(LombSuggest.linkOf(v.vid, w.s))}" target="_blank" rel="noopener">▶ ${esc(t('d.sugWatch', { time: clock(at) }))}</a></div>` +
       (canAnswer ? `<div class="sug-btns"><button class="btn save" data-ans="save" data-v="${vi}" data-w="${wi}">${esc(t('d.sugSave'))}</button>` +
         `<button class="btn" data-ans="known" data-v="${vi}" data-w="${wi}">${esc(t('d.sugKnow'))}</button>` +
@@ -625,7 +628,10 @@
   function askMeanings(lang) {
     if (!canAnswer) return;
     const words = [];
-    for (const v of sugShown) for (const w of v.words) if (!sugMeaning.has(w.key) && !sugAsked.has(w.key)) { sugAsked.add(w.key); words.push(w.word); }
+    for (const v of sugShown) for (const w of v.words) {
+      const k = meanKey(lang, w.word, w.line);
+      if (!sugMeaning.has(k) && !sugAsked.has(k)) { sugAsked.add(k); words.push({ word: w.word, line: w.line, at: atOf(w) }); }
+    }
     for (let i = 0; i < words.length; i += 300) window.postMessage({ __lomb: 'meanings', lang, words: words.slice(i, i + 300) }, location.origin);
   }
   function markSeen(lang) {                    // the "shown" count per level group (core/suggest.js)
@@ -635,12 +641,10 @@
     if (Object.keys(words).length) window.postMessage({ __lomb: 'seen', lang, words }, location.origin);
   }
   function gotMeanings(lang, items) {
-    for (const [word, f] of Object.entries(items || {})) sugMeaning.set(LombSuggest.wordKey(lang, word), f || null);
+    for (const it of Array.isArray(items) ? items : []) if (it && it.word) sugMeaning.set(meanKey(lang, it.word, it.line), it.fields || null);
     for (const el of $('sug').querySelectorAll('.sug-mean.wait')) {
-      const k = el.dataset.mean;
-      if (!sugMeaning.has(k)) continue;
-      const w = sugShown.flatMap(v => v.words).find(x => x.key === k);
-      if (w) { el.innerHTML = sugMean(w, V.lang); el.classList.remove('wait'); }
+      const v = sugShown[Number(el.dataset.v)], w = v && v.words[Number(el.dataset.w)];
+      if (w && sugMeaning.has(meanKey(v.lang, w.word, w.line))) { el.innerHTML = sugMean(w, v.lang); el.classList.remove('wait'); }
     }
   }
   $('sug').addEventListener('click', e => {
@@ -650,7 +654,7 @@
     const v = sugShown[Number(b.dataset.v)], w = v && v.words[Number(b.dataset.w)];
     if (!w) return;
     b.closest('.sug-card').classList.add('gone');
-    window.postMessage({ __lomb: 'answer', answer: b.dataset.ans, lang: v.lang, word: w.word, level: w.level.group, line: w.line, s: w.s, vid: v.vid, title: v.title }, location.origin);
+    window.postMessage({ __lomb: 'answer', answer: b.dataset.ans, lang: v.lang, word: w.word, level: w.level.group, line: w.line, at: atOf(w), s: w.s, vid: v.vid, title: v.title }, location.origin);
   });
   // All words: the "Known" mark of a word answered "I know it" (by its base word); a click removes it.
   function knownTag(w) {

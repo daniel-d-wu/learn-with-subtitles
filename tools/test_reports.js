@@ -50,6 +50,7 @@ check('add: at most MAX, the oldest go', Object.keys(big).length === R.MAX && !b
 
 // reasons, and finding a word's reports again (the flag that is on)
 check('make: reason kept, an odd one dropped', R.make({ lang: 'de', word: 'x', reason: 'not_word' }).reason === 'not_word' && R.make({ lang: 'de', word: 'x', reason: 'bad' }).reason === null, null);
+check('reasons: no definition is one, second in the row', R.REASONS.join() === 'definition,no_definition,not_word,other' && R.setReason(map, 'rep-000001', 'no_definition')['rep-000001'].reason === 'no_definition', R.REASONS);
 check('setReason, and taken back', R.setReason(map, 'rep-000001', 'definition')['rep-000001'].reason === 'definition' && R.setReason(map, 'rep-000001', null)['rep-000001'].reason === null, null);
 check('setReason: unknown id changes nothing', R.setReason(map, 'nope-0000', 'other') === map, null);
 check('ofWord: capitals do not matter, the language does', R.ofWord(map, 'de', 'Buchen').length === 1 && R.ofWord(map, 'es', 'buchen').length === 0, null);

@@ -229,6 +229,7 @@
     'box.unflag': ['Unflag', 'Nicht mehr melden', 'Desmarcar'],
     'box.unflagged': ['Report removed.', 'Meldung entfernt.', 'Informe eliminado.'],
     'rep.definition': ['Wrong definition', 'Falsche Bedeutung', 'Definición incorrecta'],
+    'rep.no_definition': ['No definition', 'Keine Bedeutung', 'Sin definición'],
     'rep.not_word': ['Not a real word', 'Kein echtes Wort', 'No es una palabra real'],
     'rep.other': ['Other', 'Etwas anderes', 'Otro'],
     'box.reportHint': ['Note (optional), e.g. here it means “book”', 'Notiz (optional), z. B. hier heißt es „book“', 'Nota (opcional), p. ej. aquí significa “book”'],

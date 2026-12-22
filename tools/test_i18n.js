@@ -28,10 +28,10 @@ for (const f of files) {
 }
 const known = k => k in STRINGS || `${k}.one` in STRINGS;
 check('every key in the code exists', [...used].filter(k => !known(k)), []);
-// Keys put together at run time: 'pos.' + …, 'tag.' + …, 'csv.' + …, 'slang.' + …, 'lv.' / 'stage.' / 'my.' + level.
+// Keys put together at run time: 'pos.' + …, 'tag.' + …, 'csv.' + …, 'slang.' + …, 'lv.' / 'stage.' / 'my.' + level, 'd.repWhere.' + where.
 const csv = [...read('dashboard/index.html').matchAll(/rows = \[\[([^\]]+)\]/g)].flatMap(m => [...m[1].matchAll(/'(\w+)'/g)].map(x => 'csv.' + x[1]));
 check('every CSV column has a name', csv.filter(k => !(k in STRINGS)), []);
-const built = /^(pos|tag|csv|slang|stage|(lv|my)\.(A|B|C)\d)/;
+const built = /^(pos|tag|csv|slang|stage|(lv|my)\.(A|B|C)\d|d\.repWhere\.)/;
 check('no unused texts', keys.filter(k => !built.test(k) && !used.has(k) && !used.has(k.replace(/\.(one|other)$/, '')) && !['yourLang', 'undo', 'deleted', 'deleteTip', 'unknownLang'].includes(k)), []);
 
 // What a German or Spanish speaker sees.

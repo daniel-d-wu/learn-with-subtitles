@@ -1,0 +1,63 @@
+// Word reports (core/reports.js, since v0.29.0): the record kept for a flagged word, and the file for Claude.
+// Run: deno run --allow-read tools/test_reports.js
+import '../extension/core/i18n.js';
+import '../extension/core/lemma_es.js';
+import '../extension/core/saved.js';
+import '../extension/core/reports.js';
+const R = globalThis.LombReports;
+let ok = 0, bad = 0;
+const check = (name, cond, got) => { if (cond) ok++; else { bad++; console.log(`FAIL ${name}   got ${JSON.stringify(got)}`); } };
+const now = new Date('2026-12-21T18:00:00Z');
+
+// make: a clean report from what a page sent
+const res = { found: true, level: { group: 'B1.2' }, uses: [
+  { word: 'buchen', pos: 'adjective', gloss: 'beech', base: null },
+  { word: 'buchen', pos: 'verb', gloss: 'book', base: 'buchen', local: { short: 'reservieren' } }] };
+const shown = R.shownOf(res);
+check('shownOf: readings in order', shown.readings.map(r => r.pos + ':' + r.gloss).join(',') === 'adjective:beech,verb:book', shown.readings);
+check('shownOf: meaning and level', shown.meaning === 'beech' && shown.level === 'B1.2' && !shown.missing, shown);
+check('shownOf: the meaning in the user\'s language kept', shown.readings[1].local === 'reservieren', shown.readings[1]);
+check('shownOf: not found', R.shownOf({ found: false }).missing === true, R.shownOf({ found: false }));
+const live = R.shownOf({ found: true, term: 'gehen', groups: [{ pos: 'verb', defs: [{ text: 'to go' }] }] });
+check('shownOf: live Wiktionary answer', live.meaning === 'to go' && live.readings[0].pos === 'verb', live);
+const rep = R.make({ lang: 'de', word: ' buchen ', where: 'box', line: 'keinen Flug buchen, keinen Hotel buchen', at_word: 2, shown,
+  vid: 'xma-U0r1GsM', title: 'Reise', t: 81.23456, note: 'should be book' }, now, 'rep-000001');
+check('make: fields', rep.id === 'rep-000001' && rep.word === 'buchen' && rep.lang === 'de' && rep.at === now.toISOString() && rep.t === 81.235 && rep.sent === null, rep);
+check('make: shown kept', rep.shown.readings.length === 2 && rep.shown.level === 'B1.2', rep.shown);
+check('make: bad language', R.make({ lang: 'German', word: 'x' }) === null, null);
+check('make: no word', R.make({ lang: 'de', word: '  ' }) === null, null);
+check('make: odd where becomes box', R.make({ lang: 'de', word: 'x', where: 'elsewhere' }, now, 'rep-000002').where === 'box', null);
+const odd = R.make({ lang: 'de', word: 'x', vid: 'javascript:alert(1)', line: 'y'.repeat(5000), note: 'n'.repeat(5000), shown: { readings: 'no' } }, now, 'rep-000003');
+check('make: odd values cleaned', odd.vid === null && odd.line.length === 600 && odd.note.length === 1000 && odd.shown.readings.length === 0, [odd.vid, odd.line.length, odd.note.length]);
+check('make: Undo keeps the id and sent date', R.make(Object.assign({}, rep, { sent: '2026-12-21T19:00:00Z' }), now).id === 'rep-000001' &&
+  R.make(Object.assign({}, rep, { sent: '2026-12-21T19:00:00Z' }), now).sent === '2026-12-21T19:00:00Z', null);
+check('make: a new id when none', /^[\w-]{6,}$/.test(R.make({ lang: 'de', word: 'x' }, now).id), null);
+
+// the map
+let map = R.add({}, rep);
+map = R.add(map, R.make({ lang: 'es', word: 'banco', where: 'suggested' }, new Date('2026-12-21T19:00:00Z'), 'rep-000004'));
+check('list: newest first', R.list(map).map(r => r.id).join() === 'rep-000004,rep-000001', R.list(map).map(r => r.id));
+map = R.setNote(map, 'rep-000004', 'here it is the bench');
+check('setNote', map['rep-000004'].note === 'here it is the bench', map['rep-000004']);
+check('setNote: unknown id changes nothing', R.setNote(map, 'nope-0000', 'x') === map, null);
+map = R.markSent(map, ['rep-000001'], '2026-12-21T20:00:00Z');
+check('markSent', map['rep-000001'].sent === '2026-12-21T20:00:00Z' && R.fresh(map).map(r => r.id).join() === 'rep-000004', R.fresh(map));
+check('markSent: a second time keeps the first date', R.markSent(map, ['rep-000001'], '2027-01-01T00:00:00Z')['rep-000001'].sent === '2026-12-21T20:00:00Z', null);
+check('remove', !R.remove(map, 'rep-000004')['rep-000004'] && Object.keys(map).length === 2, null);
+let big = {};
+for (let i = 0; i < R.MAX + 5; i++) big = R.add(big, R.make({ lang: 'de', word: 'w' + i }, new Date(Date.UTC(2026, 0, 1, 0, 0, i)), 'rep-' + String(i).padStart(6, '0')));
+check('add: at most MAX, the oldest go', Object.keys(big).length === R.MAX && !big['rep-000000'] && !!big['rep-' + String(R.MAX + 4).padStart(6, '0')], Object.keys(big).length);
+
+// the file
+const file = R.fileOf(map, { ext: '0.29.0', native: 'en' }, now);
+check('file: format', file.format === 'lomb-reports' && file.version === 1 && file.extension === '0.29.0' && file.native === 'en' && file.made === now.toISOString(), file);
+check('file: every report, newest first', file.reports.length === 2 && file.reports[0].id === 'rep-000004', file.reports.map(r => r.id));
+check('file name', R.FILE === 'lomb_reports.json', R.FILE);
+
+// shownOfFields: a My Words row or card
+const f = R.shownOfFields({ text: 'Mittag', lang: 'de', short_gloss: 'noon', gloss: 'noon; midday', gender: 'm|n' }, 'B1.2');
+check('shownOfFields', f.meaning === 'noon' && f.gender === 'm|n' && f.level === 'B1.2' && !f.missing, f);
+check('shownOfFields: no meaning', R.shownOfFields({}, null).missing === true, R.shownOfFields({}, null));
+
+console.log(`${ok} passed, ${bad} failed`);
+if (bad) Deno.exit(1);

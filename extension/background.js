@@ -2,7 +2,7 @@
 // Fetches dictionary entries from English Wiktionary for the hover dictionary and the expression (idiom) list.
 // Only builds Wiktionary URLs itself (never fetches an arbitrary URL from a page).
 
-importScripts('core/i18n.js', 'core/heard.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/dict.js', 'core/reading.js', 'core/levels.js', 'core/meanings.js', 'core/my_level.js', 'core/suggest.js');
+importScripts('core/i18n.js', 'core/heard.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/dict.js', 'core/reading.js', 'core/levels.js', 'core/meanings.js', 'core/my_level.js', 'core/suggest.js', 'core/reports.js');
 
 // Offline dictionary (dict/<lang>/, see core/dict.js): files shipped inside the extension, read on demand.
 const dict = LombDict.create(path => fetch(chrome.runtime.getURL('dict/' + path)).then(r => {
@@ -168,7 +168,31 @@ const URLS = {
   },
 };
 
+// Word reports (core/reports.js): only written here, one change at a time. op: add (a new report, or one put back by Undo),
+// note (the user's words), remove, sent (they went into lomb_reports.json).
+let reportQueue = Promise.resolve();
+function reportOp(msg) {
+  const run = async () => {
+    const map = (await chrome.storage.local.get('reports')).reports || {};
+    let next = map, rep = null;
+    if (msg.op === 'add') { rep = LombReports.make(Object.assign({}, msg.report, { ext: chrome.runtime.getManifest().version })); if (!rep) return { ok: false }; next = LombReports.add(map, rep); }
+    else if (msg.op === 'note' && map[msg.id]) next = LombReports.setNote(map, msg.id, msg.note);
+    else if (msg.op === 'remove' && map[msg.id]) { rep = map[msg.id]; next = LombReports.remove(map, msg.id); }
+    else if (msg.op === 'sent' && Array.isArray(msg.ids)) next = LombReports.markSent(map, msg.ids.slice(0, LombReports.MAX), new Date().toISOString());
+    else return { ok: false };
+    await chrome.storage.local.set({ reports: next });
+    return { ok: true, id: rep && rep.id, report: rep };
+  };
+  const p = reportQueue.then(run);
+  reportQueue = p.catch(() => {});
+  return p;
+}
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (msg && msg.type === 'report' && ['add', 'note', 'remove', 'sent'].includes(msg.op)) {
+    reportOp(msg).then(sendResponse).catch(e => sendResponse({ ok: false, error: String(e) }));
+    return true;
+  }
   if (msg && msg.type === 'fillGenders') {     // the page redraws when the records change (storage.onChanged)
     migrate().then(() => sendResponse({ ok: true }));
     return true;

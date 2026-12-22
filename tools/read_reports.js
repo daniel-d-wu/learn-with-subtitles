@@ -1,5 +1,5 @@
-// Prints the word reports from the newest lomb_reports*.json (My Words → Reports → Download reports; core/reports.js),
-// for fixing them. Chrome names a second download "lomb_reports (1).json": the newest file wins.
+// Prints the word reports (core/reports.js) from the newest export of the Lomb popup (Export JSONL: lomb_input_….jsonl), for fixing
+// them. Files from before v0.32.0 (lomb_reports.json, My Words → Reports) are read too; the newest file that has reports wins.
 //   deno run --allow-read --allow-env tools/read_reports.js [folder, default ~/Downloads] [--done=<file>] [--all]
 //   --done=<file>  skip the reports whose id is in that file (a list of handled reports, any format)
 //   --all          also the reports already in the --done file
@@ -10,17 +10,26 @@ const dir = args[0] || `${home}/Downloads`;
 
 const files = [];
 for await (const e of Deno.readDir(dir)) {
-  if (e.isFile && /^lomb_reports(?: \(\d+\))?\.json$/.test(e.name)) files.push({ name: e.name, at: (await Deno.stat(`${dir}/${e.name}`)).mtime });
+  if (e.isFile && /^lomb_(reports|input_[\d-]+_[\d-]+)(?: \(\d+\))?\.jsonl?$/.test(e.name)) files.push({ name: e.name, at: (await Deno.stat(`${dir}/${e.name}`)).mtime });
 }
-if (!files.length) { console.log(`No lomb_reports*.json in ${dir}.`); Deno.exit(0); }
+if (!files.length) { console.log(`No Lomb export in ${dir}.`); Deno.exit(0); }
 files.sort((a, b) => b.at - a.at);
-const file = JSON.parse(await Deno.readTextFile(`${dir}/${files[0].name}`));
-if (file.format !== 'lomb-reports') { console.log(`${files[0].name} is not a Lomb reports file.`); Deno.exit(1); }
+let file = null, name = '', at = null;
+for (const f of files) {
+  const text = await Deno.readTextFile(`${dir}/${f.name}`);
+  let x = null;
+  if (f.name.endsWith('.jsonl')) {
+    const reports = text.split('\n').filter(l => l.startsWith('{"rec":"report"')).map(l => JSON.parse(l));
+    x = { reports, made: f.at.toISOString(), extension: reports[0] ? reports[0].ext : '?', native: '?' };
+  } else { x = JSON.parse(text); if (x.format !== 'lomb-reports') continue; }
+  if (x.reports.length) { file = x; name = f.name; at = f.at; break; }
+}
+if (!file) { console.log(`No reports in the ${files.length} Lomb exports in ${dir}.`); Deno.exit(0); }
 
 let done = new Set();
 if (opt('done')) { try { done = new Set((await Deno.readTextFile(opt('done'))).match(/[\w-]{6,60}/g) || []); } catch { /* no list yet */ } }
 const all = Deno.args.includes('--all'), list = file.reports.filter(r => all || !done.has(r.id));
-console.log(`${files[0].name} (${files[0].at.toISOString().slice(0, 16)}): made ${file.made}, extension ${file.extension}, user language ${file.native}; ` +
+console.log(`${name} (${at.toISOString().slice(0, 16)}): made ${file.made}, extension ${file.extension}, user language ${file.native}; ` +
   `${file.reports.length} reports, ${list.length} to look at${done.size && !all ? ` (${file.reports.length - list.length} already handled)` : ''}.\n`);
 const time = t => t == null ? '' : `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 for (const r of list) {

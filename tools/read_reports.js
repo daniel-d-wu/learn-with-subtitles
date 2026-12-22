@@ -26,6 +26,7 @@ const time = t => t == null ? '' : `${Math.floor(t / 60)}:${String(Math.floor(t 
 for (const r of list) {
   const sh = r.shown || {};
   console.log(`■ ${r.id}  ${r.lang}  "${r.word}"  (${r.where}${sh.level ? ', ' + sh.level : ''}${sh.gender ? ', gender ' + sh.gender : ''})  ${r.at.slice(0, 16)}`);
+  if (r.reason) console.log(`  wrong:  ${{ definition: 'wrong definition', not_word: 'not a real word', other: 'other' }[r.reason] || r.reason}`);
   if (r.note) console.log(`  note:   ${r.note}`);
   if (sh.readings && sh.readings.length) sh.readings.forEach((x, i) => console.log(`  ${i ? '      ' : 'shown:'}  ${i + 1}. ${x.pos}: ${x.gloss}${x.base ? ` (base ${x.base})` : ''}${x.gender ? ` [${x.gender}]` : ''}${x.local ? ` · ${x.local}` : ''}`));
   else console.log(`  shown:  ${sh.missing ? '(not in the dictionary)' : sh.meaning || '–'}`);

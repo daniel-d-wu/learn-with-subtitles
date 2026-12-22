@@ -17,6 +17,15 @@
   const origFetch = window.fetch;
   const isTimedText = u => typeof u === 'string' && u.includes('/api/timedtext');
   const abs = u => { try { return new URL(u, location.href).href; } catch (e) { return String(u); } };
+  // The subtitle files seen for the current video. The player loads a track once: asked again for the track that is already on, it
+  // sends nothing. So a late or new copy of youtube.js gets the file from here (since v0.31.0).
+  let got = [], asks = { vid: null, n: 0 };
+  function captured(url, body) {
+    url = abs(url);
+    const q = new URL(url).searchParams, vid = q.get('v');
+    if (body && !q.get('tlang')) got = got.filter(x => x.vid === vid && x.url !== url).concat({ vid, url, body }).slice(-6);
+    post({ type: 'timedtext', url, body });
+  }
   const post = msg => window.postMessage(Object.assign({ [TAG]: true }, msg), '*');
 
   // --- 1a. fetch ---
@@ -26,7 +35,7 @@
       const url = typeof input === 'string' ? input : (input && input.url) || String(input);
       if (isTimedText(url)) {
         p.then(res => res.clone().text())
-          .then(body => post({ type: 'timedtext', url: abs(url), body }))
+          .then(body => captured(url, body))
           .catch(() => {});
       }
     } catch (e) { /* never break the page */ }
@@ -51,7 +60,7 @@
             else if (this.responseType === 'arraybuffer') body = new TextDecoder().decode(this.response);
             else if (this.responseType === 'json') body = JSON.stringify(this.response);
             else if (typeof this.response === 'string') body = this.response;
-            post({ type: 'timedtext', url: abs(url), body });
+            captured(url, body);
           } catch (e) {}
         });
       }
@@ -95,6 +104,9 @@
       type: 'tracks', vid, status: 'ok', spoken,
       chosen: { lang: t.languageCode, kind: t.kind === 'asr' ? 'asr' : 'manual' },
     });
+    asks = { vid, n: asks.vid === vid ? asks.n + 1 : 1 };
+    const have = got.filter(x => x.vid === vid);
+    for (const x of have) post({ type: 'timedtext', url: x.url, body: x.body });
     if (select === false) return;          // logging only: don't change the player's captions
     try { if (p.loadModule) p.loadModule('captions'); } catch (e) {}
     try {
@@ -103,6 +115,8 @@
       const list = (p.getOption && p.getOption('captions', 'tracklist')) || [];
       const match = list.find(x => x.languageCode === t.languageCode && (x.kind || '') === (t.kind || ''));
       if (match) target = match;
+      // Still no file after a few seconds although the track is on: switch it off and on once, so the player loads it again.
+      if (!have.length && asks.n % 4 === 0) p.setOption('captions', 'track', {});
       p.setOption('captions', 'track', target);
     } catch (e) {}
   }

@@ -91,5 +91,15 @@
   const WORD_RE = new RegExp(ABBR + '|[\\p{L}\\p{M}][\\p{L}\\p{M}\'’\\-]*', 'gu');
   const words = text => [...String(text || '').matchAll(WORD_RE)].map(m => m[0]);
   const wordKey = w => String(w).toLowerCase().replace(/\s+/g, '');      // "z. B." and "z.B." are one word
-  g.LombHeard = { recorder, stored, perDay, trackOf, langOf, NEW_RULE, OLD_RULE, ABBR, WORD_RE, words, wordKey };
+  // The same words with what their capital says in German: noun = true (a capital inside a sentence: "der Grad"), false (lower
+  // case: "grad"), or null (a sentence start, or a line in capitals: it can be either).
+  const INSIDE = /[\p{L}\p{N},;]["“”»)]*\s+["„“»(]*$/u;       // the text before a word: not a sentence start
+  function tokens(text) {
+    const s = String(text || ''), shout = s === s.toUpperCase();
+    return [...s.matchAll(WORD_RE)].map(m => {
+      const word = m[0], first = word[0];
+      return { word, noun: first === first.toLowerCase() ? false : !shout && INSIDE.test(s.slice(0, m.index)) ? true : null };
+    });
+  }
+  g.LombHeard = { recorder, stored, perDay, trackOf, langOf, NEW_RULE, OLD_RULE, ABBR, WORD_RE, INSIDE, words, tokens, wordKey };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

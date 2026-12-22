@@ -28,25 +28,25 @@ for (const f of files) {
 }
 const known = k => k in STRINGS || `${k}.one` in STRINGS;
 check('every key in the code exists', [...used].filter(k => !known(k)), []);
-// Keys put together at run time: 'pos.' + …, 'tag.' + …, 'csv.' + …, 'slang.' + …, 'lv.' / 'stage.' / 'my.' + level, 'd.repWhere.' + where.
+// Keys put together at run time: 'pos.' + …, 'tag.' + …, 'csv.' + …, 'slang.' + …, 'tier.' / 'freq.' + tier, 'rep.' + reason, 'd.repWhere.' + where.
 const csv = [...read('dashboard/index.html').matchAll(/rows = \[\[([^\]]+)\]/g)].flatMap(m => [...m[1].matchAll(/'(\w+)'/g)].map(x => 'csv.' + x[1]));
 check('every CSV column has a name', csv.filter(k => !(k in STRINGS)), []);
-const built = /^(pos|tag|csv|slang|stage|(lv|my)\.(A|B|C)\d|d\.repWhere\.)/;
+const built = /^(pos|tag|csv|slang|rep|tier|freq|d\.repWhere)\./;
 check('no unused texts', keys.filter(k => !built.test(k) && !used.has(k) && !used.has(k.replace(/\.(one|other)$/, '')) && !['yourLang', 'undo', 'deleted', 'deleteTip', 'unknownLang'].includes(k)), []);
 
 // What a German or Spanish speaker sees.
 const { formNote, meaningHtml, nounHtml } = globalThis.LombSaved, { cardHtml, title } = globalThis.LombLevels;
 const ging = { text: 'ging', base: 'gehen', form_tag: 'past' }, haus = { text: 'Häuser', gender: 'n', noun_form: 'plural', noun_base: 'Haus' };
-const fange = { text: 'fange', base: 'anfangen', form_tag: 'with “an”' }, level = { group: 'B1.2', band: 'B1', base: 'Lampe', rank: 3695, zipf: 4.23, source: 'rank', from: 2801, to: 4000 };
+const fange = { text: 'fange', base: 'anfangen', form_tag: 'with “an”' }, level = { group: '3.2', band: '3', base: 'Lampe', rank: 3695, zipf: 4.23, source: 'rank', from: 2801, to: 4000 };
 const seen = lang => { I.setLang(lang); return [formNote(ging), formNote(haus), formNote(fange), formNote({ text: 'gehst', base: 'gehen' }), title(level),
-  meaningHtml({ parts: [{ word: 'a', gloss: 'x' }, { word: 'b', gloss: 'y' }] }).replace(/<[^>]+>/g, ''), cardHtml(level).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').split(' A1 A2')[0].trim(),
+  meaningHtml({ parts: [{ word: 'a', gloss: 'x' }, { word: 'b', gloss: 'y' }] }).replace(/<[^>]+>/g, ''), cardHtml(level).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').split(/ (Rank|Rang|Puesto) /)[0].trim(),
   I.num(1234), I.num(12345.6), I.date('2026-12-19'), I.langName('de-DE'), I.langName(''), I.tn('d.times', 1), I.tn('d.times', 1200), I.pos('Noun'), I.pos('suffix')]; };
-check('English', seen('en'), ['past of gehen', 'pl. of das Haus', 'form of anfangen (with “an”)', 'form of gehen', 'B1.2 · rank 3,695', 'x + y literal',
-  'B1.2 Fairly common typically learned at: Intermediate', '1,234', '12,346', '2026-12-19', 'German', 'Unknown language', '1 time', '1,200 times', 'noun', 'suffix']);
-check('Deutsch', seen('de'), ['Präteritum von gehen', 'Pl. von „das Haus“', 'Form von anfangen (mit „an“)', 'Form von gehen', 'B1.2 · Rang 3.695', 'x + y wörtlich',
-  'B1.2 Ziemlich häufig typische Lernstufe: Mittelstufe', '1.234', '12.346', '19.12.2026', 'Deutsch', 'Unbekannte Sprache', '1-mal', '1.200-mal', 'Substantiv', 'suffix']);
-check('Español', seen('es'), ['pasado de gehen', 'pl. de das Haus', 'forma de anfangen (con «an»)', 'forma de gehen', 'B1.2 · puesto 3695', 'x + y literal',
-  'B1.2 Bastante común se suele aprender en el nivel: Intermedio', '1234', '12.346', '19/12/2026', 'Alemán', 'Idioma desconocido', '1 vez', '1200 veces', 'sustantivo', 'suffix']);
+check('English', seen('en'), ['past of gehen', 'pl. of das Haus', 'form of anfangen (with “an”)', 'form of gehen', 'Fairly common · rank 3,695', 'x + y literal',
+  'Fairly common', '1,234', '12,346', '2026-12-19', 'German', 'Unknown language', '1 time', '1,200 times', 'noun', 'suffix']);
+check('Deutsch', seen('de'), ['Präteritum von gehen', 'Pl. von „das Haus“', 'Form von anfangen (mit „an“)', 'Form von gehen', 'Ziemlich häufig · Rang 3.695', 'x + y wörtlich',
+  'Ziemlich häufig', '1.234', '12.346', '19.12.2026', 'Deutsch', 'Unbekannte Sprache', '1-mal', '1.200-mal', 'Substantiv', 'suffix']);
+check('Español', seen('es'), ['pasado de gehen', 'pl. de das Haus', 'forma de anfangen (con «an»)', 'forma de gehen', 'Bastante común · puesto 3695', 'x + y literal',
+  'Bastante común', '1234', '12.346', '19/12/2026', 'Alemán', 'Idioma desconocido', '1 vez', '1200 veces', 'sustantivo', 'suffix']);
 check('a noun is colored the same in every language', nounHtml('Haus', { gender: 'n' }), '<span class="lomb-g lomb-g-n">das Haus</span>');
 
 // The user's language from stored settings and the browser.

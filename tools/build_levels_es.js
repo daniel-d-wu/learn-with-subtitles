@@ -117,7 +117,7 @@ do {
 
 // ---------- rank and group ----------
 const ranked = [...mass].filter(([b, m]) => m > 0 && (ownPos(b).size || fixed.has(b))).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-const groupOf = (b, rank) => functionWords.has(b) ? 'A1' : BAND_CUTOFFS.find(([, max]) => max == null || rank <= max)[0];
+const groupOf = (b, rank) => functionWords.has(b) ? BAND_CUTOFFS[0][0] : BAND_CUTOFFS.find(([, max]) => max == null || rank <= max)[0];
 const info = new Map(ranked.map(([b, m], i) => [b, { rank: i + 1, zipf: Math.round((Math.log10(m) + 9) * 100) / 100, group: groupOf(b, i + 1) }]));
 const forms = {}, bases = {}, none = [];
 for (const k of [...new Set([...entries.keys(), ...byRule.keys(), ...fixed.keys()])].sort()) {
@@ -133,7 +133,7 @@ const data = {
   version: 1, lang: 'es', source: 'wordfreq (Robyn Speer), large Spanish list, snapshot to about 2021; base words from English Wiktionary via kaikki.org',
   license: 'CC BY-SA 4.0', cutoffs: BAND_CUTOFFS, forms, bases, none,
 };
-applyGuards(data, over);                                   // everyday words at most A1/A2, foreign words without a level
+applyGuards(data, over);                                   // everyday words at most Tier 1/2, foreign words without a level
 const out = JSON.stringify(data);
 Deno.writeTextFileSync(new URL('dashboard/data/levels_es.json', ROOT), out);
 Deno.writeTextFileSync(new URL('extension/dict/levels_es.json', ROOT), out);

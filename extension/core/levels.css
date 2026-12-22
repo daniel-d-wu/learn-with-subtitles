@@ -18,12 +18,12 @@
 .lomb-lvtip-head { display: flex; align-items: center; gap: 13px; }
 .lomb-lvtip-big { flex: none; min-width: 58px; padding: 9px 11px; box-sizing: border-box; border-radius: 14px; background: var(--ink); color: var(--card);
   font-size: 20px; font-weight: 700; line-height: 1.2; text-align: center; }
-.lomb-lvtip-name { display: block; font-size: 17px; font-weight: 700; line-height: 1.25; }
+.lomb-lvtip-name { display: block; font-size: 20px; font-weight: 700; line-height: 1.25; }
 .lomb-lvtip-sub { display: block; color: var(--soft); font-size: 13px; }
 .lomb-lvtip-est { margin-left: auto; padding: 2px 9px; border: 1px dashed var(--soft); border-radius: 999px; color: var(--soft); font-size: 12px; }
 .lomb-lvtip-scale { display: flex; gap: 4px; margin: 16px 0 14px; }
-.lomb-lvtip-scale span { flex: 1; border-radius: 999px; background: var(--fill); color: var(--soft); font-size: 12px; line-height: 24px; text-align: center; }
-.lomb-lvtip-scale span.on { background: var(--ink); color: var(--card); font-weight: 700; }
+.lomb-lvtip-scale span { flex: 1; border-radius: 999px; background: var(--fill); height: 8px; }
+.lomb-lvtip-scale span.on { background: var(--ink); }
 .lomb-lvtip-gap { height: 14px; }
 .lomb-lvtip-why { margin: 0 0 8px; }
 .lomb-lvtip-row { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-top: 1px solid var(--line); }
@@ -34,3 +34,5 @@
 @media (prefers-reduced-motion: reduce) { .lomb-lvtip { animation: none; } }
 /* Hunt mode: the line in a hunt word's card (since v0.27.0) */
 .lomb-lvtip-hunt { margin: 8px 0 0; padding: 4px 8px; border-radius: 6px; background: rgba(255, 204, 0, 0.28); font-weight: 500; }
+/* The exam tag, a second line under the tier (core/exam.js, since v0.30.0) */
+.lomb-lvtip-exam { display: block; margin-top: 2px; color: var(--soft); font-size: 13px; }

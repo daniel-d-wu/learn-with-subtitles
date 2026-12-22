@@ -2,7 +2,7 @@
 // Fetches dictionary entries from English Wiktionary for the hover dictionary and the expression (idiom) list.
 // Only builds Wiktionary URLs itself (never fetches an arbitrary URL from a page).
 
-importScripts('core/i18n.js', 'core/heard.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/dict.js', 'core/reading.js', 'core/levels.js', 'core/meanings.js', 'core/my_level.js', 'core/suggest.js', 'core/reports.js');
+importScripts('core/i18n.js', 'core/heard.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/dict.js', 'core/reading.js', 'core/levels.js', 'core/meanings.js', 'core/my_level.js', 'core/suggest.js', 'core/reports.js', 'core/exam.js');
 
 // Offline dictionary (dict/<lang>/, see core/dict.js): files shipped inside the extension, read on demand.
 const dict = LombDict.create(path => fetch(chrome.runtime.getURL('dict/' + path)).then(r => {
@@ -18,13 +18,20 @@ function levelsFor(lang) {
     .then(j => LombLevels.create(j, lang)).catch(e => { levels.delete(lang); console.warn('Lomb: word levels not loaded', e); return null; }));
   return levels.get(lang);
 }
+// Exam tags (core/exam.js): private data that is usually not there. German only.
+let exams = null;
+const examsFor = lang => lang !== 'de' ? Promise.resolve(null) : exams = exams || fetch(chrome.runtime.getURL('dict/exam_tags_de.json'))
+  .then(r => r.ok ? r.json() : null).then(j => j && LombExam.create(j)).catch(() => null);
 // The level of a looked-up word. The dictionary's first reading helps with forms the level list does not have.
 function levelOf(list, word, res) {
   if (!list) return null;
   const use = res && res.found ? res.uses[0] : null, inDict = !!use && res.via !== 'compound';
   const base = use && /\s/.test(use.base || '') ? use.word : use && (use.base || use.word);     // "Wiedersehen", short for a phrase: the word itself
-  const level = list.find(word, { base: inDict ? base : null, known: inDict && use.pos !== 'name' && use.pos !== 'numeral' });
-  return !use && level && level.source === 'compound' ? null : level;      // not a word we know: no guessed level either
+  const noun = inDict && use.pos !== 'name' ? use.pos === 'noun' : null;      // die Tat, not tat (tun)
+  const level = list.find(word, { noun, base: inDict ? base : null, known: inDict && use.pos !== 'name' && use.pos !== 'numeral' });
+  if (!use && level && level.source === 'compound') return null;            // not a word we know: no guessed level either
+  if (level && base && noun !== null) level.look = base;                    // the reading's own spelling, for the exam tag: der Arm, arm
+  return level;
 }
 // The answer to { type: 'dict' }: the lookup, the word's level, and "Did you mean…?" words when nothing was found.
 // The readings are put in order for the line by core/reading.js: ctx = { at, expr, second } from the page. The dictionary
@@ -32,11 +39,14 @@ function levelOf(list, word, res) {
 // the user's language: in English it is compared with the readings at once, otherwise once their meanings are there.
 const CANDIDATES = 5;
 async function answer(lang, word, line, ctx = {}) {
-  const [found, list, to] = await Promise.all([dict.lookup(lang, word, line, false, CANDIDATES), levelsFor(lang), nativeLang()]);
+  const [found, list, to, exam] = await Promise.all([dict.lookup(lang, word, line, false, CANDIDATES), levelsFor(lang), nativeLang(), examsFor(lang)]);
   const keep = LombDict.MAX_USES, base = { lang, word, line, at: ctx.at, expr: ctx.expr, keep };
   const res = !found.found ? found : Object.assign({}, found, { uses: LombReading.choose(found.uses, Object.assign({}, base, to === 'en' ? { second: ctx.second, secondLang: 'en', secondMT: ctx.secondMT } : {})).uses });
   const out = await meanings.addTo(Object.assign({}, res, { level: levelOf(list, word, res), suggest: res.available && !res.found ? await dict.suggest(lang, word) : [] }), lang, to);
   if (out.found && ctx.second && to !== 'en' && to !== lang) out.uses = LombReading.choose(out.uses, Object.assign({}, base, { second: ctx.second, secondLang: to, secondMT: ctx.secondMT })).uses;
+  if (out.found) out.level = levelOf(list, word, out);       // of the reading that is shown first
+  const tag = exam && out.level ? exam.tagOf(out.level.look) : null;
+  if (tag) out.level.exam = tag;
   return out;
 }
 
@@ -108,8 +118,24 @@ async function suggestCount(content_id, lang) {
   }
   const vids = LombSuggest.forVideos({ exps, tracks, listFor: l => l === lang ? list : null, levelFor: LombMyLevel.myLevelFor,
     saved, known: all.known, later: all.later, now: Date.now() });
-  return vids.reduce((n, v) => n + v.words.length, 0);
+  return vids.reduce((n, v) => n + Math.min(v.words.length, LombSuggest.SHOW), 0);     // as many as My Words shows at first
 }
+
+// Records from before v0.30.0 have levels (A1 … C1.3): once to steps (core/suggest.js). The words are looked up in the lists again.
+async function migrateTiers() {
+  const keys = ['settings', 'known', 'later', 'suggestStats'], OLD = /"[ABC][12](\.\d)?"/;
+  if (!OLD.test(JSON.stringify(await chrome.storage.local.get(keys)))) return;             // every start but the first
+  const lists = { de: await levelsFor('de'), es: await levelsFor('es') };
+  if (!lists.de || !lists.es) return;
+  const find = (lang, word) => { const l = lists[lang] && lists[lang].find(word); return l && l.group !== 'Rare' ? l.group : null; };
+  const all = await chrome.storage.local.get(null);                                         // read last: nothing slow between this and set()
+  const saved = lang => Object.values(all).filter(r => r && r.rec === 'saved' && r.lang === lang && (r.occurrences || []).some(o => o.source === 'suggested')).map(r => r.text);
+  const out = LombSuggest.migrateLevels(all, find, saved) || {};
+  const s = all.settings || {}, mine = LombMyLevel.clean(s.myLevel);
+  if (s.myLevel && JSON.stringify(mine) !== JSON.stringify(s.myLevel)) out.settings = Object.assign({}, s, { myLevel: mine });
+  if (Object.keys(out).length) await chrome.storage.local.set(out);
+}
+migrateTiers().catch(e => console.warn('Lomb: changing levels to tiers failed', e));
 
 // Saved words that have no meaning in the user's language yet. One run at a time; a later call waits and runs again.
 let filling = Promise.resolve();
@@ -152,6 +178,21 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   await chrome.storage.local.set({ settings: next });
 });
 chrome.runtime.onStartup.addListener(migrate);
+// Installed, updated or reloaded while YouTube is open: put Lomb into those tabs, so nobody has to refresh them (since v0.31.0).
+// Chrome does this by itself only for pages opened later. The old copy in the tab takes itself off (youtube.js, retire).
+async function intoOpenTabs() {
+  for (const tab of await chrome.tabs.query({ url: 'https://www.youtube.com/*' })) {
+    if (tab.discarded) continue;                 // loads fresh when it is opened
+    const target = { tabId: tab.id };
+    try {
+      for (const s of chrome.runtime.getManifest().content_scripts.filter(s => s.matches.some(m => m.includes('youtube')))) {
+        if (s.css) await chrome.scripting.insertCSS({ target, files: s.css });
+        await chrome.scripting.executeScript({ target, files: s.js, world: s.world || 'ISOLATED' });
+      }
+    } catch (e) { console.warn('Lomb: could not start in an open tab, it needs a refresh', e); }
+  }
+}
+chrome.runtime.onInstalled.addListener(intoOpenTabs);
 
 const UA = 'LombInput/0.5 (personal language-learning browser extension)';
 
@@ -177,6 +218,7 @@ function reportOp(msg) {
     let next = map, rep = null;
     if (msg.op === 'add') { rep = LombReports.make(Object.assign({}, msg.report, { ext: chrome.runtime.getManifest().version })); if (!rep) return { ok: false }; next = LombReports.add(map, rep); }
     else if (msg.op === 'note' && map[msg.id]) next = LombReports.setNote(map, msg.id, msg.note);
+    else if (msg.op === 'reason' && map[msg.id]) next = LombReports.setReason(map, msg.id, msg.reason);
     else if (msg.op === 'remove' && map[msg.id]) { rep = map[msg.id]; next = LombReports.remove(map, msg.id); }
     else if (msg.op === 'sent' && Array.isArray(msg.ids)) next = LombReports.markSent(map, msg.ids.slice(0, LombReports.MAX), new Date().toISOString());
     else return { ok: false };
@@ -189,7 +231,7 @@ function reportOp(msg) {
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-  if (msg && msg.type === 'report' && ['add', 'note', 'remove', 'sent'].includes(msg.op)) {
+  if (msg && msg.type === 'report' && ['add', 'note', 'reason', 'remove', 'sent'].includes(msg.op)) {
     reportOp(msg).then(sendResponse).catch(e => sendResponse({ ok: false, error: String(e) }));
     return true;
   }
@@ -217,7 +259,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       .catch(() => sendResponse({ available: false }));
     return true;
   }
-  // Hunt mode: the level group of each word of a video, at once (core/levels.js; forms count through their base word),
+  // My Words: the exam tag of the word whose card is open (core/exam.js; null without the private file).
+  if (msg && msg.type === 'exam' && typeof msg.word === 'string' && msg.word.length <= 80) {
+    examsFor(msg.lang).then(x => sendResponse({ exam: x ? x.tagOf(msg.word) : null }));
+    return true;
+  }
+  // Hunt mode: the step of each word of a video, at once (core/levels.js; forms count through their base word),
   // and the base word of each form from the list (for the words answered "I know it", core/suggest.js).
   if (msg && msg.type === 'levels' && LEVEL_LANGS.has(msg.lang) && Array.isArray(msg.words) && msg.words.length <= 20000) {
     levelsFor(msg.lang).then(list => {
@@ -226,6 +273,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         const l = list && list.find(w);
         groups[w] = l ? l.group : null;
         if (l && l.source === 'rank' && l.base && l.base.toLowerCase() !== w) bases[w] = l.base.toLowerCase();
+        // Tat / tat: the same letters are another word. Only where it differs: "tat#n" = the noun, "tat#l" = in lower case.
+        for (const [end, noun] of [['#n', true], ['#l', false]]) {
+          const x = list && list.find(w, { noun });
+          if (!x || !l || !x.base || x.base.toLowerCase() === String(l.base).toLowerCase()) continue;
+          groups[w + end] = x.group; bases[w + end] = x.base.toLowerCase();
+        }
       }
       sendResponse({ groups, bases });
     }).catch(() => sendResponse({ groups: {} }));

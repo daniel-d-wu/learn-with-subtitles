@@ -71,9 +71,9 @@ check('Deutsch', [inLang('de', saved), inLang('de', dame)], ['Präteritum von se
 check('Español', [inLang('es', saved), inLang('es', dame)], ['pretérito de ser · o ir', 'de da + me + lo']);
 
 // Levels of common words, and no level for names and numbers.
-for (const [w, base, band] of [['fui', 'ser', 'A1'], ['casa', 'casa', 'A1'], ['casas', 'casa', 'A1'], ['habla', 'hablar', 'A1'], ['sé', 'saber', 'A1'], ['canciones', 'canción', 'A1'], ['agua', 'agua', 'A1'],
-  ['el', 'el', 'A1'], ['quizás', 'quizá', 'A1'], ['increíble', 'increíble', 'A1'], ['zapato', 'zapato', 'A1'], ['cerveza', 'cerveza', 'A1'], ['bruja', 'bruja', 'B1'], ['mariposa', 'mariposa', 'A2'], ['relámpago', 'relámpago', 'C1'], ['dámelo', 'dar', 'A1'],
-  ['niñas', 'niña', 'A1'], ['Madrid', null], ['tres', null], ['xyzzyq', null]]) {
+for (const [w, base, band] of [['fui', 'ser', '1'], ['casa', 'casa', '1'], ['casas', 'casa', '1'], ['habla', 'hablar', '1'], ['sé', 'saber', '1'], ['canciones', 'canción', '1'], ['agua', 'agua', '1'],
+  ['el', 'el', '1'], ['quizás', 'quizá', '1'], ['increíble', 'increíble', '1'], ['zapato', 'zapato', '1'], ['cerveza', 'cerveza', '1'], ['bruja', 'bruja', '3'], ['mariposa', 'mariposa', '2'], ['relámpago', 'relámpago', '5'], ['dámelo', 'dar', '1'],
+  ['niñas', 'niña', '1'], ['Madrid', null], ['tres', null], ['xyzzyq', null]]) {
   const l = L.find(w, { base: ((await D.lookup('es', w, '')).uses || [])[0]?.base });
   check(`level of ${w}`, l && [l.base, l.band], base && [base, band]);
 }

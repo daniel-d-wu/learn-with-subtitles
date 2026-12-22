@@ -11,11 +11,12 @@
   const apply = (settings, doc = document) => { doc.documentElement.dataset.lombColors = themeOf(settings); };
   const isTheme = x => x === 'gender' || x === 'none';
 
-  // The three options as radio buttons; Gender colors with a tiny preview (lang = the language being learned: der · die · das / el · la).
+  // The three options as radio buttons; Gender colors with a tiny preview (lang = the language being learned: der · die · das
+  // or el · la; the dashboard passes a list, since the colors apply to every language: "der · die · das / el · la").
   // The preview has classes of its own (lomb-c-m …), so it keeps its colors when "No colors" is chosen.
   function optionsHtml(settings, lang) {
-    const words = SAMPLE[lang] || SAMPLE.de, on = themeOf(settings);
-    const preview = words.map(([w, x]) => `<i class="lomb-c-${x}">${w}</i>`).join(' · ');
+    const langs = [].concat(lang).filter(l => Object.hasOwn(SAMPLE, l)), on = themeOf(settings);
+    const preview = (langs.length ? langs : ['de']).map(l => SAMPLE[l].map(([w, x]) => `<i class="lomb-c-${x}">${w}</i>`).join(' · ')).join(' / ');
     const row = (value, key, after, off) => `<label class="lomb-color-opt"${off ? ' data-off' : ''}><input type="radio" name="colorTheme" value="${value}"` +
       `${on === value ? ' checked' : ''}${off ? ' disabled' : ''}> <span>${t(key)}</span>${after ? ` <small>${after}</small>` : ''}</label>`;
     return row('gender', 'colors.gender', preview) + row('custom', 'colors.custom', t('colors.soon'), true) + row('none', 'colors.none', '');

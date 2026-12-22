@@ -10,12 +10,12 @@ const check = (name, cond, got) => { if (cond) ok++; else { bad++; console.log(`
 const now = new Date('2026-12-21T18:00:00Z');
 
 // make: a clean report from what a page sent
-const res = { found: true, level: { group: 'B1.2' }, uses: [
+const res = { found: true, level: { group: '3.2' }, uses: [
   { word: 'buchen', pos: 'adjective', gloss: 'beech', base: null },
   { word: 'buchen', pos: 'verb', gloss: 'book', base: 'buchen', local: { short: 'reservieren' } }] };
 const shown = R.shownOf(res);
 check('shownOf: readings in order', shown.readings.map(r => r.pos + ':' + r.gloss).join(',') === 'adjective:beech,verb:book', shown.readings);
-check('shownOf: meaning and level', shown.meaning === 'beech' && shown.level === 'B1.2' && !shown.missing, shown);
+check('shownOf: meaning and level', shown.meaning === 'beech' && shown.level === '3.2' && !shown.missing, shown);
 check('shownOf: the meaning in the user\'s language kept', shown.readings[1].local === 'reservieren', shown.readings[1]);
 check('shownOf: not found', R.shownOf({ found: false }).missing === true, R.shownOf({ found: false }));
 const live = R.shownOf({ found: true, term: 'gehen', groups: [{ pos: 'verb', defs: [{ text: 'to go' }] }] });
@@ -23,7 +23,7 @@ check('shownOf: live Wiktionary answer', live.meaning === 'to go' && live.readin
 const rep = R.make({ lang: 'de', word: ' buchen ', where: 'box', line: 'keinen Flug buchen, keinen Hotel buchen', at_word: 2, shown,
   vid: 'xma-U0r1GsM', title: 'Reise', t: 81.23456, note: 'should be book' }, now, 'rep-000001');
 check('make: fields', rep.id === 'rep-000001' && rep.word === 'buchen' && rep.lang === 'de' && rep.at === now.toISOString() && rep.t === 81.235 && rep.sent === null, rep);
-check('make: shown kept', rep.shown.readings.length === 2 && rep.shown.level === 'B1.2', rep.shown);
+check('make: shown kept', rep.shown.readings.length === 2 && rep.shown.level === '3.2', rep.shown);
 check('make: bad language', R.make({ lang: 'German', word: 'x' }) === null, null);
 check('make: no word', R.make({ lang: 'de', word: '  ' }) === null, null);
 check('make: odd where becomes box', R.make({ lang: 'de', word: 'x', where: 'elsewhere' }, now, 'rep-000002').where === 'box', null);
@@ -48,6 +48,14 @@ let big = {};
 for (let i = 0; i < R.MAX + 5; i++) big = R.add(big, R.make({ lang: 'de', word: 'w' + i }, new Date(Date.UTC(2026, 0, 1, 0, 0, i)), 'rep-' + String(i).padStart(6, '0')));
 check('add: at most MAX, the oldest go', Object.keys(big).length === R.MAX && !big['rep-000000'] && !!big['rep-' + String(R.MAX + 4).padStart(6, '0')], Object.keys(big).length);
 
+// reasons, and finding a word's reports again (the flag that is on)
+check('make: reason kept, an odd one dropped', R.make({ lang: 'de', word: 'x', reason: 'not_word' }).reason === 'not_word' && R.make({ lang: 'de', word: 'x', reason: 'bad' }).reason === null, null);
+check('setReason, and taken back', R.setReason(map, 'rep-000001', 'definition')['rep-000001'].reason === 'definition' && R.setReason(map, 'rep-000001', null)['rep-000001'].reason === null, null);
+check('setReason: unknown id changes nothing', R.setReason(map, 'nope-0000', 'other') === map, null);
+check('ofWord: capitals do not matter, the language does', R.ofWord(map, 'de', 'Buchen').length === 1 && R.ofWord(map, 'es', 'buchen').length === 0, null);
+check('inLine: this word in this line of this video', R.inLine(map, 'de', 'buchen', 'xma-U0r1GsM', rep.line).id === 'rep-000001' && !R.inLine(map, 'de', 'buchen', 'xma-U0r1GsM', 'another line') && !R.inLine(map, 'de', 'buchen', 'other', rep.line), null);
+check('inLine: a flag set on My Words is not the box\'s', !R.inLine(map, 'es', 'banco', null, ''), null);
+
 // the file
 const file = R.fileOf(map, { ext: '0.29.0', native: 'en' }, now);
 check('file: format', file.format === 'lomb-reports' && file.version === 1 && file.extension === '0.29.0' && file.native === 'en' && file.made === now.toISOString(), file);
@@ -55,8 +63,8 @@ check('file: every report, newest first', file.reports.length === 2 && file.repo
 check('file name', R.FILE === 'lomb_reports.json', R.FILE);
 
 // shownOfFields: a My Words row or card
-const f = R.shownOfFields({ text: 'Mittag', lang: 'de', short_gloss: 'noon', gloss: 'noon; midday', gender: 'm|n' }, 'B1.2');
-check('shownOfFields', f.meaning === 'noon' && f.gender === 'm|n' && f.level === 'B1.2' && !f.missing, f);
+const f = R.shownOfFields({ text: 'Mittag', lang: 'de', short_gloss: 'noon', gloss: 'noon; midday', gender: 'm|n' }, '3.2');
+check('shownOfFields', f.meaning === 'noon' && f.gender === 'm|n' && f.level === '3.2' && !f.missing, f);
 check('shownOfFields: no meaning', R.shownOfFields({}, null).missing === true, R.shownOfFields({}, null));
 
 console.log(`${ok} passed, ${bad} failed`);

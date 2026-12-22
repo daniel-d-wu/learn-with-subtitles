@@ -1,12 +1,13 @@
 {
   "manifest_version": 3,
   "name": "Lomb Input - YouTube",
-  "version": "0.29.1",
+  "version": "0.31.0",
   "description": "Subtitle overlay and transcript panel for YouTube that logs which parts of each video you watched, tagged by spoken language.",
   "permissions": [
     "storage",
     "unlimitedStorage",
-    "offscreen"
+    "offscreen",
+    "scripting"
   ],
   "action": {
     "default_popup": "popup/popup.html",
@@ -68,6 +69,7 @@
     "service_worker": "background.js"
   },
   "host_permissions": [
+    "https://www.youtube.com/*",
     "https://en.wiktionary.org/*"
   ]
 }

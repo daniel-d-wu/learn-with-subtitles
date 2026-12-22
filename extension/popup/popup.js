@@ -80,7 +80,7 @@ $('askLevelBtns').onclick = e => {
   setOpts({ myLevel: LombMyLevel.withChoice(settings.myLevel, levelLang().lang, choice), askLevel: false, askHunt: LombMyLevel.LEVELS.includes(choice) && LombSuggest.modeOf(settings) !== 'hunt' });
 };
 // settings.mode replaces settings.hunt (an old Hunt switch on arrives as Hunt, off as Standard: LombSuggest.modeOf).
-const setMode = (m, more) => setOpts(Object.assign({ mode: m, hunt: undefined }, more));
+const setMode = (m, more) => setOpts(Object.assign(LombSuggest.modeSettings(m), { hunt: undefined }, more));
 $('huntRow').onchange = e => { if (e.target.name === 'mode' && e.target.checked) setMode(e.target.value); };
 $('askHuntYes').onclick = () => setMode('hunt', { askHunt: false });
 $('askHuntNo').onclick = () => setOpts({ askHunt: false });

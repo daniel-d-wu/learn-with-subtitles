@@ -106,6 +106,7 @@
   },
   "_forms": "form: base. Corrections of wrong form -> base links.",
   "forms": {
+    "km": "Kilometer", "kg": "Kilogramm", "hbf": "Hauptbahnhof", "bhf": "Bahnhof", "bf": "Bahnhof", "nr": "Nummer", "qm": "Quadratmeter", "bib": "Bibliothek",
     "habe": "haben",
     "soll": "sollen",
     "muss": "müssen",
@@ -262,5 +263,11 @@
   "_own": "Everyday words the list counted as a form of another word (Kirsche = Kirsch): their own entry, with that word's rank.",
   "own": {"Kirsche":{"from":"Kirsch","forms":"kirschen"},"Tablette":{"from":"Tablett","forms":"tabletten"}},
   "_unranked": "Their rank came from an English word linked to them by mistake (me = Mieteinnahmen): off the list, so they count as rare.",
-  "unranked": ["Mieteinnahmen","Nordost","Autocar"]
+  "unranked": ["Mieteinnahmen","Nordost","Autocar"],
+  "_short_words": "Short forms people say and read as words: their own base word. Other short forms (DT, KM = Kaltmiete) get no level.",
+  "short_words": "Lkw Pkw WG WM EM OP PR AKW KKW BWL VWL BIP LKA BKA BGH DNS UKW FKK Abo Abi Alu Deo KZ PLZ",
+  "_noun_not_adjective": "Nouns that share their spelling with a form of an adjective but mean something else.",
+  "noun_not_adjective": "Grad Reifen Moderne Taube Weiche Gel Plane Matte Meister Jünger Knappe Kontroverse Konstante Loser Hipster Variable Parallele Laute Kühler Grauen Gulden Wache Heller Bekannter Bekannte Erwachsene Erwachsener Beamte Verwandte Angestellte Freier Zutaten",
+  "_not_noun": "Spellings that look like a form of a noun but are not used as it.",
+  "not_noun": "des einer holst hoff nahmen wage riet mag drill pos laure saß veste schneite schramm händeln lädchen gewesen lawra is mint"
 }

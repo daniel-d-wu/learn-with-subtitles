@@ -4,15 +4,16 @@
 //
 // From tools/levels_overrides_<lang>.json:
 //   basic_topics  { topic: "word word …" }: everyday topics every beginner course teaches (nationalities and languages, days,
-//                 family, food, colors, …). Always A1, however rare the word is in the frequency list (polnisch, lila, Suppe).
-//   everyday      { topic: "word word …" }: more everyday words (Strand, Koffer, regnen). At most A2.
+//                 family, food, colors, …). Always Tier 1, however rare the word is in the frequency list (polnisch, lila, Suppe).
+//   everyday      { topic: "word word …" }: more everyday words (Strand, Koffer, regnen). At most Tier 2.
 //   no_level      names and foreign words: no level. The list also counts English words in German and Spanish texts ("German",
 //                 "First"), and the dictionary may know the same spelling as something else (German = germane). Also blocks a
 //                 wrong link of a form ("me" = Mieteinnahmen).
 //   own           { word: { from, forms } }: everyday words the list counted as a form of another word (Kirsche = Kirsch, flores =
 //                 the word flores): their own entry, with the rank of "from".
 //   unranked      words whose rank came from such a link (Mieteinnahmen): taken off the list, so they count as rare.
-// A level is only ever lowered (to A1 or A2) or taken away; ranks stay as they are.
+// A tier is only ever lowered (to step 1.2 or 2.2, the last step of the tier) or taken away; ranks stay as they are.
+import { BAND_CUTOFFS } from './level_bands.js';
 export function applyGuards(data, over) {
   const key = w => w.toLowerCase(), spelled = new Map(Object.keys(data.bases).map(b => [key(b), b]));
   const none = new Set(data.none), missing = [], moved = [], other = [], order = data.cutoffs.map(([group]) => group);
@@ -30,14 +31,16 @@ export function applyGuards(data, over) {
     for (const f of forms.split(' ')) { drop(f); data.forms[f] = word; none.delete(f); }
   }
   const atMost = (topics, group) => { for (const words of Object.values(topics || {})) for (const word of words.split(' ')) {
-    const w = key(word), base = Object.hasOwn(data.forms, w) ? data.forms[w] : spelled.get(w);
+    const w = key(word), asNoun = word !== w && data.nouns && data.nouns[w], base = (asNoun && spelled.get(key(asNoun))) || (Object.hasOwn(data.forms, w) ? data.forms[w] : spelled.get(w));
     if (!base) { missing.push(word); continue; }
     if (key(base) !== w) other.push(`${word}>${base}`);
     const b = data.bases[base];
     if (order.indexOf(b.group) > order.indexOf(group)) { moved.push(`${base}[${b.group}>${group}]`); b.group = group; }
   } };
-  atMost(over.basic_topics, 'A1');
-  atMost(over.everyday, 'A2');
+  atMost(over.basic_topics, '1.2');
+  atMost(over.everyday, '2.2');
+  const spellings = new Set(Object.keys(data.bases).map(b => b.toLowerCase()));
+  for (const map of [data.nouns, data.lower]) for (const [f, b] of Object.entries(map || {})) if (!spellings.has(b.toLowerCase()) || none.has(f)) delete map[f];
   data.none = [...none].sort();
   return { missing, moved, other };
 }
@@ -47,6 +50,9 @@ if (import.meta.main) {
   for (const lang of ['de', 'es']) {
     const at = [`extension/dict/levels_${lang}.json`, `dashboard/data/levels_${lang}.json`].map(p => new URL(p, ROOT));
     const data = JSON.parse(Deno.readTextFileSync(at[0])), over = JSON.parse(Deno.readTextFileSync(new URL(`tools/levels_overrides_${lang}.json`, ROOT)));
+    data.cutoffs = BAND_CUTOFFS;                             // the steps by rank again (function words: always the first one)
+    const first = new Set(Object.keys(over.function_words).map(w => w.toLowerCase()));
+    for (const [b, x] of Object.entries(data.bases)) x.group = first.has(b.toLowerCase()) ? BAND_CUTOFFS[0][0] : BAND_CUTOFFS.find(([, max]) => max == null || x.rank <= max)[0];
     const r = applyGuards(data, over), out = JSON.stringify(data);
     for (const url of at) Deno.writeTextFileSync(url, out);
     console.log(`${lang}: lowered (${r.moved.length}): ${r.moved.join(' ')}\n  not in the list: ${r.missing.join(' ')}\n  through another base word: ${r.other.join(' ')}`);

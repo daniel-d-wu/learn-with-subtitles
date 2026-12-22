@@ -19,6 +19,8 @@
 // translation into the same language.
 
 (() => {
+  // Lomb was updated or reloaded and is put into this open tab again (background.js): the old copy must leave first, see retire().
+  document.dispatchEvent(new CustomEvent('lomb-new-copy'));
   if (window.__lombContent) return;
   window.__lombContent = true;
 
@@ -622,18 +624,20 @@
   }
 
   // ---------- Hunt mode (ops/pm/specs/hunt-mode.md, since v0.27.0) ----------
-  // Words at the learner's level and just above get a soft tint in the overlay and the sidebar (youtube.css .lomb-hunt).
+  // Words at the learner's tier get a soft tint in the overlay and the sidebar (youtube.css .lomb-hunt).
   // The level group of every word of the video comes from the background worker in one message; which groups are hunted is
   // LombLevels.huntGroups(the user's level), the same rule everywhere. Off by default; the popup and the sidebar switch it.
-  let lvOf = new Map(), lvVid = null;           // lower-case word -> level group ("B1.2") or null; for which video
+  let lvOf = new Map(), lvVid = null;           // lower-case word -> step ("3.2") or null; for which video
   let lvBase = new Map();                       // lower-case word -> its base word ("ging" -> "gehen"), for the words known (core/suggest.js)
   const huntLevel = () => mode() === 'hunt' && S.audio && LombMyLevel.canLearn(S.audio) ? LombMyLevel.myLevelFor(S.audio) : null;
-  function huntGroup(word) {
-    const level = huntLevel(), group = level && lvOf.get(String(word).toLowerCase());
-    const w = String(word).toLowerCase();
+  // noun: true / false / null, see LombHeard.tokens ("die Tat" is not "tat").
+  function huntGroup(word, noun) {
+    const level = huntLevel(); let w = String(word).toLowerCase();
+    if (noun != null && lvOf.has(w + (noun ? '#n' : '#l'))) w += noun ? '#n' : '#l';
+    const group = level && lvOf.get(w);
     return group && LombLevels.huntGroups(level).includes(group) && !LombLevels.isKnownForHunt(lvBase.get(w) || w, S.audio) ? group : null;
   }
-  // A level from a lookup (the word box), marked as a hunt word for its card: "Hunt word: in your range (B2.1)".
+  // A level from a lookup (the word box), marked as a hunt word for its card: "Hunt word: at your tier".
   const huntMark = (word, level) => {
     const lv = huntLevel();
     return level && lv && LombLevels.huntGroups(lv).includes(level.group) && !LombLevels.isKnownForHunt(level.base || word, S.audio) ? Object.assign({}, level, { hunt: true }) : level;
@@ -651,9 +655,11 @@
       });
     } catch (e) { lvVid = null; }               // Lomb was reloaded: this copy retires (tick)
   }
+  const NOUN = { n: true, l: false };           // data-n of a word on the page
+  const nounMark = noun => noun === true ? 'n' : noun === false ? 'l' : '';
   // Tint (or untint) the words already on the page: no redraw, so an open word box or a selection stays.
   function paintHunt() {
-    for (const root of [ovMain, panelList]) if (root) for (const w of root.querySelectorAll('.lomb-w, .lomb-sw')) w.classList.toggle('lomb-hunt', !!huntGroup(w.textContent));
+    for (const root of [ovMain, panelList]) if (root) for (const w of root.querySelectorAll('.lomb-w, .lomb-sw')) w.classList.toggle('lomb-hunt', !!huntGroup(w.textContent, NOUN[w.dataset.n]));
   }
   function huntChanged() { askLevels(); paintHunt(); renderPanelHeader(); }
   // Words answered "I know it" in Suggested words are not hunted (storage key known, core/suggest.js).
@@ -713,6 +719,7 @@
     ovMain.textContent = '';
     ovMain.dataset.cue = cueIdx;                // which line this is, for phrase picks across lines
     let last = 0, wi = 0, host = ovMain, ex = null;
+    const tokens = LombHeard.tokens(text);
     for (const m of text.matchAll(WORD_RE)) {
       const startEx = (exprs || []).find(x => x.from === wi);
       if (m.index > last) (startEx ? ovMain : host).append(text.slice(last, m.index));
@@ -724,7 +731,9 @@
         ovMain.append(host);
       }
       const w = document.createElement('span');
-      w.className = 'lomb-w' + (huntGroup(m[0]) ? ' lomb-hunt' : '');
+      const noun = tokens[wi] ? tokens[wi].noun : null;
+      w.className = 'lomb-w' + (huntGroup(m[0], noun) ? ' lomb-hunt' : '');
+      w.dataset.n = nounMark(noun);
       w.dataset.wi = wi;
       w.textContent = m[0];
       host.append(w);
@@ -1353,10 +1362,10 @@
     return res.uses.map(u => byGender && u.gender ? genderLine(u) : useLine(u, shared ? which(u) : useNote(u))).join('');
   };
   // The word on top of a definition: a noun with its article, in the color of its gender.
-  // Then the word's level (A1 … C1, or Rare), and under it what it is a form of.
-  const headWord = (word, res) => `<div class="lomb-tip-word">${LombSaved.nounHtml(word, res.uses && nounOf(res.uses[0]), true)}${LombLevels.badge(huntMark(word, res.level))}</div>` +
+  // Then the word's tier (1 … 5, or Rare), and under it what it is a form of.
+  const headWord = (word, res) => `<div class="lomb-tip-word">${LombSaved.nounHtml(word, res.uses && nounOf(res.uses[0]), true)}${LombLevels.badge(huntMark(word, res.level))}${LombLevels.examBadge(res.level)}</div>` +
     LombSaved.formNoteHtml(sharedNote(res));
-  LombLevels.hoverCards(document, () => document.documentElement.hasAttribute('dark'));            // the card shown when hovering over a level badge
+  const stopCards = LombLevels.hoverCards(document, () => document.documentElement.hasAttribute('dark'));            // the card shown when hovering over a level badge
   const pageOf = res => res.uses ? (res.uses[0].base || res.term) : (res.useLemma ? res.lemma : res.term);
 
   // Hover bubbles (video and sidebar) and the video phrase box.
@@ -1833,6 +1842,7 @@
   // its sightings yet, the button stays clickable and adds it ("+ this line").
   async function syncSaveBtn(btn, o) {
     if (!btn || !o) return;
+    syncFlag(btn.parentElement, o);
     const key = LombSaved.savedKey(S.audio, o.text);
     let rec;
     try { rec = (await chrome.storage.local.get(key))[key]; } catch (e) { return; }
@@ -1885,45 +1895,94 @@
   setTimeout(backfillShortGloss, 15000);
 
   // ---------- word reports (core/reports.js, since v0.29.0) ----------
-  // The flag saves a report at once (the word, its line, what the box showed); then a field for an optional note.
+  // The flag saves a report at once (the word, its line, what the box showed); then a row of reasons, a field for a note,
+  // and "Unflag". A flag that is on (this word in this line was reported) takes the report back, with Undo.
   // o: as for saving ({ text, res, cueIdx, … }); wi: which word of the line it is, if known.
+  let reportMap = {};
+  const syncBoxes = () => { if (hover.tip && hover.save) syncFlag(hover.tip, hover.save); if (panelSel && S.sel && S.selRes) syncFlag(panelSel, selSave()); };
+  chrome.storage.local.get('reports').then(r => { reportMap = r.reports || {}; syncBoxes(); }).catch(() => {});
+  chrome.storage.onChanged.addListener((changes, area) => { if (area === 'local' && changes.reports) { reportMap = changes.reports.newValue || {}; syncBoxes(); } });
+  const reportFor = o => o && LombReports.inLine(reportMap, S.audio, o.text, S.vid, sighting(o).cue_text || '');
+  function syncFlag(root, o) {
+    const btn = root.querySelector('.lomb-flag'); if (!btn) return;
+    const on = !!reportFor(o), label = tr(on ? 'box.unreport' : 'box.report');
+    btn.classList.toggle('on', on); btn.title = label; btn.setAttribute('aria-label', label);
+  }
+  const sendReport = msg => new Promise(done => chrome.runtime.sendMessage(Object.assign({ type: 'report' }, msg), x => done(chrome.runtime.lastError ? null : x)));
+  // The box under the button row (one at a time).
+  function reportBox(btn) {
+    const row = btn.closest('.lomb-tip-foot, .lomb-sel-btns') || btn.parentElement, next = row.nextElementSibling;
+    if (next && next.classList.contains('lomb-rep')) next.remove();
+    const box = document.createElement('div');
+    box.className = 'lomb-rep';
+    row.after(box);
+    return box;
+  }
   async function reportWord(btn, o, wi) {
     if (!o || !o.res) return;
     btn.disabled = true;
+    const old = reportFor(o);
+    if (old) { await unflag(btn, old); btn.disabled = false; return; }
     const sg = sighting(o), v = getVideo(), line = sg.cue_text || '';
     const at = Number.isInteger(wi) && wi >= 0 ? wi : LombHeard.words(line).findIndex(x => LombHeard.wordKey(x) === LombHeard.wordKey(o.text));
     const report = { lang: S.audio, word: o.text, where: 'box', line, at_word: at >= 0 ? at : null, shown: LombReports.shownOf(o.res),
       vid: S.vid, title: sg.title, t: v ? r3(v.currentTime) : sg.vt };
-    const r = await new Promise(done => chrome.runtime.sendMessage({ type: 'report', op: 'add', report }, x => done(chrome.runtime.lastError ? null : x)));
-    const row = btn.closest('.lomb-tip-foot, .lomb-sel-btns') || btn.parentElement;
-    const box = document.createElement('div');
-    box.className = 'lomb-rep';
-    if (!r || !r.ok) { box.textContent = tr('box.reportFail'); btn.disabled = false; row.after(box); return; }
-    btn.classList.add('on');
-    box.dataset.rep = r.id;
-    box.innerHTML = `<div class="lomb-rep-msg">⚑ ${esc(tr('box.reported'))}</div>` +
+    const r = await sendReport({ op: 'add', report });
+    btn.disabled = false;
+    if (!r || !r.ok) { reportBox(btn).textContent = tr('box.reportFail'); return; }
+    reportMap = Object.assign({}, reportMap, { [r.id]: r.report });
+    syncBoxes();
+    askReason(btn, r.report);
+  }
+  function askReason(btn, rep) {
+    const box = reportBox(btn);
+    box.dataset.rep = rep.id;
+    box.innerHTML = `<div class="lomb-rep-msg"><span>⚑ ${esc(tr('box.reported'))}</span><button class="lomb-icon" data-rep-off>${esc(tr('box.unflag'))}</button></div>` +
+      `<div class="lomb-rep-row">${LombReports.REASONS.map(x => `<button class="lomb-icon${rep.reason === x ? ' on' : ''}" data-rep-why="${x}" aria-pressed="${rep.reason === x}">${esc(tr('rep.' + x))}</button>`).join('')}</div>` +
       `<div class="lomb-rep-row"><input class="lomb-rep-note" maxlength="1000" placeholder="${esc(tr('box.reportHint'))}">` +
       `<button class="lomb-icon" data-rep-ok>${esc(tr('box.reportOk'))}</button></div>`;
-    const input = box.querySelector('input');
     // Keys typed here are not YouTube's shortcuts (k = pause, f = full screen, …). Enter adds the note.
+    const input = box.querySelector('input');
     for (const type of ['keydown', 'keyup', 'keypress']) input.addEventListener(type, e => {
       e.stopPropagation();
       if (type === 'keydown' && e.key === 'Enter') { e.preventDefault(); sendNote(box); }
     });
-    row.after(box);
-    input.focus({ preventScroll: true });
+  }
+  async function unflag(btn, rep) {
+    const r = await sendReport({ op: 'remove', id: rep.id });
+    if (!r || !r.ok) return;
+    reportMap = LombReports.remove(reportMap, rep.id);
+    syncBoxes();
+    const box = reportBox(btn);
+    box.innerHTML = `<div class="lomb-rep-msg"><span>${esc(tr('box.unflagged'))}</span><button class="lomb-icon">${esc(tr('undo'))}</button></div>`;
+    box.querySelector('button').onclick = async e => {
+      e.stopPropagation();
+      const b = await sendReport({ op: 'add', report: r.report });
+      if (b && b.ok) { reportMap = Object.assign({}, reportMap, { [b.id]: b.report }); syncBoxes(); askReason(btn, b.report); }
+    };
   }
   function sendNote(box) {
     const input = box.querySelector('.lomb-rep-note'), note = input ? input.value.trim() : '';
-    if (!note || !box.dataset.rep) return;
-    chrome.runtime.sendMessage({ type: 'report', op: 'note', id: box.dataset.rep, note }, () => void chrome.runtime.lastError);
+    if (!box.dataset.rep) return;
+    if (note) sendReport({ op: 'note', id: box.dataset.rep, note });
     box.innerHTML = `<div class="lomb-rep-msg">⚑ ${esc(tr('box.reportNoted'))}</div>`;
   }
-  // The note's Add button (in the bubble or the sidebar box). true: the click was for it.
+  // A click in the report box (in the bubble or the sidebar box). true: the click was for it.
   function reportNoteClick(e) {
-    const ok = e.target.closest('[data-rep-ok]');
-    if (ok) { sendNote(ok.closest('.lomb-rep')); return true; }
-    return !!e.target.closest('.lomb-rep');
+    const box = e.target.closest('.lomb-rep');
+    if (!box) return false;
+    const why = e.target.closest('[data-rep-why]');
+    if (e.target.closest('[data-rep-ok]')) sendNote(box);
+    else if (e.target.closest('[data-rep-off]')) {
+      const btn = box.previousElementSibling && box.previousElementSibling.querySelector('.lomb-flag'), rep = reportMap[box.dataset.rep];
+      if (btn && rep) unflag(btn, rep);
+    } else if (why) {
+      const on = !why.classList.contains('on');           // a second click takes the reason back
+      for (const b of box.querySelectorAll('[data-rep-why]')) { b.classList.toggle('on', on && b === why); b.setAttribute('aria-pressed', on && b === why); }
+      sendReport({ op: 'reason', id: box.dataset.rep, reason: on ? why.dataset.repWhy : null });
+      if (on && why.dataset.repWhy === 'other') box.querySelector('.lomb-rep-note').focus({ preventScroll: true });
+    }
+    return true;
   }
 
   async function saveAndMark(btn, o) {
@@ -2065,7 +2124,7 @@
     panelHead.addEventListener('click', e => {
       const b = e.target.closest('[data-mode]');
       if (!b || b.disabled) return;
-      settings.mode = b.dataset.mode;
+      Object.assign(settings, LombSuggest.modeSettings(b.dataset.mode));
       delete settings.hunt;                     // replaced by mode (since v0.28.0)
       saveSettings(); applySettings(); huntChanged();
     });
@@ -2536,6 +2595,7 @@
       const tx = document.createElement('span'); tx.className = 'lomb-x';
       const exprs = (S.expr && S.expr[i]) || [];
       let last = 0, wi = 0, host = tx, ex = null;
+      const tokens = LombHeard.tokens(c.t);
       for (const m of c.t.matchAll(WORD_RE)) {
         const startEx = exprs.find(x => x.from === wi);
         if (startEx) {
@@ -2548,7 +2608,9 @@
           tx.append(host);
         } else if (m.index > last) host.append(c.t.slice(last, m.index));
         const w = document.createElement('span');
-        w.className = 'lomb-sw' + (huntGroup(m[0]) ? ' lomb-hunt' : '');
+        const noun = tokens[wi] ? tokens[wi].noun : null;
+        w.className = 'lomb-sw' + (huntGroup(m[0], noun) ? ' lomb-hunt' : '');
+        w.dataset.n = nounMark(noun);
         const sl = !ex && S.slang && S.slang.get(clean(m[0]).toLowerCase());
         if (sl) { w.classList.add('lomb-slang'); w.title = sl.map(x => tr('slang.' + x)).join(' / '); }
         w.dataset.wi = wi;
@@ -2628,17 +2690,20 @@
   // After Lomb is reloaded or updated in chrome://extensions, this copy keeps running in an open YouTube tab but has lost
   // the extension: every chrome.* call fails. Before v0.26.4 the failed save in startVideo stopped every video switch,
   // so the old video's lines stayed on Home and on the next video until a refresh. Now the copy takes its overlay and
-  // sidebar off the page and stops; YouTube's own captions show until the page is refreshed (which loads the new Lomb).
+  // sidebar off the page and stops. Since v0.31.0 background.js puts the new Lomb into the open tabs, so no refresh is needed.
   const connected = () => { try { return !!(chrome.runtime && chrome.runtime.id); } catch (e) { return false; } };
   let tickTimer = 0;
   function retire() {
     settings.enabled = false;                   // also ends the page messages (captions) and the key handler
     clearInterval(tickTimer);
+    stopCards();                                // the new copy shows the cards now
+    window.__lombContent = false;
     try { dropPicks(false); } catch (e) {}
     try { setActive(false); } catch (e) {}
     for (const el of document.querySelectorAll('.lomb-ov, .lomb-tip, .lomb-selbox')) el.remove();
-    console.warn('[Lomb] Lomb was reloaded or updated: refresh this page to use it again.');
+    console.warn('[Lomb] Lomb was reloaded or updated: the old copy in this page stopped.');
   }
+  document.addEventListener('lomb-new-copy', () => { if (!connected()) retire(); });
   function tick() {
     if (!connected()) { retire(); return; }
     if (!settings.enabled) return;

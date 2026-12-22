@@ -23,7 +23,7 @@
     const records = Object.entries(all).filter(([k]) => KEEP.some(p => k.startsWith(p))).map(([, v]) => v);
     const suggest = { known: all.known || {}, later: all.later || {}, stats: all.suggestStats || null };
     const reports = { map: all.reports || {}, ext: chrome.runtime.getManifest().version, native };
-    post({ __lomb: 'data', records, canEdit: true, canAnswer: true, canReport: true, reports, suggest, settings: shared(all.settings), translator: translatorOf(all.mt, native) });
+    post({ __lomb: 'data', records, canEdit: true, canAnswer: true, canReport: true, hasExam: true, reports, suggest, settings: shared(all.settings), translator: translatorOf(all.mt, native) });
   }
   // Chrome's translator for the user's language: "missing" = not downloaded yet (the popup does that).
   const translatorOf = (mt, native) => mt && (mt.none || mt[native]) ? 'ready' : 'missing';
@@ -104,7 +104,7 @@
     }
     post({ __lomb: 'meanings', lang, items });
   }
-  // Words shown on the page for the first time (the "shown" count per level group).
+  // Words shown on the page for the first time (the "shown" count per step).
   const seen = (lang, words) => serial(async () => {
     if (!LombMyLevel.canLearn(lang) || !words || typeof words !== 'object') return;
     const next = LombSuggest.addSeen((await chrome.storage.local.get('suggestStats')).suggestStats, lang, words);
@@ -167,6 +167,13 @@
     post({ __lomb: 'answered', answer: 'unknown', word: rec.word, undo: { answer: 'unknown', lang, word: rec.word, rec } });
   });
 
+  // The exam tag of a word whose card is open on the page. The page gets no list, only this one answer.
+  async function exam(m) {
+    if (typeof m.word !== 'string' || m.word.length > 80) return;
+    const r = await ask({ type: 'exam', lang: m.lang, word: m.word });
+    post({ __lomb: 'examTag', lang: m.lang, word: m.word, exam: (r && r.exam) || null });
+  }
+
   // ---------- word reports ----------
   // m: { __lomb: 'report', report } (a flag, or Undo of a removal: the report as it was) -> { __lomb: 'reported', id, word, undone }
   async function report(m) {
@@ -181,8 +188,10 @@
   window.addEventListener('message', e => {
     if (e.source !== window || !e.data) return;
     const m = e.data;
+    if (m.__lomb === 'exam') { exam(m); return; }
     if (m.__lomb === 'report') { report(m); return; }
     if (m.__lomb === 'reportNote') { ask({ type: 'report', op: 'note', id: m.id, note: m.note }); return; }
+    if (m.__lomb === 'reportReason') { ask({ type: 'report', op: 'reason', id: m.id, reason: m.reason }); return; }
     if (m.__lomb === 'reportRemove') { reportRemove(m.id); return; }
     if (m.__lomb === 'reportsSent') { ask({ type: 'report', op: 'sent', ids: m.ids }); return; }
     if (m.__lomb === 'request') send();

@@ -1,4 +1,4 @@
-// Builds the word-level list: how common every German base word is, and its level group (A1 … C1.3, Rare).
+// Builds the word-level list: how common every German base word is, and its tier and step (1.1 … 5.3, Rare).
 //
 // Input: the built dictionary (extension/dict/de, from build_dict_de.js), the wordfreq German list
 //   (https://github.com/rspeer/wordfreq, wordfreq/data/large_de.msgpack.gz) and tools/levels_overrides_de.json.
@@ -22,6 +22,7 @@ import '../extension/core/lemma_de.js';
 import '../extension/core/dict.js';
 import { fold, readWordfreq } from './wordfreq.js';
 import { BAND_CUTOFFS, coverage } from './level_bands.js';
+import '../extension/core/heard.js';
 import { applyGuards } from './level_guards.js';
 
 const TOP_WORDS = 100000;                 // forms kept in the file: those among the most frequent wordfreq words
@@ -47,12 +48,18 @@ files['de/index.json'] = index;
 const fixed = new Map(), spelled = new Map();              // by hand: form -> base; base -> its spelling
 const fix = (f, b) => { fixed.set(f, b.toLowerCase()); spelled.set(b.toLowerCase(), b); };
 for (const [f, b] of Object.entries(over.forms)) fix(f, b);
+for (const w of over.short_words.split(' ')) for (const f of [w, w + 's']) fix(f.toLowerCase(), w);          // Lkw stays Lkw, not Lastkraftwagen
 const functionWords = new Set(Object.keys(over.function_words));
 for (const [b, forms] of Object.entries(over.function_words)) for (const f of [b, ...forms.split(' ').filter(Boolean)]) fix(f, b);
 const asWord = new Set(over.words), noLevel = new Set([...over.no_level, ...(over.fillers || [])]);   // fillers: äh, ähm, hm …
 
 const isOwn = u => !!u[2], isName = u => u[1] === 'name';
 const usesOf = k => (entries.get(k) || []).filter(u => !isName(u));
+// Other short forms (DT = Dachterrasse, KM = Kaltmiete) get no level: in a subtitle they rarely mean the long word.
+for (const [k, uses] of entries) {
+  if (fixed.has(k) || uses.some(u => u[1] === 'verb' || (isOwn(u) && !isName(u)))) continue;
+  if (uses.some(u => !isName(u) && u[4] && u[4].length > k.length + 2 && u[1] !== 'adverb' && (/\p{Lu}.*\p{Lu}/u.test(u[0]) || (k.length <= 3 && u[4].length >= 6)))) noLevel.add(k);
+}
 const ownPos = k => new Set(usesOf(k).filter(isOwn).map(u => u[1]));
 const ownWord = k => ownPos.call(null, k).size > 0;
 const nameFirst = k => {                                   // listed first as a name or a number
@@ -159,6 +166,31 @@ do {
   credit = next; mass = sum;
 } while (moves && ++round < 15);
 
+// ---------- nouns that share their spelling with another word ----------
+// The list ignores capitals: "Tat" (deed) and "tat" (did) are one word there, and only one base word can win above. Here the noun
+// gets its share of the uses (tools/noun_shares_de.json) and its own base word. Adjectives used as nouns (das Gute) stay with the
+// adjective, except the words in noun_not_adjective (Reifen, Taube).
+const seenAs = json(new URL('tools/noun_shares_de.json', ROOT)).forms, notAdjective = new Set(over.noun_not_adjective.toLowerCase().split(' '));
+const PREFIX = /^(ab|an|auf|aus|bei|durch|ein|fest|her|hin|nach|teil|über|um|unter|vor|weg|zu|zusammen)/;
+const notNoun = new Set(over.not_noun.split(' ')), plain = s => s.normalize('NFD').replace(/\p{M}/gu, '');
+const nouns = new Map(), lower = new Map();               // form -> base, see core/levels.js
+const extra = new Map(), add = (b, f) => extra.set(b, (extra.get(b) || 0) + f);
+for (const w of words) for (const k of byFold.get(w)) {
+  const b = chosen.get(k), uses = usesOf(k);
+  if (!b || b === k || ownPos(b).has('noun') && !ownPos(b).has('verb') && !ownPos(b).has('adjective')) continue;
+  if (!notAdjective.has(k) && (links.get(k)?.get(b)?.pos.has('adjective') || uses.some(u => u[1] === 'adjective' && !isOwn(u)))) continue;
+  const noun = ownPos(k).has('noun') ? k : [...links.get(k) || []].filter(([, x]) => x.pos.has('noun')).map(([n]) => n).find(n => ownPos(n).has('noun'));
+  if (!noun || noun === b || notNoun.has(k) || nameFirst(noun) && !fixed.has(noun)) continue;
+  if (noun !== k && (plain(noun).slice(0, 2) !== plain(k).slice(0, 2) || noun.length > k.length + 2)) continue;      // "is" = Intensivstation
+  const [up, low] = seenAs[k] || [0, 0], tag = links.get(k)?.get(b)?.tag || '';
+  const joined = PREFIX.test(k) && PREFIX.test(b) && k.replace(PREFIX, '').length > 2 && !/participle/.test(tag) && (!/^ge|t$/.test(k.replace(PREFIX, '')) || /fahrt$/.test(k));      // "zutaten" as a verb form hardly exists
+  const share = up + low >= 3 ? (up + 0.5) / (up + low + 1) : joined ? 0.95 : /past/.test(tag) ? 0.3 : 0.5;
+  const main = byFold.get(w)[0] === k ? freq.get(w).freq : 0;
+  add(noun, share * main); add(b, -share * main);
+  if (share >= 0.75) { chosen.set(k, noun); lower.set(k, b); } else nouns.set(k, noun);
+}
+for (const [b, f] of extra) mass.set(b, Math.max((mass.get(b) || 0) + f, 1e-12));
+
 // ---------- rank and group ----------
 const label = b => {
   if (spelled.has(b)) return spelled.get(b);
@@ -167,7 +199,7 @@ const label = b => {
 };
 const own = b => (freq.get(fold(b)) || { n: Infinity }).n;
 const ranked = [...mass].sort((a, b) => b[1] - a[1] || own(a[0]) - own(b[0]) || a[0].localeCompare(b[0]));
-const groupOf = (b, rank) => functionWords.has(b) ? 'A1' : BAND_CUTOFFS.find(([, max]) => max == null || rank <= max)[0];
+const groupOf = (b, rank) => functionWords.has(b) ? BAND_CUTOFFS[0][0] : BAND_CUTOFFS.find(([, max]) => max == null || rank <= max)[0];
 const info = new Map(ranked.map(([b, m], i) => [b, { rank: i + 1, zipf: Math.round((Math.log10(m) + 9) * 100) / 100, group: groupOf(b, i + 1) }]));
 
 const forms = {}, bases = {}, none = [];
@@ -182,14 +214,22 @@ for (const k of [...new Set([...entries.keys(), ...chosen.keys(), ...fixed.keys(
   bases[label(b)] = info.get(b);
   if (k !== b) forms[k] = label(b);
 }
+// form -> the base word's spelling, for the forms and base words in the file.
+const labels = map => Object.fromEntries([...map].filter(([k, b]) => inTop(k) && info.has(b)).sort((a, b) => a[0] < b[0] ? -1 : 1).map(([k, b]) => { bases[label(b)] = info.get(b); return [k, label(b)]; }));
+// Weg / weg, Leben / leben: one base word (one rank), but the noun is shown with its capital.
+const nounLabels = {};
+for (const k of new Set([...Object.keys(forms), ...Object.keys(bases).map(b => b.toLowerCase())])) {
+  const b = (forms[k] || k).toLowerCase(), u = !nouns.has(k) && inTop(k) && usesOf(b).find(u => isOwn(u) && u[1] === 'noun');
+  if (u && info.has(b) && label(b) !== u[0] && u[0].toLowerCase() === b && (k === b || usesOf(k).some(x => x[1] === 'noun' && (x[4] || '').toLowerCase() === b) && !usesOf(k).some(x => x[1] === 'adjective'))) nounLabels[k] = u[0];      // not der Alte = Alt
+}
 // Spellings with "ss" for "ß" (Swiss subtitles, capitals): heisst.
 for (const w of words) if (!entries.has(w) && !forms[w] && inTop(w) && credit.get(w) && w !== credit.get(w)) forms[w] = label(credit.get(w));
 
 const data = {
   version: 1, source: 'wordfreq (Robyn Speer), large German list, snapshot to about 2021; base words from English Wiktionary via kaikki.org',
-  license: 'CC BY-SA 4.0', cutoffs: BAND_CUTOFFS, forms, bases, none,
+  license: 'CC BY-SA 4.0', cutoffs: BAND_CUTOFFS, forms, bases, none, nouns: Object.assign(nounLabels, labels(nouns)), lower: labels(lower),
 };
-applyGuards(data, over);                                   // everyday words at most A1/A2, foreign words without a level
+applyGuards(data, over);                                   // everyday words at most Tier 1/2, foreign words without a level
 const out = JSON.stringify(data);
 Deno.writeTextFileSync(new URL('dashboard/data/levels_de.json', ROOT), out);
 Deno.writeTextFileSync(new URL('extension/dict/levels_de.json', ROOT), out);

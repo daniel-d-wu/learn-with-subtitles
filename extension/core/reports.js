@@ -6,7 +6,8 @@
 // Only the background worker writes `reports` (one change at a time); the YouTube page and the My Words bridge send it
 // { type: 'report', op, … }. Loaded by background.js, the YouTube page, the My Words bridge and the My Words page.
 //
-// report = { id, at, lang, word, where, line, at_word, shown, vid, title, t, note, sent, ext }
+// report = { id, at, lang, word, where, line, at_word, shown, vid, title, t, reason, note, sent, ext }
+//   reason    'definition' (wrong definition) | 'not_word' (not a real word) | 'other' | null (not said; before v0.29.3)
 //   where     'box' (word box on YouTube) | 'suggested' | 'saved' | 'phrases' | 'words' (My Words tabs)
 //   line      the line the word was in (the subtitle line, or the example line on My Words)
 //   at_word   which word of the line it is (index, as core/heard.js splits it), or null
@@ -16,6 +17,8 @@
   'use strict';
   const MAX = 500, NOTE = 1000;
   const WHERE = ['box', 'suggested', 'saved', 'phrases', 'words'];
+  const REASONS = ['definition', 'not_word', 'other'];
+  const reasonOf = x => REASONS.includes(x) ? x : null;
   const str = (s, n) => typeof s === 'string' ? s.slice(0, n) : '';
   const strOrNull = (s, n) => typeof s === 'string' && s ? s.slice(0, n) : null;
   const num = x => Number.isFinite(x) ? Math.round(x * 1000) / 1000 : null;
@@ -56,7 +59,7 @@
       line: str(f.line, 600), at_word: Number.isInteger(f.at_word) && f.at_word >= 0 ? f.at_word : null,
       shown: { readings, meaning: str(sh.meaning, 300), gender: strOrNull(sh.gender, 10), level: strOrNull(sh.level, 10), missing: !!sh.missing },
       vid: typeof f.vid === 'string' && /^[\w-]{1,40}$/.test(f.vid) ? f.vid : null, title: str(f.title, 300), t: num(f.t),
-      note: str(f.note, NOTE), sent: typeof f.sent === 'string' && !isNaN(Date.parse(f.sent)) ? f.sent : null, ext: str(f.ext, 20),
+      reason: reasonOf(f.reason), note: str(f.note, NOTE), sent: typeof f.sent === 'string' && !isNaN(Date.parse(f.sent)) ? f.sent : null, ext: str(f.ext, 20),
     };
   }
 
@@ -70,6 +73,7 @@
     return next;
   }
   const setNote = (map, id, note) => !map || !map[id] ? map : Object.assign({}, map, { [id]: Object.assign({}, map[id], { note: str(note, NOTE) }) });
+  const setReason = (map, id, reason) => !map || !map[id] ? map : Object.assign({}, map, { [id]: Object.assign({}, map[id], { reason: reasonOf(reason) }) });
   function remove(map, id) { const next = Object.assign({}, map); delete next[id]; return next; }
   function markSent(map, ids, at) {
     const next = Object.assign({}, map);
@@ -86,5 +90,10 @@
     reports: list(map),
   });
 
-  g.LombReports = { MAX, WHERE, FILE, shownOf, shownOfFields, make, add, setNote, remove, markSent, list, fresh, fileOf };
+  // The reports of a word (any line, for My Words), or of the word in one line of one video (the word box).
+  const same = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
+  const ofWord = (map, lang, word) => list(map).filter(r => r.lang === lang && same(r.word, word));
+  const inLine = (map, lang, word, vid, line) => ofWord(map, lang, word).find(r => r.where === 'box' && r.vid === vid && r.line === str(line, 600)) || null;
+
+  g.LombReports = { MAX, WHERE, REASONS, FILE, setReason, ofWord, inLine, shownOf, shownOfFields, make, add, setNote, remove, markSent, list, fresh, fileOf };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

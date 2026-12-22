@@ -305,12 +305,14 @@ html[data-lomb-colors="none"] :is(.lomb-g-m, .lomb-g-f, .lomb-g-n, .lomb-g-x) { 
 .lomb-g-note { font-size: 11px; font-weight: 400; color: #606060; white-space: nowrap; }
 .lomb-form-note { line-height: 1.35; white-space: normal; }          /* its own line under the word: "past of gehen" */
 .lomb-literal { margin-left: 3px; padding: 0 5px; border: 1px solid currentColor; border-radius: 999px; font-size: 10px; opacity: .8; }   /* after a compound's meaning */
-/* word level (A1 … C1, Rare): a neutral badge, so the colors stay for der / die / das */
+/* word tier (Very common … Uncommon, Rare): a neutral badge, so the colors stay for der / die / das */
 .lomb-lv {
   display: inline-block; margin-left: 6px; padding: 0 5px; border: 1px solid #c9ccd1; border-radius: 4px;
   font-size: 11px; font-weight: 500; line-height: 16px; color: #555; vertical-align: 2px; white-space: nowrap; cursor: default;
 }
-.lomb-lv-rare { background: #e8e9eb; color: #6b6f76; }               /* beyond C1.3: no level */
+.lomb-exam { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 500; line-height: 16px; color: #1a56c4; vertical-align: 2px; white-space: nowrap; }   /* "Exam word · A1" (core/exam.js) */
+html[dark] .lomb-panel .lomb-exam { color: #8ab4f8; }
+.lomb-lv-rare { background: #e8e9eb; color: #6b6f76; }               /* beyond Tier 5: no tier */
 html[dark] .lomb-panel .lomb-lv { color: #c4c7cc; border-color: #55585e; }
 html[dark] .lomb-panel .lomb-lv-rare { background: #3a3d42; color: #a9aeb6; }
 .lomb-lv-est, html[dark] .lomb-panel .lomb-lv-est { border-style: dashed; border-color: currentColor; }   /* estimated: the word is not in the frequency list */
@@ -321,7 +323,7 @@ html[dark] .lomb-panel .lomb-g-n { color: #5fd38a; }
 html[dark] .lomb-panel .lomb-g-x { color: #b0b5bd; }
 html[dark] .lomb-panel .lomb-g-note { color: #aaa; }
 
-/* Hunt mode (since v0.27.0): a soft marker tint behind words at the learner's level and just above. Background only, so
+/* Hunt mode (since v0.27.0): a soft marker tint behind words at the learner's tier. Background only, so
    article colors, expression underlines and the other marks stay; :where keeps it below hover, selection and picked words. */
 :where(.lomb-w, .lomb-sw).lomb-hunt { background: rgba(255, 204, 0, 0.32); }
 
@@ -340,7 +342,11 @@ html[dark] .lomb-panel .lomb-g-note { color: #aaa; }
 .lomb-flag:disabled { cursor: default; }
 .lomb-rep { margin-top: 8px; padding: 6px 8px; border-radius: 8px; background: rgba(197, 34, 31, 0.08); font-size: 12px; }
 .lomb-rep-msg { color: inherit; }
-.lomb-rep-row { display: flex; gap: 6px; margin-top: 6px; }
+.lomb-rep-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.lomb-rep-row .lomb-icon { font-size: 12px; padding: 4px 8px; }
+.lomb-rep-row .lomb-icon.on { background: #c5221f; color: #fff; border-color: #c5221f; }
+.lomb-rep-msg { display: flex; align-items: center; gap: 8px; }
+.lomb-rep-msg .lomb-icon { margin-left: auto; font-size: 12px; }
 .lomb-rep-note { flex: 1 1 auto; min-width: 0; font: 13px "Roboto", "Arial", sans-serif; padding: 4px 8px; border-radius: 6px;
   border: 1px solid rgba(127, 127, 127, 0.45); background: transparent; color: inherit; }
 .lomb-rep-note:focus { outline: 2px solid #1a73e8; outline-offset: -1px; }

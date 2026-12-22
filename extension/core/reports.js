@@ -7,7 +7,7 @@
 // { type: 'report', op, … }. Loaded by background.js, the YouTube page, the My Words bridge and the My Words page.
 //
 // report = { id, at, lang, word, where, line, at_word, shown, vid, title, t, reason, note, sent, ext }
-//   reason    'definition' (wrong definition) | 'not_word' (not a real word) | 'other' | null (not said; before v0.29.3)
+//   reason    'definition' (wrong definition) | 'no_definition' (Lomb shows none; since v0.32.1) | 'not_word' (not a real word) | 'other' | null (not said; before v0.29.3)
 //   where     'box' (word box on YouTube) | 'suggested' | 'saved' | 'phrases' | 'words' (My Words tabs)
 //   line      the line the word was in (the subtitle line, or the example line on My Words)
 //   at_word   which word of the line it is (index, as core/heard.js splits it), or null
@@ -17,7 +17,7 @@
   'use strict';
   const MAX = 500, NOTE = 1000;
   const WHERE = ['box', 'suggested', 'saved', 'phrases', 'words'];
-  const REASONS = ['definition', 'not_word', 'other'];
+  const REASONS = ['definition', 'no_definition', 'not_word', 'other'];
   const reasonOf = x => REASONS.includes(x) ? x : null;
   const str = (s, n) => typeof s === 'string' ? s.slice(0, n) : '';
   const strOrNull = (s, n) => typeof s === 'string' && s ? s.slice(0, n) : null;

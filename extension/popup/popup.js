@@ -276,7 +276,8 @@ document.getElementById('dash').onclick = () => chrome.tabs.create({ url: 'https
 
 document.getElementById('export').onclick = async () => {
   const { exps, tracks, lookups, saved } = await load();
-  if (!exps.length && !saved.length) { document.getElementById('note').textContent = t('pop.nothingExport'); return; }
+  const reports = LombReports.lines((await chrome.storage.local.get('reports')).reports);           // flagged words, for tools/read_reports.js
+  if (!exps.length && !saved.length && !reports.length) { document.getElementById('note').textContent = t('pop.nothingExport'); return; }
   const ids = new Set(exps.map(x => x.content_id));
   const trackRecs = Object.entries(tracks).filter(([id]) => ids.has(id)).flatMap(([, v]) => v);
   // Suggested words (since v0.28.0): one line per "I know it" and "Not now" word, and one with the counts per level group.
@@ -284,12 +285,13 @@ document.getElementById('export').onclick = async () => {
   const answers = [...Object.values(sug.known || {}).map(k => Object.assign({ rec: 'known' }, k)),
     ...Object.entries(sug.later || {}).map(([key, v]) => Object.assign({ rec: 'later', lang: key.split('|')[0], word: key.slice(key.indexOf('|') + 1) }, v)),
     ...(sug.suggestStats ? [{ rec: 'suggest_stats', counts: LombSuggest.counts(sug.suggestStats) }] : [])];
-  const lines = [...exps, ...trackRecs, ...lookups, ...saved, ...answers].map(r => JSON.stringify(r)).join('\n') + '\n';
-  const dates = [...exps.map(x => x.watched_on), ...saved.map(x => x.saved_on)].sort();
+  const lines = [...exps, ...trackRecs, ...lookups, ...saved, ...answers, ...reports].map(r => JSON.stringify(r)).join('\n') + '\n';
+  const dates = [...exps.map(x => x.watched_on), ...saved.map(x => x.saved_on), ...(exps.length || saved.length ? [] : reports.map(r => r.at.slice(0, 10)))].sort();
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([lines], { type: 'application/x-ndjson' }));
   a.download = `lomb_input_${dates[0]}_${dates[dates.length - 1]}.jsonl`;
   a.click();
+  if (reports.length) chrome.runtime.sendMessage({ type: 'report', op: 'sent', ids: reports.map(r => r.id) }, () => void chrome.runtime.lastError);
   document.getElementById('note').textContent = t('pop.exported', { views: num(exps.length), tracks: num(trackRecs.length), lookups: num(lookups.length), saved: num(saved.length) });
 };
 

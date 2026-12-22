@@ -210,7 +210,7 @@ const URLS = {
 };
 
 // Word reports (core/reports.js): only written here, one change at a time. op: add (a new report, or one put back by Undo),
-// note (the user's words), remove, sent (they went into lomb_reports.json).
+// note (the user's words), remove, sent (they went into an export file).
 let reportQueue = Promise.resolve();
 function reportOp(msg) {
   const run = async () => {
@@ -257,6 +257,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     answer(msg.lang, msg.word, typeof msg.line === 'string' ? msg.line.slice(0, 600) : '', ctx)
       .then(sendResponse)
       .catch(() => sendResponse({ available: false }));
+    return true;
+  }
+  // My Words: the exam tags of the words in its list, for the Exam word column. has: the private file is there.
+  if (msg && msg.type === 'exams' && Array.isArray(msg.words)) {
+    examsFor(msg.lang).then(x => sendResponse({ has: !!x, tags: x ? msg.words.slice(0, 20000).filter(w => typeof w === 'string' && w.length <= 80).map(w => [w, x.tagOf(w)]).filter(([, e]) => e) : [] }));
     return true;
   }
   // My Words: the exam tag of the word whose card is open (core/exam.js; null without the private file).

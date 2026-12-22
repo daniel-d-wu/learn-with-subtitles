@@ -1,4 +1,4 @@
-// Word reports (core/reports.js, since v0.29.0): the record kept for a flagged word, and the file for Claude.
+// Word reports (core/reports.js, since v0.29.0): the record kept for a flagged word, and its line in the popup's export.
 // Run: deno run --allow-read tools/test_reports.js
 import '../extension/core/i18n.js';
 import '../extension/core/lemma_es.js';
@@ -41,7 +41,7 @@ map = R.setNote(map, 'rep-000004', 'here it is the bench');
 check('setNote', map['rep-000004'].note === 'here it is the bench', map['rep-000004']);
 check('setNote: unknown id changes nothing', R.setNote(map, 'nope-0000', 'x') === map, null);
 map = R.markSent(map, ['rep-000001'], '2026-12-21T20:00:00Z');
-check('markSent', map['rep-000001'].sent === '2026-12-21T20:00:00Z' && R.fresh(map).map(r => r.id).join() === 'rep-000004', R.fresh(map));
+check('markSent', map['rep-000001'].sent === '2026-12-21T20:00:00Z' && !map['rep-000004'].sent, map);
 check('markSent: a second time keeps the first date', R.markSent(map, ['rep-000001'], '2027-01-01T00:00:00Z')['rep-000001'].sent === '2026-12-21T20:00:00Z', null);
 check('remove', !R.remove(map, 'rep-000004')['rep-000004'] && Object.keys(map).length === 2, null);
 let big = {};
@@ -56,11 +56,10 @@ check('ofWord: capitals do not matter, the language does', R.ofWord(map, 'de', '
 check('inLine: this word in this line of this video', R.inLine(map, 'de', 'buchen', 'xma-U0r1GsM', rep.line).id === 'rep-000001' && !R.inLine(map, 'de', 'buchen', 'xma-U0r1GsM', 'another line') && !R.inLine(map, 'de', 'buchen', 'other', rep.line), null);
 check('inLine: a flag set on My Words is not the box\'s', !R.inLine(map, 'es', 'banco', null, ''), null);
 
-// the file
-const file = R.fileOf(map, { ext: '0.29.0', native: 'en' }, now);
-check('file: format', file.format === 'lomb-reports' && file.version === 1 && file.extension === '0.29.0' && file.native === 'en' && file.made === now.toISOString(), file);
-check('file: every report, newest first', file.reports.length === 2 && file.reports[0].id === 'rep-000004', file.reports.map(r => r.id));
-check('file name', R.FILE === 'lomb_reports.json', R.FILE);
+// the lines of the export file
+const lines = R.lines(map);
+check('lines: every report, newest first, marked as reports', lines.length === 2 && lines[0].id === 'rep-000004' && lines.every(r => r.rec === 'report') && !map['rep-000004'].rec, lines);
+check('lines: none', R.lines(undefined).length === 0, null);
 
 // shownOfFields: a My Words row or card
 const f = R.shownOfFields({ text: 'Mittag', lang: 'de', short_gloss: 'noon', gloss: 'noon; midday', gender: 'm|n' }, '3.2');

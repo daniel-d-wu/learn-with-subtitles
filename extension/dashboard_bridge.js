@@ -6,8 +6,8 @@
 // Suggested words (since v0.28.0): the answers kept for them (known, later, suggestStats; core/suggest.js, loaded first with
 // gloss.js and levels.js), the meanings of the words shown (from the background worker's offline dictionary), and the three
 // buttons: Save, I know it, Not now, each with an Undo.
-// Word reports (since v0.29.0, core/reports.js): the reports kept (`reports`), and the page's flags, notes, removals and
-// downloads, passed on to the background worker, which is the only one that writes them.
+// Word reports (since v0.29.0, core/reports.js): the reports kept (`reports`), and the page's flags, notes and removals,
+// passed on to the background worker, which is the only one that writes them.
 (() => {
   const KEEP = ['x:', 't:', 'l:', 's:'];
   const post = msg => window.postMessage(msg, location.origin);
@@ -22,7 +22,7 @@
     }
     const records = Object.entries(all).filter(([k]) => KEEP.some(p => k.startsWith(p))).map(([, v]) => v);
     const suggest = { known: all.known || {}, later: all.later || {}, stats: all.suggestStats || null };
-    const reports = { map: all.reports || {}, ext: chrome.runtime.getManifest().version, native };
+    const reports = { map: all.reports || {} };
     post({ __lomb: 'data', records, canEdit: true, canAnswer: true, canReport: true, hasExam: true, reports, suggest, settings: shared(all.settings), translator: translatorOf(all.mt, native) });
   }
   // Chrome's translator for the user's language: "missing" = not downloaded yet (the popup does that).
@@ -174,6 +174,14 @@
     post({ __lomb: 'examTag', lang: m.lang, word: m.word, exam: (r && r.exam) || null });
   }
 
+  // The tags of the words in All words (since v0.32.0), for its Exam word column. words: the ones the page has no answer for yet.
+  async function exams(m) {
+    if (!Array.isArray(m.words)) return;
+    const words = m.words.filter(w => typeof w === 'string' && w.length <= 80).slice(0, 20000);
+    const r = await ask({ type: 'exams', lang: m.lang, words });
+    if (r) post({ __lomb: 'examTags', lang: m.lang, has: !!r.has, words, tags: r.tags || [] });
+  }
+
   // ---------- word reports ----------
   // m: { __lomb: 'report', report } (a flag, or Undo of a removal: the report as it was) -> { __lomb: 'reported', id, word, undone }
   async function report(m) {
@@ -189,11 +197,11 @@
     if (e.source !== window || !e.data) return;
     const m = e.data;
     if (m.__lomb === 'exam') { exam(m); return; }
+    if (m.__lomb === 'exams') { exams(m); return; }
     if (m.__lomb === 'report') { report(m); return; }
     if (m.__lomb === 'reportNote') { ask({ type: 'report', op: 'note', id: m.id, note: m.note }); return; }
     if (m.__lomb === 'reportReason') { ask({ type: 'report', op: 'reason', id: m.id, reason: m.reason }); return; }
     if (m.__lomb === 'reportRemove') { reportRemove(m.id); return; }
-    if (m.__lomb === 'reportsSent') { ask({ type: 'report', op: 'sent', ids: m.ids }); return; }
     if (m.__lomb === 'request') send();
     else if (m.__lomb === 'delete') del(m.lang, m.text);
     else if (m.__lomb === 'restore') restore(m.entries);

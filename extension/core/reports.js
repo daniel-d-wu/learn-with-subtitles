@@ -1,7 +1,7 @@
 // Word reports (since v0.29.0): the flag ⚑ next to a word says "something is wrong with this word" (meaning, gender,
 // level, …). A report keeps the word, the line it was in, what Lomb showed for it and an optional note. Reports are kept
-// in chrome.storage.local under `reports` ({ [id]: report }), listed on My Words (Reports tab) and saved from there to a
-// file (lomb_reports.json, in the Downloads folder), for the developer. Nothing is sent anywhere.
+// in chrome.storage.local under `reports` ({ [id]: report }), and go into the popup's Export JSONL (one line each,
+// rec: 'report'), for the developer: tools/read_reports.js. No list on My Words since v0.32.0. Nothing is sent anywhere.
 //
 // Only the background worker writes `reports` (one change at a time); the YouTube page and the My Words bridge send it
 // { type: 'report', op, … }. Loaded by background.js, the YouTube page, the My Words bridge and the My Words page.
@@ -81,19 +81,13 @@
     return next;
   }
   const list = map => Object.values(map || {}).filter(r => r && r.id).sort((a, b) => String(b.at).localeCompare(String(a.at)));
-  const fresh = map => list(map).filter(r => !r.sent);
-
-  // The file for Claude: every report kept, newest first.
-  const FILE = 'lomb_reports.json';
-  const fileOf = (map, info = {}, now = new Date()) => ({
-    format: 'lomb-reports', version: 1, made: now.toISOString(), extension: str(info.ext, 20), native: str(info.native, 10),
-    reports: list(map),
-  });
+  // The lines for the export file: every report kept, newest first.
+  const lines = map => list(map).map(r => Object.assign({ rec: 'report' }, r));
 
   // The reports of a word (any line, for My Words), or of the word in one line of one video (the word box).
   const same = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
   const ofWord = (map, lang, word) => list(map).filter(r => r.lang === lang && same(r.word, word));
   const inLine = (map, lang, word, vid, line) => ofWord(map, lang, word).find(r => r.where === 'box' && r.vid === vid && r.line === str(line, 600)) || null;
 
-  g.LombReports = { MAX, WHERE, REASONS, FILE, setReason, ofWord, inLine, shownOf, shownOfFields, make, add, setNote, remove, markSent, list, fresh, fileOf };
+  g.LombReports = { MAX, WHERE, REASONS, setReason, ofWord, inLine, shownOf, shownOfFields, make, add, setNote, remove, markSent, list, lines };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

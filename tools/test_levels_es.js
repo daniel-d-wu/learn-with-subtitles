@@ -11,7 +11,8 @@ check('same bands and cutoffs as German', JSON.stringify(data.cutoffs) === JSON.
 const fn = JSON.parse(read('levels_overrides_es.json')).function_words;
 const notA1 = Object.entries(fn).flatMap(([b, f]) => [b, ...f.split(' ').filter(Boolean)]).filter(w => (L.find(w) || {}).group !== 'A1');
 check('every function word is A1', !notA1.length, notA1);
-const wrong = Object.entries(data.bases).filter(([b, x]) => !(b in fn) && x.group !== data.cutoffs.find(([, max]) => max == null || x.rank <= max)[0]);
+const over = JSON.parse(read('levels_overrides_es.json')), everyday = new Set([over.basic_topics, over.everyday].flatMap(t => Object.values(t)).flatMap(s => s.split(' ')).map(w => L.find(w).base));
+const wrong = Object.entries(data.bases).filter(([b, x]) => !(b in fn) && !everyday.has(b) && x.group !== data.cutoffs.find(([, max]) => max == null || x.rank <= max)[0]);
 check('every other group follows the cutoffs', !wrong.length, wrong.slice(0, 5));
 const lost = Object.values(data.forms).filter(b => !data.bases[b]);
 check('every form leads to a listed base', !lost.length, lost.slice(0, 5));

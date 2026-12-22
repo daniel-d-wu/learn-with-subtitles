@@ -61,7 +61,7 @@
       if (!gs) continue;
       const free = [...v.words.values()].filter(w => !savedBases.has(w.key) && !(known && known[w.key]) && !isLater(later, w.key, now))
         .map(w => Object.assign(w, { videos: (vidsOf.get(w.key) || new Set()).size }));
-      const order = (a, b) => a.level.rank - b.level.rank || b.videos - a.videos;
+      const order = (a, b) => a.level.sort - b.level.sort || a.level.rank - b.level.rank || b.videos - a.videos;     // by level, then how common
       const inRange = free.filter(w => gs.range.includes(w.level.group));
       const one = group => group ? free.filter(w => w.level.group === group).sort(order).slice(0, 1) : [];
       const words = [...inRange, ...one(gs.below), ...one(gs.above)].sort(order);

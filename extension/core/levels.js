@@ -10,7 +10,8 @@
 //   sort = number to sort by (the rank; an estimated word comes at the start of its group at the earliest).
 // Order: the form's base word; the word itself; opts.base (the base word the dictionary found); a compound by the
 // longest known word it ends with, one group higher; opts.known = the word is in the dictionary but not in the
-// frequency list -> the last group, Rare; otherwise no level. Names and numbers have no level.
+// frequency list -> the last group, Rare; otherwise no level. Names, numbers and foreign words ("German") have no level.
+// Everyday words (polnisch, Suppe, Strand) are A1 or at most A2 whatever their rank: see tools/level_guards.js.
 (function (g) {
   'use strict';
   const { t, num, langName } = g.LombI18n;     // texts in the user's language (core/i18n.js, loaded before this file)
@@ -29,7 +30,7 @@
     // The ranks a group covers (to: null = no end).
     const range = group => { const i = groups.indexOf(group); return { from: starts[i], to: data.cutoffs[i][1] }; };
     const exact = (b, w) => Object.assign({ group: b.group, band: bandOf(b.group), base: b.base, form: b.base.toLowerCase() !== w, rank: b.rank,
-      zipf: b.zipf, source: 'rank', sort: b.rank, lang }, range(b.group));
+      zipf: b.zipf, source: 'rank', sort: Math.min(b.rank, range(b.group).to || Infinity), lang }, range(b.group));   // an everyday word sorts with its level
 
     function find(word, opts = {}) {
       const w = clean(word);
@@ -56,7 +57,7 @@
     const rankedOf = list => list.map(w => ({ w, b: known(w) })).filter(x => x.b)
       .map(({ w, b }) => ({ word: b.base[0] === b.base[0].toLowerCase() ? w : w[0].toUpperCase() + w.slice(1), base: b.base, rank: b.rank }))
       .sort((a, b) => a.rank - b.rank || a.word.length - b.word.length);
-    // Why a word has no level: names and numbers never get one, other words are not in the list.
+    // Why a word has no level: names, numbers and foreign words never get one, other words are not in the list.
     const whyNone = word => none.has(clean(word)) ? 'name' : 'unlisted';
     return { find, whyNone, rankOf, baseOf, rankedOf, bands: [...new Set(groups.map(bandOf))] };
   }
@@ -106,7 +107,7 @@
       rows.push([t('lv.rank'), t('lv.rankValue', { n: num(l.rank) })]);
       if (l.zipf) rows.push([t('lv.often'), t('lv.oftenValue', { n: every(l.zipf) })]);
       if (l.form) rows.push([t('lv.base'), t('lv.baseValue', { base })]);
-      if (l.from) rows.push([rare ? group : t('lv.level', { group }), l.to == null ? t('lv.above', { n: num(l.from - 1), next: num(l.from) }) : l.rank > l.to ? t('lv.always')
+      if (l.from) rows.push([rare ? group : t('lv.level', { group }), l.to == null ? t('lv.above', { n: num(l.from - 1), next: num(l.from) }) : l.rank > l.to ? t('lv.always', { group })
         : t('lv.range', { from: num(l.from), to: num(l.to) })]);
     }
     if (l.you) rows.push([t('lv.heard'), l.you]);

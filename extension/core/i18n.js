@@ -137,7 +137,7 @@
     'lv.learnedAt': ['typically learned at: {stage}', 'typische Lernstufe: {stage}', 'se suele aprender en el nivel: {stage}'],
     'lv.none': ['No level', 'Kein Niveau', 'Sin nivel'],
     'lv.noneUnlisted': ['not in our frequency list', 'nicht in unserer Häufigkeitsliste', 'no está en nuestra lista de frecuencias'],
-    'lv.noneName': ['Names and numbers have no level', 'Namen und Zahlen haben kein Niveau', 'Los nombres propios y los números no tienen nivel'],
+    'lv.noneName': ['Names, numbers and foreign words have no level', 'Namen, Zahlen und fremdsprachige Wörter haben kein Niveau', 'Los nombres propios, los números y las palabras extranjeras no tienen nivel'],
     'lv.estimate': ['Estimate', 'Schätzung', 'Estimación'],
     'html.lv.whyCompound': [
       "This word isn't in our frequency list. We estimate its level from its last part, <b>{base}</b>, plus one step.",
@@ -157,7 +157,7 @@
     'lv.baseValue': ['{base}, all forms together', '{base}, alle Formen zusammen', '{base}, con todas sus formas'],
     'lv.level': ['Level {group}', 'Niveau {group}', 'Nivel {group}'],
     'lv.above': ['words above {n}', 'Wörter ab Rang {next}', 'palabras a partir de la {next}'],
-    'lv.always': ['basic word, always A1', 'Grundwort, immer A1', 'palabra básica, siempre A1'],
+    'lv.always': ['everyday word, always {group}', 'Alltagswort, immer {group}', 'palabra cotidiana, siempre {group}'],
     'lv.range': ['words {from} to {to}', 'Wörter {from} bis {to}', 'palabras {from} a {to}'],
     'lv.hunt': ['Hunt word: in your range ({group})', 'Jagdwort: in deinem Bereich ({group})', 'Palabra de caza: en tu rango ({group})'],
     'lv.heard': ['You heard it', 'Von dir gehört', 'La has oído'],

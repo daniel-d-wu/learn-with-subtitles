@@ -332,3 +332,15 @@ html[dark] .lomb-panel .lomb-g-note { color: #aaa; }
 .lomb-ex:hover, .lomb-ex-ov:hover { background: none; }
 .lomb-ex.sel { background: #f57c00; color: #fff; }
 .lomb-ex-ov.on { background: rgba(255, 152, 0, 0.6); }
+
+/* Word reports (core/reports.js, since v0.29.0): the flag next to Save, and the note field under it */
+.lomb-flag { font-size: 13px; padding: 2px 7px; line-height: 1; }
+.lomb-tip-foot .lomb-flag { margin: 0 auto 0 6px; }
+.lomb-flag.on { color: #c5221f; }
+.lomb-flag:disabled { cursor: default; }
+.lomb-rep { margin-top: 8px; padding: 6px 8px; border-radius: 8px; background: rgba(197, 34, 31, 0.08); font-size: 12px; }
+.lomb-rep-msg { color: inherit; }
+.lomb-rep-row { display: flex; gap: 6px; margin-top: 6px; }
+.lomb-rep-note { flex: 1 1 auto; min-width: 0; font: 13px "Roboto", "Arial", sans-serif; padding: 4px 8px; border-radius: 6px;
+  border: 1px solid rgba(127, 127, 127, 0.45); background: transparent; color: inherit; }
+.lomb-rep-note:focus { outline: 2px solid #1a73e8; outline-offset: -1px; }

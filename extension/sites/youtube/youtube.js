@@ -900,6 +900,13 @@
         }
         const meant = e.target.closest('[data-suggest]');
         if (meant && hover.span) { openSuggested(meant.dataset.suggest); return; }
+        const flag = e.target.closest('[data-flag]');
+        if (flag && hover.save && !flag.disabled) {
+          hover.pinned = true; if (hover.span) hover.span.classList.add('picked');            // the bubble stays open for the note
+          reportWord(flag, hover.save, hover.span ? Number(hover.span.dataset.wi) : null);
+          return;
+        }
+        if (reportNoteClick(e)) return;
         const b = e.target.closest('[data-save]');
         if (b && hover.save && !b.disabled) saveAndMark(b, hover.save);
       });
@@ -1354,8 +1361,8 @@
 
   // Hover bubbles (video and sidebar) and the video phrase box.
   function renderDefinition(word, res, withSave) {
-    const saveBtn = withSave && !res.stale ? `<button class="lomb-save" data-save>${esc(tr('box.saveWord'))}</button>` : '';
-    if (!res.found) return headWord(word, res) + missHtml(res) + saveBtn;
+    const saveBtn = withSave && !res.stale ? `<button class="lomb-save" data-save>${esc(tr('box.saveWord'))}</button>` + flagBtn('data-flag') : '';
+    if (!res.found) return headWord(word, res) + missHtml(res) + (saveBtn ? `<div class="lomb-tip-foot">${saveBtn}</div>` : '');
     if (res.uses) {
       return headWord(res.term, res) + usesHtml(res) + sourceNote(res) +
         `<div class="lomb-tip-foot">${saveBtn}${wiktLink(pageOf(res))}</div>`;
@@ -1391,6 +1398,9 @@
     if (local.length) out = `<div class="lomb-tip-pos">${esc(langName(settings.nativeLang))}</div>${[...new Set(local)].join('')}<div class="lomb-tip-pos">${esc(langName('en'))}</div>` + out;
     return out + `<div class="lomb-tip-foot">${saveBtn}${wiktLink(pageOf(res))}</div>`;
   }
+
+  // The flag next to Save: "something is wrong with this word" (core/reports.js). attr: data-flag (bubble) or data-sel="flag" (sidebar).
+  const flagBtn = attr => `<button class="lomb-icon lomb-flag" ${attr} title="${esc(tr('box.report'))}" aria-label="${esc(tr('box.report'))}">⚑</button>`;
 
   // Sidebar box (a clicked word, or a phrase being picked): the word and its meaning line(s) only.
   // The rest (form, numbered definitions, Wiktionary link) waits behind "More" (see moreToggle).
@@ -1874,6 +1884,48 @@
   }
   setTimeout(backfillShortGloss, 15000);
 
+  // ---------- word reports (core/reports.js, since v0.29.0) ----------
+  // The flag saves a report at once (the word, its line, what the box showed); then a field for an optional note.
+  // o: as for saving ({ text, res, cueIdx, … }); wi: which word of the line it is, if known.
+  async function reportWord(btn, o, wi) {
+    if (!o || !o.res) return;
+    btn.disabled = true;
+    const sg = sighting(o), v = getVideo(), line = sg.cue_text || '';
+    const at = Number.isInteger(wi) && wi >= 0 ? wi : LombHeard.words(line).findIndex(x => LombHeard.wordKey(x) === LombHeard.wordKey(o.text));
+    const report = { lang: S.audio, word: o.text, where: 'box', line, at_word: at >= 0 ? at : null, shown: LombReports.shownOf(o.res),
+      vid: S.vid, title: sg.title, t: v ? r3(v.currentTime) : sg.vt };
+    const r = await new Promise(done => chrome.runtime.sendMessage({ type: 'report', op: 'add', report }, x => done(chrome.runtime.lastError ? null : x)));
+    const row = btn.closest('.lomb-tip-foot, .lomb-sel-btns') || btn.parentElement;
+    const box = document.createElement('div');
+    box.className = 'lomb-rep';
+    if (!r || !r.ok) { box.textContent = tr('box.reportFail'); btn.disabled = false; row.after(box); return; }
+    btn.classList.add('on');
+    box.dataset.rep = r.id;
+    box.innerHTML = `<div class="lomb-rep-msg">⚑ ${esc(tr('box.reported'))}</div>` +
+      `<div class="lomb-rep-row"><input class="lomb-rep-note" maxlength="1000" placeholder="${esc(tr('box.reportHint'))}">` +
+      `<button class="lomb-icon" data-rep-ok>${esc(tr('box.reportOk'))}</button></div>`;
+    const input = box.querySelector('input');
+    // Keys typed here are not YouTube's shortcuts (k = pause, f = full screen, …). Enter adds the note.
+    for (const type of ['keydown', 'keyup', 'keypress']) input.addEventListener(type, e => {
+      e.stopPropagation();
+      if (type === 'keydown' && e.key === 'Enter') { e.preventDefault(); sendNote(box); }
+    });
+    row.after(box);
+    input.focus({ preventScroll: true });
+  }
+  function sendNote(box) {
+    const input = box.querySelector('.lomb-rep-note'), note = input ? input.value.trim() : '';
+    if (!note || !box.dataset.rep) return;
+    chrome.runtime.sendMessage({ type: 'report', op: 'note', id: box.dataset.rep, note }, () => void chrome.runtime.lastError);
+    box.innerHTML = `<div class="lomb-rep-msg">⚑ ${esc(tr('box.reportNoted'))}</div>`;
+  }
+  // The note's Add button (in the bubble or the sidebar box). true: the click was for it.
+  function reportNoteClick(e) {
+    const ok = e.target.closest('[data-rep-ok]');
+    if (ok) { sendNote(ok.closest('.lomb-rep')); return true; }
+    return !!e.target.closest('.lomb-rep');
+  }
+
   async function saveAndMark(btn, o) {
     btn.disabled = true;
     try { showSaveState(btn, await saveItem(o), o); }
@@ -1961,8 +2013,10 @@
       }
       const meant = e.target.closest('[data-suggest]');
       if (meant && S.sel && !boxJustOpened()) { selectSuggested(meant.dataset.suggest); return; }
+      if (reportNoteClick(e)) return;
       const b = e.target.closest('[data-sel]');
       if (!b) return;
+      if (b.dataset.sel === 'flag' && S.sel && !b.disabled && !boxJustOpened()) { reportWord(b, selSave(), null); return; }
       if (b.dataset.sel === 'clear') clearSel(true);
       if (b.dataset.sel === 'expr' && S.sel && S.sel.expr && S.sel.expr.isConnected) { selectItem(S.sel.expr); return; }
       if (b.dataset.sel === 'save' && S.sel && !b.disabled && !boxJustOpened()) saveAndMark(b, selSave());
@@ -2306,6 +2360,7 @@
     const partOf = S.sel.expr && S.sel.expr.isConnected ? exprLink(S.sel.expr.dataset.title, 'data-sel="expr"') : '';
     panelSel.innerHTML = partOf + note + body +
       `<div class="lomb-sel-btns"><button class="lomb-save" data-sel="save"${res && !res.stale ? '' : ' disabled'}>${esc(tr('box.saveWord'))}</button>` +
+      (res && !res.stale ? flagBtn('data-sel="flag"') : '') +
       `<button class="lomb-icon" data-sel="clear">${esc(tr('box.close'))}</button>${moreToggle(res)}</div>`;
     if (partOf) fillExpr(panelSel, S.sel.expr.dataset.title);
     if (res) syncSaveBtn(panelSel.querySelector('[data-sel="save"]'), selSave());

@@ -99,6 +99,20 @@
   .sug-card.gone { display: none; }
   .tag.known { margin-left: 6px; font-weight: 400; cursor: default; } button.tag.known { cursor: pointer; font: 11px system-ui, sans-serif; }
   button.tag.known:hover { color: var(--ink); }
+  /* Word reports (since v0.29.0) */
+  .flag { border: 0; background: none; color: var(--muted); cursor: pointer; font: 13px system-ui, sans-serif; padding: 0 4px; border-radius: 6px; margin-left: 4px; opacity: .55; }
+  tr:hover .flag, .sug-card:hover .flag, .flag:focus-visible { opacity: 1; }
+  .flag:hover { color: #c5221f; background: var(--bg); } .flag.on { color: #c5221f; opacity: 1; }
+  .sug-top .flag { margin-left: auto; }
+  .rep-head { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 0 0 12px; } .rep-head p { color: var(--muted); margin: 0; flex: 1 1 320px; }
+  .rep-head .btn.save { border-color: var(--accent); color: var(--accent); }
+  .rep-shown { font-size: 13px; } .rep-shown b { font-weight: 600; } .rep-note { font-size: 13px; white-space: pre-wrap; }
+  .rep-note button { border: 0; background: none; color: var(--accent); cursor: pointer; font: inherit; padding: 0; }
+  .tag.new { background: #fde7e7; color: #a51d1a; }
+  .rep-ask { position: fixed; z-index: 20; width: 320px; padding: 12px; border-radius: 10px; background: var(--card); color: var(--ink);
+             border: 1px solid var(--line); box-shadow: 0 6px 24px rgba(0,0,0,.25); display: flex; flex-direction: column; gap: 8px; }
+  .rep-ask textarea { font: 13px system-ui, sans-serif; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); resize: vertical; min-height: 54px; }
+  .rep-ask div { display: flex; justify-content: flex-end; gap: 6px; }
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; gap: 14px; align-items: center;
            padding: 10px 16px; border-radius: 10px; background: #323232; color: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.3); }
   .toast button { border: 0; background: none; color: #ffb27a; font: inherit; font-weight: 600; cursor: pointer; }
@@ -142,6 +156,7 @@
         <button id="tab-saved" data-i18n="d.tabSaved"></button>
         <button id="tab-suggested" data-i18n="d.tabSuggested"></button>
         <button id="tab-phrases" data-i18n="d.tabPhrases"></button>
+        <button id="tab-reports" data-i18n="d.tabReports"></button>
       </div>
       <select id="lang" data-i18n-title="d.langTip"></select>
       <select id="level" data-i18n-title="d.levelTip"></select>
@@ -156,13 +171,16 @@
     <p class="note" id="english" hidden></p>
     <div class="wrap" id="tblWrap"><table id="tbl"><thead></thead><tbody></tbody></table></div>
     <div id="sug" hidden></div>
+    <div id="rep" hidden></div>
+    <div class="rep-ask" id="repAsk" role="dialog" hidden><label for="repNote" id="repAskText"></label><textarea id="repNote" maxlength="1000"></textarea>
+      <div><button class="btn" id="repDone" data-i18n="d.repDone"></button></div></div>
     <div class="more" id="more" hidden><button class="btn" id="more-btn" data-i18n="d.more"></button></div>
     <div class="toast" id="toast" hidden><span id="toast-msg"></span><button id="toast-undo" data-i18n="undo"></button></div>
     <p class="note" id="note"></p>
   </div>
 </main>
 
-<!-- i18n.js, lemma_es.js, saved.js, levels.js, heard.js, my_level.js, colors.js, suggest.js, levels.css = extension/core/…, copied in by the publish workflow. Opened from the repo
+<!-- i18n.js, lemma_es.js, saved.js, levels.js, heard.js, my_level.js, colors.js, suggest.js, reports.js, levels.css = extension/core/…, copied in by the publish workflow. Opened from the repo
      folder instead (no copy), it is loaded from the extension folder.
      ?v=dev: the publish workflow puts the commit here. Browsers keep files for 10 minutes; a new address per
      publish means this page never runs with an older copy of its scripts or data. -->
@@ -182,11 +200,13 @@
 <script>if (!window.LombColors) document.write('<script src="../extension/core/colors.js"><\/script>');</script>
 <script src="suggest.js?v=dev"></script>
 <script>if (!window.LombSuggest) document.write('<script src="../extension/core/suggest.js"><\/script>');</script>
+<script src="reports.js?v=dev"></script>
+<script>if (!window.LombReports) document.write('<script src="../extension/core/reports.js"><\/script>');</script>
 <script>
 (() => {
   'use strict';
   const PAGE = 300;
-  const TABS = ['words', 'saved', 'suggested', 'phrases'];
+  const TABS = ['words', 'saved', 'suggested', 'phrases', 'reports'];
   const { t, tn, num: fmt, date: showDate, langName } = LombI18n;
   const baseLang = c => String(c || '').split('-')[0].toLowerCase();      // "de-DE" and "de" are one language
   const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -530,11 +550,11 @@
     $('t-saved').textContent = fmt(savedOf('saved').length);
     $('t-phrases').textContent = fmt(savedOf('phrases').length);
     for (const t of TABS) $('tab-' + t).classList.toggle('on', V.tab === t);
-    const sugTab = V.tab === 'suggested';
-    $('tblWrap').hidden = sugTab; $('sug').hidden = !sugTab; $('q').hidden = sugTab;
-    if (sugTab) {
+    const sugTab = V.tab === 'suggested', repTab = V.tab === 'reports';
+    $('tblWrap').hidden = sugTab || repTab; $('sug').hidden = !sugTab; $('rep').hidden = !repTab; $('q').hidden = sugTab || repTab; $('csv').hidden = repTab;
+    if (sugTab || repTab) {
       for (const id of ['reset', 'level', 'f-wrap', 'f-wrap2', 'english', 'more']) $(id).hidden = true;
-      drawSuggested();
+      if (sugTab) drawSuggested(); else drawReports();
       return;
     }
     $('reset').hidden = !V.sorts[V.tab].k;
@@ -548,8 +568,8 @@
     if (V.tab === 'words') {
       head.innerHTML = head2;
       const r = rowsWords();
-      body.innerHTML = r.length ? r.slice(0, V.shown).map(w => `<tr>
-        <td class="w">${LombSaved.nounHtml(w.display, wordNoun(w), true)}${knownTag(w)}${LombSaved.formNoteHtml(LombSaved.formNote(Object.assign({ text: w.display }, wordNoun(w))))}</td>${lv ? levelCell(wordLevel(w), w, w.lower) : ''}
+      body.innerHTML = r.length ? r.slice(0, V.shown).map((w, i) => `<tr>
+        <td class="w">${LombSaved.nounHtml(w.display, wordNoun(w), true)}${knownTag(w)}${flagHtml('words', i, w.lang, w.display)}${LombSaved.formNoteHtml(LombSaved.formNote(Object.assign({ text: w.display }, wordNoun(w))))}</td>${lv ? levelCell(wordLevel(w), w, w.lower) : ''}
         <td class="n">${fmt(w.heard)}</td>
         <td class="n">${fmt(w.videos)}</td>
         <td>${esc(showDate(w.first))}</td>
@@ -566,7 +586,7 @@
       $('english').textContent = LombI18n.lang === V.lang ? t('box.onlyEnglish') + '.' : t('box.inEnglish') + (translator === 'missing' ? '. ' + t('box.getMt') + '.' : '');
       $('english').hidden = LombI18n.lang === 'en' || !r.some(s => LombSaved.savedMeaning(s) && !LombSaved.localMeaning(s));
       body.innerHTML = r.length ? r.map((s, i) => `<tr>
-        <td class="w">${LombSaved.nounHtml(s.text, savedNoun(s), true)}${s.not_found ? `<span class="tag miss">${esc(t('d.missing'))}</span>` : ''}${LombSaved.formNoteHtml(LombSaved.formNote(withNoun(s)))}</td>${lv ? levelCell(savedLevel(s), heardWord(s), s.text) : ''}
+        <td class="w">${LombSaved.nounHtml(s.text, savedNoun(s), true)}${s.not_found ? `<span class="tag miss">${esc(t('d.missing'))}</span>` : ''}${flagHtml(V.tab, i, baseLang(s.lang), s.text)}${LombSaved.formNoteHtml(LombSaved.formNote(withNoun(s)))}</td>${lv ? levelCell(savedLevel(s), heardWord(s), s.text) : ''}
         <td title="${esc(LombSaved.hoverText(s))}">${LombSaved.meaningHtml(s)}</td>
         ${V.tab === 'phrases' ? `<td class="n">${s.save_count > 1 ? fmt(s.save_count) + '×' : '1'}</td>` : ''}
         <td>${esc(showDate(s.saved_on))}</td>
@@ -618,7 +638,7 @@
     const noun = wordNoun({ lang: v.lang, lower: w.word.toLowerCase(), display: w.word, inside: true });
     const at = Math.max(0, Math.floor(w.s - 2));
     return `<div class="sug-card" data-word="${esc(w.word)}">
-      <div class="sug-top"><span class="sug-word">${LombSaved.nounHtml(w.word, noun, true)}</span>${LombLevels.badge(w.level)}</div>
+      <div class="sug-top"><span class="sug-word">${LombSaved.nounHtml(w.word, noun, true)}</span>${LombLevels.badge(w.level)}${flagHtml('suggested', vi + ':' + wi, v.lang, w.word)}</div>
       <div class="sug-mean${sugMeaning.has(meanKey(v.lang, w.word, w.line)) ? '' : ' wait'}" data-v="${vi}" data-w="${wi}">${sugMean(w, v.lang)}</div>
       <div class="sug-line">${highlight(w.line, w.form)} <a href="${esc(LombSuggest.linkOf(v.vid, w.s))}" target="_blank" rel="noopener">▶ ${esc(t('d.sugWatch', { time: clock(at) }))}</a></div>` +
       (canAnswer ? `<div class="sug-btns"><button class="btn save" data-ans="save" data-v="${vi}" data-w="${wi}">${esc(t('d.sugSave'))}</button>` +
@@ -662,6 +682,122 @@
     if (!answers().known[LombSuggest.wordKey(w.lang, base)]) return '';
     return canAnswer ? `<button class="tag known" data-unknown="${esc(base)}" title="${esc(t('d.knownTip'))}">${esc(t('d.known'))} ✕</button>` : `<span class="tag known">${esc(t('d.known'))}</span>`;
   }
+  // ---------- Word reports (since v0.29.0, core/reports.js) ----------
+  // The flag ⚑ on each row and card saves a report at once (the word, its line, what was shown there); a small box then
+  // asks for an optional note. The Reports tab lists them; "Download reports" saves lomb_reports.json to the Downloads folder.
+  // Only with the extension (live data): the bridge passes everything on to the background worker, which writes them.
+  let reports = {}, repInfo = {}, canReport = false, flaggedMemo = null;
+  const flagKey = (lang, word) => lang + '|' + String(word || '').toLowerCase();
+  const justFlagged = new Set();                      // flagged on this page, before the extension's answer came back
+  function flagged() {
+    if (!flaggedMemo || flaggedMemo.of !== reports) flaggedMemo = { of: reports, keys: new Set(Object.values(reports).map(r => flagKey(r.lang, r.word))) };
+    return flaggedMemo.keys;
+  }
+  function flagHtml(where, idx, lang, word) {
+    if (!canReport) return '';
+    const on = flagged().has(flagKey(lang, word)) || justFlagged.has(flagKey(lang, word));
+    return `<button class="flag${on ? ' on' : ''}" data-flag="${esc(where)}" data-i="${esc(idx)}" title="${esc(t('box.report'))}" aria-label="${esc(t('box.report'))}">⚑</button>`;
+  }
+  const wordAt = (line, word) => { const k = LombHeard.wordKey(word), i = LombHeard.words(String(line || '')).findIndex(x => LombHeard.wordKey(x) === k); return i >= 0 ? i : null; };
+  // The report for a flag: what that row or card showed.
+  function reportOf(where, idx) {
+    if (where === 'suggested') {
+      const [vi, wi] = String(idx).split(':').map(Number), v = sugShown[vi], w = v && v.words[wi];
+      if (!w) return null;
+      const f = sugMeaning.get(meanKey(v.lang, w.word, w.line));
+      return { lang: v.lang, word: w.word, where, line: w.line, at_word: wordAt(w.line, w.form), shown: LombReports.shownOfFields(Object.assign({ text: w.word, lang: v.lang }, f), w.level && w.level.group),
+        vid: v.vid, title: v.title, t: w.s };
+    }
+    if (where === 'words') {
+      const w = rowsWords()[Number(idx)];
+      if (!w) return null;
+      const l = wordLevel(w), shown = LombReports.shownOfFields(wordNoun(w), l && l.group);
+      shown.missing = false;                          // All words shows no meaning
+      return { lang: w.lang, word: w.display, where, line: w.example, at_word: wordAt(w.example, w.display), shown, title: w.exampleTitle, t: w.sec };
+    }
+    if (where !== 'saved' && where !== 'phrases') return null;
+    const s = rowsSaved(where)[Number(idx)];
+    if (!s) return null;
+    const l = savedLevel(s), occ = (s.occurrences || []).slice(-1)[0] || {};
+    return { lang: baseLang(s.lang), word: s.text, where, line: s.cue_text || occ.cue_text || '', at_word: wordAt(s.cue_text, s.text),
+      shown: LombReports.shownOfFields(Object.assign({}, s, savedNoun(s)), l && l.group), vid: occ.vid || null, title: s.title || occ.title || '', t: occ.vt ?? null };
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.flag[data-flag]');
+    if (!b) { if (!$('repAsk').hidden && !e.target.closest('#repAsk, [data-rep-note]')) closeAsk(); return; }
+    if (!canReport) return;
+    const rep = reportOf(b.dataset.flag, b.dataset.i);
+    if (!rep) return;
+    b.classList.add('on');
+    justFlagged.add(flagKey(rep.lang, rep.word));
+    askFor = { rect: b.getBoundingClientRect() };        // the table may be drawn anew before the answer comes
+    window.postMessage({ __lomb: 'report', report: rep }, location.origin);
+  });
+  // The note box, next to the flag (or the note's button in the Reports tab).
+  let askFor = null;
+  function openAsk(id, word, el, note) {
+    const box = $('repAsk'), r = el && el.isConnected ? el.getBoundingClientRect() : el && !el.nodeType ? el : { left: innerWidth / 2 - 160, bottom: innerHeight / 3 };
+    $('repAskText').textContent = t('d.repAsk', { text: word });
+    $('repNote').value = note || '';
+    box.dataset.id = id; box.dataset.note = note || '';
+    box.style.left = Math.max(8, Math.min(r.left - 140, innerWidth - 336)) + 'px';
+    box.style.top = Math.max(8, Math.min(r.bottom + 6, innerHeight - 170)) + 'px';
+    box.hidden = false;
+    $('repNote').focus();
+  }
+  function closeAsk() {
+    const box = $('repAsk');
+    if (box.hidden) return;
+    const note = $('repNote').value.trim();
+    if (box.dataset.id && note !== (box.dataset.note || '')) window.postMessage({ __lomb: 'reportNote', id: box.dataset.id, note }, location.origin);
+    box.hidden = true; delete box.dataset.id;
+  }
+  $('repDone').onclick = closeAsk;
+  $('repNote').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); closeAsk(); }
+    if (e.key === 'Escape') { $('repNote').value = $('repAsk').dataset.note || ''; closeAsk(); }
+  });
+  const posText = p => { const k = 'pos.' + p, x = t(k); return x === k ? p : x; };
+  const shownHtml = sh => sh.readings && sh.readings.length
+    ? sh.readings.map(x => `<div><b>${esc(posText(x.pos))}</b> ${esc(x.local || x.gloss)}${x.local && x.gloss ? ` <small>(${esc(x.gloss)})</small>` : ''}</div>`).join('')
+    : sh.missing ? `<span class="tag miss">${esc(t('d.missing'))}</span>` : esc(sh.meaning || '–');
+  function drawReports() {
+    const box = $('rep');
+    if (!canReport) { box.innerHTML = `<div class="empty">${esc(t('d.repReadOnly'))}</div>`; return; }
+    const all = LombReports.list(reports), mine = all.filter(r => r.lang === V.lang), fresh = LombReports.fresh(reports).length;
+    const head = `<div class="rep-head"><p>${esc(t('d.repIntro'))}</p>` +
+      (all.length ? `<button class="btn save" data-rep-dl>${esc(t('d.repDownload'))}${fresh ? ' · ' + esc(tn('d.repNew', fresh)) : ''}</button>` : '') + '</div>';
+    if (!mine.length) { box.innerHTML = head + `<div class="empty">${esc(t('d.repEmpty'))}</div>`; return; }
+    box.innerHTML = head + `<div class="wrap"><table><thead><tr><th>${esc(t('d.repWord'))}</th><th>${esc(t('d.repShown'))}</th><th>${esc(t('d.repLine'))}</th>` +
+      `<th>${esc(t('d.repNote'))}</th><th>${esc(t('d.repOn'))}</th><th></th></tr></thead><tbody>` +
+      mine.map(r => `<tr data-rep="${esc(r.id)}">
+        <td class="w">${LombSaved.nounHtml(r.word, r.shown.gender ? { gender: r.shown.gender, lang: r.lang } : null, true)}${r.shown.level ? ` <span class="tag">${esc(r.shown.level)}</span>` : ''}</td>
+        <td class="rep-shown">${shownHtml(r.shown)}</td>
+        <td class="ex">${highlight(r.line, r.word)}${r.vid ? ` <a href="${esc(LombSuggest.linkOf(r.vid, r.t || 0))}" target="_blank" rel="noopener">▶</a>` : ''}<br><span class="tag">${esc(t('d.repWhere.' + r.where))}</span>${r.title ? ` <span class="tag">${esc(r.title)}</span>` : ''}</td>
+        <td class="rep-note">${esc(r.note)} <button data-rep-note>${esc(t(r.note ? 'd.repEditNote' : 'd.repAddNote'))}</button></td>
+        <td>${esc(showDate(String(r.at).slice(0, 10)))}<br><span class="tag${r.sent ? '' : ' new'}">${esc(t(r.sent ? 'd.repSent' : 'd.repNewTag'))}</span></td>
+        <td><button class="del" data-rep-del title="${esc(t('d.repRemoveTip'))}">✕</button></td></tr>`).join('') + '</tbody></table></div>';
+  }
+  function downloadReports() {
+    const file = LombReports.fileOf(reports, repInfo);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(file, null, 1)], { type: 'application/json' }));
+    a.download = LombReports.FILE;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    const ids = LombReports.fresh(reports).map(r => r.id);
+    if (ids.length) window.postMessage({ __lomb: 'reportsSent', ids }, location.origin);
+    toast(tn('d.repDownloaded', file.reports.length));
+  }
+  $('rep').addEventListener('click', e => {
+    if (e.target.closest('[data-rep-dl]')) { downloadReports(); return; }
+    const row = e.target.closest('tr[data-rep]'), r = row && reports[row.dataset.rep];
+    if (!r || !canReport) return;
+    if (e.target.closest('[data-rep-del]')) { closeAsk(); window.postMessage({ __lomb: 'reportRemove', id: r.id }, location.origin); return; }
+    const nb = e.target.closest('[data-rep-note]');
+    if (nb) { closeAsk(); openAsk(r.id, r.word, nb, r.note); }
+  });
+
   // #suggested or #suggested:de (the end-of-video note in the YouTube sidebar) opens Suggested words.
   let wantLang = null;
   function fromHash() {
@@ -755,7 +891,7 @@
     if (!f) return;
     const text = await f.text();
     const recs = text.split(/\r?\n/).filter(Boolean).map(l => { try { return JSON.parse(l); } catch { return null; } });
-    canEdit = canAnswer = false;      // a file can't be edited from here
+    canEdit = canAnswer = canReport = false;      // a file can't be edited from here
     show(recs, { key: 'd.fromFile', vars: { file: f.name } });
   };
 
@@ -777,6 +913,16 @@
       return;
     }
     if (e.data.__lomb === 'meanings') { gotMeanings(e.data.lang, e.data.items); return; }
+    if (e.data.__lomb === 'reported') {
+      if (!e.data.undone) openAsk(e.data.id, String(e.data.word || ''), askFor && askFor.rect);
+      askFor = null;
+      return;
+    }
+    if (e.data.__lomb === 'reportRemoved') {
+      const rep = e.data.report;
+      if (rep) toast(t('d.repRemoved', { text: String(rep.word || '') }), () => window.postMessage({ __lomb: 'report', report: rep, undone: true }, location.origin));
+      return;
+    }
     if (e.data.__lomb === 'answered') {
       const u = e.data.undo, key = { save: 'd.sugSaved', known: 'd.sugKnown', later: 'd.sugLaterDone', unknown: 'd.knownGone' }[e.data.answer];
       if (key) toast(t(key, { text: String(e.data.word || '') }), u ? () => window.postMessage({ __lomb: 'undoAnswer', undo: u }, location.origin) : null);
@@ -787,6 +933,10 @@
     translator = e.data.translator || '';
     canEdit = !!e.data.canEdit;       // older extensions don't support deleting from here
     canAnswer = !!e.data.canAnswer;   // nor answering Suggested words (before v0.28.0)
+    canReport = !!e.data.canReport;   // nor word reports (before v0.29.0)
+    reports = e.data.reports && e.data.reports.map && typeof e.data.reports.map === 'object' ? e.data.reports.map : {};
+    repInfo = { ext: e.data.reports ? e.data.reports.ext : '', native: e.data.reports ? e.data.reports.native : '' };
+    justFlagged.clear();
     sug = Object.assign({ known: {}, later: {} }, e.data.suggest);
     show(e.data.records, { key: 'd.live' });
   });

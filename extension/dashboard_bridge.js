@@ -6,6 +6,8 @@
 // Suggested words (since v0.28.0): the answers kept for them (known, later, suggestStats; core/suggest.js, loaded first with
 // gloss.js and levels.js), the meanings of the words shown (from the background worker's offline dictionary), and the three
 // buttons: Save, I know it, Not now, each with an Undo.
+// Word reports (since v0.29.0, core/reports.js): the reports kept (`reports`), and the page's flags, notes, removals and
+// downloads, passed on to the background worker, which is the only one that writes them.
 (() => {
   const KEEP = ['x:', 't:', 'l:', 's:'];
   const post = msg => window.postMessage(msg, location.origin);
@@ -20,7 +22,8 @@
     }
     const records = Object.entries(all).filter(([k]) => KEEP.some(p => k.startsWith(p))).map(([, v]) => v);
     const suggest = { known: all.known || {}, later: all.later || {}, stats: all.suggestStats || null };
-    post({ __lomb: 'data', records, canEdit: true, canAnswer: true, suggest, settings: shared(all.settings), translator: translatorOf(all.mt, native) });
+    const reports = { map: all.reports || {}, ext: chrome.runtime.getManifest().version, native };
+    post({ __lomb: 'data', records, canEdit: true, canAnswer: true, canReport: true, reports, suggest, settings: shared(all.settings), translator: translatorOf(all.mt, native) });
   }
   // Chrome's translator for the user's language: "missing" = not downloaded yet (the popup does that).
   const translatorOf = (mt, native) => mt && (mt.none || mt[native]) ? 'ready' : 'missing';
@@ -164,9 +167,24 @@
     post({ __lomb: 'answered', answer: 'unknown', word: rec.word, undo: { answer: 'unknown', lang, word: rec.word, rec } });
   });
 
+  // ---------- word reports ----------
+  // m: { __lomb: 'report', report } (a flag, or Undo of a removal: the report as it was) -> { __lomb: 'reported', id, word, undone }
+  async function report(m) {
+    const r = await ask({ type: 'report', op: 'add', report: m.report });
+    if (r && r.ok) post({ __lomb: 'reported', id: r.id, word: r.report.word, undone: !!m.undone });
+  }
+  async function reportRemove(id) {
+    const r = await ask({ type: 'report', op: 'remove', id });
+    if (r && r.ok && r.report) post({ __lomb: 'reportRemoved', report: r.report });
+  }
+
   window.addEventListener('message', e => {
     if (e.source !== window || !e.data) return;
     const m = e.data;
+    if (m.__lomb === 'report') { report(m); return; }
+    if (m.__lomb === 'reportNote') { ask({ type: 'report', op: 'note', id: m.id, note: m.note }); return; }
+    if (m.__lomb === 'reportRemove') { reportRemove(m.id); return; }
+    if (m.__lomb === 'reportsSent') { ask({ type: 'report', op: 'sent', ids: m.ids }); return; }
     if (m.__lomb === 'request') send();
     else if (m.__lomb === 'delete') del(m.lang, m.text);
     else if (m.__lomb === 'restore') restore(m.entries);
@@ -183,7 +201,7 @@
   let t = 0;
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && changes.settings) post({ __lomb: 'settings', settings: shared(changes.settings.newValue) });
-    if (area !== 'local' || !Object.keys(changes).some(k => k.startsWith('s:') || ['mt', 'known', 'later'].includes(k))) return;
+    if (area !== 'local' || !Object.keys(changes).some(k => k.startsWith('s:') || ['mt', 'known', 'later', 'reports'].includes(k))) return;
     clearTimeout(t);
     t = setTimeout(send, 150);
   });

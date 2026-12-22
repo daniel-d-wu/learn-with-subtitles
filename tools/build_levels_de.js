@@ -22,6 +22,7 @@ import '../extension/core/lemma_de.js';
 import '../extension/core/dict.js';
 import { fold, readWordfreq } from './wordfreq.js';
 import { BAND_CUTOFFS, coverage } from './level_bands.js';
+import { applyGuards } from './level_guards.js';
 
 const TOP_WORDS = 100000;                 // forms kept in the file: those among the most frequent wordfreq words
 
@@ -184,10 +185,12 @@ for (const k of [...new Set([...entries.keys(), ...chosen.keys(), ...fixed.keys(
 // Spellings with "ss" for "ß" (Swiss subtitles, capitals): heisst.
 for (const w of words) if (!entries.has(w) && !forms[w] && inTop(w) && credit.get(w) && w !== credit.get(w)) forms[w] = label(credit.get(w));
 
-const out = JSON.stringify({
+const data = {
   version: 1, source: 'wordfreq (Robyn Speer), large German list, snapshot to about 2021; base words from English Wiktionary via kaikki.org',
   license: 'CC BY-SA 4.0', cutoffs: BAND_CUTOFFS, forms, bases, none,
-});
+};
+applyGuards(data, over);                                   // everyday words at most A1/A2, foreign words without a level
+const out = JSON.stringify(data);
 Deno.writeTextFileSync(new URL('dashboard/data/levels_de.json', ROOT), out);
 Deno.writeTextFileSync(new URL('extension/dict/levels_de.json', ROOT), out);
 

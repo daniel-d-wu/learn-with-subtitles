@@ -100,10 +100,11 @@
   .tag.known { margin-left: 6px; font-weight: 400; cursor: default; } button.tag.known { cursor: pointer; font: 11px system-ui, sans-serif; }
   button.tag.known:hover { color: var(--ink); }
   /* Word reports (since v0.29.0) */
-  .flag { border: 0; background: none; color: var(--muted); cursor: pointer; font: 13px system-ui, sans-serif; padding: 0 4px; border-radius: 6px; margin-left: 4px; opacity: .55; }
+  .flag { border: 0; background: none; color: var(--muted); cursor: pointer; font: 13px system-ui, sans-serif; padding: 0 4px; border-radius: 6px; opacity: .55; }
   tr:hover .flag, .sug-card:hover .flag, .flag:focus-visible { opacity: 1; }
   .flag:hover { color: #c5221f; background: var(--bg); } .flag.on { color: #c5221f; opacity: 1; }
   .sug-top .flag { margin-left: auto; }
+  th.act, td.act { width: 1%; padding-left: 4px; padding-right: 8px; text-align: center; }     /* the last columns: flag, delete */
   .rep-head { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 0 0 12px; } .rep-head p { color: var(--muted); margin: 0; flex: 1 1 320px; }
   .rep-head .btn.save { border-color: var(--accent); color: var(--accent); }
   .rep-shown { font-size: 13px; } .rep-shown b { font-weight: 600; } .rep-note { font-size: 13px; white-space: pre-wrap; }
@@ -504,7 +505,7 @@
       const next = t(!on ? 'd.sortUp' : dir > 0 ? 'd.sortDown' : 'd.sortBack');
       return `<th data-k="${k}" class="${c || ''}${on ? ' sorted' : ''}${newest ? ' newest' : ''}"${on ? ` aria-sort="${dir > 0 ? 'ascending' : 'descending'}"` : ''}>` +
         `<button title="${esc(next)}">${esc(t(l))}<i>${on ? (dir > 0 ? '↑' : '↓') : newest ? '↓' : '↕'}</i></button></th>`;
-    }).join('') + (tab !== 'words' && canEdit ? '<th></th>' : '') + '</tr>';
+    }).join('') + (canReport ? `<th class="act" aria-label="${esc(t('box.report'))}"></th>` : '') + (tab !== 'words' && canEdit ? '<th class="act"></th>' : '') + '</tr>';
   }
 
   function rowsWords() {
@@ -569,15 +570,15 @@
       head.innerHTML = head2;
       const r = rowsWords();
       body.innerHTML = r.length ? r.slice(0, V.shown).map((w, i) => `<tr>
-        <td class="w">${LombSaved.nounHtml(w.display, wordNoun(w), true)}${knownTag(w)}${flagHtml('words', i, w.lang, w.display)}${LombSaved.formNoteHtml(LombSaved.formNote(Object.assign({ text: w.display }, wordNoun(w))))}</td>${lv ? levelCell(wordLevel(w), w, w.lower) : ''}
+        <td class="w">${LombSaved.nounHtml(w.display, wordNoun(w), true)}${knownTag(w)}${LombSaved.formNoteHtml(LombSaved.formNote(Object.assign({ text: w.display }, wordNoun(w))))}</td>${lv ? levelCell(wordLevel(w), w, w.lower) : ''}
         <td class="n">${fmt(w.heard)}</td>
         <td class="n">${fmt(w.videos)}</td>
         <td>${esc(showDate(w.first))}</td>
         <td>${esc(showDate(w.last))}</td>
         <td class="n">${w.looked ? fmt(w.looked) : ''}</td>
         <td>${w.saved ? '<span class="star">★</span>' : ''}</td>
-        <td class="ex">${highlight(w.example, w.display)}</td></tr>`).join('')
-        : `<tr><td colspan="${lv ? 9 : 8}" class="empty">${esc(t('d.noWords'))}</td></tr>`;
+        <td class="ex">${highlight(w.example, w.display)}</td>${flagCell('words', i, w.lang, w.display)}</tr>`).join('')
+        : `<tr><td colspan="${(lv ? 9 : 8) + (canReport ? 1 : 0)}" class="empty">${esc(t('d.noWords'))}</td></tr>`;
       $('more').hidden = r.length <= V.shown;
     } else {
       head.innerHTML = head2;
@@ -586,13 +587,13 @@
       $('english').textContent = LombI18n.lang === V.lang ? t('box.onlyEnglish') + '.' : t('box.inEnglish') + (translator === 'missing' ? '. ' + t('box.getMt') + '.' : '');
       $('english').hidden = LombI18n.lang === 'en' || !r.some(s => LombSaved.savedMeaning(s) && !LombSaved.localMeaning(s));
       body.innerHTML = r.length ? r.map((s, i) => `<tr>
-        <td class="w">${LombSaved.nounHtml(s.text, savedNoun(s), true)}${s.not_found ? `<span class="tag miss">${esc(t('d.missing'))}</span>` : ''}${flagHtml(V.tab, i, baseLang(s.lang), s.text)}${LombSaved.formNoteHtml(LombSaved.formNote(withNoun(s)))}</td>${lv ? levelCell(savedLevel(s), heardWord(s), s.text) : ''}
+        <td class="w">${LombSaved.nounHtml(s.text, savedNoun(s), true)}${s.not_found ? `<span class="tag miss">${esc(t('d.missing'))}</span>` : ''}${LombSaved.formNoteHtml(LombSaved.formNote(withNoun(s)))}</td>${lv ? levelCell(savedLevel(s), heardWord(s), s.text) : ''}
         <td title="${esc(LombSaved.hoverText(s))}">${LombSaved.meaningHtml(s)}</td>
         ${V.tab === 'phrases' ? `<td class="n">${s.save_count > 1 ? fmt(s.save_count) + '×' : '1'}</td>` : ''}
         <td>${esc(showDate(s.saved_on))}</td>
-        <td class="ex">${highlight(s.cue_text, s.text)}${s.title ? `<br><span class="tag">${esc(s.title)}</span>` : ''}</td>` +
-        (canEdit ? `<td><button class="del" data-del="${i}" title="${esc(t('deleteTip', { text: s.text }))}">✕</button></td>` : '') + `</tr>`).join('')
-        : `<tr><td colspan="${COLS[V.tab].length + (canEdit ? 1 : 0)}" class="empty">${esc(t(V.tab === 'phrases' ? (V.q ? 'd.noPhrases' : 'd.emptyPhrases') : V.level || V.q ? 'd.noSaved' : 'd.emptySaved'))}</td></tr>`;
+        <td class="ex">${highlight(s.cue_text, s.text)}${s.title ? `<br><span class="tag">${esc(s.title)}</span>` : ''}</td>${flagCell(V.tab, i, baseLang(s.lang), s.text)}` +
+        (canEdit ? `<td class="act"><button class="del" data-del="${i}" title="${esc(t('deleteTip', { text: s.text }))}">✕</button></td>` : '') + `</tr>`).join('')
+        : `<tr><td colspan="${COLS[V.tab].length + (canEdit ? 1 : 0) + (canReport ? 1 : 0)}" class="empty">${esc(t(V.tab === 'phrases' ? (V.q ? 'd.noPhrases' : 'd.emptyPhrases') : V.level || V.q ? 'd.noSaved' : 'd.emptySaved'))}</td></tr>`;
       $('more').hidden = true;
     }
   }
@@ -698,6 +699,8 @@
     const on = flagged().has(flagKey(lang, word)) || justFlagged.has(flagKey(lang, word));
     return `<button class="flag${on ? ' on' : ''}" data-flag="${esc(where)}" data-i="${esc(idx)}" title="${esc(t('box.report'))}" aria-label="${esc(t('box.report'))}">⚑</button>`;
   }
+  // In the tables the flag has its own column near the end of the row.
+  const flagCell = (...a) => canReport ? `<td class="act">${flagHtml(...a)}</td>` : '';
   const wordAt = (line, word) => { const k = LombHeard.wordKey(word), i = LombHeard.words(String(line || '')).findIndex(x => LombHeard.wordKey(x) === k); return i >= 0 ? i : null; };
   // The report for a flag: what that row or card showed.
   function reportOf(where, idx) {

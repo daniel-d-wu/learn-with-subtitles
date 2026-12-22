@@ -17,6 +17,7 @@ import '../extension/core/lemma_es.js';
 import '../extension/core/dict.js';
 import { lower as fold, readWordfreq } from './wordfreq.js';
 import { BAND_CUTOFFS, coverage } from './level_bands.js';
+import { applyGuards } from './level_guards.js';
 
 const TOP_WORDS = 100000;
 const PLURAL_VERB = 8;                    // "preguntas" is the plural noun, unless the verb is this much more common
@@ -128,10 +129,12 @@ for (const k of [...new Set([...entries.keys(), ...byRule.keys(), ...fixed.keys(
   bases[b] = info.get(b);
   if (k !== b) forms[k] = b;
 }
-const out = JSON.stringify({
+const data = {
   version: 1, lang: 'es', source: 'wordfreq (Robyn Speer), large Spanish list, snapshot to about 2021; base words from English Wiktionary via kaikki.org',
   license: 'CC BY-SA 4.0', cutoffs: BAND_CUTOFFS, forms, bases, none,
-});
+};
+applyGuards(data, over);                                   // everyday words at most A1/A2, foreign words without a level
+const out = JSON.stringify(data);
 Deno.writeTextFileSync(new URL('dashboard/data/levels_es.json', ROOT), out);
 Deno.writeTextFileSync(new URL('extension/dict/levels_es.json', ROOT), out);
 

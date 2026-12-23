@@ -280,19 +280,22 @@
     return new Promise(done => examWaits.get(lv.look).push(done));
   };
   LombLevels.hoverCards(document, () => darkMode.matches, examOf);
-  // The Exam word column of All words (since v0.32.0): asks for the tags of all words of the list at once, only for new ones.
-  // It shows only when the extension says it has the data.
+  // The Exam word column of All words (since v0.32.0) and Saved words, and the tag on Suggested words (since v0.34.3): asks for the tags of all words at once, only for new ones.
+  // They show only when the extension says it has the data.
   const examLangs = new Set(); let examFor = null;
-  const examCol = () => V.tab === 'words' && examLangs.has(V.lang);
-  const wordExam = w => { const l = wordLevel(w); return l && l.look ? examTags.get(l.look) || null : null; };
+  const examCol = () => (V.tab === 'words' || V.tab === 'saved') && examLangs.has(V.lang);
+  const examAt = l => l && l.look ? examTags.get(l.look) || null : null, wordExam = w => examAt(wordLevel(w)), savedExam = s => examAt(savedLevel(s));
   function askExams() {
-    if (!hasExam || V.lang !== 'de' || !levels || (examFor && examFor.D === D && examFor.levels === levels)) return;
-    examFor = { D, levels };
-    const words = [...new Set(D.list.filter(w => w.lang === V.lang).map(w => (wordLevel(w) || {}).look).filter(x => x && !examTags.has(x)))];
+    if (!hasExam || V.lang !== 'de' || !levels || (examFor && examFor.D === D && examFor.levels === levels && examFor.tier === LombMyLevel.myLevelFor(V.lang))) return;
+    examFor = { D, levels, tier: LombMyLevel.myLevelFor(V.lang) };
+    const all = [...D.list.filter(w => w.lang === V.lang).map(wordLevel), ...D.saved.filter(s => baseLang(s.lang) === V.lang && !isPhrase(s)).map(savedLevel), ...suggestions().flatMap(v => v.words.map(w => w.level))];
+    const words = [...new Set(all.map(l => (l || {}).look).filter(x => x && !examTags.has(x)))];
     if (words.length) window.postMessage({ __lomb: 'exams', lang: V.lang, words }, location.origin);
   }
   // A1 first (dir 1) or last (dir -1), an estimated one after the listed ones of its level; words without a tag always at the end.
   const byExam = (a, b, dir) => { const v = x => x.level + (x.est ? 1 : 0); return a && b ? v(a).localeCompare(v(b)) * dir : (a ? 0 : 1) - (b ? 0 : 1); };
+  // On a card there is no column header, so the tag says what it is: "Exam word · A1".
+  const examTag = x => x ? `<span class="tag exam${x.est ? ' est' : ''}" title="${esc(t(x.est ? 'lv.examEst' : 'lv.exam', { level: x.level }))}">${esc(t('lv.exam', { level: x.level }))}</span>` : '';
   const examCell = x => `<td>${x ? `<span class="tag exam${x.est ? ' est' : ''}" title="${esc(t(x.est ? 'lv.examEst' : 'lv.exam', { level: x.level }))}">${esc(x.level)}</span>` : ''}</td>`;
 
   // A saved phrase (more than one word) or a saved word: each has its own tab.
@@ -387,9 +390,9 @@
     ['first', 'd.cFirst'], ['last', 'd.cLast'], ['looked', 'd.cLooked', 'n'], ['example', 'd.cExample'],
   ];
   // How often a word was saved is only in the CSV (times_saved), not in the table (since v0.23.0). Phrases still show it.
-  const savedCols = (name, not) => [['text', name], ['level', 'd.cLevel'], ['gloss', 'd.cMeaning'], ['save_count', 'd.cSaved', 'n'],
-    ['saved_on', 'd.cLastSaved'], ['cue_text', 'd.cLine']].filter(([k]) => k !== not);
-  const COLS = { words: WCOLS, saved: savedCols('d.cWord', 'save_count'), phrases: savedCols('d.cPhrase', 'level') };
+  const savedCols = (name, ...not) => [['text', name], ['level', 'd.cLevel'], ['exam', 'd.cExam'], ['gloss', 'd.cMeaning'], ['save_count', 'd.cSaved', 'n'],
+    ['saved_on', 'd.cLastSaved'], ['cue_text', 'd.cLine']].filter(([k]) => !not.includes(k));
+  const COLS = { words: WCOLS, saved: savedCols('d.cWord', 'save_count'), phrases: savedCols('d.cPhrase', 'level', 'exam') };
 
   // ---------- sorting ----------
   // Every list starts newest first (last heard / last saved). A click on a header sorts up, a second click down,
@@ -405,7 +408,7 @@
       : (a, b) => text(b.last_saved).localeCompare(text(a.last_saved)));
     if (!k) return rows;
     if (k === 'level') { const level = tab === 'words' ? wordLevel : savedLevel; return rows.sort((a, b) => byLevel(level(a), level(b), dir)); }
-    if (k === 'exam') return rows.sort((a, b) => byExam(wordExam(a), wordExam(b), dir));
+    if (k === 'exam') { const exam = tab === 'words' ? wordExam : savedExam; return rows.sort((a, b) => byExam(exam(a), exam(b), dir)); }
     return rows.sort((a, b) => {
       const x = cellValue(tab, k, a), y = cellValue(tab, k, b);
       if (typeof x === 'number' && typeof y === 'number') return (x - y) * dir;
@@ -468,12 +471,13 @@
     for (const t of TABS) $('tab-' + t).classList.toggle('on', V.tab === t);
     const sugTab = V.tab === 'suggested';
     $('tblWrap').hidden = sugTab; $('sug').hidden = !sugTab; $('q').hidden = sugTab;
+    if (V.tab !== 'phrases') askExams();
     if (sugTab) {
       for (const id of ['reset', 'level', 'f-wrap', 'f-wrap2', 'english', 'more']) $(id).hidden = true;
       drawSuggested();
       return;
     }
-    if (V.tab === 'words') { askExams(); if (V.sorts.words.k === 'exam' && !examCol()) V.sorts.words = { k: null, dir: 0 }; }
+    if (V.sorts[V.tab].k === 'exam' && !examCol()) V.sorts[V.tab] = { k: null, dir: 0 };
     $('reset').hidden = !V.sorts[V.tab].k;
     $('level').hidden = !hasLevels() || V.tab === 'phrases';
     $('f-wrap').hidden = $('f-wrap2').hidden = V.tab !== 'words';
@@ -497,12 +501,12 @@
       $('more').hidden = r.length <= V.shown;
     } else {
       head.innerHTML = head2;
-      const r = rowsSaved(V.tab);
+      const r = rowsSaved(V.tab), ex = examCol();
       // Some meanings are not there in the user's language (yet): say why they are in English.
       $('english').textContent = LombI18n.lang === V.lang ? t('box.onlyEnglish') + '.' : t('box.inEnglish') + (translator === 'missing' ? '. ' + t('box.getMt') + '.' : '');
       $('english').hidden = LombI18n.lang === 'en' || !r.some(s => LombSaved.savedMeaning(s) && !LombSaved.localMeaning(s));
       body.innerHTML = r.length ? r.map((s, i) => `<tr>
-        <td class="w">${LombSaved.nounHtml(s.text, savedNoun(s), true)}${s.not_found ? `<span class="tag miss">${esc(t('d.missing'))}</span>` : ''}${LombSaved.formNoteHtml(LombSaved.formNote(withNoun(s)))}</td>${lv ? levelCell(savedLevel(s), heardWord(s), s.text) : ''}
+        <td class="w">${LombSaved.nounHtml(s.text, savedNoun(s), true)}${s.not_found ? `<span class="tag miss">${esc(t('d.missing'))}</span>` : ''}${LombSaved.formNoteHtml(LombSaved.formNote(withNoun(s)))}</td>${lv ? levelCell(savedLevel(s), heardWord(s), s.text) : ''}${ex ? examCell(savedExam(s)) : ''}
         <td title="${esc(LombSaved.hoverText(s))}">${LombSaved.meaningHtml(s)}</td>
         ${V.tab === 'phrases' ? `<td class="n">${s.save_count > 1 ? fmt(s.save_count) + '×' : '1'}</td>` : ''}
         <td class="date">${esc(showDate(s.saved_on))}</td>
@@ -555,7 +559,7 @@
     const noun = wordNoun({ lang: v.lang, lower: w.word.toLowerCase(), display: w.word, inside: true });
     const at = Math.max(0, Math.floor(w.s - 2));
     return `<div class="sug-card" data-word="${esc(w.word)}">
-      <div class="sug-top"><span class="sug-word">${LombSaved.nounHtml(w.word, noun, true)}</span>${LombLevels.badge(w.level, undefined, true)}${flagHtml('suggested', vi + ':' + wi, v.lang, w.word)}</div>
+      <div class="sug-top"><span class="sug-word">${LombSaved.nounHtml(w.word, noun, true)}</span>${LombLevels.badge(w.level, undefined, true)}${examLangs.has(v.lang) ? examTag(examAt(w.level)) : ''}${flagHtml('suggested', vi + ':' + wi, v.lang, w.word)}</div>
       <div class="sug-mean${sugMeaning.has(meanKey(v.lang, w.word, w.line)) ? '' : ' wait'}" data-v="${vi}" data-w="${wi}">${sugMean(w, v.lang)}</div>
       <div class="sug-line">${highlight(w.line, w.form)} <a href="${esc(LombSuggest.linkOf(v.vid, w.s))}" target="_blank" rel="noopener">▶ ${esc(t('d.sugWatch', { time: clock(at) }))}</a></div>` +
       (canAnswer ? `<div class="sug-btns"><button class="btn save" data-ans="save" data-v="${vi}" data-w="${wi}">${esc(t('d.sugSave'))}</button>` +

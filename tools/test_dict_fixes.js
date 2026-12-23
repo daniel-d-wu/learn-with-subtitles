@@ -1,0 +1,59 @@
+// Checks the German word box on everyday words: the first meaning shown must be the one people mean (extension/dict/fixes_de.json,
+// core/dict.js, core/reading.js), looked up as the extension does it (background.js answer()), without an English subtitle line.
+// It checks what is shown, not where it comes from: run it as it is after changing the dictionary behind it.
+//   deno run --allow-read tools/test_dict_fixes.js [dict dir, default extension/dict]
+import '../extension/core/i18n.js';
+import '../extension/core/heard.js';
+import '../extension/core/lemma_de.js';
+import '../extension/core/lemma_es.js';
+import '../extension/core/levels.js';
+import '../extension/core/dict.js';
+import '../extension/core/reading.js';
+
+const dir = Deno.args[0] || 'extension/dict', cache = new Map();
+const file = p => { if (!cache.has(p)) cache.set(p, Deno.readTextFile(`${dir}/${p}`).then(JSON.parse)); return cache.get(p); };
+const L = globalThis.LombLevels.create(await file('levels_de.json')), D = globalThis.LombDict.create(file, async () => L), R = globalThis.LombReading;
+let ok = 0, bad = 0;
+const check = (name, good, got) => { if (good) ok++; else { bad++; console.log('  FAIL ' + name + (got === undefined ? '' : ': ' + got)); } };
+
+async function first(word, line, d = D) {
+  const r = await d.lookup('de', word, line, false, 5);
+  return r.found ? R.choose(r.uses, { lang: 'de', word, line, keep: 3 }).uses[0] : null;
+}
+// [word, line, a word its first meaning must have, its base word (if it is a form)]
+const WORDS = [
+  ['hast', 'Was hast du gesagt?', 'have', 'haben'], ['eine', 'Das ist eine gute Idee.', 'a', 'ein'], ['einen', 'Ich habe einen Hund.', 'a', 'ein'], ['ein', 'Das ist ein Hund.', 'a'],
+  ['uns', 'Er hat uns gesehen.', 'us', 'wir'], ['mir', 'Kannst du mir helfen?', 'me', 'ich'], ['mich', 'Er kennt mich.', 'me', 'ich'], ['dir', 'Ich helfe dir.', 'you', 'du'],
+  ['ihm', 'Ich helfe ihm.', 'him', 'er'], ['ihn', 'Ich kenne ihn.', 'him', 'er'], ['ihnen', 'Ich helfe ihnen.', 'them', 'sie'], ['Ihnen', 'Kann ich Ihnen helfen?', 'formal', 'Sie'],
+  ['meine', 'Das ist meine Mutter.', 'my', 'mein'], ['deine', 'Ist das deine Tasche?', 'your', 'dein'], ['unsere', 'Das sind unsere Kinder.', 'our', 'unser'], ['ihre', 'Sie sucht ihre Tasche.', 'her', 'ihr'], ['seine', 'Er sucht seine Tasche.', 'his', 'sein'],
+  ['paar', 'Ich war ein paar Tage weg.', 'few'], ['alle', 'Wir sind alle hier.', 'all'], ['wollen', 'Wir wollen nach Hause gehen.', 'want'], ['aus', 'Ich komme aus Berlin.', 'from'],
+  ['das', 'Das Auto steht vor dem Haus und das Kind spielt.', 'the'], ['den', 'Ich sehe den Mann.', 'the'], ['den', 'Ich sehe den alten Mann.', 'the'], ['das', 'Ich finde, das ist gut.', 'that'], ['den', 'Ja, den kenne ich.', 'that'],
+  ['gerade', 'Ich esse gerade.', 'just'], ['wirklich', 'Das ist wirklich gut.', 'really'], ['natürlich', 'Ich komme natürlich mit dir.', 'course'], ['gar', 'Das ist gar nicht schlecht.', 'at'], ['endlich', 'Wir sind endlich da.', 'finally'],
+  ['nämlich', 'Ich habe nämlich keine Zeit.', 'because'], ['früher', 'Das war früher anders.', 'earlier'], ['lieber', 'Ich trinke lieber Tee.', 'rather'], ['führt', 'Der Weg führt nach Berlin.', 'lead', 'führen'], ['gehört', 'Das gehört mir.', 'belong', 'gehören'],
+  ['Platz', 'Hier ist noch ein Platz frei.', 'seat'], ['Bild', 'Das ist ein schönes Bild.', 'picture'], ['Grund', 'Es gibt keinen Grund.', 'reason'], ['dein', 'Ist das dein Hund?', 'your'], ['ob', 'Ich weiß nicht, ob er kommt.', 'whether'],
+  ['als', 'Er ist größer als ich.', 'than'], ['schwer', 'Das ist schwer.', 'difficult'], ['lassen', 'Wir lassen ihn schlafen.', 'let'], ['verstehen', 'Ich kann dich nicht verstehen.', 'understand'], ['Rolle', 'Das spielt keine Rolle.', 'role'],
+  ['nächsten', 'Wir fahren am nächsten Tag.', 'next'], ['anderen', 'Das sagen die anderen Leute.', 'other'], ['zur', 'Ich gehe zur Schule.', 'to'], ['vom', 'Er kommt vom Arzt.', 'from'], ['Bayern', 'Wir wohnen in Bayern.', 'bavaria'],
+];
+for (const [word, line, want, base] of WORDS) {
+  const u = await first(word, line), has = u && new RegExp(`(^|[^a-z])${want}($|[^a-z])`, 'i').test(u.gloss);
+  check(`${word} (${line}) should say "${want}"`, has && (!base || u.base === base), u ? `${u.base ? u.base + ': ' : ''}${u.gloss}` : 'not found');
+}
+
+// The corrections file: every part is well-formed and names something that is there.
+const fx = await file('fixes_de.json'), POS = new Set('noun verb adjective adverb name pronoun preposition conjunction interjection determiner article numeral particle phrase contraction postposition'.split(' '));
+const bare = globalThis.LombDict.create(p => p.startsWith('fixes_') ? Promise.reject(new Error('left out')) : file(p), async () => L);
+for (const [k, m] of Object.entries(fx.meanings)) {
+  const [w, pos] = k.split(' '), there = ((await bare.probe('de', w)) || []).some(u => u[0] === w && u[1] === pos && u[2]);
+  check(`meanings "${k}"`, POS.has(pos) && there && m && m.length <= 48, there ? m : 'no such entry in the dictionary: the correction does nothing');
+}
+for (const [k, l] of Object.entries(fx.readings)) check(`readings "${k}"`, k === k.toLowerCase() && l.length && l.every(u => u[0].toLowerCase() === k && POS.has(u[1]) && (u[2] || u[4])));
+for (const [k, v] of Object.entries(fx.first)) check(`first "${k}"`, k === k.toLowerCase() && ((await D.probe('de', k)) || []).some(u => u[1] === v.split(' ')[0] && (!v.split(' ')[1] || u[4] === v.split(' ')[1])), v);
+for (const [k, v] of Object.entries(fx.hide)) check(`hide "${k}"`, k === k.toLowerCase() && v.every(p => POS.has(p)) && ((await D.probe('de', k)) || []).length > 0);
+// Another dictionary, or none of our corrections: the word box still works, and the corrections do not depend on the data behind them.
+check('works without the corrections file', (await first('Haus', 'Das ist ein Haus.', bare)).gloss.startsWith('house'));
+const other = globalThis.LombDict.create(async p => p === 'de/index.json' ? { chunks: ['a'] } : p === 'de/000.json' ? { platz: [['Platz', 'noun', 'plaza', ['plaza'], 0, 0, 'm']], haus: [['Haus', 'noun', 'building', ['building'], 0, 0, 'n']] } : file(p), async () => L);
+check('another dictionary: our correction wins', (await first('Platz', 'Hier ist ein Platz.', other)).gloss === fx.meanings['Platz noun']);
+check('another dictionary: its own meaning where we have none', (await first('Haus', 'Hier ist ein Haus.', other)).gloss === 'building');
+check('the level list counts führt for führen', L.baseOf('führt') === 'führen' && L.baseOf('fährt') === 'fahren');
+console.log(`${ok} ok, ${bad} failed`);
+if (bad) Deno.exit(1);

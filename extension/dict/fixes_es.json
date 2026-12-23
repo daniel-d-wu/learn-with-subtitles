@@ -1,0 +1,7 @@
+{
+  "_about": "Lomb's own corrections for the Spanish dictionary, by hand; not taken from any dictionary. core/dict.js lays them over the entries (its header explains the parts), so they stay when the dictionary behind them changes.",
+  "meanings": {},
+  "readings": {},
+  "first": {},
+  "hide": {}
+}

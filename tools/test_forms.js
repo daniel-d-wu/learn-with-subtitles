@@ -50,7 +50,7 @@ for (const [w, html, line, csv] of [
   ['Krämerbrücke', 'shopkeeper + bridge' + LITERAL, 'Krämer + Brücke', 'compound'],
   ['Krämerbrücken', 'shopkeeper + bridge' + LITERAL, 'Krämer + Brücke', 'compound'],
   ['Social-Media-Plattform', '<i>Social</i> + media + platform' + LITERAL, 'Social + Media + Plattform', 'compound'],   // no meaning: the part itself
-  ['reinfahren', 'go at speed; go', 'rein + fahren', 'form'],
+  ['reinfahren', 'drive; go', 'rein + fahren', 'form'],
   ['Kaffeemaschine', 'coffeemaker', '', ''],
 ]) {
   const u = await first(w), r = Object.assign({ text: w, base: u.base || null, short_gloss: u.gloss }, nounFields(u), partFields(u));
@@ -64,7 +64,7 @@ check('a long part meaning is whole', [long.gloss.includes('…'), long.parts[2]
 const occ = { t: '2026-12-01T10:00:00Z', vid: 'v', cue_text: '' }, store = {}, save = (text, more) => { store[text] = upsertSaved(null, { text, words: [text], lang: 'de', ...more }, occ); };
 save('Krämerbrücke', { gender: 'f', short_gloss: 'Krämer (shopkeeper) + Brücke (bridge)' });
 save('Stadtführung', { short_gloss: 'guided tour', gloss: 'guided tour of a city' });
-save('reinfahren', { base: 'rein + fahren', short_gloss: 'go at speed; go', gloss: 'to go at speed' });
+save('reinfahren', { base: 'rein + fahren', short_gloss: 'drive; go', gloss: 'to go at speed' });
 save('Hotelfrühstück', { short_gloss: '' });
 save('Tisch', { short_gloss: 'table' });
 for (const k of Object.keys(store)) { store['s:de:' + k.toLowerCase()] = store[k]; delete store[k]; }
@@ -74,7 +74,7 @@ check('refill: what was filled', [run.filled, again.filled], [3, 0]);
 check('refill: compound', [at('krämerbrücke').parts, at('krämerbrücke').short_gloss, at('krämerbrücke').gloss.startsWith('Krämer: shopkeeper')], [[{ word: 'Krämer', gloss: 'shopkeeper' }, { word: 'Brücke', gloss: 'bridge' }], 'shopkeeper + bridge', true]);
 check('refill: a compound saved without a meaning', at('hotelfrühstück').short_gloss, 'hotel + breakfast');
 check('refill: a real meaning stays', [at('stadtführung').parts, at('stadtführung').short_gloss], [undefined, 'guided tour']);
-check('refill: separable verb keeps its meaning', [partsLine(at('reinfahren')), isLiteral(at('reinfahren')), at('reinfahren').short_gloss], ['rein + fahren', false, 'go at speed; go']);
+check('refill: separable verb keeps its meaning', [partsLine(at('reinfahren')), isLiteral(at('reinfahren')), at('reinfahren').short_gloss], ['rein + fahren', false, 'drive; go']);
 check('refill: nothing left to ask for', Object.values(store).some(needsParts), false);
 // Saved with a compound meaning that is not believed any more (before v0.20.1): the meaning goes, the word and its lines stay.
 const split = (a, b) => ({ parts: [a, b].map(([word, gloss]) => ({ word, gloss })), short_gloss: a[1] + ' + ' + b[1], gloss: `${a[0]}: ${a[1]} · ${b[0]}: ${b[1]}` });
@@ -86,7 +86,7 @@ save('Gabungen', { gender: 'n', noun_form: 'plural', noun_base: 'Gabungen', base
 save('vestehen', { base: null, ...split(['fest', 'firm'], ['Ehe', 'marriage']) });
 save('Berlingen', { short_gloss: 'Berlin (city) + Gen (gene)' });
 save('Krämerbrücke', { gender: 'f', ...split(['Krämer', 'shopkeeper'], ['Brücke', 'bridge']) });
-save('reinfahren', { base: 'rein + fahren', short_gloss: 'go at speed; go' });
+save('reinfahren', { base: 'rein + fahren', short_gloss: 'drive; go' });
 for (const k of Object.keys(store)) { store['s:de:' + k.toLowerCase()] = store[k]; delete store[k]; }
 const before = JSON.stringify([at('krämerbrücke'), at('reinfahren')]), re = await recheckCompounds(fake, G.lookup, G.suggest), re2 = await recheckCompounds(fake, G.lookup, G.suggest);
 check('recheck: corrected once', [re.changed, re2.changed, re.failed], [3, 0, 0]);

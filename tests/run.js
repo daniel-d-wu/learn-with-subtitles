@@ -1,0 +1,83 @@
+import { setup } from "./fixture.js";
+import { sleep } from "./chrome.js";
+import reports from "./reports.js";
+import modes from "./modes.js";
+import dashboard from "./dashboard.js";
+import languages from "./language-controls.js";
+import legacy from "./legacy-example.js";
+const areas = { reports, modes, dashboard, languages };
+if (
+  (await Deno.readTextFile("dashboard/index.html")).includes('id="exampleBar"')
+) {
+  areas.example = dashboard;
+  areas.visitor = dashboard;
+  areas.legacy = legacy;
+}
+const failures = [];
+if (Deno.args.length && !Object.hasOwn(areas, Deno.args[0])) {
+  throw Error("Choose " + Object.keys(areas).join(", "));
+}
+for (const [name, test] of Object.entries(areas)) {
+  if (Deno.args.length && Deno.args[0] !== name) continue;
+  const temp = await Deno.makeTempDir({ prefix: "lomb-" });
+  let ctx, page, passed = 0;
+  const focus = (p) => page = p;
+  const check = (label, value) => {
+    if (!value) throw Error(label);
+    passed++;
+  };
+  try {
+    const visitor = name === "visitor";
+    ctx = await setup(temp + "/profile", focus, !visitor);
+    const { c, until } = ctx;
+    const pop = visitor ? null : await c.open(
+      "chrome-extension://" + c.xid + "/popup/popup.html",
+    );
+    if (!visitor) {
+      focus(pop);
+      await until(pop, '!document.getElementById("ask").hidden');
+      await pop.ev('document.querySelector("#askBtns [data-lang=en]").click()');
+      await until(pop, '!document.getElementById("askLevel").hidden');
+      const index = name === "reports" ? 1 : 2;
+      await pop.ev(
+        `document.querySelector('#askLevelBtns [data-level="' + LombMyLevel.LEVELS[${index}] + '"]').click()`,
+      );
+      await sleep(600);
+    }
+    await test({
+      ...ctx,
+      pop,
+      check,
+      focus,
+      DL: temp,
+      visitor,
+      example: visitor || name === "example",
+    });
+    console.log(name, passed, "passed, 0 failed");
+  } catch (e) {
+    let path = "no page";
+    if (page) {
+      try {
+        const shot = await ctx.c.send(
+          "Page.captureScreenshot",
+          {},
+          page.sessionId,
+        );
+        path = await Deno.makeTempFile({
+          prefix: "lomb-" + name,
+          suffix: ".png",
+        });
+        await Deno.writeFile(path, Uint8Array.fromBase64(shot.result.data));
+      } catch (err) {
+        path = String(err);
+      }
+    }
+    failures.push([name, e.stack, path].join("\n"));
+    console.log(name, passed, "passed, 1 failed (area stopped)");
+  } finally {
+    await ctx?.c.stop();
+    await Deno.remove(temp, { recursive: true });
+  }
+}
+for (const failure of failures) console.error(failure);
+if (failures.length) Deno.exit(1);

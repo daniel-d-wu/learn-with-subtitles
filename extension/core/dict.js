@@ -25,6 +25,13 @@
 //   nounForm "plural" without nounBase = plural-only (las gafas); "diminutive" / "augmentative": made from nounBase
 // The line decides between readings: "me acuerdo" -> acordarse, "el capital" / "la capital", "yo como" -> comer.
 //
+// Our own corrections, extension/dict/fixes_<lang>.json, are laid over the entries when they are read, whatever dictionary the
+// entries come from: a new one can replace the chunk files and the corrections stay. Its parts (all by hand):
+//   meanings { "Platz noun": "place; seat" }            the short meaning of a word and part of speech ("See noun f": of one gender)
+//   readings { "mir": [entry, …] }                       entries in the format above; they replace those of the same part of speech
+//   first    { "aus": "preposition" }                    the reading to list first ("verb", or "verb gehören" with its base word); the line can still choose another
+//   hide     { "paar": ["adjective"] }                   readings nobody means today
+//
 // suggest(lang, word) -> "Did you mean…?" for a word that was not found: at most 2 of [{ word, gloss }], most common first.
 // levels(lang) -> Promise of the word levels (core/levels.js) or null: both rules use its frequency ranks.
 (function (g) {
@@ -56,13 +63,36 @@
 
   function create(loadJson, levels = async () => null) {
     const index = new Map();                   // lang -> Promise(index) | null
+    const fixes = new Map();                   // lang -> Promise(our corrections) | null
     const chunks = new Map();                  // "lang/NNN" -> Promise(object), most recently used last
 
     function getIndex(lang) {
       if (!index.has(lang)) index.set(lang, loadJson(`${lang}/index.json`).catch(() => { index.delete(lang); return null; }));
       return index.get(lang);
     }
+    // Only for the learned languages ("de"), not the pairs that hold meanings in another language ("de-es").
+    function getFixes(lang) {
+      if (lang.length !== 2) return null;
+      if (!fixes.has(lang)) fixes.set(lang, loadJson(`fixes_${lang}.json`).catch(() => null));
+      return fixes.get(lang);
+    }
+    function corrected(list, k, fx) {
+      const readings = fx.readings && fx.readings[k], hide = fx.hide && fx.hide[k], first = fx.first && fx.first[k], M = fx.meanings || {};
+      let l = list || [];
+      if (hide) l = l.filter(u => !hide.includes(u[1]));
+      if (readings) l = readings.concat(l.filter(u => !readings.some(r => r[1] === u[1])));
+      l = l.map(u => {
+        const m = u[2] && !(readings && readings.includes(u)) && (M[`${u[0]} ${u[1]} ${u[6]}`] || M[`${u[0]} ${u[1]}`]);
+        return m ? Object.assign(u.slice(), { 2: m }) : u;
+      });
+      if (first) { const [pos, base] = first.split(' '), is = u => u[1] === pos && (!base || u[4] === base); l = l.filter(is).concat(l.filter(u => !is(u))); }
+      return l.length ? l : null;
+    }
     async function probe(lang, key) {
+      const fx = await getFixes(lang), list = await entriesOf(lang, key);
+      return fx && key ? corrected(list, key.toLowerCase(), fx) : list;
+    }
+    async function entriesOf(lang, key) {
       const idx = await getIndex(lang);
       if (!idx || !key) return null;
       const k = key.toLowerCase();
@@ -119,6 +149,7 @@
       const main = lang === 'es' && await levels(lang).then(list => list && list.baseOf && list.baseOf(shown));
       if (main) { const is = u => (own(u) && !u[4] ? u[0] : u[4]) === main; l.sort((a, b) => (is(a) ? 0 : 1) - (is(b) ? 0 : 1)); }
       if (first) l.sort((a, b) => (first(a) ? 0 : 1) - (first(b) ? 0 : 1));
+      if (lang === 'de') await commonBaseFirst(lang, l, shown);
       const orBase = lang === 'es' ? await twoVerbs(lang, l) : null;
       const out = [], ownPos = new Set(l.filter(own).map(u => u[1])), formPos = new Set();
       // "Mäuse": the plural of Maus is listed before the plural-only slang "money"; show both.
@@ -139,6 +170,19 @@
           orBase && u === orBase.first ? { orBase: orBase.second[4] } : {}));
       }
       return out;
+    }
+    // German: a form of several words of one kind ("hast": hasten, haben; "uns": er, du, ich, wir …). Only one is shown per part of
+    // speech: the word the level list counts the form for, instead of the one Wiktionary happens to list first.
+    async function commonBaseFirst(lang, l, shown) {
+      const list = await levels(lang), fx = await getFixes(lang), set = String((fx && fx.first && fx.first[shown.toLowerCase()]) || '').split(' ')[1];
+      const main = String(set || (list && list.baseOf && list.baseOf(shown)) || '').toLowerCase();
+      if (!main) return;
+      for (const pos of new Set(l.map(u => u[1]))) {
+        const forms = l.filter(u => u[1] === pos && !own(u));
+        if (forms.length < 2) continue;
+        const by = forms.slice().sort((a, b) => (String(a[4]).toLowerCase() === main ? 0 : 1) - (String(b[4]).toLowerCase() === main ? 0 : 1));
+        forms.map(u => l.indexOf(u)).forEach((at, i) => { l[at] = by[i]; });
+      }
     }
     // Spanish: a verb form of two verbs (fui: ser, ir; creo: creer, crear). Puts the more common one first in `l`:
     // the one the level list counts the form for.

@@ -41,6 +41,8 @@
     objectInf: 1,        // German: a lowercase -en word ending its clause right after a noun ("keinen Flug buchen"): a verb
     prep: 1.5,           // after a preposition: not a verb
     imperative: 1.5,     // a command form that is not first in its clause
+    theOrThat: 1,        // German: der, die, das, den, dem, des before a noun: the article; otherwise the pronoun ("Das ist gut")
+    prepEnd: 1,          // a preposition needs a word after it
   };
 
   const WORD_RE = g.LombHeard.WORD_RE;                         // as the page splits a line into words (core/heard.js, loaded first)
@@ -91,12 +93,16 @@
     let c = i;
     while (c > 0 && !BOUNDARY.test(gap(toks[c - 1].e, toks[c].s))) c--;
     const tok = toks[i].w;
+    let e = i;
+    while (e < toks.length - 1 && !BOUNDARY.test(gap(toks[e].e, toks[e + 1].s))) e++;
+    const ahead = toks.slice(i + 1, e + 1);
     // The word before, as written, when it is not the first of its sentence (where every word is capitalized).
     const prevAsWritten = prev !== null && !(i - 1 === 0 || SENTENCE.test(i > 1 ? gap(toks[i - 2].e, toks[i - 1].s) : '')) ? toks[i - 1].w : null;
     return {
       tok, prev, next, prevAsWritten, clause: toks.slice(c, i).map(t => lc(t.w)), first: c === i,
       start: i === 0 || SENTENCE.test(before) || (c === i && /["„“«]/.test(before)),
       alone: prev === null && next === null,
+      ahead: ahead.map(t => t.w),                            // the words after it, up to the next punctuation
       lower: tok === tok.toLowerCase(),
     };
   }
@@ -135,6 +141,18 @@
       else if (p && (ES_PREP.has(p) || ES_INF_BEFORE.has(p))) add('preposition', 'V', -W.prep);
     }
     return { pts, why };
+  }
+  // Signals for one part of speech: [the rule's name, points] or null.
+  const THE = new Set(words('der die das den dem des'));
+  function byPos(x, pos) {
+    if (THE.has(lc(x.tok)) && (pos === 'article' || pos === 'pronoun')) {
+      // "das Auto", "das neue Auto", "das sehr alte Auto"; not "Das ist Peter", "das hat Anna gesagt".
+      const n = x.ahead.findIndex(w => /^\p{Lu}/u.test(w)), between = x.ahead.slice(0, n < 0 ? 0 : n);
+      const article = n >= 0 && n <= 3 && between.every((w, i) => /(e|en|er|es|em)$/.test(w) ? !DE.det.has(lc(w)) && !DE.subject.has(lc(w)) && !DE.aux.has(lc(w)) : i < n - 1 && !DE.aux.has(lc(w)) && !DE.sein.has(lc(w)) && !DE.subject.has(lc(w)) && !DE.prep.has(lc(w)));
+      return article === (pos === 'article') ? [article ? 'before a noun' : 'no noun after it', W.theOrThat] : null;
+    }
+    if (pos === 'preposition' && x.next === null && !x.alone) return ['nothing after it', -W.prepEnd];
+    return null;
   }
   // Spanish nouns after an article: the reading of the article's gender ("el capital" = money, "la capital" = city).
   function esGender(x, u) {
@@ -198,6 +216,8 @@
       const k = gr.pts[kind(u)];
       if (k) { pts += k; why.push(...gr.why); }
       if (lang === 'es' && x) { const gp = esGender(x, u); if (gp) { pts += gp; why.push('gender'); } }
+      const own = lang === 'de' && x ? byPos(x, u.pos) : null;
+      if (own) { pts += own[1]; why.push(own[0]); }
       // A command form ("mal!" = paint!) comes first in its clause; elsewhere it is another reading ("musst du mal …").
       if (x && !x.first && /imperative/.test(u.tag || '')) { pts -= W.imperative; why.push('not a command'); }
       if (secUseful && sec[i]) { pts += W.second + (sec[i] - 1); why.push('second line'); }

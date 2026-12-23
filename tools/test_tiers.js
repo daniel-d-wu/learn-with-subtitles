@@ -8,7 +8,7 @@ const I = globalThis.LombI18n, L = globalThis.LombLevels, X = globalThis.LombExa
 let ok = 0, bad = 0;
 const check = (name, pass, got) => { pass ? ok++ : bad++; if (!pass) console.log(`FAIL ${name}   got ${JSON.stringify(got)}`); };
 // 1. No A1 … C1 in any text of the interface, the notes page, or the pages themselves (comments may name the old levels).
-const EXAM = /\b(A1|A2|B1|B2|C1)(\.\d)?\b/, code = s => s.replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\//g, '').split('\n').map(l => l.replace(/(^|\s)\/\/.*$/, '')).join('\n');
+const EXAM = /\b(A1|A2|B1|B2|C1)(\.\d)?\b/, code = s => s.replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\//g, '').split(/\r?\n/).map(l => l.replace(/(^|\s)\/\/.*$/, '')).join('\n');
 for (const p of ['extension/core/i18n.js', 'extension/popup/popup.html', 'extension/popup/popup.js', 'extension/sites/youtube/youtube.js', 'extension/background.js', 'dashboard/index.html', 'dashboard/notes/word-levels.html', 'README.md']) {
   const hits = code(read(p)).split('\n').filter(l => EXAM.test(l)); check(p + ': no exam levels', !hits.length, hits.map(l => l.trim().slice(0, 120)));
 }

@@ -92,7 +92,12 @@
         if (!confirm(LombI18n.t('d.removeAsk', { lang: label, views: preview.views, saves: preview.saves }))) return;
         // Re-read after confirmation so another tab's changes aren't rolled back.
         const fresh = LombLanguageData.plan(await chrome.storage.local.get(null), lang);
-        if (fresh.saves !== preview.saves || fresh.views !== preview.views) throw Error('Language data changed');
+        const confirmed = new Set(preview.remove);
+        if (fresh.saves !== preview.saves || fresh.views !== preview.views ||
+            fresh.remove.length !== confirmed.size || fresh.remove.some(key => !confirmed.has(key))) {
+          post({ __lomb: 'languageRemoveChanged' });
+          return;
+        }
         if (Object.keys(fresh.update).length) await chrome.storage.local.set(fresh.update);
         await chrome.storage.local.remove(fresh.remove);
         meant.clear();

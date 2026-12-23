@@ -53,8 +53,8 @@ check('hover card: the user\'s own history', /You heard it 5 times in 2 videos/.
 const { noBadge } = globalThis.LombLevels;
 check('no level: names and numbers', ['Berlin', 'zwei'].every(w => !L.find(w) && L.whyNone(w) === 'name'));
 check('no level: not in the list', !L.find('Xqzw') && L.whyNone('Xqzw') === 'unlisted');
-check('no level: "–" and the reason on hover', />–</.test(noBadge('unlisted')) && card({ none: 'unlisted' }) === '– No word level not in our frequency list', card({ none: 'unlisted' }));
-check('no level: names say so', card({ none: 'name', you: '3 times in 1 video' }) === '– No word level Names, numbers and foreign words have no word level You heard it 3 times in 1 video', card({ none: 'name', you: '3 times in 1 video' }));
+check('no level: "–" and the reason on hover', />–</.test(noBadge('unlisted')) && card({ none: 'unlisted' }) === '– Unranked not in our frequency list', card({ none: 'unlisted' }));
+check('no level: names say so', card({ none: 'name', you: '3 times in 1 video' }) === '– Unranked Names, numbers and foreign words have no word level You heard it 3 times in 1 video', card({ none: 'name', you: '3 times in 1 video' }));
 check('no browser tooltip on the badge', !/ title=/.test(badge(lamp)), badge(lamp));
 check('no "≈" in a badge or hover text', ![lamp, compound, only].some(l => /≈/.test(badge(l))));
 check('the base word from the dictionary helps', (at('xging', { base: 'gehen' }) || {}).base === 'gehen', at('xging', { base: 'gehen' }));

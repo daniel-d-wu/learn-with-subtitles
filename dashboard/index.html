@@ -265,7 +265,7 @@
     levels = levelLists[V.lang] || null;
     $('level').hidden = !hasLevels();
     if (!hasLevels()) { V.level = ''; for (const s of Object.values(V.sorts)) if (s.k === 'level') { s.k = null; s.dir = 0; } return; }
-    $('level').innerHTML = [['', t('d.allLevels')], ...levels.bands.map(b => [b, (b === 'Rare' ? '' : b + ' · ') + LombLevels.tierName(b)]), ['none', t('d.noLevel')]]
+    $('level').innerHTML = [['', t('d.allLevels')], ...levels.bands.map(b => [b, (b === 'Rare' ? '' : b + ' · ') + LombLevels.tierName(b)]), ['none', t('lv.none')]]
       .map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
     $('level').value = V.level;
   }
@@ -815,6 +815,7 @@
       if (level && JSON.stringify(LombMyLevel.clean(level)) !== JSON.stringify(myLevel)) setMyLevel(level);
       if (e.data.settings.nativeLang !== LombI18n.lang) setLang(e.data.settings.nativeLang);
     }
+    if (e.data.__lomb === 'languageRemoveChanged') { toast(t('d.removeChanged')); return; }
     if (e.data.__lomb === 'languageRemoveError') { toast(t('d.removeError')); return; }
     if (e.data.__lomb === 'languageRemoved') {
       const lang = e.data.lang;

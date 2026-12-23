@@ -56,7 +56,7 @@ function showLevel() {
   $('askLevelTitle').innerHTML = asking ? title : '';
   $('askLevelBtns').innerHTML = LombMyLevel.buttonsHtml();
   $('levelTitle').innerHTML = title;
-  $('optLevel').innerHTML = LombMyLevel.optionsHtml(lang);
+  $('optLevel').innerHTML = LombMyLevel.optionsHtml(lang, true);
   $('levelInfo').textContent = LombMyLevel.infoText(lang);
   $('levelInfo').hidden = !$('levelInfo').textContent;
   // The mode (since v0.28.0; Hunt since v0.27.0). Hunt needs a level for this language; it is offered once after the

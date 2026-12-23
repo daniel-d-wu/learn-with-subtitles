@@ -9,35 +9,53 @@
 </head>
 <body>
 <!-- Texts: data-i18n keys, see extension/core/i18n.js; filled in by showTexts(). -->
-<header>
+<!-- Three pages in one: #words (also #suggested), #stats and #levels, see showView(). -->
+<header class="top"><div class="top-in">
+  <a class="brand" href="#words">Lomb</a>
+  <nav id="nav">
+    <a href="#words" data-view="words" data-i18n="d.title">My Words</a>
+    <a href="#stats" data-view="stats" data-i18n="d.navStats"></a>
+    <a href="#levels" data-view="levels" data-i18n="d.howLevels"></a>
+  </nav>
+  <select id="native" data-i18n-title="d.interface"></select>
+</div></header>
+<main>
+<div class="page-head" id="pageHead">
   <div>
-    <h1 data-i18n="d.title">My Words</h1>
+    <h1 id="pageTitle"></h1>
     <p id="sub"></p>
-    <p><a class="levels-link" data-i18n="d.howLevels" href="notes/word-levels.html"></a></p>
   </div>
-  <div class="mysets">
-    <label class="mylang"><span data-i18n="d.interface"></span> <select id="native"></select></label>
+  <div class="mysets" id="mysets">
     <div class="mylevel" id="levelRow" hidden><label><span id="levelTitle"></span> <select id="myLevel"></select></label><small id="levelInfo" hidden></small></div>
     <div class="mycolors" role="radiogroup" aria-labelledby="colorsLabel"><span id="colorsLabel" data-i18n="colors"></span><span id="colors"></span></div>
   </div>
-</header>
-<main>
+</div>
   <div id="empty" class="empty">
     <h2 data-i18n="d.waiting"></h2>
     <p data-i18n-html="html.d.open"></p>
     <p><span data-i18n="d.orFile"></span> <input type="file" id="file" accept=".jsonl,.json,.ndjson"></p>
   </div>
 
-  <div id="app" hidden>
+  <div id="pageStats" hidden>
+    <select id="statLang" data-i18n-title="d.langTip"></select>
+    <h2 class="sect" data-i18n="d.statsHeard"></h2>
     <div class="tiles">
+      <div class="tile"><b id="t-total">0</b><span data-i18n="d.tTotal"></span></div>
       <div class="tile"><b id="t-unique">0</b><span data-i18n="d.tUnique"></span></div>
-      <div class="tile"><b id="t-total">0</b><span data-i18n="d.tTotal"></span><small data-i18n="d.tTotalNote"></small></div>
       <div class="tile"><b id="t-min">0</b><span data-i18n="d.tMin"></span></div>
       <div class="tile"><b id="t-vids">0</b><span data-i18n="d.tVids"></span></div>
+    </div>
+    <h2 class="sect" data-i18n="d.statsSaved"></h2>
+    <div class="tiles">
       <div class="tile"><b id="t-saved">0</b><span data-i18n="d.tSaved"></span></div>
       <div class="tile"><b id="t-phrases">0</b><span data-i18n="d.tPhrases"></span></div>
     </div>
+    <div class="panel"><h3 data-i18n="d.statsHow"></h3><p data-i18n-html="html.d.note"></p></div>
+  </div>
 
+  <div id="pageLevels" hidden></div>
+
+  <div id="app" hidden>
     <div class="bar">
       <div class="tabs">
         <button id="tab-words" class="on" data-i18n="d.tabWords"></button>
@@ -91,6 +109,7 @@
 <script>if (!window.LombSuggest) document.write('<script src="../extension/core/suggest.js"><\/script>');</script>
 <script src="reports.js?v=dev"></script>
 <script>if (!window.LombReports) document.write('<script src="../extension/core/reports.js"><\/script>');</script>
+<script src="levels_page.js?v=dev"></script>
 <script>
 (() => {
   'use strict';
@@ -136,6 +155,7 @@
     myLevel = LombMyLevel.clean(map);
     try { localStorage.setItem('lomb-level', JSON.stringify(myLevel)); } catch (e) {}
     showMyLevel();
+    if (V.view === 'levels') drawLevelsPage();
   }
   $('myLevel').onchange = e => {
     const level = e.target.value || null;
@@ -155,27 +175,56 @@
     $('levelInfo').textContent = LombMyLevel.infoText(lang);
     $('levelInfo').hidden = !$('levelInfo').textContent;
   }
+  // ---------- the three pages: My Words, Stats, How word levels work ----------
+  // Which one is in the address (fromHash). The parts that need the user's words wait for them; the levels page does not.
+  const VIEWS = { words: 'd.title', stats: 'd.navStats', levels: 'd.howLevels' };
+  function showView() {
+    const v = V.view;
+    document.title = 'Learn with Subtitles — ' + t(VIEWS[v]);
+    for (const a of $('nav').children) { if (a.dataset.view === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+    $('pageHead').hidden = v === 'levels';
+    $('pageTitle').textContent = t(VIEWS[v]);
+    $('mysets').hidden = v !== 'words';
+    $('empty').hidden = !!D || v === 'levels';
+    $('app').hidden = !D || v !== 'words';
+    $('pageStats').hidden = !D || v !== 'stats';
+    $('pageLevels').hidden = v !== 'levels';
+    if (v === 'levels') drawLevelsPage();
+    showSource();
+  }
+  let examAsked = false;
+  let covLang = null;                // whose coverage the levels page shows, once picked there; else the language being learned
+  function drawLevelsPage() {
+    const lang = covLang || (LombMyLevel.canLearn(V.lang) ? V.lang : 'de');
+    LombMyLevel.set(myLevel);
+    $('pageLevels').innerHTML = LombLevelsPage.html({ learning: lang, mine: LombMyLevel.myLevelFor(lang), exam: examLangs.has('de') });
+    if (hasExam && !examAsked) { examAsked = true; window.postMessage({ __lomb: 'exams', lang: 'de', words: ['Haus'] }, location.origin); }     // is the exam list there? The answer: examTags
+  }
+  $('pageLevels').addEventListener('click', e => {
+    const b = e.target.closest('[data-cov]');
+    if (!b) return;
+    covLang = b.dataset.cov; drawLevelsPage();
+    $('pageLevels').querySelector(`[data-cov="${covLang}"]`).focus({ preventScroll: true });       // drawn anew: keep the keyboard focus
+  });
+
   function showTexts() {
     document.documentElement.lang = LombI18n.lang;
-    document.title = 'Learn with Subtitles — ' + t('d.title');
     $('native').value = LombI18n.lang;
     LombI18n.apply(document);
     $('colors').innerHTML = LombColors.optionsHtml(look, V && V.lang);     // der · die · das or el · la: the language picked in the menu
     showMyLevel();
-    const levelsLink = 'notes/word-levels.html?lang=' + LombI18n.lang;
-    document.querySelector('.levels-link').href = levelsLink;
     const out = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
-    $('note').innerHTML = t('html.d.note') + '<br>' + t(LombColors.themeOf(look) === 'none' ? 'html.d.nounsPlain' : V && V.lang === 'es' ? 'html.d.nounsEs' : 'html.d.nouns', {
+    $('note').innerHTML = t(LombColors.themeOf(look) === 'none' ? 'html.d.nounsPlain' : V && V.lang === 'es' ? 'html.d.nounsEs' : 'html.d.nouns', {
       el: '<span class="lomb-g-m">el</span>', la: '<span class="lomb-g-f">la</span>', agua: '<span class="lomb-g-f">el agua</span>',
       der: '<span class="lomb-g-m">der</span>', die: '<span class="lomb-g-f">die</span>', das: '<span class="lomb-g-n">das</span>',
       wiktionary: out('https://en.wiktionary.org', 'Wiktionary'), license: out('https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 4.0') }) +
-      ' ' + t('html.d.levels', { link: `<a href="${levelsLink}">${esc(t('d.howLevels'))}</a>` });
-    showSource();
+      ' ' + t('html.d.levels', { link: `<a href="#levels">${esc(t('d.howLevels'))}</a>` });
+    showView();
     if (D) { showLangs(); showLevels(); render(); }
   }
   // Under the title: what this page is, and where its data comes from.
   function showSource() {
-    $('sub').textContent = t('d.sub') + (source ? ' · ' + t(source.key, source.vars) : '');
+    $('sub').textContent = t(V.view === 'stats' ? 'd.statsSub' : 'd.sub') + (source ? ' · ' + t(source.key, source.vars) : '');
   }
   const WORD = new RegExp(LombHeard.ABBR + '|' + /[\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*/.source, 'gu');   // "z.B." is one word (core/heard.js)
 
@@ -700,22 +749,23 @@
     if (e.key === 'Escape') { $('repNote').value = ''; closeAsk(); }
   });
 
+  // #stats and #levels are pages of their own; everything else is My Words.
   // #suggested or #suggested:de (the end-of-video note in the YouTube sidebar) opens Suggested words.
   let wantLang = null;
   let langSet = false;               // the language shown was picked (now, by a link, or on an earlier visit), not just the one heard most
   function fromHash() {
+    V.view = location.hash === '#stats' ? 'stats' : location.hash === '#levels' ? 'levels' : 'words';
     const m = location.hash.match(/^#suggested(?::([a-z]{2}))?$/);
     if (!m) return false;
     V.tab = 'suggested'; V.sugVideos = SUG_PAGE; wantLang = m[1] || null;
     return true;
   }
   fromHash();
-  window.addEventListener('hashchange', () => { if (fromHash() && D) { if (wantLang && D.langs.includes(wantLang)) { V.lang = wantLang; wantLang = null; langSet = true; showTexts(); } else render(); } });
+  window.addEventListener('hashchange', () => { const from = V.view, sug = fromHash(); showView(); if (V.view !== from) scrollTo(0, 0); if (sug && D) { if (wantLang && D.langs.includes(wantLang)) { V.lang = wantLang; wantLang = null; langSet = true; showTexts(); } else render(); } });
 
   // from: { key, vars } of the text that says where the data came from.
   function show(records, from) {
     D = compute(records);
-    $('empty').hidden = true; $('app').hidden = false;
     source = from;
     if (wantLang && D.langs.includes(wantLang)) { V.lang = wantLang; wantLang = null; langSet = true; }
     const kept = remembered('lomb-learning');
@@ -726,6 +776,7 @@
 
   function showLangs() {
     $('lang').innerHTML = D.langs.map(l => `<option value="${esc(l)}">${esc(langName(l))}</option>`).join('');
+    $('statLang').innerHTML = $('lang').innerHTML; $('statLang').hidden = D.langs.length < 2; $('statLang').value = V.lang;
     $('lang').disabled = !D.langs.length;
     if (D.langs.length) $('lang').value = V.lang;
     else $('lang').add(new Option(t('d.noHistory'), ''));
@@ -772,7 +823,7 @@
   };
 
   for (const t of TABS) $('tab-' + t).onclick = () => { V.tab = t; V.shown = PAGE; V.sugVideos = SUG_PAGE; render(); };
-  $('lang').onchange = e => { V.lang = e.target.value; langSet = true; try { localStorage.setItem('lomb-learning', V.lang); } catch (x) {} V.shown = PAGE; V.sugVideos = SUG_PAGE; showTexts(); };
+  $('lang').onchange = $('statLang').onchange = e => { V.lang = e.target.value; langSet = true; try { localStorage.setItem('lomb-learning', V.lang); } catch (x) {} V.shown = PAGE; V.sugVideos = SUG_PAGE; showTexts(); };
   $('level').onchange = e => { V.level = e.target.value; V.shown = PAGE; render(); };
   $('q').oninput = e => { V.q = e.target.value; V.shown = PAGE; render(); };
   $('f-looked').onchange = e => { V.looked = e.target.checked; V.shown = PAGE; render(); };
@@ -849,7 +900,7 @@
       if (!Array.isArray(e.data.words) || !Array.isArray(e.data.tags) || !e.data.has) return;
       for (const w of e.data.words) if (!examTags.has(w)) examTags.set(w, null);
       for (const [w, x] of e.data.tags) if (x && typeof x.level === 'string') examTags.set(w, { level: x.level.slice(0, 3), est: !!x.est });
-      examLangs.add(e.data.lang); if (D) render();
+      examLangs.add(e.data.lang); if (D) render(); if (V.view === 'levels') drawLevelsPage();
       return;
     }
     if (e.data.__lomb === 'meanings') { gotMeanings(e.data.lang, e.data.items); return; }
@@ -879,7 +930,7 @@
     reports = e.data.reports && e.data.reports.map && typeof e.data.reports.map === 'object' ? e.data.reports.map : {};
     justFlagged.clear();
     sug = Object.assign({ known: {}, later: {} }, e.data.suggest);
-    show(e.data.records, { key: 'd.live' });
+    show(e.data.records, { key: 'd.live' });                 // draws the levels page too, when it is open
   });
   setLang(remembered() || LombI18n.fromBrowser(navigator.language));
   const ask = () => window.postMessage({ __lomb: 'request' }, location.origin);

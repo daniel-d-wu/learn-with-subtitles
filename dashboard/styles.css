@@ -14,8 +14,15 @@
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--ink);
        font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-header { padding: 28px 32px 8px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
-.mylang { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+/* The bar at the top: name, the three pages, interface language */
+.top { position: sticky; top: 0; z-index: 10; background: var(--card); border-bottom: 1px solid var(--line); }
+.top-in { max-width: 1200px; margin: 0 auto; padding: 0 32px; min-height: 56px; display: flex; align-items: center; gap: 8px 28px; }
+.brand { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; color: var(--accent); text-decoration: none; }
+#nav { display: flex; gap: 4px; margin-right: auto; }
+#nav a { padding: 8px 12px; border-radius: 8px; color: var(--muted); font-weight: 500; text-decoration: none; white-space: nowrap; }
+#nav a:hover { color: var(--ink); background: var(--bg); }
+#nav a[aria-current] { color: var(--ink); background: var(--accent-soft); }
+.page-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin-bottom: 20px; }
 .mysets { align-self: flex-start; display: grid; gap: 8px; max-width: 520px; }
 .mylevel { color: var(--muted); } .mylevel small { display: block; margin-top: 4px; }
 .mycolors { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); }
@@ -24,14 +31,13 @@ header { padding: 28px 32px 8px; display: flex; flex-wrap: wrap; justify-content
 .lomb-color-opt[data-off] { color: var(--muted); cursor: default; }
 .lomb-color-opt input { margin: 0; } .lomb-color-opt small { font-size: 12px; }
 .lomb-c-m { color: var(--g-m); } .lomb-c-f { color: var(--g-f); } .lomb-c-n { color: var(--g-n); }
-h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
-header p { margin: 4px 0 0; color: var(--muted); }
-main { padding: 12px 32px 48px; max-width: 1200px; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 16px 0 20px; }
+h1 { margin: 0; font-size: 26px; line-height: 1.25; letter-spacing: -0.01em; }
+.page-head p { margin: 4px 0 0; color: var(--muted); }
+main { padding: 28px 32px 64px; max-width: 1200px; margin: 0 auto; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 0 0 28px; }
 .tile { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
 .tile b { display: block; font-size: 26px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 .tile span { color: var(--muted); font-size: 12px; }
-.tile small { display: block; color: var(--muted); font-size: 11px; opacity: .85; }
 .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
 .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-right: 8px; }
 .tabs button { border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 6px 12px;
@@ -121,3 +127,43 @@ th.act, td.act { width: 1%; padding-left: 4px; padding-right: 8px; text-align: c
 .mylevel, .mylevel label { min-width: 0; max-width: 100%; }
 .mylevel label { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
 #myLevel { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+
+/* Stats and How word levels work (since v0.35.0) */
+.sect { font-size: 16px; margin: 0 0 12px; }
+#statLang { margin-bottom: 20px; }
+#pageStats .tile { padding: 20px; } #pageStats .tile b { font-size: 32px; line-height: 1.2; } #pageStats .tile span { font-size: 13px; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px 24px; }
+.panel h2, .panel h3 { margin: 0 0 4px; font-size: 16px; } .panel h3 { font-size: 14px; } .panel p { margin: 0; color: var(--muted); }
+#pageStats .panel { max-width: 760px; } #pageStats .tiles { grid-template-columns: repeat(4, 1fr); }
+#pageLevels { font-size: 15px; line-height: 1.55; }
+.lead { margin: 0 0 24px; } .lead p { margin: 6px 0 0; max-width: 680px; font-size: 16px; color: var(--muted); }
+.panel-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
+.seg button { border: 0; border-radius: 7px; padding: 5px 14px; background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
+.seg button[aria-pressed=true] { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+.ladder { list-style: none; margin: 0; padding: 0; }
+.ladder li, .lad-head { display: grid; grid-template-columns: 32px minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: 4px 16px; padding: 14px 12px; margin: 0 -12px; border-top: 1px solid var(--line); }
+.lad-head.lad-head { padding-block: 0 8px; border: 0; font-size: 12px; font-weight: 600; color: var(--muted); }
+.ladder li.mine { background: var(--accent-soft); border-radius: 10px; border-color: transparent; } .ladder li.mine + li { border-color: transparent; }
+.lad-n { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--accent-soft); color: var(--ink); font-weight: 700; font-size: 14px; }
+.mine .lad-n { background: var(--card); }
+.lad-name b { font-size: 16px; } .lad-name small { display: block; font-size: 13px; color: var(--muted); }
+.lad-you { margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--card); border: 1px solid var(--accent); font-size: 11px; font-weight: 600; white-space: nowrap; }
+.lad-top { font-size: 14px; color: var(--muted); }
+.lad-cov { display: flex; align-items: center; gap: 12px; } .lad-cov b { min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; }
+.meter { flex: 1; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; } .meter i { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+.rare .lad-n { background: var(--line); }
+.panel .lad-note { margin-top: 12px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; } .lad-note b, .fine b { color: var(--ink); }
+#pageLevels .sect { margin: 36px 0 12px; font-size: 18px; }
+.good { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; } .good .panel { padding: 16px 18px; font-size: 14px; }
+.exam-info { margin-top: 36px; } .exam-info p { max-width: 860px; } .exam-info .fine { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; }
+#pageLevels .note { margin-top: 28px; }
+@media (max-width: 700px) {
+  main { padding: 20px 16px 48px; } .top { position: static; }
+  .top-in { flex-wrap: wrap; justify-content: space-between; padding: 10px 16px 6px; }
+  #nav { order: 3; width: calc(100% + 16px); margin: 0 -8px; gap: 0; overflow-x: auto; scrollbar-width: none; } #nav a { padding: 8px; font-size: 13px; }
+  .panel { padding: 16px; }
+  .lad-head.lad-head { display: none; } .lad-cov::before { content: attr(data-label); font-size: 13px; color: var(--muted); }
+  #pageStats .tiles { grid-template-columns: repeat(2, 1fr); }
+  .ladder li { grid-template-columns: 32px minmax(0, 1fr); } .lad-top, .lad-cov { grid-column: 2; } .rare .lad-cov { display: none; }
+}

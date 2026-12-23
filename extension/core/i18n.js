@@ -224,6 +224,8 @@
     'box.saveWord': ['☆ Save', '☆ Speichern', '☆ Guardar'],
     // Word reports (core/reports.js, since v0.29.0): the flag next to a word.
     'box.report': ['Report a problem with this word', 'Ein Problem mit diesem Wort melden', 'Informar de un problema con esta palabra'],
+    'box.reportLine': ['Report this sentence', 'Diesen Satz melden', 'Informar de esta frase'],
+    'box.lineHint': ['Note (optional), e.g. a better translation', 'Notiz (optional), z. B. eine bessere Übersetzung', 'Nota (opcional), p. ej. una traducción mejor'],
     'box.reported': ['Reported. What is wrong?', 'Gemeldet. Was stimmt nicht?', 'Informado. ¿Qué está mal?'],
     'box.unreport': ['Remove your report', 'Deine Meldung entfernen', 'Quitar tu informe'],
     'box.unflag': ['Unflag', 'Nicht mehr melden', 'Desmarcar'],
@@ -231,6 +233,9 @@
     'rep.definition': ['Wrong definition', 'Falsche Bedeutung', 'Definición incorrecta'],
     'rep.no_definition': ['No definition', 'Keine Bedeutung', 'Sin definición'],
     'rep.not_word': ['Not a real word', 'Kein echtes Wort', 'No es una palabra real'],
+    'rep.literal': ['Too literal', 'Zu wörtlich', 'Demasiado literal'],
+    'rep.translation': ['Wrong translation', 'Falsch übersetzt', 'Traducción incorrecta'],
+    'rep.caption': ['Subtitle is wrong', 'Untertitel ist falsch', 'El subtítulo está mal'],
     'rep.other': ['Other', 'Etwas anderes', 'Otro'],
     'box.reportHint': ['Note (optional), e.g. here it means “book”', 'Notiz (optional), z. B. hier heißt es „book“', 'Nota (opcional), p. ej. aquí significa “book”'],
     'box.reportOk': ['Add', 'Hinzufügen', 'Añadir'],

@@ -1,0 +1,43 @@
+{
+  "_about": "Meanings written by hand for the example words (tools/build_example.js), where Lomb's dictionary has none or puts one first that does not fit the line. Only for the example: it changes nothing in the extension.",
+  "_saved": "Saved words and phrases: [German, Spanish]; null = the dictionary's. Their English meanings come with the example.",
+  "saved": {
+    "Stände": ["Verkaufstisch oder Bude auf einem Markt", "puesto"], "würzig": [null, "sabroso; especiado"], "Theke": [null, "mostrador; barra"], "Schnäppchen": ["etwas, das man sehr günstig kauft", "ganga; chollo"],
+    "Besichtigung": ["Termin, bei dem man sich etwas genau ansieht", "visita"], "Nebenkosten": ["Kosten, die zur Miete dazukommen", "gastos adicionales"], "Kaution": ["Geldsumme, die als Sicherheit hinterlegt wird", "fianza"],
+    "befristet": [null, "temporal; con plazo"], "Schimmel": ["Pilz, der auf feuchten Wänden oder altem Essen wächst", null], "Aufzug": ["Kabine, die Personen von Stockwerk zu Stockwerk bringt", null], "rutschig": ["so glatt, dass man leicht ausrutscht", "resbaladizo"],
+    "Nebel": ["Wolke dicht am Boden, durch die man schlecht sieht", "niebla"], "umkehren": ["zurückgehen, zurückfahren", "dar la vuelta"], "aufgeregt": ["nervös, voller Erwartung", "nervioso; emocionado"],
+    "Abkürzungen": ["verkürzte Form eines Wortes; kürzerer Weg", null], "Feierabend": ["Ende des Arbeitstages", "fin de la jornada"], "Gehälter": ["Geld, das man jeden Monat für seine Arbeit bekommt", "sueldo; salario"],
+    "Prise": ["kleine Menge zwischen zwei Fingern", null], "sparsam": ["wenig verbrauchend", "ahorrador; moderado"], "duftet": ["gut riechen", "oler bien"], "umsteigen": ["von einem Zug oder Bus in einen anderen wechseln", "hacer transbordo"],
+    "gelassen": ["ruhig, nicht nervös", "tranquilo; sereno"], "Verspätung": ["spätere Ankunft als geplant", null], "Durchsagen": ["Mitteilung über Lautsprecher", "anuncio por megafonía"], "dämmrig": ["halb dunkel", "en penumbra"],
+    "Grübeln": ["langes, quälendes Nachdenken", "darle vueltas a las cosas"], "schläfrig": ["müde, kurz vor dem Einschlafen", null], "Erinnerungen": ["etwas, woran man sich erinnert", "recuerdo"],
+    "mühsam": ["mit viel Mühe verbunden", "laborioso; trabajoso"], "gründlich": ["sehr genau und sorgfältig", "a fondo; minucioso"], "merkwürdig": ["seltsam, ungewöhnlich", "extraño; curioso"],
+    "beschweren": ["sagen, dass man mit etwas nicht zufrieden ist", null], "Bräuche": ["alte Gewohnheit in einer Gesellschaft", null], "heimlich": ["so, dass es niemand merkt", "a escondidas"], "schwüler": [null, "bochornoso"],
+    "Entfernung": ["Strecke zwischen zwei Punkten", null], "Hagel": ["Niederschlag aus Eiskörnern", null], "heftige": [null, "fuerte; violento"], "Halsschmerzen": ["Schmerzen im Hals", null], "schwindlig": ["mit dem Gefühl, dass sich alles dreht", "mareado"],
+    "Beschwerden": ["körperliche Schmerzen oder Probleme; Klage", "molestia; queja"], "Krankschreibung": ["Bescheinigung vom Arzt, dass man nicht arbeiten kann", "baja médica"], "Gassen": ["enge, schmale Straße", null],
+    "Geländer": ["Stange zum Festhalten an Treppen und Brücken", "barandilla"], "unerträglich": ["kaum auszuhalten", null],
+    "geht aufs Haus": ["der Wirt bezahlt es", "invita la casa"], "abwarten und Tee trinken": ["geduldig warten, was passiert", "esperar con calma a ver qué pasa"], "in Strömen": ["sehr stark (Regen)", "a cántaros"],
+    "außer Atem": ["so angestrengt, dass man schnell atmet", "sin aliento"], "halb so wild": ["nicht so schlimm", "no es para tanto"], "auf jeden Fall": ["ganz sicher", "sin falta; en cualquier caso"], "wie im Flug": ["sehr schnell (Zeit)", "volando (el tiempo)"],
+    "Schritt für Schritt": ["langsam, eins nach dem anderen", "paso a paso"], "Bescheid sagen": ["jemanden informieren", "avisar"], "Körnchen Wahrheit": ["ein kleiner Teil, der stimmt", "una pizca de verdad"],
+    "Gute Besserung": ["Wunsch für Kranke: Werde bald gesund!", "¡que te mejores!"], "in Wahrheit": ["eigentlich, in Wirklichkeit", "en realidad"]
+  },
+  "_missing": "Suggested words: used only where the dictionary has no meaning in that language.",
+  "missing": {
+    "de": { "Achtung": "Pass auf!", "Vorsicht": "Pass auf!", "hinterer": "hinten gelegen", "überein": "in Übereinstimmung" },
+    "es": { "Befragter": "encuestado", "Chefin": "jefa", "Denkmalschutz": "protección del patrimonio", "Fahrtrichtung": "sentido de la marcha", "Felsen": "roca", "Großteil": "gran parte", "Hinterrad": "rueda trasera", "Krankenschwester": "enfermera",
+      "Mahlzeit": "¡buen provecho!", "Nachbarin": "vecina", "Phase": "fase", "Reisende": "viajera", "Rundgang": "recorrido; visita", "Sommertag": "día de verano", "Tausend": "mil; millar", "Trinken": "beber; bebida", "Umstieg": "transbordo", "Windrad": "aerogenerador; molino de viento",
+      "allergisch": "alérgico", "auf": "amontonarse", "behauptet": "afirmado", "bekanntlich": "como es sabido", "besetzt": "ocupado", "breiten": "extender", "buchen": "haya", "dazu": "además", "dehnen": "dilatar; estirar", "dran": "tocarle a uno; ser cierto", "dumpf": "sordo; apagado",
+      "eingeklemmt": "atascado; pillado", "empfindlich": "sensible; delicado", "entdeckt": "descubierto", "entfernt": "alejado; a distancia", "entladen": "descargar", "gekocht": "cocido", "gelaunt": "de (buen o mal) humor", "genannt": "llamado; mencionado", "heraus": "hacia fuera", "herein": "adentro",
+      "hinterer": "trasero", "inner": "interior", "kontrolliert": "controlado; revisado", "leuchtend": "luminoso; brillante", "mitreisen": "viajar junto con otros", "mittags": "al mediodía", "nachschauen": "mirar; consultar", "notiert": "anotado", "problemlos": "sin problemas", "reserviert": "reservado",
+      "schlimmer": "peor", "schlängeln": "serpentear", "schwammig": "esponjoso; impreciso", "seitlich": "lateral; de lado", "umbauen": "reformar", "unruhig": "inquieto; agitado", "verdreht": "torcido", "verfolgt": "perseguido", "verknüpft": "vinculado", "verpacken": "envolver; empaquetar",
+      "verspätet": "con retraso", "verändert": "cambiado", "vieles": "muchas cosas", "weiterfahren": "continuar el viaje", "wirbeln": "arremolinar", "zurück": "de vuelta", "Übeltäter": "malhechor; culpable", "überein": "de acuerdo", "überzeugt": "convencido" }
+  },
+  "_better": "Suggested words: [English, German, Spanish] instead of the dictionary's; null = keep the dictionary's.",
+  "better": {
+    "Brand": ["fire", null, null], "Silber": ["silver", null, null], "passiert": ["happen; happened", "geschehen", "ocurrir; ocurrido"], "erklärt": ["explain; declared", "deutlich gemacht, warum etwas so ist", "explicado"], "Nass": ["wet", "voll Wasser, nicht trocken", "mojado"], "Dicke": ["thick", "nicht dünn", "grueso"], "Leere": ["empty", "ohne Inhalt", "vacío"],
+    "leeren": ["empty", "ohne Inhalt", "vacío"], "Pump": ["pump up", "mit Luft füllen", "inflar"], "frischen": ["fresh", "gerade erst geerntet oder gemacht", "fresco"], "helle": ["light-colored", "von heller Farbe", "claro"], "schweren": ["heavy", "mit großem Gewicht", "pesado"],
+    "reihen": ["row", "mehrere Dinge oder Personen nebeneinander", "fila"], "zusammen": ["together", "einer mit dem anderen", "juntos"], "gemeint": ["meant", null, "querido decir"], "überein": ["in agreement", null, null], "vorsichtig": ["careful", null, null], "Vorschrift": ["regulation; rule", null, "norma; reglamento"],
+    "Tonne": ["trash can; ton", null, "cubo de basura; tonelada"], "Aussicht": ["view; prospect", null, "vista; perspectiva"], "hassen": ["hate", null, null], "schief": ["crooked; leaning", null, "torcido; inclinado"], "kräftig": ["strong", null, null], "Platte": ["flat (tire); plate", null, "pinchazo; placa"],
+    "Wartezeit": [null, null, "tiempo de espera"], "stillen": ["quiet", null, null], "bekanntlich": ["as is well known", null, null], "Bescheid": ["notice; information", null, "aviso; información"], "problemlos": ["without any problems", null, null], "Reisende": ["traveler", null, null], "Umstieg": ["change of trains", null, null],
+    "Hinterrad": ["rear wheel", null, null], "kompliziert": ["complicated", "schwierig zu verstehen", "complicado"], "aufgebaut": ["set up", "aufgestellt", "montado"], "ausverkaufen": ["sell out", null, null], "furchtbar": [null, null, "terrible; horrible"], "eilig": ["in a hurry; urgent", null, "con prisa; urgente"]
+  }
+}

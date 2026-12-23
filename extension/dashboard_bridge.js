@@ -9,6 +9,8 @@
 // Word reports (since v0.29.0, core/reports.js): the reports kept (`reports`), and the page's flags, notes and removals,
 // passed on to the background worker, which is the only one that writes them.
 (() => {
+  // The example words (index.html?example, since v0.36.0) have nothing to do with the user's data: nothing is read, sent or filled in.
+  if (new URLSearchParams(location.search).has('example')) return;
   const KEEP = ['x:', 't:', 'l:', 's:'];
   const post = msg => window.postMessage(msg, location.origin);
   let asked = false;

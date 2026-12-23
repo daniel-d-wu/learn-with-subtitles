@@ -106,6 +106,7 @@
   },
   "_forms": "form: base. Corrections of wrong form -> base links.",
   "forms": {
+    "namen": "Name", "staaten": "Staat", "fische": "Fisch", "löwen": "Löwe", "wolken": "Wolke", "zwillinge": "Zwilling", "ratten": "Ratte", "sitten": "Sitte", "holzhäuser": "Holzhaus", "scharten": "Scharte",
     "km": "Kilometer", "kg": "Kilogramm", "hbf": "Hauptbahnhof", "bhf": "Bahnhof", "bf": "Bahnhof", "nr": "Nummer", "qm": "Quadratmeter", "bib": "Bibliothek",
     "habe": "haben",
     "soll": "sollen",

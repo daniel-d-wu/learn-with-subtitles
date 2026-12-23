@@ -417,24 +417,27 @@
 
   // Lomb's own translation line (popup: "Line in your native language"; old setting lineBy ignored since v0.27.4): each line as Lomb shows it, translated whole by
   // Chrome's on-device translator (background.js translateLine), so the translator sees the sentence and not YouTube's
-  // pieces ("Wiedersehen." alone = "Reunion."). In memory only; the next two lines are asked ahead.
+  // pieces ("Wiedersehen." alone = "Reunion."). A piece of a long sentence shows the translation of the whole sentence (since
+  // v0.34.0). In memory only; the next two sentences are asked ahead.
   const lineTr = new Map();                     // 'from|to|text' -> text | null (asked) | false (failed)
   let lineGone = '';                            // the language pack is missing: YouTube's line, and the sidebar says why
   const lombLineOn = () => !lineGone && settings.second && ovOn() && S.audio && settings.nativeLang !== S.audio;
   const lineKey = text => S.audio + '|' + settings.nativeLang + '|' + text;
+  const sentenceOf = c => c.whole || c.t;
   function lombLine(i) {
-    for (const j of [i, i + 1, i + 2]) askLine(j);
-    const v = lineTr.get(lineKey(S.cues[i].t));
+    const seen = new Set();
+    for (let j = i; j < S.cues.length && seen.size < 3; j++) if (S.cues[j].t && !seen.has(sentenceOf(S.cues[j]))) { seen.add(sentenceOf(S.cues[j])); askLine(j); }
+    const v = lineTr.get(lineKey(sentenceOf(S.cues[i])));
     return v === undefined ? null : v;
   }
   function askLine(j) {
     const c = S.cues[j];
     if (!c || !c.t || lineGone) return;
-    const k = lineKey(c.t);
+    const k = lineKey(sentenceOf(c));
     if (lineTr.has(k)) return;
     lineTr.set(k, null);
     try {
-      chrome.runtime.sendMessage({ type: 'mtLine', text: c.t.replace(/\s+/g, ' ').trim(), from: S.audio, to: settings.nativeLang }, r => {
+      chrome.runtime.sendMessage({ type: 'mtLine', text: sentenceOf(c).replace(/\s+/g, ' ').trim(), from: S.audio, to: settings.nativeLang }, r => {
         if (chrome.runtime.lastError || !r || !r.text) {
           lineTr.set(k, false);
           if (r && r.gone && !lineGone) { lineGone = r.state || 'missing'; renderPanelHeader(); }
@@ -761,7 +764,7 @@
       }
     }
     const sec = settings.second ? second : '';
-    if (ovSecond.textContent !== sec) ovSecond.textContent = sec;
+    if (ovSecond.textContent !== sec) { ovSecond.textContent = sec; ovSecond.classList.toggle('lomb-long', sec.length > 110); }
     overlay.classList.toggle('lomb-empty', !main && !sec);
   }
 
@@ -1956,11 +1959,11 @@
     if (!overlay || !line) return;
     if (hover.line) { closeHover(); return; }
     let paused = hover.open && hover.pausedByUs || pick.items.length > 0 && pick.paused;        // a word box or a phrase had paused the video
-    const trans = ovSecond.textContent, own = lombLineOn() && typeof lineTr.get(lineKey(S.cues[i].t)) === 'string';
+    const trans = ovSecond.textContent, own = lombLineOn() && typeof lineTr.get(lineKey(sentenceOf(S.cues[i]))) === 'string';
     closeHover(false);
     if (pick.items.length) clearPick(false);
     if (v && !v.paused) { v.pause(); paused = true; }
-    const o = { lang: S.audio, word: '', where: 'line', line, trans, by: trans ? (own ? 'lomb' : 'youtube') : '', native: settings.nativeLang, before: lineText(i - 1), after: lineText(i + 1),
+    const o = { lang: S.audio, word: '', where: 'line', line, trans, by: trans ? (own ? 'lomb' : 'youtube') : '', native: settings.nativeLang, before: lineText(i - 1), after: lineText(i + 1), whole: own && S.cues[i].whole ? S.cues[i].whole.replace(/\s+/g, ' ').trim() : '',
       kind: S.track ? S.track.kind : '', joined: S.joined, vid: S.vid, title: sighting({ text: line, cueIdx: i }).title, t: v ? r3(v.currentTime) : null };
     Object.assign(hover, { open: true, pinned: true, pausedByUs: paused, span: null, line: o, save: null });
     const tip = hover.tip = document.createElement('div');

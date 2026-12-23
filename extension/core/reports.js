@@ -13,7 +13,8 @@
 //   line      the line the word was in (the subtitle line, or the example line on My Words)
 //   at_word   which word of the line it is (index, as core/heard.js splits it), or null
 //   shown     what Lomb showed: { readings: [{ pos, gloss, base, gender, local }], meaning, gender, level, missing }
-//   only where 'line': trans (the translation shown), by ('lomb' | 'youtube' | '' none), native (its language), before / after (the lines
+//   only where 'line': trans (the translation shown), by ('lomb' | 'youtube' | '' none), native (its language), whole (the full sentence it translates, when
+//             the line is a piece of one; since v0.34.0), before / after (the lines
 //             around it), kind (YouTube's track kind, 'asr' = automatic), joined (Lomb had whole sentences, not YouTube's pieces)
 //   t         seconds into the video, or null; note: the user's words (may be empty); sent: when it went into a file, or null
 (function (g) {
@@ -68,7 +69,7 @@
       vid: typeof f.vid === 'string' && /^[\w-]{1,40}$/.test(f.vid) ? f.vid : null, title: str(f.title, 300), t: num(f.t),
       reason: reasonOf(f.reason, f.where), note: str(f.note, NOTE), sent: typeof f.sent === 'string' && !isNaN(Date.parse(f.sent)) ? f.sent : null, ext: str(f.ext, 20),
     }, whole ? { trans: str(f.trans, 1000), by: f.by === 'lomb' || f.by === 'youtube' ? f.by : '', native: okLang(f.native) ? f.native : null,
-      before: str(f.before, 600), after: str(f.after, 600), kind: str(f.kind, 20), joined: !!f.joined } : {});
+      whole: str(f.whole, 600), before: str(f.before, 600), after: str(f.after, 600), kind: str(f.kind, 20), joined: !!f.joined } : {});
   }
 
   // Changes to the map (each returns a new map; the oldest reports go past MAX).

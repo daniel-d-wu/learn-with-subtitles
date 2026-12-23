@@ -509,9 +509,17 @@
     if (v && isFinite(v.duration) && v.duration > 0 && !getPlayer()?.classList.contains('ad-showing')) e.dur = r3(v.duration);
   }
 
+  // A paused tab must not restore a viewing removed from My Words on pagehide.
+  const removedViews = new WeakSet();
+  chrome.storage.onChanged.addListener((changes, area) => {
+    const e = S.exp;
+    if (area !== 'local' || !e) return;
+    const change = changes['x:' + e.watched_on + ':' + e.exp_id];
+    if (change && !change.newValue) removedViews.add(e);
+  });
   function saveExposure(force) {
     const e = S.exp;
-    if (!e || e.play_s < 1) return;            // ignore page loads that never played
+    if (!e || removedViews.has(e) || e.play_s < 1) return;            // ignore page loads that never played
     if (!force && Date.now() - S.lastSave < SAVE_EVERY_MS) return;
     S.lastSave = Date.now();
     readMeta();

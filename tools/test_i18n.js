@@ -19,7 +19,7 @@ check('American spelling', keys.filter(k => /colour|behaviour|grey|favour|licenc
 
 // Keys in the code: t('…'), tr('…'), tn('…'), data-i18n…="…", and quoted strings that look like a key.
 const files = ['extension/core/saved.js', 'extension/core/levels.js', 'extension/core/colors.js', 'extension/core/my_level.js', 'extension/popup/popup.js', 'extension/popup/popup.html',
-  'extension/sites/youtube/youtube.js', 'dashboard/index.html'];
+  'extension/sites/youtube/youtube.js', 'extension/dashboard_bridge.js', 'dashboard/index.html'];
 const used = new Set(), families = [...new Set(keys.map(k => k.split('.')[0]))].join('|');
 for (const f of files) {
   const src = read(f);

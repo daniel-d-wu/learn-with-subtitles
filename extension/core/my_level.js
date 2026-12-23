@@ -25,10 +25,10 @@
   // some learn German with everything in German (since v0.24.0).
   const languages = (native, first) => LEARN.filter(l => l !== native || l === first).sort((a, b) => (b === first) - (a === first));
   // <option>s of the dropdown. "Let us estimate for you" reads "Estimating…" once chosen.
-  function optionsHtml(lang) {
+  function optionsHtml(lang, numbered = false) {
     const now = choiceFor(lang), est = now === 'estimate' && estimateLevel(lang);
     const row = (value, text) => `<option value="${value}"${(now || '') === value ? ' selected' : ''}>${esc(text)}</option>`;
-    return row('', t('my.choose')) + LEVELS.map(l => row(l, t('tier.' + l))).join('') +
+    return row('', t('my.choose')) + LEVELS.map(l => row(l, numbered ? l + ' · ' + t('tier.' + l) + ' — ' + t('freq.' + l) : t('tier.' + l))).join('') +
       row('estimate', now !== 'estimate' ? t('my.estimate') : est ? t('my.estimated', { level: t('tier.' + est) }) : t('my.estimating'));
   }
   // The line under it while there is no estimate yet, or ''.

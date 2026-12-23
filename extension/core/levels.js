@@ -90,11 +90,12 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // The small badge: the tier's label ("Fairly common"), details in a card on hover (hoverCards). Dashed outline = estimated.
   // you (optional): the user's own history with the word, shown in the card ("5 times in 2 videos").
-  const badge = (level, you) => {
+  const badge = (level, you, numbered = false) => {
     if (!level) return '';
     const { group, band, base, look, form, rank, zipf, source, from, to, lang, hunt, exam } = level;
-    return `<span class="lomb-lv${source === 'rank' ? '' : ' lomb-lv-est'}${band === 'Rare' ? ' lomb-lv-rare' : ''}" aria-label="${esc(title(level))}" data-lv="${
-      esc(JSON.stringify({ group, band, base, look, form, rank, zipf, source, from, to, lang, you, hunt, exam }))}">${esc(tierName(group))}</span>`;
+    const prefix = numbered && bandOf(group) !== 'Rare' ? bandOf(group) + ' · ' : '';
+    return `<span class="lomb-lv${source === 'rank' ? '' : ' lomb-lv-est'}${band === 'Rare' ? ' lomb-lv-rare' : ''}" aria-label="${esc(prefix + title(level))}" data-lv="${
+      esc(JSON.stringify({ group, band, base, look, form, rank, zipf, source, from, to, lang, you, hunt, exam }))}">${esc(prefix + tierName(group))}</span>`;
   };
   // "Exam word · A1", next to the badge in the word box (Dan, since v0.31.0). '' without a tag, so for everyone without the private file.
   const examText = x => t(x.est ? 'lv.examEst' : 'lv.exam', { level: x.level });

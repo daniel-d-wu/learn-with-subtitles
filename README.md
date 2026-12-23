@@ -67,7 +67,6 @@ Open **My words** from the extension or visit the [My Words dashboard](https://d
 - **Suggested words** groups words by video. Read the original line, then follow its link to hear the speaker again. Choose **Save** to keep the word, **I know it** to mark it as familiar, or **Not now** to hide it for seven days. You can undo each choice.
 - **Saved words** and **Saved phrases** keep the vocabulary you picked yourself.
 - **All words** shows how often you’ve heard a word and which videos it came from.
-- **Reports** collects words you’ve flagged for a dictionary or caption problem. You can add a note and download the reports.
 
 **What does “heard” mean?** Lomb counts a caption line when you play at least half of it with sound on. The same line counts once per day, so you can replay it as often as you like. Muted playback doesn’t count. These numbers measure exposure. Recognizing a word without help is a separate milestone.
 

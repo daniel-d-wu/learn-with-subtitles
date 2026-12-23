@@ -34,12 +34,16 @@ console.log(`${name} (${at.toISOString().slice(0, 16)}): made ${file.made}, exte
 const time = t => t == null ? '' : `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 for (const r of list) {
   const sh = r.shown || {};
-  console.log(`■ ${r.id}  ${r.lang}  "${r.word}"  (${r.where}${sh.level ? ', ' + sh.level : ''}${sh.gender ? ', gender ' + sh.gender : ''})  ${r.at.slice(0, 16)}`);
-  if (r.reason) console.log(`  wrong:  ${{ definition: 'wrong definition', no_definition: 'no definition', not_word: 'not a real word', other: 'other' }[r.reason] || r.reason}`);
+  console.log(`■ ${r.id}  ${r.lang}  ${r.where === 'line' ? 'SENTENCE' : `"${r.word}"`}  (${r.where}${sh.level ? ', ' + sh.level : ''}${sh.gender ? ', gender ' + sh.gender : ''})  ${r.at.slice(0, 16)}`);
+  if (r.reason) console.log(`  wrong:  ${{ definition: 'wrong definition', no_definition: 'no definition', not_word: 'not a real word', literal: 'too literal', translation: 'wrong translation', caption: 'the subtitle is wrong', other: 'other' }[r.reason] || r.reason}`);
   if (r.note) console.log(`  note:   ${r.note}`);
-  if (sh.readings && sh.readings.length) sh.readings.forEach((x, i) => console.log(`  ${i ? '      ' : 'shown:'}  ${i + 1}. ${x.pos}: ${x.gloss}${x.base ? ` (base ${x.base})` : ''}${x.gender ? ` [${x.gender}]` : ''}${x.local ? ` · ${x.local}` : ''}`));
+  if (r.where === 'line') {
+    if (r.before) console.log(`  before: ${r.before}`);
+    console.log(`  said:   ${r.line}\n  shown:  ${r.trans || '(no translation)'}   [${r.native}, by ${r.by || '–'}${r.kind ? ', ' + r.kind : ''}, ${r.joined ? 'whole sentences' : "YouTube's pieces"}]`);
+    if (r.after) console.log(`  after:  ${r.after}`);
+  } else if (sh.readings && sh.readings.length) sh.readings.forEach((x, i) => console.log(`  ${i ? '      ' : 'shown:'}  ${i + 1}. ${x.pos}: ${x.gloss}${x.base ? ` (base ${x.base})` : ''}${x.gender ? ` [${x.gender}]` : ''}${x.local ? ` · ${x.local}` : ''}`));
   else console.log(`  shown:  ${sh.missing ? '(not in the dictionary)' : sh.meaning || '–'}`);
-  if (r.line) console.log(`  line:   ${r.line}${r.at_word != null ? `   (word ${r.at_word})` : ''}`);
+  if (r.line && r.where !== 'line') console.log(`  line:   ${r.line}${r.at_word != null ? `   (word ${r.at_word})` : ''}`);
   if (r.vid) console.log(`  video:  https://www.youtube.com/watch?v=${r.vid}${r.t != null ? `&t=${Math.max(0, Math.floor(r.t - 2))}s` : ''}  ${time(r.t)}  ${r.title || ''}`);
   console.log('');
 }

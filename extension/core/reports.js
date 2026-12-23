@@ -8,17 +8,22 @@
 //
 // report = { id, at, lang, word, where, line, at_word, shown, vid, title, t, reason, note, sent, ext }
 //   reason    'definition' (wrong definition) | 'no_definition' (Lomb shows none; since v0.32.1) | 'not_word' (not a real word) | 'other' | null (not said; before v0.29.3)
-//   where     'box' (word box on YouTube) | 'suggested' | 'saved' | 'phrases' | 'words' (My Words tabs)
+//             a line: 'literal' (translated too literally) | 'translation' (wrong translation) | 'caption' (the subtitle itself is wrong) | 'other' | null
+//   where     'box' (word box on YouTube) | 'line' (a whole subtitle line, since v0.33.0; word is '') | 'suggested' | 'saved' | 'phrases' | 'words' (My Words tabs)
 //   line      the line the word was in (the subtitle line, or the example line on My Words)
 //   at_word   which word of the line it is (index, as core/heard.js splits it), or null
 //   shown     what Lomb showed: { readings: [{ pos, gloss, base, gender, local }], meaning, gender, level, missing }
+//   only where 'line': trans (the translation shown), by ('lomb' | 'youtube' | '' none), native (its language), before / after (the lines
+//             around it), kind (YouTube's track kind, 'asr' = automatic), joined (Lomb had whole sentences, not YouTube's pieces)
 //   t         seconds into the video, or null; note: the user's words (may be empty); sent: when it went into a file, or null
 (function (g) {
   'use strict';
   const MAX = 500, NOTE = 1000;
-  const WHERE = ['box', 'suggested', 'saved', 'phrases', 'words'];
+  const WHERE = ['box', 'line', 'suggested', 'saved', 'phrases', 'words'];
   const REASONS = ['definition', 'no_definition', 'not_word', 'other'];
-  const reasonOf = x => REASONS.includes(x) ? x : null;
+  const LINE_REASONS = ['literal', 'translation', 'caption', 'other'];
+  const reasonsFor = where => where === 'line' ? LINE_REASONS : REASONS;
+  const reasonOf = (x, where) => reasonsFor(where).includes(x) ? x : null;
   const str = (s, n) => typeof s === 'string' ? s.slice(0, n) : '';
   const strOrNull = (s, n) => typeof s === 'string' && s ? s.slice(0, n) : null;
   const num = x => Number.isFinite(x) ? Math.round(x * 1000) / 1000 : null;
@@ -48,19 +53,22 @@
 
   // A clean report from what a page sent (never trusts its shape).
   function make(f, now = new Date(), id = null) {
-    if (!f || !okLang(f.lang) || typeof f.word !== 'string' || !f.word.trim() || f.word.length > 200) return null;
+    if (!f || !okLang(f.lang)) return null;
+    const whole = f.where === 'line';
+    if (whole ? !str(f.line, 600).trim() : typeof f.word !== 'string' || !f.word.trim() || f.word.length > 200) return null;
     const sh = f.shown && typeof f.shown === 'object' ? f.shown : {};
     const readings = Array.isArray(sh.readings) ? sh.readings.slice(0, 5).map(r => ({ pos: str(r && r.pos, 30), gloss: str(r && r.gloss, 300),
       base: strOrNull(r && r.base, 80), gender: strOrNull(r && r.gender, 10), local: strOrNull(r && r.local, 300) })) : [];
-    return {
+    return Object.assign({
       id: okId(id) ? id : okId(f.id) ? f.id : (g.crypto && g.crypto.randomUUID ? g.crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2, 10)),
       at: typeof f.at === 'string' && !isNaN(Date.parse(f.at)) ? f.at : now.toISOString(),
-      lang: f.lang, word: f.word.trim(), where: WHERE.includes(f.where) ? f.where : 'box',
+      lang: f.lang, word: whole ? '' : f.word.trim(), where: WHERE.includes(f.where) ? f.where : 'box',
       line: str(f.line, 600), at_word: Number.isInteger(f.at_word) && f.at_word >= 0 ? f.at_word : null,
       shown: { readings, meaning: str(sh.meaning, 300), gender: strOrNull(sh.gender, 10), level: strOrNull(sh.level, 10), missing: !!sh.missing },
       vid: typeof f.vid === 'string' && /^[\w-]{1,40}$/.test(f.vid) ? f.vid : null, title: str(f.title, 300), t: num(f.t),
-      reason: reasonOf(f.reason), note: str(f.note, NOTE), sent: typeof f.sent === 'string' && !isNaN(Date.parse(f.sent)) ? f.sent : null, ext: str(f.ext, 20),
-    };
+      reason: reasonOf(f.reason, f.where), note: str(f.note, NOTE), sent: typeof f.sent === 'string' && !isNaN(Date.parse(f.sent)) ? f.sent : null, ext: str(f.ext, 20),
+    }, whole ? { trans: str(f.trans, 1000), by: f.by === 'lomb' || f.by === 'youtube' ? f.by : '', native: okLang(f.native) ? f.native : null,
+      before: str(f.before, 600), after: str(f.after, 600), kind: str(f.kind, 20), joined: !!f.joined } : {});
   }
 
   // Changes to the map (each returns a new map; the oldest reports go past MAX).
@@ -73,7 +81,7 @@
     return next;
   }
   const setNote = (map, id, note) => !map || !map[id] ? map : Object.assign({}, map, { [id]: Object.assign({}, map[id], { note: str(note, NOTE) }) });
-  const setReason = (map, id, reason) => !map || !map[id] ? map : Object.assign({}, map, { [id]: Object.assign({}, map[id], { reason: reasonOf(reason) }) });
+  const setReason = (map, id, reason) => !map || !map[id] ? map : Object.assign({}, map, { [id]: Object.assign({}, map[id], { reason: reasonOf(reason, map[id].where) }) });
   function remove(map, id) { const next = Object.assign({}, map); delete next[id]; return next; }
   function markSent(map, ids, at) {
     const next = Object.assign({}, map);
@@ -89,5 +97,7 @@
   const ofWord = (map, lang, word) => list(map).filter(r => r.lang === lang && same(r.word, word));
   const inLine = (map, lang, word, vid, line) => ofWord(map, lang, word).find(r => r.where === 'box' && r.vid === vid && r.line === str(line, 600)) || null;
 
-  g.LombReports = { MAX, WHERE, REASONS, setReason, ofWord, inLine, shownOf, shownOfFields, make, add, setNote, remove, markSent, list, lines };
+  const ofLine = (map, lang, vid, line) => list(map).find(r => r.where === 'line' && r.lang === lang && r.vid === vid && r.line === str(line, 600)) || null;
+
+  g.LombReports = { MAX, WHERE, REASONS, LINE_REASONS, reasonsFor, setReason, ofWord, inLine, ofLine, shownOf, shownOfFields, make, add, setNote, remove, markSent, list, lines };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

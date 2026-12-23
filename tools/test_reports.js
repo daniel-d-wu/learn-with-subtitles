@@ -57,6 +57,15 @@ check('ofWord: capitals do not matter, the language does', R.ofWord(map, 'de', '
 check('inLine: this word in this line of this video', R.inLine(map, 'de', 'buchen', 'xma-U0r1GsM', rep.line).id === 'rep-000001' && !R.inLine(map, 'de', 'buchen', 'xma-U0r1GsM', 'another line') && !R.inLine(map, 'de', 'buchen', 'other', rep.line), null);
 check('inLine: a flag set on My Words is not the box\'s', !R.inLine(map, 'es', 'banco', null, ''), null);
 
+// a whole subtitle line (since v0.33.0)
+const said = R.make({ lang: 'de', word: '', where: 'line', line: 'Das ist mir Wurst.', trans: 'That is sausage to me.', by: 'lomb', native: 'en', before: 'Und?', after: '', kind: 'asr', joined: true, reason: 'literal', vid: 'v1' }, now, 'rep-line01');
+check('line: kept with its translation and the lines around it', said && said.word === '' && said.trans === 'That is sausage to me.' && said.by === 'lomb' && said.before === 'Und?' && said.joined === true && said.reason === 'literal', said);
+check('line: without a line, none', R.make({ lang: 'de', where: 'line', line: ' ' }) === null, null);
+check('line: a word\'s reason does not fit, and the other way round', R.make({ lang: 'de', where: 'line', line: 'x', reason: 'not_word' }).reason === null && R.make({ lang: 'de', word: 'x', reason: 'literal' }).reason === null, null);
+const withLine = R.add({}, said);
+check('line: found again, and not as a word', R.ofLine(withLine, 'de', 'v1', 'Das ist mir Wurst.') === said && !R.ofLine(withLine, 'de', 'v2', 'Das ist mir Wurst.') && R.ofWord(withLine, 'de', 'Wurst').length === 0, null);
+check('line: setReason', R.setReason(withLine, 'rep-line01', 'caption')['rep-line01'].reason === 'caption' && R.setReason(withLine, 'rep-line01', 'definition')['rep-line01'].reason === null, null);
+
 // the lines of the export file
 const lines = R.lines(map);
 check('lines: every report, newest first, marked as reports', lines.length === 2 && lines[0].id === 'rep-000004' && lines.every(r => r.rec === 'report') && !map['rep-000004'].rec, lines);

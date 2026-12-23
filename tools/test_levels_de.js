@@ -39,7 +39,7 @@ check('hover card: a form names its base word', /Base word gehen, all forms toge
 check('hover card: basic words above the first ranks', /Range everyday word, always “Essential”/.test(card(at('desto'))), card(at('desto')));
 // The steps above Tier 4: a word of each rank.
 const atRank = n => at(Object.keys(data.bases).sort((a, b) => Math.abs(data.bases[a].rank - n) - Math.abs(data.bases[b].rank - n))[0]), shown = l => badge(l).replace(/<[^>]+>/g, '');
-for (const [n, group, text] of [[8000, '4.2', 'Advanced'], [8001, '5.1', 'Specialized'], [9000, '5.1', 'Specialized'], [12000, '5.2', 'Specialized'], [15000, '5.3', 'Specialized'], [18500, '5.3', 'Specialized'], [20000, 'Rare', 'Rare']]) {
+for (const [n, group, text] of [[8000, '4.2', 'Fluent'], [8001, '5.1', 'Proficient'], [9000, '5.1', 'Proficient'], [12000, '5.2', 'Proficient'], [15000, '5.3', 'Proficient'], [18500, '5.3', 'Proficient'], [20000, 'Rare', 'Rare']]) {
   const l = atRank(n); check(`rank ${n}: badge ${text}, hover ${group}`, l.group === group && shown(l) === text && card(l).startsWith(text + ' ') && card(l).includes('Range words '), [l, card(l)]);
 }
 const rare = atRank(20000);

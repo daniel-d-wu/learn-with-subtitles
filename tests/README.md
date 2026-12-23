@@ -32,8 +32,9 @@ available. Exit code 1 means at least one failure.
 ## Pull request checks
 
 Lomb QA runs every tools/test_*.js script and the full browser suite on
-Ubuntu when a pull request opens, reopens, becomes ready for review or gets
-new commits. Browser tests still run if a unit script fails.
+Ubuntu when a pull request targeting main opens, reopens, becomes ready for review or gets
+new commits. A new run cancels the previous run for that PR. The job has a
+15-minute limit. Browser tests still run if a unit script fails.
 
 For a failed browser run, open the Actions run and download browser-failures
 under Artifacts within seven days. Only screenshots from failed areas with

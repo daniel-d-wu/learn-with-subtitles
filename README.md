@@ -1,75 +1,94 @@
-# learn-with-subtitles
+# Lomb — Learn German with YouTube
 
-A Chrome extension that turns YouTube into a language-learning environment.
-It replaces the native captions with an interactive subtitle layer, explains
-words and expressions in context, and records the language input each viewer
-is exposed to.
+Lomb is a Chrome extension for learning German from videos you already enjoy. Replay a sentence, look up a word without leaving the video, and come back to it later in the scene where you heard it.
 
-## Features
+[Install Lomb](#install-lomb) · [Try your first video](#try-your-first-video) · [Open My Words](https://daniel-d-wu.github.io/learn-with-subtitles/)
 
-**Interactive subtitles**
-- Clear, readable subtitle overlay on the video, with optional subtitles in
-  your own language (English, German or Spanish) shown underneath.
-- The interface is available in English, German and Spanish ("Your language" in the popup).
-- Movable side panel with the full transcript, synced to playback.
-- Keyboard controls for replaying, skipping and pausing line by line.
+## From *ging* to *gehen*
 
-**In-context dictionary**
-- Hover over any word to pause the video and see what it means. German and Spanish have an offline dictionary with base forms,
-  der/die/das and el/la in color, and a label for each word that says how often you will hear it (from "Very common" to "Rare").
-- Meanings in English, or in German or Spanish if that is your language: from an offline dictionary in that language, otherwise
-  translated on your computer by Chrome and marked as machine-translated.
-- German explained in German, Spanish explained in Spanish: choose the language of the video as your language.
-- Automatic detection of idioms, fixed expressions and slang
-  (e.g. *nur Bahnhof verstehen*), highlighted directly in the subtitles.
-- Save words and expressions to a personal list for later review.
+Imagine someone in a video says:
 
-**Input tracking**
-- Records which parts of each video were watched, tagged by spoken language.
-- All data is stored locally in the browser and can be exported as JSONL
-  for analysis.
+> **Ich ging gestern mit meinen Freunden ins Kino.**<br>
+> I went to the movies with my friends yesterday.
 
-**Control**
-- One-click on/off switch, plus separate toggles for the side panel,
-  subtitles in your language and hover dictionary.
-- Choose what shows on the video: Lomb's subtitles, YouTube's own captions, or
-  nothing (sidebar transcript only), for videos with subtitles burned into the picture.
+You might already know *gehen* and *der Freund*. Recognizing them at speaking speed as *ging* and *Freunden* is a different skill.
 
-## My Words dashboard
+Lomb helps you make those connections while the sentence is still in front of you. Look up **ging** to find *gehen* (“to go”). Check **Freunden** to see the singular noun *der Freund* (“friend”), along with its article. Then replay the line and listen for both words.
 
-A dashboard of every word you have heard, with how often and in which videos, plus your saved
-words and phrases: <https://daniel-d-wu.github.io/learn-with-subtitles/>
+Sometimes the whole expression matters. If someone says *Ich verstehe nur Bahnhof*, a translation of *Bahnhof* (“train station”) won’t get you very far. Lomb can point you to the expression *nur Bahnhof verstehen* (“to have no idea what’s going on”). You can save the phrase as a unit.
 
-Open it from the extension's popup (**My words**). The page reads your data straight from the
-extension in your browser; nothing is uploaded. Without the extension, it can load a JSONL export.
+Lomb also supports **Spanish** videos. The interface is available in English, German, and Spanish.
 
-## Repository layout
+## Install Lomb
 
-| Folder | What it is |
-|---|---|
-| `extension/` | The Chrome extension (one for every site). `sites/youtube/` holds the YouTube-specific scripts; other sites get their own folder under `sites/`. `core/` holds code shared across sites (and with the dashboard). `dashboard_bridge.js` hands the dashboard your data. |
-| `dashboard/` | The My Words website. `.github/workflows/dashboard.yml` publishes it to GitHub Pages whenever it changes on `main` (Pages source must be set to **GitHub Actions**). |
+1. [Download the repository as a ZIP](https://github.com/daniel-d-wu/learn-with-subtitles/archive/refs/heads/main.zip) and unzip it, or clone this repository.
+2. Keep the folder somewhere permanent. Chrome loads the extension from that location.
+3. Open `chrome://extensions` in desktop Chrome and turn on **Developer mode**.
+4. Click **Load unpacked** and select the [`extension/`](extension/) folder inside the repository. It contains `manifest.json`.
+5. Open Lomb from Chrome’s Extensions menu. Pin it for easy access while watching.
 
-## Installation
+No build step is required. To update, replace the files in the same location, click **Reload** on Lomb’s card in `chrome://extensions`, and refresh any open YouTube tabs.
 
-1. Clone or download this repository.
-2. Open `chrome://extensions` in Chrome.
-3. Enable **Developer mode**.
-4. Click **Load unpacked** and select the `extension` folder.
-5. Open any YouTube video with subtitles.
+## Try your first video
 
-## Keyboard shortcuts
+1. **Pick a German video with German captions.** Start with a topic you know well enough to follow even if you miss a few words.
+2. **Choose your language and German tier.** Your language controls the interface and the meanings you see. Your tier helps Lomb choose which words to highlight or suggest. You can change it later.
+3. **Start in Standard mode.** Follow the subtitles on the video or read ahead in the synced sidebar. Turn on **Subtitles in your native language** if you want a second line to check your understanding.
+4. **Pause on one useful sentence.** Click a word to see its meaning, base form, and frequency. You can also enable lookup on hover. Save a word or expression you’d like to recognize next time.
+5. **Listen again.** Press **S** to replay the line. Try it once without looking at the translation.
+
+For a German-only session, choose German as **Your language** to see German definitions where available. Lomb uses built-in dictionaries and can use Chrome’s on-device translation when a meaning is missing. Chrome may need to download a language pack first.
+
+### Choose how much help you want
+
+Open **Learn Mode** in the Lomb popup.
+
+| Mode | When to use it | What Lomb does |
+| --- | --- | --- |
+| **Standard** | You want to follow the story and look things up as needed. | Shows your chosen subtitles and sidebar. At the end, a sidebar link appears if there are words to review. |
+| **Hunt** | You want to notice vocabulary at your tier. | Highlights matching words as you watch. Hunt viewings don’t generate suggested words afterward. |
+| **Chill** | You want to practice listening without reading. | Hides subtitles and the sidebar while still tracking what you hear. You can review suggestions afterward. |
+
+In Chill, Lomb keeps the player’s captions running in the background so it can follow the dialogue. YouTube’s **CC** button may appear to do nothing. Switch back to Standard to restore your subtitle and sidebar preferences.
+
+### Replay a line with the keyboard
 
 | Key | Action |
-|---|---|
-| A | Previous line |
-| S | Replay current line |
-| D | Next line |
-| Q | Toggle auto-pause after each line |
+| --- | --- |
+| **A** | Restart the line, or go to the previous line if you’re near the start |
+| **S** | Replay the current line |
+| **D** | Jump to the next line |
+| **Q** | Turn automatic pausing after each line on or off |
 
-## Data sources
+## Review what you heard
 
-Definitions and the expression list are sourced from
-[Wiktionary](https://en.wiktionary.org/). `extension/lists/de.json` is derived from
-Wiktionary categories and is licensed under
-[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Open **My words** from the extension or visit the [My Words dashboard](https://daniel-d-wu.github.io/learn-with-subtitles/) in the same Chrome profile.
+
+- **Suggested words** groups words by video. Read the original line, then follow its link to hear the speaker again. Choose **Save** to keep the word, **I know it** to mark it as familiar, or **Not now** to hide it for seven days. You can undo each choice.
+- **Saved words** and **Saved phrases** keep the vocabulary you picked yourself.
+- **All words** shows how often you’ve heard a word and which videos it came from.
+- **Reports** collects words you’ve flagged for a dictionary or caption problem. You can add a note and download the reports.
+
+**What does “heard” mean?** Lomb counts a caption line when you play at least half of it with sound on. The same line counts once per day, so you can replay it as often as you like. Muted playback doesn’t count. These numbers measure exposure. Recognizing a word without help is a separate milestone.
+
+**What do the labels mean?** Labels from *Very common* to *Rare* describe word frequency. A common word can still be new to you, especially inside an expression. Use the labels to decide where to spend your attention.
+
+## Data and privacy
+
+Lomb stores viewing records, caption text, saved vocabulary, and settings locally in your Chrome profile. The hosted dashboard reads your learning data directly from the extension in that browser.
+
+You can export your learning records as JSONL and open the file in the dashboard without the extension. The dashboard also offers CSV downloads. Keep exports private because they can reveal what you watched and saved.
+
+## Repository guide
+
+| Location | What you’ll find |
+| --- | --- |
+| [`extension/sites/youtube/`](extension/sites/youtube/) | Player integration, interactive subtitles, and the transcript sidebar |
+| [`extension/core/`](extension/core/) | Shared logic for word forms, frequency, listening counts, suggestions, and interface languages |
+| [`extension/dashboard_bridge.js`](extension/dashboard_bridge.js) | The connection between Chrome storage and My Words |
+| [`dashboard/`](dashboard/) | My Words and its supporting data. The [publishing workflow](.github/workflows/dashboard.yml) deploys the dashboard to GitHub Pages. |
+| [`tools/`](tools/) | Scripts for building language data and checking the extension’s behavior |
+
+## Language data and attribution
+
+Definitions and expressions come from [Wiktionary](https://en.wiktionary.org/). The [German expression list](extension/lists/de.json) is derived from Wiktionary categories and is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

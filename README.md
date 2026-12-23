@@ -47,7 +47,7 @@ Open **Learn Mode** in the Lomb popup.
 | --- | --- | --- |
 | **Standard** | You want to follow the story and look things up as needed. | Shows your chosen subtitles and sidebar. At the end, a sidebar link appears if there are words to review. |
 | **Hunt** | You want to notice vocabulary at your level. | Highlights matching words as you watch. Hunt viewings don’t generate suggested words afterward. |
-| **Chill** | You want to practice listening without reading. | Hides subtitles and the sidebar while still tracking what you hear. You can review suggestions afterward. |
+| **Chill** | You want to relax and just watch, or the video already has subtitles built into the picture (burned-in subtitles). | Hides subtitles and the sidebar while still tracking what you hear. You can review suggestions afterward. |
 
 In Chill, Lomb keeps the player’s captions running in the background so it can follow the dialogue. YouTube’s **CC** button may appear to do nothing. Switch back to Standard to restore your subtitle and sidebar preferences.
 
@@ -70,7 +70,7 @@ Open **My words** from the extension or visit the [My Words dashboard](https://d
 
 **What does “heard” mean?** Lomb counts a caption line when you play at least half of it with sound on. The same line counts once per day, so you can replay it as often as you like. Muted playback doesn’t count. These numbers measure exposure. Recognizing a word without help is a separate milestone.
 
-**What do the labels mean?** Lomb groups words by frequency. The five word levels are **1 · Essential**, **2 · Everyday**, **3 · Conversational**, **4 · Advanced**, and **5 · Specialized**. **Rare** sits outside the five levels. A common word can still be new to you, especially inside an expression. Use the labels to decide where to spend your attention.
+**What do the labels mean?** Lomb groups words by frequency. The five word levels are **1 · Essential**, **2 · Everyday**, **3 · Conversational**, **4 · Fluent**, and **5 · Proficient**. **Rare** sits outside the five levels. A common word can still be new to you, especially inside an expression. Use the labels to decide where to spend your attention.
 
 ## Data and privacy
 

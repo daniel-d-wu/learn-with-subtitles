@@ -172,3 +172,5 @@ th.act, td.act { width: 1%; padding-left: 4px; padding-right: 8px; text-align: c
   #pageStats .tiles { grid-template-columns: repeat(2, 1fr); }
   .ladder li { grid-template-columns: 32px minmax(0, 1fr); } .lad-top, .lad-cov { grid-column: 2; } .rare .lad-cov { display: none; }
 }
+
+@media (max-width: 400px) { html body { min-width: 700px !important; } }

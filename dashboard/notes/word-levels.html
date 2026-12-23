@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How we sort words into tiers</title>
+<title>How word levels work</title>
 <style>
   :root { --bg: #f7f7f5; --card: #fff; --ink: #1d1d1b; --muted: #6b6b66; --line: #e4e4df; --accent: #c2410c; }
   @media (prefers-color-scheme: dark) {
@@ -45,10 +45,9 @@
 <nav><a hreflang="en" href="?lang=en">English</a> · <a hreflang="de" href="?lang=de">Deutsch</a> · <a hreflang="es" href="?lang=es">Español</a></nav>
 <article lang="en">
   <a href="../">← My Words</a>
-  <h1>How we sort words into tiers</h1>
-  <p>Every German or Spanish word you hear gets a label that says how often you will hear it: Very common, Common, Fairly common, Less
-    common or Uncommon. Words beyond that are Rare. The five labels are the five tiers you can choose from. This is Lomb's own scale, not an
-    exam level.</p>
+  <h1>How word levels work</h1>
+  <p>Lomb groups German and Spanish words by frequency. Choose the level that best describes what you understand. Compare it with the number on each word. Rare words fall outside the five levels.</p>
+
 
   <h2>How common is a word?</h2>
   <p>We use word frequencies from <a href="https://github.com/rspeer/wordfreq" target="_blank" rel="noopener">wordfreq</a>, an open dataset built from subtitles, Wikipedia, news and the web (the
@@ -58,34 +57,34 @@
   <p><i>gehe</i>, <i>geht</i>, <i>ging</i> and <i>gegangen</i> all count as <i>gehen</i>. In Spanish, <i>fui</i>
     counts for both <i>ir</i> and <i>ser</i>.</p>
 
-  <h2>From rank to tier</h2>
+  <h2>From rank to level</h2>
   <div class="wide"><table>
-    <thead><tr><th>Tier</th><th>Step (in CSV files)</th><th>Base-word rank</th><th>Coverage (German / Spanish)</th><th>What you can do</th></tr></thead>
+    <thead><tr><th>Word level</th><th>Step (in CSV files)</th><th>Base-word rank</th><th>Coverage (German / Spanish)</th><th>What you can do</th></tr></thead>
     <tbody>
-      <tr><td rowspan="2"><b>Very common</b></td><td>1.1</td><td>1–300</td><td rowspan="2">81% / 83%</td><td rowspan="2">Get the gist of an easy video</td></tr>
+      <tr><td rowspan="2"><b>1 · Essential</b></td><td>1.1</td><td>1–300</td><td rowspan="2">81% / 83%</td><td rowspan="2">Recognize familiar words</td></tr>
       <tr><td>1.2</td><td>301–1,000</td></tr>
-      <tr><td rowspan="2"><b>Common</b></td><td>2.1</td><td>1,001–1,500</td><td rowspan="2">87% / 89%</td><td rowspan="2">Follow simple everyday topics</td></tr>
+      <tr><td rowspan="2"><b>2 · Everyday</b></td><td>2.1</td><td>1,001–1,500</td><td rowspan="2">87% / 89%</td><td rowspan="2">Understand short sentences</td></tr>
       <tr><td>2.2</td><td>1,501–2,000</td></tr>
-      <tr><td rowspan="2"><b>Fairly common</b></td><td>3.1</td><td>2,001–2,800</td><td rowspan="2">92% / 94%</td><td rowspan="2">Follow clear everyday speech</td></tr>
+      <tr><td rowspan="2"><b>3 · Conversational</b></td><td>3.1</td><td>2,001–2,800</td><td rowspan="2">92% / 94%</td><td rowspan="2">Follow everyday conversations</td></tr>
       <tr><td>3.2</td><td>2,801–4,000</td></tr>
-      <tr><td rowspan="2"><b>Less common</b></td><td>4.1</td><td>4,001–5,700</td><td rowspan="2">96% / 98%</td><td rowspan="2">Follow most videos</td></tr>
+      <tr><td rowspan="2"><b>4 · Advanced</b></td><td>4.1</td><td>4,001–5,700</td><td rowspan="2">96% / 98%</td><td rowspan="2">Follow detailed discussions</td></tr>
       <tr><td>4.2</td><td>5,701–8,000</td></tr>
-      <tr><td rowspan="3"><b>Uncommon</b></td><td>5.1</td><td>8,001–10,200</td><td rowspan="3">99% / 99.7%</td><td rowspan="3">Follow almost everything</td></tr>
+      <tr><td rowspan="3"><b>5 · Specialized</b></td><td>5.1</td><td>8,001–10,200</td><td rowspan="3">99% / 99.7%</td><td rowspan="3">Catch nuance and wordplay</td></tr>
       <tr><td>5.2</td><td>10,201–13,200</td></tr>
       <tr><td>5.3</td><td>13,201–18,500</td></tr>
       <tr><td colspan="2"><b>Rare</b></td><td>above 18,500</td><td></td><td>Even native speakers may not know these words</td></tr>
     </tbody>
   </table></div>
-  <p>Coverage: if you know every word up to the end of a tier, you know about this share of the words you hear. We worked it out from
+  <p>Coverage: if you know every word up to the end of a level, you know about this share of the words you hear. We worked it out from
     wordfreq, which mixes written and spoken language, so in videos it can be a little different.</p>
-  <p>Each tier has two or three steps, so you can see where in the tier a word is. Less common tiers hold more words, because each extra word
+  <p>Each level has two or three steps, so you can see where in the level a word is. Higher levels hold more words, because each extra word
     matters less than the one before.</p>
 
   <h2>Special cases</h2>
-  <p>Small frequent words (<i>der</i>, <i>und</i>, <i>que</i>) are always Very common. Everyday words that every beginner course
-    teaches are Very common or Common, even when they are rare in texts: nationalities, family, food, clothes, travel (<i>polnisch</i>,
-    <i>Suppe</i>, <i>Strand</i>). They get the last step of that tier. A German noun that is spelled like another word counts on its own:
-    <i>die Tat</i> (deed) is not <i>tat</i> (did). Names, numbers and foreign words get no tier. Long German compounds we don't know take the
+  <p>Small frequent words (<i>der</i>, <i>und</i>, <i>que</i>) are always Essential. Words that every beginner course
+    teaches are Essential or Everyday, even when they are rare in texts: nationalities, family, food, clothes, travel (<i>polnisch</i>,
+    <i>Suppe</i>, <i>Strand</i>). They get the last step of that level. A German noun that is spelled like another word counts on its own:
+    <i>die Tat</i> (deed) is not <i>tat</i> (did). Names, numbers and foreign words get no level. Long German compounds we don't know take the
     label of their last part, or one less common. These show a dashed badge. Idioms are shown as expressions.</p>
 
   <h2 id="colors">Colors</h2>
@@ -102,19 +101,18 @@
   <p>A subtitle line counts as heard when at least half of it played with the sound on, and it counts once a day. Replaying a line on
     the same day adds nothing, but watching the video again on another day does.</p>
 
-  <h2>What tiers don't mean</h2>
+  <h2>What levels don't mean</h2>
   <p>They are not an exam level, and they say how common a word is, not how hard it is for you.</p>
 
   <p class="sources">Sources: word frequencies from <a href="https://github.com/rspeer/wordfreq" target="_blank" rel="noopener">wordfreq</a> (Robyn Speer, CC BY-SA 4.0); dictionary data from <a href="https://en.wiktionary.org" target="_blank" rel="noopener">Wiktionary</a>
-    (CC BY-SA 4.0). Our tier file is shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
+    (CC BY-SA 4.0). Our level file is shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
 </article>
 
 <article lang="de">
   <a href="../">← Meine Wörter</a>
   <h1>Wie wir Wörter in Stufen einteilen</h1>
-  <p>Jedes deutsche oder spanische Wort, das du hörst, bekommt eine Bezeichnung, die sagt, wie oft du es hören wirst: Sehr häufig, Häufig,
-    Ziemlich häufig, Weniger häufig oder Eher selten. Wörter darüber hinaus heißen „Selten“. Die fünf Bezeichnungen sind die fünf Stufen, aus
-    denen du wählen kannst. Das ist Lombs eigene Skala, kein Prüfungsniveau.</p>
+  <p>Lomb ordnet deutsche und spanische Wörter nach Häufigkeit. Wähle die Stufe, die am besten beschreibt, was du verstehst. Vergleiche sie mit der Zahl am Wort. Seltene Wörter liegen außerhalb der fünf Stufen.</p>
+
 
   <h2>Wie häufig ist ein Wort?</h2>
   <p>Wir verwenden Worthäufigkeiten aus <a href="https://github.com/rspeer/wordfreq" target="_blank" rel="noopener">wordfreq</a>, einem offenen Datensatz aus Untertiteln, Wikipedia, Nachrichten und dem Web
@@ -128,15 +126,15 @@
   <div class="wide"><table>
     <thead><tr><th>Stufe</th><th>Teilstufe (in CSV-Dateien)</th><th>Rang der Grundform</th><th>Abdeckung (Deutsch / Spanisch)</th><th>Was du damit kannst</th></tr></thead>
     <tbody>
-      <tr><td rowspan="2"><b>Sehr häufig</b></td><td>1.1</td><td>1–300</td><td rowspan="2">81 % / 83 %</td><td rowspan="2">Grob verstehen, worum es in einem einfachen Video geht</td></tr>
+      <tr><td rowspan="2"><b>1 · Grundwortschatz</b></td><td>1.1</td><td>1–300</td><td rowspan="2">81 % / 83 %</td><td rowspan="2">Vertraute Wörter erkennen</td></tr>
       <tr><td>1.2</td><td>301–1.000</td></tr>
-      <tr><td rowspan="2"><b>Häufig</b></td><td>2.1</td><td>1.001–1.500</td><td rowspan="2">87 % / 89 %</td><td rowspan="2">Einfachen Alltagsthemen folgen</td></tr>
+      <tr><td rowspan="2"><b>2 · Alltag</b></td><td>2.1</td><td>1.001–1.500</td><td rowspan="2">87 % / 89 %</td><td rowspan="2">Kurze Sätze verstehen</td></tr>
       <tr><td>2.2</td><td>1.501–2.000</td></tr>
-      <tr><td rowspan="2"><b>Ziemlich häufig</b></td><td>3.1</td><td>2.001–2.800</td><td rowspan="2">92 % / 94 %</td><td rowspan="2">Klarer Alltagssprache folgen</td></tr>
+      <tr><td rowspan="2"><b>3 · Gespräche</b></td><td>3.1</td><td>2.001–2.800</td><td rowspan="2">92 % / 94 %</td><td rowspan="2">Alltagsgesprächen folgen</td></tr>
       <tr><td>3.2</td><td>2.801–4.000</td></tr>
-      <tr><td rowspan="2"><b>Weniger häufig</b></td><td>4.1</td><td>4.001–5.700</td><td rowspan="2">96 % / 98 %</td><td rowspan="2">Den meisten Videos folgen</td></tr>
+      <tr><td rowspan="2"><b>4 · Fortgeschritten</b></td><td>4.1</td><td>4.001–5.700</td><td rowspan="2">96 % / 98 %</td><td rowspan="2">Ausführlichen Diskussionen folgen</td></tr>
       <tr><td>4.2</td><td>5.701–8.000</td></tr>
-      <tr><td rowspan="3"><b>Eher selten</b></td><td>5.1</td><td>8.001–10.200</td><td rowspan="3">99 % / 99,7 %</td><td rowspan="3">Fast allem folgen</td></tr>
+      <tr><td rowspan="3"><b>5 · Fachsprache</b></td><td>5.1</td><td>8.001–10.200</td><td rowspan="3">99 % / 99,7 %</td><td rowspan="3">Feinheiten und Wortspiele verstehen</td></tr>
       <tr><td>5.2</td><td>10.201–13.200</td></tr>
       <tr><td>5.3</td><td>13.201–18.500</td></tr>
       <tr><td colspan="2"><b>Selten</b></td><td>über 18.500</td><td></td><td>Auch Muttersprachler kennen diese Wörter vielleicht nicht</td></tr>
@@ -148,8 +146,8 @@
     weitere Wort weniger bringt als das vorige.</p>
 
   <h2>Sonderfälle</h2>
-  <p>Kleine, häufige Wörter (<i>der</i>, <i>und</i>, <i>que</i>) sind immer „Sehr häufig“. Alltagswörter, die jeder Anfängerkurs lehrt, sind
-    „Sehr häufig“ oder „Häufig“, auch wenn sie in Texten selten sind: Nationalitäten, Familie, Essen, Kleidung, Reisen (<i>polnisch</i>,
+  <p>Kleine, häufige Wörter (<i>der</i>, <i>und</i>, <i>que</i>) sind immer „Grundwortschatz“. Alltagswörter, die jeder Anfängerkurs lehrt, sind
+    „Grundwortschatz“ oder „Alltag“, auch wenn sie in Texten selten sind: Nationalitäten, Familie, Essen, Kleidung, Reisen (<i>polnisch</i>,
     <i>Suppe</i>, <i>Strand</i>). Sie bekommen die letzte Teilstufe dieser Stufe. Ein deutsches Substantiv, das wie ein anderes Wort geschrieben
     wird, zählt für sich: <i>die Tat</i> ist nicht <i>tat</i>. Namen, Zahlen und fremdsprachige Wörter bekommen keine Stufe. Lange deutsche
     Zusammensetzungen, die wir nicht kennen, bekommen die Bezeichnung ihres letzten Teils oder eine seltenere; sie haben einen gestrichelten Rand.
@@ -179,9 +177,8 @@
 <article lang="es">
   <a href="../">← Mis palabras</a>
   <h1>Cómo clasificamos las palabras por niveles</h1>
-  <p>Cada palabra alemana o española que oyes recibe una etiqueta que dice con qué frecuencia la oirás: Muy común, Común, Bastante común, Menos
-    común o Poco común. Las palabras que van más allá se marcan como «Rara». Las cinco etiquetas son los cinco niveles entre los que puedes
-    elegir. Es la escala propia de Lomb, no un nivel de examen.</p>
+  <p>Lomb agrupa las palabras en alemán y español por frecuencia. Elige el nivel que mejor describa lo que entiendes. Compáralo con el número de cada palabra. Las palabras raras quedan fuera de los cinco niveles.</p>
+
 
   <h2>¿Qué tan común es una palabra?</h2>
   <p>Usamos frecuencias de palabras de <a href="https://github.com/rspeer/wordfreq" target="_blank" rel="noopener">wordfreq</a>, un conjunto de datos abierto hecho con subtítulos, Wikipedia, noticias y la
@@ -195,15 +192,15 @@
   <div class="wide"><table>
     <thead><tr><th>Nivel</th><th>Subnivel (en los archivos CSV)</th><th>Puesto de la forma básica</th><th>Cobertura (alemán / español)</th><th>Qué puedes hacer</th></tr></thead>
     <tbody>
-      <tr><td rowspan="2"><b>Muy común</b></td><td>1.1</td><td>1–300</td><td rowspan="2">81 % / 83 %</td><td rowspan="2">Captar la idea general de un vídeo fácil</td></tr>
+      <tr><td rowspan="2"><b>1 · Esencial</b></td><td>1.1</td><td>1–300</td><td rowspan="2">81 % / 83 %</td><td rowspan="2">Reconocer palabras conocidas</td></tr>
       <tr><td>1.2</td><td>301–1.000</td></tr>
-      <tr><td rowspan="2"><b>Común</b></td><td>2.1</td><td>1.001–1.500</td><td rowspan="2">87 % / 89 %</td><td rowspan="2">Seguir temas cotidianos sencillos</td></tr>
+      <tr><td rowspan="2"><b>2 · Cotidiana</b></td><td>2.1</td><td>1.001–1.500</td><td rowspan="2">87 % / 89 %</td><td rowspan="2">Entender frases cortas</td></tr>
       <tr><td>2.2</td><td>1.501–2.000</td></tr>
-      <tr><td rowspan="2"><b>Bastante común</b></td><td>3.1</td><td>2.001–2.800</td><td rowspan="2">92 % / 94 %</td><td rowspan="2">Seguir el habla cotidiana clara</td></tr>
+      <tr><td rowspan="2"><b>3 · Conversacional</b></td><td>3.1</td><td>2.001–2.800</td><td rowspan="2">92 % / 94 %</td><td rowspan="2">Seguir conversaciones cotidianas</td></tr>
       <tr><td>3.2</td><td>2.801–4.000</td></tr>
-      <tr><td rowspan="2"><b>Menos común</b></td><td>4.1</td><td>4.001–5.700</td><td rowspan="2">96 % / 98 %</td><td rowspan="2">Seguir la mayoría de los vídeos</td></tr>
+      <tr><td rowspan="2"><b>4 · Avanzada</b></td><td>4.1</td><td>4.001–5.700</td><td rowspan="2">96 % / 98 %</td><td rowspan="2">Seguir debates detallados</td></tr>
       <tr><td>4.2</td><td>5.701–8.000</td></tr>
-      <tr><td rowspan="3"><b>Poco común</b></td><td>5.1</td><td>8.001–10.200</td><td rowspan="3">99 % / 99,7 %</td><td rowspan="3">Seguir casi todo</td></tr>
+      <tr><td rowspan="3"><b>5 · Especializada</b></td><td>5.1</td><td>8.001–10.200</td><td rowspan="3">99 % / 99,7 %</td><td rowspan="3">Captar matices y juegos de palabras</td></tr>
       <tr><td>5.2</td><td>10.201–13.200</td></tr>
       <tr><td>5.3</td><td>13.201–18.500</td></tr>
       <tr><td colspan="2"><b>Rara</b></td><td>más de 18.500</td><td></td><td>Puede que ni los hablantes nativos conozcan estas palabras</td></tr>
@@ -215,8 +212,8 @@
     porque cada palabra adicional aporta menos que la anterior.</p>
 
   <h2>Casos especiales</h2>
-  <p>Las palabras pequeñas y frecuentes (<i>der</i>, <i>und</i>, <i>que</i>) son siempre «Muy común». Las palabras cotidianas que se enseñan en todos los
-    cursos para principiantes son «Muy común» o «Común», aunque sean poco comunes en los textos: nacionalidades, familia, comida, ropa,
+  <p>Las palabras pequeñas y frecuentes (<i>der</i>, <i>und</i>, <i>que</i>) son siempre «Esencial». Las palabras cotidianas que se enseñan en todos los
+    cursos para principiantes son «Esencial» o «Cotidiana», aunque sean poco comunes en los textos: nacionalidades, familia, comida, ropa,
     viajes (<i>polnisch</i>, <i>Suppe</i>, <i>Strand</i>). Reciben el último subnivel de ese nivel. Un sustantivo alemán que se escribe como
     otra palabra cuenta por separado: <i>die Tat</i> (acto) no es <i>tat</i> (hizo). Los nombres propios, los números y las palabras extranjeras
     no tienen nivel. Las palabras alemanas compuestas largas que no conocemos reciben la etiqueta de su última parte o una menos común, y se

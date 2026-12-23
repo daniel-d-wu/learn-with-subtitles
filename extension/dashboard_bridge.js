@@ -23,7 +23,7 @@
     const records = Object.entries(all).filter(([k]) => KEEP.some(p => k.startsWith(p))).map(([, v]) => v);
     const suggest = { known: all.known || {}, later: all.later || {}, stats: all.suggestStats || null };
     const reports = { map: all.reports || {} };
-    post({ __lomb: 'data', records, canEdit: true, canAnswer: true, canReport: true, hasExam: true, reports, suggest, settings: shared(all.settings), translator: translatorOf(all.mt, native) });
+    post({ __lomb: 'data', records, canEdit: true, canRemoveLanguage: true, canAnswer: true, canReport: true, hasExam: true, reports, suggest, settings: shared(all.settings), translator: translatorOf(all.mt, native) });
   }
   // Chrome's translator for the user's language: "missing" = not downloaded yet (the popup does that).
   const translatorOf = (mt, native) => mt && (mt.none || mt[native]) ? 'ready' : 'missing';
@@ -72,6 +72,44 @@
     }
     if (Object.keys(ok).length) await chrome.storage.local.set(ok);
   }
+
+  // Only a real click in the live dashboard can start a wipe. No postMessage
+  // command can authorize it. Chrome's confirmation runs in the isolated world.
+  document.addEventListener('click', e => {
+    const button = document.getElementById('removeLang');
+    if (!e.isTrusted || !button || e.target !== button || button.hidden || button.disabled ||
+        window !== window.top || document.getElementById('app')?.hidden) return;
+    const lang = document.getElementById('lang')?.value;
+    if (!lang || button.dataset.lang !== lang) return;
+    button.disabled = true;
+    serial(async () => {
+      try {
+        const all = await chrome.storage.local.get(null);
+        const preview = LombLanguageData.plan(all, lang);
+        if (!preview.views && !preview.saves) return;
+        LombI18n.setLang(LombI18n.nativeOf(all.settings, navigator.language));
+        const label = LombI18n.langName(lang) + ' (' + lang + ')';
+        if (!confirm(LombI18n.t('d.removeAsk', { lang: label, views: preview.views, saves: preview.saves }))) return;
+        // Re-read after confirmation so another tab's changes aren't rolled back.
+        const fresh = LombLanguageData.plan(await chrome.storage.local.get(null), lang);
+        const confirmed = new Set(preview.remove);
+        if (fresh.saves !== preview.saves || fresh.views !== preview.views ||
+            fresh.remove.length !== confirmed.size || fresh.remove.some(key => !confirmed.has(key))) {
+          post({ __lomb: 'languageRemoveChanged' });
+          return;
+        }
+        if (Object.keys(fresh.update).length) await chrome.storage.local.set(fresh.update);
+        await chrome.storage.local.remove(fresh.remove);
+        meant.clear();
+        post({ __lomb: 'languageRemoved', lang });
+      } catch {
+        post({ __lomb: 'languageRemoveError' });
+      } finally {
+        button.disabled = false;
+        await send();
+      }
+    });
+  });
 
   // ---------- Suggested words ----------
   // One change at a time: the answers are read, changed and written back.
@@ -218,7 +256,7 @@
   let t = 0;
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && changes.settings) post({ __lomb: 'settings', settings: shared(changes.settings.newValue) });
-    if (area !== 'local' || !Object.keys(changes).some(k => k.startsWith('s:') || ['mt', 'known', 'later', 'reports'].includes(k))) return;
+    if (area !== 'local' || !Object.keys(changes).some(k => (k.startsWith('x:') && !changes[k].newValue) || k.startsWith('s:') || ['mt', 'known', 'later', 'reports'].includes(k))) return;
     clearTimeout(t);
     t = setTimeout(send, 150);
   });

@@ -16,7 +16,7 @@
     <p><a class="levels-link" data-i18n="d.howLevels" href="notes/word-levels.html"></a></p>
   </div>
   <div class="mysets">
-    <label class="mylang"><span data-i18n="yourLang"></span> <select id="native"></select></label>
+    <label class="mylang"><span data-i18n="d.interface"></span> <select id="native"></select></label>
     <div class="mylevel" id="levelRow" hidden><label><span id="levelTitle"></span> <select id="myLevel"></select></label><small id="levelInfo" hidden></small></div>
     <div class="mycolors" role="radiogroup" aria-labelledby="colorsLabel"><span id="colorsLabel" data-i18n="colors"></span><span id="colors"></span></div>
   </div>
@@ -45,7 +45,10 @@
         <button id="tab-suggested" data-i18n="d.tabSuggested"></button>
         <button id="tab-phrases" data-i18n="d.tabPhrases"></button>
       </div>
-      <select id="lang" data-i18n-title="d.langTip"></select>
+      <div class="language-tools">
+        <select id="lang" data-i18n-title="d.langTip"></select>
+        <button type="button" id="removeLang" hidden></button>
+      </div>
       <select id="level" data-i18n-title="d.levelTip"></select>
       <input type="search" id="q" data-i18n-placeholder="d.search">
       <label class="chk" id="f-wrap"><input type="checkbox" id="f-looked"> <span data-i18n="d.fLooked"></span></label>
@@ -148,7 +151,7 @@
     if (!ok || state === levelShown) return;
     levelShown = state;
     $('levelTitle').innerHTML = LombMyLevel.titleHtml([lang], lang);
-    $('myLevel').innerHTML = LombMyLevel.optionsHtml(lang);
+    $('myLevel').innerHTML = LombMyLevel.optionsHtml(lang, true);
     $('levelInfo').textContent = LombMyLevel.infoText(lang);
     $('levelInfo').hidden = !$('levelInfo').textContent;
   }
@@ -246,7 +249,7 @@
   // A word without a level gets "–", and the card says why.
   const levelCell = (l, w, text) => {
     const you = w && t('d.heardIn', { times: tn('d.times', w.heard), videos: tn('d.videos', w.videos) });
-    return `<td>${l ? LombLevels.badge(l, you) : LombLevels.noBadge(levels.whyNone(text), you)}</td>`;
+    return `<td>${l ? LombLevels.badge(l, you, true) : LombLevels.noBadge(levels.whyNone(text), you)}</td>`;
   };
   const heardWord = s => D.byKey.get(baseLang(s.lang) + '|' + LombSaved.savedForm(s.text));
   const levelCsv = l => l ? [l.group, l.band, l.source, l.base, l.rank] : ['', '', '', '', ''];
@@ -262,7 +265,7 @@
     levels = levelLists[V.lang] || null;
     $('level').hidden = !hasLevels();
     if (!hasLevels()) { V.level = ''; for (const s of Object.values(V.sorts)) if (s.k === 'level') { s.k = null; s.dir = 0; } return; }
-    $('level').innerHTML = [['', t('d.allLevels')], ...levels.bands.map(b => [b, LombLevels.tierName(b)]), ['none', t('d.noLevel')]]
+    $('level').innerHTML = [['', t('d.allLevels')], ...levels.bands.map(b => [b, (b === 'Rare' ? '' : b + ' · ') + LombLevels.tierName(b)]), ['none', t('lv.none')]]
       .map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
     $('level').value = V.level;
   }
@@ -297,6 +300,7 @@
 
   const SUG_PAGE = 10;               // Suggested words: videos shown at first, and added by "More videos"
   let D = null;                     // computed data
+  let canRemoveLanguage = false;
   let canEdit = false;              // live data from an extension that can delete saved items
   // sorts: per tab, the column (k) and direction (1 up, -1 down); k = null is the normal order, newest first.
   const V = { tab: 'words', lang: null, q: '', looked: false, saved: false, shown: PAGE, level: '',
@@ -551,7 +555,7 @@
     const noun = wordNoun({ lang: v.lang, lower: w.word.toLowerCase(), display: w.word, inside: true });
     const at = Math.max(0, Math.floor(w.s - 2));
     return `<div class="sug-card" data-word="${esc(w.word)}">
-      <div class="sug-top"><span class="sug-word">${LombSaved.nounHtml(w.word, noun, true)}</span>${LombLevels.badge(w.level)}${flagHtml('suggested', vi + ':' + wi, v.lang, w.word)}</div>
+      <div class="sug-top"><span class="sug-word">${LombSaved.nounHtml(w.word, noun, true)}</span>${LombLevels.badge(w.level, undefined, true)}${flagHtml('suggested', vi + ':' + wi, v.lang, w.word)}</div>
       <div class="sug-mean${sugMeaning.has(meanKey(v.lang, w.word, w.line)) ? '' : ' wait'}" data-v="${vi}" data-w="${wi}">${sugMean(w, v.lang)}</div>
       <div class="sug-line">${highlight(w.line, w.form)} <a href="${esc(LombSuggest.linkOf(v.vid, w.s))}" target="_blank" rel="noopener">▶ ${esc(t('d.sugWatch', { time: clock(at) }))}</a></div>` +
       (canAnswer ? `<div class="sug-btns"><button class="btn save" data-ans="save" data-v="${vi}" data-w="${wi}">${esc(t('d.sugSave'))}</button>` +
@@ -718,7 +722,14 @@
 
   function showLangs() {
     $('lang').innerHTML = D.langs.map(l => `<option value="${esc(l)}">${esc(langName(l))}</option>`).join('');
-    $('lang').value = V.lang;
+    $('lang').disabled = !D.langs.length;
+    if (D.langs.length) $('lang').value = V.lang;
+    else $('lang').add(new Option(t('d.noHistory'), ''));
+
+    const remove = $('removeLang');
+    remove.hidden = !canRemoveLanguage || !V.lang || !/^[a-z]{2,8}$/.test(V.lang);
+    remove.dataset.lang = V.lang || '';
+    remove.textContent = remove.hidden ? '' : t('d.removeLang', { lang: langName(V.lang) });
   }
 
   // ---------- events ----------
@@ -788,7 +799,7 @@
     if (!f) return;
     const text = await f.text();
     const recs = text.split(/\r?\n/).filter(Boolean).map(l => { try { return JSON.parse(l); } catch { return null; } });
-    canEdit = canAnswer = canReport = false;      // a file can't be edited from here
+    canRemoveLanguage = canEdit = canAnswer = canReport = false;      // a file can't be edited from here
     show(recs, { key: 'd.fromFile', vars: { file: f.name } });
   };
 
@@ -803,6 +814,20 @@
       const level = e.data.settings.myLevel;                                                                // missing: before v0.23
       if (level && JSON.stringify(LombMyLevel.clean(level)) !== JSON.stringify(myLevel)) setMyLevel(level);
       if (e.data.settings.nativeLang !== LombI18n.lang) setLang(e.data.settings.nativeLang);
+    }
+    if (e.data.__lomb === 'languageRemoveChanged') { toast(t('d.removeChanged')); return; }
+    if (e.data.__lomb === 'languageRemoveError') { toast(t('d.removeError')); return; }
+    if (e.data.__lomb === 'languageRemoved') {
+      const lang = e.data.lang;
+      if (remembered('lomb-learning') === lang) {
+        try { localStorage.removeItem('lomb-learning'); } catch {}
+      }
+      V.level = ''; V.q = ''; $('q').value = ''; V.shown = PAGE; V.sugVideos = SUG_PAGE;
+      sugMeaning.clear(); sugAsked.clear(); sugSeen.clear();
+      V.looked = V.saved = $('f-looked').checked = $('f-saved').checked = false;
+      toast(t('d.removedLang', { lang: langName(lang) }));
+      $('lang').focus();
+      return;
     }
     if (e.data.__lomb === 'deleted') {
       const text = String(e.data.text || ''), entries = e.data.entries, has = entries && Object.keys(entries).length;
@@ -842,6 +867,7 @@
     if (e.data.__lomb !== 'data' || !Array.isArray(e.data.records)) return;
     live = true;
     translator = e.data.translator || '';
+    canRemoveLanguage = e.data.canRemoveLanguage === true;
     canEdit = !!e.data.canEdit;       // older extensions don't support deleting from here
     canAnswer = !!e.data.canAnswer;   // nor answering Suggested words (before v0.28.0)
     canReport = !!e.data.canReport;   // nor word reports (before v0.29.0)

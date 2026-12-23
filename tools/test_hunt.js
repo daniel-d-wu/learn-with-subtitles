@@ -43,7 +43,7 @@ for (const lang of ['de', 'es']) {
 }
 // The card of a hunt word says so; other cards don't.
 const card = L.cardHtml({ group: '4.1', band: '4', base: 'Ruhm', rank: 5000, source: 'rank', lang: 'de', hunt: true });
-check('card: hunt line', /Hunt word: at your tier</.test(card), card.slice(-300));
+check('card: hunt line', /Hunt word: at your level</.test(card), card.slice(-300));
 check('card: no hunt line otherwise', !/Hunt word/.test(L.cardHtml({ group: '4.1', band: '4', base: 'Ruhm', rank: 5000, source: 'rank', lang: 'de' })), null);
 check('badge carries the hunt mark', /&quot;hunt&quot;:true/.test(L.badge({ group: '4.1', band: '4', base: 'Ruhm', rank: 5000, source: 'rank', lang: 'de', hunt: true })), null);
 

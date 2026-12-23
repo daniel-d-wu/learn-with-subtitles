@@ -28,11 +28,11 @@ check('not when two do', T.tagOf('QUAXEL') === null, T.tagOf('QUAXEL'));
 check('from our rule: estimated', same(T.tagOf('Plimpe'), { level: 'B1', est: true }), T.tagOf('Plimpe'));
 check('no tag', T.tagOf('Blarg') === null && T.tagOf('') === null && T.tagOf(null) === null && T.tagOf('constructor') === null, null);
 const lv = { group: '3.1', band: '3', base: 'Quaxel', rank: 2500, source: 'rank', from: 2001, to: 2800, lang: 'de' }, text = h => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-check('card: the tier, then the exam line', /^ ?Fairly common Exam word · A1 Rank /.test(text(L.cardHtml({ ...lv, exam: { level: 'A1', est: false } }))), text(L.cardHtml({ ...lv, exam: { level: 'A1' } })));
+check('card: the tier, then the exam line', /^ ?Conversational Exam word · A1 Rank /.test(text(L.cardHtml({ ...lv, exam: { level: 'A1', est: false } }))), text(L.cardHtml({ ...lv, exam: { level: 'A1' } })));
 check('card: estimated', /Exam word · B1 \(estimated\)/.test(text(L.cardHtml({ ...lv, exam: { level: 'B1', est: true } }))), null);
 check('card: no tag, no line', !/Exam/.test(L.cardHtml(lv)), null);
 check('label next to the badge in the word box', text(L.examBadge({ ...lv, exam: { level: 'A1', est: false } })).trim() === 'Exam word · A1' && L.examBadge(lv) === '' && L.examBadge(null) === '', null);
-check('badge: a word, no number', text(L.badge({ ...lv, exam: { level: 'A1' } })).trim() === 'Fairly common', text(L.badge(lv)));
+check('badge: a word, no number', text(L.badge({ ...lv, exam: { level: 'A1' } })).trim() === 'Conversational', text(L.badge(lv)));
 for (const [l, want] of [['de', 'Prüfungswort · A1 (geschätzt)'], ['es', 'Palabra de examen · A1 (estimado)']]) { I.setLang(l); check(l + ': exam line', text(L.cardHtml({ ...lv, exam: { level: 'A1', est: true } })).includes(want), null); } I.setLang('en');
 // 3. the spelling a tag is looked up with: der Arm, arm
 const list = L.create({ cutoffs: [['1.1', 5], ['Rare', null]], bases: { quaxel: { group: '1.1', rank: 1 } }, forms: { quaxels: 'quaxel' }, none: [], nouns: { quaxel: 'Quaxel', quaxels: 'Quaxel' } }, 'de');

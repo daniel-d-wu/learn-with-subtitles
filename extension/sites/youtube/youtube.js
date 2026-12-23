@@ -509,9 +509,17 @@
     if (v && isFinite(v.duration) && v.duration > 0 && !getPlayer()?.classList.contains('ad-showing')) e.dur = r3(v.duration);
   }
 
+  // A paused tab must not restore a viewing removed from My Words on pagehide.
+  const removedViews = new WeakSet();
+  chrome.storage.onChanged.addListener((changes, area) => {
+    const e = S.exp;
+    if (area !== 'local' || !e) return;
+    const change = changes['x:' + e.watched_on + ':' + e.exp_id];
+    if (change && !change.newValue) removedViews.add(e);
+  });
   function saveExposure(force) {
     const e = S.exp;
-    if (!e || e.play_s < 1) return;            // ignore page loads that never played
+    if (!e || removedViews.has(e) || e.play_s < 1) return;            // ignore page loads that never played
     if (!force && Date.now() - S.lastSave < SAVE_EVERY_MS) return;
     S.lastSave = Date.now();
     readMeta();
@@ -1371,7 +1379,7 @@
   };
   // The word on top of a definition: a noun with its article, in the color of its gender.
   // Then the word's tier (1 … 5, or Rare), and under it what it is a form of.
-  const headWord = (word, res) => `<div class="lomb-tip-word">${LombSaved.nounHtml(word, res.uses && nounOf(res.uses[0]), true)}${LombLevels.badge(huntMark(word, res.level))}${LombLevels.examBadge(res.level)}</div>` +
+  const headWord = (word, res) => `<div class="lomb-tip-word">${LombSaved.nounHtml(word, res.uses && nounOf(res.uses[0]), true)}${LombLevels.badge(huntMark(word, res.level), undefined, true)}${LombLevels.examBadge(res.level)}</div>` +
     LombSaved.formNoteHtml(sharedNote(res));
   const stopCards = LombLevels.hoverCards(document, () => document.documentElement.hasAttribute('dark'));            // the card shown when hovering over a level badge
   const pageOf = res => res.uses ? (res.uses[0].base || res.term) : (res.useLemma ? res.lemma : res.term);

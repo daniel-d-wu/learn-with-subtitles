@@ -33,6 +33,6 @@ for (const w of ['Rock', 'Fee', 'Last', 'Wand', 'Stock', 'Hut', 'Handy', 'also',
 for (const w of ['pan', 'red', 'sin', 'once', 'actual', 'cesar', 'pie']) check(`${w} keeps a level`, !!g(es, w), g(es, w));
 const strand = de.find('Strand'), pol = de.find('polnisch');
 check('the rank stays, the word sorts with its level', pol.rank > 2000 && pol.sort === 1000 && strand.rank > 2000 && strand.sort === 2000, [pol, strand]);
-check('the card says why', /Range everyday word, always “Very common”/.test(text(pol)) && /Range everyday word, always “Common”/.test(text(strand)), [text(pol), text(strand)]);
+check('the card says why', /Range everyday word, always “Essential”/.test(text(pol)) && /Range everyday word, always “Everyday”/.test(text(strand)), [text(pol), text(strand)]);
 console.log(`${ok} ok, ${bad} failed`);
 if (bad) Deno.exit(1);

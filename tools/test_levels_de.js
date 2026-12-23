@@ -29,17 +29,17 @@ check('Krämerbrücke: estimated from Brücke, the start of the next tier', comp
 const only = at('qwrtz', { known: true });
 check('in the dictionary, not in the list: Rare', only && only.group === 'Rare' && only.source === 'dictionary_only', only);
 const { title, badge, cardHtml } = globalThis.LombLevels, lamp = at('Unglück');
-check('hover text: ranked', /^Fairly common · rank \d,\d{3}$/.test(title(lamp)), title(lamp));
-check('hover text: estimated from a compound', title(compound) === "Fairly common · estimated from Brücke. This word isn't in our frequency list", title(compound));
+check('hover text: ranked', /^Conversational · rank \d,\d{3}$/.test(title(lamp)), title(lamp));
+check('hover text: estimated from a compound', title(compound) === "Conversational · estimated from Brücke. This word isn't in our frequency list", title(compound));
 check('hover text: dictionary only', title(only) === 'Rare · estimated: not in our frequency list', title(only));
 check('dashed badge for estimates only', [compound, only].every(l => badge(l).includes('lomb-lv-est')) && !badge(lamp).includes('lomb-lv-est'));
 const card = l => cardHtml(l).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-check('hover card: ranked', card(lamp).startsWith('Fairly common Rank #' + lamp.rank.toLocaleString('en') + ' most common How often once every 60,000 words Range words 2,001 to 4,000 Based on'), card(lamp));
+check('hover card: ranked', card(lamp).startsWith('Conversational Rank #' + lamp.rank.toLocaleString('en') + ' most common How often once every 60,000 words Range words 2,001 to 4,000 Based on'), card(lamp));
 check('hover card: a form names its base word', /Base word gehen, all forms together/.test(card(at('ging'))) && !/Base word/.test(card(at('gehen'))), card(at('ging')));
-check('hover card: basic words above the first ranks', /Range everyday word, always “Very common”/.test(card(at('desto'))), card(at('desto')));
+check('hover card: basic words above the first ranks', /Range everyday word, always “Essential”/.test(card(at('desto'))), card(at('desto')));
 // The steps above Tier 4: a word of each rank.
 const atRank = n => at(Object.keys(data.bases).sort((a, b) => Math.abs(data.bases[a].rank - n) - Math.abs(data.bases[b].rank - n))[0]), shown = l => badge(l).replace(/<[^>]+>/g, '');
-for (const [n, group, text] of [[8000, '4.2', 'Less common'], [8001, '5.1', 'Uncommon'], [9000, '5.1', 'Uncommon'], [12000, '5.2', 'Uncommon'], [15000, '5.3', 'Uncommon'], [18500, '5.3', 'Uncommon'], [20000, 'Rare', 'Rare']]) {
+for (const [n, group, text] of [[8000, '4.2', 'Advanced'], [8001, '5.1', 'Specialized'], [9000, '5.1', 'Specialized'], [12000, '5.2', 'Specialized'], [15000, '5.3', 'Specialized'], [18500, '5.3', 'Specialized'], [20000, 'Rare', 'Rare']]) {
   const l = atRank(n); check(`rank ${n}: badge ${text}, hover ${group}`, l.group === group && shown(l) === text && card(l).startsWith(text + ' ') && card(l).includes('Range words '), [l, card(l)]);
 }
 const rare = atRank(20000);
@@ -53,8 +53,8 @@ check('hover card: the user\'s own history', /You heard it 5 times in 2 videos/.
 const { noBadge } = globalThis.LombLevels;
 check('no level: names and numbers', ['Berlin', 'zwei'].every(w => !L.find(w) && L.whyNone(w) === 'name'));
 check('no level: not in the list', !L.find('Xqzw') && L.whyNone('Xqzw') === 'unlisted');
-check('no level: "–" and the reason on hover', />–</.test(noBadge('unlisted')) && card({ none: 'unlisted' }) === '– No tier not in our frequency list', card({ none: 'unlisted' }));
-check('no level: names say so', card({ none: 'name', you: '3 times in 1 video' }) === '– No tier Names, numbers and foreign words have no tier You heard it 3 times in 1 video', card({ none: 'name', you: '3 times in 1 video' }));
+check('no level: "–" and the reason on hover', />–</.test(noBadge('unlisted')) && card({ none: 'unlisted' }) === '– No word level not in our frequency list', card({ none: 'unlisted' }));
+check('no level: names say so', card({ none: 'name', you: '3 times in 1 video' }) === '– No word level Names, numbers and foreign words have no word level You heard it 3 times in 1 video', card({ none: 'name', you: '3 times in 1 video' }));
 check('no browser tooltip on the badge', !/ title=/.test(badge(lamp)), badge(lamp));
 check('no "≈" in a badge or hover text', ![lamp, compound, only].some(l => /≈/.test(badge(l))));
 check('the base word from the dictionary helps', (at('xging', { base: 'gehen' }) || {}).base === 'gehen', at('xging', { base: 'gehen' }));

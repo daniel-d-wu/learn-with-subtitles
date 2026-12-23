@@ -32,7 +32,7 @@ No build step is required. To update, replace the files in the same location, cl
 ## Try your first video
 
 1. **Pick a German video with German captions.** Start with a topic you know well enough to follow even if you miss a few words.
-2. **Choose your language and German tier.** Your language controls the interface and the meanings you see. Your tier helps Lomb choose which words to highlight or suggest. You can change it later.
+2. **Choose your language and your German level.** Your language controls the interface and the meanings you see. Your level helps Lomb choose which words to highlight or suggest. You can change it later.
 3. **Start in Standard mode.** Follow the subtitles on the video or read ahead in the synced sidebar. Turn on **Subtitles in your native language** if you want a second line to check your understanding.
 4. **Pause on one useful sentence.** Click a word to see its meaning, base form, and frequency. You can also enable lookup on hover. Save a word or expression you’d like to recognize next time.
 5. **Listen again.** Press **S** to replay the line. Try it once without looking at the translation.
@@ -46,7 +46,7 @@ Open **Learn Mode** in the Lomb popup.
 | Mode | When to use it | What Lomb does |
 | --- | --- | --- |
 | **Standard** | You want to follow the story and look things up as needed. | Shows your chosen subtitles and sidebar. At the end, a sidebar link appears if there are words to review. |
-| **Hunt** | You want to notice vocabulary at your tier. | Highlights matching words as you watch. Hunt viewings don’t generate suggested words afterward. |
+| **Hunt** | You want to notice vocabulary at your level. | Highlights matching words as you watch. Hunt viewings don’t generate suggested words afterward. |
 | **Chill** | You want to practice listening without reading. | Hides subtitles and the sidebar while still tracking what you hear. You can review suggestions afterward. |
 
 In Chill, Lomb keeps the player’s captions running in the background so it can follow the dialogue. YouTube’s **CC** button may appear to do nothing. Switch back to Standard to restore your subtitle and sidebar preferences.
@@ -70,7 +70,7 @@ Open **My words** from the extension or visit the [My Words dashboard](https://d
 
 **What does “heard” mean?** Lomb counts a caption line when you play at least half of it with sound on. The same line counts once per day, so you can replay it as often as you like. Muted playback doesn’t count. These numbers measure exposure. Recognizing a word without help is a separate milestone.
 
-**What do the labels mean?** Labels from *Very common* to *Rare* describe word frequency. A common word can still be new to you, especially inside an expression. Use the labels to decide where to spend your attention.
+**What do the labels mean?** Lomb groups words by frequency. The five word levels are **1 · Essential**, **2 · Everyday**, **3 · Conversational**, **4 · Advanced**, and **5 · Specialized**. **Rare** sits outside the five levels. A common word can still be new to you, especially inside an expression. Use the labels to decide where to spend your attention.
 
 ## Data and privacy
 

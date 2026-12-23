@@ -41,12 +41,12 @@ const fange = { text: 'fange', base: 'anfangen', form_tag: 'with “an”' }, le
 const seen = lang => { I.setLang(lang); return [formNote(ging), formNote(haus), formNote(fange), formNote({ text: 'gehst', base: 'gehen' }), title(level),
   meaningHtml({ parts: [{ word: 'a', gloss: 'x' }, { word: 'b', gloss: 'y' }] }).replace(/<[^>]+>/g, ''), cardHtml(level).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').split(/ (Rank|Rang|Puesto) /)[0].trim(),
   I.num(1234), I.num(12345.6), I.date('2026-12-19'), I.langName('de-DE'), I.langName(''), I.tn('d.times', 1), I.tn('d.times', 1200), I.pos('Noun'), I.pos('suffix')]; };
-check('English', seen('en'), ['past of gehen', 'pl. of das Haus', 'form of anfangen (with “an”)', 'form of gehen', 'Fairly common · rank 3,695', 'x + y literal',
-  'Fairly common', '1,234', '12,346', '2026-12-19', 'German', 'Unknown language', '1 time', '1,200 times', 'noun', 'suffix']);
-check('Deutsch', seen('de'), ['Präteritum von gehen', 'Pl. von „das Haus“', 'Form von anfangen (mit „an“)', 'Form von gehen', 'Ziemlich häufig · Rang 3.695', 'x + y wörtlich',
-  'Ziemlich häufig', '1.234', '12.346', '19.12.2026', 'Deutsch', 'Unbekannte Sprache', '1-mal', '1.200-mal', 'Substantiv', 'suffix']);
-check('Español', seen('es'), ['pasado de gehen', 'pl. de das Haus', 'forma de anfangen (con «an»)', 'forma de gehen', 'Bastante común · puesto 3695', 'x + y literal',
-  'Bastante común', '1234', '12.346', '19/12/2026', 'Alemán', 'Idioma desconocido', '1 vez', '1200 veces', 'sustantivo', 'suffix']);
+check('English', seen('en'), ['past of gehen', 'pl. of das Haus', 'form of anfangen (with “an”)', 'form of gehen', 'Conversational · rank 3,695', 'x + y literal',
+  'Conversational', '1,234', '12,346', '2026-12-19', 'German', 'Unknown language', '1 time', '1,200 times', 'noun', 'suffix']);
+check('Deutsch', seen('de'), ['Präteritum von gehen', 'Pl. von „das Haus“', 'Form von anfangen (mit „an“)', 'Form von gehen', 'Gespräche · Rang 3.695', 'x + y wörtlich',
+  'Gespräche', '1.234', '12.346', '19.12.2026', 'Deutsch', 'Unbekannte Sprache', '1-mal', '1.200-mal', 'Substantiv', 'suffix']);
+check('Español', seen('es'), ['pasado de gehen', 'pl. de das Haus', 'forma de anfangen (con «an»)', 'forma de gehen', 'Conversacional · puesto 3695', 'x + y literal',
+  'Conversacional', '1234', '12.346', '19/12/2026', 'Alemán', 'Idioma desconocido', '1 vez', '1200 veces', 'sustantivo', 'suffix']);
 check('a noun is colored the same in every language', nounHtml('Haus', { gender: 'n' }), '<span class="lomb-g lomb-g-n">das Haus</span>');
 
 // The user's language from stored settings and the browser.

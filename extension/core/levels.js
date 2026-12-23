@@ -75,9 +75,9 @@
   }
 
   // The level in one line, for screen readers (what people see on hover is the card below).
-  // "Fairly common · rank 3,140"; "Common · estimated from Brücke. This word isn't in our frequency list";
+  // "Conversational · rank 3,140"; "Everyday · estimated from Brücke. This word isn't in our frequency list";
   // "Rare · estimated: not in our frequency list".
-  const tierName = group => group === 'Rare' ? t('lv.rare') : t('freq.' + bandOf(group));       // "Fairly common"
+  const tierName = group => group === 'Rare' ? t('lv.rare') : t('freq.' + bandOf(group));       // "Conversational"
   // Labels stored before v0.30.0 (reports, answers, your level). A1 and A2 have no step: only a new lookup of the word tells it.
   const OLD = { A1: '1', A2: '2', B1: '3', B2: '4', C1: '5', 'B1.1': '3.1', 'B1.2': '3.2', 'B2.1': '4.1', 'B2.2': '4.2', 'C1.1': '5.1', 'C1.2': '5.2', 'C1.3': '5.3' };
   const fromOld = x => Object.hasOwn(OLD, x) ? OLD[x] : x;
@@ -88,7 +88,7 @@
       : t('lv.titleRank', { group, n: num(level.rank) });
   }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  // The small badge: the tier's label ("Fairly common"), details in a card on hover (hoverCards). Dashed outline = estimated.
+  // The small badge: the tier's label ("Conversational"), details in a card on hover (hoverCards). Dashed outline = estimated.
   // you (optional): the user's own history with the word, shown in the card ("5 times in 2 videos").
   const badge = (level, you, numbered = false) => {
     if (!level) return '';

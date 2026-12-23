@@ -2,15 +2,16 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export { sleep };
 export async function start(prof, installed = true) {
   const ext = Deno.realPathSync("extension");
+  const windows = Deno.build.os === "windows";
   const PORT = 0;
   const p = new Deno.Command(
-    "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    windows ? "C:/Program Files/Google/Chrome/Application/chrome.exe" : "google-chrome",
     {
       args: [
         "--headless=new",
         "--mute-audio",
         `--remote-debugging-port=${PORT}`,
-        `--user-data-dir=${prof.replaceAll("/", "\\")}`,
+        `--user-data-dir=${windows ? prof.replaceAll("/", "\\") : prof}`,
         "--no-first-run",
         "--no-default-browser-check",
         "--enable-unsafe-extension-debugging",

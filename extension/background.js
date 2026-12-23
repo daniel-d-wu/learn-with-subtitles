@@ -2,7 +2,7 @@
 // Fetches dictionary entries from English Wiktionary for the hover dictionary and the expression (idiom) list.
 // Only builds Wiktionary URLs itself (never fetches an arbitrary URL from a page).
 
-importScripts('core/i18n.js', 'core/heard.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/dict.js', 'core/reading.js', 'core/levels.js', 'core/meanings.js', 'core/my_level.js', 'core/suggest.js', 'core/reports.js', 'core/exam.js');
+importScripts('core/i18n.js', 'core/heard.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/dict.js', 'core/reading.js', 'core/sentences.js', 'core/spoken_de.js', 'core/spoken.js', 'core/levels.js', 'core/meanings.js', 'core/my_level.js', 'core/suggest.js', 'core/reports.js', 'core/exam.js');
 
 // Offline dictionary (dict/<lang>/, see core/dict.js): files shipped inside the extension, read on demand.
 const dict = LombDict.create(path => fetch(chrome.runtime.getURL('dict/' + path)).then(r => {
@@ -90,16 +90,27 @@ async function openTranslator() {
 const meanings = LombMeanings.create({ dict, translate });
 // Lomb's own translation line (the line under the subtitles; since v0.27.4 always Lomb's, YouTube's only while the translator is missing): a whole subtitle line, from the video's language to the user's.
 // Kept in memory only, never stored, like YouTube's line. -> { text } | { gone, state } (no language pack) | { error }
+// Everyday phrases are answered from Lomb's own list, and fillers and stutters left out (core/spoken.js, since v0.34.0).
 // Short forms are written out first (LombReading.spellOut: "Wiedersehen." -> "Auf Wiedersehen."), which translators get right.
 const lineCache = new Map();
-async function translateLine(text, from, to) {
-  const key = from + '|' + to + '|' + text;
-  if (lineCache.has(key)) return lineCache.get(key);
+async function translatePart(text, from, to) {
   if (!chrome.offscreen) return { gone: true, state: 'no offscreen documents' };
   const sent = await LombReading.spellOut(from, text, w => dict.lookup(from, w, text, false, CANDIDATES)).catch(() => text);
   await openTranslator();
   const r = await new Promise(done => chrome.runtime.sendMessage({ type: 'mt', text: sent, from, to }, x => done(chrome.runtime.lastError ? null : x)));
-  const out = r || { error: 'no answer from the translator page' };
+  return r || { error: 'no answer from the translator page' };
+}
+async function translateLine(text, from, to) {
+  const key = from + '|' + to + '|' + text;
+  if (lineCache.has(key)) return lineCache.get(key);
+  const got = [];
+  for (const part of LombSpoken.plan(from, to, text)) {
+    if (part.done) { got.push(part.done); continue; }
+    const r = await translatePart(part.text, from, to);
+    if (!r.text) return r;
+    got.push(r.text);
+  }
+  const out = got.length ? { text: got.join(' ') } : { error: 'nothing to translate' };
   if (out.text) { lineCache.set(key, out); if (lineCache.size > 3000) lineCache.delete(lineCache.keys().next().value); }
   return out;
 }

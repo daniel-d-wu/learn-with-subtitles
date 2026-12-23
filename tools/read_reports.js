@@ -39,6 +39,7 @@ for (const r of list) {
   if (r.note) console.log(`  note:   ${r.note}`);
   if (r.where === 'line') {
     if (r.before) console.log(`  before: ${r.before}`);
+    if (r.whole) console.log(`  whole:  ${r.whole}`);
     console.log(`  said:   ${r.line}\n  shown:  ${r.trans || '(no translation)'}   [${r.native}, by ${r.by || '–'}${r.kind ? ', ' + r.kind : ''}, ${r.joined ? 'whole sentences' : "YouTube's pieces"}]`);
     if (r.after) console.log(`  after:  ${r.after}`);
   } else if (sh.readings && sh.readings.length) sh.readings.forEach((x, i) => console.log(`  ${i ? '      ' : 'shown:'}  ${i + 1}. ${x.pos}: ${x.gloss}${x.base ? ` (base ${x.base})` : ''}${x.gender ? ` [${x.gender}]` : ''}${x.local ? ` · ${x.local}` : ''}`));

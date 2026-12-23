@@ -40,6 +40,8 @@ html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !i
 }
 .lomb-ov-main { font-size: clamp(18px, 2.3vw, 34px); font-weight: 500; }
 .lomb-ov-second { font-size: clamp(14px, 1.6vw, 24px); color: #d6d6d6; }
+/* the translation of a whole long sentence, under one piece of it: smaller, to keep the video free */
+.lomb-ov-second.lomb-long { font-size: clamp(13px, 1.2vw, 20px); line-height: 1.25; }
 .lomb-ov-main:empty, .lomb-ov-second:empty { display: none; }
 
 /* The flag of the whole sentence: right of the lines, while the pointer is on them (and a moment longer, to reach it). */

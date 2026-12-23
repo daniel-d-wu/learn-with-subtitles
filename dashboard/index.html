@@ -268,7 +268,7 @@
     document.title = 'Learn with Subtitles — ' + t('d.title');
     $('native').value = LombI18n.lang;
     LombI18n.apply(document);
-    $('colors').innerHTML = LombColors.optionsHtml(look, D ? [V.lang, ...D.langs.filter(l => l !== V.lang)] : []);     // every language there are words in, the one shown first
+    $('colors').innerHTML = LombColors.optionsHtml(look, V && V.lang);     // der · die · das or el · la: the language picked in the menu
     showMyLevel();
     const levelsLink = 'notes/word-levels.html?lang=' + LombI18n.lang;
     document.querySelector('.levels-link').href = levelsLink;
@@ -805,6 +805,7 @@
 
   // #suggested or #suggested:de (the end-of-video note in the YouTube sidebar) opens Suggested words.
   let wantLang = null;
+  let langSet = false;               // the language shown was picked (now, by a link, or on an earlier visit), not just the one heard most
   function fromHash() {
     const m = location.hash.match(/^#suggested(?::([a-z]{2}))?$/);
     if (!m) return false;
@@ -812,14 +813,16 @@
     return true;
   }
   fromHash();
-  window.addEventListener('hashchange', () => { if (fromHash() && D) { if (wantLang && D.langs.includes(wantLang)) { V.lang = wantLang; wantLang = null; showTexts(); } else render(); } });
+  window.addEventListener('hashchange', () => { if (fromHash() && D) { if (wantLang && D.langs.includes(wantLang)) { V.lang = wantLang; wantLang = null; langSet = true; showTexts(); } else render(); } });
 
   // from: { key, vars } of the text that says where the data came from.
   function show(records, from) {
     D = compute(records);
     $('empty').hidden = true; $('app').hidden = false;
     source = from;
-    if (wantLang && D.langs.includes(wantLang)) { V.lang = wantLang; wantLang = null; }
+    if (wantLang && D.langs.includes(wantLang)) { V.lang = wantLang; wantLang = null; langSet = true; }
+    const kept = remembered('lomb-learning');
+    if (!langSet && D.langs.includes(kept)) { V.lang = kept; langSet = true; }
     if (!D.langs.includes(V.lang)) V.lang = D.langs.length ? D.langs[0] : null;     // else keep the chosen one when the data refreshes
     showTexts();                       // also the texts that depend on the language shown; draws the table
   }
@@ -865,7 +868,7 @@
   };
 
   for (const t of TABS) $('tab-' + t).onclick = () => { V.tab = t; V.shown = PAGE; V.sugVideos = SUG_PAGE; render(); };
-  $('lang').onchange = e => { V.lang = e.target.value; V.shown = PAGE; V.sugVideos = SUG_PAGE; showTexts(); };
+  $('lang').onchange = e => { V.lang = e.target.value; langSet = true; try { localStorage.setItem('lomb-learning', V.lang); } catch (x) {} V.shown = PAGE; V.sugVideos = SUG_PAGE; showTexts(); };
   $('level').onchange = e => { V.level = e.target.value; V.shown = PAGE; render(); };
   $('q').oninput = e => { V.q = e.target.value; V.shown = PAGE; render(); };
   $('f-looked').onchange = e => { V.looked = e.target.checked; V.shown = PAGE; render(); };

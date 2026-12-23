@@ -1,7 +1,8 @@
 // Join subtitle lines into full sentences. Shared by every site (no site-specific code here).
 //
 // toSentences(cues) -> cues, where each cue is { s, e, t } (seconds, seconds, text) and the result has the
-// same shape plus `from` / `to` (indexes of the first / last original line it uses).
+// same shape plus `from` / `to` (indexes of the first / last original line it uses) and, for a piece of a long sentence (step 5),
+// `whole` (the full sentence, for the translator).
 //
 // How:
 //  1. Each line is cut where a sentence ends inside it ("Ja. Und dann ging er" -> "Ja." + "Und dann ging er");
@@ -130,7 +131,7 @@
       const text = t.slice(a, b).trim();
       if (!text) continue;
       out.push({ s: timeAt(c.parts, a), e: k === bounds.length - 2 ? c.e : timeAt(c.parts, b),
-                 t: text, from: partAt(c.parts, a).i, to: partAt(c.parts, Math.max(a, b - 1)).i });
+                 t: text, from: partAt(c.parts, a).i, to: partAt(c.parts, Math.max(a, b - 1)).i, whole: t });
     }
     return out;
   }
@@ -170,7 +171,7 @@
       merged.push(a);
     }
     // Long sentences -> clauses; then drop the bookkeeping.
-    return merged.flatMap(splitLong).map(({ s, e, t, from, to }) => ({ s, e, t, from, to }));
+    return merged.flatMap(splitLong).map(({ s, e, t, from, to, whole }) => whole ? { s, e, t, from, to, whole } : { s, e, t, from, to });
   }
 
   globalThis.LombSentences = { toSentences, endsSentence, splitLine, hasPunctuation, splitLong };

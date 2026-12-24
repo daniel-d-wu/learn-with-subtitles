@@ -109,6 +109,11 @@
     }
 
     const own = u => !!u[2];
+    // [part of speech, base word] of our `first` for a word, or [].
+    async function handFirst(lang, word) {
+      const fx = await getFixes(lang), first = fx && fx.first && fx.first[word.toLowerCase()];
+      return first ? first.split(' ') : [];
+    }
     const MADE = new Set(['diminutive', 'augmentative']);
     // A word's own meanings (optionally of one part of speech) -> { word, pos, gloss, senses } or null.
     // gender: which of several nouns spelled the same ("Bände" -> der Band = volume, not das Band = tape).
@@ -148,6 +153,9 @@
       // Spanish "habla" is a verb form far more often than the noun: the reading the level list counts it for comes first.
       const main = lang === 'es' && await levels(lang).then(list => list && list.baseOf && list.baseOf(shown));
       if (main) { const is = u => (own(u) && !u[4] ? u[0] : u[4]) === main; l.sort((a, b) => (is(a) ? 0 : 1) - (is(b) ? 0 : 1)); }
+      // Our own `first` also counts at the start of a sentence, where every word is capitalized ("Wegen des Wetters": not the noun Wege).
+      const [hand, handBase] = !lower && midSentence ? [] : await handFirst(lang, shown);
+      if (hand) { const is = u => u[1] === hand && (!handBase || u[4] === handBase); l.sort((a, b) => (is(a) ? 0 : 1) - (is(b) ? 0 : 1)); }
       if (first) l.sort((a, b) => (first(a) ? 0 : 1) - (first(b) ? 0 : 1));
       if (lang === 'de') await commonBaseFirst(lang, l, shown);
       const orBase = lang === 'es' ? await twoVerbs(lang, l) : null;
@@ -174,7 +182,7 @@
     // German: a form of several words of one kind ("hast": hasten, haben; "uns": er, du, ich, wir …). Only one is shown per part of
     // speech: the word the level list counts the form for, instead of the one Wiktionary happens to list first.
     async function commonBaseFirst(lang, l, shown) {
-      const list = await levels(lang), fx = await getFixes(lang), set = String((fx && fx.first && fx.first[shown.toLowerCase()]) || '').split(' ')[1];
+      const list = await levels(lang), set = (await handFirst(lang, shown))[1];
       const main = String(set || (list && list.baseOf && list.baseOf(shown)) || '').toLowerCase();
       if (!main) return;
       for (const pos of new Set(l.map(u => u[1]))) {

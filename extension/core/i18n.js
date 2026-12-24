@@ -179,27 +179,20 @@
     'pop.on': ['On', 'An', 'Activado'],
     'pop.off': ['Off', 'Aus', 'Desactivado'],
     'pop.askLang': ['What is your language?', 'Was ist deine Sprache?', '¿Cuál es tu idioma?'],
-    'pop.askLangWhy': ['Lomb shows its buttons and the second subtitle line in this language. You can change it here at any time.',
-      'In dieser Sprache zeigt Lomb seine Texte und die zweite Untertitelzeile. Du kannst sie hier jederzeit ändern.',
-      'Lomb muestra sus textos y la segunda línea de subtítulos en este idioma. Puedes cambiarlo aquí cuando quieras.'],
+    'pop.askLangWhy': ['Lomb shows its buttons and the meanings of words in this language. You can change it here at any time.',
+      'In dieser Sprache zeigt Lomb seine Texte und die Bedeutungen der Wörter. Du kannst sie hier jederzeit ändern.',
+      'Lomb muestra sus textos y el significado de las palabras en este idioma. Puedes cambiarlo aquí cuando quieras.'],
     'pop.sidebar': ['Sidebar', 'Seitenleiste', 'Barra lateral'],
-    // the popup's sections and the translation line (since v0.27.2)
+    // the popup's sections (since v0.27.2)
     'pop.secLang': ['Language and level', 'Sprache und Stufe', 'Idioma y nivel'],
     'pop.secSubs': ['Subtitles and Sidebar options', 'Untertitel und Seitenleiste', 'Subtítulos y barra lateral'],
     'pop.secHover': ['Hover Box options', 'Hover-Box', 'Cuadro al pasar el ratón'],
     'pop.articleColors': ['Article colors', 'Artikelfarben', 'Colores del artículo'],
     'pop.overlay': ['Subtitles', 'Untertitel', 'Subtítulos'],
-    'pop.line': ['Subtitles in your native language', 'Untertitel in deiner Muttersprache', 'Subtítulos en tu lengua materna'],
-    'pop.sameLang': ['This video is in {lang}, your language, so there is no second line.',
-      'Dieses Video ist in deiner Sprache ({lang}). Deshalb gibt es keine zweite Zeile.',
-      'Este vídeo está en tu idioma ({lang}), por eso no hay segunda línea.'],
     'pop.hover': ['Open when the mouse is on a word', 'Öffnen, wenn die Maus auf einem Wort ist', 'Abrir al pasar el ratón por una palabra'],
     'pop.mtWhy': ['Our dictionary in your language has the most common words. Chrome can translate the others on this computer, after one download.',
       'Unser Wörterbuch in deiner Sprache enthält die häufigsten Wörter. Die übrigen kann Chrome auf diesem Computer übersetzen, nach einem einmaligen Download.',
       'Nuestro diccionario en tu idioma tiene las palabras más comunes. Chrome puede traducir las demás en este ordenador, tras una única descarga.'],
-    'pop.lineWhy': ['For this, Chrome needs its {from} → {to} translator (about 30 MB, once).', 'Dafür braucht Chrome seinen Übersetzer {from} → {to} (etwa 30 MB, einmalig).', 'Para esto, Chrome necesita su traductor {from} → {to} (unos 30 MB, una vez).'],
-    'pop.lineGet': ['Download {from} → {to}', '{from} → {to} herunterladen', 'Descargar {from} → {to}'],
-    'pop.lineNone': ['Chrome has no {from} → {to} translator on this computer: the line stays YouTube\'s.', 'Chrome hat hier keinen Übersetzer {from} → {to}: die Zeile bleibt die von YouTube.', 'Chrome no tiene aquí un traductor {from} → {to}: la línea sigue siendo la de YouTube.'],
     'pop.mtGet': ['Download translation for {lang}', 'Übersetzung für {lang} herunterladen', 'Descargar la traducción para {lang}'],
     'pop.mtBusy': ['Downloading… {n} %. Keep this window open.', 'Wird heruntergeladen … {n} %. Lass dieses Fenster offen.', 'Descargando… {n} %. No cierres esta ventana.'],
     'pop.mtReady': ['Translation for {lang} is ready on this computer.', 'Die Übersetzung für {lang} ist auf diesem Computer bereit.', 'La traducción para {lang} está lista en este ordenador.'],
@@ -303,7 +296,6 @@
     'side.subsTip': ['Lomb subtitles on the video (off: nothing on the video, or YouTube captions if chosen in the popup)',
       'Lombs Untertitel im Video (aus: nichts im Video, oder YouTube-Untertitel, wenn im Popup gewählt)',
       'Subtítulos de Lomb en el vídeo (desactivados: nada en el vídeo, o los de YouTube si los eliges en la ventana de Lomb)'],
-    'side.secondTip': ['Subtitles in your language', 'Untertitel in deiner Sprache', 'Subtítulos en tu idioma'],
     'side.hunt': ['Hunt', 'Jagd', 'Caza'],
     'side.huntTip': ['Hunt mode: highlights words at your level', 'Jagdmodus: hebt Wörter auf deiner Stufe hervor', 'Modo caza: resalta las palabras de tu nivel'],
     'side.standard': ['Standard', 'Standard', 'Estándar'],
@@ -324,13 +316,6 @@
       'Gesehene Zeilen · angesehene Zeit · gefundene Wendungen\nListe der Wendungen: {total} Einträge ({usable} aus mehreren Wörtern, {slang} umgangssprachliche Wörter)',
       'Líneas vistas · tiempo visto · expresiones encontradas\nLista de expresiones: {total} entradas ({usable} de varias palabras, {slang} palabras coloquiales)'],
     'side.exprMissing': ['Not downloaded: {list}', 'Nicht heruntergeladen: {list}', 'Sin descargar: {list}'],
-    'side.lineNoPack': ['Lomb\'s line needs Chrome\'s {from} → {to} translator: download it in the Lomb popup. Showing YouTube\'s line.', 'Lombs Zeile braucht Chromes Übersetzer {from} → {to}: lade ihn im Lomb-Fenster herunter. Bis dahin die Zeile von YouTube.', 'La línea de Lomb necesita el traductor {from} → {to} de Chrome: descárgalo en la ventana de Lomb. Mientras, la línea de YouTube.'],
-    'side.secondFail': ['{lang} line unavailable: {why}', 'Zeile auf {lang} nicht verfügbar: {why}', 'Línea en {lang} no disponible: {why}'],
-    'side.why429': ['YouTube is limiting requests', 'YouTube begrenzt gerade die Anfragen', 'YouTube está limitando las peticiones'],
-    'side.whyEmpty': ['YouTube sent nothing', 'YouTube hat nichts geschickt', 'YouTube no envió nada'],
-    'side.whyOffline': ['no connection', 'keine Verbindung', 'sin conexión'],
-    'side.whyError': ['YouTube error {n}', 'YouTube-Fehler {n}', 'error {n} de YouTube'],
-    'side.again': [', trying again…', ', neuer Versuch …', ', reintentando…'],
     'side.savedFrom': ['Saved from {n} lines', 'Aus {n} Zeilen gespeichert', 'Guardada desde {n} líneas'],
     'side.play': ['Play this moment', 'Diese Stelle abspielen', 'Reproducir este momento'],
     'side.latestOnly': ['Show latest only', 'Nur die letzte zeigen', 'Mostrar solo la última'],
@@ -529,7 +514,7 @@
     return w ? t('tag.with', { word: w[1] }) : !x ? t('tag.form') : has('tag.' + x) ? t('tag.' + x) : x;
   }
 
-  // The user's language. Before v0.17 only the language of the second line was stored (secondLang).
+  // The user's language. Before v0.17 only secondLang was stored.
   const fromBrowser = b => { const c = String(b || '').split('-')[0].toLowerCase(); return isLang(c) ? c : 'en'; };
   const nativeOf = (settings, browser) => {
     const s = settings || {};

@@ -1,6 +1,6 @@
 // Lomb Input popup: on/off switch, settings in four sections, the way to My Words, JSONL export. (Stats: on the dashboard only, since v0.27.2.)
 // Texts in the user's language: core/i18n.js (t, tn), filled in by showTexts().
-const { t, num, langName } = LombI18n;
+const { t, num } = LombI18n;
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -22,7 +22,7 @@ function showTexts() {
   showPower();
   showOpts();
   showAsk();
-  showSameLang();
+  askVideoLang();
   showTranslator();
   render();
 }
@@ -93,18 +93,13 @@ let videoLang = null;                  // the language of the video in this tab,
 const showColors = () => { document.getElementById('colors').innerHTML = LombColors.optionsHtml(settings, levelLang().lang); };
 document.getElementById('colors').onchange = e => setOpt('colorTheme', e.target.value);
 
-// The video in this tab is in the user's language: say why there is no second line.
-function showSameLang() {
-  const p = document.getElementById('sameLang');
-  p.hidden = true;
+// The language of the video in this tab: its level and colors are shown.
+function askVideoLang() {
   chrome.tabs.query({ active: true, currentWindow: true }, tabs => {
     if (!tabs || !tabs[0]) return;
     chrome.tabs.sendMessage(tabs[0].id, { type: 'status' }, r => {
       if (chrome.runtime.lastError || !r) return;
-      if (r.audio && r.audio !== videoLang) { videoLang = r.audio; showColors(); showLevel(); showLinePack(); }
-      if (r.audio !== settings.nativeLang) return;
-      p.textContent = t('pop.sameLang', { lang: langName(r.audio) });
-      p.hidden = false;
+      if (r.audio && r.audio !== videoLang) { videoLang = r.audio; showColors(); showLevel(); }
     });
   });
 }
@@ -161,8 +156,6 @@ chrome.storage.onChanged.addListener((changes, area) => {
 
 const optOverlay = document.getElementById('optOverlay');   // Lomb's subtitles on the video
 const optSidebar = document.getElementById('optSidebar');
-const optLine = document.getElementById('optLine');       // the line in the user's language under them (only with Lomb's subtitles)
-const optSecond = document.getElementById('optSecond');
 const optHover = document.getElementById('optHover');
 const chillOn = () => LombSuggest.modeOf(settings) === 'chill';
 const overlayOn = () => settings.overlay !== false && !chillOn();
@@ -177,11 +170,6 @@ function showOpts() {
   optOverlay.disabled = optSidebar.disabled = chill;
   for (const el of [optOverlay, optSidebar]) el.closest('.sw').classList.toggle('off', chill);
   $('chillNote').hidden = !chill;
-  // Always Lomb's line (YouTube's only while Chrome's translator is missing); part of Lomb's subtitles, so only with them.
-  optSecond.checked = settings.second !== false;
-  optSecond.disabled = !overlayOn();                    // part of Lomb's subtitles: greyed out without them
-  optLine.classList.toggle('off', !overlayOn());
-  showLinePack();
   optHover.checked = settings.hoverDict !== false;
   document.body.classList.toggle('logonly', !chill && !overlayOn() && !optSidebar.checked);
 }
@@ -197,40 +185,6 @@ async function setOpts(patch) {
 const setOpt = (key, val) => setOpts({ [key]: val });
 optOverlay.onchange = () => setOpt('overlay', optOverlay.checked);
 optSidebar.onchange = () => setOpt('sidebar', optSidebar.checked);
-optSecond.onchange = () => setOpt('second', optSecond.checked);
-// Lomb's own line needs Chrome's translator from the video's language to the user's: offered here, because the download
-// needs a click. Without the video's language known (no video in this tab): German and Spanish.
-const lineBox = document.getElementById('lineMt'), lineText = document.getElementById('lineMtText'), lineGet = document.getElementById('lineMtGet');
-let lineBusy = false;
-async function showLinePack() {
-  if (lineBusy) return;
-  lineBox.hidden = true;
-  const to = settings.nativeLang;
-  if (settings.second === false || !overlayOn()) return;
-  for (const from of (videoLang ? [videoLang] : ['de', 'es']).filter(l => l !== to)) {
-    let state = 'unavailable';
-    if ('Translator' in self) try { state = await within(Translator.availability({ sourceLanguage: from, targetLanguage: to }), 5000); } catch (e) { state = 'silent'; }
-    if (state === 'available' || lineBusy) continue;
-    const names = { from: langName(from), to: langName(to) }, offer = state === 'downloadable' || state === 'downloading';
-    lineText.textContent = offer ? t('pop.lineWhy', names) : t('pop.lineNone', names);
-    lineGet.textContent = t('pop.lineGet', names); lineGet.dataset.from = from; lineGet.hidden = !offer;
-    lineBox.hidden = false;
-    return;
-  }
-}
-lineGet.onclick = async () => {
-  const from = lineGet.dataset.from, to = settings.nativeLang, busy = n => { lineText.textContent = t('pop.mtBusy', { n }); };
-  lineBusy = true; lineGet.hidden = true; busy(0);
-  try {
-    const tr = await Translator.create({ sourceLanguage: from, targetLanguage: to, monitor: m => m.addEventListener('downloadprogress', e => busy(Math.round(e.loaded * 100))) });
-    tr.destroy();
-    await chrome.storage.local.set({ lineReady: Date.now() });     // open videos try Lomb's line again (youtube.js)
-    lineBusy = false; showLinePack();
-  } catch (e) {
-    console.warn('Lomb: translator download failed', e);
-    lineBusy = false; lineText.textContent = t('pop.mtFail') + (e && e.message ? ` (${e.message})` : ''); lineGet.hidden = false;
-  }
-};
 optHover.onchange = () => setOpt('hoverDict', optHover.checked);
 
 // Flags to the Lomb team: the same answer as the question at the first flag.

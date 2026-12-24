@@ -51,7 +51,7 @@ check('no slurs at neutral words', JSON.stringify(await M.addTo(await dict.looku
 check('English: no meaning added, no translation asked', [await firstOf('de', 'en', 'Haus'), asked.length > 0], [null, true]);
 // A video in the user's own language: definitions in it, never a translation.
 const before = asked.length;
-const OWN = { de: { Haus: /Gebäude/, ging: /zu Fuß/, Wein: /Getränk/, finden: /entdecken/, Häuser: /Gebäude/, müde: /./, doch: /verneint|aber|trotzdem/, weil: /Grund/, erklärt: /erklären|deutlich|verständlich/, Frühstück: /Mahlzeit|Essen/, umdisponieren: /Planung/ },
+const OWN = { de: { Haus: /Gebäude/, ging: /zu Fuß/, Wein: /Getränk/, finden: /entdecken/, Häuser: /Gebäude/, müde: /./, doch: /verneint|aber|trotzdem/, weil: /Grund/, erklärt: /erklären|erläutern/, Frühstück: /Mahlzeit|Essen/, umdisponieren: /Planung/ },
   es: { casa: /vivir/, llegué: /lugar/, vino: /bebida/, cansado: /./, desayuno: /comida/, muy: /grado/, quiero: /deseo/ } };
 for (const [lang, list] of Object.entries(OWN)) {
   const wrong = [];

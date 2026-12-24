@@ -2,7 +2,7 @@
 // Fetches dictionary entries from English Wiktionary for the hover dictionary and the expression (idiom) list.
 // Only builds Wiktionary URLs itself (never fetches an arbitrary URL from a page).
 
-importScripts('core/i18n.js', 'core/heard.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/dict.js', 'core/reading.js', 'core/sentences.js', 'core/spoken_de.js', 'core/spoken.js', 'core/levels.js', 'core/meanings.js', 'core/my_level.js', 'core/suggest.js', 'core/reports.js', 'core/flag_send.js', 'core/exam.js');
+importScripts('core/i18n.js', 'core/heard.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/dict.js', 'core/reading.js', 'core/levels.js', 'core/meanings.js', 'core/my_level.js', 'core/suggest.js', 'core/reports.js', 'core/flag_send.js', 'core/exam.js');
 
 // Offline dictionary (dict/<lang>/, see core/dict.js): files shipped inside the extension, read on demand.
 const dict = LombDict.create(path => fetch(chrome.runtime.getURL('dict/' + path)).then(r => {
@@ -34,16 +34,14 @@ function levelOf(list, word, res) {
   return level;
 }
 // The answer to { type: 'dict' }: the lookup, the word's level, and "Did you mean…?" words when nothing was found.
-// The readings are put in order for the line by core/reading.js: ctx = { at, expr, second } from the page. The dictionary
-// gives a few more readings than are shown, so that the one the line means can come first. The translated line is in
-// the user's language: in English it is compared with the readings at once, otherwise once their meanings are there.
+// The readings are put in order for the line by core/reading.js: ctx = { at, expr } from the page. The dictionary
+// gives a few more readings than are shown, so that the one the line means can come first.
 const CANDIDATES = 5;
 async function answer(lang, word, line, ctx = {}) {
   const [found, list, to, exam] = await Promise.all([dict.lookup(lang, word, line, false, CANDIDATES, ctx.at, ctx.continues), levelsFor(lang), nativeLang(), examsFor(lang)]);
   const keep = LombDict.MAX_USES, base = { lang, word, line, at: ctx.at, expr: ctx.expr, keep };
-  const res = !found.found ? found : Object.assign({}, found, { uses: LombReading.choose(found.uses, Object.assign({}, base, to === 'en' ? { second: ctx.second, secondLang: 'en', secondMT: ctx.secondMT } : {})).uses });
+  const res = !found.found ? found : Object.assign({}, found, { uses: LombReading.choose(found.uses, base).uses });
   const out = await meanings.addTo(Object.assign({}, res, { level: levelOf(list, word, res), suggest: res.available && !res.found ? await dict.suggest(lang, word) : [] }), lang, to);
-  if (out.found && ctx.second && to !== 'en' && to !== lang) out.uses = LombReading.choose(out.uses, Object.assign({}, base, { second: ctx.second, secondLang: to, secondMT: ctx.secondMT })).uses;
   if (out.found) out.level = levelOf(list, word, out);       // of the reading that is shown first
   const tag = exam && out.level ? exam.tagOf(out.level.look) : null;
   if (tag) out.level.exam = tag;
@@ -88,32 +86,6 @@ async function openTranslator() {
   await opening;
 }
 const meanings = LombMeanings.create({ dict, translate });
-// Lomb's own translation line (the line under the subtitles; since v0.27.4 always Lomb's, YouTube's only while the translator is missing): a whole subtitle line, from the video's language to the user's.
-// Kept in memory only, never stored, like YouTube's line. -> { text } | { gone, state } (no language pack) | { error }
-// Everyday phrases are answered from Lomb's own list, and fillers and stutters left out (core/spoken.js, since v0.34.0).
-// Short forms are written out first (LombReading.spellOut: "Wiedersehen." -> "Auf Wiedersehen."), which translators get right.
-const lineCache = new Map();
-async function translatePart(text, from, to) {
-  if (!chrome.offscreen) return { gone: true, state: 'no offscreen documents' };
-  const sent = await LombReading.spellOut(from, text, w => dict.lookup(from, w, text, false, CANDIDATES)).catch(() => text);
-  await openTranslator();
-  const r = await new Promise(done => chrome.runtime.sendMessage({ type: 'mt', text: sent, from, to }, x => done(chrome.runtime.lastError ? null : x)));
-  return r || { error: 'no answer from the translator page' };
-}
-async function translateLine(text, from, to) {
-  const key = from + '|' + to + '|' + text;
-  if (lineCache.has(key)) return lineCache.get(key);
-  const got = [];
-  for (const part of LombSpoken.plan(from, to, text)) {
-    if (part.done) { got.push(part.done); continue; }
-    const r = await translatePart(part.text, from, to);
-    if (!r.text) return r;
-    got.push(r.text);
-  }
-  const out = got.length ? { text: got.join(' ') } : { error: 'nothing to translate' };
-  if (out.text) { lineCache.set(key, out); if (lineCache.size > 3000) lineCache.delete(lineCache.keys().next().value); }
-  return out;
-}
 // Suggested words of one video (spec chill-mode-and-suggested-words): its viewings and tracks, the saved, known and
 // "Not now" words, and the user's level, all from storage.
 async function suggestCount(content_id, lang) {
@@ -177,7 +149,7 @@ const runMigration = () => LombSaved.migrateSaved(chrome.storage.local)
   .then(() => { fillMeanings(); });
 chrome.runtime.onInstalled.addListener(migrate);
 // The user's language (settings.nativeLang, since v0.17). A new install starts with the browser's language and the popup asks
-// once (askLang); an update keeps the language of the second subtitle line (secondLang), which was English unless changed.
+// once (askLang); an update keeps the language chosen before v0.17 (secondLang), which was English unless changed.
 chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   const settings = (await chrome.storage.local.get('settings')).settings || {};
   if (LombI18n.isLang(settings.nativeLang)) return;
@@ -288,10 +260,6 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
   // The language was changed, a word was saved without a meaning in it, or the translator was downloaded.
   if (msg && msg.type === 'fillMeanings') { fillMeanings().then(() => sendResponse({ ok: true })); return true; }
-  if (msg && msg.type === 'mtLine' && LombI18n.LANGS[msg.from] && LombI18n.LANGS[msg.to] && msg.from !== msg.to && typeof msg.text === 'string' && msg.text.length <= 1000) {
-    translateLine(msg.text, msg.from, msg.to).then(sendResponse).catch(e => sendResponse({ error: String(e) }));
-    return true;
-  }
   if (msg && msg.type === 'mtIdle') { if (chrome.offscreen) chrome.offscreen.closeDocument().catch(() => {}); return; }
   // The meaning of one word or expression that was not looked up in the offline dictionary.
   if (msg && msg.type === 'local' && /^[a-z]{2,3}$/.test(msg.lang || '') && typeof msg.word === 'string' && msg.word.length <= 200 && typeof msg.gloss === 'string') {
@@ -300,7 +268,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
   if (msg && msg.type === 'dict' && /^[a-z]{2,3}$/.test(msg.lang || '') && typeof msg.word === 'string' && msg.word.length <= 80) {
-    const ctx = { continues: msg.continues === true, at: Number.isInteger(msg.at) && msg.at >= 0 ? msg.at : undefined, expr: typeof msg.expr === 'string' ? msg.expr.slice(0, 120) : '', second: typeof msg.second === 'string' ? msg.second.slice(0, 600) : '', secondMT: msg.secondMT === true };
+    const ctx = { continues: msg.continues === true, at: Number.isInteger(msg.at) && msg.at >= 0 ? msg.at : undefined, expr: typeof msg.expr === 'string' ? msg.expr.slice(0, 120) : '' };
     answer(msg.lang, msg.word, typeof msg.line === 'string' ? msg.line.slice(0, 600) : '', ctx)
       .then(sendResponse)
       .catch(() => sendResponse({ available: false }));

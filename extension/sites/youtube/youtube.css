@@ -25,7 +25,7 @@ html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !i
 #movie_player.ytp-autohide .lomb-ov { bottom: 24px; }
 .lomb-ov.lomb-empty, html.lomb-hide-ov .lomb-ov { display: none; }
 
-.lomb-ov-main, .lomb-ov-second {
+.lomb-ov-main {
   display: block;
   width: fit-content;
   margin: 4px auto 0;
@@ -39,10 +39,7 @@ html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !i
   user-select: text;
 }
 .lomb-ov-main { font-size: clamp(18px, 2.3vw, 34px); font-weight: 500; }
-.lomb-ov-second { font-size: clamp(14px, 1.6vw, 24px); color: #d6d6d6; }
-/* the translation of a whole long sentence, under one piece of it: smaller, to keep the video free */
-.lomb-ov-second.lomb-long { font-size: clamp(13px, 1.2vw, 20px); line-height: 1.25; }
-.lomb-ov-main:empty, .lomb-ov-second:empty { display: none; }
+.lomb-ov-main:empty { display: none; }
 
 /* ---------- transcript panel ---------- */
 .lomb-panel {

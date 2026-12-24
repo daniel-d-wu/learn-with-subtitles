@@ -37,4 +37,9 @@ check([grouped[1].from, grouped[1].to, grouped[1].s, grouped[1].e], [1, 3, 2, 8]
 const applause = cues(['Danke.', '[Applaus]', 'Weiter geht es.']);
 applause[1].e = applause[2].s = 2.3;
 check(toSentences(applause, 'de').map(c => c.t), ['Danke.', '[Applaus] Weiter geht es.']);
+// Every piece of a long sentence knows the whole sentence; a short one has none.
+const long = 'Mittlerweile gefällt es mir hier wirklich gut, weil die Leute sehr freundlich sind, aber am Anfang war es ein bisschen schwierig für mich.';
+const pieces = toSentences([{ s: 0, e: 9, t: long }, { s: 9, e: 12, t: 'Ja, das stimmt wirklich.' }], 'de');
+check(pieces.length > 2 && pieces.slice(0, -1).every(c => c.whole === long && c.t.length < long.length), true);
+check(pieces.at(-1).whole, undefined);
 console.log('Caption grouping passed');

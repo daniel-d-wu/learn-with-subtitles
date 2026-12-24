@@ -199,6 +199,12 @@ export default async function flags(
     "[...document.querySelectorAll('#tbl tbody tr')].find(r=>r.querySelector('td.ex mark')&&!r.querySelector('.flag').classList.contains('on')).querySelector('td.ex mark').textContent",
   );
   const FLAG = ROW(word) + ".querySelector('td.act .flag')";
+  // With wide fonts (Linux, Spanish headings) the table scrolls sideways and the flag is outside the window: scroll to it first.
+  const clickFlag = async () => {
+    await d.ev(FLAG + ".scrollIntoView({block:'center',inline:'nearest'})");
+    await click(FLAG, d);
+  };
+  const ASKBOX = "!document.getElementById('repAsk').hidden";
   const tabs = JSON.parse(
     await d.ev(
       "(async()=>{const out={};for(const b of document.querySelectorAll('.tabs [id^=tab-]')){b.click();await new Promise(r=>setTimeout(r,300));const rows=[...document.querySelectorAll('#tbl tbody tr,.sug-card')].filter(r=>r.offsetParent&&!r.querySelector('.empty'));out[b.id.slice(4)]=[rows.length,Math.max(0,...rows.map(r=>r.querySelectorAll('[data-flag]').length))]}document.querySelector('#tab-words').click();return JSON.stringify(out)})()",
@@ -210,7 +216,7 @@ export default async function flags(
       Object.values(tabs).every(([, n]) => n <= 1),
   );
   await until(d, "!!" + FLAG);
-  await click(FLAG, d);
+  await clickFlag();
   await until(d, "!document.getElementById('repAsk').hidden");
   const box = JSON.parse(
     await d.ev(
@@ -231,7 +237,7 @@ export default async function flags(
     ),
   );
   await d.ev("document.getElementById('repDone').click()");
-  await click(FLAG, d);
+  await clickFlag();
   check(
     "a second click takes it back, in the inbox too",
     await wait(() => !rows().some((r) => r.where === "words")),
@@ -248,16 +254,22 @@ export default async function flags(
     );
     await setSettings(pop, { nativeLang: lang });
     await until(d, `document.documentElement.lang==='${lang}'`);
-    await click(FLAG, d);
-    await until(d, "!document.getElementById('repSend').hidden");
+    await clickFlag();
+    // The box has to be open: the question in it keeps its last state while the box is closed.
     check(
       "My Words asks too, in " + name + ", and fits",
-      await d.ev(
+      await until(
+        d,
+        ASKBOX + "&&!document.getElementById('repSend').hidden",
+      ) && await d.ev(
         `document.getElementById('repSend').innerText.includes('${text}')&&document.getElementById('repAsk').getBoundingClientRect().bottom<=innerHeight`,
       ),
     );
     await d.ev("document.getElementById('repOff').click()");
-    await until(d, `!${FLAG}.classList.contains('on')`);
+    check(
+      "and the flag is taken back, in " + name,
+      await until(d, `!${FLAG}.classList.contains('on')`),
+    );
   }
 
   // What went over the line, all of it.
@@ -281,9 +293,8 @@ export default async function flags(
       await pop.ev(
         "chrome.storage.local.set({flagInbox:{on:null,asked:3,gone:[],fails:0,next:0}})",
       );
-      await click(FLAG, d);
-      await until(d, "!document.getElementById('repAsk').hidden");
-      return d.ev("document.getElementById('repSend').hidden");
+      await clickFlag();
+      return await until(d, ASKBOX) && await d.ev("document.getElementById('repSend').hidden");
     })(),
   );
 }

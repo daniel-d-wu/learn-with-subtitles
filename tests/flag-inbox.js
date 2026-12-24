@@ -181,6 +181,13 @@ export default async function flags(
   await click("document.querySelector('.lomb-ov [data-rep-off]')");
   await sleep(500);
   await playToEnd(y);
+  // Saved phrases can be a whole subtitle line: one is saved, and two flags on it still wait from an older version.
+  const PHRASE = "Das Wetter bleibt heute schön";
+  await pop.ev(
+    `(async(text)=>{const old=(where,n)=>({id:"old-phrase-flag-"+n,at:"2026-12-20T10:00:00.000Z",lang:"de",word:text,where,line:text+".",at_word:0,shown:{readings:[],meaning:"",gender:null,level:null,missing:true},vid:"v",title:"",t:1,reason:null,note:"",sent:null,ext:"0.39.1"});const r=(await chrome.storage.local.get("reports")).reports||{};for(const x of [old("phrases",1),{...old("box",2),inbox:"try"}])r[x.id]=x;await chrome.storage.local.set({reports:r,"s:de:das wetter bleibt heute schön":{rec:"saved",schema:4,lang:"de",text,cue_text:text+".",occurrences:[{t:"2026-01-03T12:00:00Z"}],last_saved:"2026-01-03T12:00:00Z",saved_on:"2026-01-03"}})})(${
+      JSON.stringify(PHRASE)
+    })`,
+  );
   const d = await tab("https://daniel-d-wu.github.io/learn-with-subtitles/");
   await until(d, "!!document.querySelector('#tbl td.act .flag')", 8000);
   // A word that was not flagged on the video; found by its text, because the table is drawn anew.
@@ -207,6 +214,10 @@ export default async function flags(
     "My Words: one flag per word, none for a sentence " + JSON.stringify(tabs),
     tabs.words[0] > 0 && tabs.words[1] === 1 &&
       Object.values(tabs).every(([, n]) => n <= 1),
+  );
+  check(
+    "My Words: a saved phrase is shown, without a flag",
+    tabs.phrases[0] === 1 && tabs.phrases[1] === 0,
   );
   await until(d, "!!" + FLAG);
   await clickFlag();
@@ -273,6 +284,11 @@ export default async function flags(
     "never the subtitle line or a piece of it",
     !/und ein Hotel|Einen Flug|"line"|"whole"|"trans"|"at_word"/.test(sent) &&
       inbox.requests.some((r) => r.method === "POST"),
+  );
+  check(
+    "never a phrase, also not one flagged before 0.40.0; it stays on the computer",
+    !/Wetter/.test(sent) &&
+      (await kept()).filter((r) => r.word === PHRASE).length === 2,
   );
   check(
     "never the video, its title, or a time",

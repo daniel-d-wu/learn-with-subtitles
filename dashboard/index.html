@@ -486,7 +486,7 @@
       const next = t(!on ? 'd.sortUp' : dir > 0 ? 'd.sortDown' : 'd.sortBack');
       return `<th data-k="${k}" class="${c || ''}${on ? ' sorted' : ''}${newest ? ' newest' : ''}"${on ? ` aria-sort="${dir > 0 ? 'ascending' : 'descending'}"` : ''}>` +
         `<button title="${esc(next)}">${esc(t(l))}<i>${on ? (dir > 0 ? '↑' : '↓') : newest ? '↓' : '↕'}</i></button></th>`;
-    }).join('') + (canReport ? `<th class="act" aria-label="${esc(t('box.report'))}"></th>` : '') + (tab !== 'words' && canEdit ? '<th class="act"></th>' : '') + '</tr>';
+    }).join('') + (flagCol(tab) ? `<th class="act" aria-label="${esc(t('box.report'))}"></th>` : '') + (tab !== 'words' && canEdit ? '<th class="act"></th>' : '') + '</tr>';
   }
 
   function rowsWords() {
@@ -575,7 +575,7 @@
         <td class="date">${esc(showDate(s.saved_on))}</td>
         <td class="ex">${highlight(s.cue_text, s.text)}${s.title ? `<br><span class="tag">${esc(s.title)}</span>` : ''}</td>${flagCell(V.tab, i, baseLang(s.lang), s.text)}` +
         (canEdit ? `<td class="act"><button class="del" data-del="${i}" title="${esc(t('deleteTip', { text: s.text }))}">✕</button></td>` : '') + `</tr>`).join('')
-        : `<tr><td colspan="${COLS[V.tab].length + (canEdit ? 1 : 0) + (canReport ? 1 : 0)}" class="empty">${esc(t(V.tab === 'phrases' ? (V.q ? 'd.noPhrases' : 'd.emptyPhrases') : V.level || V.q ? 'd.noSaved' : 'd.emptySaved'))}</td></tr>`;
+        : `<tr><td colspan="${COLS[V.tab].length + (canEdit ? 1 : 0) + (flagCol(V.tab) ? 1 : 0)}" class="empty">${esc(t(V.tab === 'phrases' ? (V.q ? 'd.noPhrases' : 'd.emptyPhrases') : V.level || V.q ? 'd.noSaved' : 'd.emptySaved'))}</td></tr>`;
       $('more').hidden = true;
     }
   }
@@ -680,12 +680,14 @@
     return flaggedMemo.keys;
   }
   function flagHtml(where, idx, lang, word) {
-    if (!canReport) return '';
+    if (!canReport || !LombReports.isWord(word)) return '';
     const on = flagged().has(flagKey(lang, word)) || justFlagged.has(flagKey(lang, word));
     return `<button class="flag${on ? ' on' : ''}" data-flag="${esc(where)}" data-i="${esc(idx)}" title="${esc(t(on ? 'box.unreport' : 'box.report'))}" aria-label="${esc(t(on ? 'box.unreport' : 'box.report'))}">⚑</button>`;
   }
-  // In the tables the flag has its own column near the end of the row. Flags are always about a word (whole sentences too: only v0.33.0 to v0.39.1).
-  const flagCell = (...a) => canReport ? `<td class="act">${flagHtml(...a)}</td>` : '';
+  // In the tables the flag has its own column near the end of the row. Flags are always about one word, so Saved phrases has none
+  // (a phrase can be a whole subtitle line; since v0.40.0).
+  const flagCol = tab => canReport && tab !== 'phrases';
+  const flagCell = (where, ...a) => flagCol(where) ? `<td class="act">${flagHtml(where, ...a)}</td>` : '';
   const wordAt = (line, word) => { const k = LombHeard.wordKey(word), i = LombHeard.words(String(line || '')).findIndex(x => LombHeard.wordKey(x) === k); return i >= 0 ? i : null; };
   // The report for a flag: what that row or card showed.
   function reportOf(where, idx) {
@@ -703,7 +705,7 @@
       shown.missing = false;                          // All words shows no meaning
       return { lang: w.lang, word: w.display, where, line: w.example, at_word: wordAt(w.example, w.display), shown, title: w.exampleTitle, t: w.sec };
     }
-    if (where !== 'saved' && where !== 'phrases') return null;
+    if (where !== 'saved') return null;
     const s = rowsSaved(where)[Number(idx)];
     if (!s) return null;
     const l = savedLevel(s), occ = (s.occurrences || []).slice(-1)[0] || {};

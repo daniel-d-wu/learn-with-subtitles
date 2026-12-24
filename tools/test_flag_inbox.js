@@ -27,6 +27,10 @@ const oldLine = { ...w, id: id(2), word: '', where: 'line', reason: 'literal', b
 check('a flagged word: exactly these fields', Object.keys(w).sort().join() === 'at,ext,format,id,lang,native,note,reason,shown,where,word', Object.keys(w).sort());
 check('never the subtitle text, the video, its title, or a time', !/secret|21:15|vid|title|"t"|before|after/i.test(JSON.stringify(w)) && !TEXT.test(JSON.stringify(w)) && w.at === '2026-12-23', w);
 check('a sentence flagged before 0.40.0 is never sent', F.outgoing(line(2), 'en') === null && !F.pending({ [id(2)]: line(2), [id(3)]: line(3, { inbox: 'try' }) }).length, null);
+const phrase = (n, more) => word(n, { word: 'Die Brücke ist lang', where: 'phrases', shown: null, note: '', ...more });
+const SAID = /Brücke ist/;
+check('a phrase is never sent, wherever it was flagged (found by qa, PR #56)', ['phrases', 'saved', 'box', 'words', 'suggested'].every(where => F.outgoing(phrase(2, { where }), 'en') === null) && F.outgoing(phrase(2, { word: 'Die\u00a0Brücke' }), 'en') === null && !F.pending({ [id(2)]: phrase(2), [id(3)]: phrase(3, { inbox: 'try' }) }).length, null);
+check('a single word is, also with a hyphen or a space around it', ['Brücke', 'E-Mail', ' Brücke ', "geht's"].every(x => F.outgoing(word(2, { word: x }), 'en')), null);
 check('the inbox accepts it, and what older versions send', valid(w) && valid(oldWord) && valid(oldLine), null);
 check('every report make() lets through is accepted', [word(3, { note: 'n'.repeat(9000), line: 'x'.repeat(9000), shown: null, reason: null }), word(5, { where: 'suggested', at_word: null })].every(r => valid(F.outgoing(r, 'de'))), null);
 
@@ -44,6 +48,7 @@ await ask(env, 'DELETE', '/v1/flags/' + id(1)); await ask(env, 'POST', '/v1/flag
 check('an older version: the flag is kept, its text thrown away', rows().length === 1 && JSON.parse(rows()[0].data).word === 'Brücke' && !TEXT.test(rows()[0].data), rows());
 const sentence = await ask(env, 'POST', '/v1/flags', oldLine);
 check('an older version\'s sentence: accepted, so that it is not sent again, and not kept', sentence.status === 200 && rows().length === 1, rows());
+for (const where of ['phrases', 'box', 'saved']) { const r = await ask(env, 'POST', '/v1/flags', { ...oldWord, id: id(6), where, word: 'Die Brücke ist lang' }); check('an older version\'s phrase (' + where + '): accepted and not kept', r.status === 200 && rows().length === 1 && !SAID.test(JSON.stringify(rows())), rows()); }
 const wrong = { 'a field too many': { ...w, vid: 'x' }, 'a field too many inside': { ...w, shown: { ...w.shown, x: 1 } }, 'too long': { ...w, note: 'n'.repeat(1001) }, 'no word': { ...w, word: ' ' }, 'a time': { ...w, at: '2026-12-23T10:00:00Z' },
   'another format': { ...w, format: 2 }, 'no format': { ...w, format: undefined }, 'a reason of a sentence': { ...w, reason: 'literal' }, 'an odd id': { ...w, id: "x' OR 1=1 --xxxxxxxx" }, 'a short id': { ...w, id: 'abc123' }, 'six readings': { ...w, shown: { ...w.shown, readings: Array(6).fill(w.shown.readings[0]) } },
   'a list': [w], 'null': null, 'not JSON': '{', 'nothing': '', 'huge': 'x'.repeat(50000), 'proto': '{"__proto__":{"format":1}}' };
@@ -89,11 +94,11 @@ await ask(env, 'POST', '/v1/flags', { ...w, id: id(8) }); await ask(env, 'DELETE
 check('and with it when the flag is taken back', !(await get(reader(env), { ...after, flags: { ...after.flags, [id(8)]: { ...oldWord, id: id(8) } } })).flags[id(8)], null);
 // remove_text.sql, once, on what was stored before
 const full = await localEnv(KEY);
-for (const f of [oldWord, oldLine, { ...oldWord, id: id(5), line: 'x' }]) await full.DB.prepare('INSERT INTO flags (id, received, changed, data) VALUES (?, ?, ?, ?)').bind(f.id, days(0), days(0), JSON.stringify(f)).run();
+for (const f of [oldWord, oldLine, { ...oldWord, id: id(5), line: 'x' }, { ...oldWord, id: id(6), where: 'phrases', word: 'Die Brücke ist lang' }, { ...oldWord, id: id(7), word: 'Die\u00a0Brücke' }, { ...oldWord, id: id(8), word: ' E-Mail ' }]) await full.DB.prepare('INSERT INTO flags (id, received, changed, data) VALUES (?, ?, ?, ?)').bind(f.id, days(0), days(0), JSON.stringify(f)).run();
 const had = TEXT.test(JSON.stringify(full.rows('SELECT data FROM flags')));
 full.exec(await Deno.readTextFile(new URL('../server/flag-inbox/remove_text.sql', import.meta.url)));
 const left = full.rows('SELECT id, data FROM flags ORDER BY id');
-check('remove_text.sql: words stay without their text, sentences go', had && left.map(x => x.id).join() === [id(1), id(5)].join() && !TEXT.test(JSON.stringify(left)) && left.every(x => valid(JSON.parse(x.data))) && full.rows('SELECT id FROM gone').map(x => x.id).join() === id(2), left);
+check('remove_text.sql: words stay without their text, sentences go', had && left.map(x => x.id).join() === [id(1), id(5), id(8)].join() && !TEXT.test(JSON.stringify(left)) && left.every(x => valid(JSON.parse(x.data))) && full.rows('SELECT id FROM gone ORDER BY id').map(x => x.id).join() === [id(2), id(6), id(7)].join(), left);
 check('a copy older than 30 days is fetched anew', sinceOf({ today: days(31) }) === '' && sinceOf({ today: days(29) }) === days(29) && sinceOf(null) === '', null);
 const stale = await get(reader(env), { today: days(40), flags: { [id(77)]: { id: id(77) } } });
 check('and what is no longer there goes', !stale.flags[id(77)] && Object.keys(stale.flags).length === 3, Object.keys(stale.flags));
@@ -123,9 +128,9 @@ x.inbox = F.forget(x.inbox, [x.map[id(1)]]); x.map = R.remove(x.map, id(1)); awa
 check('unflagged: deleted there too', x.env.rows('SELECT id FROM flags').length === 1 && !x.inbox.gone.length, x.sent);
 check('a flag that never went out needs no deletion', !F.forget({}, [word(9)]).gone.length, null);
 // flags kept by an older version, still waiting
-x = lomb({ on: true }, { [id(1)]: word(1, { ext: '0.39.1' }), [id(2)]: line(2), [id(3)]: { ...word(3), inbox: 'try' } }); x.env = await localEnv(KEY); const bodies = [];
+x = lomb({ on: true }, { [id(1)]: word(1, { ext: '0.39.1' }), [id(2)]: line(2), [id(3)]: { ...word(3), inbox: 'try' }, [id(4)]: phrase(4), [id(5)]: phrase(5, { where: 'box', inbox: 'try' }) }); x.env = await localEnv(KEY); const bodies = [];
 x.net = (url, o) => { bodies.push(o.body); return worker.fetch(new Request(url, { method: o.method, body: o.body }), x.env); }; await x.s.run();
-check('waiting since an older version: words go without their text, the sentence stays here as it was', bodies.length === 2 && !TEXT.test(bodies.join()) && !x.map[id(2)].inbox && x.map[id(2)].line === 'Das ist mir Wurst.' && x.map[id(1)].line === 'Die Brücke ist lang.', bodies);
+check('waiting since an older version: words go without their text, the sentence stays here as it was', bodies.length === 2 && !TEXT.test(bodies.join()) && !x.map[id(4)].inbox && x.map[id(4)].word === 'Die Brücke ist lang' && !x.map[id(2)].inbox && x.map[id(2)].line === 'Das ist mir Wurst.' && x.map[id(1)].line === 'Die Brücke ist lang.', bodies);
 x.inbox = F.forget(x.inbox, [line(9, { inbox: 'done' })]); await x.s.run();
 check('a sentence an older version sent can still be deleted there', x.sent.at(-1) === 'DELETE ' + id(9), x.sent);
 // offline

@@ -21,6 +21,8 @@
   const MAX = 500, NOTE = 1000;
   const WHERE = ['box', 'suggested', 'saved', 'phrases', 'words'];
   const REASONS = ['definition', 'no_definition', 'not_word', 'other'];
+  // Only a single word can be flagged and sent (since v0.40.0): a saved phrase or a selection can be a whole subtitle line.
+  const isWord = x => typeof x === 'string' && !!x.trim() && !/\s/.test(x.trim());
   const reasonOf = x => REASONS.includes(x) ? x : null;
   const str = (s, n) => typeof s === 'string' ? s.slice(0, n) : '';
   const strOrNull = (s, n) => typeof s === 'string' && s ? s.slice(0, n) : null;
@@ -93,5 +95,5 @@
   const ofWord = (map, lang, word) => list(map).filter(r => r.lang === lang && same(r.word, word));
   const inLine = (map, lang, word, vid, line) => ofWord(map, lang, word).find(r => r.where === 'box' && r.vid === vid && r.line === str(line, 600)) || null;
 
-  g.LombReports = { MAX, WHERE, REASONS, setReason, ofWord, inLine, shownOf, shownOfFields, make, add, setNote, remove, markSent, list, lines };
+  g.LombReports = { MAX, WHERE, REASONS, isWord, setReason, ofWord, inLine, shownOf, shownOfFields, make, add, setNote, remove, markSent, list, lines };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

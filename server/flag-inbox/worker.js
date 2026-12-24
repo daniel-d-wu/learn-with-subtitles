@@ -5,7 +5,7 @@
 //   POST   /v1/handled        read key: { ids, version } were looked at (version: where it is fixed, or '').
 // Once a day it deletes flags 90 days after they were handled, and any flag after a year.
 // No subtitle text is kept (since 2026-12-24). Lomb before 0.40.0 still sends it: its flags are accepted and the text is thrown away. Of
-// a flagged sentence (also only before 0.40.0) nothing would be left, so it is accepted and not stored.
+// a flagged sentence or phrase (also only before 0.40.0) nothing would be left, so it is accepted and not stored.
 // This file is public. It keeps no internet address, no time of day and writes no logs. A flag it does not know the form of is refused.
 const REASONS = ['definition', 'no_definition', 'not_word', 'other'], LINE_REASONS = ['literal', 'translation', 'caption', 'other'];
 const WHERE = ['box', 'line', 'suggested', 'saved', 'phrases', 'words'];
@@ -29,7 +29,7 @@ const LINE = object({ ...ALL, word: x => x === '', reason: orNull(x => LINE_REAS
   whole: optional(text(600)), trans: optional(text(1000)) });
 export const valid = f => !!f && typeof f === 'object' && (f.where === 'line' ? LINE(f) : WORD(f));
 // What is stored of a flag, or null.
-const kept = ({ line, at_word, ...f }) => f.where === 'line' ? null : f;
+const kept = ({ line, at_word, ...f }) => f.where === 'line' || /\s/.test(f.word.trim()) ? null : f;
 
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'POST, DELETE', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' };
 const answer = (status, body, more) => new Response(body === undefined ? null : JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...more } });

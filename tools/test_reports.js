@@ -63,6 +63,8 @@ const said = { id: 'rep-line01', at: '2026-12-20T10:00:00.000Z', lang: 'de', wor
 const withLine = R.add({ [said.id]: said }, rep);
 check('line: an old one stays, goes into the export, and is no word', withLine[said.id] === said && R.lines(withLine).some(r => r.trans === said.trans && r.reason === 'literal') && !R.ofWord(withLine, 'de', 'Wurst').length, withLine);
 
+check('isWord', ['Haus', 'E-Mail', ' Haus '].every(R.isWord) && !['Das Haus', 'Das\u00a0Haus', 'a\nb', '', ' ', null].some(R.isWord), null);
+
 // the lines of the export file
 const lines = R.lines(map);
 check('lines: every report, newest first, marked as reports', lines.length === 2 && lines[0].id === 'rep-000004' && lines.every(r => r.rec === 'report') && !map['rep-000004'].rec, lines);

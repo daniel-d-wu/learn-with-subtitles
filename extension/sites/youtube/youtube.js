@@ -1944,6 +1944,7 @@
     const btn = root.querySelector('.lomb-flag'); if (!btn) return;
     const on = !!reportFor(o), label = tr(on ? 'box.unreport' : 'box.report');
     btn.classList.toggle('on', on); btn.title = label; btn.setAttribute('aria-label', label);
+    btn.style.display = on || LombReports.isWord(o.text) ? '' : 'none';           // a phrase has no flag; one flagged before v0.40.0 can be taken back
   }
   const sendReport = msg => new Promise(done => chrome.runtime.sendMessage(Object.assign({ type: 'report' }, msg), x => done(chrome.runtime.lastError ? null : x)));
   // The box under the button row (one at a time).

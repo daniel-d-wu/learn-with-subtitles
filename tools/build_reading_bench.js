@@ -2,7 +2,7 @@
 //
 // Every example sentence in Wiktionary belongs to one meaning of one word, and marks the word in it (bold). So it says
 // which reading of the word is meant in that sentence: the headword and its part of speech (and gender, for nouns).
-// Most examples also have an English translation, which stands in for the second subtitle line.
+// Most examples also have an English translation, which is not used any more (until v0.40.0 it stood in for the translated line).
 //
 // Input: the kaikki.org extract of the English Wiktionary for the language (the same file as tools/build_dict_de.js).
 // Output: one JSON line per example: { tok, line, en, w, pos, g?, alt? }

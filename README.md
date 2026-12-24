@@ -33,9 +33,9 @@ No build step is required. To update, replace the files in the same location, cl
 
 1. **Pick a German video with German captions.** Start with a topic you know well enough to follow even if you miss a few words.
 2. **Choose your language and your German level.** Your language controls the interface and the meanings you see. Your level helps Lomb choose which words to highlight or suggest. You can change it later.
-3. **Start in Standard mode.** Follow the subtitles on the video or read ahead in the synced sidebar. Turn on **Subtitles in your native language** if you want a second line to check your understanding.
+3. **Start in Standard mode.** Follow the subtitles on the video or read ahead in the synced sidebar.
 4. **Pause on one useful sentence.** Click a word to see its meaning, base form, and frequency. You can also enable lookup on hover. Save a word or expression you’d like to recognize next time.
-5. **Listen again.** Press **S** to replay the line. Try it once without looking at the translation.
+5. **Listen again.** Press **S** to replay the line. Try it once without looking at the subtitles.
 
 For a German-only session, choose German as **Your language** to see German definitions where available. Lomb uses built-in dictionaries and can use Chrome’s on-device translation when a meaning is missing. Chrome may need to download a language pack first.
 

@@ -4,8 +4,8 @@
 //   track, which follows the audio) and tags everything with it. Any language.
 // - Receives that language's subtitle file (captured by page_hook.js) and turns
 //   it into cues. Translated tracks are never stored.
-// - Draws its own subtitles over the video (spoken-language line + optional
-//   translation line) and a transcript panel next to the video.
+// - Draws its own subtitles over the video (the spoken language only) and a
+//   transcript panel next to the video.
 // - Logs exposure: which ranges of the video actually played (paused time,
 //   seeks and ads excluded). Audio-only counts.
 // - A global on/off switch (popup) stops everything: no overlay, no logging.
@@ -15,8 +15,7 @@
 //   t:youtube:<vid>:<lang>:<kind>  track record (full cue list, stored once per video)
 //   settings                       on/off and display toggles, nativeLang (the user's language)
 //
-// Texts: LombI18n.t(key) in the user's language, see core/i18n.js. The line under the subtitles is YouTube's
-// translation into the same language.
+// Texts: LombI18n.t(key) in the user's language, see core/i18n.js.
 
 (() => {
   // Lomb was updated or reloaded and is put into this open tab again (background.js): the old copy must leave first, see retire().
@@ -60,8 +59,8 @@
 
   // ---------- settings ----------
   const settings = {
-    enabled: true, overlay: true, sidebar: true, second: true, autopause: false,   // second: the line in the user's language, always Lomb's (since v0.27.4; YouTube's only while Chrome's translator is missing)
-    nativeLang: LombI18n.fromBrowser(navigator.language),   // the user's language: interface and the second line
+    enabled: true, overlay: true, sidebar: true, autopause: false,   // an old `second` (the translated line, until v0.40.0) is ignored
+    nativeLang: LombI18n.fromBrowser(navigator.language),   // the user's language: interface and meanings
     hoverDict: true,      // hover a word in the overlay: pause + definition
     colorTheme: 'gender', // colors of nouns: 'gender' | 'none' ('custom' is reserved), see core/colors.js
     panelFloat: null,     // null = docked in YouTube's right column; {x, y, w, h} = floating
@@ -103,11 +102,6 @@
 
   // React live to the popup's on/off switch (and other setting changes).
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && changes.lineReady) {        // the translator for Lomb's line was just downloaded in the popup
-      lineGone = '';
-      for (const [k, v] of lineTr) if (v === false) lineTr.delete(k);
-      renderPanelHeader();
-    }
     if (area !== 'local' || !changes.settings) return;
     const wasOn = settings.enabled, wasLang = settings.nativeLang;
     const wasHunt = mode() + '|' + JSON.stringify(settings.myLevel || {});
@@ -115,17 +109,16 @@
     LombMyLevel.set(settings.myLevel);
     if (mode() + '|' + JSON.stringify(settings.myLevel || {}) !== wasHunt) huntChanged();
     if (settings.nativeLang !== wasLang) changeLang();
-    if (settings.nativeLang !== wasLang) { lineGone = ''; dictCache.clear(); renderPanelHeader(); }
+    if (settings.nativeLang !== wasLang) { dictCache.clear(); renderPanelHeader(); }
     if (wasOn && !settings.enabled) startVideo(null);       // save, then switch everything off
     if (!wasOn && settings.enabled) S.vid = undefined;      // next tick starts fresh
     if (wantsTrack() && !S.track) S.enableTries = 0;        // UI turned back on: load the track
     applySettings();
   });
 
-  // The user picked another language: load the second line again in it, and redraw every text.
+  // The user picked another language: redraw every text.
   function changeLang() {
     LombI18n.setLang(settings.nativeLang);
-    S.second = []; S.sec = { tries: 0, next: 0, id: 0, fail: 0 };
     ovText = null;
     dictCache.clear(); phraseCache.clear();      // meanings are looked up in the user's language
     closeHover(); closeSideTip();
@@ -146,7 +139,7 @@
     if (panelSel && panelSel.querySelector('.lomb-def-more:not([hidden])')) { S.selRes = r; return true; }      // "More" is open: do not close it
     S.selRes = r; renderSelBox(r); return true;
   });
-  // The popup asks what is spoken in this tab's video (to explain why there may be no second line).
+  // The popup asks what is spoken in this tab's video (whose level and colors to show).
   if (chrome.runtime.onMessage) chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     if (msg && msg.type === 'status') reply({ audio: currentVid() ? S.audio : null });
   });
@@ -166,8 +159,6 @@
     raw: [],              // [{s, e, t}] the track's lines as YouTube splits them (stored as is)
     cues: [],             // [{s, e, t}] lines shown: raw, or joined into sentences (see rebuildCues)
     joined: false,        // cues are sentences (not raw lines)
-    second: [],           // translation cues, display only (never stored)
-    sec: { tries: 0, next: 0, id: 0, fail: 0 },   // loading of the translation (see loadSecond)
     seen: new Set(),      // indices of cues overlapped by a watched range
     curIdx: -1,
     apArm: -1, apDone: -1,
@@ -263,8 +254,7 @@
     if (e.source !== window || !e.data || !e.data[TAG]) return;
     if (!settings.enabled) return;
     const d = e.data;
-    if (d.type === 'fetched' && d.id === S.sec.id) onSecondAnswer(d);
-    else if (d.type === 'timedtext' || (d.type === 'fetched' && d.status === 200)) onTimedText(d.url, d.body);
+    if (d.type === 'timedtext' || (d.type === 'fetched' && d.status === 200)) onTimedText(d.url, d.body);
     if (d.type === 'tracks' && d.vid === S.vid) onTracks(d);
   });
 
@@ -293,20 +283,12 @@
     const q = u.searchParams;
     const vid = q.get('v');
     const lang = q.get('lang') || '';
-    const tlang = q.get('tlang');
     const kind = q.get('kind') === 'asr' ? 'asr' : 'manual';
     if (!vid || vid !== S.vid || !body) return;
 
+    if (q.get('tlang')) return;             // YouTube's machine translation, chosen in the player
     if (!S.audio) {                         // language not known yet: keep for later
-      if (!tlang) S.pending[lang + '|' + kind] = { url, body };
-      return;
-    }
-    // Translation of the spoken-language track: second line only, never stored.
-    if (tlang) {
-      if (tlang === settings.nativeLang && base(lang) === S.audio) {
-        const cues = parseAny(body, kind === 'asr');
-        if (cues.length) { S.second = cues; S.sec.fail = 0; ovText = null; renderPanelHeader(); }
-      }
+      S.pending[lang + '|' + kind] = { url, body };
       return;
     }
     if (base(lang) !== S.audio) return;     // other-language subtitles = translations
@@ -324,7 +306,6 @@
 
     S.track = { lang, kind, name: q.get('name') || '' };
     S.trackUrl = u.href;
-    S.second = []; S.sec = { tries: 0, next: 0, id: 0, fail: 0 };   // loaded by the main loop (loadSecond)
     S.raw = cues;
     if (S.exp) {
       S.exp.text_source = 'live_track';
@@ -351,110 +332,6 @@
     renderPanelList();
     markExpressions();
     askLevels();
-  }
-
-  // Translation line for display line i. With full sentences, it is every translated YouTube line whose
-  // middle falls inside the sentence (the translation track has YouTube's line timings), joined.
-  function secondText(i, t) {
-    if (lombLineOn()) {                          // Lomb's own line: '' while it is being translated, YouTube's if that fails
-      const c = S.cues[i], v = c && c.t ? lombLine(i) : '';
-      if (typeof v === 'string') return v;
-      if (v === null) return '';
-    }
-    if (!S.second.length) return '';
-    if (!S.joined) { const j = cueAt(S.second, t); return j >= 0 ? S.second[j].t : ''; }
-    const c = S.cues[i];
-    if (!c) return '';
-    if (c.secFor !== S.second) {
-      let hits = S.second.filter(x => { const m = (x.s + x.e) / 2; return m >= c.s && m < c.e; });
-      if (!hits.length) {                       // a short piece of a longer line: the line it overlaps most
-        let best = null, most = 0;
-        for (const x of S.second) {
-          const o = Math.min(x.e, c.e) - Math.max(x.s, c.s);
-          if (o > most) { most = o; best = x; }
-        }
-        if (best) hits = [best];
-      }
-      c.sec = hits.map(x => x.t).join(' ');
-      c.secFor = S.second;
-    }
-    return c.sec;
-  }
-
-  // Load the translation: the spoken-language track's URL + tlang. Called by the main loop, so it also
-  // starts when the line is switched on later. YouTube sometimes refuses translations for a while
-  // (status 429, too many requests), so a failed request is repeated after these waits, then given up
-  // until the user presses Retry in the sidebar.
-  const SECOND_WAIT_MS = [5000, 15000, 30000, 60000, 120000, 0];
-  function loadSecond() {
-    const x = S.sec;
-    if (!settings.second || !ovOn() || S.second.length || !S.trackUrl || !S.audio ||
-        settings.nativeLang === S.audio) return;
-    if (x.tries >= SECOND_WAIT_MS.length || Date.now() < x.next) return;
-    x.next = Date.now() + SECOND_WAIT_MS[x.tries++];
-    const t = new URL(S.trackUrl);
-    t.searchParams.set('tlang', settings.nativeLang);
-    t.searchParams.set('fmt', 'json3');
-    sendPage({ type: 'fetch', id: (x.id = ++S.fetchId), url: t.href });
-  }
-
-  function onSecondAnswer(d) {
-    if (d.status === 200) onTimedText(d.url, d.body);
-    if (S.second.length) return;
-    S.sec.fail = d.status === 200 ? -1 : d.status || -2;      // -1: empty answer, -2: no connection
-    console.warn('[Lomb] translation line failed, status', d.status, 'try', S.sec.tries);
-    renderPanelHeader();
-  }
-
-  function retrySecond() {
-    S.sec = { tries: 0, next: 0, id: 0, fail: 0 };
-    loadSecond();
-    renderPanelHeader();
-  }
-
-  // Lomb's own translation line (popup: "Line in your native language"; old setting lineBy ignored since v0.27.4): each line as Lomb shows it, translated whole by
-  // Chrome's on-device translator (background.js translateLine), so the translator sees the sentence and not YouTube's
-  // pieces ("Wiedersehen." alone = "Reunion."). A piece of a long sentence shows the translation of the whole sentence (since
-  // v0.34.0). In memory only; the next two sentences are asked ahead.
-  const lineTr = new Map();                     // 'from|to|text' -> text | null (asked) | false (failed)
-  let lineGone = '';                            // the language pack is missing: YouTube's line, and the sidebar says why
-  const lombLineOn = () => !lineGone && settings.second && ovOn() && S.audio && settings.nativeLang !== S.audio;
-  const lineKey = text => S.audio + '|' + settings.nativeLang + '|' + text;
-  const sentenceOf = c => c.whole || c.t;
-  function lombLine(i) {
-    const seen = new Set();
-    for (let j = i; j < S.cues.length && seen.size < 3; j++) if (S.cues[j].t && !seen.has(sentenceOf(S.cues[j]))) { seen.add(sentenceOf(S.cues[j])); askLine(j); }
-    const v = lineTr.get(lineKey(sentenceOf(S.cues[i])));
-    return v === undefined ? null : v;
-  }
-  function askLine(j) {
-    const c = S.cues[j];
-    if (!c || !c.t || lineGone) return;
-    const k = lineKey(sentenceOf(c));
-    if (lineTr.has(k)) return;
-    lineTr.set(k, null);
-    try {
-      chrome.runtime.sendMessage({ type: 'mtLine', text: sentenceOf(c).replace(/\s+/g, ' ').trim(), from: S.audio, to: settings.nativeLang }, r => {
-        if (chrome.runtime.lastError || !r || !r.text) {
-          lineTr.set(k, false);
-          if (r && r.gone && !lineGone) { lineGone = r.state || 'missing'; renderPanelHeader(); }
-          if (r && r.error) console.warn('[Lomb] line translation failed:', r.error);
-          return;
-        }
-        lineTr.set(k, r.text);
-      });
-    } catch (e) { lineTr.set(k, false); }      // extension reloaded: this page's copy is stale
-  }
-
-  // Sidebar message while the translation line is on but could not be loaded.
-  function secondWarning() {
-    if (lineGone && settings.second && ovOn())
-      return `<div class="lomb-warn">⚠ ${esc(tr('side.lineNoPack', { from: langName(S.audio), to: langName(settings.nativeLang) }))}</div>`;
-    const f = S.sec.fail;
-    if (!f || S.second.length || !settings.second || !ovOn()) return '';
-    const why = f === 429 ? tr('side.why429') : f === -1 ? tr('side.whyEmpty') : f === -2 ? tr('side.whyOffline') : tr('side.whyError', { n: f });
-    const more = S.sec.tries < SECOND_WAIT_MS.length ? tr('side.again') : '';
-    return `<div class="lomb-warn">⚠ ${esc(tr('side.secondFail', { lang: langName(settings.nativeLang), why }) + more)} <button class="lomb-icon" data-act="retrysecond">${esc(tr('side.retry'))}</button></div>`;
   }
 
   function saveTrack(vid, track, cues) {
@@ -544,8 +421,7 @@
     S.rec = S.exp && LombHeard.recorder(S.exp.plays);
     S.cur = null; S.lastVt = null; S.lastWall = null;
     S.audio = null; S.langStatus = ''; S.lastTracks = []; S.chosen = null; S.pending = {};
-    S.track = null; S.trackUrl = null; S.raw = []; S.cues = []; S.joined = false; S.second = []; S.seen = new Set();
-    S.sec = { tries: 0, next: 0, id: 0, fail: 0 };
+    S.track = null; S.trackUrl = null; S.raw = []; S.cues = []; S.joined = false; S.seen = new Set();
     S.sel = null; S.selEl = null; S.selRes = null; S.selSeq++; S.selPaused = false; S.expr = null; S.exprList = null; S.slang = null;
     S.curIdx = -1; S.apArm = -1; S.apDone = -1; S.enableTries = 0; S.nextEnable = 0;
     dropPicks(false);                           // picks point at lines of the old video
@@ -618,7 +494,7 @@
   }
 
   // ---------- UI on / off ----------
-  let overlay, ovMain, ovSecond, panel, panelHead, panelList, panelSel, panelSaved, panelRows = [];
+  let overlay, ovMain, panel, panelHead, panelList, panelSel, panelSaved, panelRows = [];
 
   function setActive(v) {
     S.active = v;
@@ -713,8 +589,7 @@
     overlay = document.createElement('div');
     overlay.className = 'lomb-ov';
     ovMain = document.createElement('div'); ovMain.className = 'lomb-ov-main';
-    ovSecond = document.createElement('div'); ovSecond.className = 'lomb-ov-second';
-    overlay.append(ovMain, ovSecond);
+    overlay.append(ovMain);
     p.appendChild(overlay);
     ovText = null;
     hookHover(overlay);
@@ -752,7 +627,7 @@
     if (last < text.length) ovMain.append(text.slice(last));
   }
 
-  function setOverlay(main, second, cueIdx) {
+  function setOverlay(main, cueIdx) {
     if (!overlay) return;
     if (hover.open) return;                   // keep the line steady while a definition is open
     const exprs = cueIdx >= 0 && S.expr ? S.expr[cueIdx] : null;
@@ -764,9 +639,7 @@
         if (pick.tip) placeTip(pickAnchor(), pick.tip);
       }
     }
-    const sec = settings.second ? second : '';
-    if (ovSecond.textContent !== sec) { ovSecond.textContent = sec; ovSecond.classList.toggle('lomb-long', sec.length > 110); }
-    overlay.classList.toggle('lomb-empty', !main && !sec);
+    overlay.classList.toggle('lomb-empty', !main);
   }
 
   // ---------- hover dictionary ----------
@@ -1184,11 +1057,11 @@
   // Look a word up: the offline dictionary first (core/dict.js, in the background worker; instant), live
   // Wiktionary when the language has no offline dictionary or the word is not in it.
   // line: the subtitle line the word is in (for "Ich halte mich ran." -> ranhalten).
-  // ctx: for the reading chooser (core/reading.js, run in the background): { at, expr, second }, see ctxOf().
+  // ctx: for the reading chooser (core/reading.js, run in the background): { at, expr }, see ctxOf().
   // res: { found, term, groups, lemma, lemmaGroups, useLemma, formLine, formTag, short, uses? }
   //   uses (offline only): [{ word, pos, gloss, senses, base?, tag?, parts? }], one line each in the boxes
   async function lookup(word, lang, line, ctx = {}) {
-    const key = 'off|' + !!ctx.continues + '|' + lang + '|' + word + '|' + (line || '') + '|' + (ctx.at ?? '') + '|' + (ctx.expr || '') + '|' + (ctx.second || '');
+    const key = 'off|' + !!ctx.continues + '|' + lang + '|' + word + '|' + (line || '') + '|' + (ctx.at ?? '') + '|' + (ctx.expr || '');
     if (dictCache.has(key)) return dictCache.get(key);
     const off = await offlineLookup(word, lang, line, ctx);
     const res = off && off.found ? fromOffline(off) : Object.assign({}, await lookupLive(word, lang));
@@ -1228,9 +1101,8 @@
   const localOf = x => x && x.local && x.local.lang === settings.nativeLang ? x.local : null;
   // A reading (or a live lookup) as a record core/saved.js can show: with its meaning in the user's language.
   const shownAs = u => ({ parts: u.parts, base: u.base, short_gloss: u.gloss || u.short || '', gloss: LombSaved.isLiteral(u) ? LombSaved.partsFull(u.parts) : '', meanings: localOf(u) ? { [u.local.lang]: u.local } : null });
-  // What the reading chooser needs from the page: which word of the line it is (as the line is split into words), the
-  // expression around it, and the line's translation (the second subtitle line, if it is loaded).
-  const secondOf = i => i >= 0 && S.cues[i] && S.second.length ? secondText(i, (S.cues[i].s + S.cues[i].e) / 2) : '';
+  // What the reading chooser needs from the page: which word of the line it is (as the line is split into words), and the
+  // expression around it.
   // A line break can put a preposition at the end of a row, e.g. "kommt aus / Berlin".
   // Send only a continuation bit, not the next line, and distinguish it in the cache.
   function continuesAt(i) {
@@ -1239,11 +1111,11 @@
     if (cue.whole && cue.whole === next.whole) return true;
     return next.s - cue.e <= 2 && !/^\s*(?:\[|♪|♫|[-–—]|(?:und|aber|oder|denn|sondern)\s)/iu.test(next.t);
   }
-  const ctxOf = (span, cueIdx, exprEl) => ({ continues: continuesAt(cueIdx), at: Number(span.dataset.wi), expr: exprEl && exprEl.isConnected ? exprEl.dataset.title || '' : '', second: secondOf(cueIdx) });
+  const ctxOf = (span, cueIdx, exprEl) => ({ continues: continuesAt(cueIdx), at: Number(span.dataset.wi), expr: exprEl && exprEl.isConnected ? exprEl.dataset.title || '' : '' });
   const offlineLookup = (word, lang, line, ctx = {}) => new Promise(done => {
     if (!lang) { done(null); return; }
     try {
-      chrome.runtime.sendMessage({ type: 'dict', lang, word, continues: !!ctx.continues, line: line || '', at: Number.isInteger(ctx.at) ? ctx.at : null, expr: ctx.expr || '', second: ctx.second || '', secondMT: !!ctx.second }, r => {   // the second line is YouTube's machine translation
+      chrome.runtime.sendMessage({ type: 'dict', lang, word, continues: !!ctx.continues, line: line || '', at: Number.isInteger(ctx.at) ? ctx.at : null, expr: ctx.expr || '' }, r => {
         if (chrome.runtime.lastError) { done(null); return; }
         done(r || null);
       });
@@ -2159,7 +2031,6 @@
       if (act) {
         if (act.dataset.act === 'dock') { settings.panelFloat = null; saveSettings(); ensurePanel(); renderPanelHeader(); }
         if (act.dataset.act === 'hide') { settings.sidebar = false; saveSettings(); applySettings(); }
-        if (act.dataset.act === 'retrysecond') retrySecond();
         if (act.dataset.act === 'retryexpr') {
           const ix = idiomIndex.get(S.audio);
           if (ix) ix.failedAt = 0;
@@ -2171,7 +2042,6 @@
       if (!b) return;
       settings[b.dataset.toggle] = !settings[b.dataset.toggle];
       saveSettings(); applySettings();
-      if (b.dataset.toggle === 'second' && settings.second && !S.second.length) retrySecond();
     });
     panelHead.addEventListener('click', e => {
       const b = e.target.closest('[data-mode]');
@@ -2267,7 +2137,6 @@
     const watched = ranges.reduce((a, r) => a + (r[1] - r[0]), 0);
     const nExpr = S.expr ? S.expr.reduce((a, x) => a + x.length, 0) : 0;
     const trackLabel = S.track ? langName(S.audio) + (S.track.kind === 'asr' ? ' · ' + tr('side.auto') : '') + (S.joined ? ' · ' + tr('side.sentences') : '') : tr('side.loading');
-    const secondLabel = settings.nativeLang.toUpperCase();
     const btn = (key, label, tip) =>
       `<button class="lomb-btn${settings[key] ? ' on' : ''}" data-toggle="${key}" title="${esc(tr(tip))}">${esc(label)}</button>`;
     panelHead.innerHTML =
@@ -2281,11 +2150,10 @@
         `<span class="lomb-stats" title="${esc(exprStatus())}">` +
           (n ? `${seen}/${n} · ${pct}%` : '') + ` · ${fmtTime(watched)}` + (S.exprList && !S.exprList.error ? ' · ' + esc(tr('side.expr', { n: num(nExpr) })) : '') + `</span>` +
         `<span class="lomb-btns">${btn('overlay', tr('side.subs'), 'side.subsTip')}` +
-          (ovOn() && settings.nativeLang !== S.audio ? btn('second', secondLabel, 'side.secondTip') : '') +
           huntBtn() +
           `${btn('autopause', '⏸', 'side.pauseTip')}</span>` +
       `</div>` +
-      secondWarning() + endNoteHtml() +
+      endNoteHtml() +
       (S.exprList && S.exprList.error
         ? `<div class="lomb-warn">⚠ ${esc(tr('side.exprFail'))} <button class="lomb-icon" data-act="retryexpr">${esc(tr('side.retry'))}</button></div>` : '') +
       `<div class="lomb-tabs"><button data-tab="transcript" class="${S.tab === 'saved' ? '' : 'on'}">${esc(tr('side.transcript'))}</button>` +
@@ -2778,8 +2646,6 @@
       sendPage({ type: 'enable', vid, select: wantsTrack() });
     }
 
-    loadSecond();
-
     const v = getVideo();
     trackPlayback(v);
     if (hover.open && v && !v.paused) closeHover();   // user resumed playback (e.g. space bar)
@@ -2787,7 +2653,7 @@
     if (v && S.active && S.cues.length) {
       const t = v.currentTime;
       const i = cueAt(S.cues, t);
-      setOverlay(i >= 0 ? S.cues[i].t : '', secondText(i, t), i);
+      setOverlay(i >= 0 ? S.cues[i].t : '', i);
       const hi = i >= 0 ? i : lastStartedAt(t);
       if (hi >= 0) highlight(hi);
       if (settings.autopause && !v.paused) {

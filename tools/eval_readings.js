@@ -4,7 +4,6 @@
 // means and some are not: is the first reading shown the right one?
 //   order     the dictionary's own order (before the chooser)
 //   grammar   the chooser with the line (expression and grammar signals)
-//   + second  also with the sentence's English translation as the second subtitle line (sentences that have one)
 // Sentences are split in two halves by their place in the file: "tune" (to set weights on) and "test" (the score to report).
 //
 //   deno run --allow-read tools/eval_readings.js <bench .jsonl> [dict dir, default extension/dict] [lang, default de] [--show=N] [--half=tune|test|all] [--w=name:value,…]
@@ -39,8 +38,7 @@ const show = u => `${u.pos}${u.gender ? ' ' + u.gender : ''} ${u.base ? u.base +
 
 const items = (await Deno.readTextFile(benchFile)).split('\n').filter(Boolean).map(l => JSON.parse(l))
   .filter((_, i) => HALF === 'all' || (HALF === 'tune' ? i % 2 === 0 : i % 2 === 1));
-const n = { all: items.length, found: 0, ambiguous: 0, missing: 0, order: 0, grammar: 0, withEn: 0, orderEn: 0, second: 0, orderNear: 0, grammarNear: 0, orderEnNear: 0, secondNear: 0, secFixed: 0, secBroken: 0 };
-const secBroken = [];
+const n = { all: items.length, found: 0, ambiguous: 0, missing: 0, order: 0, grammar: 0, orderNear: 0, grammarNear: 0 };
 const flips = { fixed: {}, broken: {} }, broken = [], fixed = [], wrong = {}, wrongEx = {};
 for (const it of items) {
   const r = await D.lookup(LANG, it.tok, it.line, false, 5);
@@ -60,21 +58,11 @@ for (const it of items) {
     (g1 ? flips.fixed : flips.broken)[key] = ((g1 ? flips.fixed : flips.broken)[key] || 0) + 1;
     (g1 ? fixed : broken).push(`${it.tok} | ${it.line.slice(0, 90)} | meant: ${it.pos} ${it.w} | shown: ${show(gr.uses[0])} [${gr.why[0].join('+')}]`);
   }
-  if (it.en) {
-    n.withEn++; n.orderEn += base; n.orderEnNear += near(r.uses[0], it);
-    const s = R.choose(r.uses, { lang: LANG, word: it.tok, line: it.line, second: it.en, secondLang: 'en' });
-    const s1 = hit(s.uses[0], it);
-    n.second += s1; n.secondNear += near(s.uses[0], it);
-    if (s1 && !g1) n.secFixed++;
-    if (!s1 && g1) { n.secBroken++; secBroken.push(`${it.tok} | ${it.line.slice(0, 60)} | ${it.en.slice(0, 60)} | meant: ${it.pos} ${it.w} | shown: ${show(s.uses[0])}`); }
-  }
 }
 const pct = (a, b) => b ? (100 * a / b).toFixed(1) + '%' : '-';
 console.log(`${LANG}, ${HALF} half: ${n.all} sentences, word found in ${n.found}; ${n.ambiguous} with a choice to make; ${n.missing} where the meant reading is missing`);
 console.log(`  first reading right   order ${pct(n.order, n.ambiguous)}   grammar ${pct(n.grammar, n.ambiguous)}      (right meaning: ${pct(n.orderNear, n.ambiguous)} -> ${pct(n.grammarNear, n.ambiguous)})`);
-console.log(`  with a translation (${n.withEn})   order ${pct(n.orderEn, n.withEn)}   grammar + second line ${pct(n.second, n.withEn)}      (right meaning: ${pct(n.orderEnNear, n.withEn)} -> ${pct(n.secondNear, n.withEn)});  second line fixed ${n.secFixed}, broke ${n.secBroken}`);
 console.log('  fixed by: ' + JSON.stringify(flips.fixed) + '\n  broken by: ' + JSON.stringify(flips.broken));
 console.log('  still wrong (meant, shown): ' + Object.entries(wrong).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => `${k} ${v}`).join(' · '));
 if (Deno.args.includes('--wrong')) for (const [k, v] of Object.entries(wrongEx).sort((a, b) => b[1].length - a[1].length).slice(0, 6)) console.log(`--- ${k}\n` + v.slice(0, 8).join('\n'));
-if (Deno.args.includes('--second')) console.log('--- broken by the second line\n' + secBroken.slice(0, 25).join('\n'));
 if (SHOW) { console.log('--- broken'); console.log(broken.slice(0, SHOW).join('\n')); console.log('--- fixed'); console.log(fixed.slice(0, SHOW).join('\n')); }

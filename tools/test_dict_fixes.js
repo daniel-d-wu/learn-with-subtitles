@@ -16,9 +16,10 @@ const L = globalThis.LombLevels.create(await file('levels_de.json')), D = global
 let ok = 0, bad = 0;
 const check = (name, good, got) => { if (good) ok++; else { bad++; console.log('  FAIL ' + name + (got === undefined ? '' : ': ' + got)); } };
 
-async function first(word, line, d = D) {
-  const r = await d.lookup('de', word, line, false, 5);
-  return r.found ? R.choose(r.uses, { lang: 'de', word, line, keep: 3 }).uses[0] : null;
+const LS = globalThis.LombLevels.create(await file('levels_es.json')), DS = globalThis.LombDict.create(file, async () => LS);
+async function first(word, line, d = D, lang = 'de') {
+  const r = await d.lookup(lang, word, line, false, 5);
+  return r.found ? R.choose(r.uses, { lang, word, line, keep: 3 }).uses[0] : null;
 }
 // [word, line, a word its first meaning must have, its base word (if it is a form)]
 const WORDS = [
@@ -38,6 +39,22 @@ for (const [word, line, want, base] of WORDS) {
   const u = await first(word, line), has = u && new RegExp(`(^|[^a-z])${want}($|[^a-z])`, 'i').test(u.gloss);
   check(`${word} (${line}) should say "${want}"`, has && (!base || u.base === base), u ? `${u.base ? u.base + ': ' : ''}${u.gloss}` : 'not found');
 }
+
+// At the start of a sentence every word is capitalized: not the noun (since v0.41.0).
+for (const [word, line, pos] of [['Wegen', 'Wegen des Wetters bleiben wir hier.', 'preposition'], ['Trotz', 'Trotz des Regens gehen wir raus.', 'preposition'], ['Statt', 'Statt Kaffee trinke ich Tee.', 'preposition'],
+  ['Dank', 'Dank meiner Mutter habe ich ein Auto.', 'preposition'], ['Schau', 'Schau mal, da ist er!', 'verb'], ['Eher', 'Eher nicht, glaube ich.', 'adverb'], ['Gerade', 'Gerade im Winter ist es schön.', 'adverb'], ['Mitten', 'Mitten in der Nacht klingelte es.', 'adverb'],
+  ['Dank', 'Vielen Dank!', 'noun'], ['Trotz', 'Das macht er nur aus Trotz.', 'noun'], ['Wegen', 'Auf allen Wegen liegt Schnee.', 'noun'], ['Böse', 'Das Böse gewinnt nie.', 'noun'],
+  ['gespannt', 'Ich bin gespannt, was passiert.', 'adjective'], ['aufgeregt', 'Ich bin total aufgeregt.', 'adjective'], ['geeignet', 'Das ist nicht geeignet.', 'adjective'], ['eh', 'Das weiß ich eh.', 'adverb'], ['solange', 'Solange du hier bist, ist alles gut.', 'conjunction'], ['erklärt', 'Sie hat mir alles erklärt.', 'verb']]) {
+  const u = await first(word, line); check(`${word} (${line}) is a ${pos}`, u && u.pos === pos, u && u.pos);
+}
+// Spanish
+for (const [word, line, pos, want] of [['cara', 'La falda es muy cara.', 'adjective', 'expensive'], ['cara', 'Tienes la cara roja.', 'noun', 'face'], ['dado', 'Me ha dado un beso.', 'verb', 'give'], ['dado', 'El dado es rojo.', 'noun', 'dice'],
+  ['solo', 'Solo quiero dormir.', 'adverb', 'only'], ['cuenta', '¿Nos trae la cuenta, por favor?', 'noun', 'bill'], ['cuenta', 'Mi abuela me cuenta historias.', 'verb', 'tell'], ['bajo', 'Mi hermano es muy bajo.', 'adjective', 'short']]) {
+  const u = await first(word, line, DS, 'es'); check(`${word} (${line}) is a ${pos}: ${want}`, u && u.pos === pos && u.gloss.includes(want), u && u.pos + ' ' + u.gloss);
+}
+const fs = await file('fixes_es.json');
+for (const [k, v] of Object.entries(fs.first)) check(`Spanish first "${k}"`, ((await DS.probe('es', k)) || []).some(u => u[1] === v), v);
+for (const k of Object.keys(fs.meanings)) { const [w, pos] = k.split(' '); check(`Spanish meanings "${k}"`, ((await DS.probe('es', w)) || []).some(u => u[0] === w && u[1] === pos && u[2] === fs.meanings[k])); }
 
 // The corrections file: every part is well-formed and names something that is there.
 const fx = await file('fixes_de.json'), POS = new Set('noun verb adjective adverb name pronoun preposition conjunction interjection determiner article numeral particle phrase contraction postposition'.split(' '));

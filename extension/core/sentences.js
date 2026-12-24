@@ -2,7 +2,7 @@
 //
 // toSentences(cues, lang) -> cues, where each cue is { s, e, t } (seconds, seconds, text) and the result has the
 // same shape plus `from` / `to` (indexes of the first / last original line it uses) and, for a piece of a long sentence (step 5),
-// `whole` (the full sentence, for the translator).
+// `whole` (the full sentence).
 //
 // How:
 //  1. Each line is cut where a sentence ends inside it ("Ja. Und dann ging er" -> "Ja." + "Und dann ging er");

@@ -6,8 +6,8 @@
 // 2. On request from youtube.js, works out the video's spoken language and switches
 //    the player's captions to that language's track, which makes the player
 //    download it (captured by 1).
-// 3. On request from youtube.js, re-fetches a captured subtitle URL with small
-//    changes (json3 format, translation for the second line).
+// 3. On request from youtube.js, re-fetches a captured subtitle URL in the
+//    json3 format.
 
 (() => {
   if (window.__lombHooked) return;

@@ -52,7 +52,7 @@ export default async function modes(
         !("hunt" in st),
     );
     const grey = await pop.ev(
-      'JSON.stringify({ov:[optOverlay.checked,optOverlay.disabled,optOverlay.closest(".sw").classList.contains("off")],sb:[optSidebar.checked,optSidebar.disabled],line:optSecond.disabled,note:!document.getElementById("chillNote").hidden&&document.getElementById("chillNote").innerText})',
+      'JSON.stringify({ov:[optOverlay.checked,optOverlay.disabled,optOverlay.closest(".sw").classList.contains("off")],sb:[optSidebar.checked,optSidebar.disabled],note:!document.getElementById("chillNote").hidden&&document.getElementById("chillNote").innerText})',
     );
     check(
       'Subtitles and Sidebar grayed, "Off in Chill mode": ' + grey,
@@ -60,7 +60,6 @@ export default async function modes(
         JSON.stringify({
           ov: [true, true, true],
           sb: [true, true],
-          line: true,
           note: "Off in Chill mode",
         }),
     );

@@ -7,21 +7,14 @@
 //   expression  the word is part of an expression found in the line ("Auf Wiedersehen"): a reading that is short for it
 //   grammar     the words around it: an article before it = a noun, "ich" before it = a verb, a word standing alone
 //               ("Wiedersehen!") = an interjection, …  (German and Spanish rules, below)
-//   second      the line's translation (the second subtitle line, in the user's language): a reading whose meaning
-//               is in it ("Goodbye!" -> goodbye) wins. The only signal that tells apart two nouns (der See, die See).
 //   order       the dictionary's order, as a small tie-breaker
 //
 // Each signal adds points to a reading; the readings are sorted by their points. Weights are in W, tuned on Wiktionary's
 // example sentences (tools/eval_readings.js: how often the first reading is the one the sentence means).
 //
 // choose(uses, ctx) -> { uses, why }  (uses: the readings in order, at most ctx.keep; why: per reading, the signals that counted)
-//   ctx = { lang, word, line, at?, second?, secondLang?, secondMT?, expr?, keep? }
+//   ctx = { lang, word, line, at?, expr?, keep? }
 //   at          which word of the line it is (index among the words, as the page splits them); else the first one written so
-//   second      the translated line, in secondLang (the user's language); readings are compared by their meaning in it:
-//               the English gloss when secondLang is 'en', else u.local (core/meanings.js)
-//   secondMT    true: the translated line is a machine translation of this line (YouTube's auto-translate, the only
-//               second line the page has). Where the word stands alone the translator saw no more than the word itself,
-//               so its guess is no evidence and is not used ("Wiedersehen." -> "Reunion."). A human translation always counts.
 //   expr        the expression the word is part of ("auf Wiedersehen"), if one was found in the line
 (function (g) {
   'use strict';
@@ -29,7 +22,6 @@
   const W = {
     order: 0.4,          // per place in the dictionary's order
     expr: 3,             // a reading that is short for the expression the word is in
-    second: 2.5,         // a reading whose meaning is in the translated line (a whole phrase of it: +1)
     alone: 2.5,          // a word standing alone ("Wiedersehen!", "Tschüss, Wiedersehen.") reads as an interjection
     det: 2,              // after an article: a noun (or an adjective), not a verb
     weakDet: 1,          // after der / die / das, which can also be pronouns ("das ist", "die kommen")
@@ -163,52 +155,11 @@
     return String(u.gender).split('|').includes(want) ? 0.5 : -0.5;
   }
 
-  // ---------- the translated line ----------
-  const STOP = {
-    en: words('the a an and or of to in on at for with from by as is are was were be been being it its this that these those there here not no yes you your he she him her his they them their we our us me my i do does did have has had will would can could should may might must shall what who which when where how why all any some one more most very so just also than then too out up down over into about like get got make made go going come well oh'),
-    de: words('der die das den dem des ein eine einen einem einer eines und oder aber nicht ist sind war waren sein bin bist hat haben habe hatte ich du er sie es wir ihr man mich dich sich uns euch mir dir ihm ihn ihnen zu in im am an auf aus bei mit nach von vom zum zur für über unter vor durch so wie was wer wo wann ja nein auch noch schon nur dann denn doch mal sehr'),
-    es: words('el la los las un una unos unas y o pero no es son era fue ser estar está están de del al a en con por para que qué se me te le lo les nos mi tu su sus yo tú él ella ellos ellas muy más ya sí también como cuando donde'),
-  };
-  const contentWords = (text, lang) => {
-    const stop = new Set(STOP[lang] || STOP.en);
-    return [...lc(text).matchAll(/[\p{L}\p{M}]+/gu)].map(m => m[0]).filter(w => w.length >= 3 && !stop.has(w));
-  };
-  const allWords = text => [...lc(text).matchAll(/[\p{L}\p{M}]+/gu)].map(m => m[0]);
-  const sameWord = (a, b) => a === b || (a.length >= 5 && b.length >= 5 && a.slice(0, 5) === b.slice(0, 5));
-  // A reading's meanings in the language of the translated line.
-  function meaningsIn(u, lang) {
-    if (lang === 'en') return [u.gloss, ...(u.senses || [])].filter(Boolean);
-    const m = u.local && u.local.lang === lang ? u.local : null;
-    return m ? [m.short, m.full].filter(Boolean) : [];
-  }
-  // 0 (no match), 1 (a word of its meaning is in the line) or 2 (a whole phrase of it: "see you", "good morning").
-  // null: the meaning cannot be checked (none in that language, or only small words: "mit" = with).
-  function inSecond(u, second, lang) {
-    const texts = meaningsIn(u, lang);
-    if (!texts.some(t => contentWords(t, lang).length)) return null;
-    const line = ' ' + allWords(second).join(' ') + ' ', lineWords = contentWords(second, lang);
-    let best = 0;
-    for (const t of texts) {
-      for (const phrase of t.replace(/\([^()]*\)/g, ' ').split(/[;,]/)) {
-        const all = allWords(phrase);
-        if (all.length >= 2 && line.includes(' ' + all.join(' ') + ' ')) return 2;
-      }
-      if (contentWords(t, lang).some(a => lineWords.some(b => sameWord(a, b)))) best = 1;
-    }
-    return best;
-  }
-
   function choose(uses, ctx = {}) {
     const keep = ctx.keep || uses.length;
     if (!uses || uses.length < 2) return { uses: (uses || []).slice(0, keep), why: (uses || []).map(() => []) };
     const lang = ctx.lang, x = ctx.line ? around(ctx.line, ctx.word || uses[0].word, ctx.at) : null;
     const gr = x ? grammar(lang, x) : { pts: {}, why: [] };
-    const blind = ctx.secondMT && (!x || x.alone);           // a machine translation of a word on its own: no evidence
-    const sec = ctx.second && !blind ? uses.map(u => inSecond(u, ctx.second, ctx.secondLang || 'en')) : null;
-    // The translated line only says something if it tells the readings apart. A reading it cannot check is treated as
-    // matching: the line never pushes it down.
-    if (sec) for (let i = 0; i < sec.length; i++) if (sec[i] === null) sec[i] = 1;
-    const secUseful = sec && sec.some(Boolean) && !sec.every(v => v === sec[0]);
     const expr = lc(ctx.expr);
     const scored = uses.map((u, i) => {
       const why = [];
@@ -220,7 +171,6 @@
       if (own) { pts += own[1]; why.push(own[0]); }
       // A command form ("mal!" = paint!) comes first in its clause; elsewhere it is another reading ("musst du mal …").
       if (x && !x.first && /imperative/.test(u.tag || '')) { pts -= W.imperative; why.push('not a command'); }
-      if (secUseful && sec[i]) { pts += W.second + (sec[i] - 1); why.push('second line'); }
       if (expr && (lc(u.base) === expr || lc(u.word) === expr)) { pts += W.expr; why.push('expression'); }
       return { u, i, pts, why };
     });
@@ -229,29 +179,5 @@
     return { uses: scored.slice(0, keep).map(s => s.u), why: scored.slice(0, keep).map(s => s.why) };
   }
 
-  // spellOut(lang, line, lookup) -> the line to give a translator. Words that are short for a phrase are written out where the
-  // chooser takes them that way: translators do not know these short forms (Chrome's: "Wiedersehen." = "reunion.",
-  // "Auf Wiedersehen." = "Goodbye."), the phrase they do. lookup(word) -> the dictionary's answer ({ found, uses }).
-  // The line the user sees stays as it was said; only the translator's copy changes.
-  async function spellOut(lang, line, lookup) {
-    const text = String(line || ''), toks = [...text.matchAll(WORD_RE)];
-    if (!toks.length || toks.length > 80) return text;
-    let out = '', last = 0;
-    for (let i = 0; i < toks.length; i++) {
-      const m = toks[i], w = m[0].replace(/['’\-]+$/, '');
-      let r = null;
-      try { r = await lookup(w); } catch (e) { r = null; }
-      const uses = r && r.found ? r.uses || [] : [];
-      if (!uses.some(u => u.tag === 'short form' && u.base && u.pos !== 'name')) continue;      // names and acronyms: translators know them
-      const best = uses.length > 1 ? choose(uses, { lang, word: w, line: text, at: i, keep: 1 }).uses[0] : uses[0];
-      if (!best || best.tag !== 'short form' || !best.base || best.pos === 'name') continue;
-      const before = text.slice(0, m.index).trimEnd(), start = !before || /[.!?…:"„“«]$/.test(before);
-      const phrase = start ? best.base.charAt(0).toUpperCase() + best.base.slice(1) : best.base;
-      out += text.slice(last, m.index) + phrase;
-      last = m.index + w.length;
-    }
-    return out + text.slice(last);
-  }
-
-  g.LombReading = { choose, around, spellOut, W };
+  g.LombReading = { choose, around, W };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

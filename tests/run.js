@@ -6,6 +6,7 @@ import modes from "./modes.js";
 import dashboard from "./dashboard.js";
 import languages from "./language-controls.js";
 import legacy from "./legacy-example.js";
+import subtitles from "./subtitles.js";
 import flags, { withInbox } from "./flag-inbox.js";
 const areas = { reports, modes, dashboard, languages };
 try {
@@ -20,6 +21,7 @@ if (
   areas.legacy = legacy;
 }
 areas.verbs = verbPairs;
+areas.subtitles = subtitles;
 const failures = [];
 if (Deno.args.length && !Object.hasOwn(areas, Deno.args[0])) {
   throw Error("Choose " + Object.keys(areas).join(", "));

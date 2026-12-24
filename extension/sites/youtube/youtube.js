@@ -1948,7 +1948,7 @@
     if (!r || !r.ok) { reportBox(btn).textContent = tr('box.reportFail'); return; }
     reportMap = Object.assign({}, reportMap, { [r.id]: r.report });
     syncBoxes();
-    askReason(btn, r.report);
+    askReason(btn, r.report, r.ask);
   }
   // A whole sentence and its translation (since v0.33.0): the flag next to the subtitle lines. The report keeps both lines, the lines
   // around them and who translated. The box is the word box's (hover), so it closes the same ways and the video plays again.
@@ -1993,15 +1993,24 @@
     if (!r || !r.ok) { reportBox(btn).textContent = tr('box.reportFail'); return; }
     reportMap = Object.assign({}, reportMap, { [r.id]: r.report });
     syncBoxes();
-    askReason(btn, r.report);
+    askReason(btn, r.report, r.ask);
   }
-  function askReason(btn, rep) {
+  // ask: first the question whether flags may be sent to the Lomb team (core/flag_send.js, since v0.37.0), alone, so that it fits
+  // a small player; the reasons come after the answer (said: what the answer means).
+  function askReason(btn, rep, ask, said) {
     const box = reportBox(btn);
     box.dataset.rep = rep.id;
+    if (ask) {
+      box.innerHTML = `<div class="lomb-rep-msg"><span>⚑ ${esc(tr('flags.saved'))}</span><button class="lomb-icon" data-rep-off>${esc(tr('box.unflag'))}</button></div>` +
+        `<div class="lomb-rep-ask"><b>${esc(tr('flags.ask'))}</b><p>${esc(tr('flags.what'))}</p><div class="lomb-rep-row">` +
+        `<button class="lomb-icon" data-rep-send="yes">${esc(tr('flags.yes'))}</button><button class="lomb-icon" data-rep-send="no">${esc(tr('flags.no'))}</button></div></div>`;
+      return;
+    }
     box.innerHTML = `<div class="lomb-rep-msg"><span>⚑ ${esc(tr('box.reported'))}</span><button class="lomb-icon" data-rep-off>${esc(tr('box.unflag'))}</button></div>` +
       `<div class="lomb-rep-row">${LombReports.reasonsFor(rep.where).map(x => `<button class="lomb-icon${rep.reason === x ? ' on' : ''}" data-rep-why="${x}" aria-pressed="${rep.reason === x}">${esc(tr('rep.' + x))}</button>`).join('')}</div>` +
       `<div class="lomb-rep-row"><input class="lomb-rep-note" maxlength="1000" placeholder="${esc(tr(rep.where === 'line' ? 'box.lineHint' : 'box.reportHint'))}">` +
-      `<button class="lomb-icon" data-rep-ok>${esc(tr('box.reportOk'))}</button></div>`;
+      `<button class="lomb-icon" data-rep-ok>${esc(tr('box.reportOk'))}</button></div>` +
+      (said ? `<div class="lomb-rep-said">${esc(said)}</div>` : '');
     // Keys typed here are not YouTube's shortcuts (k = pause, f = full screen, …). Enter adds the note.
     const input = box.querySelector('input');
     for (const type of ['keydown', 'keyup', 'keypress']) input.addEventListener(type, e => {
@@ -2018,7 +2027,7 @@
     box.innerHTML = `<div class="lomb-rep-msg"><span>${esc(tr('box.unflagged'))}</span><button class="lomb-icon">${esc(tr('undo'))}</button></div>`;
     box.querySelector('button').onclick = async e => {
       e.stopPropagation();
-      const b = await sendReport({ op: 'add', report: r.report });
+      const b = await sendReport({ op: 'add', report: r.report, undone: true });
       if (b && b.ok) { reportMap = Object.assign({}, reportMap, { [b.id]: b.report }); syncBoxes(); askReason(btn, b.report); }
     };
   }
@@ -2032,8 +2041,13 @@
   function reportNoteClick(e) {
     const box = e.target.closest('.lomb-rep');
     if (!box) return false;
-    const why = e.target.closest('[data-rep-why]');
-    if (e.target.closest('[data-rep-ok]')) sendNote(box);
+    const why = e.target.closest('[data-rep-why]'), send = e.target.closest('[data-rep-send]');
+    if (send) {
+      const on = send.dataset.repSend === 'yes';
+      chrome.runtime.sendMessage({ type: 'flagAnswer', on }, () => void chrome.runtime.lastError);
+      const btn = box.previousElementSibling && box.previousElementSibling.querySelector('.lomb-flag'), rep = reportMap[box.dataset.rep];
+      if (btn && rep) askReason(btn, rep, false, tr(on ? 'flags.thanks' : 'flags.kept'));
+    } else if (e.target.closest('[data-rep-ok]')) sendNote(box);
     else if (e.target.closest('[data-rep-off]')) {
       const btn = box.previousElementSibling && box.previousElementSibling.querySelector('.lomb-flag'), rep = reportMap[box.dataset.rep];
       if (btn && rep) unflag(btn, rep);

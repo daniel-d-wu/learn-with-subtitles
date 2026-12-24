@@ -22,3 +22,6 @@ CLAUDE.md
 .claude/
 # Exam tags: derived from word lists we may not publish. Local only (ops/pm/specs/lomb-tiers-and-exam-tag.md)
 exam_tags_*.json
+
+# Working files of Cloudflare's tool (server/flag-inbox/)
+.wrangler/

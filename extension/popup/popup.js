@@ -233,6 +233,16 @@ lineGet.onclick = async () => {
 };
 optHover.onchange = () => setOpt('hoverDict', optHover.checked);
 
+// Flags to the Lomb team: the same answer as the question at the first flag.
+const optFlags = $('optFlags');
+async function showFlags() {
+  $('flagSec').hidden = !LombFlags.URL;
+  optFlags.checked = LombFlags.stateOf((await chrome.storage.local.get('flagInbox')).flagInbox).on === true;
+}
+optFlags.onchange = () => chrome.runtime.sendMessage({ type: 'flagAnswer', on: optFlags.checked }, () => void chrome.runtime.lastError);
+chrome.storage.onChanged.addListener((changes, area) => { if (area === 'local' && changes.flagInbox) showFlags(); });
+showFlags();
+
 function showPower() {
   power.classList.toggle('on', settings.enabled);
   power.setAttribute('aria-checked', String(settings.enabled));

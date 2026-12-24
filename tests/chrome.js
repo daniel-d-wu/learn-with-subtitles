@@ -1,11 +1,13 @@
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export { sleep };
-export async function start(prof, installed = true) {
-  const ext = Deno.realPathSync("extension");
+export async function start(prof, installed = true, folder = "extension") {
+  const ext = Deno.realPathSync(folder);
   const windows = Deno.build.os === "windows";
   const PORT = 0;
   const p = new Deno.Command(
-    windows ? "C:/Program Files/Google/Chrome/Application/chrome.exe" : "google-chrome",
+    windows
+      ? "C:/Program Files/Google/Chrome/Application/chrome.exe"
+      : "google-chrome",
     {
       args: [
         "--headless=new",

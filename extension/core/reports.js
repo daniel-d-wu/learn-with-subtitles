@@ -1,7 +1,8 @@
 // Word reports (since v0.29.0): the flag ⚑ next to a word says "something is wrong with this word" (meaning, gender,
 // level, …). A report keeps the word, the line it was in, what Lomb showed for it and an optional note. Reports are kept
 // in chrome.storage.local under `reports` ({ [id]: report }), and go into the popup's Export JSONL (one line each,
-// rec: 'report'), for the developer: tools/read_reports.js. No list on My Words since v0.32.0. Nothing is sent anywhere.
+// rec: 'report'), for the developer: tools/read_reports.js. No list on My Words since v0.32.0. If the user agreed, they are also sent to
+// the Lomb team's inbox, without the video (core/flag_send.js, since v0.37.0; it keeps `inbox` on each report).
 //
 // Only the background worker writes `reports` (one change at a time); the YouTube page and the My Words bridge send it
 // { type: 'report', op, … }. Loaded by background.js, the YouTube page, the My Words bridge and the My Words page.
@@ -9,7 +10,7 @@
 // report = { id, at, lang, word, where, line, at_word, shown, vid, title, t, reason, note, sent, ext }
 //   reason    'definition' (wrong definition) | 'no_definition' (Lomb shows none; since v0.32.1) | 'not_word' (not a real word) | 'other' | null (not said; before v0.29.3)
 //             a line: 'literal' (translated too literally) | 'translation' (wrong translation) | 'caption' (the subtitle itself is wrong) | 'other' | null
-//   where     'box' (word box on YouTube) | 'line' (a whole subtitle line, since v0.33.0; word is '') | 'suggested' | 'saved' | 'phrases' | 'words' (My Words tabs)
+//   where     'box' (word box on YouTube) | 'line' (a whole subtitle line, since v0.33.0, on My Words since v0.37.0, there without trans; word is '') | 'suggested' | 'saved' | 'phrases' | 'words' (My Words tabs)
 //   line      the line the word was in (the subtitle line, or the example line on My Words)
 //   at_word   which word of the line it is (index, as core/heard.js splits it), or null
 //   shown     what Lomb showed: { readings: [{ pos, gloss, base, gender, local }], meaning, gender, level, missing }
@@ -100,5 +101,8 @@
 
   const ofLine = (map, lang, vid, line) => list(map).find(r => r.where === 'line' && r.lang === lang && r.vid === vid && r.line === str(line, 600)) || null;
 
-  g.LombReports = { MAX, WHERE, REASONS, LINE_REASONS, reasonsFor, setReason, ofWord, inLine, ofLine, shownOf, shownOfFields, make, add, setNote, remove, markSent, list, lines };
+  // The reports of a sentence wherever it was flagged (My Words shows it without its video).
+  const ofText = (map, lang, line) => list(map).filter(r => r.where === 'line' && r.lang === lang && r.line === str(line, 600));
+
+  g.LombReports = { MAX, WHERE, REASONS, LINE_REASONS, reasonsFor, setReason, ofWord, inLine, ofLine, ofText, shownOf, shownOfFields, make, add, setNote, remove, markSent, list, lines };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

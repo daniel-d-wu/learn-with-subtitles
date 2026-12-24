@@ -5,7 +5,12 @@ import modes from "./modes.js";
 import dashboard from "./dashboard.js";
 import languages from "./language-controls.js";
 import legacy from "./legacy-example.js";
+import flags, { withInbox } from "./flag-inbox.js";
 const areas = { reports, modes, dashboard, languages };
+try {
+  await Deno.stat("server/flag-inbox/local.js");
+  areas.flags = flags;
+} catch { /* A checkout from before the flag inbox. */ }
 if (
   (await Deno.readTextFile("dashboard/index.html")).includes('id="exampleBar"')
 ) {
@@ -20,7 +25,7 @@ if (Deno.args.length && !Object.hasOwn(areas, Deno.args[0])) {
 for (const [name, test] of Object.entries(areas)) {
   if (Deno.args.length && Deno.args[0] !== name) continue;
   const temp = await Deno.makeTempDir({ prefix: "lomb-" });
-  let ctx, page, passed = 0;
+  let ctx, page, inbox, passed = 0;
   const focus = (p) => page = p;
   const check = (label, value) => {
     if (!value) throw Error(label);
@@ -28,7 +33,8 @@ for (const [name, test] of Object.entries(areas)) {
   };
   try {
     const visitor = name === "visitor";
-    ctx = await setup(temp + "/profile", focus, !visitor);
+    if (name === "flags") inbox = await withInbox(temp);
+    ctx = await setup(temp + "/profile", focus, !visitor, inbox?.folder);
     const { c, until } = ctx;
     const pop = visitor ? null : await c.open(
       "chrome-extension://" + c.xid + "/popup/popup.html",
@@ -49,6 +55,7 @@ for (const [name, test] of Object.entries(areas)) {
       pop,
       check,
       focus,
+      inbox,
       DL: temp,
       visitor,
       example: visitor || name === "example",
@@ -77,6 +84,7 @@ for (const [name, test] of Object.entries(areas)) {
     console.log(name, passed, "passed, 1 failed (area stopped)");
   } finally {
     await ctx?.c.stop();
+    await inbox?.stop();
     await Deno.remove(temp, { recursive: true });
   }
 }

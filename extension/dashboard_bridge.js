@@ -1,6 +1,6 @@
 // Runs only on the dashboard page (GitHub Pages; its source is dashboard/ at the repo root). Hands the page the records kept in
 // chrome.storage so it can show them, and lets the page delete (and undo deleting) a saved word or phrase.
-// Nothing is sent anywhere else: the page runs in this browser and has no server.
+// The page sends nothing anywhere: it runs in this browser and has no server.
 // It also passes on the user's language (settings.nativeLang), the color theme (settings.colorTheme) and the user's level per language
 // (settings.myLevel), and stores them when they are changed on the page. core/i18n.js, saved.js, colors.js and my_level.js are loaded first.
 // Suggested words (since v0.28.0): the answers kept for them (known, later, suggestStats; core/suggest.js, loaded first with
@@ -100,6 +100,7 @@
           post({ __lomb: 'languageRemoveChanged' });
           return;
         }
+        await ask({ type: 'report', op: 'forget', lang });      // flags: in the inbox too, if they were sent (core/flag_send.js)
         if (Object.keys(fresh.update).length) await chrome.storage.local.set(fresh.update);
         await chrome.storage.local.remove(fresh.remove);
         meant.clear();
@@ -223,10 +224,11 @@
   }
 
   // ---------- word reports ----------
-  // m: { __lomb: 'report', report } (a flag, or Undo of a removal: the report as it was) -> { __lomb: 'reported', id, word, undone }
+  // m: { __lomb: 'report', report } (a flag, or Undo of a removal: the report as it was) -> { __lomb: 'reported', id, word, undone, ask }
+  // ask (since v0.37.0): show the question whether flags may be sent to the Lomb team; the answer comes as { __lomb: 'flagAnswer', on }
   async function report(m) {
-    const r = await ask({ type: 'report', op: 'add', report: m.report });
-    if (r && r.ok) post({ __lomb: 'reported', id: r.id, word: r.report.word, undone: !!m.undone });
+    const r = await ask({ type: 'report', op: 'add', report: m.report, undone: !!m.undone });
+    if (r && r.ok) post({ __lomb: 'reported', id: r.id, word: r.report.word, undone: !!m.undone, ask: !!r.ask });
   }
   async function reportRemove(id) {
     const r = await ask({ type: 'report', op: 'remove', id });
@@ -239,6 +241,7 @@
     if (m.__lomb === 'exam') { exam(m); return; }
     if (m.__lomb === 'exams') { exams(m); return; }
     if (m.__lomb === 'report') { report(m); return; }
+    if (m.__lomb === 'flagAnswer' && typeof m.on === 'boolean') { ask({ type: 'flagAnswer', on: m.on }); return; }
     if (m.__lomb === 'reportNote') { ask({ type: 'report', op: 'note', id: m.id, note: m.note }); return; }
     if (m.__lomb === 'reportReason') { ask({ type: 'report', op: 'reason', id: m.id, reason: m.reason }); return; }
     if (m.__lomb === 'reportRemove') { reportRemove(m.id); return; }

@@ -1,0 +1,283 @@
+import { sleep } from "./chrome.js";
+// A copy of the extension that sends to an inbox on this computer.
+export async function withInbox(temp) {
+  const { serve } = await import(
+    new URL("server/flag-inbox/local.js", "file:///" + Deno.cwd() + "/").href
+  );
+  const inbox = await serve("test-key-".repeat(5)), folder = temp + "/ext";
+  const copy = async (from, to) => {
+    await Deno.mkdir(to);
+    for await (const f of Deno.readDir(from)) {
+      if (f.isDirectory) await copy(from + "/" + f.name, to + "/" + f.name);
+      else await Deno.copyFile(from + "/" + f.name, to + "/" + f.name);
+    }
+  };
+  await copy("extension", folder);
+  const file = folder + "/core/flag_send.js",
+    text = await Deno.readTextFile(file);
+  const next = text.replace(
+    /const URL = '[^']*';/,
+    `const URL = '${inbox.url}';`,
+  );
+  // 1.5 s after the last change here, not 8: the waiting itself is not what is tested.
+  const fast = next.replace("SOON = 8000", "SOON = 1500");
+  if (next === text || fast === next) {
+    throw Error("flag_send.js: address or SOON not found");
+  }
+  await Deno.writeTextFile(file, fast);
+  return Object.assign(inbox, { folder });
+}
+
+export default async function flags(
+  { pop, tab, check, c, until, store, setSettings, playToEnd, focus, inbox },
+) {
+  await setSettings(pop, { mode: "standard" });
+  const rows = () =>
+    inbox.env.rows("SELECT * FROM flags ORDER BY id").map((r) =>
+      JSON.parse(r.data)
+    );
+  const wait = async (what, ms = 14000) => {
+    const end = Date.now() + ms;
+    while (!what() && Date.now() < end) await sleep(100);
+    return !!what();
+  };
+  const kept = async () => Object.values((await store(pop, "reports")) || {});
+  const state = () => store(pop, "flagInbox");
+  const V = "document.querySelector('video')";
+  const TIP = "document.querySelector('.lomb-ov .lomb-tip')";
+
+  const y = await tab("https://www.youtube.com/watch?v=secretvid");
+  const click = async (sel, page = y) => {
+    const p = Array.isArray(sel) ? sel : await page.ev(
+      `(()=>{const x=${sel};if(!x)return null;const r=x.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()`,
+    );
+    if (!p) throw Error("nothing to click: " + sel);
+    for (const type of ["mouseMoved", "mousePressed", "mouseReleased"]) {
+      await c.send("Input.dispatchMouseEvent", {
+        type,
+        x: p[0],
+        y: p[1],
+        button: type === "mouseMoved" ? "none" : "left",
+        clickCount: type === "mouseMoved" ? 0 : 1,
+      }, page.sessionId);
+    }
+    await sleep(200);
+  };
+  const flagWord = async (word) => {
+    await y.ev(V + ".muted=true;" + V + ".pause();" + V + ".currentTime=1");
+    await until(
+      y,
+      "/buchen/.test((document.querySelector('.lomb-ov-main')||{}).textContent||'')",
+    );
+    if (await y.ev("!!" + TIP)) await click([5, 700]);
+    await click(
+      `[...document.querySelectorAll('.lomb-ov-main .lomb-w')].find(x=>x.textContent==='${word}')`,
+    );
+    await until(
+      y,
+      "!!document.querySelector('.lomb-ov .lomb-tip [data-flag]')",
+    );
+    await click("document.querySelector('.lomb-ov .lomb-tip [data-flag]')");
+    await until(y, "!!document.querySelector('.lomb-ov .lomb-tip .lomb-rep')");
+  };
+  const ASK = "document.querySelector('.lomb-ov .lomb-rep-ask')";
+
+  await sleep(1500);
+  await flagWord("buchen");
+  check(
+    "the first flag asks, and the question with its buttons fits a small video",
+    await y.ev(
+      `/Send your flags to the Lomb team\\?/.test(${ASK}?.innerText)&&(()=>{const v=document.querySelector('#movie_player').getBoundingClientRect(),t=${TIP}.getBoundingClientRect();return [${ASK}.querySelector('b'),...${ASK}.querySelectorAll('button')].every(x=>{const r=x.getBoundingClientRect();return r.top>=Math.max(v.top,t.top)&&r.bottom<=t.bottom&&r.left>=0})})()`,
+    ),
+  );
+  await sleep(4000);
+  check(
+    "no answer: nothing is sent, the flag is kept",
+    inbox.requests.length === 0 && (await kept()).length === 1,
+  );
+  await click("document.querySelector('.lomb-ov [data-rep-send=no]')");
+  check(
+    "no: it says so",
+    await y.ev("/stay on your computer/.test(" + TIP + ".innerText)"),
+  );
+  await click("document.querySelector('.lomb-ov [data-rep-why=definition]')");
+  check(
+    "then the reasons",
+    await until(
+      pop,
+      `(async()=>Object.values((await chrome.storage.local.get("reports")).reports)[0].reason==="definition")()`,
+    ),
+  );
+  await flagWord("Hotel");
+  check("after a no it does not ask again", !await y.ev("!!" + ASK));
+  await sleep(4000);
+  check(
+    "no: nothing is sent",
+    inbox.requests.length === 0 && (await kept()).length === 2,
+  );
+
+  focus(pop);
+  check(
+    "the switch in the popup is there and off",
+    await pop.ev(
+      "!document.getElementById('flagSec').hidden && !document.getElementById('optFlags').checked",
+    ),
+  );
+  inbox.down = true;
+  await pop.ev("document.getElementById('optFlags').click()");
+  check(
+    "yes, but the inbox is down: one try",
+    await wait(() => inbox.requests.length === 1),
+  );
+  await sleep(1500);
+  const down = await state();
+  check(
+    "it waits, and nothing is lost " + JSON.stringify(down),
+    down.on === true && down.fails === 1 && down.next > Date.now() + 30000 &&
+      (await kept()).length === 2 && inbox.requests.length <= 2,
+  );
+  focus(y);
+  await flagWord("Flug");
+  check(
+    "the word box works as before while the inbox is down",
+    (await kept()).length === 3,
+  );
+  inbox.down = false;
+  // The pause is over (a minute, in real life), and Lomb is awake.
+  await pop.ev(
+    `(async()=>{const s=(await chrome.storage.local.get("flagInbox")).flagInbox;await chrome.storage.local.set({flagInbox:{...s,next:0}})})()`,
+  );
+  await click("document.querySelector('.lomb-ov [data-rep-why=other]')");
+  check(
+    "all three arrive, with the ones from before",
+    await wait(() => rows().length === 3),
+  );
+  check(
+    "words " + rows().map((r) => r.word),
+    rows().map((r) => r.word).sort().join() === "Flug,Hotel,buchen",
+  );
+
+  await flagWord("finden");
+  await click("document.querySelector('.lomb-ov .lomb-rep-note')");
+  await c.send("Input.insertText", { text: "a test note" }, y.sessionId);
+  await click("document.querySelector('.lomb-ov [data-rep-ok]')");
+  check(
+    "the note goes along",
+    await wait(() => rows().some((r) => r.note === "a test note")),
+  );
+  await y.ev("document.querySelector('.lomb-line-flag').click()");
+  await until(y, "!!document.querySelector('.lomb-tip-line .lomb-rep')");
+  check(
+    "a flagged sentence arrives with its text",
+    await wait(() =>
+      rows().some((r) =>
+        r.where === "line" &&
+        r.line === "Einen Flug buchen und ein Hotel finden."
+      )
+    ),
+  );
+  await click("document.querySelector('.lomb-ov [data-rep-off]')");
+  check(
+    "unflagged: deleted from the inbox",
+    await wait(() =>
+      rows().length === 4 && !rows().some((r) => r.where === "line")
+    ),
+  );
+
+  await flagWord("Einen");
+  await click("document.querySelector('.lomb-ov [data-rep-off]')");
+  await sleep(500);
+  await playToEnd(y);
+  const d = await tab("https://daniel-d-wu.github.io/learn-with-subtitles/");
+  await until(d, "!!document.querySelector('#tbl .line-flag')", 8000);
+  const FLAG = "document.querySelector('#tbl .line-flag')";
+  const line = await d.ev(
+    FLAG +
+      ".closest('td').firstChild.parentElement.innerText.replace('⚑','').trim()",
+  );
+  await click(FLAG, d);
+  await until(d, "!document.getElementById('repAsk').hidden");
+  const box = JSON.parse(
+    await d.ev(
+      "(()=>{const b=document.getElementById('repAsk'),r=b.getBoundingClientRect();return JSON.stringify({text:b.innerText,ask:!document.getElementById('repSend').hidden,fits:r.top>=0&&r.bottom<=innerHeight,why:[...document.querySelectorAll('#repWhy .btn')].map(x=>x.dataset.why).join()})})()",
+    ),
+  );
+  check(
+    "My Words: a sentence has its own flag " + JSON.stringify(box),
+    /What is wrong with this sentence\?/.test(box.text) &&
+      box.why === "caption,other" && !box.ask && box.fits,
+  );
+  await d.ev("document.querySelector('#repWhy [data-why=caption]').click()");
+  check(
+    "it arrives, with its reason: " + line,
+    await wait(() =>
+      rows().some((r) =>
+        r.where === "line" && r.line === line && r.reason === "caption" &&
+        r.word === ""
+      )
+    ),
+  );
+  await d.ev("document.getElementById('repDone').click()");
+  check(
+    "the flag is on for this sentence, not for the word",
+    await d.ev(
+      FLAG + ".classList.contains('on') && !" + FLAG +
+        ".closest('tr').querySelector('td.act .flag').classList.contains('on')",
+    ),
+  );
+  await click(FLAG, d);
+  check(
+    "a second click takes it back, in the inbox too",
+    await wait(() => !rows().some((r) => r.where === "line")),
+  );
+  for (
+    const [name, lang, text] of [["German", "de", "Meldungen senden"], [
+      "Spanish",
+      "es",
+      "Enviar mis informes",
+    ]]
+  ) {
+    await pop.ev(
+      "chrome.storage.local.set({flagInbox:{on:null,asked:0,gone:[],fails:0,next:0}})",
+    );
+    await setSettings(pop, { nativeLang: lang });
+    await until(d, `document.documentElement.lang==='${lang}'`);
+    await click(FLAG, d);
+    await until(d, "!document.getElementById('repSend').hidden");
+    check(
+      "My Words asks too, in " + name + ", and fits",
+      await d.ev(
+        `document.getElementById('repSend').innerText.includes('${text}')&&document.getElementById('repAsk').getBoundingClientRect().bottom<=innerHeight`,
+      ),
+    );
+    await d.ev("document.getElementById('repOff').click()");
+    await until(d, `!${FLAG}.classList.contains('on')`);
+  }
+
+  // What went over the line, all of it.
+  const sent = JSON.stringify(
+    inbox.requests.map((r) => [r.method, r.path, r.body]),
+  );
+  check(
+    "never the video, its title, or a time",
+    !/secretvid|Test - YouTube|"vid"|"title"|"t":|"before"|"after"|T\d\d:\d\d/
+      .test(sent),
+  );
+  check(
+    "no cookie, no key, no page address",
+    inbox.requests.every((r) =>
+      !r.headers.cookie && !r.headers.authorization && !r.headers.referer
+    ),
+  );
+  check(
+    "asked three times at most",
+    await (async () => {
+      await pop.ev(
+        "chrome.storage.local.set({flagInbox:{on:null,asked:3,gone:[],fails:0,next:0}})",
+      );
+      await click(FLAG, d);
+      await until(d, "!document.getElementById('repAsk').hidden");
+      return d.ev("document.getElementById('repSend').hidden");
+    })(),
+  );
+}

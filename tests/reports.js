@@ -244,6 +244,12 @@ export default async function reports(
       "document.querySelector('.sug-card[data-word=buchen] .sug-mean')?.textContent.trim()==='book'",
     ),
   );
+  check(
+    "Suggested words: one flag per card, about the word",
+    await d.ev(
+      "(()=>{const c=[...document.querySelectorAll('.sug-card')];return c.length>0&&c.every(x=>x.querySelectorAll('[data-flag]').length===1&&x.querySelector('.sug-top .flag'))})()",
+    ),
+  );
   await c.send("Browser.setDownloadBehavior", {
     behavior: "allow",
     downloadPath: DL,

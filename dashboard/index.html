@@ -559,7 +559,7 @@
         <td class="date">${esc(showDate(w.first))}</td>
         <td class="date">${esc(showDate(w.last))}</td>
         <td class="n">${w.looked ? fmt(w.looked) : ''}</td>
-        <td class="ex">${highlight(w.example, w.display)}${lineFlag('words', i, w.lang, w.example)}</td>${flagCell('words', i, w.lang, w.display)}</tr>`).join('')
+        <td class="ex">${highlight(w.example, w.display)}</td>${flagCell('words', i, w.lang, w.display)}</tr>`).join('')
         : `<tr><td colspan="${7 + (lv ? 1 : 0) + (ex ? 1 : 0) + (canReport ? 1 : 0)}" class="empty">${esc(t('d.noWords'))}</td></tr>`;
       $('more').hidden = r.length <= V.shown;
     } else {
@@ -573,7 +573,7 @@
         <td title="${esc(LombSaved.hoverText(s))}">${LombSaved.meaningHtml(s)}</td>
         ${V.tab === 'phrases' ? `<td class="n">${s.save_count > 1 ? fmt(s.save_count) + '×' : '1'}</td>` : ''}
         <td class="date">${esc(showDate(s.saved_on))}</td>
-        <td class="ex">${highlight(s.cue_text, s.text)}${lineFlag(V.tab, i, baseLang(s.lang), s.cue_text)}${s.title ? `<br><span class="tag">${esc(s.title)}</span>` : ''}</td>${flagCell(V.tab, i, baseLang(s.lang), s.text)}` +
+        <td class="ex">${highlight(s.cue_text, s.text)}${s.title ? `<br><span class="tag">${esc(s.title)}</span>` : ''}</td>${flagCell(V.tab, i, baseLang(s.lang), s.text)}` +
         (canEdit ? `<td class="act"><button class="del" data-del="${i}" title="${esc(t('deleteTip', { text: s.text }))}">✕</button></td>` : '') + `</tr>`).join('')
         : `<tr><td colspan="${COLS[V.tab].length + (canEdit ? 1 : 0) + (canReport ? 1 : 0)}" class="empty">${esc(t(V.tab === 'phrases' ? (V.q ? 'd.noPhrases' : 'd.emptyPhrases') : V.level || V.q ? 'd.noSaved' : 'd.emptySaved'))}</td></tr>`;
       $('more').hidden = true;
@@ -624,7 +624,7 @@
     return `<div class="sug-card" data-word="${esc(w.word)}">
       <div class="sug-top"><span class="sug-word">${LombSaved.nounHtml(w.word, noun, true)}</span>${LombLevels.badge(w.level, undefined, true)}${examLangs.has(v.lang) ? examTag(examAt(w.level)) : ''}${flagHtml('suggested', vi + ':' + wi, v.lang, w.word)}</div>
       <div class="sug-mean${sugMeaning.has(meanKey(v.lang, w.word, w.line)) ? '' : ' wait'}" data-v="${vi}" data-w="${wi}">${sugMean(w, v.lang)}</div>
-      <div class="sug-line">${highlight(w.line, w.form)}${lineFlag('suggested', vi + ':' + wi, v.lang, w.line)}${EXAMPLE ? '' : ` <a href="${esc(LombSuggest.linkOf(v.vid, w.s))}" target="_blank" rel="noopener">▶ ${esc(t('d.sugWatch', { time: clock(at) }))}</a>`}</div>` +
+      <div class="sug-line">${highlight(w.line, w.form)}${EXAMPLE ? '' : ` <a href="${esc(LombSuggest.linkOf(v.vid, w.s))}" target="_blank" rel="noopener">▶ ${esc(t('d.sugWatch', { time: clock(at) }))}</a>`}</div>` +
       (canAnswer ? `<div class="sug-btns"><button class="btn save" data-ans="save" data-v="${vi}" data-w="${wi}">${esc(t('d.sugSave'))}</button>` +
         `<button class="btn" data-ans="known" data-v="${vi}" data-w="${wi}">${esc(t('d.sugKnow'))}</button>` +
         `<button class="btn" data-ans="later" data-v="${vi}" data-w="${wi}">${esc(t('d.sugLater'))}</button></div>` : '') + `</div>`;
@@ -674,10 +674,9 @@
   // Only with the extension (live data): the bridge passes everything on to the background worker, which writes them.
   let reports = {}, canReport = false, flaggedMemo = null;
   const flagKey = (lang, word) => lang + '|' + String(word || '').toLowerCase();
-  const lineKey = (lang, line) => lang + '\n' + String(line || '').slice(0, 600);
   const justFlagged = new Set();                      // flagged on this page, before the extension's answer came back
   function flagged() {
-    if (!flaggedMemo || flaggedMemo.of !== reports) flaggedMemo = { of: reports, keys: new Set(Object.values(reports).map(r => r.where === 'line' ? lineKey(r.lang, r.line) : flagKey(r.lang, r.word))) };
+    if (!flaggedMemo || flaggedMemo.of !== reports) flaggedMemo = { of: reports, keys: new Set(Object.values(reports).filter(r => r.word).map(r => flagKey(r.lang, r.word))) };
     return flaggedMemo.keys;
   }
   function flagHtml(where, idx, lang, word) {
@@ -685,13 +684,7 @@
     const on = flagged().has(flagKey(lang, word)) || justFlagged.has(flagKey(lang, word));
     return `<button class="flag${on ? ' on' : ''}" data-flag="${esc(where)}" data-i="${esc(idx)}" title="${esc(t(on ? 'box.unreport' : 'box.report'))}" aria-label="${esc(t(on ? 'box.unreport' : 'box.report'))}">⚑</button>`;
   }
-  // The flag right after an example sentence is about the sentence (since v0.37.0), the one of the row or card about the word.
-  function lineFlag(where, idx, lang, line) {
-    if (!canReport || !line) return '';
-    const on = flagged().has(lineKey(lang, line)) || justFlagged.has(lineKey(lang, line)), label = esc(t(on ? 'box.unreport' : 'box.reportLine'));
-    return ` <button class="line-flag${on ? ' on' : ''}" data-flag="${esc(where)}" data-i="${esc(idx)}" data-line title="${label}" aria-label="${label}">⚑</button>`;
-  }
-  // In the tables the flag has its own column near the end of the row.
+  // In the tables the flag has its own column near the end of the row. Flags here are about a word; a whole sentence is flagged on the video.
   const flagCell = (...a) => canReport ? `<td class="act">${flagHtml(...a)}</td>` : '';
   const wordAt = (line, word) => { const k = LombHeard.wordKey(word), i = LombHeard.words(String(line || '')).findIndex(x => LombHeard.wordKey(x) === k); return i >= 0 ? i : null; };
   // The report for a flag: what that row or card showed.
@@ -718,35 +711,33 @@
       shown: LombReports.shownOfFields(Object.assign({}, s, savedNoun(s)), l && l.group), vid: occ.vid || null, title: s.title || occ.title || '', t: occ.vt ?? null };
   }
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-flag]');
+    const b = e.target.closest('.flag[data-flag]');
     if (!b) { if (!$('repAsk').hidden && !e.target.closest('#repAsk')) closeAsk(); return; }
     if (!canReport) return;
-    const of = reportOf(b.dataset.flag, b.dataset.i), whole = 'line' in b.dataset;
-    if (!of) return;
-    const rep = !whole ? of : { lang: of.lang, word: '', where: 'line', line: of.line, native: LombI18n.lang, vid: of.vid, title: of.title, t: of.t };
-    if (b.classList.contains('on')) {                    // flagged by mistake: the reports of this word or sentence go (the message has Undo)
-      const mine = whole ? LombReports.ofText(reports, rep.lang, rep.line) : LombReports.ofWord(reports, rep.lang, rep.word);
+    const rep = reportOf(b.dataset.flag, b.dataset.i);
+    if (!rep) return;
+    if (b.classList.contains('on')) {                    // flagged by mistake: the reports of this word go (the message has Undo)
+      const mine = LombReports.ofWord(reports, rep.lang, rep.word);
       if (!mine.length) return;                          // just flagged, the answer is not back yet
       closeAsk();
       for (const r of mine) tell({ __lomb: 'reportRemove', id: r.id });
       return;
     }
     b.classList.add('on');
-    justFlagged.add(whole ? lineKey(rep.lang, rep.line) : flagKey(rep.lang, rep.word));
-    askFor = { rect: b.getBoundingClientRect(), whole };        // the table may be drawn anew before the answer comes
+    justFlagged.add(flagKey(rep.lang, rep.word));
+    askFor = { rect: b.getBoundingClientRect() };        // the table may be drawn anew before the answer comes
     tell({ __lomb: 'report', report: rep });
   });
   // The note box, next to the flag.
   let askFor = null;
-  // whole: about a sentence. My Words shows no translation of it, so the reasons about one are left out.
   // send: also the question whether flags may be sent to the Lomb team (the extension's core/flag_send.js).
-  function openAsk(id, word, rect, whole, send) {
+  function openAsk(id, word, rect, send) {
     const box = $('repAsk'), r = rect || { left: innerWidth / 2 - 160, bottom: innerHeight / 3 };
-    $('repAskText').textContent = whole ? t('d.repAskLine') : t('d.repAsk', { text: word });
+    $('repAskText').textContent = t('d.repAsk', { text: word });
     $('repSend').hidden = !send; $('repSent').hidden = true;
     $('repNote').value = '';
     $('repNote').placeholder = t('d.repNoteHint'); $('repNote').setAttribute('aria-label', t('d.repNoteHint'));
-    $('repWhy').innerHTML = (whole ? ['caption', 'other'] : LombReports.REASONS).map(x => `<button class="btn" data-why="${x}" aria-pressed="false">${esc(t('rep.' + x))}</button>`).join('');
+    $('repWhy').innerHTML = LombReports.REASONS.map(x => `<button class="btn" data-why="${x}" aria-pressed="false">${esc(t('rep.' + x))}</button>`).join('');
     box.dataset.id = id;
     box.style.left = Math.max(8, Math.min(r.left - 140, innerWidth - 336)) + 'px';
     box.hidden = false;
@@ -937,13 +928,13 @@
     }
     if (e.data.__lomb === 'meanings') { gotMeanings(e.data.lang, e.data.items); return; }
     if (e.data.__lomb === 'reported') {
-      if (!e.data.undone) openAsk(e.data.id, String(e.data.word || ''), askFor && askFor.rect, !e.data.word, e.data.ask === true);
+      if (!e.data.undone) openAsk(e.data.id, String(e.data.word || ''), askFor && askFor.rect, e.data.ask === true);
       askFor = null;
       return;
     }
     if (e.data.__lomb === 'reportRemoved') {
       const rep = e.data.report;
-      if (rep) toast(t('d.repRemoved', { text: String(rep.word || rep.line || '').replace(/^(.{40}).+$/, '$1…') }), () => tell({ __lomb: 'report', report: rep, undone: true }));
+      if (rep) toast(t('d.repRemoved', { text: String(rep.word || '') }), () => tell({ __lomb: 'report', report: rep, undone: true }));
       return;
     }
     if (e.data.__lomb === 'answered') {

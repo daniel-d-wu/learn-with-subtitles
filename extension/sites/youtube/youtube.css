@@ -356,6 +356,11 @@ html[dark] .lomb-panel .lomb-g-note { color: #aaa; }
 .lomb-flag:disabled { cursor: default; }
 .lomb-rep { margin-top: 8px; padding: 6px 8px; border-radius: 8px; background: rgba(197, 34, 31, 0.08); font-size: 12px; }
 .lomb-rep-msg { color: inherit; }
+.lomb-rep-ask { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(127, 127, 127, 0.35); line-height: 1.4; }     /* may flags be sent? */
+.lomb-tip:has(.lomb-rep-ask) > :not(.lomb-tip-word, .lomb-tip-foot, .lomb-rep) { display: none; }     /* the question needs the room */
+.lomb-rep-said { margin-top: 6px; opacity: .8; }
+.lomb-rep-ask p { margin: 4px 0 0; }
+.lomb-rep-ask .lomb-icon { border: 1px solid rgba(127, 127, 127, 0.55); border-radius: 14px; }
 .lomb-rep-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .lomb-rep-row .lomb-icon { font-size: 12px; padding: 4px 8px; }
 .lomb-rep-row .lomb-icon.on { background: #c5221f; color: #fff; border-color: #c5221f; }

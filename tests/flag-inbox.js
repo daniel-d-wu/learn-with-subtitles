@@ -189,46 +189,52 @@ export default async function flags(
   await sleep(500);
   await playToEnd(y);
   const d = await tab("https://daniel-d-wu.github.io/learn-with-subtitles/");
-  await until(d, "!!document.querySelector('#tbl .line-flag')", 8000);
-  const FLAG = "document.querySelector('#tbl .line-flag')";
-  const line = await d.ev(
-    FLAG +
-      ".closest('td').firstChild.parentElement.innerText.replace('⚑','').trim()",
+  await until(d, "!!document.querySelector('#tbl td.act .flag')", 8000);
+  // A word that was not flagged on the video; found by its text, because the table is drawn anew.
+  const ROW = (w) =>
+    `[...document.querySelectorAll('#tbl tbody tr')].find(r=>r.querySelector('td.ex mark')?.textContent===${
+      JSON.stringify(w)
+    })`;
+  const word = await d.ev(
+    "[...document.querySelectorAll('#tbl tbody tr')].find(r=>r.querySelector('td.ex mark')&&!r.querySelector('.flag').classList.contains('on')).querySelector('td.ex mark').textContent",
   );
+  const FLAG = ROW(word) + ".querySelector('td.act .flag')";
+  const tabs = JSON.parse(
+    await d.ev(
+      "(async()=>{const out={};for(const b of document.querySelectorAll('.tabs [id^=tab-]')){b.click();await new Promise(r=>setTimeout(r,300));const rows=[...document.querySelectorAll('#tbl tbody tr,.sug-card')].filter(r=>r.offsetParent&&!r.querySelector('.empty'));out[b.id.slice(4)]=[rows.length,Math.max(0,...rows.map(r=>r.querySelectorAll('[data-flag]').length))]}document.querySelector('#tab-words').click();return JSON.stringify(out)})()",
+    ),
+  );
+  check(
+    "My Words: one flag per word, none for a sentence " + JSON.stringify(tabs),
+    tabs.words[0] > 0 && tabs.words[1] === 1 &&
+      Object.values(tabs).every(([, n]) => n <= 1),
+  );
+  await until(d, "!!" + FLAG);
   await click(FLAG, d);
   await until(d, "!document.getElementById('repAsk').hidden");
   const box = JSON.parse(
     await d.ev(
-      "(()=>{const b=document.getElementById('repAsk'),r=b.getBoundingClientRect();return JSON.stringify({text:b.innerText,ask:!document.getElementById('repSend').hidden,fits:r.top>=0&&r.bottom<=innerHeight,why:[...document.querySelectorAll('#repWhy .btn')].map(x=>x.dataset.why).join()})})()",
+      "(()=>{const b=document.getElementById('repAsk'),r=b.getBoundingClientRect();return JSON.stringify({ask:!document.getElementById('repSend').hidden,fits:r.top>=0&&r.bottom<=innerHeight,why:[...document.querySelectorAll('#repWhy .btn')].map(x=>x.dataset.why).join()})})()",
     ),
   );
   check(
-    "My Words: a sentence has its own flag " + JSON.stringify(box),
-    /What is wrong with this sentence\?/.test(box.text) &&
-      box.why === "caption,other" && !box.ask && box.fits,
+    "its box has the reasons for a word " + JSON.stringify(box),
+    box.why === "definition,no_definition,not_word,other" && !box.ask &&
+      box.fits,
   );
-  await d.ev("document.querySelector('#repWhy [data-why=caption]').click()");
+  await d.ev("document.querySelector('#repWhy [data-why=definition]').click()");
+  const mine = (r) => r.where === "words" && r.reason === "definition";
   check(
-    "it arrives, with its reason: " + line,
+    "it arrives, with its reason: " + word,
     await wait(() =>
-      rows().some((r) =>
-        r.where === "line" && r.line === line && r.reason === "caption" &&
-        r.word === ""
-      )
+      rows().some((r) => mine(r) && r.word.toLowerCase() === word.toLowerCase())
     ),
   );
   await d.ev("document.getElementById('repDone').click()");
-  check(
-    "the flag is on for this sentence, not for the word",
-    await d.ev(
-      FLAG + ".classList.contains('on') && !" + FLAG +
-        ".closest('tr').querySelector('td.act .flag').classList.contains('on')",
-    ),
-  );
   await click(FLAG, d);
   check(
     "a second click takes it back, in the inbox too",
-    await wait(() => !rows().some((r) => r.where === "line")),
+    await wait(() => !rows().some((r) => r.where === "words")),
   );
   for (
     const [name, lang, text] of [["German", "de", "Meldungen senden"], [

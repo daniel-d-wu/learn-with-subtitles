@@ -10,7 +10,7 @@
 // report = { id, at, lang, word, where, line, at_word, shown, vid, title, t, reason, note, sent, ext }
 //   reason    'definition' (wrong definition) | 'no_definition' (Lomb shows none; since v0.32.1) | 'not_word' (not a real word) | 'other' | null (not said; before v0.29.3)
 //             a line: 'literal' (translated too literally) | 'translation' (wrong translation) | 'caption' (the subtitle itself is wrong) | 'other' | null
-//   where     'box' (word box on YouTube) | 'line' (a whole subtitle line, since v0.33.0, on My Words since v0.37.0, there without trans; word is '') | 'suggested' | 'saved' | 'phrases' | 'words' (My Words tabs)
+//   where     'box' (word box on YouTube) | 'line' (a whole subtitle line, since v0.33.0; word is ''; My Words had them too, without trans, only in v0.37.0 to v0.39.0) | 'suggested' | 'saved' | 'phrases' | 'words' (My Words tabs)
 //   line      the line the word was in (the subtitle line, or the example line on My Words)
 //   at_word   which word of the line it is (index, as core/heard.js splits it), or null
 //   shown     what Lomb showed: { readings: [{ pos, gloss, base, gender, local }], meaning, gender, level, missing }
@@ -101,8 +101,6 @@
 
   const ofLine = (map, lang, vid, line) => list(map).find(r => r.where === 'line' && r.lang === lang && r.vid === vid && r.line === str(line, 600)) || null;
 
-  // The reports of a sentence wherever it was flagged (My Words shows it without its video).
-  const ofText = (map, lang, line) => list(map).filter(r => r.where === 'line' && r.lang === lang && r.line === str(line, 600));
 
-  g.LombReports = { MAX, WHERE, REASONS, LINE_REASONS, reasonsFor, setReason, ofWord, inLine, ofLine, ofText, shownOf, shownOfFields, make, add, setNote, remove, markSent, list, lines };
+  g.LombReports = { MAX, WHERE, REASONS, LINE_REASONS, reasonsFor, setReason, ofWord, inLine, ofLine, shownOf, shownOfFields, make, add, setNote, remove, markSent, list, lines };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

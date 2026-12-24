@@ -380,7 +380,6 @@
     'd.tabSuggested': ['Suggested words', 'Vorgeschlagene Wörter', 'Palabras sugeridas'],
     'd.repRemoved': ['Report on “{text}” removed', 'Meldung zu „{text}“ entfernt', 'Informe sobre «{text}» eliminado'],
     'd.repAsk': ['What is wrong with “{text}”?', 'Was stimmt mit „{text}“ nicht?', '¿Qué está mal con «{text}»?'],
-    'd.repAskLine': ['What is wrong with this sentence?', 'Was stimmt mit diesem Satz nicht?', '¿Qué está mal en esta frase?'],
     'd.repNoteHint': ['Note (optional)', 'Notiz (optional)', 'Nota (opcional)'],
     'd.repDone': ['Done', 'Fertig', 'Listo'],
     'd.sugNoLevel': ['Pick your level to get suggestions.', 'Wähle deine Stufe, um Vorschläge zu bekommen.', 'Elige tu nivel para recibir sugerencias.'],

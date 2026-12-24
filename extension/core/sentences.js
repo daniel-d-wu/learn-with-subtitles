@@ -1,6 +1,6 @@
 // Join subtitle lines into full sentences. Shared by every site (no site-specific code here).
 //
-// toSentences(cues) -> cues, where each cue is { s, e, t } (seconds, seconds, text) and the result has the
+// toSentences(cues, lang) -> cues, where each cue is { s, e, t } (seconds, seconds, text) and the result has the
 // same shape plus `from` / `to` (indexes of the first / last original line it uses) and, for a piece of a long sentence (step 5),
 // `whole` (the full sentence, for the translator).
 //
@@ -12,10 +12,9 @@
 //     seconds (step 5 then makes long ones readable).
 //  4. A tiny sentence ("Ja.", under MIN_SECONDS) is joined with the next one, if that follows right away.
 //  5. A sentence that is still long (many clauses) is cut at clause breaks (see splitLong).
-// Subtitles with almost no punctuation (many auto-generated tracks) can't be split into sentences:
-// they are returned unchanged.
+// Sparse sections use pauses and local clause cues. The original timed track is never edited.
 (() => {
-  const MAX_SECONDS = 25, MAX_CHARS = 300, MAX_GAP = 2, MIN_SECONDS = 1, MIN_PUNCT = 0.2;
+  const MAX_SECONDS = 25, MAX_CHARS = 300, MAX_GAP = 2, MIN_SECONDS = 1;
 
   // Words that end with a period but don't end a sentence (German, English, French, Spanish, Italian).
   const ABBR = new Set(('z b d h u a o ä s v vgl bzw usw etc ca dr nr st str prof hr fr frl evtl ggf inkl ' +
@@ -61,13 +60,6 @@
       at += p.length;
       return { s, e: c.s + (dur * at) / total, t: p };
     });
-  }
-
-  // Enough punctuation to find sentences? (Share of lines that contain sentence-ending punctuation.)
-  function hasPunctuation(cues) {
-    if (!cues.length) return false;
-    const n = cues.filter(c => /[.!?…]/.test(c.t)).length;
-    return n / cues.length >= MIN_PUNCT;
   }
 
   // ---- long sentences -> clauses ----
@@ -144,10 +136,45 @@
   }
   const start = p => ({ s: p.s, e: p.e, t: p.t, from: p.i, to: p.i, parts: [{ a: 0, b: p.t.length, s: p.s, e: p.e, i: p.i }] });
 
-  function toSentences(cues) {
-    if (!hasPunctuation(cues)) return cues;
+  // A local run ending in a real stop takes precedence. For continuous ASR, limit
+  // the translation window too, even when there are no measurable pauses.
+  const SUBORDINATE = /^(?:dass|weil|obwohl|sobald|falls|nachdem|bevor|wenn)\s/iu;
+  const CONTINUES = /(?:^|\s)(?:und|oder|dass|weil|der|die|das|ein|eine|zu|mit|für|and|the|to|of|a|de|el|la|que|y)$/iu;
+  const MARKER = /^(?:\[.*\]|\(.*\)|[♪♫].*)$/u;
+  function inferBoundary(cur, next, lang) {
+    const gap = next.s - cur.e;
+    const text = cur.t;
+    const clause = lang === 'de' && SUBORDINATE.test(next.t);
+    const marked = /[,;:–—-]$/u.test(text);
+    const canEnd = /[\p{L}\p{M}]$/u.test(text) && !CONTINUES.test(text);
+    const complete = canEnd && /\S+\s+\S+\s+\S+/u.test(text);
+    if (gap > MAX_GAP || MARKER.test(next.t)) {
+      // Don't guess the last sign on a trailing joiner or number.
+      if (complete && !clause) return '.';
+      return 'break';
+    }
+    if (gap < MAX_GAP && clause && canEnd && /\S+\s+\S+/u.test(text)) return ',';
+    // In continuous speech a new discourse marker is safer than a blind length cut.
+    if (lang === 'de' && complete && text.length >= 35 &&
+        /^(?:danach|anschließend|jetzt|dann) (?:geht|kommt|machen|sehen|geht’s|gehts|habe|bin|ist)\b/iu.test(next.t)) return '.';
+    if (gap >= 0.85 && complete && !JOINERS.has(next.t.split(/\s/, 1)[0].toLowerCase())) return '.';
+    if (marked && gap >= 0.45) return 'break';
+    if (text.length >= 75 && (marked || gap >= 0.35)) return 'break';
+    if (text.length >= 145 || cur.e - cur.s >= 15) return 'break';
+    return '';
+  }
+
+  function toSentences(cues, lang = '') {
     const pieces = [];
     cues.forEach((c, i) => splitLine(c).forEach(p => pieces.push(Object.assign(p, { i }))));
+    // Respect nearby authored punctuation even on a mostly unpunctuated track.
+    const sparse = [];
+    let stop = Infinity;
+    for (let i = pieces.length - 1; i >= 0; i--) {
+      if (pieces[i + 1] && pieces[i + 1].s - pieces[i].e > MAX_GAP) stop = Infinity;
+      if (endsSentence(pieces[i].t)) stop = i;
+      sparse[i] = stop - i > 3;
+    }
     const out = [];
     let cur = null;
     const close = () => { if (cur) out.push(cur); cur = null; };
@@ -156,14 +183,22 @@
       if (!cur) cur = start(p);
       else append(cur, p);
       const next = pieces[k + 1];
-      if (endsSentence(p.t) || !next) close();
+      if (endsSentence(p.t) || !next || MARKER.test(p.t)) close();
+      else if (sparse[k] || next.s - cur.e > MAX_GAP || MARKER.test(next.t)) {
+        const boundary = inferBoundary(cur, next, lang);
+        if (boundary === '.' || boundary === ',') {
+          cur.t += boundary;
+          cur.parts[cur.parts.length - 1].b++;
+        }
+        if (boundary === '.' || boundary === 'break') close();
+      }
     });
     close();
     // Join a tiny sentence with the next one when it follows right away and the result stays short.
     const merged = [];
     for (let k = 0; k < out.length; k++) {
       const a = out[k], b = out[k + 1];
-      if (b && a.e - a.s < MIN_SECONDS && b.s - a.e < 0.5 && b.e - a.s <= MAX_SECONDS && a.t.length + b.t.length < MAX_CHARS) {
+      if (b && !MARKER.test(a.t) && !MARKER.test(b.t) && a.e - a.s < MIN_SECONDS && b.s - a.e < 0.5 && b.e - a.s <= MAX_SECONDS && a.t.length + b.t.length < MAX_CHARS) {
         for (const p of b.parts) append(a, { s: p.s, e: p.e, t: b.t.slice(p.a, p.b), i: p.i });
         out[k + 1] = a;
         continue;
@@ -174,5 +209,5 @@
     return merged.flatMap(splitLong).map(({ s, e, t, from, to, whole }) => whole ? { s, e, t, from, to, whole } : { s, e, t, from, to });
   }
 
-  globalThis.LombSentences = { toSentences, endsSentence, splitLine, hasPunctuation, splitLong };
+  globalThis.LombSentences = { toSentences, endsSentence, splitLine, splitLong };
 })();

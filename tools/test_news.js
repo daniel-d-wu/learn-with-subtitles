@@ -1,0 +1,37 @@
+// Checks "New in Lomb" (extension/core/news.js): which note an update brings, and when it is gone.
+//   deno run --allow-read tools/test_news.js
+import '../extension/core/news.js';
+const N = globalThis.LombNews;
+let ok = 0, bad = 0;
+const check = (name, got, want = true) => { const pass = JSON.stringify(got) === JSON.stringify(want); pass ? ok++ : bad++; console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}${pass ? '' : `   got ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`}`); };
+const version = JSON.parse(Deno.readTextFileSync(new URL('../extension/manifest.json', import.meta.url))).version;
+
+check('ids are used once', new Set(N.ENTRIES.map(e => e.id)).size, N.ENTRIES.length);
+for (const e of N.ENTRIES) check(`${e.id}: three short texts, a known version`, ['en', 'de', 'es'].every(l => e.text[l] && e.text[l].length <= 115 && !/[<>]/.test(e.text[l])) && !N.newer(e.since, version) && e.langs.every(l => ['de', 'es'].includes(l)));
+check('newest first', N.ENTRIES.every((e, i, a) => !i || !N.newer(e.since, a[i - 1].since)));
+check('versions are compared as numbers', [N.newer('0.10.0', '0.9.1'), N.newer('0.9.1', '0.10.0'), N.newer('1.0', '1.0.0'), N.newer('1.0.1', '1.0')], [true, false, false, true]);
+
+const T = { en: 'x', de: 'x', es: 'x' }, E = ['e5', 'd4', 'c3', 'b2', 'a1'].map((id, i) => ({ id, since: `0.${5 - i}.0`, langs: id === 'd4' ? ['de'] : ['de', 'es'], text: T }));
+const de = { lang: 'de', native: 'en' }, es = { lang: 'es', native: 'en' };
+let s = N.updated(undefined, '0.1.0', '0.4.0', E);
+check('update over several versions', s.queue, ['d4', 'c3', 'b2']);
+check('only the newest three', N.updated(undefined, '0.0.1', '0.5.0', E).queue, ['e5', 'd4', 'c3']);
+check('the same version again: nothing', N.updated(undefined, '0.5.0', '0.5.0', E).queue, []);
+check('an older version: nothing', N.updated(undefined, '0.5.0', '0.4.0', E).queue, []);
+const show = (vid, who = de) => { const r = N.pick(s, vid, who, E); s = r.state; return r.id; };
+check('one per video, in turn', [show('v1'), show('v2'), show('v3')], ['d4', 'c3', 'b2']);
+check('the same video keeps its note', [show('v2'), show('v1')], ['c3', 'd4']);
+check('a Spanish video: only what fits', show('v4', es), 'c3');
+s = N.close(s, 'c3');
+check('closed: gone, also on the video that had it', [show('v2'), show('v5'), show('v6')], [null, 'd4', 'b2']);
+check('each is gone after three videos', [show('v7'), show('v8'), show('v9'), show('v10')], ['d4', 'b2', null, null]);
+s = N.updated(s, '0.4.0', '0.5.0', E);
+check('the next update: the new one first, closed ones stay away', [show('v11'), show('v12'), show('v13'), show('v14')], ['e5', 'e5', 'e5', null]);
+let t = N.updated(undefined, '0.1.0', '0.3.0', E); t = N.updated(t, '0.3.0', '0.4.0', E);
+check('two updates before the next video: nothing is lost', t.queue, ['d4', 'c3', 'b2']);
+check('nothing without an update (new install)', N.pick(undefined, 'v1', de, E).id, null);
+const real = N.updated(undefined, '0.39.0', '0.43.0');
+check('0.39 to 0.43', real.queue, ['translate-sentence', 'split-verbs', 'longer-lines']);
+check('no translate note where there is no button', N.pick(real, 'v', { lang: 'de', native: 'de' }).id, 'split-verbs');
+console.log(`${ok} ok, ${bad} failed`);
+if (bad) Deno.exit(1);

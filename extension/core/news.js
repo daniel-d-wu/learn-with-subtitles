@@ -1,0 +1,55 @@
+// "New in Lomb" (since v0.43.0): after an update, the sidebar shows one sentence about one new thing to try.
+// A feature that users notice adds its line to ENTRIES, at the top. Small fixes don't. Nothing is sent anywhere.
+//   id     never changes and is never used twice
+//   since  the version whose update announces it
+//   langs  only on videos in these languages
+//   text   one short sentence in English, German and Spanish
+// Loaded by background.js, the only one that changes what is stored, and by the YouTube page for the texts.
+// Kept in chrome.storage.local, `news`: { queue: [ids still to show, newest first], seen: { id: [videos it was shown on] }, done: [ids] }
+(function (g) {
+  'use strict';
+  const ENTRIES = [
+    { id: 'translate-sentence', since: '0.43.0', langs: ['de', 'es'], text: {
+      en: 'Don’t understand a line? Point at it here and click the translate button on the right.',
+      de: 'Eine Zeile nicht verstanden? Zeig hier darauf und klicke rechts auf den Übersetzen-Knopf.',
+      es: '¿No entiendes una línea? Pasa el ratón por ella aquí y haz clic en el botón de traducir, a la derecha.' } },
+    { id: 'split-verbs', since: '0.43.0', langs: ['de'], text: {
+      en: 'Point at one half of a split verb, like “rufe … an”: the other half lights up too.',
+      de: 'Zeig auf eine Hälfte eines getrennten Verbs, etwa „rufe … an“: Die andere leuchtet auch auf.',
+      es: 'Pasa el ratón por una mitad de un verbo separado, como «rufe … an»: la otra también se ilumina.' } },
+    { id: 'longer-lines', since: '0.43.0', langs: ['de'], text: {
+      en: 'Automatic subtitles without punctuation now come in longer lines that end in natural places.',
+      de: 'Automatische Untertitel ohne Satzzeichen kommen jetzt in längeren Zeilen, die an passenden Stellen enden.',
+      es: 'Los subtítulos automáticos sin puntuación ahora forman líneas más largas que terminan en lugares naturales.' } },
+  ];
+  const AT_MOST = 3, VIDEOS = 3;      // three things per update; each is gone after three videos
+
+  const stateOf = x => Object.assign({ queue: [], seen: {}, done: [] }, x);
+  function newer(a, b) {
+    const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number);
+    for (let i = 0; i < 4; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+    return false;
+  }
+  // After an update from version `from` to `to`: what came in between, newest first, and what was still waiting.
+  function updated(state, from, to, entries = ENTRIES) {
+    const s = stateOf(state);
+    const queue = entries.filter(e => !s.done.includes(e.id) && (s.queue.includes(e.id) || (newer(e.since, from) && !newer(e.since, to)))).slice(0, AT_MOST).map(e => e.id);
+    return Object.assign({}, s, { queue, seen: Object.fromEntries(queue.filter(id => s.seen[id]).map(id => [id, s.seen[id]])) });
+  }
+  // The one thing for this video: the one shown least so far. The same video keeps its own (a reload, a second tab).
+  // -> { state, id } ; id = null: nothing to show.
+  function pick(state, vid, { lang, native }, entries = ENTRIES) {
+    const s = stateOf(state), times = id => (s.seen[id] || []).length;
+    const had = Object.keys(s.seen).find(id => s.seen[id].includes(vid));
+    if (had) return { state, id: s.queue.includes(had) ? had : null };
+    const fits = id => { const e = entries.find(x => x.id === id); return !!e && e.langs.includes(lang) && !(id === 'translate-sentence' && lang === native) && times(id) < VIDEOS; };
+    const id = s.queue.filter(fits).sort((a, b) => times(a) - times(b))[0] || null;
+    return id ? { id, state: Object.assign({}, s, { seen: Object.assign({}, s.seen, { [id]: [...(s.seen[id] || []), vid] }) }) } : { state, id: null };
+  }
+  function close(state, id) {
+    const s = stateOf(state);
+    return Object.assign({}, s, { queue: s.queue.filter(x => x !== id), done: s.done.includes(id) || !ENTRIES.some(e => e.id === id) ? s.done : [...s.done, id] });
+  }
+  const textOf = (id, native) => { const e = ENTRIES.find(x => x.id === id); return e ? e.text[native] || e.text.en : ''; };
+  g.LombNews = { ENTRIES, updated, pick, close, textOf, newer };
+})(typeof globalThis !== 'undefined' ? globalThis : self);

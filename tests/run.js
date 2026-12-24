@@ -8,6 +8,7 @@ import languages from "./language-controls.js";
 import legacy from "./legacy-example.js";
 import subtitles from "./subtitles.js";
 import translate, { withTranslator } from "./translate.js";
+import news, { withOldVersion } from "./news.js";
 import flags, { withInbox } from "./flag-inbox.js";
 const areas = { reports, modes, dashboard, languages };
 try {
@@ -24,6 +25,7 @@ if (
 areas.verbs = verbPairs;
 areas.subtitles = subtitles;
 areas.translate = translate;
+areas.news = news;
 const failures = [];
 if (Deno.args.length && !Object.hasOwn(areas, Deno.args[0])) {
   throw Error("Choose " + Object.keys(areas).join(", "));
@@ -42,6 +44,7 @@ for (const [name, test] of Object.entries(areas)) {
     if (name === "flags") inbox = await withInbox(temp);
     // Named inbox for both: a stand-in for one of our servers, on this computer.
     if (name === "translate") inbox = await withTranslator(temp);
+    if (name === "news") inbox = await withOldVersion(temp);
     ctx = await setup(temp + "/profile", focus, !visitor, inbox?.folder);
     const { c, until } = ctx;
     const pop = visitor ? null : await c.open(

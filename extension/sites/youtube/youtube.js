@@ -573,6 +573,38 @@
   const endNoteHtml = () => endNote && endNote.vid === S.vid && mode() === 'standard'
     ? `<a class="lomb-endnote" href="${esc(DASHBOARD + '#suggested:' + endNote.lang)}" target="_blank" rel="noopener">${esc(tn('side.endNote', endNote.n))}</a>` : '';
 
+  // ---------- "New in Lomb" (since v0.43.0) ----------
+  // One sentence about one new thing, at the top of the sidebar (core/news.js). Asked for once per video, and only when it can
+  // really be seen: so nothing is used up in Chill, without the sidebar or in a tab in the background.
+  let news = null;                              // { vid, id }; id = null: nothing for this video
+  const otherNote = () => !!(endNote && endNote.vid === S.vid) || !!(S.exprList && S.exprList.error);
+  function askNews() {
+    if ((news && news.vid === S.vid) || !S.vid || !S.audio || !sbOn() || !panel || !panel.isConnected || !S.cues.length || !S.exprList || otherNote() || document.hidden) return;
+    const mine = news = { vid: S.vid, id: null };
+    try {
+      chrome.runtime.sendMessage({ type: 'news', vid: S.vid, lang: S.audio, native: settings.nativeLang }, r => {
+        if (chrome.runtime.lastError || !r || !r.id || news !== mine) return;
+        mine.id = r.id;
+        renderPanelHeader();
+      });
+    } catch (e) {}                              // Lomb was reloaded
+  }
+  function newsHtml() {
+    const text = news && news.vid === S.vid && news.id && !otherNote() ? LombNews.textOf(news.id, settings.nativeLang) : '';
+    return text && `<div class="lomb-new"><span><b>${esc(tr('side.new'))}</b> ${esc(text)}</span><button class="lomb-icon" data-act="closenews" title="${esc(tr('side.newClose'))}" aria-label="${esc(tr('side.newClose'))}">✕</button></div>`;
+  }
+  function closeNews() {
+    if (!news || !news.id) return;
+    try { chrome.runtime.sendMessage({ type: 'newsClose', id: news.id }, () => void chrome.runtime.lastError); } catch (e) {}
+    news.id = null;
+    renderPanelHeader();
+  }
+  // Closed in another tab: gone here too.
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'local' || !changes.news || !news || !news.id) return;
+    if (((changes.news.newValue || {}).done || []).includes(news.id)) { news.id = null; renderPanelHeader(); }
+  });
+
   // ---------- UI: overlay ----------
   // The spoken-language line is split into word spans so each word can be hovered.
   const WORD_RE = LombHeard.WORD_RE;          // the words of a line (core/heard.js): "z.B." is one word
@@ -2040,6 +2072,7 @@
       if (act) {
         if (act.dataset.act === 'dock') { settings.panelFloat = null; saveSettings(); ensurePanel(); renderPanelHeader(); }
         if (act.dataset.act === 'hide') { settings.sidebar = false; saveSettings(); applySettings(); }
+        if (act.dataset.act === 'closenews') closeNews();
         if (act.dataset.act === 'retryexpr') {
           const ix = idiomIndex.get(S.audio);
           if (ix) ix.failedAt = 0;
@@ -2162,7 +2195,7 @@
           huntBtn() +
           `${btn('autopause', '⏸', 'side.pauseTip')}</span>` +
       `</div>` +
-      endNoteHtml() +
+      endNoteHtml() + newsHtml() +
       (S.exprList && S.exprList.error
         ? `<div class="lomb-warn">⚠ ${esc(tr('side.exprFail'))} <button class="lomb-icon" data-act="retryexpr">${esc(tr('side.retry'))}</button></div>` : '') +
       `<div class="lomb-tabs"><button data-tab="transcript" class="${S.tab === 'saved' ? '' : 'on'}">${esc(tr('side.transcript'))}</button>` +
@@ -2718,6 +2751,7 @@
 
     if (S.active && ovOn()) ensureOverlay();
     if (S.active && sbOn()) ensurePanel();
+    askNews();
 
     // Ask the player for the spoken-language track until it arrives.
     if ((!S.track || !S.audio) && S.enableTries < MAX_ENABLE_TRIES && Date.now() >= S.nextEnable) {

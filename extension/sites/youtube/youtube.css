@@ -384,3 +384,9 @@ html[dark] .lomb-panel :is(.lomb-tr-btn:hover, .lomb-tr-btn[aria-expanded="true"
 .lomb-tr .lomb-icon { display: inline-block; text-decoration: none; color: #1a73e8; padding: 1px 0; margin-right: 10px; border: 0; }
 .lomb-tr .lomb-icon:hover { text-decoration: underline; }
 html[dark] .lomb-panel .lomb-tr .lomb-icon { color: #8ab4f8; }
+
+/* "New in Lomb" (since v0.43.0) */
+.lomb-new { display: flex; align-items: flex-start; gap: 6px; margin-top: 6px; padding: 6px 4px 6px 8px; border-radius: 8px; background: #e8f0fe; color: #174ea6; font-size: 12px; line-height: 1.35; }
+.lomb-new span { flex: 1 1 auto; min-width: 0; }
+.lomb-new .lomb-icon { flex: 0 0 auto; padding: 0 6px; color: inherit; }
+html[dark] .lomb-panel .lomb-new { background: #1f2f4a; color: #aecbfa; }

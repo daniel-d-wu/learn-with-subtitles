@@ -80,14 +80,27 @@
     return out;
   }
 
-  // The clause of `line` that holds `word` (cut at punctuation), as lowercase words.
-  function clauseOf(line, word) {
+  // Use the same token indexes as the two renderers, including abbreviations.
+  // A particle can also end the first half of a coordinated sentence.
+  function verbClause(line, word, at) {
+    const tokens = [...line.matchAll(g.LombHeard?.WORD_RE || /[\p{L}\p{M}][\p{L}\p{M}'’-]*/gu)];
+    const words = tokens.map(m => m[0].toLowerCase());
     const w = word.toLowerCase();
-    for (const part of String(line || '').split(/[.,;:!?…–—"„“”()]+/)) {
-      const toks = (part.match(/[\p{L}\p{M}][\p{L}\p{M}'’-]*/gu) || []).map(t => t.toLowerCase());
-      if (toks.includes(w)) return toks;
+    if (!Number.isInteger(at)) {
+      at = words.indexOf(w);
+      if (at !== words.lastIndexOf(w)) return null;
     }
-    return [];
+    if (at < 0 || words[at] !== w) return null;
+    function boundary(i) {
+      const left = tokens[i], right = tokens[i + 1];
+      return /[.,;:!?…–—"„“”()]/u.test(line.slice(left.index + left[0].length, right.index)) ||
+        (PARTICLES.has(words[i]) && /^(und|oder|aber|denn|sondern|weil|dass)$/.test(words[i + 1]));
+    }
+    let first = at, last = at;
+    while (first > 0 && !boundary(first - 1)) first--;
+    while (last + 1 < words.length && !boundary(last)) last++;
+    if (last === first || !PARTICLES.has(words[last])) return null;
+    return { at, first, last, words, tokens };
   }
 
   // Spellings a caption error may stand for: a missing prefix, one letter off, umlaut or ß written differently.
@@ -107,5 +120,5 @@
     return [...out];
   }
 
-  g.LombLemmaDe = { similar, SPOKEN, PREFIXES, CLIPPED, PARTICLES, splitPrefix, spoken, stems, deUmlaut, compoundSplits, clauseOf };
+  g.LombLemmaDe = { similar, SPOKEN, PREFIXES, CLIPPED, PARTICLES, splitPrefix, spoken, stems, deUmlaut, compoundSplits, verbClause };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

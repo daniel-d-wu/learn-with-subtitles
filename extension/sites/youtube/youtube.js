@@ -900,6 +900,21 @@
     if (s && !s.isCollapsed) s.removeAllRanges();
   }
 
+  // Each surface owns its marks. Scope by rendered cue and token index, never
+  // by spelling (the same particle can occur twice in different roles).
+  function markVerbPair(owner, use) {
+    for (const el of owner.marks || []) el.classList.remove('lomb-verb-pair');
+    owner.marks = [];
+    const span = owner.span;
+    if (!use?.pair || !span?.isConnected || !use.pair.includes(Number(span.dataset.wi))) return;
+    const row = span.closest('.lomb-row, .lomb-ov-main');
+    if (!row) return;
+    const marks = use.pair.map(i => row.querySelector(`[data-wi="${i}"]`));
+    if (!marks.includes(span) || marks.some(el => !el)) return;
+    owner.marks = marks;
+    for (const el of marks) el.classList.add('lomb-verb-pair');
+  }
+
   function openWord(span) {
     if (!overlay || !span.isConnected) return;
     const v = getVideo();
@@ -907,6 +922,7 @@
     if (hover.line) { hover.line = null; if (hover.tip) { hover.tip.remove(); hover.tip = null; } }      // the sentence's box makes way
     if (hover.span) hover.span.classList.remove('on', 'picked');
     hover.pinned = false;
+    markVerbPair(hover);
     hover.span = span;
     hover.open = true;
     span.classList.add('on');
@@ -948,6 +964,7 @@
     const line = ovMain ? ovMain.textContent : '', look = () => isExpr ? lookupExpr(word) : lookup(word, S.audio, line, ctx);
     const draw = res => {
       if (seq !== hover.seq || !hover.tip) return false;
+      markVerbPair(hover, res.uses?.[0]);
       hover.tip.innerHTML = (isExpr && word.toLowerCase() !== shown.toLowerCase()
         ? `<div class="lomb-tip-form">${esc(tr('box.expression', { text: shown }))}</div>` : '') + partOf() + renderDefinition(word, res, true);
       placeTip(span);
@@ -1135,6 +1152,7 @@
     hover.pinned = false;
     hover.seq++;
     if (hover.span) hover.span.classList.remove('on', 'picked');
+    markVerbPair(hover);
     hover.span = null; hover.line = null;
     if (hover.tip) { hover.tip.remove(); hover.tip = null; }
     if (!resume) hover.pausedByUs = false;
@@ -1175,7 +1193,7 @@
   // res: { found, term, groups, lemma, lemmaGroups, useLemma, formLine, formTag, short, uses? }
   //   uses (offline only): [{ word, pos, gloss, senses, base?, tag?, parts? }], one line each in the boxes
   async function lookup(word, lang, line, ctx = {}) {
-    const key = 'off|' + lang + '|' + word + '|' + (line || '') + '|' + (ctx.at ?? '') + '|' + (ctx.expr || '') + '|' + (ctx.second || '');
+    const key = 'off|' + !!ctx.continues + '|' + lang + '|' + word + '|' + (line || '') + '|' + (ctx.at ?? '') + '|' + (ctx.expr || '') + '|' + (ctx.second || '');
     if (dictCache.has(key)) return dictCache.get(key);
     const off = await offlineLookup(word, lang, line, ctx);
     const res = off && off.found ? fromOffline(off) : Object.assign({}, await lookupLive(word, lang));
@@ -1218,11 +1236,19 @@
   // What the reading chooser needs from the page: which word of the line it is (as the line is split into words), the
   // expression around it, and the line's translation (the second subtitle line, if it is loaded).
   const secondOf = i => i >= 0 && S.cues[i] && S.second.length ? secondText(i, (S.cues[i].s + S.cues[i].e) / 2) : '';
-  const ctxOf = (span, cueIdx, exprEl) => ({ at: Number(span.dataset.wi), expr: exprEl && exprEl.isConnected ? exprEl.dataset.title || '' : '', second: secondOf(cueIdx) });
+  // A line break can put a preposition at the end of a row, e.g. "kommt aus / Berlin".
+  // Send only a continuation bit, not the next line, and distinguish it in the cache.
+  function continuesAt(i) {
+    const cue = S.cues[i], next = S.cues[i + 1];
+    if (!cue || !next || S.audio !== 'de' || /[.,;:!?…]["'»”’)]*\s*$/u.test(cue.t)) return false;
+    if (cue.whole && cue.whole === next.whole) return true;
+    return next.s - cue.e <= 2 && !/^\s*(?:\[|♪|♫|[-–—]|(?:und|aber|oder|denn|sondern)\s)/iu.test(next.t);
+  }
+  const ctxOf = (span, cueIdx, exprEl) => ({ continues: continuesAt(cueIdx), at: Number(span.dataset.wi), expr: exprEl && exprEl.isConnected ? exprEl.dataset.title || '' : '', second: secondOf(cueIdx) });
   const offlineLookup = (word, lang, line, ctx = {}) => new Promise(done => {
     if (!lang) { done(null); return; }
     try {
-      chrome.runtime.sendMessage({ type: 'dict', lang, word, line: line || '', at: Number.isInteger(ctx.at) ? ctx.at : null, expr: ctx.expr || '', second: ctx.second || '', secondMT: !!ctx.second }, r => {   // the second line is YouTube's machine translation
+      chrome.runtime.sendMessage({ type: 'dict', lang, word, continues: !!ctx.continues, line: line || '', at: Number.isInteger(ctx.at) ? ctx.at : null, expr: ctx.expr || '', second: ctx.second || '', secondMT: !!ctx.second }, r => {   // the second line is YouTube's machine translation
         if (chrome.runtime.lastError) { done(null); return; }
         done(r || null);
       });
@@ -1376,8 +1402,11 @@
   };
   // The word on top of a definition: a noun with its article, in the color of its gender.
   // Then the word's tier (1 … 5, or Rare), and under it what it is a form of.
-  const headWord = (word, res) => `<div class="lomb-tip-word">${LombSaved.nounHtml(word, res.uses && nounOf(res.uses[0]), true)}${LombLevels.badge(huntMark(word, res.level), undefined, true)}${LombLevels.examBadge(res.level)}</div>` +
-    LombSaved.formNoteHtml(sharedNote(res));
+  const headWord = (word, res) => {
+    const pair = res.uses?.[0]?.pair ? res.uses[0] : null;
+    return `<div class="lomb-tip-word">${LombSaved.nounHtml(pair ? pair.base : word, res.uses && nounOf(res.uses[0]), true)}${LombLevels.badge(huntMark(word, res.level), undefined, true)}${LombLevels.examBadge(res.level)}</div>` +
+    (pair ? '' : LombSaved.formNoteHtml(sharedNote(res)));
+  };
   const stopCards = LombLevels.hoverCards(document, () => document.documentElement.hasAttribute('dark'));            // the card shown when hovering over a level badge
   const pageOf = res => res.uses ? (res.uses[0].base || res.term) : (res.useLemma ? res.lemma : res.term);
 
@@ -2514,6 +2543,7 @@
   const side = { timer: 0, span: null, tip: null, seq: 0 };
   function openSideTip(span) {
     if (!span.isConnected) return;
+    markVerbPair(side);
     side.span = span;
     if (!side.tip) {
       side.tip = document.createElement('div');
@@ -2544,6 +2574,7 @@
     const look = () => isExpr ? lookupExpr(word) : lookup(word, S.audio, sideCue ? sideCue.t : '', ctx);
     const draw = res => {
       if (seq !== side.seq || !side.tip) return false;
+      markVerbPair(side, res.uses?.[0]);
       side.tip.innerHTML = partOf() + renderDefinition(word, res, false);
       placeSideTip(span);
       return true;
@@ -2567,6 +2598,7 @@
   function closeSideTip() {
     clearTimeout(side.timer);
     side.seq++;
+    markVerbPair(side);
     side.span = null;
     if (side.tip) { side.tip.remove(); side.tip = null; }
   }

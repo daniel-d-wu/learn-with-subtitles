@@ -1,3 +1,4 @@
+import verbPairs from "./verb-pairs.js";
 import { setup } from "./fixture.js";
 import { sleep } from "./chrome.js";
 import reports from "./reports.js";
@@ -18,6 +19,7 @@ if (
   areas.visitor = dashboard;
   areas.legacy = legacy;
 }
+areas.verbs = verbPairs;
 const failures = [];
 if (Deno.args.length && !Object.hasOwn(areas, Deno.args[0])) {
   throw Error("Choose " + Object.keys(areas).join(", "));

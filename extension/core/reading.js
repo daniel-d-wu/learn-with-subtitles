@@ -224,7 +224,8 @@
       if (expr && (lc(u.base) === expr || lc(u.word) === expr)) { pts += W.expr; why.push('expression'); }
       return { u, i, pts, why };
     });
-    scored.sort((a, b) => b.pts - a.pts || a.i - b.i);
+    // Keep the linked verb first from either half, then rank the ordinary meanings.
+    scored.sort((a, b) => Number(!!b.u.pair) - Number(!!a.u.pair) || b.pts - a.pts || a.i - b.i);
     return { uses: scored.slice(0, keep).map(s => s.u), why: scored.slice(0, keep).map(s => s.why) };
   }
 

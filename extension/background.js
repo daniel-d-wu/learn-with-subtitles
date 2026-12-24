@@ -39,7 +39,7 @@ function levelOf(list, word, res) {
 // the user's language: in English it is compared with the readings at once, otherwise once their meanings are there.
 const CANDIDATES = 5;
 async function answer(lang, word, line, ctx = {}) {
-  const [found, list, to, exam] = await Promise.all([dict.lookup(lang, word, line, false, CANDIDATES), levelsFor(lang), nativeLang(), examsFor(lang)]);
+  const [found, list, to, exam] = await Promise.all([dict.lookup(lang, word, line, false, CANDIDATES, ctx.at, ctx.continues), levelsFor(lang), nativeLang(), examsFor(lang)]);
   const keep = LombDict.MAX_USES, base = { lang, word, line, at: ctx.at, expr: ctx.expr, keep };
   const res = !found.found ? found : Object.assign({}, found, { uses: LombReading.choose(found.uses, Object.assign({}, base, to === 'en' ? { second: ctx.second, secondLang: 'en', secondMT: ctx.secondMT } : {})).uses });
   const out = await meanings.addTo(Object.assign({}, res, { level: levelOf(list, word, res), suggest: res.available && !res.found ? await dict.suggest(lang, word) : [] }), lang, to);
@@ -300,7 +300,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
   if (msg && msg.type === 'dict' && /^[a-z]{2,3}$/.test(msg.lang || '') && typeof msg.word === 'string' && msg.word.length <= 80) {
-    const ctx = { at: Number.isInteger(msg.at) && msg.at >= 0 ? msg.at : undefined, expr: typeof msg.expr === 'string' ? msg.expr.slice(0, 120) : '', second: typeof msg.second === 'string' ? msg.second.slice(0, 600) : '', secondMT: msg.secondMT === true };
+    const ctx = { continues: msg.continues === true, at: Number.isInteger(msg.at) && msg.at >= 0 ? msg.at : undefined, expr: typeof msg.expr === 'string' ? msg.expr.slice(0, 120) : '', second: typeof msg.second === 'string' ? msg.second.slice(0, 600) : '', secondMT: msg.secondMT === true };
     answer(msg.lang, msg.word, typeof msg.line === 'string' ? msg.line.slice(0, 600) : '', ctx)
       .then(sendResponse)
       .catch(() => sendResponse({ available: false }));

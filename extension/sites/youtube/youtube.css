@@ -369,3 +369,12 @@ html[dark] .lomb-panel .lomb-g-note { color: #aaa; }
 .lomb-rep-note { flex: 1 1 auto; min-width: 0; font: 13px "Roboto", "Arial", sans-serif; padding: 4px 8px; border-radius: 6px;
   border: 1px solid rgba(127, 127, 127, 0.45); background: transparent; color: inherit; }
 .lomb-rep-note:focus { outline: 2px solid #1a73e8; outline-offset: -1px; }
+
+/* Both halves of a German verb, without moving text or hiding selection. */
+.lomb-ov-main .lomb-w.lomb-verb-pair,
+.lomb-row .lomb-sw.lomb-verb-pair {
+  background: #1554a3;
+  color: white;
+  box-shadow: inset 0 -2px 0 #75dfff;
+  border-radius: 3px;
+}

@@ -39,9 +39,10 @@
   const mark = (map, id, inbox) => map[id] ? Object.assign({}, map, { [id]: Object.assign({}, map[id], { inbox }) }) : map;
   // A reason or note changed: what the inbox has is old.
   const changed = (map, id) => map[id] && map[id].inbox ? mark(map, id, 'try') : map;
-  // Reports were taken back: the ones the inbox may have are deleted there too.
+  // Reports were taken back: the ones the inbox may have are deleted there too. A refused one counts: an earlier version of it
+  // may have arrived. Deleting one that is not there does no harm.
   function forget(inbox, reports) {
-    const s = stateOf(inbox), ids = reports.filter(r => r.inbox === 'try' || r.inbox === 'done').map(r => r.id);
+    const s = stateOf(inbox), ids = reports.filter(r => r.inbox && OK_ID.test(r.id)).map(r => r.id);
     return ids.length ? Object.assign({}, s, { gone: [...new Set([...s.gone, ...ids])] }) : s;
   }
   // Undo: the report is back. If its deletion still waits, it is sent again instead.

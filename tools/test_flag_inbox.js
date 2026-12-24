@@ -131,6 +131,20 @@ check('unflagged while on its way: the deletion waits', x.inbox.gone.join() === 
 x = lomb({ on: true }, two()); x.net = async () => new Response('{}', { status: 400 });
 await x.s.run(); await x.s.run();
 check('refused: not tried forever', x.sent.length === 2 && !F.pending(x.map).length, x.sent);
+// arrived, then a change of it is refused: the first copy is still there and has to go when the user unflags (found by qa, PR #52)
+for (const how of ['unflagged', 'language removed']) {
+  x = lomb({ on: true }, two()); x.env = await localEnv(KEY); await x.s.run();
+  x.map = F.changed(R.setNote(x.map, id(1), 'refused note'), id(1)); x.net = async () => new Response('{}', { status: 400 }); await x.s.run();
+  const sent = x.sent.length, refused = x.map[id(1)].inbox === 'refused'; await x.s.run();
+  check('a refused change is not tried again', refused && x.sent.length === sent && x.env.rows('SELECT id FROM flags').length === 2, x.sent);
+  const mine = how === 'unflagged' ? [x.map[id(1)]] : Object.values(x.map);
+  x.inbox = Object.assign(F.forget(x.inbox, mine), { on: false }); for (const r of mine) x.map = R.remove(x.map, r.id);
+  x.net = () => { throw Error('offline'); }; await x.s.run();
+  check(how + ' after a refused change, offline: the deletion waits', x.inbox.gone.length === mine.length && x.inbox.fails === 1, x.inbox);
+  x.net = null; x.now = x.inbox.next; await x.s.run();
+  check(how + ' after a refused change: deleted there too, also with sending off', x.env.rows('SELECT id FROM flags').length === 2 - mine.length && !x.inbox.gone.length, x.sent);
+}
+check('an id the inbox cannot have needs no deletion', !F.forget({}, [{ id: 'odd', inbox: 'refused' }]).gone.length, null);
 x = lomb({ on: true }, Object.fromEntries(Array.from({ length: 25 }, (_, i) => [id(i), word(i)]))); x.env = await localEnv(KEY);
 await x.s.run(); check('ten at a time', x.sent.length === 10 && x.timers.length === 1, x.sent.length);
 await x.timers.pop()(); await x.timers.pop()(); check('until all are there', x.env.rows('SELECT id FROM flags').length === 25, x.sent.length);

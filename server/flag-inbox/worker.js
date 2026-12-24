@@ -4,6 +4,8 @@
 //   GET    /v1/flags?since=<day>&after=<id>   read key: the flags new or changed since that day, 500 at a time, and the ids deleted since.
 //   POST   /v1/handled        read key: { ids, version } were looked at (version: where it is fixed, or '').
 // Once a day it deletes flags 90 days after they were handled, and any flag after a year.
+// No subtitle text is kept (since 2026-12-24). Lomb before 0.40.0 still sends it: its flags are accepted and the text is thrown away. Of
+// a flagged sentence (also only before 0.40.0) nothing would be left, so it is accepted and not stored.
 // This file is public. It keeps no internet address, no time of day and writes no logs. A flag it does not know the form of is refused.
 const REASONS = ['definition', 'no_definition', 'not_word', 'other'], LINE_REASONS = ['literal', 'translation', 'caption', 'other'];
 const WHERE = ['box', 'line', 'suggested', 'saved', 'phrases', 'words'];
@@ -26,6 +28,8 @@ const WORD = object({ ...ALL, word: x => text(200)(x) && !!x.trim(), reason: orN
 const LINE = object({ ...ALL, word: x => x === '', reason: orNull(x => LINE_REASONS.includes(x)), by: x => ['lomb', 'youtube', ''].includes(x), kind: text(20), joined: flag,
   whole: optional(text(600)), trans: optional(text(1000)) });
 export const valid = f => !!f && typeof f === 'object' && (f.where === 'line' ? LINE(f) : WORD(f));
+// What is stored of a flag, or null.
+const kept = ({ line, at_word, ...f }) => f.where === 'line' ? null : f;
 
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'POST, DELETE', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' };
 const answer = (status, body, more) => new Response(body === undefined ? null : JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...more } });
@@ -59,11 +63,12 @@ async function handle(request, env, now) {
   if (method === 'POST' && url.pathname === '/v1/flags') {
     const f = await bodyOf(request, MAX_BODY);
     if (!valid(f)) return answer(400, { error: 'not a flag' }, CORS);
-    const today = dayOf(now);
+    const today = dayOf(now), keep = kept(f);
+    if (!keep) return answer(200, { ok: true }, CORS);
     await env.DB.batch([
       env.DB.prepare(`INSERT INTO flags (id, received, changed, data) VALUES (?, ?, ?, ?)
         ON CONFLICT(id) DO UPDATE SET changed = excluded.changed, data = json_set(data, '$.reason', excluded.data ->> '$.reason', '$.note', excluded.data ->> '$.note')`)
-        .bind(f.id, today, today, JSON.stringify(f)),
+        .bind(keep.id, today, today, JSON.stringify(keep)),
       env.DB.prepare('DELETE FROM gone WHERE id = ?').bind(f.id),
     ]);
     return answer(200, { ok: true }, CORS);

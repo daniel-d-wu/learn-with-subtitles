@@ -618,7 +618,7 @@
   }
 
   // ---------- UI on / off ----------
-  let overlay, ovMain, ovSecond, ovFlag, panel, panelHead, panelList, panelSel, panelSaved, panelRows = [];
+  let overlay, ovMain, ovSecond, panel, panelHead, panelList, panelSel, panelSaved, panelRows = [];
 
   function setActive(v) {
     S.active = v;
@@ -714,10 +714,7 @@
     overlay.className = 'lomb-ov';
     ovMain = document.createElement('div'); ovMain.className = 'lomb-ov-main';
     ovSecond = document.createElement('div'); ovSecond.className = 'lomb-ov-second';
-    // The flag of the whole sentence, next to the lines; it shows while the pointer is on them (since v0.33.0).
-    ovFlag = document.createElement('button'); ovFlag.className = 'lomb-line-flag'; ovFlag.textContent = '⚑';
-    ovFlag.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openLine(); });
-    overlay.append(ovMain, ovSecond, ovFlag);
+    overlay.append(ovMain, ovSecond);
     p.appendChild(overlay);
     ovText = null;
     hookHover(overlay);
@@ -753,7 +750,6 @@
       wi++;
     }
     if (last < text.length) ovMain.append(text.slice(last));
-    syncLine();
   }
 
   function setOverlay(main, second, cueIdx) {
@@ -778,7 +774,7 @@
   // Leaving the subtitles closes it and resumes playback if the hover paused it.
   // pinned: the word was clicked, so the box stays until a click elsewhere, Escape or play. quiet: a word under the
   // pointer that must not reopen its box (it was just closed by play or turned into a phrase).
-  const hover = { open: false, timer: 0, span: null, next: null, exprEl: null, pausedByUs: false, tip: null, seq: 0, pinned: false, quiet: null, line: null };
+  const hover = { open: false, timer: 0, span: null, next: null, exprEl: null, pausedByUs: false, tip: null, seq: 0, pinned: false, quiet: null };
   // "Part of: <expression> →" under a word's definition, when the word sits inside an expression.
   // It is first in the box: a word inside an expression mostly means what the expression means. Its meaning is filled in
   // once known (fillExpr): "Part of “auf keinen Fall”: under no circumstances →".
@@ -880,7 +876,7 @@
     if (!hover.pinned && !pick.items.length) return;
     const t = e.target;
     if (!t || !t.closest) return;
-    if (overlay && overlay.contains(t) && t.closest('.lomb-w, .lomb-ex-ov, .lomb-tip, .lomb-line-flag')) return;
+    if (overlay && overlay.contains(t) && t.closest('.lomb-w, .lomb-ex-ov, .lomb-tip')) return;
     const resume = !(t.closest('#movie_player') || (panel && panel.contains(t)));
     if (hover.pinned) closeHover(resume);
     if (pick.items.length) clearPick(resume);
@@ -919,7 +915,6 @@
     if (!overlay || !span.isConnected) return;
     const v = getVideo();
     if (v && !v.paused) { v.pause(); hover.pausedByUs = true; }
-    if (hover.line) { hover.line = null; if (hover.tip) { hover.tip.remove(); hover.tip = null; } }      // the sentence's box makes way
     if (hover.span) hover.span.classList.remove('on', 'picked');
     hover.pinned = false;
     markVerbPair(hover);
@@ -1153,7 +1148,7 @@
     hover.seq++;
     if (hover.span) hover.span.classList.remove('on', 'picked');
     markVerbPair(hover);
-    hover.span = null; hover.line = null;
+    hover.span = null;
     if (hover.tip) { hover.tip.remove(); hover.tip = null; }
     if (!resume) hover.pausedByUs = false;
     if (hover.pausedByUs) {
@@ -1941,7 +1936,7 @@
   // and "Unflag". A flag that is on (this word in this line was reported) takes the report back, with Undo.
   // o: as for saving ({ text, res, cueIdx, … }); wi: which word of the line it is, if known.
   let reportMap = {};
-  const syncBoxes = () => { syncLine(); if (hover.tip && hover.save && !hover.line) syncFlag(hover.tip, hover.save); if (panelSel && S.sel && S.selRes) syncFlag(panelSel, selSave()); };
+  const syncBoxes = () => { if (hover.tip && hover.save) syncFlag(hover.tip, hover.save); if (panelSel && S.sel && S.selRes) syncFlag(panelSel, selSave()); };
   chrome.storage.local.get('reports').then(r => { reportMap = r.reports || {}; syncBoxes(); }).catch(() => {});
   chrome.storage.onChanged.addListener((changes, area) => { if (area === 'local' && changes.reports) { reportMap = changes.reports.newValue || {}; syncBoxes(); } });
   const reportFor = o => o && LombReports.inLine(reportMap, S.audio, o.text, S.vid, sighting(o).cue_text || '');
@@ -1976,51 +1971,6 @@
     syncBoxes();
     askReason(btn, r.report, r.ask);
   }
-  // A whole sentence and its translation (since v0.33.0): the flag next to the subtitle lines. The report keeps both lines, the lines
-  // around them and who translated. The box is the word box's (hover), so it closes the same ways and the video plays again.
-  const lineReport = text => LombReports.ofLine(reportMap, S.audio, S.vid, text);
-  const lineText = i => S.cues[i] ? S.cues[i].t.replace(/\s+/g, ' ').trim() : '';
-  function syncLine() {
-    if (!ovFlag || !ovMain) return;
-    const paint = (btn, text) => { const on = !!lineReport(text), label = tr(on ? 'box.unreport' : 'box.reportLine'); btn.classList.toggle('on', on); btn.title = label; btn.setAttribute('aria-label', label); };
-    paint(ovFlag, lineText(Number(ovMain.dataset.cue)));
-    ovFlag.title = tr('box.reportLine');
-    const own = hover.line && hover.tip && hover.tip.querySelector('.lomb-flag');
-    if (own) paint(own, hover.line.line);
-  }
-  function openLine() {
-    const i = ovMain ? Number(ovMain.dataset.cue) : -1, line = lineText(i), v = getVideo();
-    if (!overlay || !line) return;
-    if (hover.line) { closeHover(); return; }
-    let paused = hover.open && hover.pausedByUs || pick.items.length > 0 && pick.paused;        // a word box or a phrase had paused the video
-    const trans = ovSecond.textContent, own = lombLineOn() && typeof lineTr.get(lineKey(sentenceOf(S.cues[i]))) === 'string';
-    closeHover(false);
-    if (pick.items.length) clearPick(false);
-    if (v && !v.paused) { v.pause(); paused = true; }
-    const o = { lang: S.audio, word: '', where: 'line', line, trans, by: trans ? (own ? 'lomb' : 'youtube') : '', native: settings.nativeLang, before: lineText(i - 1), after: lineText(i + 1), whole: own && S.cues[i].whole ? S.cues[i].whole.replace(/\s+/g, ' ').trim() : '',
-      kind: S.track ? S.track.kind : '', joined: S.joined, vid: S.vid, title: sighting({ text: line, cueIdx: i }).title, t: v ? r3(v.currentTime) : null };
-    Object.assign(hover, { open: true, pinned: true, pausedByUs: paused, span: null, line: o, save: null });
-    const tip = hover.tip = document.createElement('div');
-    tip.className = 'lomb-tip lomb-tip-line';
-    tip.innerHTML = `<div class="lomb-line-said">${esc(line)}</div>${trans ? `<div class="lomb-tip-muted">${esc(trans)}</div>` : ''}<div class="lomb-tip-foot">${flagBtn('data-flag')}</div>`;
-    tip.addEventListener('click', e => { const b = e.target.closest('[data-flag]'); if (b && !b.disabled) flagLine(b, o); else reportNoteClick(e); });
-    overlay.appendChild(tip);
-    placeTip(ovMain, tip);
-    const btn = tip.querySelector('[data-flag]'), old = lineReport(line);
-    syncLine();
-    if (old) askReason(btn, old); else flagLine(btn, o);
-  }
-  async function flagLine(btn, o) {
-    btn.disabled = true;
-    const old = lineReport(o.line);
-    if (old) { await unflag(btn, old); btn.disabled = false; return; }
-    const r = await sendReport({ op: 'add', report: o });
-    btn.disabled = false;
-    if (!r || !r.ok) { reportBox(btn).textContent = tr('box.reportFail'); return; }
-    reportMap = Object.assign({}, reportMap, { [r.id]: r.report });
-    syncBoxes();
-    askReason(btn, r.report, r.ask);
-  }
   // ask: first the question whether flags may be sent to the Lomb team (core/flag_send.js, since v0.37.0), alone, so that it fits
   // a small player; the reasons come after the answer (said: what the answer means).
   function askReason(btn, rep, ask, said) {
@@ -2033,8 +1983,8 @@
       return;
     }
     box.innerHTML = `<div class="lomb-rep-msg"><span>⚑ ${esc(tr('box.reported'))}</span><button class="lomb-icon" data-rep-off>${esc(tr('box.unflag'))}</button></div>` +
-      `<div class="lomb-rep-row">${LombReports.reasonsFor(rep.where).map(x => `<button class="lomb-icon${rep.reason === x ? ' on' : ''}" data-rep-why="${x}" aria-pressed="${rep.reason === x}">${esc(tr('rep.' + x))}</button>`).join('')}</div>` +
-      `<div class="lomb-rep-row"><input class="lomb-rep-note" maxlength="1000" placeholder="${esc(tr(rep.where === 'line' ? 'box.lineHint' : 'box.reportHint'))}">` +
+      `<div class="lomb-rep-row">${LombReports.REASONS.map(x => `<button class="lomb-icon${rep.reason === x ? ' on' : ''}" data-rep-why="${x}" aria-pressed="${rep.reason === x}">${esc(tr('rep.' + x))}</button>`).join('')}</div>` +
+      `<div class="lomb-rep-row"><input class="lomb-rep-note" maxlength="1000" placeholder="${esc(tr('box.reportHint'))}">` +
       `<button class="lomb-icon" data-rep-ok>${esc(tr('box.reportOk'))}</button></div>` +
       (said ? `<div class="lomb-rep-said">${esc(said)}</div>` : '');
     // Keys typed here are not YouTube's shortcuts (k = pause, f = full screen, …). Enter adds the note.

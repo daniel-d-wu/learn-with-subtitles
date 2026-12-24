@@ -684,7 +684,7 @@
     const on = flagged().has(flagKey(lang, word)) || justFlagged.has(flagKey(lang, word));
     return `<button class="flag${on ? ' on' : ''}" data-flag="${esc(where)}" data-i="${esc(idx)}" title="${esc(t(on ? 'box.unreport' : 'box.report'))}" aria-label="${esc(t(on ? 'box.unreport' : 'box.report'))}">⚑</button>`;
   }
-  // In the tables the flag has its own column near the end of the row. Flags here are about a word; a whole sentence is flagged on the video.
+  // In the tables the flag has its own column near the end of the row. Flags are always about a word (whole sentences too: only v0.33.0 to v0.39.1).
   const flagCell = (...a) => canReport ? `<td class="act">${flagHtml(...a)}</td>` : '';
   const wordAt = (line, word) => { const k = LombHeard.wordKey(word), i = LombHeard.words(String(line || '')).findIndex(x => LombHeard.wordKey(x) === k); return i >= 0 ? i : null; };
   // The report for a flag: what that row or card showed.

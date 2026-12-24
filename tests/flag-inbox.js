@@ -165,23 +165,16 @@ export default async function flags(
     "the note goes along",
     await wait(() => rows().some((r) => r.note === "a test note")),
   );
-  await y.ev("document.querySelector('.lomb-line-flag').click()");
-  await until(y, "!!document.querySelector('.lomb-tip-line .lomb-rep')");
   check(
-    "a flagged sentence arrives with its text",
-    await wait(() =>
-      rows().some((r) =>
-        r.where === "line" &&
-        r.line === "Einen Flug buchen und ein Hotel finden."
-      )
+    "no flag next to the subtitle lines, only on words",
+    await y.ev(
+      "document.querySelectorAll('.lomb-ov .lomb-flag').length===1&&!document.querySelector('.lomb-ov > button')",
     ),
   );
-  await click("document.querySelector('.lomb-ov [data-rep-off]')");
+  await click("document.querySelector('.lomb-ov .lomb-tip [data-flag]')");
   check(
     "unflagged: deleted from the inbox",
-    await wait(() =>
-      rows().length === 4 && !rows().some((r) => r.where === "line")
-    ),
+    await wait(() => rows().length === 3),
   );
 
   await flagWord("Einen");
@@ -277,6 +270,11 @@ export default async function flags(
     inbox.requests.map((r) => [r.method, r.path, r.body]),
   );
   check(
+    "never the subtitle line or a piece of it",
+    !/und ein Hotel|Einen Flug|"line"|"whole"|"trans"|"at_word"/.test(sent) &&
+      inbox.requests.some((r) => r.method === "POST"),
+  );
+  check(
     "never the video, its title, or a time",
     !/secretvid|Test - YouTube|"vid"|"title"|"t":|"before"|"after"|T\d\d:\d\d/
       .test(sent),
@@ -294,7 +292,8 @@ export default async function flags(
         "chrome.storage.local.set({flagInbox:{on:null,asked:3,gone:[],fails:0,next:0}})",
       );
       await clickFlag();
-      return await until(d, ASKBOX) && await d.ev("document.getElementById('repSend').hidden");
+      return await until(d, ASKBOX) &&
+        await d.ev("document.getElementById('repSend').hidden");
     })(),
   );
 }

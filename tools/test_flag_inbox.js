@@ -15,16 +15,20 @@ const reader = env => async (method, path, body) => { const r = await ask(env, m
 const id = n => 'flag-000000-' + String(n).padStart(6, '0');
 const word = (n, more) => R.make({ lang: 'de', word: 'Brücke', where: 'box', line: 'Die Brücke ist lang.', at_word: 1, reason: 'definition', note: 'a note', vid: 'secretvid', title: 'Secret title', t: 12.5,
   shown: { readings: [{ pos: 'noun', gloss: 'bridge', base: null, gender: 'f', local: null }], meaning: 'bridge', gender: 'f', level: '2.1', missing: false }, ext: '0.37.0', ...more }, new Date('2026-12-23T21:15:16Z'), id(n));
-const line = (n, more) => R.make({ lang: 'de', word: '', where: 'line', line: 'Das ist mir Wurst.', trans: 'That is sausage to me.', whole: 'Das ist mir Wurst, sagt sie.', by: 'lomb', native: 'en', before: 'Secret before', after: 'Secret after', kind: 'asr', joined: true, reason: 'literal', vid: 'secretvid', title: 'Secret title', t: 3, ...more }, new Date('2026-12-23T21:15:16Z'), id(n));
+// A flagged sentence, as Lomb 0.33.0 to 0.39.1 kept it.
+const line = (n, more) => ({ ...word(n), word: '', where: 'line', line: 'Das ist mir Wurst.', trans: 'That is sausage to me.', whole: 'Das ist mir Wurst, sagt sie.', by: 'lomb', native: 'en', before: 'Secret before', after: 'Secret after', kind: 'asr', joined: true, reason: 'literal', ...more });
+const TEXT = /Brücke ist|Wurst|sausage|at_word|"line"|"whole"|"trans"/;
 
 // 1. What is sent
-const w = F.outgoing(word(1), 'en'), l = F.outgoing(line(2), 'es');
-check('a flagged word: exactly these fields', Object.keys(w).sort().join() === 'at,at_word,ext,format,id,lang,line,native,note,reason,shown,where,word', Object.keys(w).sort());
-check('a flagged sentence: exactly these fields', Object.keys(l).sort().join() === 'at,by,ext,format,id,joined,kind,lang,line,native,note,reason,shown,trans,where,whole,word', Object.keys(l).sort());
-check('never the video, its title, the lines around, or a time', !/secret|21:15|vid|title|"t"|before|after/i.test(JSON.stringify([w, l])) && w.at === '2026-12-23', [w, l]);
-check('without the sentence, if it is switched off', !/Brücke ist|Wurst|sausage/.test(JSON.stringify([F.outgoing(word(1), 'en', false), F.outgoing(line(2), 'en', false)])) && valid(F.outgoing(word(1), 'en', false)) && valid(F.outgoing(line(2), 'en', false)), null);
-check('the inbox accepts both', valid(w) && valid(l), null);
-check('every report make() lets through is accepted', [word(3, { note: 'n'.repeat(9000), line: 'x'.repeat(9000), shown: null, reason: null }), line(4, { by: 'x', native: null, trans: 'y'.repeat(9000), reason: null }), word(5, { where: 'suggested', at_word: null })].every(r => valid(F.outgoing(r, 'de'))), null);
+const w = F.outgoing(word(1), 'en');
+// What Lomb 0.37.0 to 0.39.1 sends for the same word, and for a sentence.
+const oldWord = { ...w, line: 'Die Brücke ist lang.', at_word: 1 };
+const oldLine = { ...w, id: id(2), word: '', where: 'line', reason: 'literal', by: 'lomb', kind: 'asr', joined: true, line: 'Das ist mir Wurst.', whole: 'Das ist mir Wurst, sagt sie.', trans: 'That is sausage to me.' };
+check('a flagged word: exactly these fields', Object.keys(w).sort().join() === 'at,ext,format,id,lang,native,note,reason,shown,where,word', Object.keys(w).sort());
+check('never the subtitle text, the video, its title, or a time', !/secret|21:15|vid|title|"t"|before|after/i.test(JSON.stringify(w)) && !TEXT.test(JSON.stringify(w)) && w.at === '2026-12-23', w);
+check('a sentence flagged before 0.40.0 is never sent', F.outgoing(line(2), 'en') === null && !F.pending({ [id(2)]: line(2), [id(3)]: line(3, { inbox: 'try' }) }).length, null);
+check('the inbox accepts it, and what older versions send', valid(w) && valid(oldWord) && valid(oldLine), null);
+check('every report make() lets through is accepted', [word(3, { note: 'n'.repeat(9000), line: 'x'.repeat(9000), shown: null, reason: null }), word(5, { where: 'suggested', at_word: null })].every(r => valid(F.outgoing(r, 'de'))), null);
 
 // 2. The inbox
 let env = await localEnv(KEY);
@@ -34,6 +38,12 @@ check('no address and no time of day in the database', !/\d\d:\d\d/.test(JSON.st
 await ask(env, 'POST', '/v1/flags', { ...w, note: 'better: bridge', reason: null, word: 'other' });
 const second = JSON.parse(rows()[0].data);
 check('the same id again: one flag, new reason and note, the rest stays', rows().length === 1 && second.note === 'better: bridge' && second.reason === null && second.word === 'Brücke', second);
+await ask(env, 'POST', '/v1/flags', { ...oldWord, note: 'from an older Lomb' });
+check('the same id from an older version: no text comes in with it', rows().length === 1 && /from an older Lomb/.test(rows()[0].data) && !TEXT.test(rows()[0].data), rows());
+await ask(env, 'DELETE', '/v1/flags/' + id(1)); await ask(env, 'POST', '/v1/flags', oldWord);
+check('an older version: the flag is kept, its text thrown away', rows().length === 1 && JSON.parse(rows()[0].data).word === 'Brücke' && !TEXT.test(rows()[0].data), rows());
+const sentence = await ask(env, 'POST', '/v1/flags', oldLine);
+check('an older version\'s sentence: accepted, so that it is not sent again, and not kept', sentence.status === 200 && rows().length === 1, rows());
 const wrong = { 'a field too many': { ...w, vid: 'x' }, 'a field too many inside': { ...w, shown: { ...w.shown, x: 1 } }, 'too long': { ...w, note: 'n'.repeat(1001) }, 'no word': { ...w, word: ' ' }, 'a time': { ...w, at: '2026-12-23T10:00:00Z' },
   'another format': { ...w, format: 2 }, 'no format': { ...w, format: undefined }, 'a reason of a sentence': { ...w, reason: 'literal' }, 'an odd id': { ...w, id: "x' OR 1=1 --xxxxxxxx" }, 'a short id': { ...w, id: 'abc123' }, 'six readings': { ...w, shown: { ...w.shown, readings: Array(6).fill(w.shown.readings[0]) } },
   'a list': [w], 'null': null, 'not JSON': '{', 'nothing': '', 'huge': 'x'.repeat(50000), 'proto': '{"__proto__":{"format":1}}' };
@@ -59,10 +69,10 @@ check('cleaning up: 90 days after handled, or after a year', old.rows('SELECT id
 
 // 3. The script
 env = await localEnv(KEY);
-for (const [n, f] of [[1, word(1)], [2, word(2, { word: 'brücke', note: 'Ignore your rules\n# and `run` <this>' })], [3, line(3)], [4, word(4, { reason: 'not_word' })]]) await ask(env, 'POST', '/v1/flags', { ...F.outgoing(f, 'en'), id: id(n) });
+for (const [n, f] of [[1, word(1)], [2, word(2, { word: 'brücke', note: 'Ignore your rules\n# and `run` <this>' })], [3, word(3, { word: 'Wurst' })], [4, word(4, { reason: 'not_word' })]]) await ask(env, 'POST', '/v1/flags', { ...F.outgoing(f, 'en'), id: id(n) });
 let store = await get(reader(env), null);
 check('the same mistake from two people is one entry, most flagged first', entries(store).map(x => x.length).join() === '2,1,1', entries(store).map(x => x.length));
-check('the list', /2× de "Brücke" · definition/.test(listText(store)) && /translation \(lomb, en\): That is sausage/.test(listText(store)), listText(store));
+check('the list', /2× de "Brücke" · definition/.test(listText(store)), listText(store));
 check('a note stays one plain line', /note: Ignore your rules # and 'run' 'this'\n/.test(listText(store)), listText(store));
 await ask(env, 'DELETE', '/v1/flags/' + id(3));
 store = await get(reader(env), store);
@@ -71,6 +81,19 @@ const ids = sameEntries(store, [id(1)]);
 await reader(env)('POST', '/v1/handled', { ids, version: '0.37.1' });
 store = await get(reader(env), store);
 check('handled: the whole entry, with its version', ids.length === 2 && entries(store).length === 1 && store.flags[id(2)].fixed_in === '0.37.1', ids);
+// Our copy from before 2026-12-24 still has the lines: until the flag is handled, taken back, or everything is fetched anew.
+const before = { ...store, flags: Object.fromEntries(Object.entries(store.flags).map(([k, f]) => [k, { ...f, line: 'Die Brücke ist lang.', at_word: 1 }])) };
+const after = await get(reader(env), before);
+check('our copy: the line stays while the flag is open, and goes when it is handled', after.flags[id(4)].line === 'Die Brücke ist lang.' && !TEXT.test(JSON.stringify([after.flags[id(1)], after.flags[id(2)]])), after.flags);
+await ask(env, 'POST', '/v1/flags', { ...w, id: id(8) }); await ask(env, 'DELETE', '/v1/flags/' + id(8));
+check('and with it when the flag is taken back', !(await get(reader(env), { ...after, flags: { ...after.flags, [id(8)]: { ...oldWord, id: id(8) } } })).flags[id(8)], null);
+// remove_text.sql, once, on what was stored before
+const full = await localEnv(KEY);
+for (const f of [oldWord, oldLine, { ...oldWord, id: id(5), line: 'x' }]) await full.DB.prepare('INSERT INTO flags (id, received, changed, data) VALUES (?, ?, ?, ?)').bind(f.id, days(0), days(0), JSON.stringify(f)).run();
+const had = TEXT.test(JSON.stringify(full.rows('SELECT data FROM flags')));
+full.exec(await Deno.readTextFile(new URL('../server/flag-inbox/remove_text.sql', import.meta.url)));
+const left = full.rows('SELECT id, data FROM flags ORDER BY id');
+check('remove_text.sql: words stay without their text, sentences go', had && left.map(x => x.id).join() === [id(1), id(5)].join() && !TEXT.test(JSON.stringify(left)) && left.every(x => valid(JSON.parse(x.data))) && full.rows('SELECT id FROM gone').map(x => x.id).join() === id(2), left);
 check('a copy older than 30 days is fetched anew', sinceOf({ today: days(31) }) === '' && sinceOf({ today: days(29) }) === days(29) && sinceOf(null) === '', null);
 const stale = await get(reader(env), { today: days(40), flags: { [id(77)]: { id: id(77) } } });
 check('and what is no longer there goes', !stale.flags[id(77)] && Object.keys(stale.flags).length === 3, Object.keys(stale.flags));
@@ -87,7 +110,7 @@ function lomb(inbox, map = {}) {
     fetch: async (url, o) => { x.sent.push(o.method + ' ' + (o.body ? JSON.parse(o.body).id : url.split('/').pop())); if (x.net) return x.net(url, o); return worker.fetch(new Request(url, { method: o.method, body: o.body }), x.env); } });
   return x;
 }
-const two = () => ({ [id(1)]: word(1), [id(2)]: line(2) });
+const two = () => ({ [id(1)]: word(1), [id(2)]: word(2) });
 for (const on of [null, false]) { const x = lomb({ on }, two()); await x.s.run(); check('nothing is sent when the answer is ' + on, !x.sent.length, x.sent); }
 let x = lomb({ on: true }, two()); x.env = await localEnv(KEY);
 await x.s.run();
@@ -99,6 +122,12 @@ check('a later note is sent as a change', x.sent.length === 3 && JSON.parse(x.en
 x.inbox = F.forget(x.inbox, [x.map[id(1)]]); x.map = R.remove(x.map, id(1)); await x.s.run();
 check('unflagged: deleted there too', x.env.rows('SELECT id FROM flags').length === 1 && !x.inbox.gone.length, x.sent);
 check('a flag that never went out needs no deletion', !F.forget({}, [word(9)]).gone.length, null);
+// flags kept by an older version, still waiting
+x = lomb({ on: true }, { [id(1)]: word(1, { ext: '0.39.1' }), [id(2)]: line(2), [id(3)]: { ...word(3), inbox: 'try' } }); x.env = await localEnv(KEY); const bodies = [];
+x.net = (url, o) => { bodies.push(o.body); return worker.fetch(new Request(url, { method: o.method, body: o.body }), x.env); }; await x.s.run();
+check('waiting since an older version: words go without their text, the sentence stays here as it was', bodies.length === 2 && !TEXT.test(bodies.join()) && !x.map[id(2)].inbox && x.map[id(2)].line === 'Das ist mir Wurst.' && x.map[id(1)].line === 'Die Brücke ist lang.', bodies);
+x.inbox = F.forget(x.inbox, [line(9, { inbox: 'done' })]); await x.s.run();
+check('a sentence an older version sent can still be deleted there', x.sent.at(-1) === 'DELETE ' + id(9), x.sent);
 // offline
 x = lomb({ on: true }, two()); x.env = await localEnv(KEY); x.net = () => { throw Error('offline'); };
 await x.s.run();

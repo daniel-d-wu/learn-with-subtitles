@@ -11,7 +11,6 @@
   'use strict';
   // The inbox's address, the only place it is written. '' = no inbox: nothing is asked or sent.
   const URL = 'https://lomb-flags.flag-inbox.workers.dev';
-  const SEND_LINE = true;             // the sentence and its translation go too (Dan, 2026-12-23); the question's text says so
   const ASK = 3, PASS = 10, SOON = 8000, NEXT_PASS = 20000;            // 10 flags, then a pause of 20 s: at most 30 a minute
   const PAUSES = [1, 5, 30, 120, 720].map(min => min * 60000);
   const OK_ID = /^[\w-]{16,60}$/;
@@ -20,19 +19,18 @@
   const mayAsk = (inbox, url = URL) => { const s = stateOf(inbox); return !!url && s.on === null && s.asked < ASK; };
 
   // What is sent of a report: a list of its own, so a new field of a report is never sent by accident.
-  // Never: vid, title, t, before, after, the time of day.
-  function outgoing(r, native, withLine = SEND_LINE) {
-    if (!r || !OK_ID.test(r.id)) return null;
-    const s = r.shown || {}, whole = r.where === 'line';
-    const out = { format: 1, id: r.id, at: String(r.at).slice(0, 10), lang: r.lang, native: (whole && r.native) || native || null, word: r.word, where: r.where,
+  // Never: the subtitle text (line, at_word; since v0.40.0), vid, title, t, the time of day. Only words: a sentence flagged before
+  // v0.40.0 stays on the user's computer (and in the export).
+  const isWord = r => !!r && r.where !== 'line' && !!r.word;
+  function outgoing(r, native) {
+    if (!isWord(r) || !OK_ID.test(r.id)) return null;
+    const s = r.shown || {};
+    return { format: 1, id: r.id, at: String(r.at).slice(0, 10), lang: r.lang, native: native || null, word: r.word, where: r.where,
       shown: { readings: (s.readings || []).map(x => ({ pos: x.pos, gloss: x.gloss, base: x.base, gender: x.gender, local: x.local })),
         meaning: s.meaning || '', gender: s.gender || null, level: s.level || null, missing: !!s.missing },
       reason: r.reason || null, note: r.note || '', ext: r.ext || '' };
-    if (whole) Object.assign(out, { by: r.by || '', kind: r.kind || '', joined: !!r.joined });
-    if (withLine) Object.assign(out, { line: r.line || '' }, whole ? { whole: r.whole || '', trans: r.trans || '' } : { at_word: r.at_word ?? null });
-    return out;
   }
-  const waits = r => !!r && r.inbox !== 'done' && r.inbox !== 'refused';
+  const waits = r => isWord(r) && r.inbox !== 'done' && r.inbox !== 'refused';
   const pending = map => Object.values(map || {}).filter(waits).sort((a, b) => String(a.at).localeCompare(String(b.at)));
 
   // Changes that go with a change to the reports. Each takes and returns { map, inbox } (new objects).
@@ -110,5 +108,5 @@
     return { soon, poke, run };
   }
 
-  g.LombFlags = { URL, SEND_LINE, ASK, PASS, PAUSES, stateOf, mayAsk, outgoing, pending, changed, forget, back, sender };
+  g.LombFlags = { URL, ASK, PASS, PAUSES, stateOf, mayAsk, outgoing, pending, changed, forget, back, sender };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

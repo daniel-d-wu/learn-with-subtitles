@@ -137,5 +137,7 @@ await x.timers.pop()(); await x.timers.pop()(); check('until all are there', x.e
 const off = F.sender({ url: '', change: () => { throw Error('touched'); }, native: null }); off.soon(); off.poke(); await off.run();
 check('no inbox: never asked', !F.mayAsk({}, '') && F.mayAsk({}, BASE) && F.mayAsk({ asked: 2 }, BASE) && !F.mayAsk({ asked: 3 }, BASE) && !F.mayAsk({ on: false }, BASE) && !F.mayAsk({ on: true }, BASE), null);
 
+check('the address: https, no slash at the end', /^https:\/\/[a-z.-]+[a-z]$/.test(F.URL), F.URL);
+
 console.log(`${ok} passed, ${bad} failed`);
 if (bad) Deno.exit(1);

@@ -9,7 +9,8 @@
 // and on each report `inbox`: missing (never tried) | 'try' (tried or changed since: the inbox may have it) | 'done' | 'refused'.
 (function (g) {
   'use strict';
-  const URL = '';                     // the inbox's address, the only place it is written. '' = no inbox: nothing is asked or sent
+  // The inbox's address, the only place it is written. '' = no inbox: nothing is asked or sent.
+  const URL = 'https://lomb-flags.flag-inbox.workers.dev';
   const SEND_LINE = true;             // the sentence and its translation go too (Dan, 2026-12-23); the question's text says so
   const ASK = 3, PASS = 10, SOON = 8000, NEXT_PASS = 20000;            // 10 flags, then a pause of 20 s: at most 30 a minute
   const PAUSES = [1, 5, 30, 120, 720].map(min => min * 60000);

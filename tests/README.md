@@ -20,8 +20,8 @@ runner. The current working directory supplies the app files.
 
 The flags area starts the flag inbox (server/flag-inbox/worker.js) on this
 computer with a database in memory, and loads a copy of the extension with that
-address. It never contacts the real inbox. The other areas use the extension as
-it is and set no flag that would be sent: nobody answers the question there.
+address. It never contacts the real inbox. In the other
+areas the user has answered no, and no test browser can resolve the real address.
 
 Use a trusted checkout. The command launches Chrome and runs the report reader
 with local permissions. Each area gets a new temporary profile and downloads

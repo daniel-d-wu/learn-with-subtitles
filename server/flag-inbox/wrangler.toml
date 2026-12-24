@@ -8,7 +8,7 @@ preview_urls = false
 [[d1_databases]]
 binding = "DB"
 database_name = "lomb-flags"
-database_id = "not-created-yet"
+database_id = "7a99645e-98bd-4fd1-a340-e971019cc56a"
 
 # Per sender and Cloudflare location. Lomb itself sends at most 30 a minute (extension/core/flag_send.js).
 [[ratelimits]]

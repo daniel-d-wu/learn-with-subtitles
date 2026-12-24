@@ -12,6 +12,8 @@ export async function start(prof, installed = true, folder = "extension") {
       args: [
         "--headless=new",
         "--mute-audio",
+        // The real flag inbox is never contacted.
+        "--host-resolver-rules=MAP *.workers.dev ~NOTFOUND",
         `--remote-debugging-port=${PORT}`,
         `--user-data-dir=${windows ? prof.replaceAll("/", "\\") : prof}`,
         "--no-first-run",

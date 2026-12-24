@@ -50,6 +50,10 @@ for (const [name, test] of Object.entries(areas)) {
       );
       await sleep(600);
     }
+    // Only the flags area is asked whether flags may be sent; elsewhere the answer was no.
+    if (pop && name !== "flags") {
+      await pop.ev("chrome.storage.local.set({flagInbox:{on:false}})");
+    }
     await test({
       ...ctx,
       pop,

@@ -15,5 +15,6 @@ Takes the flags ⚑ that users of Lomb agreed to send: a Cloudflare Worker with 
 Tests: `deno run --allow-read tools/test_flag_inbox.js` and `deno run -A tests/run.js flags`.
 
 Put online (in this folder): `wrangler d1 create lomb-flags`, its id into `wrangler.toml`,
+
 `wrangler d1 execute lomb-flags --remote --file=schema.sql`, `wrangler secret put READ_KEY`, `wrangler deploy`. The address goes into
 `URL` in `extension/core/flag_send.js`; while that is empty, Lomb neither asks nor sends.

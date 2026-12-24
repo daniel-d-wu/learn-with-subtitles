@@ -336,12 +336,9 @@
     rebuildCues();
   }
 
-  // What is shown (overlay, transcript, auto-pause, A / D) = S.cues: YouTube's lines (S.raw), or those
-  // lines joined into full sentences (core/sentences.js) when "Full sentences" is on and the track has
-  // punctuation. Rebuilt when the track arrives or the setting changes; line indexes change then, so
-  // picks, the selected word and auto-pause state are reset.
+  // Group the raw track once for both surfaces. Rebuilding invalidates word and row indexes.
   function rebuildCues() {
-    S.cues = LombSentences.toSentences(S.raw);    // always full sentences (when the subtitles have punctuation; since v0.27.3 not a setting)
+    S.cues = LombSentences.toSentences(S.raw, S.audio);
     S.joined = S.cues !== S.raw;
     S.seen = new Set();
     S.curIdx = -1; S.apArm = -1; S.apDone = -1;

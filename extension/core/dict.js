@@ -205,20 +205,29 @@
 
     // "Ich halte mich ran." Hovering "halte" (or "ran"): the particle at the end of the clause belongs to
     // the verb -> "ranhalten". Only when that verb is in the dictionary.
-    async function separated(lang, word, line) {
+    async function separated(lang, word, line, index) {
       const L = g.LombLemmaDe;
       if (lang !== 'de' || !L || !line) return null;
-      const clause = L.clauseOf(line, word);
-      const last = clause[clause.length - 1], w = word.toLowerCase();
-      if (!last || !L.PARTICLES.has(last) || clause.length < 2) return null;
-      const verbs = w === last ? clause.slice(0, -1) : [w];
-      for (const v of verbs) {
-        for (const base of await verbBases(lang, v)) {
-          const m = await meaningOf(lang, last + base, 'verb');
-          if (m) return { word, pos: 'verb', gloss: m.gloss, senses: m.senses, base: m.word, tag: `with “${last}”` };
+      const clause = L.verbClause(line, word, index);
+      if (!clause) return null;
+      const { at, first, last, words, tokens } = clause;
+      const particle = words[last];
+      // Resolve both directions identically. Skip a
+      // capitalized mid-clause noun. Avoid guessing when two verbs could fit.
+      let match = null;
+      for (let i = first; i < last; i++) {
+        if (i > first && /^\p{Lu}/u.test(tokens[i][0])) continue;
+        if (/^(ich|du|er|sie|es|wir|ihr|das|der|die|und|oder|aber|nicht|auch|den|dem|ein|eine)$/.test(words[i])) continue;
+        for (const base of await verbBases(lang, words[i])) {
+          const m = await meaningOf(lang, particle + base, 'verb');
+          if (!m || m.pos !== 'verb' || m.word !== particle + base) continue;
+          if (match) return null;
+          match = { word, pos: 'verb', gloss: m.gloss, senses: m.senses, base: m.word,
+            tag: null, pair: [i, last] };
+          break;
         }
       }
-      return null;
+      return match && match.pair.includes(at) ? match : null;
     }
 
     // Separable verbs: "ranzuhalten", "rangehalten", "mitkommt" (also ran- as heran-).
@@ -389,7 +398,7 @@
 
     // inner: a part of a hyphenated word (no hyphen rule again). max: how many readings at most (more for the reading
     // chooser, core/reading.js, which puts them in order for the line and keeps MAX_USES).
-    async function lookup(lang, word, line, inner, max = MAX_USES) {
+    async function lookup(lang, word, line, inner, max = MAX_USES, index) {
       const idx = await getIndex(lang);
       if (!idx) return { available: false };
       const shown = String(word || '').replace(/^[-'’"„“]+|[-'’"“”]+$/g, '').replace(/^(?:\p{L}{1,5}\.\s*)+$/u, m => m.replace(/\s+/g, ''));   // "z. B." = "z.B."
@@ -399,8 +408,8 @@
       const midSentence = at > 0 && !/(^|[.!?…:"„“–—-])\s*$/.test(String(line).slice(0, at + 1));
       const before = lang === 'es' && line ? g.LombLemmaEs.wordBefore(line, shown) : '';
       let uses = await expand(lang, (await probe(lang, shown)) || [], shown, midSentence, before ? likely(shown, before) : null, max), via = uses.length ? 'word' : null;
-      const sep = await separated(lang, shown, line);
-      if (sep) { uses = [sep].concat(uses.filter(u => u.base !== sep.base)).slice(0, max); via = 'separated'; }
+      const sep = await separated(lang, shown, line, index);
+      if (sep) { uses = [sep]; via = 'separated'; }
       if (lang === 'es') {
         const self = before && await pronominal(lang, shown, before);
         if (self) return { available: true, found: true, word: shown, uses: [self].concat(uses.filter(u => u.pos !== 'verb')).slice(0, max), via: 'pronominal' };

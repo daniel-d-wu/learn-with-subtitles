@@ -2,7 +2,7 @@
 // Fetches dictionary entries from English Wiktionary for the hover dictionary and the expression (idiom) list.
 // Only builds Wiktionary URLs itself (never fetches an arbitrary URL from a page).
 
-importScripts('core/i18n.js', 'core/heard.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/dict.js', 'core/reading.js', 'core/levels.js', 'core/meanings.js', 'core/my_level.js', 'core/suggest.js', 'core/reports.js', 'core/flag_send.js', 'core/exam.js');
+importScripts('core/i18n.js', 'core/heard.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/dict.js', 'core/reading.js', 'core/levels.js', 'core/meanings.js', 'core/my_level.js', 'core/suggest.js', 'core/reports.js', 'core/flag_send.js', 'core/exam.js', 'core/translate_one.js');
 
 // Offline dictionary (dict/<lang>/, see core/dict.js): files shipped inside the extension, read on demand.
 const dict = LombDict.create(path => fetch(chrome.runtime.getURL('dict/' + path)).then(r => {
@@ -247,8 +247,15 @@ const flagAnswer = on => inReportQueue(async () => {
   return { ok: true };
 });
 
+// One sentence of the sidebar, only after a click on its button (core/translate_one.js).
+const translateOne = LombTranslate.create({
+  count: { get: () => chrome.storage.local.get('translateCount').then(r => r.translateCount), set: v => chrome.storage.local.set({ translateCount: v }) },
+  today: () => { const d = new Date(), two = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; },
+});
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   flags.poke();
+  if (msg && msg.type === 'translateOne') { translateOne(msg.from, msg.to, msg.text).then(sendResponse); return true; }
   if (msg && msg.type === 'flagAnswer' && typeof msg.on === 'boolean') { flagAnswer(msg.on).then(sendResponse).catch(() => sendResponse({ ok: false })); return true; }
   if (msg && msg.type === 'report' && ['add', 'note', 'reason', 'remove', 'sent', 'forget'].includes(msg.op)) {
     reportOp(msg).then(sendResponse).catch(e => sendResponse({ ok: false, error: String(e) }));

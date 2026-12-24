@@ -33,7 +33,7 @@ No build step is required. To update, replace the files in the same location, cl
 
 1. **Pick a German video with German captions.** Start with a topic you know well enough to follow even if you miss a few words.
 2. **Choose your language and your German level.** Your language controls the interface and the meanings you see. Your level helps Lomb choose which words to highlight or suggest. You can change it later.
-3. **Start in Standard mode.** Follow the subtitles on the video or read ahead in the synced sidebar.
+3. **Start in Standard mode.** Follow the subtitles on the video or read ahead in the synced sidebar. If you don’t understand a sentence, click its translate button in the sidebar.
 4. **Pause on one useful sentence.** Click a word to see its meaning, base form, and frequency. You can also enable lookup on hover. Save a word or expression you’d like to recognize next time.
 5. **Listen again.** Press **S** to replay the line. Try it once without looking at the subtitles.
 
@@ -77,6 +77,8 @@ Open **My words** from the extension or visit the [My Words dashboard](https://d
 Lomb stores viewing records, caption text, saved vocabulary, and settings locally in your Chrome profile. The hosted dashboard reads your learning data directly from the extension in that browser.
 
 You can export your learning records as JSONL and open the file in the dashboard without the extension. The dashboard also offers CSV downloads. Keep exports private because they can reveal what you watched and saved.
+
+When you click the translate button on a sentence in the sidebar, Lomb sends that sentence and the two languages to a small server of ours, which has an AI model at Cloudflare translate it. The video, its title and your name are not sent, and the server stores and logs nothing. Its code is in [`server/translate/`](server/translate/).
 
 ## Repository guide
 

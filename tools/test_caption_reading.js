@@ -28,4 +28,13 @@ check(toSentences(mixed, 'de').map(c => c.t), ['Guten Tag.', 'wir haben eine lan
 const paused = cues(['We need to', 'get home']);
 paused[0].e = 0.9;
 check(toSentences(paused, 'en')[0].t, 'We need to get home');
+// In a punctuated track, a sound cue must not split the translation or
+// become a separate auto-pause stop. Keep the original cue/time span.
+const roof = cues(['Guten Morgen.', 'Das Dach ist aus vergoldetem', '[Musik]', 'Kupfer.', 'Es glänzt.']);
+const grouped = toSentences(roof, 'de');
+check(grouped.map(c => c.t), ['Guten Morgen.', 'Das Dach ist aus vergoldetem [Musik] Kupfer.', 'Es glänzt.']);
+check([grouped[1].from, grouped[1].to, grouped[1].s, grouped[1].e], [1, 3, 2, 8]);
+const applause = cues(['Danke.', '[Applaus]', 'Weiter geht es.']);
+applause[1].e = applause[2].s = 2.3;
+check(toSentences(applause, 'de').map(c => c.t), ['Danke.', '[Applaus] Weiter geht es.']);
 console.log('Caption grouping passed');

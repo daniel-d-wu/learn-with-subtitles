@@ -183,8 +183,13 @@
       if (!cur) cur = start(p);
       else append(cur, p);
       const next = pieces[k + 1];
-      if (endsSentence(p.t) || !next || MARKER.test(p.t)) close();
-      else if (sparse[k] || next.s - cur.e > MAX_GAP || MARKER.test(next.t)) {
+      if (endsSentence(p.t) || !next) close();
+      // A sound cue isn't evidence of a stop. Keep internal markers in the
+      // sentence, or with the following speech after a real stop. The normal
+      // duration and gap limits above still apply. A trailing marker on an
+      // unpunctuated track can stay separate if there's no speech after it.
+      else if (sparse[k] && !MARKER.test(p.t) &&
+               (!MARKER.test(next.t) || k + 2 === pieces.length || next.s - cur.e > MAX_GAP)) {
         const boundary = inferBoundary(cur, next, lang);
         if (boundary === '.' || boundary === ',') {
           cur.t += boundary;
@@ -198,7 +203,7 @@
     const merged = [];
     for (let k = 0; k < out.length; k++) {
       const a = out[k], b = out[k + 1];
-      if (b && !MARKER.test(a.t) && !MARKER.test(b.t) && a.e - a.s < MIN_SECONDS && b.s - a.e < 0.5 && b.e - a.s <= MAX_SECONDS && a.t.length + b.t.length < MAX_CHARS) {
+      if (b && a.e - a.s < MIN_SECONDS && b.s - a.e < 0.5 && b.e - a.s <= MAX_SECONDS && a.t.length + b.t.length < MAX_CHARS) {
         for (const p of b.parts) append(a, { s: p.s, e: p.e, t: b.t.slice(p.a, p.b), i: p.i });
         out[k + 1] = a;
         continue;

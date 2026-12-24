@@ -1,0 +1,30 @@
+# The flag inbox on Cloudflare (free plan). See README.md. The read key is not here: `wrangler secret put READ_KEY`.
+name = "lomb-flags"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+workers_dev = true
+preview_urls = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "lomb-flags"
+database_id = "7a99645e-98bd-4fd1-a340-e971019cc56a"
+
+# Per sender and Cloudflare location. Lomb itself sends at most 30 a minute (extension/core/flag_send.js).
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "1001"
+  [ratelimits.simple]
+  limit = 60
+  period = 60
+
+# Once a day: delete what is past its time.
+[triggers]
+crons = ["17 4 * * *"]
+
+# No logs: a request's address and a flag's id have no place in one.
+[observability]
+enabled = false
+  [observability.logs]
+  enabled = false
+  invocation_logs = false

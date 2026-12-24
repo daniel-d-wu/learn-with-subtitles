@@ -21,8 +21,8 @@ const events = (lines) =>
       segs: [{ utf8: text }],
     })),
   });
-export async function setup(prof, focus, installed = true) {
-  const c = await start(prof, installed);
+export async function setup(prof, focus, installed = true, folder) {
+  const c = await start(prof, installed, folder);
   const yt =
     `<!doctype html><html><head><title>Test - YouTube</title></head><body><div style="display:flex"><div id="movie_player" style="position:relative;width:620px;height:400px"><video class="html5-main-video" style="width:620px;height:400px"></video><div class="ytp-caption-window-container">English captions</div></div><div id="secondary" style="width:400px"><div id="secondary-inner"></div></div></div><script>
 const rate=8000,n=rate*14,b=new Uint8Array(44+n).fill(128),d=new DataView(b.buffer),w=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0));w(0,'RIFF');d.setUint32(4,36+n,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,rate,true);d.setUint32(28,rate,true);d.setUint16(32,1,true);d.setUint16(34,8,true);w(36,'data');d.setUint32(40,n,true);

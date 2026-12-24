@@ -141,6 +141,13 @@
     </div>
   </section>
 
+  <!-- Flags ⚑ to the Lomb team's inbox (core/flag_send.js, since v0.37.0). -->
+  <section class="sec" id="flagSec" hidden>
+    <h2 data-i18n="pop.secFlags"></h2>
+    <label class="sw"><span data-i18n="pop.flags"></span> <input type="checkbox" class="toggle" id="optFlags"></label>
+    <p class="info" data-i18n="flags.what"></p>
+  </section>
+
   <!-- Stats are on the dashboard only (since v0.27.2). -->
   <div class="foot">
     <button class="primary" id="dash" data-i18n="pop.myWords"></button>
@@ -152,7 +159,8 @@
   <script src="../core/heard.js"></script>      <!-- the language watched most, for the level row -->
   <script src="../core/my_level.js"></script>
   <script src="../core/suggest.js"></script>
-<script src="../core/reports.js"></script>     <!-- modeOf: Hunt / Standard / Chill -->
+<script src="../core/reports.js"></script>
+<script src="../core/flag_send.js"></script>     <!-- modeOf: Hunt / Standard / Chill -->
   <script src="popup.js"></script>
 </body>
 </html>

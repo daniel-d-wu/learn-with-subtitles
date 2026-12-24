@@ -16,7 +16,7 @@ export async function localEnv(key = 'k'.repeat(40), perMinute = 1e6) {
     try { const out = []; for (const s of list) out.push(await s.run()); db.exec('COMMIT'); return out; } catch (e) { db.exec('ROLLBACK'); throw e; }
   };
   const used = new Map();
-  return { READ_KEY: key, DB: { prepare, batch }, rows: sql => plain(db.prepare(sql).all()),
+  return { READ_KEY: key, DB: { prepare, batch }, rows: sql => plain(db.prepare(sql).all()), exec: sql => db.exec(sql),
     LIMIT: { limit: async ({ key: k }) => { used.set(k, (used.get(k) || 0) + 1); return { success: used.get(k) <= perMinute }; } } };
 }
 // A server for the browser test. `requests` keeps what arrived; `down` makes it refuse everything.

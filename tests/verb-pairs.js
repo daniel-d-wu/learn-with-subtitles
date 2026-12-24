@@ -10,12 +10,13 @@ export default async function verbPairs(
   });
   const page = await tab("https://www.youtube.com/watch?v=pair1");
   const body = JSON.stringify({
-    events: ["Ich halte das nicht aus.", "Er kommt aus Berlin."].map((
+    events: ["Ich halte das nicht aus.", "Er kommt aus", "Berlin."].map((
       utf8,
       i,
     ) => ({
       tStartMs: i * 5000,
-      dDurationMs: 5000,
+      // Force a display break at the duration limit, with no speech gap.
+      dDurationMs: i === 2 ? 22000 : 5000,
       segs: [{ utf8 }],
     })),
   });
@@ -51,7 +52,8 @@ export default async function verbPairs(
         await until(
           page,
           `${marks} === 'halte aus' && document.querySelector('${tip} .lomb-tip-word')?.textContent.includes('aushalten') &&
-          document.querySelector('${tip} .lomb-use')?.textContent.includes('stand')`,
+          document.querySelector('${tip} .lomb-use')?.textContent.includes('stand') &&
+          document.querySelectorAll('${tip} .lomb-use').length > 1`,
         ),
       );
       await page.ev(
@@ -60,4 +62,23 @@ export default async function verbPairs(
       check(sel + " clears highlights", await until(page, `${marks} === ''`));
     }
   }
+
+  const aus =
+    `document.querySelector('.lomb-row[data-i="1"] .lomb-sw[data-wi="2"]')`;
+  check(
+    "cut row ends with aus",
+    await until(page, `${aus}?.textContent === 'aus'`),
+  );
+  await page.ev(
+    `${aus}.dispatchEvent(new MouseEvent('mouseover',{bubbles:true}))`,
+  );
+  check(
+    "continuation keeps the preposition",
+    await until(
+      page,
+      `document.querySelector('.lomb-tip-side')?.textContent.includes('from') &&
+      !document.querySelector('.lomb-sw.lomb-verb-pair') &&
+      !document.querySelector('.lomb-tip-side')?.textContent.includes('auskommen')`,
+    ),
+  );
 }

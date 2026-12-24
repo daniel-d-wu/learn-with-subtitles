@@ -1196,7 +1196,7 @@
   // res: { found, term, groups, lemma, lemmaGroups, useLemma, formLine, formTag, short, uses? }
   //   uses (offline only): [{ word, pos, gloss, senses, base?, tag?, parts? }], one line each in the boxes
   async function lookup(word, lang, line, ctx = {}) {
-    const key = 'off|' + lang + '|' + word + '|' + (line || '') + '|' + (ctx.at ?? '') + '|' + (ctx.expr || '') + '|' + (ctx.second || '');
+    const key = 'off|' + !!ctx.continues + '|' + lang + '|' + word + '|' + (line || '') + '|' + (ctx.at ?? '') + '|' + (ctx.expr || '') + '|' + (ctx.second || '');
     if (dictCache.has(key)) return dictCache.get(key);
     const off = await offlineLookup(word, lang, line, ctx);
     const res = off && off.found ? fromOffline(off) : Object.assign({}, await lookupLive(word, lang));
@@ -1239,11 +1239,19 @@
   // What the reading chooser needs from the page: which word of the line it is (as the line is split into words), the
   // expression around it, and the line's translation (the second subtitle line, if it is loaded).
   const secondOf = i => i >= 0 && S.cues[i] && S.second.length ? secondText(i, (S.cues[i].s + S.cues[i].e) / 2) : '';
-  const ctxOf = (span, cueIdx, exprEl) => ({ at: Number(span.dataset.wi), expr: exprEl && exprEl.isConnected ? exprEl.dataset.title || '' : '', second: secondOf(cueIdx) });
+  // A line break can put a preposition at the end of a row, e.g. "kommt aus / Berlin".
+  // Send only a continuation bit, not the next line, and distinguish it in the cache.
+  function continuesAt(i) {
+    const cue = S.cues[i], next = S.cues[i + 1];
+    if (!cue || !next || S.audio !== 'de' || /[.,;:!?…]["'»”’)]*\s*$/u.test(cue.t)) return false;
+    if (cue.whole && cue.whole === next.whole) return true;
+    return next.s - cue.e <= 2 && !/^\s*(?:\[|♪|♫|[-–—]|(?:und|aber|oder|denn|sondern)\s)/iu.test(next.t);
+  }
+  const ctxOf = (span, cueIdx, exprEl) => ({ continues: continuesAt(cueIdx), at: Number(span.dataset.wi), expr: exprEl && exprEl.isConnected ? exprEl.dataset.title || '' : '', second: secondOf(cueIdx) });
   const offlineLookup = (word, lang, line, ctx = {}) => new Promise(done => {
     if (!lang) { done(null); return; }
     try {
-      chrome.runtime.sendMessage({ type: 'dict', lang, word, line: line || '', at: Number.isInteger(ctx.at) ? ctx.at : null, expr: ctx.expr || '', second: ctx.second || '', secondMT: !!ctx.second }, r => {   // the second line is YouTube's machine translation
+      chrome.runtime.sendMessage({ type: 'dict', lang, word, continues: !!ctx.continues, line: line || '', at: Number.isInteger(ctx.at) ? ctx.at : null, expr: ctx.expr || '', second: ctx.second || '', secondMT: !!ctx.second }, r => {   // the second line is YouTube's machine translation
         if (chrome.runtime.lastError) { done(null); return; }
         done(r || null);
       });

@@ -1,0 +1,24 @@
+# Translates one sentence, on Cloudflare (free plan). See README.md.
+name = "lomb-translate"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+workers_dev = true
+preview_urls = false
+
+[ai]
+binding = "AI"
+
+# Per sender and Cloudflare location.
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "1002"
+  [ratelimits.simple]
+  limit = 20
+  period = 60
+
+# No logs: a sentence and an address have no place in one.
+[observability]
+enabled = false
+  [observability.logs]
+  enabled = false
+  invocation_logs = false

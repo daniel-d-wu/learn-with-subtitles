@@ -1,0 +1,57 @@
+name: Lomb QA
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: qa-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: 2.9.8
+
+      - name: Unit tests
+        id: unit
+        shell: bash
+        run: |
+          shopt -s failglob
+          result=0
+          for test in tools/test_*.js; do
+            echo "::group::$test"
+            deno run --allow-read "$test" || result=1
+            echo "::endgroup::"
+          done
+          exit "$result"
+
+      - name: Browser tests
+        id: browser
+        if: ${{ !cancelled() && (steps.unit.outcome == 'success' || steps.unit.outcome == 'failure') }}
+        env:
+          LOMB_FAILURE_DIR: ${{ runner.temp }}/lomb-failures
+        run: |
+          mkdir -p "$LOMB_FAILURE_DIR"
+          google-chrome --version
+          deno run -A tests/run.js
+
+      - name: Save failure screenshots
+        if: failure() && steps.browser.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-failures
+          path: ${{ runner.temp }}/lomb-failures/*.png
+          if-no-files-found: warn
+          retention-days: 7

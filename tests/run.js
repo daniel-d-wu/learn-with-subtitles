@@ -64,6 +64,7 @@ for (const [name, test] of Object.entries(areas)) {
           page.sessionId,
         );
         path = await Deno.makeTempFile({
+          dir: Deno.env.get("LOMB_FAILURE_DIR"),
           prefix: "lomb-" + name,
           suffix: ".png",
         });

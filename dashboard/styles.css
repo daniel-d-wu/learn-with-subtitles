@@ -140,7 +140,7 @@ button.tag.known:hover { color: var(--ink); }
 /* Word reports (since v0.29.0) */
 .flag { border: 0; background: none; color: var(--muted); cursor: pointer; font: 13px system-ui, sans-serif; padding: 0 4px; border-radius: 6px; opacity: .55; }
 tr:hover .flag, .sug-card:hover .flag, .flag:focus-visible { opacity: 1; }
-.flag:hover { color: #c5221f; background: var(--bg); } .flag.on { color: #c5221f; opacity: 1; }
+.flag:hover { color: #c5221f; background: var(--bg); } .flag.on { color: #c5221f; opacity: 1; } .flag.on.wait { opacity: .45; }
 .sug-word .flag { margin-left: 2px; vertical-align: 1px; }
 td.w { position: relative; } td.w:has(.flag) { padding-right: 38px; } td.w .flag { position: absolute; top: 5px; right: 6px; min-width: 26px; min-height: 26px; }      /* at the column's right edge */
 .rep-ask section { border-top: 1px solid var(--line); padding-top: 8px; } .rep-ask p { margin: 4px 0 8px; font-size: 13px; color: var(--muted); }

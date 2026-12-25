@@ -116,7 +116,7 @@
   const serial = fn => (queue = queue.then(fn).catch(err => console.warn('Lomb:', err)));
   const okWord = (lang, word) => LombMyLevel.canLearn(lang) && typeof word === 'string' && word.length > 0 && word.length <= 80;
   const okGroup = group => LombLevels.GROUPS.includes(group);
-  const ask = msg => new Promise(done => { setTimeout(() => done(null), 15000); chrome.runtime.sendMessage(msg, r => done(chrome.runtime.lastError ? null : r)); });
+  const ask = (msg, ms = 15000) => new Promise(done => { setTimeout(() => done(null), ms); chrome.runtime.sendMessage(msg, r => done(chrome.runtime.lastError ? null : r)); });
   // The offline dictionary's answer for a word, as the word box reads it (core/saved.js). With the line it was heard in and
   // its place there (at = word index), the reading that fits the line comes first: "keinen Flug buchen" = book, not beech.
   const okLine = line => typeof line === 'string' ? line.slice(0, 600) : '';
@@ -263,9 +263,13 @@
   // ---------- word reports ----------
   // m: { __lomb: 'report', report } (a flag, or Undo of a removal: the report as it was) -> { __lomb: 'reported', id, word, undone, ask }
   // ask (since v0.37.0): show the question whether flags may be sent to the Lomb team; the answer comes as { __lomb: 'flagAnswer', on }
+  // No answer in 5 s: if the report is kept after all, that counts; else { __lomb: 'reportFailed', id }, and the page can try again (since v0.53.2).
   async function report(m) {
-    const r = await ask({ type: 'report', op: 'add', report: m.report, undone: !!m.undone });
-    if (r && r.ok) post({ __lomb: 'reported', id: r.id, word: r.report.word, undone: !!m.undone, ask: !!r.ask });
+    let r = await ask({ type: 'report', op: 'add', report: m.report, undone: !!m.undone }, 5000);
+    const id = m.report && m.report.id;
+    if (!r) { const kept = (await chrome.storage.local.get('reports')).reports || {}; if (Object.hasOwn(kept, String(id))) r = { ok: true, id, report: kept[id] }; }
+    if (!r || !r.ok) post({ __lomb: 'reportFailed', id });
+    else post({ __lomb: 'reported', id: r.id, word: r.report.word, undone: !!m.undone, ask: !!r.ask });
   }
   async function reportRemove(id) {
     const r = await ask({ type: 'report', op: 'remove', id });

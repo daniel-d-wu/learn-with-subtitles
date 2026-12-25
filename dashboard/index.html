@@ -1093,7 +1093,10 @@
   // Only with the extension (live data): the bridge passes everything on to the background worker, which writes them.
   let reports = {}, canReport = false, flaggedMemo = null;
   const flagKey = (lang, word) => lang + '|' + String(word || '').toLowerCase();
-  const justFlagged = new Set();                      // flagged on this page, before the extension's answer came back
+  // Flagged on this page and not in the extension's data yet: word -> { id, wait }. wait: no answer so far (the flag is pale). A second
+  // click asks again with the same id, so one flag never becomes two reports.
+  const flagging = new Map();
+  const newId = () => crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2, 12);
   function flagged() {
     if (!flaggedMemo || flaggedMemo.of !== reports) flaggedMemo = { of: reports, keys: new Set(Object.values(reports).filter(r => r.word).map(r => flagKey(r.lang, r.word))) };
     return flaggedMemo.keys;
@@ -1101,8 +1104,8 @@
   function flagHtml(where, idx, lang, word) {
     if (!canReport) return '';
     const name = LombReports.isWord(word) ? 'box.report' : 'box.reportPhrase';
-    const on = flagged().has(flagKey(lang, word)) || justFlagged.has(flagKey(lang, word));
-    return `<button class="flag${on ? ' on' : ''}" data-flag="${esc(where)}" data-i="${esc(idx)}" title="${esc(t(on ? 'box.unreport' : name))}" aria-label="${esc(t(on ? 'box.unreport' : name))}">⚑</button>`;
+    const key = flagKey(lang, word), kept = flagged().has(key), mine = !kept && flagging.get(key), on = kept || !!mine && !mine.failed;
+    return `<button class="flag${on ? ' on' : ''}${mine && mine.wait ? ' wait' : ''}" data-flag="${esc(where)}" data-i="${esc(idx)}" title="${esc(t(on ? 'box.unreport' : name))}" aria-label="${esc(t(on ? 'box.unreport' : name))}">⚑</button>`;
   }
   // In the tables it stands at the right edge of the word's column (since v0.53.1): all flags in one line, away from the words, and in
   // view on a narrow screen (a column of its own at the end, until v0.45.1, could be off to the right). On the cards it follows the word.
@@ -1137,17 +1140,19 @@
     if (!canReport) return;
     const rep = reportOf(b.dataset.flag, b.dataset.i);
     if (!rep) return;
-    if (b.classList.contains('on')) {                    // flagged by mistake: the reports of this word go (the message has Undo)
-      const mine = LombReports.ofWord(reports, rep.lang, rep.word);
-      if (!mine.length) return;                          // just flagged, the answer is not back yet
+    const key = flagKey(rep.lang, rep.word), mine = LombReports.ofWord(reports, rep.lang, rep.word);
+    if (mine.length) {                                   // flagged by mistake: the reports of this word go (the message has Undo)
       closeAsk();
       for (const r of mine) tell({ __lomb: 'reportRemove', id: r.id });
       return;
     }
-    b.classList.add('on');
-    justFlagged.add(flagKey(rep.lang, rep.word));
+    const before = flagging.get(key);
+    if (before && !before.failed && !before.wait) return;   // saved a moment ago, its data is on the way
+    const id = before ? before.id : newId();
+    b.classList.add('on', 'wait');
+    flagging.set(key, { id, wait: true });
     askFor = { rect: b.getBoundingClientRect() };        // the table may be drawn anew before the answer comes
-    tell({ __lomb: 'report', report: rep });
+    tell({ __lomb: 'report', report: Object.assign(rep, { id }) });
   });
   // The note box, next to the flag.
   let askFor = null;
@@ -1341,9 +1346,19 @@
   };
 
   // The extension's bridge script answers with the records kept in Chrome (this page sends nothing anywhere).
+  // Between pressing a button and letting go nothing is drawn anew: the button would be gone, and the click with it (since v0.53.2).
+  // What the extension says in that moment waits until the click is through.
+  let pressing = 0;
+  const waiting = [];
+  addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('main button, main a')) { clearTimeout(pressing); pressing = setTimeout(letGo, 5000); } }, true);
+  for (const type of ['pointerup', 'pointercancel', 'blur']) addEventListener(type, () => { if (pressing) { clearTimeout(pressing); pressing = setTimeout(letGo, 100); } }, true);
+  function letGo() { pressing = 0; for (const e of waiting.splice(0)) heard(e); }
   let live = false, translator = '';                  // translator: "missing" = Chrome's translator is not downloaded for this language
   window.addEventListener('message', e => {
     if (EXAMPLE || e.source !== window || !e.data) return;
+    if (pressing) waiting.push(e); else heard(e);
+  });
+  function heard(e) {
     if (e.data.settings && LombI18n.isLang(e.data.settings.nativeLang)) {      // also { __lomb: 'settings' }: changed in the popup
       hasExtension = true;
       if (!shows) {                    // the first time: "No colors" stays that way
@@ -1398,8 +1413,16 @@
     }
     if (e.data.__lomb === 'meanings') { gotMeanings(e.data.lang, e.data.items); if (V.open && V.tab !== 'suggested') render(); return; }
     if (e.data.__lomb === 'reported') {
-      if (!e.data.undone) openAsk(e.data.id, String(e.data.word || ''), askFor && askFor.rect, e.data.ask === true);
+      const f = [...flagging.values()].find(x => x.id === e.data.id), again = !$('repAsk').hidden && $('repAsk').dataset.id === e.data.id;
+      if (f) { f.wait = f.failed = false; for (const b of document.querySelectorAll('.flag.wait')) b.classList.remove('wait'); }
+      if (!e.data.undone && !again) openAsk(e.data.id, String(e.data.word || ''), askFor && askFor.rect, e.data.ask === true);
       askFor = null;
+      return;
+    }
+    if (e.data.__lomb === 'reportFailed') {
+      const f = [...flagging.values()].find(x => x.id === e.data.id);
+      if (f) { f.wait = false; f.failed = true; if (D) render(); }
+      toast(t('box.reportFail'));
       return;
     }
     if (e.data.__lomb === 'reportRemoved') {
@@ -1421,10 +1444,10 @@
     canReport = !!e.data.canReport;   // nor word reports (before v0.29.0)
     hasExam = !!e.data.hasExam;       // nor exam tags (before v0.30.0)
     reports = e.data.reports && e.data.reports.map && typeof e.data.reports.map === 'object' ? e.data.reports.map : {};
-    justFlagged.clear();
+    for (const [key, f] of flagging) if (flagged().has(key) || !(f.wait || f.failed)) flagging.delete(key);
     sug = Object.assign({ known: {}, later: {} }, e.data.suggest);
     show(e.data.records, { key: 'd.live' });                 // draws the levels page too, when it is open
-  });
+  }
   setLang(remembered() || LombI18n.fromBrowser(navigator.language));
   if (EXAMPLE) openExample();
   else {

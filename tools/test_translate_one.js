@@ -39,6 +39,19 @@ check('five at once are five', kept.n === 5, kept);
 kept = { day, n: T.A_DAY - 1 }; calls = [];
 check('number 100 still works', (await ask('de', 'en', 'Ja.')).text === 'Yes.');
 check('number 101 is not sent', (await ask('de', 'en', 'Ja.')).error === 'day' && calls.length === 1, calls.length);
+// Several at once at the limit: a place is taken before anything is sent, and given back if there is no translation.
+const both = () => Promise.all(['Hallo.', 'Danke.'].map(t => ask('de', 'en', t)));
+kept = { day, n: T.A_DAY - 1 }; calls = []; ask = make();
+r = await both();
+check('two at once at 99: one is sent, one is told the day is used up', calls.length === 1 && r[0].text === 'Yes.' && r[1].error === 'day' && kept.n === T.A_DAY, { r, sent: calls.length, kept });
+for (const [name, fail] of [['the server says no', () => new Response('', { status: 503 })], ['no internet', () => { throw new TypeError('Failed to fetch'); }]]) {
+  kept = { day, n: T.A_DAY - 1 }; calls = []; reply = fail; ask = make();
+  r = await both();
+  check(`two at once at 99, ${name}: one tried, nothing counted`, calls.length === 1 && r[0].error === 'none' && r[1].error === 'day' && kept.n === T.A_DAY - 1, { r, kept });
+  await ask('de', 'en', 'Hallo.'); reply = () => good('Yes.');
+  check(`after failed tries (${name}) the last place is still there`, (await ask('de', 'en', 'Hallo.')).text === 'Yes.' && kept.n === T.A_DAY, kept);
+  check('and then the day is used up', (await ask('de', 'en', 'Hallo.')).error === 'day' && calls.length === 3, calls.length);
+}
 ask = make(); check('also after a restart of the background', (await ask('de', 'en', 'Ja.')).error === 'day');
 day = '2026-01-06'; check('the next day it works again', (await ask('de', 'en', 'Ja.')).text === 'Yes.' && kept.n === 1, kept);
 

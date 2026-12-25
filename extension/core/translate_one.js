@@ -22,21 +22,25 @@
   // count: { get() -> { day, n } or undefined, set(v) }, kept on the user's computer; today() -> '2026-12-24' (local day).
   // ask(from, to, text) -> { text } or { error: 'day' (today's 100 are used up) | 'none' }
   function create({ count, today, url = URL, fetch = (...a) => g.fetch(...a) }) {
-    let turn = Promise.resolve();
+    // waiting: sentences sent and not answered yet. Each takes its place before it is sent, so that several clicks at once never go over the limit.
+    let turn = Promise.resolve(), waiting = 0;
+    const inTurn = fn => { const p = turn.then(fn); turn = p.catch(() => {}); return p; };
     const counted = async () => { const c = await count.get(), day = today(); return c && c.day === day && c.n > 0 ? c.n : 0; };
-    const add = () => turn = turn.then(async () => count.set({ day: today(), n: await counted() + 1 })).catch(() => {});
+    const take = () => inTurn(async () => { if (await counted() + waiting >= A_DAY) return false; waiting++; return true; });
+    const giveBack = done => inTurn(async () => { try { if (done) await count.set({ day: today(), n: await counted() + 1 }); } finally { waiting--; } }).catch(() => {});
     return async function ask(from, to, text) {
       if (!pair(from, to) || typeof text !== 'string' || !worth(text) || text.length > MAX_TEXT) return { error: 'none' };
-      await turn;
-      if (await counted() >= A_DAY) return { error: 'day' };
+      let got = '';
+      try {
+        if (!await take()) return { error: 'day' };
+      } catch { return { error: 'none' }; }
       try {
         const r = await fetch(url, { method: 'POST', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(WAIT),
           headers: { 'content-type': 'application/json' }, body: JSON.stringify({ from, to, text }) });
-        const got = r.ok ? clean((await r.json()).text, text) : '';
-        if (!got) return { error: 'none' };
-        await add();
-        return { text: got };
-      } catch { return { error: 'none' }; }
+        if (r.ok) got = clean((await r.json()).text, text);
+      } catch { /* No internet, too slow, or not an answer: no translation. */ }
+      await giveBack(!!got);
+      return got ? { text: got } : { error: 'none' };
     };
   }
   g.LombTranslate = { create, pair, worth, google, clean, A_DAY, MAX_TEXT };

@@ -360,9 +360,9 @@
     'side.exprError': ['Expression list: {error}', 'Liste der Wendungen: {error}', 'Lista de expresiones: {error}'],
     'side.exprNone': ['no list', 'keine Liste', 'no hay lista'],
     'side.exprDownload': ['download failed: {list}', 'Download fehlgeschlagen: {list}', 'falló la descarga: {list}'],
-    'side.exprStatus': ['Lines seen · time watched · expressions found\nExpression list: {total} entries ({usable} multi-word, {slang} slang/colloquial words)',
-      'Gesehene Zeilen · angesehene Zeit · gefundene Wendungen\nListe der Wendungen: {total} Einträge ({usable} aus mehreren Wörtern, {slang} umgangssprachliche Wörter)',
-      'Líneas vistas · tiempo visto · expresiones encontradas\nLista de expresiones: {total} entradas ({usable} de varias palabras, {slang} palabras coloquiales)'],
+    'side.exprStatus': ['Lines seen · time watched · expressions found\nExpression list: {total} entries ({usable} multi-word)',
+      'Gesehene Zeilen · angesehene Zeit · gefundene Wendungen\nListe der Wendungen: {total} Einträge ({usable} aus mehreren Wörtern)',
+      'Líneas vistas · tiempo visto · expresiones encontradas\nLista de expresiones: {total} entradas ({usable} de varias palabras)'],
     'side.exprMissing': ['Not downloaded: {list}', 'Nicht heruntergeladen: {list}', 'Sin descargar: {list}'],
     'side.savedFrom': ['Saved from {n} lines', 'Aus {n} Zeilen gespeichert', 'Guardada desde {n} líneas'],
     'side.play': ['Play this moment', 'Diese Stelle abspielen', 'Reproducir este momento'],
@@ -371,9 +371,6 @@
     'side.empty': ['Nothing saved yet. Click words in the transcript (shift-click several for a phrase), or hover a word in the subtitles, then press ☆ Save.',
       'Noch nichts gespeichert. Klicke auf Wörter im Transkript (für eine Wendung mehrere mit Umschalt+Klick) oder zeige in den Untertiteln auf ein Wort und drücke dann ☆ Speichern.',
       'Todavía no has guardado nada. Haz clic en palabras de la transcripción (Mayús+clic en varias para una frase) o pasa el ratón por una palabra de los subtítulos y pulsa ☆ Guardar.'],
-    'slang.colloquial': ['colloquial', 'umgangssprachlich', 'coloquial'],
-    'slang.slang': ['slang', 'Slang', 'jerga'],
-    'slang.vulgar': ['vulgar', 'vulgär', 'vulgar'],
 
     // ---------- dashboard ----------
     'd.title': ['My Words', 'Meine Wörter', 'Mis palabras'],

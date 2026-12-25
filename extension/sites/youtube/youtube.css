@@ -255,8 +255,6 @@ html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !i
 .lomb-ex.sel { background: #e37400; color: #fff; text-decoration-color: #fff; }
 .lomb-ex.sel .lomb-sw.sel { background: transparent; }
 
-/* single slang / colloquial words */
-.lomb-sw.lomb-slang { text-decoration: underline dotted #8e24aa; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .lomb-seg { display: inline-flex; }                       /* Hunt | Standard (since v0.28.0) */
 .lomb-seg .lomb-btn:first-child { border-radius: 10px 0 0 10px; }
 .lomb-seg .lomb-btn:last-child { border-radius: 0 10px 10px 0; margin-left: -1px; }
@@ -336,7 +334,7 @@ html[dark] .lomb-panel .lomb-g-note { color: #aaa; }
 :where(.lomb-w).lomb-hg-n, :where(html[dark] .lomb-sw).lomb-hg-n, html[dark] .lomb-hunts .lomb-hn-n { color: #5fd38a; }
 :where(.lomb-w).lomb-hg-x, :where(html[dark] .lomb-sw).lomb-hg-x { color: #b0b5bd; }
 .lomb-ov-main .lomb-w:is(:hover, .on, .picked, .lomb-verb-pair), .lomb-ex-ov.on .lomb-w, .lomb-sw.sel, .lomb-sw.picked, .lomb-ex.sel .lomb-sw, .lomb-sw.lomb-verb-pair { color: #fff; }
-.lomb-hv, .lomb-sw.lomb-slang.lomb-hv { text-decoration: underline solid currentColor 2px; text-underline-offset: 3px; }
+.lomb-hv { text-decoration: underline solid currentColor 2px; text-underline-offset: 3px; }
 .lomb-hs::before { content: "★"; display: inline-block; margin-right: 1px; font-size: .6em; line-height: 1; vertical-align: .45em; color: #f5b301; text-decoration: none; }
 .lomb-sw.lomb-hs::before { font-size: .8em; vertical-align: .2em; }
 /* its switches, under the Hunt button in the sidebar */

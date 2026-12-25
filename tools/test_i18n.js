@@ -28,10 +28,10 @@ for (const f of files) {
 }
 const known = k => k in STRINGS || `${k}.one` in STRINGS;
 check('every key in the code exists', [...used].filter(k => !known(k)), []);
-// Keys put together at run time: 'pos.' + …, 'case.' + …, 'tag.' + …, 'csv.' + …, 'slang.' + …, 'tier.' / 'freq.' + tier, 'rep.' + reason, 'd.repWhere.' + where.
+// Keys put together at run time: 'pos.' + …, 'case.' + …, 'tag.' + …, 'csv.' + …, 'tier.' / 'freq.' + tier, 'rep.' + reason, 'd.repWhere.' + where.
 const csv = [...read('dashboard/index.html').matchAll(/rows = \[\[([^\]]+)\]/g)].flatMap(m => [...m[1].matchAll(/'(\w+)'/g)].map(x => 'csv.' + x[1]));
 check('every CSV column has a name', csv.filter(k => !(k in STRINGS)), []);
-const built = /^(pos|case|tag|csv|slang|rep|tier|freq|d\.repWhere)\./;
+const built = /^(pos|case|tag|csv|rep|tier|freq|d\.repWhere)\./;
 check('no unused texts', keys.filter(k => !built.test(k) && !used.has(k) && !used.has(k.replace(/\.(one|other)$/, '')) && !['yourLang', 'undo', 'deleted', 'deleteTip', 'unknownLang'].includes(k)), []);
 
 // What a German or Spanish speaker sees.

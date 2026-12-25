@@ -2084,7 +2084,7 @@
     panelList.addEventListener('click', e => {
       const t = e.target.closest('[data-tr]'), again = e.target.closest('[data-tr-again]');
       if (t) { toggleTr(Number(t.dataset.tr)); return; }
-      if (again) { const s = S.sent && S.sent[Number(again.dataset.trAgain)]; if (s) askTr(s); return; }
+      if (again) { const i = Number(again.dataset.trAgain); if (S.cues[i]) askTr(i); return; }
       const w = e.target.closest('.lomb-sw') || e.target.closest('.lomb-ex');
       if (w && e.shiftKey && w.classList.contains('lomb-sw')) { clearTimeout(side.timer); closeSideTip(); toggleSpick(w); return; }   // phrase picking
       if (w) { selectItem(w); return; }
@@ -2663,23 +2663,9 @@
   });
 
   // ---------- translate one sentence (since v0.42.0) ----------
-  // A button on every row; the translation appears under the last row of its sentence, only after a click. Kept in memory for this
-  // tab only: never in saved words, flags or the export, never on the video, and not used to choose word meanings.
-  const shownTr = new Map();   // key of a sentence -> { open, busy, text, error }
-  // The sentence of each line: { text, first, last }. Rows of one long sentence share `whole` (core/sentences.js); the same
-  // sentence said twice in a row is two sentences.
-  function sentencesOf(cues) {
-    const out = [], bare = t => t.replace(/\s+/g, '');
-    for (let i = 0; i < cues.length; i++) {
-      const whole = cues[i].whole, one = { text: whole || cues[i].t, first: i, last: i };
-      out[i] = one;
-      for (let seen = bare(cues[i].t); whole && cues[i + 1] && cues[i + 1].whole === whole && seen.length < bare(whole).length;) {
-        out[++i] = one; one.last = i; seen += bare(cues[i].t);
-      }
-    }
-    return out;
-  }
-  const trKey = s => [S.vid, S.audio, settings.nativeLang, S.cues[s.first].s, s.text].join('|');
+  // Translation belongs to the clicked row. Keep whole-sentence context for word lookup only.
+  const shownTr = new Map(); // in memory for this tab only
+  const trKey = i => JSON.stringify([S.vid, S.audio, settings.nativeLang, i, S.cues[i].s, S.cues[i].t]);
   const TR_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12.9 15l-2.5-2.5c1.7-1.9 3-4.1 3.7-6.5H17V4h-7V2H8v2H1v2h11.2c-.7 1.9-1.7 3.8-3.2 5.4C8 10.300 7.300 9.200 6.700 8h-2c.7 1.600 1.700 3.200 3 4.600L2.600 17.600 4 19l5-5 3.100 3.100.8-2.100zM18.500 10h-2L12 22h2l1.100-3h4.800l1.100 3h2l-4.500-12zm-2.600 7l1.600-4.300 1.600 4.300h-3.200z"/></svg>';
   function trButton(i) {
     const b = document.createElement('button');
@@ -2688,47 +2674,45 @@
     b.innerHTML = TR_ICON;
     return b;
   }
-  // Draw (or take away) the translation of one sentence. Everything from outside goes in as plain text.
-  function drawTr(s) {
-    const st = shownTr.get(trKey(s)), open = !!(st && st.open), lastRow = panelRows[s.last];
-    if (!lastRow) return;
-    for (let i = s.first; i <= s.last; i++) { const b = panelRows[i].querySelector('.lomb-tr-btn'); if (b) b.setAttribute('aria-expanded', String(open)); }
-    let box = lastRow.nextElementSibling;
+  // Draw (or take away) the translation of one row. Everything from outside goes in as plain text.
+  function drawTr(i) {
+    const st = shownTr.get(trKey(i)), open = !!(st && st.open), row = panelRows[i];
+    if (!row) return;
+    const button = row.querySelector('.lomb-tr-btn');
+    if (button) button.setAttribute('aria-expanded', String(open));
+    let box = row.nextElementSibling;
     if (!box || !box.classList.contains('lomb-tr')) box = null;
     if (!open) { if (box) box.remove(); return; }
-    if (!box) { box = document.createElement('div'); box.className = 'lomb-tr'; box.setAttribute('role', 'status'); lastRow.after(box); }
+    if (!box) { box = document.createElement('div'); box.className = 'lomb-tr'; box.setAttribute('role', 'status'); row.after(box); }
     box.textContent = ''; box.classList.toggle('busy', !!st.busy);
     box.title = st.text ? tr('box.machine') : '';
     if (!st.error) { box.lang = st.text ? settings.nativeLang : ''; box.textContent = st.text || tr('box.translating'); return; }
     const again = document.createElement('button'), link = document.createElement('a'), what = document.createElement('span');
     what.textContent = tr('side.noTranslation');
-    again.type = 'button'; again.className = 'lomb-icon'; again.dataset.trAgain = s.last; again.textContent = tr('side.tryAgain');
+    again.type = 'button'; again.className = 'lomb-icon'; again.dataset.trAgain = i; again.textContent = tr('side.tryAgain');
     link.className = 'lomb-icon'; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = tr('side.google');
-    link.href = LombTranslate.google(S.audio, settings.nativeLang, s.text);
+    link.href = LombTranslate.google(S.audio, settings.nativeLang, S.cues[i].t);
     box.append(what, again, link);
   }
-  function askTr(s) {
-    const key = trKey(s), st = { open: true, busy: true };
+  function askTr(i) {
+    const key = trKey(i), st = { open: true, busy: true };
     shownTr.set(key, st);
-    drawTr(s);
+    drawTr(i);
     const done = r => {
       st.busy = false;
       if (r && r.text) st.text = r.text; else st.error = true;
-      // The list may be a new one by now (another video or language): draw only where this sentence still is.
-      const now = (S.sent || []).find(x => S.cues[x.first] && trKey(x) === key);
-      if (now) drawTr(now);
+      if (S.cues[i] && trKey(i) === key && shownTr.get(key) === st) drawTr(i);
     };
     try {
-      chrome.runtime.sendMessage({ type: 'translateOne', from: S.audio, to: settings.nativeLang, text: s.text }, r => done(chrome.runtime.lastError ? null : r));
+      chrome.runtime.sendMessage({ type: 'translateOne', from: S.audio, to: settings.nativeLang, text: S.cues[i].t }, r => done(chrome.runtime.lastError ? null : r));
     } catch (e) { done(null); }        // Lomb was updated: this copy has lost the extension
   }
   function toggleTr(i) {
-    const s = S.sent && S.sent[i];
-    if (!s) return;
-    const st = shownTr.get(trKey(s));
-    if (!st || (st.error && !st.open)) { askTr(s); return; }
+    if (!S.cues[i]) return;
+    const st = shownTr.get(trKey(i));
+    if (!st || (st.error && !st.open)) { askTr(i); return; }
     st.open = !st.open;
-    drawTr(s);
+    drawTr(i);
   }
 
   function renderPanelList() {
@@ -2738,7 +2722,6 @@
     panelRows = [];
     S.curIdx = -1;
     const frag = document.createDocumentFragment();
-    S.sent = sentencesOf(S.cues);
     const canTr = LombTranslate.pair(S.audio, settings.nativeLang);
     const huntOn = { gender: hunts('gender'), verb: hunts('verb'), saved: hunts('saved') };
     S.cues.forEach((c, i) => {
@@ -2775,12 +2758,12 @@
       }
       if (last < c.t.length) tx.append(c.t.slice(last));
       row.append(tm, tx);
-      if (canTr && LombTranslate.worth(S.sent[i].text)) row.append(trButton(i));
+      if (canTr && LombTranslate.worth(S.cues[i].t)) row.append(trButton(i));
       frag.appendChild(row);
       panelRows.push(row);
     });
     panelList.appendChild(frag);
-    if (canTr) for (const s of new Set(S.sent)) if (shownTr.has(trKey(s))) drawTr(s);
+    if (canTr) for (const i of S.cues.keys()) if (shownTr.has(trKey(i))) drawTr(i);
     markSpicked();
     applyTab();
   }

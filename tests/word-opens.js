@@ -60,6 +60,30 @@ export default async function wordOpens(
     check(word + " opens", await until(d, "!!document.querySelector('.fam li, .fam p')&&!document.querySelector('.fam').textContent.includes('Looking through')"));
   };
 
+  // The row's sentence marks the whole verb (since v0.53.4), also with no colors on; the pieces' own rows only themselves.
+  const marked = async (word, want, line) => {
+    if (!(await until(d, `!!(${row(word)})`, 1500))) { await d.ev(more); await sleep(200); }
+    await is(`marked for ${word}`, `[...(${row(word)}).querySelectorAll('td.ex mark')].map(m=>m.textContent).join(' ')`, want);
+    if (line) await is("in its sentence", `(${row(word)}).querySelector('td.ex').textContent.trim()`, line);
+  };
+  await d.ev("localStorage.setItem('lomb-show','[]');location.reload()");
+  await sleep(1200);
+  await until(d, "!document.getElementById('app').hidden");
+  await pick("lang", "de");
+  await marked("ziehen", "ziehen um", "Wir ziehen morgen um.");
+  await d.ev("localStorage.removeItem('lomb-show');location.reload()");
+  await sleep(1200);
+  await until(d, "!document.getElementById('app').hidden");
+  await pick("lang", "de");
+  await marked("ziehen", "ziehen um");
+  await marked("um", "um");
+  await marked("sich", "sich");
+  await marked("Wagen", "Wagen");
+  await pick("lang", "es");
+  await marked("acuerdo", "Me acuerdo");
+  await marked("soñé", "soñé");
+  await pick("lang", "de");
+
   await open("Wagen");
   await open("umgezogen");
   await is("umziehen, all forms", `${FORMS}.split(', ').sort().join(', ')`, "umgezogen 1, ziehen um 1");

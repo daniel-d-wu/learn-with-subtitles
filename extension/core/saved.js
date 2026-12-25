@@ -215,20 +215,22 @@
   }
 
   // The line under a word: what it is a form of, and what it is made of ("pl. of die Krämerbrücke · Krämer + Brücke").
-  const formNote = r => !r ? '' : [baseNote(r), isLiteral(r) ? partsLine(r) : ''].filter(Boolean).join(' · ');
+  // mark: put around each word in it that is the base form (formNoteBold).
+  const same = x => x;
+  const formNote = (r, mark = same) => !r ? '' : [baseNote(r, mark), isLiteral(r) ? partsLine(r) : ''].filter(Boolean).join(' · ');
   // For a word that is not in its base form: "past participle of verpacken", "comparative of eng",
   // "form of gehen", nouns "pl. of das Haus" / "form of das Haus"; '' for a base form.
   // r = { text, base, form_tag, gender, noun_form, noun_base } (a saved record has these fields).
-  function baseNote(r) {
-    const noun = r.noun_form ? nounParts(r).note : '';
+  function baseNote(r, mark) {
+    const noun = r.noun_form ? nounParts(r, '', mark).note : '';
     if (noun) return noun;
     if (!r.base || savedForm(r.base) === savedForm(r.text)) return '';
     if (isVerbSplit(r)) return r.base;                                                // "reinfahren": rein + fahren
-    if (r.form_tag === 'infinitive') return r.base;                                    // "mich wehren": sich wehren
-    const vars = { tag: tag(r.form_tag), base: r.base };
+    if (r.form_tag === 'infinitive') return mark(r.base);                                    // "mich wehren": sich wehren
+    const vars = { tag: tag(r.form_tag), base: mark(r.base) };
     if (/^from /.test(r.form_tag || '')) return vars.tag;                             // "dámelo": from da + me + lo
-    if (MADE_FROM[r.form_tag]) return t(MADE_FROM[r.form_tag], { noun: r.base });      // "rapidísimo": very rápido
-    if (r.base_alt) return t('form.or', { note: t('form.of', vars), base: r.base_alt });   // "fui": preterite of ir · or ser
+    if (MADE_FROM[r.form_tag]) return t(MADE_FROM[r.form_tag], { noun: mark(r.base) });      // "rapidísimo": very rápido
+    if (r.base_alt) return t('form.or', { note: t('form.of', vars), base: mark(r.base_alt) });   // "fui": preterite of ir · or ser
     return t(/^with /.test(r.form_tag || '') ? 'form.ofWith' : 'form.of', vars);      // "Ich fange … an": form of anfangen (with “an”)
   }
   // The same for the CSV, in a word or two, always in English (CSV values stay as stored): "past participle", "plural", "case form", "compound", "form"; '' for a base form.
@@ -236,6 +238,13 @@
   // "Wiedersehen": short for auf Wiedersehen; "zuhause": also written zu Hause (core/dict.js).
   const MADE_FROM = { diminutive: 'form.small', augmentative: 'form.big', superlative: 'form.very', 'short form': 'form.short', 'one word': 'form.oneWord' };
   const formNoteHtml = note => note ? `<div class="lomb-g-note lomb-form-note">${escHtml(note)}</div>` : '';
+
+  // The same line for My Words, with the base form in bold ("past participle of <b>nachhaken</b>"), a noun's also in its gender's color.
+  // Words are marked with two signs no text has, and become <b> after the rest is escaped.
+  function formNoteBold(r) {
+    const cls = r && r.noun_form ? nounParts(r).cls : '';
+    return formNoteHtml(formNote(r, x => '\u0001' + x + '\u0002')).replaceAll('\u0001', cls ? `<b><span class="${cls}">` : '<b>').replaceAll('\u0002', cls ? '</span></b>' : '</b>');
+  }
 
   // ---------- nouns: article + gender color ----------
   // Spanish: el / la, plural los / las. Feminine nouns with a stressed a- at the start take "el" in the singular
@@ -273,13 +282,13 @@
   // What to show for a word: f = { gender, noun_form, noun_base, lang } -> { article, note, cls }. No lang = German.
   //   "die" + Häuser, note "pl. of das Haus"; Hauses (no article), note "form of das Haus"; Leute, note "pl."
   //   "las" + canciones, note "pl. of la canción"; "el" + cafecito, note "small form of el café"
-  function nounParts(f, text) {
+  function nounParts(f, text, mark = same) {
     const lang = f && f.lang, noun = text || (f && f.text);
     if (!f || !articleOf(f.gender, lang)) return { article: '', note: '', cls: '' };
     // Two genders (der/das Mittag): the color of the first one (Dan, 2026-12-21; gray before v0.28.1). x (gray): plural-only (die Leute).
     const first = String(f.gender).split('|')[0];
     const cls = /^[mfn]$/.test(first) ? 'lomb-g-' + first : 'lomb-g-x';
-    const base = f.noun_base ? `${articleOf(f.gender, lang, f.noun_base)} ${f.noun_base}` : '';
+    const base = f.noun_base ? `${articleOf(f.gender, lang, f.noun_base)} ${mark(f.noun_base)}` : '';
     if (f.noun_form === 'plural') return { article: articleOf(f.gender, lang, '', true), note: base && t('form.nounPlural', { noun: base }), cls };
     if (MADE_FROM[f.noun_form]) return { article: articleOf(f.gender, lang, noun), note: base && t(MADE_FROM[f.noun_form], { noun: base }), cls };
     if (f.noun_form === 'case') return { article: '', note: base && t('form.nounCase', { noun: base }), cls };
@@ -431,5 +440,5 @@
       res.found && res.uses ? partFields(res.uses[0]) : {});   // compounds: parts, and the meaning made of them
   }
 
-  g.LombSaved = { keyOf, pairName, plainVerb, piecesOf, fromOffline, fieldsOf, localMeaning, needsMeaning, withMeaning, hoverText, isLiteral, partsLine, partsFull, partFields, partsUpdate, meaningHtml, needsParts, fillParts, recheckCompounds, needsFill, nounFields, nounParts, nounHtml, articleOf, elWithF, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formName, formNoteHtml };
+  g.LombSaved = { keyOf, pairName, plainVerb, piecesOf, fromOffline, fieldsOf, localMeaning, needsMeaning, withMeaning, hoverText, isLiteral, partsLine, partsFull, partFields, partsUpdate, meaningHtml, needsParts, fillParts, recheckCompounds, needsFill, nounFields, nounParts, nounHtml, articleOf, elWithF, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formName, formNoteHtml, formNoteBold };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

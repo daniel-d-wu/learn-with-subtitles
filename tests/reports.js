@@ -227,12 +227,12 @@ export default async function reports(
     await sleep(400);
     const g = JSON.parse(
       await d.ev(
-        "(()=>{const tr=document.querySelector('#tbl tbody tr'),f=tr.querySelector('.flag'),w=document.getElementById('tblWrap').getBoundingClientRect();return JSON.stringify({head:document.querySelectorAll('#tbl thead th').length,cells:tr.cells.length,inWord:f===tr.querySelector('td.w .flag'),seen:f.getBoundingClientRect().right<=w.right})})()",
+        "(()=>{const tr=document.querySelector('#tbl tbody tr'),f=tr.querySelector('.flag'),w=document.getElementById('tblWrap').getBoundingClientRect();return JSON.stringify({head:document.querySelectorAll('#tbl thead th').length,cells:tr.cells.length,inWord:f===tr.querySelector('td.w .flag'),seen:f.getBoundingClientRect().right<=w.right,atEdge:[...document.querySelectorAll('#tbl tbody td.w .flag')].every(x=>{const c=x.closest('td').getBoundingClientRect(),r=x.getBoundingClientRect(),t=document.createRange();t.selectNodeContents(x.closest('td').firstChild);const e=t.getBoundingClientRect();return c.right-r.right<=8&&r.left>=e.right})})})()",
       ),
     );
     check(
-      name + ": the flag is next to the word: " + JSON.stringify(g),
-      g.head === g.cells && g.inWord && g.seen,
+      name + ": the flag is at the right edge of the word's column: " + JSON.stringify(g),
+      g.head === g.cells && g.inWord && g.seen && g.atEdge,
     );
   }
   await d.ev("document.querySelector('#tab-suggested').click()");

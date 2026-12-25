@@ -104,10 +104,10 @@
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local' || !changes.settings) return;
     const wasOn = settings.enabled, wasLang = settings.nativeLang;
-    const wasHunt = mode() + '|' + JSON.stringify(settings.myLevel || {});
+    const huntNow = () => JSON.stringify([mode(), settings.myLevel || {}, settings.hunts || {}]), wasHunt = huntNow();
     Object.assign(settings, changes.settings.newValue || {}, { autopause: settings.autopause });
     LombMyLevel.set(settings.myLevel);
-    if (mode() + '|' + JSON.stringify(settings.myLevel || {}) !== wasHunt) huntChanged();
+    if (huntNow() !== wasHunt) huntChanged();
     if (settings.nativeLang !== wasLang) changeLang();
     if (settings.nativeLang !== wasLang) { dictCache.clear(); renderPanelHeader(); }
     if (wasOn && !settings.enabled) startVideo(null);       // save, then switch everything off
@@ -331,7 +331,7 @@
     S.expr = null;
     renderPanelList();
     markExpressions();
-    askLevels();
+    askLevels(); askMarks();
   }
 
   function saveTrack(vid, track, cues) {
@@ -513,7 +513,9 @@
   // LombLevels.huntGroups(the user's level), the same rule everywhere. Off by default; the popup and the sidebar switch it.
   let lvOf = new Map(), lvVid = null;           // lower-case word -> step ("3.2") or null; for which video
   let lvBase = new Map();                       // lower-case word -> its base word ("ging" -> "gehen"), for the words known (core/suggest.js)
-  const huntLevel = () => mode() === 'hunt' && S.audio && LombMyLevel.canLearn(S.audio) ? LombMyLevel.myLevelFor(S.audio) : null;
+  // What Hunt marks is chosen per language (since v0.45.0, core/suggest.js): word, gender, verb, saved.
+  const hunts = id => mode() === 'hunt' && !!S.audio && LombMyLevel.canLearn(S.audio) && LombSuggest.huntsOf(settings, S.audio).includes(id);
+  const huntLevel = () => hunts('word') ? LombMyLevel.myLevelFor(S.audio) : null;
   // noun: true / false / null, see LombHeard.tokens ("die Tat" is not "tat").
   function huntGroup(word, noun) {
     const level = huntLevel(); let w = String(word).toLowerCase();
@@ -527,25 +529,116 @@
     return level && lv && LombLevels.huntGroups(lv).includes(level.group) && !LombLevels.isKnownForHunt(level.base || word, S.audio) ? Object.assign({}, level, { hunt: true }) : level;
   };
   function askLevels() {
-    if (!huntLevel() || !S.raw.length || lvVid === S.vid) return;
-    const vid = lvVid = S.vid, words = new Set();
-    for (const c of S.raw) for (const w of LombHeard.words(c.t)) words.add(w.toLowerCase());
+    if (!huntLevel() || !S.raw.length) return;
+    // The subtitles of a video can be exchanged while it is open: only the words not asked yet, and from the start in another language.
+    const vid = S.vid + '|' + S.audio, words = new Set(), now = () => S.vid + '|' + S.audio;
+    if (lvVid !== vid) { lvVid = vid; lvOf = new Map(); lvBase = new Map(); }
+    for (const c of S.raw) for (const w of LombHeard.words(c.t)) if (!lvOf.has(w.toLowerCase())) words.add(w.toLowerCase());
+    if (!words.size) return;
     try {
       chrome.runtime.sendMessage({ type: 'levels', lang: S.audio, words: [...words].slice(0, 20000) }, r => {
-        if (chrome.runtime.lastError || !r || !r.groups || S.vid !== vid) { if (S.vid === vid) lvVid = null; return; }
+        if (chrome.runtime.lastError || !r || !r.groups || now() !== vid) return;
         for (const [w, g] of Object.entries(r.groups)) lvOf.set(w, g);
         for (const [w, b] of Object.entries(r.bases || {})) lvBase.set(w, b);
         paintHunt();
       });
-    } catch (e) { lvVid = null; }               // Lomb was reloaded: this copy retires (tick)
+    } catch (e) { }                             // Lomb was reloaded: this copy retires (tick)
   }
   const NOUN = { n: true, l: false };           // data-n of a word on the page
   const nounMark = noun => noun === true ? 'n' : noun === false ? 'l' : '';
-  // Tint (or untint) the words already on the page: no redraw, so an open word box or a selection stays.
-  function paintHunt() {
-    for (const root of [ovMain, panelList]) if (root) for (const w of root.querySelectorAll('.lomb-w, .lomb-sw')) w.classList.toggle('lomb-hunt', !!huntGroup(w.textContent, NOUN[w.dataset.n]));
+  // Genders, verbs in pieces and saved words (since v0.45.0). The background finds them line by line (core/marks.js); the lines
+  // around the one being watched come first. marksOf: a line's text -> { g: Map(word -> gender), v: Set(words), p: [verbs] }.
+  let marksOf = new Map(), marksVid = null, asking = false, baseOf = new Map();
+  const lineKey = i => S.cues[i] ? (continuesAt(i) ? '+' : '-') + S.cues[i].t : '';
+  const LINES_AT_ONCE = 60, WORDS_AT_ONCE = 500;
+  const askMark = (msg, done) => {
+    const vid = S.vid, lang = S.audio, end = r => {
+      asking = false;
+      if (S.vid !== vid || S.audio !== lang) askMarks();      // another video by now: its lines had to wait for this answer
+      else if (r) { done(r); askMarks(); }
+    };
+    asking = true;
+    try { chrome.runtime.sendMessage(Object.assign({ lang }, msg), r => end(chrome.runtime.lastError ? null : r)); } catch (e) { end(null); }
+  };
+  // Another video or language in the same tab: nothing found for the last one counts, and the stars follow the new language's words.
+  function freshMarks() {
+    if (marksVid === S.vid + S.audio) return;
+    marksVid = S.vid + S.audio; marksOf = new Map(); baseOf = new Map(); starMemo = new Map(); savedSet = null;
   }
-  function huntChanged() { askLevels(); paintHunt(); renderPanelHeader(); }
+  function askMarks() {
+    freshMarks();
+    if (hunts('saved') && !savedAsked) refreshSaved();           // without the sidebar, nothing else loads the saved words
+    if (asking || !S.cues.length || !['gender', 'verb', 'saved'].some(hunts)) return;
+    const here = Math.max(0, S.curIdx - 5), order = [...S.cues.keys()].sort((a, b) => (a < here) - (b < here) || a - b), keys = [];
+    for (const i of order) { const k = lineKey(i); if (!marksOf.has(k) && !keys.includes(k)) { keys.push(k); if (keys.length === LINES_AT_ONCE) break; } }
+    if (keys.length) {
+      askMark({ type: 'marks', lines: keys.map(k => ({ t: k.slice(1), c: k[0] === '+' })) }, r => {
+        const got = r.lines || [];
+        keys.forEach((k, n) => { const m = got[n]; marksOf.set(k, m ? { g: new Map(m.g), v: new Set(m.v.flat()), p: m.p } : { g: new Map(), v: new Set(), p: [] }); });
+        paintHunt(new Set(keys));
+      });
+    } else if (hunts('saved') && savedItems.length) {
+      const words = new Set();
+      for (const c of S.cues) for (const x of LombHeard.tokens(c.t)) { const k = baseKey(x.word, x.noun); if (!baseOf.has(k)) words.add(k); }
+      const some = [...words].slice(0, WORDS_AT_ONCE);
+      if (some.length) askMark({ type: 'bases', words: some }, r => { for (const k of some) baseOf.set(k, (r.bases || {})[k] || k.replace(/#n$/, '')); if (some.length === words.size) paintHunt(); });
+    }
+  }
+  const baseKey = (word, noun) => clean(word).toLowerCase() + (S.audio === 'de' && noun === true ? '#n' : '');
+  // ★: which words of a line were saved, or are another form of a saved word. A verb in pieces counts as one, at its first piece.
+  let starMemo = new Map(), savedSet = null;
+  function savedForms() {
+    if (savedSet) return savedSet;
+    savedSet = { forms: new Map(), bases: new Map(), verbs: new Set(), phrases: new Set() };
+    for (const { rec: r } of savedItems) {
+      if (String(r.lang || '').split('-')[0] !== S.audio || r.not_found) continue;
+      const text = clean(r.text).toLowerCase(), base = String(r.base || r.text).toLowerCase(), several = /\s/.test(text);
+      const kind = r.gender ? 'n' : /^\p{Lu}/u.test(r.text) ? '' : 'l';       // der Arm is not arm
+      if (r.verb || !r.phrase) savedSet.verbs.add(base);
+      if (r.phrase && !r.verb) savedSet.phrases.add(text);
+      else if (!several) { savedSet.forms.set(text, kind); if (!/\s/.test(base)) savedSet.bases.set(base, kind); }
+    }
+    return savedSet;
+  }
+  function starsOf(i) {
+    const k = lineKey(i);
+    if (starMemo.has(k)) return starMemo.get(k);
+    const s = savedForms(), m = marksOf.get(k), out = new Set(), used = new Set(), t = LombHeard.tokens(S.cues[i].t), low = t.map(x => clean(x.word).toLowerCase());
+    for (const p of (m && m.p) || []) {
+      const self = p.base.toLowerCase(), plain = self.replace(/^sich /, '');
+      if (s.verbs.has(self) || !p.at.some(x => m.v.has(x)) && s.verbs.has(plain)) out.add(p.at[0]);
+      for (const x of p.at) used.add(x);
+    }
+    const fits = (kind, noun) => S.audio !== 'de' || !kind || noun === null || noun === undefined || (kind === 'n') === noun;
+    low.forEach((w, x) => {
+      const base = baseOf.get(baseKey(t[x].word, t[x].noun)) || w;
+      if (!used.has(x) && (s.forms.has(w) && fits(s.forms.get(w), t[x].noun) || s.bases.has(base) && fits(s.bases.get(base), t[x].noun))) out.add(x);
+    });
+    for (const p of s.phrases) { const words = LombHeard.words(p).map(x => x.toLowerCase()); for (let x = 0; words.length && x + words.length <= low.length; x++) if (words.every((w, y) => low[x + y] === w)) out.add(x); }
+    if (m) starMemo.set(k, out);
+    return out;
+  }
+  function savedChanged() { savedSet = null; starMemo = new Map(); if (hunts('saved')) { askMarks(); paintHunt(); } }
+  // The marks of one word on the page: a tint, the color of its letters, an underline, a star.
+  const MARKS = ['lomb-hunt', 'lomb-hg-m', 'lomb-hg-f', 'lomb-hg-n', 'lomb-hg-x', 'lomb-hv', 'lomb-hs'];
+  function markWord(w, i, on = { gender: hunts('gender'), verb: hunts('verb'), saved: hunts('saved') }) {
+    freshMarks();
+    const wi = Number(w.dataset.wi), m = S.cues[i] ? marksOf.get(lineKey(i)) : null, want = new Set();
+    if (huntGroup(w.textContent, NOUN[w.dataset.n])) want.add('lomb-hunt');
+    if (on.gender && m && m.g.has(wi)) want.add('lomb-hg-' + m.g.get(wi));
+    if (on.verb && m && m.v.has(wi)) want.add('lomb-hv');
+    if (on.saved && S.cues[i] && starsOf(i).has(wi)) want.add('lomb-hs');
+    for (const c of MARKS) if (w.classList.contains(c) !== want.has(c)) w.classList.toggle(c);
+  }
+  // Marks the words already on the page: no redraw, so an open word box or a selection stays. keys: only these lines.
+  function paintHunt(keys) {
+    const on = { gender: hunts('gender'), verb: hunts('verb'), saved: hunts('saved') };
+    if (keys) for (const k of keys) starMemo.delete(k); else starMemo = new Map();
+    const paint = (root, i) => { if (S.cues[i] && keys && !keys.has(lineKey(i))) return; for (const w of root.querySelectorAll('.lomb-w, .lomb-sw')) markWord(w, i, on); };
+    if (ovMain) paint(ovMain, Number(ovMain.dataset.cue));
+    for (const row of panelRows) paint(row, Number(row.dataset.i));
+  }
+  function huntChanged() { askLevels(); askMarks(); paintHunt(); renderPanelHeader(); }
   // Words answered "I know it" in Suggested words are not hunted (storage key known, core/suggest.js).
   chrome.storage.local.get('known').then(r => { LombLevels.setKnown(r.known); paintHunt(); }).catch(() => {});
   chrome.storage.onChanged.addListener((changes, area) => {
@@ -647,10 +740,11 @@
       }
       const w = document.createElement('span');
       const noun = tokens[wi] ? tokens[wi].noun : null;
-      w.className = 'lomb-w' + (huntGroup(m[0], noun) ? ' lomb-hunt' : '');
+      w.className = 'lomb-w';
       w.dataset.n = nounMark(noun);
       w.dataset.wi = wi;
       w.textContent = m[0];
+      markWord(w, cueIdx);
       host.append(w);
       last = m.index + m[0].length;
       if (ex && wi === ex.to) { host = ovMain; ex = null; }
@@ -2092,8 +2186,17 @@
       saveSettings(); applySettings();
     });
     panelHead.addEventListener('click', e => {
+      const h = e.target.closest('[data-hunt]');
+      if (h) {
+        settings.hunts = LombSuggest.withHunt(settings, S.audio, h.dataset.hunt, h.getAttribute('aria-checked') !== 'true');
+        saveSettings(); huntChanged();
+        const again = panelHead.querySelector(`[data-hunt="${h.dataset.hunt}"]`);
+        if (again) again.focus({ preventScroll: true });
+        return;
+      }
       const b = e.target.closest('[data-mode]');
-      if (!b || b.disabled) return;
+      if (!b) return;
+      huntOpen = b.dataset.mode === 'hunt' && !(mode() === 'hunt' && huntOpen);       // a second click on Hunt closes its switches
       Object.assign(settings, LombSuggest.modeSettings(b.dataset.mode));
       delete settings.hunt;                     // replaced by mode (since v0.28.0)
       saveSettings(); applySettings(); huntChanged();
@@ -2201,7 +2304,7 @@
           huntBtn() +
           `${btn('autopause', '⏸', 'side.pauseTip')}</span>` +
       `</div>` +
-      endNoteHtml() + newsHtml() +
+      huntSwitches() + endNoteHtml() + newsHtml() +
       (S.exprList && S.exprList.error
         ? `<div class="lomb-warn">⚠ ${esc(tr('side.exprFail'))} <button class="lomb-icon" data-act="retryexpr">${esc(tr('side.retry'))}</button></div>` : '') +
       `<div class="lomb-tabs"><button data-tab="transcript" class="${S.tab === 'saved' ? '' : 'on'}">${esc(tr('side.transcript'))}</button>` +
@@ -2209,12 +2312,18 @@
   }
 
   // The Hunt / Standard switch in the sidebar (since v0.28.0; Chill only in the popup, since there is no sidebar in Chill),
-  // for a language with word levels. Without a level chosen Hunt is off, with the reason.
+  // for a language with word levels. A click on Hunt also opens what it marks (since v0.45.0), the same switches as in the popup.
+  let huntOpen = false;
+  function huntSwitches() {
+    if (!huntOpen || mode() !== 'hunt' || !S.audio || !LombMyLevel.canLearn(S.audio)) return '';
+    return `<div class="lomb-hunts" role="group" aria-label="${esc(tr('hunt.which'))}">` + LombSuggest.huntRows(settings, S.audio, LombMyLevel.myLevelFor(S.audio)).map(h =>
+      `<button class="lomb-hsw" role="switch" aria-checked="${h.on}" data-hunt="${h.id}"><span class="lomb-hsw-name">${h.name}</span><small>${esc(h.line)}</small><span class="lomb-hsw-dot"></span></button>`).join('') + `</div>`;
+  }
   function huntBtn() {
     if (!S.audio || !LombMyLevel.canLearn(S.audio)) return '';
-    const lv = LombMyLevel.myLevelFor(S.audio), now = mode() === 'hunt' && lv ? 'hunt' : 'standard';
-    const one = (m, label, tip, off) => `<button class="lomb-btn${now === m ? ' on' : ''}" data-mode="${m}"${off ? ' disabled' : ''} title="${esc(tip)}">${esc(label)}</button>`;
-    return `<span class="lomb-seg">` + one('hunt', tr('side.hunt'), tr(lv ? 'side.huntTip' : 'pop.huntNoLevel'), !lv) + one('standard', tr('side.standard'), tr('side.standardTip')) + `</span>`;
+    const now = mode() === 'hunt' ? 'hunt' : 'standard';
+    const one = (m, label, tip) => `<button class="lomb-btn${now === m ? ' on' : ''}" data-mode="${m}"${m === 'hunt' ? ` aria-expanded="${now === 'hunt' && huntOpen}"` : ''} title="${esc(tip)}">${esc(label)}${m === 'hunt' ? (now === 'hunt' && huntOpen ? ' ▴' : ' ▾') : ''}</button>`;
+    return `<span class="lomb-seg">` + one('hunt', tr('side.hunt'), tr('side.huntTip')) + one('standard', tr('side.standard'), tr('side.standardTip')) + `</span>`;
   }
 
   function exprStatus() {
@@ -2476,8 +2585,9 @@
   // A row saved from several lines expands to list them all.
   let savedItems = [];                  // [{ key, rec }]  key = storage key(s) to delete
   const savedOpen = new Set();          // expanded rows
-  let gendersAsked = false;
+  let gendersAsked = false, savedAsked = false;
   async function refreshSaved() {
+    savedAsked = true;
     const all = await chrome.storage.local.get(null);
     const entries = Object.entries(all).filter(([k, v]) => k.startsWith('s:') && v);
     // Nouns saved before v0.13 have no gender yet, compounds saved before v0.15 no parts, and words may have no meaning in the user's language: let the background add them (once per page load). The list
@@ -2495,6 +2605,7 @@
       const mk = LombSaved.keyOf(v);
       (keysOf.get(mk) || keysOf.set(mk, []).get(mk)).push(k);
     }
+    setTimeout(savedChanged);
     savedItems = [...merged].map(([mk, rec]) => ({ key: mk, keys: keysOf.get(mk) || [mk], rec }))
       .sort((a, b) => String(b.rec.last_saved || b.rec.t).localeCompare(String(a.rec.last_saved || a.rec.t)));
     renderSaved();
@@ -2546,7 +2657,7 @@
   }
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local' || !Object.keys(changes).some(k => k.startsWith('s:'))) return;
-    if (panel) refreshSaved();
+    if (panel || savedAsked) refreshSaved();
     // Keep open Save buttons in step (e.g. saved in the overlay while the sidebar card is open).
     if (hover.tip && hover.save) syncSaveBtn(hover.tip.querySelector('[data-save]'), hover.save);
     if (panelSel && S.sel && S.selRes) syncSaveBtn(panelSel.querySelector('[data-sel="save"]'), selSave());
@@ -2630,6 +2741,7 @@
     const frag = document.createDocumentFragment();
     S.sent = sentencesOf(S.cues);
     const canTr = LombTranslate.pair(S.audio, settings.nativeLang);
+    const huntOn = { gender: hunts('gender'), verb: hunts('verb'), saved: hunts('saved') };
     S.cues.forEach((c, i) => {
       const row = document.createElement('div');
       row.className = 'lomb-row' + (S.seen.has(i) ? ' seen' : '');
@@ -2652,12 +2764,13 @@
         } else if (m.index > last) host.append(c.t.slice(last, m.index));
         const w = document.createElement('span');
         const noun = tokens[wi] ? tokens[wi].noun : null;
-        w.className = 'lomb-sw' + (huntGroup(m[0], noun) ? ' lomb-hunt' : '');
+        w.className = 'lomb-sw';
         w.dataset.n = nounMark(noun);
         const sl = !ex && S.slang && S.slang.get(clean(m[0]).toLowerCase());
         if (sl) { w.classList.add('lomb-slang'); w.title = sl.map(x => tr('slang.' + x)).join(' / '); }
         w.dataset.wi = wi;
         w.textContent = m[0];
+        markWord(w, i, huntOn);
         host.append(w);
         last = m.index + m[0].length;
         if (ex && wi === ex.to) { host = tx; ex = null; }

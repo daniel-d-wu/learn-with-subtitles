@@ -33,6 +33,8 @@
 //   reflexive { "anschauen": [0, "look at; watch"] }     the meaning with mich / with mir (0 = the dictionary's own); 0 for the whole verb:
 //                                                     never as a reflexive verb ("sich schicken" = be befitting)
 //   reflexiveIn { "es": { "umziehen": ["cambiarse de ropa"] } }   the same in the user's language (core/meanings.js)
+//   needsSelf { "a": ["umziehen"], "d": ["vorstellen"] }    verbs that need mich / mir, or mean something else with it: underlined in Hunt mode
+//   gender   { "Teil": "m" }                             the gender people mean when nothing in the line decides (core/marks.js)
 //   hide     { "paar": ["adjective"] }                   readings nobody means today
 //
 // suggest(lang, word) -> "Did you mean…?" for a word that was not found: at most 2 of [{ word, gloss }], most common first.
@@ -115,6 +117,7 @@
     }
 
     const own = u => !!u[2];
+    const needsSelf = (fx, kind, verb) => !!(fx && fx.needsSelf && (fx.needsSelf[kind] || []).includes(verb));
     // [part of speech, base word] of our `first` for a word, or [].
     async function handFirst(lang, word) {
       const fx = await getFixes(lang), first = fx && fx.first && fx.first[word.toLowerCase()];
@@ -220,6 +223,22 @@
 
     // "Ich halte mich ran." Hovering "halte" (or "ran"): the particle at the end of the clause belongs to
     // the verb -> "ranhalten". Only when that verb is in the dictionary.
+    // "zwei unterschiede" in captions without capitals: after a number or an article, a word that is mostly a noun is one.
+    const BEFORE_NOUN = new Set(('der die das den dem ein eine einen einem einer kein keine keinen keiner zwei drei vier fünf sechs sieben acht neun zehn ' +
+      'viele alle einige mehrere wenige beide paar').split(' '));
+    async function nounThere(lang, word, before, after) {
+      if (!BEFORE_NOUN.has(before) || after === 'ich') return false;                              // "das frage ich mich"
+      const list = await levels(lang), main = list && list.baseOf && list.baseOf(word);
+      return !!main && main !== main.toLowerCase();
+    }
+    // "Es gibt … wieder", "Morgen gibt es das wieder": there is … again, not wiedergeben. With another subject es is the object:
+    // "Ich gebe es wieder", "Er gibt es wieder", "Der Film gibt es wieder". "Die Schuhe gibt es wieder" can be either: not sure, so no verb.
+    function thereIs(words, v) {
+      if (!words.includes('es') || !/^(gibt|gab|gäbe)$/.test(words[v])) return false;
+      if (words.some(w => /^(ich|du|er|wir|ihr|man|wer)$/.test(w))) return false;
+      if (words[v - 1] === 'es') return true;
+      return !(words[v - 1] === 'sie' || words[v + 1] === 'sie' || v > 1 && /^(der|dieser|jeder)$/.test(words[0]));
+    }
     const AMBIGUOUS_END = new Set('aus um mit auf an zu vor nach ein bei ab durch über unter'.split(' '));
     async function separated(lang, word, line, index, continues) {
       const L = g.LombLemmaDe;
@@ -228,6 +247,8 @@
       if (!clause) return null;
       const { at, first, last, words, tokens } = clause;
       const particle = words[last];
+      // "von oben aus", "vom Geschmack her", "auf und ab", "hin und her": the word belongs there, not to the verb.
+      if (/^(von|vom)$/.test(words[last - 2]) && last - 2 > first || words[last + 1] === 'und' && /^(her|ab|zu|wieder)$/.test(words[last + 2]) && /^(hin|auf|ab)$/.test(particle)) return null;
       if (continues && last === words.length - 1 && AMBIGUOUS_END.has(particle)) return null;
       // Resolve both directions identically. Skip a
       // capitalized mid-clause noun. Avoid guessing when two verbs could fit.
@@ -235,10 +256,17 @@
       for (let i = first; i < last; i++) {
         if (i > first && /^\p{Lu}/u.test(tokens[i][0])) continue;
         if (/^(ich|du|er|sie|es|wir|ihr|das|der|die|und|oder|aber|nicht|auch|den|dem|ein|eine)$/.test(words[i])) continue;
+        // "morgen gleich an", "Das ist halt … hoch": hardly ever a verb; "Halt … hoch!" is one.
+        if (g.LombReflexive?.NO_VERB.has(words[i]) && !(words[i] === 'halt' && i === first)) continue;
+        if (await nounThere(lang, words[i], words[i - 1], words[i + 1])) continue;
+        // "Reise hin?", "Rede ab": the rest of a sentence that began in the line before, and mostly a noun.
+        if (i === first && i + 1 === last && /e$/.test(words[i]) && ((await probe(lang, tokens[i][0][0].toUpperCase() + words[i].slice(1))) || []).some(u => u[1] === 'noun')) continue;
         for (const base of await verbBases(lang, words[i], true)) {
           // Infinitives can also be plural finite forms (wir halten ... aus).
           // Before a coordinator they cannot take a particle from the next clause.
           if (base === words[i] && /^(und|oder|aber|sondern)$/.test(words[i + 1])) continue;
+          if (base === 'gehen' && particle === 'um' && words.slice(first, last).includes('es')) continue;
+          if (base === 'geben' && particle === 'wieder' && thereIs(words.slice(first, last), i - first)) continue;
           const m = await meaningOf(lang, particle + base, 'verb');
           if (!m || m.pos !== 'verb' || m.word !== particle + base) continue;
           if (match) return null;
@@ -259,7 +287,8 @@
       const entry = async base => ((await probe(lang, base)) || []).find(u => own(u) && u[0] === base && u[1] === 'verb') || null;
       const hit = await R.de(line, word, index, continues, {
         // Forms that the level list counts for another kind of word ("meine") are not taken for verbs; adj: for an adjective.
-        async verbs(shown) {
+        async verbs(shown, before, after) {
+          if (await nounThere(lang, shown.toLowerCase(), before, after)) return [];
           const w = shown.toLowerCase(), main = list && list.baseOf && list.baseOf(w);
           // A small letter: no noun ("ich stelle" is not die Stelle).
           const l = ((await probe(lang, w)) || []).filter(u => u[0] === w || u[0] === shown), v = l.filter(u => u[1] === 'verb');
@@ -282,7 +311,8 @@
         if (m && m.length) mine[to] = [...new Set(m)].join('; ');
       }
       const gloss = both.length > 1 ? [...new Set(both.map(x => x[0].split('; ')[0]).concat(both[0][0].split('; ')))].slice(0, 2).join('; ') : both[0][0];
-      return { word, pos: 'verb', gloss, senses: both.flatMap(x => x[1]).slice(0, 3), base: hit.base, self: 'sich', selfIn: mine, tag: hit.tag, pair: hit.pair };
+      const kinds = ['a', 'd'].filter((k, i) => (!hit.kind || k === hit.kind) && [a, d][i]);
+      return { word, pos: 'verb', gloss, senses: both.flatMap(x => x[1]).slice(0, 3), base: hit.base, self: 'sich', selfIn: mine, tag: hit.tag, pair: hit.pair, needsSelf: kinds.every(k => needsSelf(fx, k, hit.base)) };
     }
 
     // Separable verbs: "ranzuhalten", "rangehalten", "mitkommt" (also ran- as heran-).
@@ -339,7 +369,7 @@
         },
         withSe: verb => withSe(lang, verb),
       });
-      return hit ? { word, pos: 'verb', gloss: hit.verb.gloss, senses: hit.verb.senses, base: hit.verb.word, tag: hit.tag, pair: hit.pair } : null;
+      return hit ? { word, pos: 'verb', gloss: hit.verb.gloss, senses: hit.verb.senses, base: hit.verb.word, tag: hit.tag, pair: hit.pair, needsSelf: needsSelf(await getFixes(lang), 'a', hit.verb.word.slice(0, -2)) } : null;
     }
     const withSe = async (lang, verb) => {
       const u = ((await probe(lang, verb + 'se')) || []).find(x => own(x) && x[1] === 'verb');
@@ -532,7 +562,28 @@
       return out;
     }
 
-    return { lookup, probe, suggest };
+    // All verbs of a line that come in several pieces: [{ base, at: [word indexes], mark }], for Hunt mode (core/marks.js). mark: to be
+    // underlined, not "Ich wasche mich", where the verb means the same without its pronoun (needsSelf in the fixes).
+    async function pairsOf(lang, line, continues) {
+      const words = [...String(line).matchAll(g.LombHeard.WORD_RE)].map(m => m[0]), out = [], seen = new Set();
+      const add = (u, mark) => { const key = u && u.pair.join(); if (u && !seen.has(key)) { seen.add(key); out.push({ base: (u.self ? u.self + ' ' : '') + u.base, at: u.pair, mark }); } };
+      if (words.length < 2) return out;
+      for (const [i, w] of words.entries()) {
+        const x = w.toLowerCase();
+        if (lang === 'es' && /^(me|te|se|nos|os)$/.test(x)) { const u = await linked(lang, w, line, i); add(u, !!u && u.needsSelf); }
+        if (lang === 'de' && /^(mich|dich|sich|uns|euch|mir|dir)$/.test(x)) { const u = await reflexive(lang, w, line, i, continues); add(u, !!u && u.needsSelf); }
+      }
+      if (lang === 'de') for (const [i, w] of words.entries()) if (i && g.LombLemmaDe.PARTICLES.has(w.toLowerCase())) {
+        const u = await separated(lang, w, line, i, continues);
+        // "Sie möchte sofort weg" is no verb in two pieces; "habe … vor" and "habe … dabei" are.
+        const base = u && u.base.slice(w.length);
+        if (!u || /^(wollen|können|müssen|sollen|dürfen|mögen|werden)$/.test(base) || base === 'haben' && !/^(vor|dabei)$/.test(w.toLowerCase())) continue;
+        if ( !out.some(p => p.mark && u.pair.every(j => p.at.includes(j)))) add(u, true);        // "ziehe mich um" already has both
+      }
+      return out;
+    }
+
+    return { lookup, probe, suggest, pairsOf, fixes: getFixes };
   }
 
   g.LombDict = { create, SPLIT_RULES, MAX_USES };

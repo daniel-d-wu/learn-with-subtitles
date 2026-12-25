@@ -2,7 +2,7 @@
 // Fetches dictionary entries from English Wiktionary for the hover dictionary and the expression (idiom) list.
 // Only builds Wiktionary URLs itself (never fetches an arbitrary URL from a page).
 
-importScripts('core/i18n.js', 'core/heard.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/reflexive.js', 'core/dict.js', 'core/reading.js', 'core/levels.js', 'core/meanings.js', 'core/my_level.js', 'core/suggest.js', 'core/reports.js', 'core/flag_send.js', 'core/exam.js', 'core/translate_one.js', 'core/news.js');
+importScripts('core/i18n.js', 'core/heard.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/reflexive.js', 'core/dict.js', 'core/reading.js', 'core/marks.js', 'core/levels.js', 'core/meanings.js', 'core/my_level.js', 'core/suggest.js', 'core/reports.js', 'core/flag_send.js', 'core/exam.js', 'core/translate_one.js', 'core/news.js');
 
 // Offline dictionary (dict/<lang>/, see core/dict.js): files shipped inside the extension, read on demand.
 const dict = LombDict.create(path => fetch(chrome.runtime.getURL('dict/' + path)).then(r => {
@@ -18,6 +18,7 @@ function levelsFor(lang) {
     .then(j => LombLevels.create(j, lang)).catch(e => { levels.delete(lang); console.warn('Lomb: word levels not loaded', e); return null; }));
   return levels.get(lang);
 }
+const marks = LombMarks.create(dict, levelsFor);      // Hunt mode: genders, verbs in pieces, base words
 // Exam tags (core/exam.js): private data that is usually not there. German only.
 let exams = null;
 const examsFor = lang => lang !== 'de' ? Promise.resolve(null) : exams = exams || fetch(chrome.runtime.getURL('dict/exam_tags_de.json'))
@@ -329,6 +330,16 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       }
       sendResponse({ groups, bases });
     }).catch(() => sendResponse({ groups: {} }));
+    return true;
+  }
+  // Hunt mode: the marks of some lines of a video (core/marks.js), [{ t: text, c: goes on in the next line }], and base words for ★.
+  if (msg && msg.type === 'marks' && LEVEL_LANGS.has(msg.lang) && Array.isArray(msg.lines) && msg.lines.length <= 100) {
+    const line = l => l && typeof l.t === 'string' && l.t.length <= 2000 ? marks.line(msg.lang, l.t, l.c === true) : null;
+    Promise.all(msg.lines.map(line)).then(lines => sendResponse({ lines })).catch(() => sendResponse({}));
+    return true;
+  }
+  if (msg && msg.type === 'bases' && LEVEL_LANGS.has(msg.lang) && Array.isArray(msg.words) && msg.words.length <= 1000) {
+    marks.bases(msg.lang, msg.words.filter(w => typeof w === 'string' && w.length <= 80)).then(bases => sendResponse({ bases })).catch(() => sendResponse({}));
     return true;
   }
   // The end-of-video note: how many suggested words this video has, counted like the dashboard does (core/suggest.js).

@@ -13,6 +13,19 @@
 (function (g) {
   'use strict';
   const MODES = ['hunt', 'standard', 'chill'];
+  // What Hunt marks, any mix, for each learning language: settings.hunts = { de: ["word", "gender"] } (since v0.45.0). Not set: only
+  // the words at the user's level, as before. word: Word Hunter · gender: Der-Die-Das Hunter · verb: Verb Hunter · saved: ★.
+  const HUNTS = ['word', 'gender', 'verb', 'saved'];
+  const huntsOf = (s, lang) => { const l = s && s.hunts && Object.hasOwn(s.hunts, lang) ? s.hunts[lang] : null; return Array.isArray(l) ? HUNTS.filter(x => l.includes(x)) : ['word']; };
+  const withHunt = (s, lang, id, on) => Object.assign({}, s && s.hunts, { [lang]: HUNTS.filter(x => x === id ? on : huntsOf(s, lang).includes(x)) });
+  // The switches as HTML, for the popup and the sidebar: each name in its own look. level: the user has one (Word Hunter needs it).
+  const text = key => g.LombI18n.t(key), LOOK = { Der: 'm', Die: 'f', Das: 'n', El: 'm', La: 'f' };
+  const TEXTS = { word: ['hunt.word', 'hunt.wordLine'], gender: ['hunt.gender', 'hunt.genderLine'], verb: ['hunt.verb', 'hunt.verbLine'], saved: ['hunt.saved', 'hunt.savedLine'] };
+  const huntName = (id, lang) => {
+    const name = text(id === 'gender' && lang === 'es' ? 'hunt.genderEs' : TEXTS[id][0]);
+    return id === 'gender' ? name.replace(/\b(Der|Die|Das|El|La)\b/g, w => `<i class="lomb-hn-${LOOK[w]}">${w}</i>`) : `<i class="lomb-hn-${id}">${name}</i>`;
+  };
+  const huntRows = (s, lang, level) => HUNTS.map(id => ({ id, on: huntsOf(s, lang).includes(id), name: huntName(id, lang), line: text(id === 'word' && !level ? 'pop.huntNoLevel' : TEXTS[id][1]) }));
   const modeOf = s => s && MODES.includes(s.mode) ? s.mode : s && s.hunt === true ? 'hunt' : 'standard';
   const LATER_MS = 7 * 24 * 3600 * 1000, CHECK_PART = 0.2;
   // The settings a mode sets when it is chosen. Hunt is about seeing words, so it brings the subtitles and the sidebar back when
@@ -158,5 +171,5 @@
     return Object.keys(out).length ? out : null;
   }
 
-  g.LombSuggest = { SHOW, migrateLevels, MODES, modeOf, modeSettings, LATER_MS, wordKey, groupsFor, isLater, forVideos, linkOf, knownRecord, countAnswer, addSeen, counts };
+  g.LombSuggest = { HUNTS, huntsOf, withHunt, huntRows, SHOW, migrateLevels, MODES, modeOf, modeSettings, LATER_MS, wordKey, groupsFor, isLater, forVideos, linkOf, knownRecord, countAnswer, addSeen, counts };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

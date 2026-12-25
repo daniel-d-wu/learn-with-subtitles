@@ -1,0 +1,72 @@
+// Hunt mode's marks (extension/core/marks.js) and its switches (core/suggest.js), with the real dictionary.
+// Run: deno run --allow-read tools/test_marks.js
+for (const f of ['i18n', 'heard', 'lemma_de', 'lemma_es', 'reflexive', 'dict', 'levels', 'reading', 'marks', 'suggest']) await import(new URL(`../extension/core/${f}.js`, import.meta.url).href);
+const load = async p => JSON.parse(await Deno.readTextFile(new URL('../extension/dict/' + p, import.meta.url)));
+const lists = {}, levels = async l => lists[l] ??= LombLevels.create(await load(`levels_${l}.json`), l);
+const marks = LombMarks.create(LombDict.create(load, levels), levels);
+let ok = 0, bad = 0;
+const is = (what, got, want) => { if (JSON.stringify(got) === JSON.stringify(want)) ok++; else { bad++; console.log(`WRONG ${what}\n  got  ${JSON.stringify(got)}\n  want ${JSON.stringify(want)}`); } };
+const named = async (lang, line, continues = false) => {
+  const m = await marks.line(lang, line, continues), w = [...line.matchAll(LombHeard.WORD_RE)].map(x => x[0]);
+  return [m.g.slice().sort((a, b) => a[0] - b[0]).map(([i, x]) => w[i] + ':' + x).join(' '), m.v.map(v => v.map(i => w[i]).join(' ')).join(', ')];
+};
+// [language, line, genders, underlined verbs]
+const LINES = [
+  ['de', 'Ich ziehe mich in der Küche um.', 'der:f Küche:f', 'ziehe mich um'],
+  ['de', 'Sie ruft ihre Mutter an.', 'Mutter:f', 'ruft an'],
+  ['de', 'Ich beeile mich.', '', 'beeile mich'], ['de', 'Dann rege ich mich auf.', '', 'rege mich auf'],
+  ['de', 'Du kannst dich auf mich verlassen.', '', 'dich verlassen'],
+  ['de', 'Ich stelle mir das vor.', '', 'stelle mir vor'],
+  // The verb means the same without its pronoun: only the split part.
+  ['de', 'Ich wasche mich.', '', ''], ['de', 'Ich ziehe mir die Jacke an.', 'die:f Jacke:f', 'ziehe an'],
+  // Helpers, chains, verbs in one piece, prepositions, places
+  ['de', 'Ich habe das Auto gesehen.', 'das:n Auto:n', ''], ['de', 'Das muss repariert worden sein.', '', ''], ['de', 'Er hat angerufen.', '', ''],
+  ['de', 'Ich fahre mit dem Bus.', 'dem:m Bus:m', ''], ['de', 'Das Meer sehe ich vom Balkon aus.', 'Das:n Meer:n Balkon:m', ''], ['de', 'Das geht hin und her.', '', ''], ['de', 'Ich will jetzt weg.', '', ''], ['de', 'Der Berg ist halt ziemlich hoch.', 'Der:m Berg:m', ''], ['de', 'Halt die Hand hoch.', 'die:f Hand:f', 'Halt hoch'], ['de', 'Es geht wohl um', '', ''],
+  // "wieder" is again; adverbs in the clause are no second verb; the rest of a sentence from the line before
+  ['de', 'Es gibt heute so ein Problem wieder.', 'ein:n Problem:n', ''], ['de', 'Morgen gibt es das wieder.', '', ''], ['de', 'Er gibt mir das Buch wieder.', 'das:n Buch:n', 'gibt wieder'],
+  ['de', 'Ich gebe es wieder.', '', 'gebe wieder'], ['de', 'Er gibt es wieder.', '', 'gibt wieder'], ['de', 'Gibt sie es wieder?', '', 'Gibt wieder'], ['de', 'Der Rekorder gibt es wieder.', 'Der:m Rekorder:m', 'gibt wieder'], ['de', 'Die Software gibt das Video wieder.', 'Die:f Software:f das:n Video:n', 'gibt wieder'],
+  ['de', 'Es gab sie wieder.', '', ''], ['de', 'Im Sommer gibt es sie wieder.', 'Sommer:m', ''], ['de', 'Die Schuhe gibt es wieder.', 'Die:m Schuhe:m', ''],
+  ['de', 'Wir fangen jetzt gleich an und danach essen wir.', '', 'fangen an'], ['de', 'morgen gleich an und dann essen wir', '', ''], ['de', 'Probiert das neue Rezept mal aus.', 'das:n Rezept:n', 'Probiert aus'],
+  ['de', 'Bitte aus?', '', ''], ['de', 'Suche aus?', '', ''], ['de', 'Wer sucht die Suche aus?', 'die:f Suche:f', 'sucht aus'], ['de', 'Pass auf!', '', 'Pass auf'], ['de', 'Ich reise morgen ab.', '', 'reise ab'],
+  // Captions without capitals: "zwei unterschiede" is the noun, "das frage ich mich" the verb
+  ['de', 'das sind drei unterschiede die sich gut zeigen', '', ''], ['de', 'das frage ich mich', '', 'frage mich'],
+  // The common plural, not a rare word that looks the same: der Zweck, die Platte
+  ['de', 'Das ist für private Zwecke.', 'Zwecke:m', ''], ['de', 'Die Platten sind schwer.', 'Die:f Platten:f', ''], ['de', 'Eine Zwecke fehlt.', 'Eine:f Zwecke:f', ''], ['de', 'An der einen Wand.', 'einen:f Wand:f', ''], ['de', 'Das Kegeln macht Spaß.', 'Das:n Kegeln:n Spaß:m', ''],
+  // Genders: article and noun, not the adjective; plurals; the article decides; not sure: nothing
+  ['de', 'Er kauft ein sehr kleines Haus.', 'ein:n Haus:n', ''], ['de', 'Die Leute mögen die Kinder.', 'Die:x Leute:x die:n Kinder:n', ''],
+  ['de', 'Die Lehrer helfen den Schülern.', 'Die:m Lehrer:m den:m Schülern:m', ''], ['de', 'Die See ist rau.', 'Die:f See:f', ''], ['de', 'Der See ist kalt.', '', ''],
+  ['de', 'Das ist ein Teil davon.', 'ein:m Teil:m', ''], ['de', 'Ich brauche das Teil.', 'das:n Teil:n', ''],
+  ['de', 'Das Gute daran ist der Deutsche.', '', ''], ['de', 'Hier ist Frau Klein aus Berlin.', 'Frau:f', ''], ['de', 'Der Mann, der Kinder hat, lacht.', 'Der:m Mann:m Kinder:n', ''],
+  ['de', 'Morgen essen wir.', '', ''], ['de', 'Ich esse gern Kuchen.', 'Kuchen:m', ''], ['de', 'DAS IST DAS HAUS', '', ''],
+  ['es', 'Me acuerdo de ti.', '', 'Me acuerdo'], ['es', 'Se va a enojar con la gente.', 'la:f gente:f', 'Se enojar'], ['es', 'Me lavo las manos.', 'las:f manos:f', ''],
+  ['es', 'Se lo dije ayer.', '', ''], ['es', 'Se te ve bien.', '', ''], ['es', 'Aquí se habla español.', '', ''],
+  ['es', 'El agua está fría.', 'El:f agua:f', ''], ['es', 'El mejor amigo de la estudiante.', 'El:m amigo:m la:f estudiante:f', ''], ['es', 'El capital y la capital.', 'El:m capital:m la:f capital:f', ''],
+  ['es', 'Los problemas son para ellos.', 'Los:m problemas:m', ''], ['es', 'La bebo.', '', ''],
+];
+for (const [lang, line, g, v] of LINES) is(`${lang}: ${line}`, await named(lang, line), [g, v]);
+is('goes on in the next line: not sure', (await named('de', 'Er stellt sich im Kurs', true))[1], '');
+const verbs = async (lang, line) => (await marks.line(lang, line, false)).p.map(p => p.base);
+is('★: base of a reflexive verb', await verbs('de', 'Ich ziehe mich um.'), ['sich umziehen']);
+is('★: also one that is not underlined', await verbs('de', 'Ich wasche mich.'), ['sich waschen']);
+is('★: Spanish', await verbs('es', 'Me acuerdo de ti.'), ['acordarse']);
+is('base words', await marks.bases('de', ['ging', 'häuser#n', 'haus#n']), { ging: 'gehen', 'häuser#n': 'haus' });
+is('base words, Spanish', await marks.bases('es', ['tengo', 'casas']), { tengo: 'tener', casas: 'casa' });
+
+// The switches
+const S = LombSuggest;
+is('today: only Word Hunter', S.huntsOf({ mode: 'hunt' }, 'de'), ['word']);
+is('nonsense is ignored', S.huntsOf({ hunts: { de: ['x', 'verb'], es: 'word' } }, 'de'), ['verb']);
+is('no list: as today', S.huntsOf({ hunts: { es: 'word' } }, 'es'), ['word']);
+is('everything can be off', S.huntsOf({ hunts: { de: [] } }, 'de'), []);
+const one = S.withHunt({}, 'de', 'gender', true);
+is('one more', one, { de: ['word', 'gender'] });
+is('each language has its own', S.withHunt({ hunts: one }, 'es', 'word', false), { de: ['word', 'gender'], es: [] });
+for (const lang of ['en', 'de', 'es']) {
+  LombI18n.setLang(lang);
+  is(lang + ': four switches with a name and a line', S.huntRows({}, 'de', '3').filter(x => x.name && x.line && !/hunt\.|pop\./.test(x.name + x.line)).length, 4);
+  is(lang + ': three colors, two for Spanish', ['de', 'es'].map(l => S.huntRows({}, l, '3')[1].name.match(/<i /g).length), [3, 2]);
+}
+LombI18n.setLang('en');
+is('without a level Word Hunter says so', S.huntRows({}, 'de', null).map(x => x.line), ['Pick your level', 'The gender of the noun', 'The pieces of a verb', 'Words you saved']);
+console.log(`${ok} ok, ${bad} failed`);
+if (bad) Deno.exit(1);

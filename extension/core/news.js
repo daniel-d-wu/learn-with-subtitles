@@ -9,6 +9,10 @@
 (function (g) {
   'use strict';
   const ENTRIES = [
+    { id: 'hunt-switches', since: '0.45.0', langs: ['de', 'es'], text: {
+      en: 'Hunt can now mark more: the gender of nouns, the pieces of a verb, and words you saved. Click Hunt here.',
+      de: 'Die Jagd markiert jetzt mehr: Genus, Teile von Verben, gespeicherte Wörter. Klicke hier auf „Jagd“.',
+      es: 'La caza ahora marca más: el género, las partes de un verbo y tus palabras guardadas. Haz clic aquí en «Caza».' } },
     { id: 'reflexive-verbs', since: '0.44.0', langs: ['de', 'es'], text: {
       en: 'Point at one word of “ich freue mich” or “me acuerdo”: the whole verb lights up, and Save keeps all of it.',
       de: 'Zeig bei „ich freue mich“ oder „me acuerdo“ auf ein Wort: Das ganze Verb leuchtet auf und wird so gespeichert.',

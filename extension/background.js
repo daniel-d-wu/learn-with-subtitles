@@ -2,7 +2,7 @@
 // Fetches dictionary entries from English Wiktionary for the hover dictionary and the expression (idiom) list.
 // Only builds Wiktionary URLs itself (never fetches an arbitrary URL from a page).
 
-importScripts('core/i18n.js', 'core/heard.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/dict.js', 'core/reading.js', 'core/levels.js', 'core/meanings.js', 'core/my_level.js', 'core/suggest.js', 'core/reports.js', 'core/flag_send.js', 'core/exam.js', 'core/translate_one.js', 'core/news.js');
+importScripts('core/i18n.js', 'core/heard.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/reflexive.js', 'core/dict.js', 'core/reading.js', 'core/levels.js', 'core/meanings.js', 'core/my_level.js', 'core/suggest.js', 'core/reports.js', 'core/flag_send.js', 'core/exam.js', 'core/translate_one.js', 'core/news.js');
 
 // Offline dictionary (dict/<lang>/, see core/dict.js): files shipped inside the extension, read on demand.
 const dict = LombDict.create(path => fetch(chrome.runtime.getURL('dict/' + path)).then(r => {
@@ -26,6 +26,7 @@ const examsFor = lang => lang !== 'de' ? Promise.resolve(null) : exams = exams |
 function levelOf(list, word, res) {
   if (!list) return null;
   const use = res && res.found ? res.uses[0] : null, inDict = !!use && res.via !== 'compound';
+  if (use && use.pair) word = LombSaved.plainVerb(use);                     // "mich" in "ziehe mich um": the level of umziehen
   const base = use && /\s/.test(use.base || '') ? use.word : use && (use.base || use.word);     // "Wiedersehen", short for a phrase: the word itself
   const noun = inDict && use.pos !== 'name' ? use.pos === 'noun' : null;      // die Tat, not tat (tun)
   const level = list.find(word, { noun, base: inDict ? base : null, known: inDict && use.pos !== 'name' && use.pos !== 'numeral' });

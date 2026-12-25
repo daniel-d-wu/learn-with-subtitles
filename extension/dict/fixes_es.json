@@ -1,10 +1,32 @@
 {
   "_about": "Lomb's own corrections for the Spanish dictionary, by hand; not taken from any dictionary. core/dict.js lays them over the entries (its header explains the parts), so they stay when the dictionary behind them changes.",
   "meanings": {
+    "acordarse verb": "remember",
+    "acostarse verb": "go to bed; lie down",
+    "caerse verb": "fall down; fall over",
+    "casarse verb": "get married",
+    "creerse verb": "believe; think one is",
     "cuenta noun": "bill; account; count",
-    "solo adjective": "alone; only; lonely"
+    "divertirse verb": "have fun",
+    "encontrarse verb": "be located; meet",
+    "fijarse verb": "notice; pay attention",
+    "hacerse verb": "become; pretend to be",
+    "irse verb": "leave; go away",
+    "levantarse verb": "get up; stand up",
+    "llevarse verb": "take away; get along",
+    "meterse verb": "get into; meddle",
+    "olvidarse verb": "forget",
+    "parecerse verb": "look like; resemble",
+    "perderse verb": "get lost; miss",
+    "ponerse verb": "put on; become",
+    "quedarse verb": "stay; keep",
+    "solo adjective": "alone; only; lonely",
+    "verse verb": "see each other; look"
   },
-  "readings": {},
+  "readings": {
+    "beberse": [["beberse", "verb", "drink up", ["to drink all of something"]]],
+    "comerse": [["comerse", "verb", "eat up", ["to eat all of something"]]]
+  },
   "first": {
     "cara": "adjective",
     "dado": "verb",

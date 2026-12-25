@@ -15,6 +15,9 @@
 //   form of a base word: [word, pos, 0, 0, base, tag]        tag = "past participle", "plural", … or 0
 //   short for a phrase:  [word, pos, short, senses, phrase, "short form" | "one word"]   "Wiedersehen" (interjection) = short for
 //                        "auf Wiedersehen", with the phrase's meaning (Wiktionary only says "alternative form of auf Wiedersehen")
+// A verb used with sich has one more field (a meaning of its own then has 0, 0 in fields 4 and 5):
+//   [6] [accusative, dative]: its reflexive meanings, whatever their place in Wiktionary's list, each [short, senses] or 0.
+//       "ich stelle mich vor" = introduce oneself, "ich stelle mir das vor" = imagine. Read by core/reflexive.js.
 // Nouns have two more fields (a meaning of its own then has 0, 0 in fields 4 and 5):
 //   [6] gender: "m" | "f" | "n" | "pl" (plural-only) | "m|n" (variants with the same meaning) | 0 (not given).
 //       A form carries its base noun's gender. Nouns whose gender depends on the meaning (der See / die See)
@@ -194,6 +197,39 @@ function notePhrase(e, pos) {
   const short = texts.length ? shortOf(texts) : '';
   if (short) phrases.set(k, { short, full: [...new Set(texts)].slice(0, SENSE_MAX).map(t => cut(t, SENSE_CHARS)), pos });
 }
+// ---- reflexive verbs ----
+// Wiktionary marks them in the label before a meaning: "(reflexive)", "(transitive, dative reflexive)", "(transitive, reflexive)".
+const reflexives = new Map();              // verb -> { a: [sense], d: [sense] }, over all entries of that spelling
+const SELDOM = new Set(['dated', 'regional', 'Austria', 'Bavaria', 'Switzerland', 'vulgar', 'military', 'law', 'medicine', 'sports', 'computing', 'Internet', 'literary', 'formal', 'historical', 'rare', 'uncommon', 'dialectal']);
+function noteReflexive(word, senses) {
+  for (const s of senses) {
+    const tags = s.tags || [];
+    if (!tags.includes('reflexive') || tags.some(t => t === 'form-of' || t === 'alt-of')) continue;
+    const text = s.glosses[s.glosses.length - 1], full = (s.raw_glosses || s.glosses).slice(-1)[0];
+    if (!phraseOf(text)) continue;         // only a note: "[with adjective or present participle]"
+    const label = (/^\s*\(([^)]*)\)/.exec(full) || [])[1] || '', both = /\btransitive\b/.test(label) && !/\bor\b|often|also/.test(label);
+    const dative = tags.includes('dative') || /dative/.test(label), sense = { text, full, seldom: tags.some(t => SELDOM.has(t)) };
+    const r = reflexives.get(word) || reflexives.set(word, { a: [], d: [] }).get(word);
+    // "(transitive, reflexive)" leaves the case open: sich (dat.) etwas merken, sich (acc.) treffen.
+    if (!dative || !label.includes('dative') && both) r.a.push(sense);
+    if (dative || both) r.d.push(sense);
+  }
+}
+// One meaning: its first two phrases ("trust; rely on"). Several: the first phrase of two of them, like shortOf.
+function shortReflexive(texts) {
+  if (new Set(texts).size > 1) return shortOf(texts);
+  let x = texts[0];
+  for (let i = 0; i < 3; i++) x = x.replace(/\[[^\[\]]*\]/g, ' ').replace(/\([^()]*\)/g, ' ');
+  return shortOf(x.split(/[;,]/).filter(p => /\p{L}{2}/u.test(p) && !/^\s*etc\b/.test(p)));
+}
+function reflexiveField(word) {
+  const r = reflexives.get(word), of = list => {
+    const l = list.filter(x => !x.seldom).concat(list.filter(x => x.seldom)), short = l.length ? shortReflexive(l.map(x => x.text)) : '';
+    return short ? [short, [...new Set(l.map(x => x.full))].slice(0, SENSE_MAX).map(t => cut(t, SENSE_CHARS))] : 0;
+  };
+  const field = r ? [of(r.a), of(r.d)] : [0, 0];
+  return field[0] || field[1] ? field : null;
+}
 let lines = 0, kept = 0, tableForms = 0;
 const f = await Deno.open(input);
 const stream = f.readable.pipeThrough(new DecompressionStream('gzip')).pipeThrough(new TextDecoderStream());
@@ -218,6 +254,7 @@ for await (const chunk of stream) {
     // meaning after a colon or semicolon ("agent noun of lehren: one who teaches, teacher" -> Lehrer = teacher;
     // "agent noun of fahren; driver"). Grammar after the colon ("inflection of lang: strong … singular") is no meaning.
     const noun = pos === 'noun' ? genderOf(e) : null;
+    if (pos === 'verb') noteReflexive(e.word, senses);
     const own = [];
     for (const s of senses) {
       const last = s.glosses[s.glosses.length - 1];
@@ -357,6 +394,13 @@ const dotted = [...entries.keys()].filter(k => k.includes('.')).length;
 
 // Write sorted chunks + index.
 const keys = [...entries.keys()].sort();
+let reflexiveVerbs = 0;
+function addReflexive(list) {
+  for (const word of new Set(list.map(x => x[0]))) {
+    const u = list.find(x => x[0] === word && x[1] === 'verb' && x[2]), field = u && !u[4] && reflexiveField(word);
+    if (field) { u[4] = u[5] = 0; u[6] = field; reflexiveVerbs++; }
+  }
+}
 await Deno.mkdir(outDir, { recursive: true });
 for (const old of Deno.readDirSync(outDir)) if (/^\d+\.json$|^index\.json$/.test(old.name)) Deno.removeSync(`${outDir}/${old.name}`);
 const chunks = [];
@@ -374,10 +418,11 @@ for (const k of keys) {
   const v = entries.get(k);
   cur[k] = v;
   size += k.length + JSON.stringify(v).length + 4;
+  addReflexive(v);                         // after the size, so that the words stay in the same chunk files as before
   if (size >= CHUNK_BYTES) flush();
 }
 flush();
-const counts = { keys: keys.length, entries: kept, shortForms, dotted, dotAliases, tableForms, droppedForms: dropped, chunks: chunks.length, bytes: total, nouns: nounCounts };
+const counts = { keys: keys.length, entries: kept, shortForms, dotted, dotAliases, tableForms, droppedForms: dropped, reflexiveVerbs, chunks: chunks.length, bytes: total, nouns: nounCounts };
 Deno.writeTextFileSync(`${outDir}/index.json`, JSON.stringify({
   version: 2, lang: 'de', source: 'English Wiktionary via Wiktextract (kaikki.org), dump 2026-10-01',
   license: 'CC BY-SA 4.0', built: new Date().toISOString().slice(0, 10), chunks, counts,

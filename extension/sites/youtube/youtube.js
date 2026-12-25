@@ -870,7 +870,7 @@
       placeTip(span);
       const v = getVideo();
       const ci = v ? cueAt(S.cues, v.currentTime) : -1;
-      hover.save = { text: shown, words: tokenizeRaw(shown), res, cueIdx: ci >= 0 ? ci : null, source: 'overlay' };
+      hover.save = Object.assign({ text: shown, words: tokenizeRaw(shown), res, cueIdx: ci >= 0 ? ci : null, source: 'overlay' }, piecesIn(res, line, shown));
       syncSaveBtn(hover.tip.querySelector('[data-save]'), hover.save);
       return ci >= 0 ? { cue: ci } : {};
     };
@@ -881,6 +881,9 @@
       whenTranslated(res, look, r => hover.tip && hover.tip.querySelector('.lomb-def-more:not([hidden])') ? true : draw(r));
     });
   }
+
+  // Save keeps all the pieces that lit up ("ziehe mich um"); the flag stays with the word under the mouse.
+  const piecesIn = (res, line, word) => { const p = LombSaved.piecesOf(res, LombHeard.words(line)); return p ? Object.assign(p, { word }) : {}; };
 
   // A "Did you mean…?" word was clicked: the bubble shows that word, and Save saves it (with the line as it was written).
   function openSuggested(word) {
@@ -1297,13 +1300,16 @@
   const usesHtml = res => {
     const byGender = new Set(res.uses.filter(u => u.gender).map(u => u.gender)).size > 1, shared = sharedNote(res);
     const which = u => shared && res.uses[0].orBase ? u.base : '';                     // the two verbs: each line says which one it is
-    return res.uses.map(u => byGender && u.gender ? genderLine(u) : useLine(u, shared ? which(u) : useNote(u))).join('');
+    return res.uses.map(u => byGender && u.gender ? genderLine(u) : useLine(u, u.pair ? pairNote(u) : shared ? which(u) : useNote(u))).join('');
   };
+  // The verb on top of a box with several pieces lit up: "umziehen", "sich umziehen", "acordarse". Its line below names only the form.
+  const { pairName } = LombSaved;
+  const pairNote = u => u.tag && u.tag !== 'infinitive' ? LombI18n.tag(u.tag) : '';
   // The word on top of a definition: a noun with its article, in the color of its gender.
   // Then the word's tier (1 … 5, or Rare), and under it what it is a form of.
   const headWord = (word, res) => {
     const pair = res.uses?.[0]?.pair ? res.uses[0] : null;
-    return `<div class="lomb-tip-word">${LombSaved.nounHtml(pair ? pair.base : word, res.uses && nounOf(res.uses[0]), true)}${LombLevels.badge(huntMark(word, res.level), undefined, true)}${LombLevels.examBadge(res.level)}</div>` +
+    return `<div class="lomb-tip-word">${LombSaved.nounHtml(pair ? pairName(pair) : word, res.uses && nounOf(res.uses[0]), true)}${LombLevels.badge(huntMark(word, res.level), undefined, true)}${LombLevels.examBadge(res.level)}</div>` +
     (pair ? '' : LombSaved.formNoteHtml(sharedNote(res)));
   };
   const stopCards = LombLevels.hoverCards(document, () => document.documentElement.hasAttribute('dark'));            // the card shown when hovering over a level badge
@@ -1332,7 +1338,7 @@
     let out;
     if (res.uses) {                            // offline: each reading's fuller definitions
       out = res.uses.filter(u => u.senses && u.senses.length).map(u =>
-        `<div class="lomb-tip-pos">${esc(posName(u.pos))} · ${esc(u.base || u.word)}</div><ol>` +
+        `<div class="lomb-tip-pos">${esc(posName(u.pos))} · ${esc(u.base ? pairName(u) : u.word)}</div><ol>` +
         u.senses.map(s => `<li>${esc(s)}</li>`).join('') + `</ol>`).join('');
     } else {
       out = res.useLemma
@@ -1751,7 +1757,7 @@
       content_id: S.exp ? S.exp.content_id : 'youtube:' + S.vid, vid: S.vid,
       title: (S.exp && S.exp.title) || document.title.replace(/^\(\d+\)\s*/, '').replace(/\s*-\s*YouTube$/, ''),
       exp_id: S.exp ? S.exp.exp_id : null,
-      vt: ci != null && S.cues[ci] ? r3(S.cues[ci].s) : null,
+      vt: ci != null && S.cues[ci] ? r3(S.cues[ci].s) : null, at: o.at,
       cue_idx: ci, cue_text: ci != null && S.cues[ci] ? linesText(ci, o.cueEnd) : null,
     };
   }
@@ -1771,7 +1777,7 @@
   // The fields a saved record keeps from a lookup (core/saved.js; also used by the dashboard's Save in Suggested words).
   const glossFields = res => LombSaved.fieldsOf(res, settings.nativeLang);
   async function saveItem(o) {
-    const item = Object.assign({ text: o.text, words: o.words, lang: S.audio, phrase: o.words.length > 1, meaning_lang: 'en' }, glossFields(o.res));
+    const item = Object.assign({ text: o.text, words: o.words, lang: S.audio, phrase: o.words.length > 1 && !o.at, meaning_lang: 'en' }, glossFields(o.res));
     const key = LombSaved.savedKey(S.audio, o.text);
     const cur = (await chrome.storage.local.get(key))[key];
     const rec = LombSaved.upsertSaved(cur, item, sighting(o));
@@ -1843,12 +1849,12 @@
   const syncBoxes = () => { if (hover.tip && hover.save) syncFlag(hover.tip, hover.save); if (panelSel && S.sel && S.selRes) syncFlag(panelSel, selSave()); };
   chrome.storage.local.get('reports').then(r => { reportMap = r.reports || {}; syncBoxes(); }).catch(() => {});
   chrome.storage.onChanged.addListener((changes, area) => { if (area === 'local' && changes.reports) { reportMap = changes.reports.newValue || {}; syncBoxes(); } });
-  const reportFor = o => o && LombReports.inLine(reportMap, S.audio, o.text, S.vid, sighting(o).cue_text || '');
+  const reportFor = o => o && LombReports.inLine(reportMap, S.audio, o.word || o.text, S.vid, sighting(o).cue_text || '');
   function syncFlag(root, o) {
     const btn = root.querySelector('.lomb-flag'); if (!btn) return;
     const on = !!reportFor(o), label = tr(on ? 'box.unreport' : 'box.report');
     btn.classList.toggle('on', on); btn.title = label; btn.setAttribute('aria-label', label);
-    btn.style.display = on || LombReports.isWord(o.text) ? '' : 'none';           // a phrase has no flag; one flagged before v0.40.0 can be taken back
+    btn.style.display = on || LombReports.isWord(o.word || o.text) ? '' : 'none';           // a phrase has no flag; one flagged before v0.40.0 can be taken back
   }
   const sendReport = msg => new Promise(done => chrome.runtime.sendMessage(Object.assign({ type: 'report' }, msg), x => done(chrome.runtime.lastError ? null : x)));
   // The box under the button row (one at a time).
@@ -1866,8 +1872,8 @@
     const old = reportFor(o);
     if (old) { await unflag(btn, old); btn.disabled = false; return; }
     const sg = sighting(o), v = getVideo(), line = sg.cue_text || '';
-    const at = Number.isInteger(wi) && wi >= 0 ? wi : LombHeard.words(line).findIndex(x => LombHeard.wordKey(x) === LombHeard.wordKey(o.text));
-    const report = { lang: S.audio, word: o.text, where: 'box', line, at_word: at >= 0 ? at : null, shown: LombReports.shownOf(o.res),
+    const at = Number.isInteger(wi) && wi >= 0 ? wi : LombHeard.words(line).findIndex(x => LombHeard.wordKey(x) === LombHeard.wordKey(o.word || o.text));
+    const report = { lang: S.audio, word: o.word || o.text, where: 'box', line, at_word: at >= 0 ? at : null, shown: LombReports.shownOf(o.res),
       vid: S.vid, title: sg.title, t: v ? r3(v.currentTime) : sg.vt };
     const r = await sendReport({ op: 'add', report });
     btn.disabled = false;
@@ -2387,7 +2393,8 @@
     if (res) syncSaveBtn(panelSel.querySelector('[data-sel="save"]'), selSave());
     applyTab();
   }
-  const selSave = () => S.sel && { text: S.sel.text, words: S.sel.words, res: S.selRes, cueIdx: S.sel.cueIdx, source: 'sidebar' };
+  const selSave = () => S.sel && Object.assign({ text: S.sel.text, words: S.sel.words, res: S.selRes, cueIdx: S.sel.cueIdx, source: 'sidebar' },
+    S.selRes && S.cues[S.sel.cueIdx] ? piecesIn(S.selRes, S.cues[S.sel.cueIdx].t, S.sel.text) : {});
 
   function clearSel(resume) {
     if (S.selEl) S.selEl.classList.remove('sel');

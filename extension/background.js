@@ -235,6 +235,7 @@ function reportOp(msg) {
     const st = await chrome.storage.local.get(['reports', 'flagInbox']), map = st.reports || {};
     let next = map, rep = null, inbox = LombFlags.stateOf(st.flagInbox), ask = false;
     if (msg.op === 'add') { rep = LombReports.make(Object.assign({}, msg.report, { ext: chrome.runtime.getManifest().version })); if (!rep) return { ok: false };
+      if (!msg.undone && map[rep.id]) return { ok: true, id: rep.id, report: map[rep.id], ask: false };       // My Words asked again: it is already kept
       ({ map: next, inbox } = LombFlags.back(LombReports.add(map, rep), inbox, rep.id));
       rep = next[rep.id];
       ask = !msg.undone && LombFlags.isWord(rep) && LombFlags.mayAsk(inbox);      // a phrase is not sent                     // the page shows the question then

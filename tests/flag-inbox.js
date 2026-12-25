@@ -270,6 +270,44 @@ export default async function flags(
   check("its box: the reasons for a phrase, and that it stays here: " + forPhrase, forPhrase === "definition,no_definition,other,true,true");
   check("it is kept as a phrase", (await kept()).filter((r) => r.word === PHRASE && r.where === "phrases" && r.line === PHRASE + ".").length === 1);
   await d.ev("document.getElementById('repDone').click();document.querySelector('#tab-words').click()");
+  // Two ways the first click got lost (found by qa on 0.52.0). The flags here are for a word of its own, removed again.
+  await until(d, "!!" + FLAG);
+  const flagsOf = async () => (await kept()).filter((r) => r.where === "words");
+  const askShown = "!document.getElementById('repAsk').hidden";
+  // 1. New data arrives between pressing the button and letting go.
+  await d.ev(FLAG + ".scrollIntoView({block:'center',inline:'nearest'})");
+  const at = await d.ev(`(()=>{window.held=${FLAG};const r=held.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()`);
+  const mouse = (type) => c.send("Input.dispatchMouseEvent", { type, x: at[0], y: at[1], button: type === "mouseMoved" ? "none" : "left", clickCount: type === "mouseMoved" ? 0 : 1 }, d.sessionId);
+  await d.ev("window.datas=0;addEventListener('message',e=>{if(e.data&&e.data.__lomb==='data')window.datas++})");
+  await mouse("mouseMoved");
+  await mouse("mousePressed");
+  await pop.ev('chrome.storage.local.set({"s:de:suppe":{rec:"saved",schema:4,lang:"de",text:"Suppe",cue_text:"Heute essen wir Suppe.",occurrences:[{t:"2026-01-03T12:00:00Z"}],last_saved:"2026-01-03T12:00:00Z",saved_on:"2026-01-03"}})');
+  check("new data came during the press, and nothing was drawn anew", await until(d, "window.datas>0") && await d.ev("held.isConnected"));
+  await mouse("mouseReleased");
+  check("the click still counts, for the same word", await until(d, askShown) && (await flagsOf()).length === 1 && (await flagsOf())[0].word.toLowerCase() === word.toLowerCase());
+  check("then the new data is shown", await until(d, "!held.isConnected&&document.querySelector('#nav #tab-saved').textContent.includes('1')"));
+  await d.ev("document.getElementById('repOff').click()");
+  await until(d, `!${FLAG}.classList.contains('on')`);
+  // 2. The extension doesn't answer: the page's message is held back.
+  await d.ev("window.real=window.postMessage;window.sentIds=[];window.postMessage=function(m,o){if(m&&m.__lomb==='report'){window.sentIds.push(m.report.id);window.lost=m;return}return window.real.call(window,m,o)}");
+  await clickFlag();
+  check("no answer yet: the flag is on, but pale, and nothing asks", await d.ev(`${FLAG}.matches('.on.wait')&&!(${askShown})`));
+  await clickFlag();
+  check("a second click asks again, for the same flag", await d.ev("sentIds.length===2&&sentIds[0]===sentIds[1]"));
+  await d.ev("window.real({__lomb:'reportFailed',id:sentIds[0]},location.origin)");
+  check("it failed: the flag goes off, and it says so", await until(d, `!${FLAG}.classList.contains('on')&&/Could not save the report/.test(document.getElementById('toast').innerText)`));
+  await d.ev("window.postMessage=window.real");
+  await clickFlag();
+  check("the next click works, with the same id", await until(d, askShown) && (await flagsOf()).length === 1 && (await flagsOf())[0].id === await d.ev("sentIds[0]"));
+  await d.ev("document.getElementById('repNote').value='half a note';window.postMessage(lost,location.origin)");
+  await sleep(500);
+  check("a late second answer makes no second flag and keeps the note being written", (await flagsOf()).length === 1 && await d.ev("document.getElementById('repNote').value==='half a note'"));
+  await d.ev("document.getElementById('repOff').click()");
+  await until(d, `!${FLAG}.classList.contains('on')`);
+  await d.ev("window.fails=0;addEventListener('message',e=>{if(e.data&&e.data.__lomb==='reportFailed')window.fails++});window.postMessage({__lomb:'report',report:{id:'broken-flag-000001',lang:'??',word:'x'}},location.origin)");
+  check("the extension says when it can't keep a flag", await until(d, "window.fails===1"));
+  await pop.ev('chrome.storage.local.remove("s:de:suppe")');
+  await until(d, "!document.querySelector('#nav #tab-saved').textContent.includes('1')");
   await until(d, "!!" + FLAG);
   await clickFlag();
   await until(d, "!document.getElementById('repAsk').hidden");

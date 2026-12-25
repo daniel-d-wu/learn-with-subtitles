@@ -9,6 +9,10 @@
 (function (g) {
   'use strict';
   const ENTRIES = [
+    { id: 'show-row', since: '0.46.0', langs: ['de', 'es'], text: {
+      en: 'My Words can now mark your level, genders and verbs in your sentences: the row “Show” at the top.',
+      de: 'Meine Wörter markiert jetzt Stufe, Genus und Verben in deinen Sätzen: oben bei „Anzeigen“.',
+      es: 'Mis palabras ahora marca tu nivel, el género y los verbos en tus frases: arriba, en «Mostrar».' } },
     { id: 'hunt-switches', since: '0.45.0', langs: ['de', 'es'], text: {
       en: 'Hunt can now mark more: the gender of nouns, the pieces of a verb, and words you saved. Click Hunt here.',
       de: 'Die Jagd markiert jetzt mehr: Genus, Teile von Verben, gespeicherte Wörter. Klicke hier auf „Jagd“.',

@@ -9,7 +9,6 @@
   // The theme in use. Missing (settings from before v0.20), unknown, or "custom" without a palette = gender colors.
   const themeOf = settings => settings && settings.colorTheme === 'none' ? 'none' : 'gender';
   const apply = (settings, doc = document) => { doc.documentElement.dataset.lombColors = themeOf(settings); };
-  const isTheme = x => x === 'gender' || x === 'none';
 
   // The three options as radio buttons; Gender colors with a tiny preview in lang, the language being learned:
   // der · die · das or el · la, never both (Dan, 2026-12-22).
@@ -21,5 +20,5 @@
       `${on === value ? ' checked' : ''}${off ? ' disabled' : ''}> <span>${t(key)}</span>${after ? ` <small>${after}</small>` : ''}</label>`;
     return row('gender', 'colors.gender', preview) + row('custom', 'colors.custom', t('colors.soon'), true) + row('none', 'colors.none', '');
   }
-  g.LombColors = { themeOf, isTheme, apply, optionsHtml };
+  g.LombColors = { themeOf, apply, optionsHtml };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

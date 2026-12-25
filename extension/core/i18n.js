@@ -64,7 +64,10 @@
     'pop.huntAsk': ['Turn on Hunt mode?', 'Jagdmodus einschalten?', '¿Activar el modo caza?'],
     'pop.huntYes': ['Yes', 'Ja', 'Sí'],
     'pop.huntNo': ['Not now', 'Jetzt nicht', 'Ahora no'],
-    'colors': ['Colors', 'Farben', 'Colores'],
+    // My Words: the row "Show" (since v0.46.0)
+    'show': ['Show', 'Anzeigen', 'Mostrar'],
+    'show.level': ['My level', 'Meine Stufe', 'Mi nivel'],
+    'show.verb': ['Verbs', 'Verben', 'Verbos'],
     'colors.gender': ['Gender colors', 'Genusfarben', 'Colores por género'],
     'colors.custom': ['Custom', 'Eigene Farben', 'Personalizado'],
     'colors.none': ['No colors', 'Keine Farben', 'Sin colores'],

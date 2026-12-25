@@ -6,6 +6,7 @@
 // What the dictionary lacks or gets wrong there is written by hand in tools/example_meanings_de.json. It stops if a meaning is missing.
 // Out: { newest: "2026-12-20", records: [as in an export, saved words with German and Spanish meanings], lines: [text], meanings }
 //   newest    the day of the newest video: the page moves all days so that it was yesterday
+//   marks     [line number, [[word index, gender]], [[word indexes of a verb]]] for "Show" (since v0.46.0)
 //   meanings  [word, line number, English, German, Spanish] for every word that Suggested words can show, at any level
 import '../extension/core/i18n.js';
 import '../extension/core/heard.js';
@@ -14,7 +15,9 @@ import '../extension/core/lemma_es.js';
 import '../extension/core/gloss.js';
 import '../extension/core/saved.js';
 import '../extension/core/levels.js';
+import '../extension/core/reflexive.js';
 import '../extension/core/dict.js';
+import '../extension/core/marks.js';
 import '../extension/core/reading.js';
 import '../extension/core/meanings.js';
 import '../extension/core/my_level.js';
@@ -32,6 +35,9 @@ const local = g.LombMeanings.create({ dict, translate: async () => null });     
 async function fieldsOf(word, line, at) {
   const found = await dict.lookup('de', word, line, false, 5);
   if (!found.found) return null;
+  // The cards are about the word alone, not "sich unterscheiden": not every verb with sich has a meaning in all three languages.
+  const plain = found.uses.filter(u => !u.self);
+  if (plain.length) found.uses = plain;
   let out = null;
   for (const to of ['en', 'de', 'es']) {
     const uses = g.LombReading.choose(found.uses, { lang: 'de', word, line, at, keep: g.LombDict.MAX_USES }).uses;
@@ -72,6 +78,13 @@ for (const s of saved) {
 }
 for (const part of ['saved', 'better']) for (const w of Object.keys(hand[part])) if (!used.has(part + ' ' + w)) console.log('not in the example any more:', part, w);
 if (gaps.length) { console.error('no meaning:', gaps.join(', ')); Deno.exit(1); }
-const out = JSON.stringify({ newest, records, lines, meanings });
+// What "Show" marks: [line number, genders, verbs in pieces] for every line of the videos and saved words (core/marks.js).
+const marker = g.LombMarks.create(dict, async () => levels), marks = [];
+for (const line of new Set([...Object.values(tracks).flat().flatMap(r => r.cues.map(c => c[2])), ...saved.flatMap(s => s.cue_text || (s.occurrences || []).map(o => o.cue_text))])) {
+  if (!line) continue;
+  const m = await marker.line('de', line, !/[.,;:!?…]["”“»«]?\s*$/.test(line));
+  if (m.g.length || m.v.length) marks.push([numberOf(line), m.g, m.v]);
+}
+const out = JSON.stringify({ newest, records, lines, meanings, marks });
 Deno.writeTextFileSync(output, out + '\n');
 console.log(`${exps.length} videos, ${saved.length} saved, ${meanings.length} meanings of suggested words, ${Math.round(out.length / 1024)} KB`);

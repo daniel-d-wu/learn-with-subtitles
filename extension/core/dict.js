@@ -231,6 +231,14 @@
       const list = await levels(lang), main = list && list.baseOf && list.baseOf(word);
       return !!main && main !== main.toLowerCase();
     }
+    // "Es gibt … wieder", "Morgen gibt es das wieder": there is … again, not wiedergeben. With another subject es is the object:
+    // "Ich gebe es wieder", "Er gibt es wieder", "Der Film gibt es wieder". "Die Schuhe gibt es wieder" can be either: not sure, so no verb.
+    function thereIs(words, v) {
+      if (!words.includes('es') || !/^(gibt|gab|gäbe)$/.test(words[v])) return false;
+      if (words.some(w => /^(ich|du|er|wir|ihr|man|wer)$/.test(w))) return false;
+      if (words[v - 1] === 'es') return true;
+      return !(words[v - 1] === 'sie' || words[v + 1] === 'sie' || v > 1 && /^(der|dieser|jeder)$/.test(words[0]));
+    }
     const AMBIGUOUS_END = new Set('aus um mit auf an zu vor nach ein bei ab durch über unter'.split(' '));
     async function separated(lang, word, line, index, continues) {
       const L = g.LombLemmaDe;
@@ -258,7 +266,7 @@
           // Before a coordinator they cannot take a particle from the next clause.
           if (base === words[i] && /^(und|oder|aber|sondern)$/.test(words[i + 1])) continue;
           if (base === 'gehen' && particle === 'um' && words.slice(first, last).includes('es')) continue;
-          if (base === 'geben' && particle === 'wieder' && words.slice(first, last).includes('es')) continue;       // "Es gibt … wieder": there is … again
+          if (base === 'geben' && particle === 'wieder' && thereIs(words.slice(first, last), i - first)) continue;
           const m = await meaningOf(lang, particle + base, 'verb');
           if (!m || m.pos !== 'verb' || m.word !== particle + base) continue;
           if (match) return null;

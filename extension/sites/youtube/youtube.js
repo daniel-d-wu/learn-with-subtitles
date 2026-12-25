@@ -1861,7 +1861,7 @@
   const glossFields = res => LombSaved.fieldsOf(res, settings.nativeLang);
   async function saveItem(o) {
     const item = Object.assign({ text: o.text, words: o.words, lang: S.audio, phrase: o.words.length > 1 && !o.at, meaning_lang: 'en' }, glossFields(o.res));
-    const key = LombSaved.savedKey(S.audio, o.text);
+    const key = LombSaved.savedKey(S.audio, o.text, !!o.at);
     const cur = (await chrome.storage.local.get(key))[key];
     const rec = LombSaved.upsertSaved(cur, item, sighting(o));
     await chrome.storage.local.set({ [key]: rec });
@@ -1873,7 +1873,7 @@
   async function syncSaveBtn(btn, o) {
     if (!btn || !o) return;
     syncFlag(btn.parentElement, o);
-    const key = LombSaved.savedKey(S.audio, o.text);
+    const key = LombSaved.savedKey(S.audio, o.text, !!o.at);
     let rec;
     try { rec = (await chrome.storage.local.get(key))[key]; } catch (e) { return; }
     if (!btn.isConnected) return;
@@ -2590,7 +2590,7 @@
     const keysOf = new Map();
     for (const [k, v] of entries) {
       if (!v.text) continue;
-      const mk = LombSaved.savedKey(v.lang, v.text);
+      const mk = LombSaved.keyOf(v);
       (keysOf.get(mk) || keysOf.set(mk, []).get(mk)).push(k);
     }
     setTimeout(savedChanged);

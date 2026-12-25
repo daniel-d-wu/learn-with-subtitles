@@ -26,7 +26,8 @@
 //
 // Verbs saved with all their pieces (since v0.44.0): text and words are the pieces that lit up, in the order on screen ("ziehe mich um");
 // base is the verb as a dictionary says it ("sich umziehen", "anziehen", "acordarse"), form_tag its form ("past", "infinitive", …), and
-// verb the plain verb ("umziehen", "acordar"), for its level. Such a record is a word (phrase: false). Older rows ("ziehe") stay.
+// verb the plain verb ("umziehen", "acordar"), for its level. Such a record is a word (phrase: false), with the key
+// s:<lang>:<form>|verb. Older rows ("ziehe", or a phrase with the same words) stay.
 // Each occurrence may also have (since v0.44.0): meant { base, form_tag, short_gloss, gender?, noun_form?, noun_base? }, what the word
 // meant in that line (die Bank has two meanings), and at, the places of the pieces in the line (word indexes).
 //
@@ -41,7 +42,10 @@
 
   const savedForm = text => String(text == null ? '' : text).replace(/\s+/g, ' ').trim().toLowerCase()
     .replace(/^(?:\p{L}{1,5}\.\s?)+$/u, m => m.replace(/\s+/g, ''));   // "z. B." and "z.B." are one saved word
-  const savedKey = (lang, text) => `s:${lang || ''}:${savedForm(text)}`;
+  // pieces: text is the pieces of a verb ("ziehe mich um"). Its row has a key of its own, so it never joins a phrase saved with the
+  // same words, before or after.
+  const savedKey = (lang, text, pieces) => `s:${lang || ''}:${savedForm(text)}${pieces && /\s/.test(savedForm(text)) ? '|verb' : ''}`;
+  const keyOf = r => savedKey(r.lang, r.text, !!r.verb && !r.phrase);
   const isMerged = r => !!r && Array.isArray(r.occurrences);
   const localDate = t => { const d = new Date(t); return isNaN(d) ? null : d.toLocaleDateString('en-CA'); };
   // Two sightings are the same if they come from the same viewing (or video) and the same line.
@@ -121,7 +125,7 @@
   // (before the migration has run) and by the migration itself. -> Map(key -> record)
   function mergeSaved(records) {
     const out = new Map();
-    for (const r of records) if (isMerged(r)) out.set(savedKey(r.lang, r.text), r);
+    for (const r of records) if (isMerged(r)) out.set(keyOf(r), r);
     const old = records.filter(r => r && r.rec === 'saved' && !isMerged(r) && r.text)
       .sort((a, b) => String(a.t).localeCompare(String(b.t)));
     for (const r of old) {
@@ -425,5 +429,5 @@
       res.found && res.uses ? partFields(res.uses[0]) : {});   // compounds: parts, and the meaning made of them
   }
 
-  g.LombSaved = { pairName, plainVerb, piecesOf, fromOffline, fieldsOf, localMeaning, needsMeaning, withMeaning, hoverText, isLiteral, partsLine, partsFull, partFields, partsUpdate, meaningHtml, needsParts, fillParts, recheckCompounds, needsFill, nounFields, nounParts, nounHtml, articleOf, elWithF, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formName, formNoteHtml };
+  g.LombSaved = { keyOf, pairName, plainVerb, piecesOf, fromOffline, fieldsOf, localMeaning, needsMeaning, withMeaning, hoverText, isLiteral, partsLine, partsFull, partFields, partsUpdate, meaningHtml, needsParts, fillParts, recheckCompounds, needsFill, nounFields, nounParts, nounHtml, articleOf, elWithF, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formName, formNoteHtml };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

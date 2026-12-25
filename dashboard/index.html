@@ -971,7 +971,7 @@
       head.innerHTML = head2;
       const r = rowsWords(), ex = examCol();
       body.innerHTML = r.length ? r.slice(0, V.shown).map((w, i) => `<tr${rowAttrs(w)}>
-        <td class="w">${inLevel(wordLevel(w), LombSaved.nounHtml(w.display, wordNoun(w), true))}${flagHtml('words', i, w.lang, w.display)}${openBtn(w)}${knownTag(w)}${LombSaved.formNoteHtml(LombSaved.formNote(Object.assign({ text: w.display }, wordNoun(w))))}</td>${lv ? levelCell(wordLevel(w), w, w.lower) : ''}${ex ? examCell(wordExam(w)) : ''}
+        <td class="w">${inLevel(wordLevel(w), LombSaved.nounHtml(w.display, wordNoun(w), true))}${flagHtml('words', i, w.lang, w.display)}${openBtn(w)}${knownTag(w)}${LombSaved.formNoteBold(Object.assign({ text: w.display }, wordNoun(w)))}</td>${lv ? levelCell(wordLevel(w), w, w.lower) : ''}${ex ? examCell(wordExam(w)) : ''}
         <td class="n">${fmt(w.heard)}</td>
         <td class="n">${fmt(w.videos)}</td>
         <td class="date">${esc(showDate(w.first))}</td>
@@ -988,7 +988,7 @@
       $('english').textContent = LombI18n.lang === V.lang ? t('box.onlyEnglish') + '.' : t('box.inEnglish') + (translator === 'missing' ? '. ' + t('box.getMt') + '.' : '');
       $('english').hidden = LombI18n.lang === 'en' || !r.some(s => LombSaved.savedMeaning(s) && !LombSaved.localMeaning(s));
       body.innerHTML = r.length ? r.map((s, i) => `<tr${rowAttrs(s)}>
-        <td class="w">${savedHtml(s)}${flagHtml(V.tab, i, baseLang(s.lang), s.verb || s.text)}${openBtn(s)}${s.not_found ? `<span class="tag miss">${esc(t('d.missing'))}</span>` : ''}${LombSaved.formNoteHtml(LombSaved.formNote(withNoun(s)))}</td>${lv ? levelCell(savedLevel(s), heardWord(s), s.verb || s.text) : ''}${ex ? examCell(savedExam(s)) : ''}
+        <td class="w">${savedHtml(s)}${flagHtml(V.tab, i, baseLang(s.lang), s.verb || s.text)}${openBtn(s)}${s.not_found ? `<span class="tag miss">${esc(t('d.missing'))}</span>` : ''}${LombSaved.formNoteBold(withNoun(s))}</td>${lv ? levelCell(savedLevel(s), heardWord(s), s.verb || s.text) : ''}${ex ? examCell(savedExam(s)) : ''}
         <td title="${esc(LombSaved.hoverText(s))}">${LombSaved.meaningHtml(s)}</td>
         <td class="date">${esc(showDate(s.saved_on))}</td>
         <td class="ex">${s.verb ? highlightPieces(s) : highlight(s.cue_text, s.text)}${s.title ? `<br><span class="tag">${esc(s.title)}</span>` : ''}</td>` +
@@ -1104,8 +1104,9 @@
     const on = flagged().has(flagKey(lang, word)) || justFlagged.has(flagKey(lang, word));
     return `<button class="flag${on ? ' on' : ''}" data-flag="${esc(where)}" data-i="${esc(idx)}" title="${esc(t(on ? 'box.unreport' : name))}" aria-label="${esc(t(on ? 'box.unreport' : name))}">⚑</button>`;
   }
-  // It stands right after the word, in the tables and on the cards (since v0.45.1; before, in a column at the end that could be off to
-  // the right), and after a saved phrase (since v0.53.0; that flag stays on this computer, see core/reports.js).
+  // In the tables it stands at the right edge of the word's column (since v0.53.1): all flags in one line, away from the words, and in
+  // view on a narrow screen (a column of its own at the end, until v0.45.1, could be off to the right). On the cards it follows the word.
+  // A saved phrase has one too (since v0.53.0; that flag stays on this computer, see core/reports.js).
   const wordAt = (line, word) => { const k = LombHeard.wordKey(word), i = LombHeard.words(String(line || '')).findIndex(x => LombHeard.wordKey(x) === k); return i >= 0 ? i : null; };
   // The report for a flag: what that row or card showed.
   function reportOf(where, idx) {

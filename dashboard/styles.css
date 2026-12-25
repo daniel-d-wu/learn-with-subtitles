@@ -103,7 +103,7 @@ td.date { white-space: nowrap; }
 .lomb-g-n { color: var(--g-n); } .lomb-g-x { color: var(--g-x); }
 html[data-lomb-colors="none"] :is(.lomb-g-m, .lomb-g-f, .lomb-g-n, .lomb-g-x) { color: inherit; }   /* "No colors", see core/colors.js */
 .lomb-g-note { font-size: 11px; font-weight: 400; color: var(--muted); }
-.lomb-form-note { white-space: normal; max-width: 240px; }                      /* its own line under the word: "past of gehen" */
+.lomb-form-note { white-space: normal; max-width: 240px; } .lomb-form-note b { font-weight: 700; color: var(--ink); }                      /* its own line under the word: "past of gehen" */
 .lomb-literal { margin-left: 3px; padding: 0 6px; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; }   /* after a compound's meaning */
 .tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 999px; background: var(--bg);
        border: 1px solid var(--line); color: var(--muted); }
@@ -141,7 +141,8 @@ button.tag.known:hover { color: var(--ink); }
 .flag { border: 0; background: none; color: var(--muted); cursor: pointer; font: 13px system-ui, sans-serif; padding: 0 4px; border-radius: 6px; opacity: .55; }
 tr:hover .flag, .sug-card:hover .flag, .flag:focus-visible { opacity: 1; }
 .flag:hover { color: #c5221f; background: var(--bg); } .flag.on { color: #c5221f; opacity: 1; }
-.w .flag, .sug-word .flag { margin-left: 2px; vertical-align: 1px; }
+.sug-word .flag { margin-left: 2px; vertical-align: 1px; }
+td.w { position: relative; } td.w:has(.flag) { padding-right: 38px; } td.w .flag { position: absolute; top: 5px; right: 6px; min-width: 26px; min-height: 26px; }      /* at the column's right edge */
 .rep-ask section { border-top: 1px solid var(--line); padding-top: 8px; } .rep-ask p { margin: 4px 0 8px; font-size: 13px; color: var(--muted); }
 th.act, td.act { width: 1%; padding-left: 4px; padding-right: 8px; text-align: center; }     /* the last column: delete */
 .rep-ask { position: fixed; z-index: 20; width: 320px; padding: 12px; border-radius: 10px; background: var(--card); color: var(--ink);

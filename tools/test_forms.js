@@ -4,7 +4,7 @@ import '../extension/core/i18n.js';
 import '../extension/core/lemma_de.js';
 import '../extension/core/dict.js';
 import '../extension/core/saved.js';
-const { formNote, formName, savedMeaning, nounHtml, nounFields, partFields, partsLine, partsFull, meaningHtml, isLiteral, upsertSaved, needsParts, fillParts, recheckCompounds } = globalThis.LombSaved;
+const { formNoteBold, formNote, formName, savedMeaning, nounHtml, nounFields, partFields, partsLine, partsFull, meaningHtml, isLiteral, upsertSaved, needsParts, fillParts, recheckCompounds } = globalThis.LombSaved;
 const D = globalThis.LombDict.create(async p => JSON.parse(await Deno.readTextFile(new URL('../extension/dict/' + p, import.meta.url))));
 let ok = 0, bad = 0;
 const check = (name, got, want) => { const pass = JSON.stringify(got) === JSON.stringify(want); pass ? ok++ : bad++;
@@ -104,5 +104,15 @@ const miss = upsertSaved(null, { text: 'Gabungen', words: ['Gabungen'], lang: 'd
 check('save: not in the dictionary', [miss.not_found, miss.suggestion], [true, 'Begabungen']);
 const found = upsertSaved(miss, { text: 'Gabungen', words: ['Gabungen'], lang: 'de', short_gloss: 'talent', gloss: 'talent' }, occ);
 check('save: found later', ['not_found' in found, 'suggestion' in found], [false, false]);
+// My Words: the base form in that line is bold, a noun's also in its gender's color; nothing else changes.
+for (const [r, want] of [
+  [{ text: 'nachgehakt', base: 'nachhaken', form_tag: 'past participle' }, 'past participle of <b>nachhaken</b>'],
+  [{ text: 'Häuser', lang: 'de', gender: 'n', noun_form: 'plural', noun_base: 'Haus' }, 'pl. of das <b><span class="lomb-g-n">Haus</span></b>'],
+  [{ text: 'fui', lang: 'es', base: 'ir', base_alt: 'ser', form_tag: 'preterite' }, 'preterite of <b>ir</b> · or <b>ser</b>'],
+  [{ text: 'mich wehren', base: 'sich wehren', form_tag: 'infinitive' }, '<b>sich wehren</b>'],
+  [{ text: 'reinfahren', base: 'rein + fahren' }, 'rein + fahren'],
+  [{ text: 'x', base: '<i>&', form_tag: 'past' }, 'past of <b>&lt;i&gt;&amp;</b>'],
+]) { const got = formNoteBold(r); check('bold: ' + r.text, got, `<div class="lomb-g-note lomb-form-note">${want}</div>`); check('same words: ' + r.text, got.replace(/<\/?(b|div|span)[^>]*>/g, ''), globalThis.LombSaved.formNoteHtml(formNote(r)).replace(/<\/?div[^>]*>/g, '')); }
+check('bold: a base form has no line', formNoteBold({ text: 'gehen', base: 'gehen' }), '');
 console.log(`${ok} ok, ${bad} failed`);
 if (bad) Deno.exit(1);

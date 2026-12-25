@@ -64,12 +64,17 @@
       // "das Schöne", "die Kranke", "Groß und Klein": made from an adjective, any gender.
       const adjective = (raw || []).some(u => u[1] === 'adjective' && u[0] === lc(u[0])), counted = list && list.find(word, { noun: true });
       if (adjective && !main && (new Set(all.flatMap(c => c.genders)).size > 1 || counted && counted.base === lc(counted.base))) return null;
+      // "Zwecke": counted as the plural of der Zweck, not as die Zwecke, a rare word of its own.
+      const usual = list && list.find(word, { noun: true });
+      if (usual && usual.form && usual.source === 'rank' && all.length && all.every(c => c.own && !c.plural) && !(raw || []).some(u => u[1] === 'verb' && u[0] === lc(word) && !u[4])) {      // das Kegeln
+        for (const u of raw || []) if (u[1] === 'noun' && u[4] === usual.base && u[5] === 'plural' && u[6]) all.push({ genders: u[6].split('|'), plural: true, bent: false, own: false, usual: true });
+      }
       // Without an article a rare word is mostly a name or a caption error: "Verst", "Rossmann".
       const parts = r.via === 'compound' && r.uses[0].parts, rare = parts ? parts.some(p => p.word.length < 4 || p.word === 'Mann') : !!list && !list.rankOf(word) && !list.rankOf(r.uses[0].base || word);
       return { all, main, rare, short: rare && word.length < 6 };
     });
     // The one gender that is left, or null.
-    function deGender(nouns, fits) {
+    function deGender(nouns, fits, one) {                         // one: after eine, einen, einer, so no plural
       let left = nouns.all;
       if (fits) {
         const ok = new Set(fits.split(' ')), cut = (c, all) => c.plural ? (ok.has('pl') ? c.genders : []) : all && ok.has('pl') ? c.genders : c.genders.filter(x => ok.has(x));
@@ -79,6 +84,7 @@
       }
       if (!left.length || nouns.short || nouns.rare && !fits) return null;
       if (left.some(c => c.genders.includes(nouns.main))) return nouns.main;
+      if (!one && left.some(c => c.usual)) left = left.filter(c => c.usual);
       if (left.some(c => c.own && !c.plural)) left = left.filter(c => c.own);
       if (new Set(left.map(c => c.genders[0])).size > 1) return null;                  // der See, die See
       return left[0].genders[0] === 'pl' ? 'x' : left[0].genders[0];
@@ -98,7 +104,7 @@
           if (Object.hasOwn(FITS, w)) { art = j; break; }
           if (words[j] !== w || !((await dict.probe('de', w)) || []).some(u => /^(adjective|adverb|numeral)$/.test(u[1]))) break;
         }
-        const x = deGender(nouns, art < 0 ? null : FITS[lc(words[art])]);
+        const x = deGender(nouns, art < 0 ? null : FITS[lc(words[art])], art >= 0 && /^eine[nr]?$/i.test(words[art]));
         if (!x) continue;
         // "…, die Kinder haben": after a comma it may stand for a noun before it.
         const relative = art > 0 && !near(art - 1) && /^(der|die|das|dem|den)$/.test(words[art]);

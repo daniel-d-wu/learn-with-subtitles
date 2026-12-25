@@ -6,7 +6,7 @@
 // What the dictionary lacks or gets wrong there is written by hand in tools/example_meanings_de.json. It stops if a meaning is missing.
 // Out: { newest: "2026-12-20", records: [as in an export, saved words with German and Spanish meanings], lines: [text], meanings }
 //   newest    the day of the newest video: the page moves all days so that it was yesterday
-//   marks     [line number, [[word index, gender]], [[word indexes of a verb]], [{ base, at }]] for "Show" (since v0.46.0) and a word that opens
+//   marks     [line number, [[word index, gender]], [[word indexes of a verb]], [{ base, at }], patterns] for "Show" (since v0.46.0), a word that opens and the filter Pattern
 //   bases     { "zieht": "ziehen" } for every heard word that is not a base word itself, for a word that opens (since v0.47.0)
 //   meanings  [word, line number, English, German, Spanish] for every word that Suggested words can show, at any level
 import '../extension/core/i18n.js';
@@ -84,7 +84,8 @@ const marker = g.LombMarks.create(dict, async () => levels), marks = [];
 for (const line of new Set([...Object.values(tracks).flat().flatMap(r => r.cues.map(c => c[2])), ...saved.flatMap(s => s.cue_text || (s.occurrences || []).map(o => o.cue_text))])) {
   if (!line) continue;
   const m = await marker.line('de', line, !/[.,;:!?…]["”“»«]?\s*$/.test(line));
-  if (m.g.length || m.v.length || m.p.length) marks.push([numberOf(line), m.g, m.v, m.p]);
+  const hits = await marker.patterns('de', line, !/[.,;:!?…]["”“»«]?\s*$/.test(line));
+  if (m.g.length || m.v.length || m.p.length || hits.length) marks.push([numberOf(line), m.g, m.v, m.p, hits]);
 }
 const heardWords = new Set();
 for (const c of Object.values(tracks).flat().flatMap(r => r.cues)) for (const x of g.LombHeard.tokens(c[2])) { const w = g.LombHeard.wordKey(x.word); heardWords.add(w); if (x.noun !== null) heardWords.add(w + (x.noun ? '#n' : '#l')); }

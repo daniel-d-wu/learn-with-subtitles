@@ -7,6 +7,8 @@
 //   g  nouns and their article, in the hover box's colors (x = only plural)        v  pieces to underline, one list per verb
 //   p  every verb in several pieces with its base word ("sich umziehen"), also those that are not underlined: for ★
 // create(…).bases(lang, words) -> { "ging": "gehen" }: the base word of each word, "tat#n" for the noun, as in the levels message
+// create(…).patterns(lang, text, continues) -> [[kinds, base, [word index, …]]]: what the filter Pattern on My Words finds (since v0.48.0)
+//   kinds  "r" a reflexive verb · "s" a split verb · "rs" both · "a" / "d" accusative / dative after a preposition, base = the noun
 // create(…).verbs(lang, words) -> { "acuerdo": ["acordar"] }: every verb each word can be a form of (My Words, since v0.47.0)
 (function (g) {
   'use strict';
@@ -23,6 +25,18 @@
   delete FITS.ihr;                                      // "ihr Leute": you
   const DE_ARTICLE = set('der die das dem den des ein eine einen einem einer eines kein keine keinen keinem keiner keines');
   const TITLE = set('herr herrn frau familie doktor dr. dr prof. professor');         // "Frau Klein": a name
+  // Prepositions with one case, and the ones where the article decides (wo? dative, wohin? accusative).
+  const ACC = set('für durch gegen ohne um bis'), DAT = set('aus bei mit nach seit von zu außer'), BOTH = set('an auf hinter in neben über unter vor zwischen');
+  const SMALL = new Set([...ACC, ...DAT, ...BOTH, 'wie', 'als', 'und', 'oder', 'nicht', 'ein']);       // no adjective: the noun after it belongs elsewhere
+  const JOINED = { __proto__: null, im: 'd', am: 'd', vom: 'd', beim: 'd', zum: 'd', zur: 'd', ins: 'a', ans: 'a', aufs: 'a', 'fürs': 'a', durchs: 'a', ums: 'a', 'übers': 'a' };
+  // An article's ending -> [case, genders]; "den" is the accusative of der or a dative plural.
+  const CASES = { die: [['a', 'f pl']], der: [['d', 'f']], das: [['a', 'n']], dem: [['d', 'm n']], den: [['a', 'm'], ['d', 'pl']] };
+  const caseOf = w => {
+    if (Object.hasOwn(CASES, w)) return CASES[w];
+    const m = w.match(/^(ein|kein|mein|dein|sein|ihr|unser|euer|eur|dies|jed|jen|welch|manch|solch)(e|er|es|em|en)?$/);
+    if (!m || !m[2] && /^(dies|jed|jen|welch|manch|solch)$/.test(m[1])) return null;
+    return m[2] ? CASES[{ e: 'die', er: 'der', es: 'das', em: 'dem', en: 'den' }[m[2]]] : [['a', 'n']];
+  };
   const PLURAL_LIKE = /(er|en|el|chen|lein|e|s)$/;      // der Lehrer, die Lehrer: many plurals look like the singular
 
   // ---------- Spanish ----------
@@ -43,8 +57,8 @@
       if (!r.found || !r.uses.length || r.uses[0].pos !== 'noun' || r.uses.some(u => u.pos === 'pronoun') || !sure && r.uses.some(u => u.pos !== 'noun')) return null;
       if (!sure && (raw || []).some(u => u[0] === lc(u[0]))) return null;
       const all = r.uses.filter(u => u.pos === 'noun' && u.gender).map(u => ({
-        genders: u.gender.split('|'), plural: u.nounForm === 'plural' || u.gender === 'pl', bent: u.nounForm === 'case', own: !u.base || u.tag === 'compound' }));
-      if (!all.length && main) all.push({ genders: [main], plural: true, bent: false, own: true });
+        base: lc(u.base && u.tag !== 'compound' ? u.base : u.word || word), genders: u.gender.split('|'), plural: u.nounForm === 'plural' || u.gender === 'pl', bent: u.nounForm === 'case', many: u.nounForm === 'case' && u.tag === 'plural', own: !u.base || u.tag === 'compound' }));
+      if (!all.length && main) all.push({ base: lc(word), genders: [main], plural: true, bent: false, own: true });
       // "das Schöne", "die Kranke", "Groß und Klein": made from an adjective, any gender.
       const adjective = (raw || []).some(u => u[1] === 'adjective' && u[0] === lc(u[0])), counted = list && list.find(word, { noun: true });
       if (adjective && !main && (new Set(all.flatMap(c => c.genders)).size > 1 || counted && counted.base === lc(counted.base))) return null;
@@ -98,6 +112,41 @@
       return out;
     }
 
+    // "auf den Tisch", "mit der kleinen Schwester", "im Haus": the preposition, the article and the noun they belong to.
+    async function germanCases(text, t, near, taken) {
+      const out = [], words = t.map(x => x.word);
+      if (text === text.toUpperCase()) return out;
+      for (let i = 0; i < t.length - 1; i++) {
+        const p = lc(words[i]), joined = Object.hasOwn(JOINED, p) ? JOINED[p] : null, only = ACC.has(p) ? 'a' : DAT.has(p) ? 'd' : null;
+        if (!joined && !only && !BOTH.has(p) || taken.has(i) || t[i].noun === true || !near(i)) continue;
+        const art = joined ? null : caseOf(lc(words[i + 1]));
+        if (!joined && !art && !only || art && t[i + 1].noun === true) continue;
+        // "was für ein Buch" says nothing about the case; "bis die Kinder schlafen", "um den Koffer zu packen" are no prepositions.
+        if (p === 'für' && words.slice(0, i).some(w => lc(w) === 'was') && (lc(words[i - 1]) === 'was' || art && /^ein/i.test(words[i + 1])) || p === 'bis' && art) continue;
+        if (p === 'um' && (!i || !near(i - 1) || !art && lc(words[i + 1]) !== 'uhr' && !/uhr/i.test(words[i + 2] || '') || words.slice(i + 2).some((w, n, rest) => w === 'zu' && /^\p{Ll}+n$/u.test(rest[n + 1] || 'n') || /^\p{Ll}+zu\p{Ll}+n$/u.test(w)))) continue;
+        let k = i + (art ? 2 : 1);
+        while (k < t.length && k <= i + 4 && near(k - 1) && words[k] === lc(words[k]) && !SMALL.has(words[k]) && !caseOf(words[k]) && ((await dict.probe('de', words[k])) || []).some(u => /^(adjective|adverb|numeral)$/.test(u[1]))) k++;
+        if (k >= t.length || !near(k - 1) || t[k].noun !== true || !/^\p{Lu}[\p{L}-]+$/u.test(words[k])) continue;
+        const nouns = await deNouns(words[k], true);
+        if (!nouns || nouns.short) continue;
+        // The readings of the noun that go with the preposition and the article.
+        const can = [];
+        for (const [c, fits] of joined ? [[joined, FITS[p]]] : art || [[only, 'm f n pl']]) {
+          if (only && c !== only) continue;
+          for (const f of fits.split(' ')) for (const n of nouns.all) {
+            const same = !n.plural && !n.many && n.own && PLURAL_LIKE.test(words[k]);     // die Lehrer: the plural looks like the singular; many: den Lehrern
+            if (f === 'pl' ? c === 'a' ? n.plural || n.genders.includes('pl') || same : n.many || (n.plural || n.genders.includes('pl')) && /[ns]$/.test(words[k])
+              : !n.plural && !n.many && n.genders.includes(f)) can.push([c, n.base, f, n.many]);
+          }
+        }
+        if (!can.length || new Set(can.map(x => x[0])).size > 1) continue;
+        // "an den Studenten": one or many, so either case. "in den Bergen" can only be the dative.
+        if (!only && !joined && lc(words[i + 1]).endsWith('en') && can.every(x => x[2] === 'pl' && !x[3]) && nouns.all.some(n => n.genders.includes('m'))) continue;
+        out.push([can[0][0], can[0][1], art ? [i, i + 1, k] : [i, k]]);
+      }
+      return out;
+    }
+
     // Spanish nouns have no capital: sure after an article they fit, or when the word is nothing but a noun.
     const esNouns = (word, before) => remember(`es|${word}|${before}`, async () => {
       const line = before ? before + ' ' + word : '', [r, list, raw] = await Promise.all([dict.lookup('es', word, line, false, 5), levels('es'), dict.probe('es', word)]);
@@ -146,6 +195,18 @@
       return { g: genders, v: pairs.filter(p => p.mark).map(p => p.at), p: pairs.map(p => ({ base: p.base, at: p.at })) };
     }
 
+    async function patterns(lang, text, continues) {
+      const t = g.LombHeard.tokens(text), at = [...text.matchAll(g.LombHeard.WORD_RE)], near = i => /^\s+$/.test(text.slice(at[i].index + at[i][0].length, at[i + 1].index));
+      const pairs = await dict.pairsOf(lang, text, continues), out = [];
+      for (const p of pairs) {
+        const base = lc(p.base), self = lang === 'es' ? /[aeií]rse$/.test(base) : base.startsWith('sich '), last = lc(t[p.at[p.at.length - 1]].word);
+        const kinds = (self ? 'r' : '') + (lang === 'de' && base.replace(/^sich /, '').startsWith(last) && last.length < base.length ? 's' : '');
+        if (kinds) out.push([kinds, base, p.at]);
+      }
+      if (lang === 'de') out.push(...await germanCases(text, t, near, new Set(pairs.flatMap(p => p.at))));
+      return out;
+    }
+
     async function bases(lang, words) {
       const list = await levels(lang), out = {};
       for (const key of words) {
@@ -165,7 +226,8 @@
       }
       return out;
     }
-    return { line, bases, verbs };
+    return { line, bases, verbs, patterns };
   }
-  g.LombMarks = { create };
+  // The patterns of a whole video, kept as p:<video, language, kind of its track> (background.js). PATTERNS: raise it when the rules change.
+  g.LombMarks = { create, PATTERNS: 1 };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

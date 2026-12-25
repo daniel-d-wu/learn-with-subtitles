@@ -22,6 +22,8 @@ const records = {
     exp_id: "old",
   },
   "t:shared": { rec: "track", lang: "ar", kind: "asr", content_id: "shared" },
+  "p:ar": { rec: "patterns", lang: "ar", hits: [] },
+  "p:shared": { rec: "patterns", lang: "ar", hits: [] },
   "t:ar": {
     rec: "track",
     audio_lang: "ar",
@@ -54,6 +56,7 @@ assert.equal(p.saves, 1);
 assert.deepEqual(p.remove.sort(), [
   "l:ar",
   "l:old",
+  "p:ar",
   "s:ar:phrase",
   "t:ar",
   "x:ar",

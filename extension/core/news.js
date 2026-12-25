@@ -9,6 +9,14 @@
 (function (g) {
   'use strict';
   const ENTRIES = [
+    { id: 'pattern-filter', since: '0.48.0', langs: ['de'], text: {
+      en: 'My Words can now show one pattern: split verbs, reflexive verbs, or the accusative after a preposition.',
+      de: 'Meine Wörter zeigt jetzt auch Muster: trennbare Verben, reflexive Verben oder Akkusativ nach Präposition.',
+      es: 'Mis palabras ahora filtra por patrón: verbos separables, reflexivos o el acusativo tras preposición.' } },
+    { id: 'pattern-filter-es', since: '0.48.0', langs: ['es'], text: {
+      en: 'My Words can now show only the reflexive verbs you heard, like “me acuerdo”: the menu “All patterns”.',
+      de: 'Meine Wörter kann jetzt nur reflexive Verben zeigen, etwa „me acuerdo“: im Menü „Alle Muster“.',
+      es: 'Mis palabras ahora puede mostrar solo los verbos reflexivos que oíste: en el menú «Todos los patrones».' } },
     { id: 'word-opens', since: '0.47.0', langs: ['de', 'es'], text: {
       en: 'On My Words, click a word: it opens and shows all its forms, each in a sentence you heard.',
       de: 'Klicke in Meine Wörter auf ein Wort: Es zeigt alle seine Formen, jede in einem Satz, den du gehört hast.',

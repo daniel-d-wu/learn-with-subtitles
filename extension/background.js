@@ -269,6 +269,19 @@ const translateOne = LombTranslate.create({
   today: () => { const d = new Date(), two = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; },
 });
 
+async function patternsOf(id) {
+  const track = (await chrome.storage.local.get('t:' + id))['t:' + id], lang = track && String(track.audio_lang || track.lang || '').split('-')[0].toLowerCase();
+  if (!track || !Array.isArray(track.cues) || !LEVEL_LANGS.has(lang)) return null;
+  const rec = { rec: 'patterns', v: LombMarks.PATTERNS, lang, n: track.cues.length, f: track.fetched_at || null, hits: [] };
+  for (let i = 0; i < track.cues.length; i += 50) {
+    const some = track.cues.slice(i, i + 50).map(c => String(c[2] || ''));
+    const got = await Promise.all(some.map(t => t && t.length <= 2000 ? marks.patterns(lang, t, lang === 'de' && !/[.,;:!?…]["”“»«]?\s*$/.test(t)) : []));
+    got.forEach((hits, n) => { for (const h of hits) rec.hits.push([i + n, ...h]); });
+  }
+  await chrome.storage.local.set({ ['p:' + id]: rec });
+  return rec;
+}
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   flags.poke();
   if (msg && msg.type === 'news' && typeof msg.vid === 'string' && msg.vid.length <= 100) {
@@ -342,6 +355,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     const words = msg.words.filter(w => typeof w === 'string' && w.length <= 80);
     Promise.all([marks.bases(msg.lang, words), msg.verbs === true ? marks.verbs(msg.lang, words.filter(w => !w.includes('#'))) : undefined])
       .then(([bases, verbs]) => sendResponse({ bases, verbs })).catch(() => sendResponse({}));
+    return true;
+  }
+  // My Words, the filter Pattern (since v0.48.0): what one video has of each pattern. Worked out once, kept under p:<track>.
+  if (msg && msg.type === 'patterns' && typeof msg.id === 'string' && msg.id.length <= 200) {
+    patternsOf(msg.id).then(rec => sendResponse({ rec })).catch(() => sendResponse({}));
     return true;
   }
   // The end-of-video note: how many suggested words this video has, counted like the dashboard does (core/suggest.js).

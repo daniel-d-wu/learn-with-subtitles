@@ -33,6 +33,7 @@
         saves++;
       }
     }
+    for (const key of remove.filter(k => k.startsWith('t:'))) if (all['p:' + key.slice(2)]) remove.push('p:' + key.slice(2));        // the patterns found in it
     // Only write maps that actually changed. Never clear global settings.
     function without(map, match) {
       if (!map) return map;

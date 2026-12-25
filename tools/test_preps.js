@@ -42,6 +42,18 @@ for (const [line, want, continues] of [
   ['Dafür stehen hier große Kisten.', ''],
   ['Und du kommst aus', 'kommen aus+d [kommst aus]', true],
   ['Ich warte auf', '', true],                                               // two cases: not clear yet
+  // The subtitle breaks off after the preposition: clear with the verb's own pronoun (since v0.52.2)
+  ['Morgens freue ich mich auf', 'sich freuen auf+a [freue mich auf]'],
+  ['Und ich freue mich schon sehr auf', 'sich freuen auf+a [freue mich auf]'],
+  ['Dann freue ich mich auf', 'sich freuen auf+a [freue mich auf]'],
+  ['Abends freuen wir uns auf', 'sich freuen auf+a [freuen uns auf]'],
+  ['Ich konzentriere mich auf', 'sich konzentrieren auf+a [konzentriere mich auf]'],
+  ['Er kümmert sich um', 'sich kümmern um+a [kümmert sich um]'],
+  ['Morgens freue ich mich auf.', ''],
+  ['Ich rege mich auf', ''],
+  ['Ich halte mich an', ''],
+  ['Ich setze mich auf', ''],
+  ['Ich verlasse dich auf', ''],
   ['Ich erinnere mich an den Tag im', 'sich erinnern an+a [erinnere mich an]', true],
   ['ICH WARTE AUF DEN BUS', ''],
 ]) check('de: ' + line, await see('de', line, continues), want);

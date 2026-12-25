@@ -41,8 +41,27 @@
     const near = i => i + 1 < places.length && /^\s+$/.test(text.slice(places[i].index + places[i][0].length, places[i + 1].index));
     const taken = new Set(D.pairs.flatMap(p => p.at));
     if (text === text.toUpperCase()) return out;
+    // "Morgens freue ich mich auf" and the subtitle breaks off: the word that shows the case is on the next line. With its own pronoun
+    // next to it, the verb is clear, and so is what it needs. Also over a split verb that ends the same: "konzentriere mich auf".
+    const end = words.length - 1, OWN = { __proto__: null, ich: 'mich', du: 'dich', er: 'sich', es: 'sich', man: 'sich', wir: 'uns', ihr: 'euch', sie: 'sich' };
+    const breaksOff = async i => {
+      if (i !== end || !PREPS.has(low[i]) || /[^\s]/.test(text.slice(places[i].index + places[i][0].length))) return null;
+      if (D.pairs.some(p => /^sich /i.test(p.base) && p.at.length > 2 && p.at.includes(i))) return null;      // "rege mich auf", "halte mich an": may be the split verb
+      const { first } = clause(text, i, low, near), hits = [];
+      for (let j = first; j < i; j++) {
+        const at = [j + 1, j + 2].find(x => x < i && /^(mich|dich|sich|uns|euch)$/.test(low[x]) && !PREPS.has(low[x - 1]));
+        if (at === undefined || words[j] !== low[j] && j > first || t[j].noun === true && j > first || g.LombReflexive.NO_VERB.has(low[j])) continue;
+        const who = low[at] === 'sich' ? null : low.slice(first, at).find(x => Object.hasOwn(OWN, x));      // "Ich verlasse dich auf": not its own
+        if (who && OWN[who] !== low[at] || at === j + 2 && !Object.hasOwn(OWN, low[j + 1])) continue;
+        for (const v of await D.dict.verbForms(words[j])) if (v.form !== 'participle')
+          for (const [p, kase, short, main] of await D.dict.prepsOf('de', 'sich ' + v.base)) if (p === low[i]) hits.push({ base: 'sich ' + v.base, kase, short, main, at: [j, at, i] });
+      }
+      return hits.length && hits.every(h => h.base === hits[0].base && h.kase === hits[0].kase) ? hits[0] : null;
+    };
     for (let i = 0; i < words.length; i++) {
       const w = low[i], da = Object.hasOwn(DA, w) ? DA[w] : null, joined = Object.hasOwn(JOINED, w) ? JOINED[w].split(' ') : null, prep = da || (joined ? joined[0] : PREPS.has(w) ? w : null);
+      const open = await breaksOff(i);
+      if (open) { out.push({ base: open.base, prep: low[i], kase: open.kase, short: open.short, first: !!open.main, at: open.at, i }); continue; }
       if (!prep || taken.has(i) || t[i].noun === true && i) continue;
       // The verbs of the clause.
       const { first, last } = clause(text, i, low, near), verbs = [];

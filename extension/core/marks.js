@@ -240,5 +240,5 @@
     return { line, bases, verbs, patterns, preps };
   }
   // The patterns of a whole video, kept as p:<video, language, kind of its track> (background.js). PATTERNS: raise it when the rules change.
-  g.LombMarks = { create, PATTERNS: 3 };
+  g.LombMarks = { create, PATTERNS: 4 };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

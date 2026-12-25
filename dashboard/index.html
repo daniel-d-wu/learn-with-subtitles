@@ -1154,7 +1154,7 @@
   function openAsk(id, word, rect, send) {
     const box = $('repAsk'), r = rect || { left: innerWidth / 2 - 160, bottom: innerHeight / 3 };
     $('repAskText').textContent = t('d.repAsk', { text: word });
-    $('repSend').hidden = !send; $('repSent').hidden = LombReports.isWord(word); $('repSent').textContent = $('repSent').hidden ? '' : t('rep.phraseHere');
+    $('repSend').hidden = !send; $('repSent').hidden = LombReports.isWord(word) && V.tab !== 'phrases'; $('repSent').textContent = $('repSent').hidden ? '' : t('rep.phraseHere');
     $('repNote').value = '';
     $('repNote').placeholder = t('d.repNoteHint'); $('repNote').setAttribute('aria-label', t('d.repNoteHint'));
     $('repWhy').innerHTML = LombReports.reasonsFor(word).map(x => `<button class="btn" data-why="${x}" aria-pressed="false">${esc(t('rep.' + x))}</button>`).join('');

@@ -36,13 +36,15 @@
     const queue = entries.filter(e => !s.done.includes(e.id) && (s.queue.includes(e.id) || (newer(e.since, from) && !newer(e.since, to)))).slice(0, AT_MOST).map(e => e.id);
     return Object.assign({}, s, { queue, seen: Object.fromEntries(queue.filter(id => s.seen[id]).map(id => [id, s.seen[id]])) });
   }
+  // Does a note fit the video's language and the user's? The translate button is missing on videos in the user's own language.
+  const suits = (id, { lang, native }, entries = ENTRIES) => { const e = entries.find(x => x.id === id); return !!e && e.langs.includes(lang) && !(id === 'translate-sentence' && lang === native); };
   // The one thing for this video: the one shown least so far. The same video keeps its own (a reload, a second tab).
   // -> { state, id } ; id = null: nothing to show.
-  function pick(state, vid, { lang, native }, entries = ENTRIES) {
+  function pick(state, vid, who, entries = ENTRIES) {
     const s = stateOf(state), times = id => (s.seen[id] || []).length;
     const had = Object.keys(s.seen).find(id => s.seen[id].includes(vid));
-    if (had) return { state, id: s.queue.includes(had) ? had : null };
-    const fits = id => { const e = entries.find(x => x.id === id); return !!e && e.langs.includes(lang) && !(id === 'translate-sentence' && lang === native) && times(id) < VIDEOS; };
+    if (had) return { state, id: s.queue.includes(had) && suits(had, who, entries) ? had : null };
+    const fits = id => suits(id, who, entries) && times(id) < VIDEOS;
     const id = s.queue.filter(fits).sort((a, b) => times(a) - times(b))[0] || null;
     return id ? { id, state: Object.assign({}, s, { seen: Object.assign({}, s.seen, { [id]: [...(s.seen[id] || []), vid] }) }) } : { state, id: null };
   }
@@ -51,5 +53,5 @@
     return Object.assign({}, s, { queue: s.queue.filter(x => x !== id), done: s.done.includes(id) || !ENTRIES.some(e => e.id === id) ? s.done : [...s.done, id] });
   }
   const textOf = (id, native) => { const e = ENTRIES.find(x => x.id === id); return e ? e.text[native] || e.text.en : ''; };
-  g.LombNews = { ENTRIES, updated, pick, close, textOf, newer };
+  g.LombNews = { ENTRIES, updated, suits, pick, close, textOf, newer };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

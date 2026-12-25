@@ -32,6 +32,11 @@ check('two updates before the next video: nothing is lost', t.queue, ['d4', 'c3'
 check('nothing without an update (new install)', N.pick(undefined, 'v1', de, E).id, null);
 const real = N.updated(undefined, '0.39.0', '0.43.0');
 check('0.39 to 0.43', real.queue, ['translate-sentence', 'split-verbs', 'longer-lines']);
+// The language is changed while a note is remembered for the video.
+let w = N.pick(real, 'v1', es).state;
+const own = N.pick(w, 'v1', { lang: 'es', native: 'es' });
+check('same video, now in the user\'s own language: no note about a missing button, nothing used up', [own.id, own.state.seen], [null, { 'translate-sentence': ['v1'] }]);
+check('changed back: the same note again, still counted once', [N.pick(own.state, 'v1', es).id, N.pick(own.state, 'v1', es).state.seen], ['translate-sentence', { 'translate-sentence': ['v1'] }]);
 check('no translate note where there is no button', N.pick(real, 'v', { lang: 'de', native: 'de' }).id, 'split-verbs');
 console.log(`${ok} ok, ${bad} failed`);
 if (bad) Deno.exit(1);

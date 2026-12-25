@@ -138,5 +138,31 @@ export default async function news(
     check(id + ", user speaks " + native + ": " + text, want.test(text));
     await c.send("Target.closeTarget", { targetId: p.targetId });
   }
+  // The language is changed while the note is on screen: it goes with its button, and comes back with it.
+  await p2.ev(
+    `chrome.storage.local.set({news:{queue:["translate-sentence"],seen:{},done:[]}})`,
+  );
+  await setSettings(p2, { nativeLang: "en" });
+  const [sw, shown] = await video("esswitch");
+  await setSettings(p2, { nativeLang: "es" });
+  check(
+    "changed to the video's language: note and button are gone",
+    /translate button/.test(shown) &&
+      await until(
+        sw,
+        "!document.querySelector('.lomb-new')&&!document.querySelector('.lomb-tr-btn')",
+      ),
+  );
+  await sw.go("https://www.youtube.com/watch?v=esswitch");
+  await ready(sw);
+  check("also after a reload", await note(sw, false) === "");
+  await setSettings(p2, { nativeLang: "de" });
+  await sw.go("https://www.youtube.com/watch?v=esswitch");
+  await ready(sw);
+  check(
+    "changed again: it is back, counted once",
+    /^Neu: Eine Zeile/.test(await note(sw)) &&
+      (await store(p2, "news")).seen["translate-sentence"].length === 1,
+  );
   focus(p2);
 }

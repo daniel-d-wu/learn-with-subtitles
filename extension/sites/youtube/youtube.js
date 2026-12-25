@@ -590,7 +590,7 @@
     } catch (e) {}                              // Lomb was reloaded
   }
   function newsHtml() {
-    const text = news && news.vid === S.vid && news.id && !otherNote() ? LombNews.textOf(news.id, settings.nativeLang) : '';
+    const text = news && news.vid === S.vid && news.id && !otherNote() && LombNews.suits(news.id, { lang: S.audio, native: settings.nativeLang }) ? LombNews.textOf(news.id, settings.nativeLang) : '';
     return text && `<div class="lomb-new"><span><b>${esc(tr('side.new'))}</b> ${esc(text)}</span><button class="lomb-icon" data-act="closenews" title="${esc(tr('side.newClose'))}" aria-label="${esc(tr('side.newClose'))}">✕</button></div>`;
   }
   function closeNews() {

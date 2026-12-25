@@ -209,6 +209,56 @@ export default async function hunt(
     "El-La Hunter",
     await until(es, "document.querySelector('.lomb-hunts [data-hunt=gender]')?.textContent.includes('El-La Hunter')"),
   );
+  // From a German video to a Spanish one and back in the same tab, as YouTube does it: the stars follow the language.
+  const word = (lang, text, base, more) => ({
+    ...saved["s:es:acuerdo"],
+    key: text,
+    text,
+    words: [text],
+    lang,
+    base,
+    ...more,
+  });
+  await pop.ev(`chrome.storage.local.set(${
+    JSON.stringify({
+      "s:de:haus": word("de", "Haus", "Haus", { gender: "n" }),
+      "s:es:casa": word("es", "casa", "casa", { gender: "f" }),
+    })
+  })`);
+  await setSettings(pop, { ...base, mode: "hunt", hunts: { de: ["saved"], es: ["saved"] } });
+  const same = await tab("https://www.youtube.com/watch?v=dehunt9");
+  focus(same);
+  const HOMES = ["Das Haus ist alt.", "La casa es vieja.", "Haus, casa."]; // the same lines in both, so only the language differs
+  const go = async (lang, vid) => {
+    const body = JSON.stringify({
+      events: HOMES.map((utf8, i) => ({ tStartMs: i * 3000, dDurationMs: 3000, segs: [{ utf8 }] })),
+    });
+    await same.ev(`history.pushState({}, "", "/watch?v=${vid}")`);
+    await sleep(1200); // Lomb looks for a new video twice a second or so
+    await same.ev(
+      `document.querySelector("video").pause();document.querySelector("video").currentTime=7;
+      window.postMessage({__lomb:true,type:"tracks",vid:"${vid}",status:"ok",spoken:"${lang}",chosen:{lang:"${lang}",kind:"asr"}},"*");
+      window.postMessage({__lomb:true,type:"timedtext",url:location.origin+"/api/timedtext?v=${vid}&lang=${lang}&kind=asr&fmt=json3",body:${
+        JSON.stringify(body)
+      }},"*")`,
+    );
+  };
+  // With the sidebar, and without it (the sidebar loads the saved words again for every video, the subtitles alone don't).
+  for (const [lang, vid, stars] of [["de", "dehunt9", "Haus"], ["es", "eshunt9", "casa"], ["de", "dehunt8", "Haus"]]) {
+    await go(lang, vid);
+    await shows(same, "same tab, now " + vid, row(2), { saved: stars });
+    await shows(same, "same tab, now " + vid, VIDEO, { saved: stars });
+  }
+  await setSettings(pop, { ...base, sidebar: false, mode: "hunt", hunts: { de: ["saved"], es: ["saved"] } });
+  for (const [lang, vid, stars] of [["es", "eshunt8", "casa"], ["de", "dehunt7", "Haus"]]) {
+    await go(lang, vid);
+    await shows(same, "sidebar switched off, now " + vid, VIDEO, { saved: stars });
+  }
+  await same.go("https://www.youtube.com/watch?v=dehunt6");
+  await go("de", "dehunt6");
+  await shows(same, "no sidebar since the page opened", VIDEO, { saved: "Haus" });
+  await pop.ev(`chrome.storage.local.remove("s:de:haus")`);
+  await shows(same, "no sidebar, word deleted", VIDEO, { saved: "" });
   for (const [lang, name] of [["de", "Verbjagd"], ["es", "Caza de verbos"]]) {
     await setSettings(pop, { ...base, mode: "hunt", nativeLang: lang });
     check(

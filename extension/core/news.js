@@ -9,6 +9,10 @@
 (function (g) {
   'use strict';
   const ENTRIES = [
+    { id: 'word-opens', since: '0.47.0', langs: ['de', 'es'], text: {
+      en: 'On My Words, click a word: it opens and shows all its forms, each in a sentence you heard.',
+      de: 'Klicke in Meine Wörter auf ein Wort: Es zeigt alle seine Formen, jede in einem Satz, den du gehört hast.',
+      es: 'En Mis palabras, haz clic en una palabra: verás todas sus formas, cada una en una frase que oíste.' } },
     { id: 'show-row', since: '0.46.0', langs: ['de', 'es'], text: {
       en: 'My Words can now mark your level, genders and verbs in your sentences: the row “Show” at the top.',
       de: 'Meine Wörter markiert jetzt Stufe, Genus und Verben in deinen Sätzen: oben bei „Anzeigen“.',

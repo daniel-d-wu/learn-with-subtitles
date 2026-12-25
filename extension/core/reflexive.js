@@ -40,14 +40,15 @@
   const LATER = 'ein an auf aus ab vor um zu zusammen zurück hin durch'.split(' ');
 
   // Subtitles often leave the subject on the line before: "… und freue mich auf den Kaffee". Without it only these count, by hand: with
-  // others the same words can be an order about someone else ("Erinnere mich an Onkel Theo", "Verlasse mich nicht", "Entschuldige mich").
+  // others the same words can be an order about someone else ("Erinnere mich an Onkel Theo", "Melde mich krank", "Verlasse mich nicht", "Entschuldige mich").
   const CLEAR = set('freuen beeilen erkälten kümmern bedanken befinden bewerben entscheiden konzentrieren schämen verlieben verspäten weigern ' +
-    'wundern sehnen auskennen ausruhen bemühen benehmen beschweren erholen interessieren irren melden trauen verabschieden verabreden ' +
-    'wehren fühlen vorstellen überlegen merken wünschen leisten vornehmen');
+    'wundern sehnen auskennen ausruhen bemühen benehmen beschweren erholen interessieren irren trauen ' +
+    'wehren fühlen vorstellen merken vornehmen');
   // The form says who it is: freue = ich, freust = du, and freuen = wir when the line starts with it ("und freuen uns").
   function clearWithout(c, p, hit) {
     const { words, first, last } = c, want = SUBJECT[words[p]], v = words[hit.f.i];
-    if (!want || !/^(finite|infinitive)$/.test(hit.form) || !CLEAR.has(hit.base) || hit.base === 'vorstellen' && words[p] === 'mich') return false;     // "Stelle mich vor"
+    if (!want || !/^(finite|infinitive)$/.test(hit.form) || !CLEAR.has(hit.base) || hit.base === 'trauen' && KIND[words[p]] === 'd') return false;     // "Traue mir!"
+    if (hit.base === 'vorstellen' && (words[p] === 'mich' || last !== p + 1)) return false;     // only "stelle mir vor, …", not "Stelle mir den Kollegen vor!"
     for (let i = first; i <= last; i++) if (NOMINATIVE.has(words[i])) return false;
     const base = hit.f.verbs[0].base, stem = base.replace(/e?n$/, '');
     if (want === 'ich') return v === stem + 'e' || /[^e]e[rl]n$/.test(base) && v === base.replace(/e([rl])n$/, '$1') + 'e';

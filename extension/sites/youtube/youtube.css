@@ -325,6 +325,30 @@ html[dark] .lomb-panel .lomb-g-note { color: #aaa; }
 /* Hunt mode (since v0.27.0): a soft marker tint behind words at the learner's tier. Background only, so
    article colors, expression underlines and the other marks stay; :where keeps it below hover, selection and picked words. */
 :where(.lomb-w, .lomb-sw).lomb-hunt { background: rgba(255, 204, 0, 0.32); }
+/* The other marks of Hunt mode (since v0.45.0). Each uses something of its own: the color of the letters for the gender, an underline
+   for a verb in pieces, a star before a saved word. On the video and on YouTube's dark theme the lighter shades. */
+:where(.lomb-sw).lomb-hg-m { color: #2563eb; } :where(.lomb-sw).lomb-hg-f { color: #dc2626; } :where(.lomb-sw).lomb-hg-n { color: #15803d; } :where(.lomb-sw).lomb-hg-x { color: #6b7280; }
+:where(.lomb-w).lomb-hg-m, :where(html[dark] .lomb-sw).lomb-hg-m, html[dark] .lomb-hunts .lomb-hn-m { color: #7ab0ff; }
+:where(.lomb-w).lomb-hg-f, :where(html[dark] .lomb-sw).lomb-hg-f, html[dark] .lomb-hunts .lomb-hn-f { color: #ff8a80; }
+:where(.lomb-w).lomb-hg-n, :where(html[dark] .lomb-sw).lomb-hg-n, html[dark] .lomb-hunts .lomb-hn-n { color: #5fd38a; }
+:where(.lomb-w).lomb-hg-x, :where(html[dark] .lomb-sw).lomb-hg-x { color: #b0b5bd; }
+.lomb-ov-main .lomb-w:is(:hover, .on, .picked, .lomb-verb-pair), .lomb-ex-ov.on .lomb-w, .lomb-sw.sel, .lomb-sw.picked, .lomb-ex.sel .lomb-sw, .lomb-sw.lomb-verb-pair { color: #fff; }
+.lomb-hv, .lomb-sw.lomb-slang.lomb-hv { text-decoration: underline solid currentColor 2px; text-underline-offset: 3px; }
+.lomb-hs::before { content: "★"; display: inline-block; margin-right: 1px; font-size: .6em; line-height: 1; vertical-align: .45em; color: #f5b301; text-decoration: none; }
+.lomb-sw.lomb-hs::before { font-size: .8em; vertical-align: .2em; }
+/* its switches, under the Hunt button in the sidebar */
+.lomb-hunts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 6px; margin-top: 8px; }
+.lomb-hsw { position: relative; padding: 5px 34px 5px 8px; border: 1px solid var(--yt-spec-10-percent-layer, rgba(127, 127, 127, 0.4)); border-radius: 8px; background: transparent; color: var(--yt-spec-text-primary, #0f0f0f); font: 500 12px "Roboto", "Arial", sans-serif; text-align: left; cursor: pointer; }
+.lomb-hsw small { display: block; font-size: 11px; font-weight: 400; color: var(--yt-spec-text-secondary, #606060); }
+.lomb-hsw i { font-style: normal; } .lomb-hsw-name { display: block; line-height: 18px; }
+.lomb-hsw-dot { position: absolute; right: 7px; top: 50%; width: 22px; height: 12px; margin-top: -6px; border-radius: 6px; background: #909090; }
+.lomb-hsw-dot::after { content: ""; position: absolute; top: 2px; left: 2px; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+.lomb-hsw[aria-checked="true"] { border-color: #1a73e8; }
+.lomb-hsw[aria-checked="true"] .lomb-hsw-dot { background: #1a73e8; }
+.lomb-hsw[aria-checked="true"] .lomb-hsw-dot::after { left: 12px; }
+.lomb-hn-word { background: rgba(255, 204, 0, 0.45); border-radius: 3px; padding: 0 3px; margin-left: -3px; }
+.lomb-hn-m { color: #2563eb; } .lomb-hn-f { color: #dc2626; } .lomb-hn-n { color: #15803d; }
+.lomb-hn-verb { text-decoration: underline 2px; text-underline-offset: 3px; }
 
 /* v0.27.1 (Dan): expressions are no longer marked in the lines (no underline, no orange background or hover): too
    distracting. They are still found: a word's box offers "Part of: <expression> →", and an expression opened from there

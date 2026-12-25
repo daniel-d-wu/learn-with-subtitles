@@ -64,10 +64,11 @@ function showLevel() {
   const lv = LombMyLevel.myLevelFor(lang), offering = !settings.askLang && !asking && !!settings.askHunt;
   const mode = LombSuggest.modeOf(settings);
   for (const m of LombSuggest.MODES) $('mode' + m[0].toUpperCase() + m.slice(1)).checked = mode === m;
-  $('modeHunt').disabled = !lv && mode !== 'hunt';
-  $('modeHuntRow').classList.toggle('off', !lv);
-  $('huntInfo').textContent = lv ? '' : t('pop.huntNoLevel');
-  $('huntInfo').hidden = !!lv;
+  // What Hunt marks (since v0.45.0), for the language of the level row. Only Word Hunter needs a level.
+  $('hunts').hidden = mode !== 'hunt';
+  document.querySelector('.hunt-sample').hidden = mode === 'hunt';        // the switches show it themselves
+  $('hunts').setAttribute('aria-label', t('hunt.which'));
+  $('hunts').innerHTML = LombSuggest.huntRows(settings, lang, lv).map(h => `<label><span><b>${h.name}</b><small>${esc(h.line)}</small></span><input type="checkbox" class="toggle" data-hunt="${h.id}"${h.on ? ' checked' : ''}></label>`).join('');
   $('askHunt').hidden = !offering;
   if (offering) $('levelRow').hidden = true;
 }
@@ -82,6 +83,7 @@ $('askLevelBtns').onclick = e => {
 // settings.mode replaces settings.hunt (an old Hunt switch on arrives as Hunt, off as Standard: LombSuggest.modeOf).
 const setMode = (m, more) => setOpts(Object.assign(LombSuggest.modeSettings(m), { hunt: undefined }, more));
 $('huntRow').onchange = e => { if (e.target.name === 'mode' && e.target.checked) setMode(e.target.value); };
+$('hunts').onchange = e => { const id = e.target.dataset.hunt; if (id) setOpts({ hunts: LombSuggest.withHunt(settings, levelLang().lang, id, e.target.checked) }).then(() => { const b = $('hunts').querySelector(`[data-hunt="${id}"]`); if (b) b.focus(); }); };
 $('askHuntYes').onclick = () => setMode('hunt', { askHunt: false });
 $('askHuntNo').onclick = () => setOpts({ askHunt: false });
 $('askLevelSkip').onclick = () => setOpt('askLevel', false);
@@ -149,7 +151,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   const now = area === 'local' && changes.settings && changes.settings.newValue;
   if (!now) return;
   const lang = now.nativeLang && now.nativeLang !== settings.nativeLang, colors = LombColors.themeOf(now) !== LombColors.themeOf(settings);
-  const level = JSON.stringify([now.myLevel, now.askLevel, LombSuggest.modeOf(now), now.askHunt]) !== JSON.stringify([settings.myLevel, settings.askLevel, LombSuggest.modeOf(settings), settings.askHunt]);
+  const level = JSON.stringify([now.myLevel, now.askLevel, LombSuggest.modeOf(now), now.askHunt, now.hunts]) !== JSON.stringify([settings.myLevel, settings.askLevel, LombSuggest.modeOf(settings), settings.askHunt, settings.hunts]);
   if (lang || colors || level) settings = now;
   if (lang) showTexts(); else { if (colors) showColors(); if (level) showOpts(); }
 });

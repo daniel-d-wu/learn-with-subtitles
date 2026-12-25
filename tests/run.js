@@ -1,5 +1,6 @@
 import verbPairs from "./verb-pairs.js";
 import reflexive from "./reflexive.js";
+import hunt from "./hunt.js";
 import { setup } from "./fixture.js";
 import { sleep } from "./chrome.js";
 import reports from "./reports.js";
@@ -25,6 +26,7 @@ if (
 }
 areas.verbs = verbPairs;
 areas.reflexive = reflexive;
+areas.hunt = hunt;
 areas.subtitles = subtitles;
 areas.translate = translate;
 areas.news = news;

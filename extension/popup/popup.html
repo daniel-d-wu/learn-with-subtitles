@@ -49,7 +49,13 @@
   .mode-opt.off { color: #9a9a9a; cursor: default; }
   .chill-note { margin: -2px 0 8px; font-size: 12px; color: #606060; font-style: italic; }
   .hunt-sample { background: rgba(255, 204, 0, 0.45); border-radius: 3px; padding: 0 3px; margin-left: 4px; font-size: 12px; color: inherit; }
-  .hunt .info { margin: 0; }
+  .hunts { margin: 0 0 8px 22px; }
+  .hunts label { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 3px 0; cursor: pointer; }
+  .hunts small { display: block; color: #606060; font-size: 12px; }
+  .hunts i { font-style: normal; } .hunts b { display: block; font-weight: 500; line-height: 20px; }
+  .lomb-hn-word { background: rgba(255, 204, 0, 0.45); border-radius: 3px; padding: 0 3px; margin-left: -3px; }
+  .lomb-hn-m { color: #2563eb; } .lomb-hn-f { color: #dc2626; } .lomb-hn-n { color: #15803d; }
+  .lomb-hn-verb { text-decoration: underline 2px; text-underline-offset: 3px; }
   input.toggle { appearance: none; flex: none; width: 38px; height: 22px; margin: 0; border-radius: 11px; background: #bbb; position: relative; cursor: pointer; transition: background .15s; }
   input.toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .15s; }
   input.toggle:checked { background: #1a73e8; } input.toggle:checked::after { left: 19px; }
@@ -113,11 +119,11 @@
       <b id="modeTitle" data-i18n="pop.mode"></b>
       <label class="mode-opt" id="modeHuntRow"><input type="radio" name="mode" value="hunt" id="modeHunt">
         <span><b data-i18n="pop.modeHunt"></b> <mark class="hunt-sample" data-i18n="pop.huntSample"></mark><small data-i18n="pop.modeHuntLine"></small></span></label>
+      <div class="hunts" id="hunts" role="group" hidden></div>
       <label class="mode-opt"><input type="radio" name="mode" value="standard" id="modeStandard">
         <span><b data-i18n="pop.modeStandard"></b><small data-i18n="pop.modeStandardLine"></small></span></label>
       <label class="mode-opt"><input type="radio" name="mode" value="chill" id="modeChill">
         <span><b data-i18n="pop.modeChill"></b><small data-i18n="pop.modeChillLine"></small></span></label>
-      <p class="info" id="huntInfo" hidden></p>
     </div>
     <p class="chill-note" id="chillNote" data-i18n="pop.chillOff" hidden></p>
     <label class="sw"><span data-i18n="pop.overlay"></span> <input type="checkbox" class="toggle" id="optOverlay"></label>

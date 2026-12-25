@@ -100,8 +100,8 @@
       if (i === p || NO_VERB.has(x)) continue;
       if (/^\p{Lu}/u.test(tokens[i][0]) && i > first) continue;                                     // a noun
       // "verändert", "interessiert" are adjectives too: verbs only at the end of the clause ("…, was sich verändert hat"), right before
-      // the pronoun ("Warum verändert sich …?") or first ("Rasiert er sich …").
-      const verbs = (await D.verbs(tokens[i][0])).filter(v => !v.adj || i === last || HELPERS.has(words[i + 1]) || i === p - 1 || i === first && NOMINATIVE.has(words[i + 1]));
+      // the pronoun ("Warum verändert sich …?") or first ("Rasiert er sich …"), or right before ich ("Dann rege ich mich auf").
+      const verbs = (await D.verbs(tokens[i][0])).filter(v => !v.adj || i === last || HELPERS.has(words[i + 1]) || i === p - 1 || i === first && NOMINATIVE.has(words[i + 1]) || x.endsWith('e') && words[i + 1] === 'ich');
       if (verbs.length) found.push({ i, verbs, forms: new Set(verbs.map(v => v.form)) });
     }
     // A participle without haben, sein or werden describes something: "Ich fühle mich angegriffen".
@@ -190,7 +190,7 @@
       }
       if (words[p] === 'se') own = own.filter(v => (object ? SE_OBJECT : SE).has(v.base));
       const hits = [];
-      own = own.filter(v => !GENERAL.has(v.base) && !(v.base === 'ir' && words[place] === 'ves'));      // "te ves bien": verse
+      own = own.filter(v => !GENERAL.has(v.base) && !(v.base === 'ir' && /^ves?$/.test(words[place])));      // "te ves bien", "se te ve bien": verse
       for (const v of own) { const verb = await D.withSe(v.base); if (verb) hits.push({ v, verb }); }
       if (!hits.length) return null;
       const { v, verb } = hits.sort((a, b) => (a.v.base === 'ir' ? -1 : b.v.base === 'ir' ? 1 : (a.v.rank || 0) - (b.v.rank || 0)))[0];

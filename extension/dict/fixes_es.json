@@ -32,5 +32,6 @@
     "dado": "verb",
     "solo": "adverb"
   },
-  "hide": {}
+  "hide": {},
+  "needsSelf": {"a":["aburrir","acercar","acordar","acostar","acostumbrar","alegrar","alejar","apuntar","arrepentir","asegurar","asustar","atrever","burlar","cansar","casar","comportar","concentrar","convertir","dedicar","desmayar","despedir","detener","dirigir","divertir","dormir","emborrachar","emocionar","enamorar","enfadar","enfrentar","enojar","enterar","equivocar","esforzar","fijar","graduar","hacer","ir","jubilar","levantar","llamar","marchar","meter","mudar","negar","ocupar","parecer","poner","portar","preocupar","probar","quedar","quejar","referir","rendir","resfriar","sentar","sentir","suicidar","tratar","volver"]}
 }

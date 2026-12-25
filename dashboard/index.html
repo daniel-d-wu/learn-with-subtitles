@@ -489,7 +489,7 @@
       const next = t(!on ? 'd.sortUp' : dir > 0 ? 'd.sortDown' : 'd.sortBack');
       return `<th data-k="${k}" class="${c || ''}${on ? ' sorted' : ''}${newest ? ' newest' : ''}"${on ? ` aria-sort="${dir > 0 ? 'ascending' : 'descending'}"` : ''}>` +
         `<button title="${esc(next)}">${esc(t(l))}<i>${on ? (dir > 0 ? '↑' : '↓') : newest ? '↓' : '↕'}</i></button></th>`;
-    }).join('') + (flagCol(tab) ? `<th class="act" aria-label="${esc(t('box.report'))}"></th>` : '') + (tab !== 'words' && canEdit ? '<th class="act"></th>' : '') + '</tr>';
+    }).join('') + (tab !== 'words' && canEdit ? '<th class="act"></th>' : '') + '</tr>';
   }
 
   function rowsWords() {
@@ -565,14 +565,14 @@
       head.innerHTML = head2;
       const r = rowsWords(), ex = examCol();
       body.innerHTML = r.length ? r.slice(0, V.shown).map((w, i) => `<tr>
-        <td class="w">${LombSaved.nounHtml(w.display, wordNoun(w), true)}${knownTag(w)}${LombSaved.formNoteHtml(LombSaved.formNote(Object.assign({ text: w.display }, wordNoun(w))))}</td>${lv ? levelCell(wordLevel(w), w, w.lower) : ''}${ex ? examCell(wordExam(w)) : ''}
+        <td class="w">${LombSaved.nounHtml(w.display, wordNoun(w), true)}${flagHtml('words', i, w.lang, w.display)}${knownTag(w)}${LombSaved.formNoteHtml(LombSaved.formNote(Object.assign({ text: w.display }, wordNoun(w))))}</td>${lv ? levelCell(wordLevel(w), w, w.lower) : ''}${ex ? examCell(wordExam(w)) : ''}
         <td class="n">${fmt(w.heard)}</td>
         <td class="n">${fmt(w.videos)}</td>
         <td class="date">${esc(showDate(w.first))}</td>
         <td class="date">${esc(showDate(w.last))}</td>
         <td class="n">${w.looked ? fmt(w.looked) : ''}</td>
-        <td class="ex">${highlight(w.example, w.display)}</td>${flagCell('words', i, w.lang, w.display)}</tr>`).join('')
-        : `<tr><td colspan="${7 + (lv ? 1 : 0) + (ex ? 1 : 0) + (canReport ? 1 : 0)}" class="empty">${esc(t('d.noWords'))}</td></tr>`;
+        <td class="ex">${highlight(w.example, w.display)}</td></tr>`).join('')
+        : `<tr><td colspan="${7 + (lv ? 1 : 0) + (ex ? 1 : 0)}" class="empty">${esc(t('d.noWords'))}</td></tr>`;
       $('more').hidden = r.length <= V.shown;
     } else {
       head.innerHTML = head2;
@@ -581,13 +581,13 @@
       $('english').textContent = LombI18n.lang === V.lang ? t('box.onlyEnglish') + '.' : t('box.inEnglish') + (translator === 'missing' ? '. ' + t('box.getMt') + '.' : '');
       $('english').hidden = LombI18n.lang === 'en' || !r.some(s => LombSaved.savedMeaning(s) && !LombSaved.localMeaning(s));
       body.innerHTML = r.length ? r.map((s, i) => `<tr>
-        <td class="w">${LombSaved.nounHtml(s.text, savedNoun(s), true)}${s.not_found ? `<span class="tag miss">${esc(t('d.missing'))}</span>` : ''}${LombSaved.formNoteHtml(LombSaved.formNote(withNoun(s)))}</td>${lv ? levelCell(savedLevel(s), heardWord(s), s.verb || s.text) : ''}${ex ? examCell(savedExam(s)) : ''}
+        <td class="w">${LombSaved.nounHtml(s.text, savedNoun(s), true)}${V.tab === 'phrases' ? '' : flagHtml(V.tab, i, baseLang(s.lang), s.verb || s.text)}${s.not_found ? `<span class="tag miss">${esc(t('d.missing'))}</span>` : ''}${LombSaved.formNoteHtml(LombSaved.formNote(withNoun(s)))}</td>${lv ? levelCell(savedLevel(s), heardWord(s), s.verb || s.text) : ''}${ex ? examCell(savedExam(s)) : ''}
         <td title="${esc(LombSaved.hoverText(s))}">${LombSaved.meaningHtml(s)}</td>
         ${V.tab === 'phrases' ? `<td class="n">${s.save_count > 1 ? fmt(s.save_count) + '×' : '1'}</td>` : ''}
         <td class="date">${esc(showDate(s.saved_on))}</td>
-        <td class="ex">${s.verb ? highlightPieces(s) : highlight(s.cue_text, s.text)}${s.title ? `<br><span class="tag">${esc(s.title)}</span>` : ''}</td>${flagCell(V.tab, i, baseLang(s.lang), s.verb || s.text)}` +
+        <td class="ex">${s.verb ? highlightPieces(s) : highlight(s.cue_text, s.text)}${s.title ? `<br><span class="tag">${esc(s.title)}</span>` : ''}</td>` +
         (canEdit ? `<td class="act"><button class="del" data-del="${i}" title="${esc(t('deleteTip', { text: s.text }))}">✕</button></td>` : '') + `</tr>`).join('')
-        : `<tr><td colspan="${COLS[V.tab].length + (canEdit ? 1 : 0) + (flagCol(V.tab) ? 1 : 0)}" class="empty">${esc(t(V.tab === 'phrases' ? (V.q ? 'd.noPhrases' : 'd.emptyPhrases') : V.level || V.q ? 'd.noSaved' : 'd.emptySaved'))}</td></tr>`;
+        : `<tr><td colspan="${COLS[V.tab].length + (canEdit ? 1 : 0)}" class="empty">${esc(t(V.tab === 'phrases' ? (V.q ? 'd.noPhrases' : 'd.emptyPhrases') : V.level || V.q ? 'd.noSaved' : 'd.emptySaved'))}</td></tr>`;
       $('more').hidden = true;
     }
   }
@@ -634,7 +634,7 @@
     const noun = wordNoun({ lang: v.lang, lower: w.word.toLowerCase(), display: w.word, inside: true });
     const at = Math.max(0, Math.floor(w.s - 2));
     return `<div class="sug-card" data-word="${esc(w.word)}">
-      <div class="sug-top"><span class="sug-word">${LombSaved.nounHtml(w.word, noun, true)}</span>${LombLevels.badge(w.level, undefined, true)}${examLangs.has(v.lang) ? examTag(examAt(w.level)) : ''}${flagHtml('suggested', vi + ':' + wi, v.lang, w.word)}</div>
+      <div class="sug-top"><span class="sug-word">${LombSaved.nounHtml(w.word, noun, true)}${flagHtml('suggested', vi + ':' + wi, v.lang, w.word)}</span>${LombLevels.badge(w.level, undefined, true)}${examLangs.has(v.lang) ? examTag(examAt(w.level)) : ''}</div>
       <div class="sug-mean${sugMeaning.has(meanKey(v.lang, w.word, w.line)) ? '' : ' wait'}" data-v="${vi}" data-w="${wi}">${sugMean(w, v.lang)}</div>
       <div class="sug-line">${highlight(w.line, w.form)}${EXAMPLE ? '' : ` <a href="${esc(LombSuggest.linkOf(v.vid, w.s))}" target="_blank" rel="noopener">▶ ${esc(t('d.sugWatch', { time: clock(at) }))}</a>`}</div>` +
       (canAnswer ? `<div class="sug-btns"><button class="btn save" data-ans="save" data-v="${vi}" data-w="${wi}">${esc(t('d.sugSave'))}</button>` +
@@ -696,10 +696,8 @@
     const on = flagged().has(flagKey(lang, word)) || justFlagged.has(flagKey(lang, word));
     return `<button class="flag${on ? ' on' : ''}" data-flag="${esc(where)}" data-i="${esc(idx)}" title="${esc(t(on ? 'box.unreport' : 'box.report'))}" aria-label="${esc(t(on ? 'box.unreport' : 'box.report'))}">⚑</button>`;
   }
-  // In the tables the flag has its own column near the end of the row. Flags are always about one word, so Saved phrases has none
-  // (a phrase can be a whole subtitle line; since v0.40.0).
-  const flagCol = tab => canReport && tab !== 'phrases';
-  const flagCell = (where, ...a) => flagCol(where) ? `<td class="act">${flagHtml(where, ...a)}</td>` : '';
+  // It stands right after the word, in the tables and on the cards (since v0.45.1; before, in a column at the end that could be off to
+  // the right). Flags are always about one word, so Saved phrases has none (a phrase can be a whole subtitle line; since v0.40.0).
   const wordAt = (line, word) => { const k = LombHeard.wordKey(word), i = LombHeard.words(String(line || '')).findIndex(x => LombHeard.wordKey(x) === k); return i >= 0 ? i : null; };
   // The report for a flag: what that row or card showed.
   function reportOf(where, idx) {

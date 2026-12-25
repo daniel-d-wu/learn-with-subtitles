@@ -12,8 +12,8 @@
   const set = s => new Set(s.split(' '));
 
   // ---------- German ----------
-  const SUBJECT = { mich: 'ich', mir: 'ich', dich: 'du', dir: 'du', uns: 'wir', euch: 'ihr' };       // sich fits every other subject
-  const KIND = { mich: 'a', dich: 'a', mir: 'd', dir: 'd' };
+  const SUBJECT = { __proto__: null, mich: 'ich', mir: 'ich', dich: 'du', dir: 'du', uns: 'wir', euch: 'ihr' };       // sich fits every other subject
+  const KIND = { __proto__: null, mich: 'a', dich: 'a', mir: 'd', dir: 'd' };
   const NOMINATIVE = set('ich du er wir ihr man wer');                                             // sie, es and das can be objects too
   // Forms of haben, sein, werden and the modals: the pronoun belongs to the main verb ("Ich muss mich beeilen").
   const HELPERS = set('habe hab hast hat haben habt hatte hattest hatten hattet hätte hättest hätten hättet gehabt bin bist ist sind seid war warst waren wart ' +

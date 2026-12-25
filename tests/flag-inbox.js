@@ -189,7 +189,7 @@ export default async function flags(
     })`,
   );
   const d = await tab("https://daniel-d-wu.github.io/learn-with-subtitles/");
-  await until(d, "!!document.querySelector('#tbl td.act .flag')", 8000);
+  await until(d, "!!document.querySelector('#tbl td.w .flag')", 8000);
   // A word that was not flagged on the video; found by its text, because the table is drawn anew.
   const ROW = (w) =>
     `[...document.querySelectorAll('#tbl tbody tr')].find(r=>r.querySelector('td.ex mark')?.textContent===${
@@ -198,7 +198,7 @@ export default async function flags(
   const word = await d.ev(
     "[...document.querySelectorAll('#tbl tbody tr')].find(r=>r.querySelector('td.ex mark')&&!r.querySelector('.flag').classList.contains('on')).querySelector('td.ex mark').textContent",
   );
-  const FLAG = ROW(word) + ".querySelector('td.act .flag')";
+  const FLAG = ROW(word) + ".querySelector('td.w .flag')";
   // With wide fonts (Linux, Spanish headings) the table scrolls sideways and the flag is outside the window: scroll to it first.
   const clickFlag = async () => {
     await d.ev(FLAG + ".scrollIntoView({block:'center',inline:'nearest'})");

@@ -571,7 +571,7 @@
       const words = new Set();
       for (const c of S.cues) for (const x of LombHeard.tokens(c.t)) { const k = baseKey(x.word, x.noun); if (!baseOf.has(k)) words.add(k); }
       const some = [...words].slice(0, WORDS_AT_ONCE);
-      if (some.length) askMark({ type: 'bases', words: some }, r => { for (const k of some) baseOf.set(k, (r.bases || {})[k] || k.replace(/#n$/, '')); if (some.length === words.size) paintHunt(); });
+      if (some.length) askMark({ type: 'bases', words: some }, r => { for (const k of some) baseOf.set(k, r.bases && Object.hasOwn(r.bases, k) && r.bases[k] || k.replace(/#n$/, '')); if (some.length === words.size) paintHunt(); });
     }
   }
   const baseKey = (word, noun) => clean(word).toLowerCase() + (S.audio === 'de' && noun === true ? '#n' : '');

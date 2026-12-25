@@ -95,10 +95,13 @@ export async function start(prof, installed = true, folder = "extension") {
       }
       if (m.method === "Target.attachedToTarget") {
         const { sessionId, targetInfo: t } = m.params;
-        send("Runtime.enable", {}, sessionId);
+        // Nobody waits for these two. A page that closes right away never answers, and that must not stop the whole run.
+        // If a test needs the page, its own request still times out and fails the test.
+        const gone = (e) => logs.push("no answer: " + e.message + " " + t.url);
+        send("Runtime.enable", {}, sessionId).catch(gone);
         logs.push("target " + t.type + " " + t.url);
 
-        send("Runtime.runIfWaitingForDebugger", {}, sessionId);
+        send("Runtime.runIfWaitingForDebugger", {}, sessionId).catch(gone);
       }
     };
     await send("Target.setAutoAttach", {

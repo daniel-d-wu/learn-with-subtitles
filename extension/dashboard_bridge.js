@@ -163,6 +163,25 @@
     }
     post({ __lomb: 'bases', lang, words: todo, bases: out.bases, verbs: out.verbs });
   }
+  // The filter Pattern (since v0.48.0): what each of these videos has, the kept ones at once, then the others as they are worked out.
+  // tracks: [[id, number of lines, fetched_at]] -> { __lomb: 'patterns', lang, items: [{ id, hits }], done, total }
+  let patternRun = 0;
+  async function patterns(lang, tracks) {
+    if (!LombMyLevel.canLearn(lang) || !Array.isArray(tracks)) return;
+    const run = ++patternRun, todo = tracks.filter(x => Array.isArray(x) && typeof x[0] === 'string' && x[0].length <= 200), total = todo.length;
+    const kept = await chrome.storage.local.get(todo.map(x => 'p:' + x[0])), items = [], missing = [];
+    for (const [id, n, f] of todo) {
+      const r = kept['p:' + id];
+      if (r && r.v === LombMarks.PATTERNS && r.n === n && r.f === (f || null)) items.push({ id, hits: r.hits }); else missing.push(id);
+    }
+    let done = items.length;
+    post({ __lomb: 'patterns', lang, items, done, total });
+    for (let i = 0; i < missing.length && run === patternRun; i += 4) {
+      const got = await Promise.all(missing.slice(i, i + 4).map(async id => { const r = await ask({ type: 'patterns', id }); return { id, hits: (r && r.rec && r.rec.hits) || [] }; }));
+      done += got.length;
+      post({ __lomb: 'patterns', lang, items: got, done, total });
+    }
+  }
   // Words shown on the page for the first time (the "shown" count per step).
   const seen = (lang, words) => serial(async () => {
     if (!LombMyLevel.canLearn(lang) || !words || typeof words !== 'object') return;
@@ -269,6 +288,7 @@
     else if (m.__lomb === 'setLang') setLang(m.lang);
     else if (m.__lomb === 'marks') marks(m.lang, m.lines);
     else if (m.__lomb === 'bases') bases(m.lang, m.words);
+    else if (m.__lomb === 'patterns') patterns(m.lang, m.tracks);
     else if (m.__lomb === 'setLevel') setLevel(m.lang, m.level);
     else if (m.__lomb === 'meanings') meanings(m.lang, m.words);
     else if (m.__lomb === 'seen') seen(m.lang, m.words);

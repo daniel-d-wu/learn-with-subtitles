@@ -58,5 +58,17 @@ for (const lang of ['en', 'de', 'es']) {
 }
 LombI18n.setLang('en');
 is('without a level Word Hunter says so', S.huntRows({}, 'de', null).map(x => x.line), ['Pick your level', 'The gender of the noun', 'The pieces of a verb', 'Words you saved']);
+// The filter Pattern on My Words (since v0.48.0): "a" accusative, "d" dative after a preposition, "s" split, "r" reflexive.
+const patterns = async (lang, line) => { const w = LombHeard.words(line); return (await marks.patterns(lang, line, false)).map(([k, b, at]) => k + ' ' + b + ': ' + at.map(i => w[i]).join(' ')).join('; '); };
+for (const [line, want] of [
+  ['Er legt das Buch auf den Tisch.', 'a tisch: auf den Tisch'], ['Das Buch liegt auf dem Tisch.', 'd tisch: auf dem Tisch'],
+  ['Wir gehen in den Garten.', 'a garten: in den Garten'], ['Wir wohnen in den Bergen.', 'd berg: in den Bergen'], ['Er sitzt in den neuen Autos.', 'd auto: in den Autos'],
+  ['Sie fährt mit der kleinen Schwester.', 'd schwester: mit der Schwester'], ['Das ist für die Kinder.', 'a kind: für die Kinder'], ['Er wartet in einem Haus.', 'd haus: in einem Haus'],
+  ['Er ist im Haus.', 'd haus: im Haus'], ['Wir gehen ins Kino.', 'a kino: ins Kino'], ['Ich komme mit Freunden.', 'd freund: mit Freunden'],
+  ['Sie ruft in der Pause an.', 's anrufen: ruft an; d pause: in der Pause'], ['Er zieht sich schnell um.', 'rs sich umziehen: zieht sich um'], ['Sie hat sich umgezogen.', 'r sich umziehen: sich umgezogen'],
+  // Not sure, or no preposition: nothing.
+  ['Ich denke an den Studenten.', ''], ['Das Haus, in dem Kinder spielen.', ''], ['Er kommt, um den Koffer zu packen.', ''], ['Sie bleibt, um Freunde einzuladen.', ''],
+  ['Was für ein Buch ist das?', ''], ['Was ist das für eine Frage?', ''], ['Er wartet, bis die Kinder schlafen.', ''], ['Er sieht aus wie Papier.', ''], ['Er hat den Wagen gesehen.', '']]) is('pattern: ' + line, await patterns('de', line), want);
+is('pattern, Spanish', await patterns('es', 'Me acuerdo de ti.'), 'r acordarse: Me acuerdo');
 console.log(`${ok} ok, ${bad} failed`);
 if (bad) Deno.exit(1);

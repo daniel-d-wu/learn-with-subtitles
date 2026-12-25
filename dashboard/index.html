@@ -71,6 +71,7 @@
         <button type="button" id="removeLang" hidden></button>
       </div>
       <select id="level" data-i18n-title="d.levelTip"></select>
+      <select id="pattern" hidden></select>
       <input type="search" id="q" data-i18n-placeholder="d.search">
       <label class="chk" id="f-wrap"><input type="checkbox" id="f-looked"> <span data-i18n="d.fLooked"></span></label>
       <label class="chk" id="f-wrap2"><input type="checkbox" id="f-saved"> <span data-i18n="d.fSaved"></span></label>
@@ -80,6 +81,7 @@
     </div>
 
     <p class="note" id="english" hidden></p>
+    <p class="note" id="patNote" role="status" hidden></p>
     <div class="wrap" id="tblWrap"><table id="tbl"><thead></thead><tbody></tbody></table></div>
     <div id="sug" hidden></div>
     <div class="rep-ask" id="repAsk" role="dialog" hidden><b id="repAskText"></b><div class="rep-why" id="repWhy"></div><textarea id="repNote" maxlength="1000"></textarea>
@@ -384,7 +386,7 @@
   let canRemoveLanguage = false;
   let canEdit = false;              // live data from an extension that can delete saved items
   // sorts: per tab, the column (k) and direction (1 up, -1 down); k = null is the normal order, newest first.
-  const V = { tab: 'words', lang: null, q: '', looked: false, saved: false, shown: PAGE, level: '',
+  const V = { tab: 'words', lang: null, q: '', looked: false, saved: false, shown: PAGE, level: '', pattern: '',
     sorts: { words: { k: null, dir: 0 }, saved: { k: null, dir: 0 }, phrases: { k: null, dir: 0 } }, sugVideos: SUG_PAGE };
 
   // ---------- compute ----------
@@ -411,11 +413,12 @@
     }
     // Each line counts once a day, if half of it played with the sound on (extension/core/heard.js). `shown` also counts
     // muted lines; a word that was only shown, never heard, is not listed.
-    const shownOnly = new Map();
-    for (const { day, lang, last: x, lines } of LombHeard.perDay(exps, tracks)) {
+    const shownOnly = new Map(), heardLines = new Map();          // heardLines: language -> every line heard, once a day
+    for (const { day, lang, last: x, track, lines } of LombHeard.perDay(exps, tracks)) {
       const at = x.t_end || x.t_start || day;                                  // to put the latest viewing first
-      for (const { cue: [s, , text], heard, rule } of lines) {
-        const t = String(text || ''), ref = heard ? { text: t, s, at, x } : null;       // one object for each line and day
+      for (const { cue: [s, , text], i, heard, rule } of lines) {
+        const t = String(text || ''), ref = heard ? { text: t, s, at, x, track, i } : null;       // one object for each line and day
+        if (ref) (heardLines.get(lang) || heardLines.set(lang, []).get(lang)).push(ref);
         if (!heard) { for (const [raw] of t.matchAll(WORD)) { const key = lang + '|' + LombHeard.wordKey(raw); shownOnly.set(key, (shownOnly.get(key) || 0) + 1); } continue; }
         for (const hit of t.matchAll(WORD)) {
           const raw = hit[0];
@@ -459,7 +462,7 @@
     for (const w of list) count[w.lang] = (count[w.lang] || 0) + 1;
     for (const s of items) count[baseLang(s.lang)] = count[baseLang(s.lang)] || 0;
     const langs = Object.keys(count).sort((a, b) => !a - !b || count[b] - count[a]);     // "Unknown" last
-    return { list, byKey: words, saved: items.sort((a, b) => String(b.last_saved).localeCompare(String(a.last_saved))), stats, langs, exps, tracks };
+    return { list, byKey: words, saved: items.sort((a, b) => String(b.last_saved).localeCompare(String(a.last_saved))), stats, langs, exps, tracks, heardLines };
   }
 
   // ---------- render ----------
@@ -618,11 +621,12 @@
   // Which word a row is about.
   const isNoun = f => V.lang === 'de' ? !!(f && f.gender) : null;
   function rowWord(r) {
+    if (r.pat) return { base: r.base, form: r.base, noun: r.noun };
     if (V.tab === 'words') return { base: null, form: r.lower, noun: r.display === r.lower ? (V.lang === 'de' ? false : null) : r.inside && V.lang === 'de' ? true : null };
     const n = savedNoun(r), base = r.verb ? r.base : (n && n.noun_base) || r.base;
     return { base: base ? String(base).toLowerCase() : null, form: LombSaved.savedForm(r.text), noun: r.verb ? false : isNoun(n) };
   }
-  const rowId = r => V.tab === 'words' ? r.key : LombSaved.keyOf(r);
+  const rowId = r => r.pat ? 'p|' + r.pat + '|' + r.key : V.tab === 'words' ? r.key : LombSaved.keyOf(r);
   const savedBase = s => String(s.verb ? s.base : (savedNoun(s) || {}).noun_base || s.base || baseIn(V.lang, LombSaved.savedForm(s.text), isNoun(savedNoun(s)))).toLowerCase();
   // Everything about the opened word, or null while its base words or marks are on their way.
   let famMemo = null;
@@ -737,6 +741,86 @@
   const openRow = (r, cols) => V.tab !== 'phrases' && isOpen(r) ? `<tr class="fam"><td colspan="${cols}"><div>${famHtml(r)}</div></td></tr>` : '';
   const rowAttrs = r => V.tab === 'phrases' ? '' : ` class="opens${isOpen(r) ? ' open' : ''}" data-id="${esc(rowId(r))}"`;
 
+  // ---------- the filter Pattern (bring-together.md, part C, since v0.48.0) ----------
+  // What each video has of a pattern is worked out once by the extension and kept there (p:<track>, core/marks.js patterns): the page gets
+  // [line number, kinds, base, word indexes] per video and counts only the lines that were heard. The example words bring theirs along.
+  const PATTERNS = { de: ['r', 's', 'a', 'd'], es: ['r'] }, IN = { im: 'in', ins: 'in', am: 'an', ans: 'an', vom: 'von', beim: 'bei', zum: 'zu', zur: 'zu', aufs: 'auf', 'fürs': 'für', durchs: 'durch', ums: 'um', 'übers': 'über' };
+  const patHits = new Map(), exHits = new Map();                                          // "youtube:…:de:asr" -> line number -> hits; the example: text -> hits
+  let patProgress = null, patAsked = null, patMemo = null;
+  const patternOn = () => V.pattern && (V.tab === 'words' || V.tab === 'saved');
+  const trackId = tr => [tr.content_id, tr.lang, tr.kind].join(':');
+  const canPattern = () => (EXAMPLE || hasExtension && live) && Object.hasOwn(PATTERNS, V.lang);
+  function showPatterns() {
+    const list = canPattern() ? PATTERNS[V.lang] : [];
+    if (!list.includes(V.pattern)) V.pattern = '';
+    const names = { r: t('pat.r'), s: t('pat.s'), a: t('pat.a'), d: t('pat.d') };
+    $('pattern').hidden = !list.length || V.tab !== 'words' && V.tab !== 'saved';
+    $('pattern').title = t('pat.label'); $('pattern').setAttribute('aria-label', t('pat.label'));
+    $('pattern').innerHTML = [['', t('pat.all')], ...list.map(p => [p, names[p]])].map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('');
+    $('pattern').value = V.pattern;
+  }
+  function askPatterns() {
+    if (EXAMPLE || patAsked && patAsked.D === D && patAsked.lang === V.lang) return;
+    patAsked = { D, lang: V.lang };
+    const tracks = new Map();
+    for (const l of D.heardLines.get(V.lang) || []) if (l.track && !tracks.has(l.track)) tracks.set(l.track, [trackId(l.track), l.track.cues.length, l.track.fetched_at || null]);
+    patProgress = { done: 0, total: tracks.size };
+    tell({ __lomb: 'patterns', lang: V.lang, tracks: [...tracks.values()] });
+  }
+  function gotPatterns(m) {
+    for (const { id, hits } of Array.isArray(m.items) ? m.items : []) {
+      const by = new Map();
+      for (const [i, ...h] of hits || []) (by.get(i) || by.set(i, []).get(i)).push(h);
+      patHits.set(id, by);
+    }
+    if (m.lang === V.lang) patProgress = { done: m.done, total: m.total };
+  }
+  // The rows of a pattern: the saved ones first, then the ones that were only heard, the most often heard first.
+  function rowsPattern() {
+    const kind = V.pattern, key = [D, V.lang, kind, patHits.size, patProgress && patProgress.done, levels, genders[V.lang], baseMap.size];
+    if (!patMemo || !patMemo.key.every((x, i) => x === key[i])) {
+      const noun = kind === 'a' || kind === 'd', rows = new Map(), ids = new Map();
+      for (const l of D.heardLines.get(V.lang) || []) {
+        let by = null;                                                                    // the id of a track is put together only once
+        if (!EXAMPLE && l.track) { by = ids.get(l.track); if (by === undefined) ids.set(l.track, by = patHits.get(trackId(l.track)) || null); if (!by) continue; }
+        for (const [kinds, base, at] of (EXAMPLE ? exHits.get(l.text) : by && by.get(l.i)) || []) {
+          if (!kinds.includes(kind)) continue;
+          const words = LombHeard.words(l.text), first = String(words[at[0]] || '').toLowerCase(), k = noun ? (IN[first] || first) + ' ' + base : base;
+          const text = noun ? at.map((i, n) => n < at.length - 1 ? words[i].toLowerCase() : words[i]).join(' ') : base;
+          const r = rows.get(k) || rows.set(k, { pat: kind, key: k, base, noun: noun ? true : V.lang === 'de' ? false : null, texts: new Map(), n: 0, line: null }).get(k);
+          r.n++; r.texts.set(text, (r.texts.get(text) || 0) + 1);
+          if (!r.line || l.at > r.line.at || l.at === r.line.at && l.s >= r.line.s) r.line = Object.assign({}, l, { hits: at });
+        }
+      }
+      const saved = savedOf('saved'), mine = new Set(saved.map(s => savedBase(s) + (isNoun(savedNoun(s)) ? '#n' : '')));
+      for (const r of rows.values()) { r.saved = mine.has(r.base + (noun ? '#n' : '')); r.text = [...r.texts].sort((a, b) => b[1] - a[1])[0][0]; }
+      // Saved, but never heard in a video that counts: with the line it was saved from.
+      if (!noun) for (const s of saved) {
+        const base = s.verb ? String(s.base || '').toLowerCase() : '', last = String((s.words || []).slice(-1)[0] || '').toLowerCase();
+        if (!base || rows.has(base) || !(kind === 'r' ? base !== LombFamily.plain(base) : V.lang === 'de' && (s.words || []).length > 1 && LombFamily.plain(base).startsWith(last))) continue;
+        const o = (s.occurrences || []).slice(-1)[0] || {};
+        rows.set(base, { pat: kind, key: base, base, noun: V.lang === 'de' ? false : null, text: base, n: 0, saved: true, line: { text: String(o.cue_text || ''), at: String(o.t || ''), s: o.vt, vid: o.vid, hits: o.at || null, x: { title: o.title, content_id: o.content_id } } });
+      }
+      const out = [...rows.values()].sort((a, b) => b.saved - a.saved || b.n - a.n || String(b.line.at).localeCompare(String(a.line.at)));
+      patMemo = { key, out };
+    }
+    const q = V.q.trim().toLowerCase();
+    return patMemo.out.filter(r => (V.tab === 'words' || r.saved) && (!q || r.text.toLowerCase().includes(q)) && (!V.level || levelOk(patLevel(r))));
+  }
+  const patLevel = r => levelOf(r.noun ? r.base : LombFamily.plain(r.base), !!r.noun);           // only for the rows shown, or with the level filter on: slow for thousands
+  function drawPattern(head, body) {
+    askPatterns();
+    const lv = hasLevels(), cols = 3 + (lv ? 1 : 0), rows = rowsPattern(), shown = rows.slice(0, V.shown), busy = patProgress && patProgress.done < patProgress.total;
+    head.innerHTML = '<tr>' + [t('d.cWord'), lv && t('d.cLevel'), t('d.cHeard'), t('d.cExample')].filter(Boolean).map((x, i) => `<th${i === cols - 2 ? ' class="n"' : ''}>${esc(x)}</th>`).join('') + '</tr>';
+    const part = r => V.tab === 'words' && (r === shown[0] || r.saved !== shown[shown.indexOf(r) - 1].saved) ? `<tr class="part"><th colspan="${cols}" scope="colgroup">${esc(t(r.saved ? 'pat.saved' : 'pat.heard'))}</th></tr>` : '';
+    body.innerHTML = shown.map(r => `${part(r)}<tr${rowAttrs(r)}><td class="w">${inLevel(patLevel(r), esc(r.text))}${openBtn(r)}</td>${lv ? levelCell(patLevel(r), null, r.base) : ''}
+        <td class="n">${r.n ? fmt(r.n) : ''}</td><td class="ex">${famLine(r.line, r.text)}</td></tr>${openRow(r, cols)}`).join('') ||
+      `<tr><td colspan="${cols}" class="empty">${esc(busy ? '…' : t(V.q || V.level ? 'd.noWords' : 'pat.none'))}</td></tr>`;
+    $('more').hidden = rows.length <= V.shown;
+    $('patNote').hidden = !busy;
+    if (busy) $('patNote').textContent = t('pat.wait', { done: fmt(patProgress.done), total: fmt(patProgress.total) });
+  }
+
   // If a list cannot be drawn, say so: never leave the other tab's rows under this tab's name.
   function render() {
     const at = document.activeElement, row = at && at.closest && at.closest('#tbl tbody tr'), was = row && at.matches('[data-open],[data-fam-more],[data-fam-base]') && V.open;
@@ -761,6 +845,8 @@
     $('t-phrases').textContent = fmt(savedOf('phrases').length);
     for (const t of TABS) $('tab-' + t).classList.toggle('on', V.tab === t);
     const sugTab = V.tab === 'suggested';
+    showPatterns();
+    $('patNote').hidden = true; $('csv').hidden = patternOn();                             // the CSV is about words, not patterns
     $('tblWrap').hidden = sugTab; $('sug').hidden = !sugTab; $('q').hidden = sugTab;
     if (V.tab !== 'phrases') askExams();
     if (sugTab) {
@@ -775,6 +861,7 @@
 
     $('english').hidden = true;
     const head = document.querySelector('#tbl thead'), body = document.querySelector('#tbl tbody');
+    if (patternOn()) { for (const id of ['reset', 'f-wrap', 'f-wrap2']) $(id).hidden = true; drawPattern(head, body); return; }
     const lv = hasLevels() && V.tab !== 'phrases';
     const head2 = headHtml(V.tab, lv);
     if (V.tab === 'words') {
@@ -1088,6 +1175,7 @@
   for (const t of TABS) $('tab-' + t).onclick = () => { V.tab = t; V.shown = PAGE; V.sugVideos = SUG_PAGE; render(); };
   $('lang').onchange = $('statLang').onchange = e => { V.lang = e.target.value; langSet = true; keep('lomb-learning', V.lang); V.shown = PAGE; V.sugVideos = SUG_PAGE; showTexts(); };
   $('level').onchange = e => { V.level = e.target.value; V.shown = PAGE; render(); };
+  $('pattern').onchange = e => { V.pattern = e.target.value; V.open = null; V.shown = PAGE; render(); };
   $('q').oninput = e => { V.q = e.target.value; V.shown = PAGE; render(); };
   $('f-looked').onchange = e => { V.looked = e.target.checked; V.shown = PAGE; render(); };
   $('f-saved').onchange = e => { V.saved = e.target.checked; V.shown = PAGE; render(); };
@@ -1173,6 +1261,7 @@
       if (Array.isArray(e.data.lines) && Array.isArray(e.data.marks)) { gotMarks(e.data.lang, e.data.lines, e.data.marks); if (D && e.data.lang === V.lang) render(); }
       return;
     }
+    if (e.data.__lomb === 'patterns') { gotPatterns(e.data); if (D && patternOn()) render(); return; }
     if (e.data.__lomb === 'bases') {
       if (Array.isArray(e.data.words) && e.data.bases) { gotBases(e.data.lang, e.data.words, e.data.bases, e.data.verbs); if (D && V.open) render(); }
       return;
@@ -1223,6 +1312,7 @@
     if (!x) { $('sub').textContent = t('d.exError'); return; }
     gotMarks('de', x.marks.map(m => x.lines[m[0]]), x.marks.map(m => ({ g: m[1], v: m[2], p: m[3] })));
     gotBases('de', Object.keys(x.bases), x.bases, null);
+    for (const m of x.marks) if (m[4]) exHits.set(x.lines[m[0]], m[4]);
     gotMeanings('de', x.meanings.map(([word, line, en, de, es]) => ({ word, line: x.lines[line],
       fields: { short_gloss: en, meanings: { de: { short: de, src: 'dict' }, es: { short: es, src: 'dict' } } } })));
     show(LombExample.moved(x.records, x.newest, new Date()), null);

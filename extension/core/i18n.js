@@ -68,6 +68,17 @@
     'show': ['Show', 'Anzeigen', 'Mostrar'],
     'show.level': ['My level', 'Meine Stufe', 'Mi nivel'],
     'show.verb': ['Verbs', 'Verben', 'Verbos'],
+    // My Words: the filter Pattern (since v0.48.0)
+    'pat.label': ['Pattern', 'Muster', 'Patrón'],
+    'pat.all': ['All patterns', 'Alle Muster', 'Todos los patrones'],
+    'pat.r': ['Reflexive verbs', 'Reflexive Verben', 'Verbos reflexivos'],
+    'pat.s': ['Split verbs', 'Trennbare Verben', 'Verbos separables'],
+    'pat.a': ['Accusative after a preposition', 'Akkusativ nach Präposition', 'Acusativo tras preposición'],
+    'pat.d': ['Dative after a preposition', 'Dativ nach Präposition', 'Dativo tras preposición'],
+    'pat.saved': ['Saved', 'Gespeichert', 'Guardadas'],
+    'pat.heard': ['Heard, not saved', 'Gehört, nicht gespeichert', 'Oídas, no guardadas'],
+    'pat.none': ['None yet. They show up here when you hear them.', 'Noch keine. Sie erscheinen hier, sobald du sie hörst.', 'Aún no hay. Aparecerán aquí cuando las oigas.'],
+    'pat.wait': ['Looking through your videos: {done} of {total}', 'Deine Videos werden durchsucht: {done} von {total}', 'Buscando en tus vídeos: {done} de {total}'],
     // My Words: a word opens (since v0.47.0)
     'open.show': ['Show all forms of “{text}”', 'Alle Formen von „{text}“ zeigen', 'Ver todas las formas de «{text}»'],
     'open.wait': ['Looking through your lines…', 'Deine Zeilen werden durchsucht …', 'Buscando en tus líneas…'],

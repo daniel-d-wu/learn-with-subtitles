@@ -55,7 +55,7 @@
   const langOf = (x, tr) => base(x.audio_lang || (tr && (tr.audio_lang || tr.lang)) || x.track_lang);
 
   // All viewings of one video on one day, taken together -> [{ day, lang, content_id, last, lines }]
-  //   last = the latest of the viewings, lines = [{ cue: [start, end, text], heard, shown, rule }] (only lines that were shown)
+  //   last = the latest of the viewings, track = the subtitles used, lines = [{ cue: [start, end, text], i: its number, heard, shown, rule }] (only lines that were shown)
   function perDay(exps, tracks) {
     const groups = new Map();
     for (const x of exps) {
@@ -73,13 +73,13 @@
         else { const muted = x.play_s > 0 && x.muted_s >= MUTED_PART * x.play_s; for (const r of x.ranges || []) { any.push(r); if (!muted) old.push(r); } }
       }
       const uSound = union(sound), uAny = union(any), uOld = union(old), lines = [];
-      for (const cue of d.track ? d.track.cues : []) {
+      for (const [i, cue] of (d.track ? d.track.cues : []).entries()) {
         const [s, e] = cue;
         if (!(covered(uAny, s, e) > 0)) continue;
         const now = covered(uSound, s, e) >= PART * (e - s) - EPS && covered(uSound, s, e) > 0, before = !now && covered(uOld, s, e) > 0;
-        lines.push({ cue, shown: true, heard: now || before, rule: now ? NEW_RULE : before ? OLD_RULE : '' });
+        lines.push({ cue, i, shown: true, heard: now || before, rule: now ? NEW_RULE : before ? OLD_RULE : '' });
       }
-      return { day: d.day, lang: d.lang, content_id: d.content_id, last: d.last, lines };
+      return { day: d.day, lang: d.lang, content_id: d.content_id, last: d.last, track: d.track, lines };
     });
   }
   // The words of a subtitle line, the same everywhere: the YouTube page (overlay, sidebar, lookups), the reading chooser

@@ -65,6 +65,8 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 td.w { font-weight: 600; white-space: nowrap; }
 td.ex { color: var(--muted); max-width: 420px; }
 /* a word opens (since v0.47.0) */
+tr.part th { background: none; color: var(--muted); font-size: 12px; padding-top: 14px; text-align: left; position: static; }
+td.ex > a { color: inherit; text-decoration: none; } td.ex > a:hover, td.ex > a:focus-visible { text-decoration: underline; }
 tr.opens { cursor: pointer; } tr.opens:hover td { background: var(--hover, rgba(127,127,127,.06)); } tr.open td { border-bottom: 0; }
 .opener { margin-left: 4px; padding: 4px; border: 0; background: none; color: var(--muted); cursor: pointer; line-height: 1; border-radius: 4px; vertical-align: middle; }
 .opener::before { content: ''; display: block; width: 6px; height: 6px; margin: 1px 3px 1px 1px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); } .open .opener::before { transform: rotate(45deg); }

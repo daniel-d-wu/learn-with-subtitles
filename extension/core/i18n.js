@@ -75,6 +75,7 @@
     'pat.s': ['Split verbs', 'Trennbare Verben', 'Verbos separables'],
     'pat.a': ['Accusative after a preposition', 'Akkusativ nach Präposition', 'Acusativo tras preposición'],
     'pat.d': ['Dative after a preposition', 'Dativ nach Präposition', 'Dativo tras preposición'],
+    'pat.p': ['Verbs with a preposition', 'Verben mit Präposition', 'Verbos con preposición'],
     'pat.saved': ['Saved', 'Gespeichert', 'Guardadas'],
     'pat.heard': ['Heard, not saved', 'Gehört, nicht gespeichert', 'Oídas, no guardadas'],
     'pat.none': ['None yet. They show up here when you hear them.', 'Noch keine. Sie erscheinen hier, sobald du sie hörst.', 'Aún no hay. Aparecerán aquí cuando las oigas.'],
@@ -260,6 +261,9 @@
       'Exportado: {views} vídeos vistos, {tracks} pistas de subtítulos, {lookups} consultas y {saved} palabras/frases guardadas.'],
 
     // ---------- word box, hover bubble ----------
+    'box.needs': ['Needs: {list}', 'Braucht: {list}', 'Necesita: {list}'],
+    'case.a': ['accusative', 'Akkusativ', 'acusativo'],
+    'case.d': ['dative', 'Dativ', 'dativo'],
     'box.unreal': ['not real', 'nicht wirklich so', 'no es real'],
     'box.looking': ['Looking up…', 'Wird nachgeschlagen …', 'Buscando…'],
     'box.partOf': ['Part of: {title}', 'Teil von: {title}', 'Parte de: {title}'],

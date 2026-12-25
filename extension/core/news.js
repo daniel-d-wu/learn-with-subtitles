@@ -9,6 +9,14 @@
 (function (g) {
   'use strict';
   const ENTRIES = [
+    { id: 'verb-preposition', since: '0.50.0', langs: ['de'], text: {
+      en: 'Point at a verb like “warten”: the box now says which preposition it needs, “auf + accusative”.',
+      de: 'Zeig auf ein Verb wie „warten“: Das Fenster sagt jetzt, welche Präposition es braucht.',
+      es: 'Señala un verbo como «warten»: el cuadro dice ahora qué preposición necesita, «auf + acusativo».' } },
+    { id: 'verb-preposition-es', since: '0.50.0', langs: ['es'], text: {
+      en: 'Point at a verb like “soñar”: the box now says which preposition it needs, “con”.',
+      de: 'Zeig auf ein Verb wie „soñar“: Das Fenster sagt jetzt, welche Präposition es braucht: „con“.',
+      es: 'Señala un verbo como «soñar»: el cuadro dice ahora qué preposición necesita, «con».' } },
     { id: 'werden-box', since: '0.49.0', langs: ['de'], text: {
       en: 'Point at “wird” or “würde”: the box now says what it does in this sentence, like “will do” or “would buy”.',
       de: 'Zeig auf „wird“ oder „würde“: Das Fenster sagt jetzt, was das Wort in diesem Satz tut.',

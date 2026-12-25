@@ -25,6 +25,9 @@ the English meanings above, cut to the first few and shortened, and references b
 replaced by definitions written by hand (`tools/definitions_overrides.json`). Built by `tools/build_definitions.js`. Credit: the
 contributors of each edition.
 
+`preps_de.json` and `preps_es.json` (here and in `dashboard/data/`, the preposition a verb needs) are read from the same Wiktionary data by
+`tools/build_preps.js`, with corrections by hand in `fixes_de.json` and `fixes_es.json`, under the same license.
+
 `dashboard/data/genders_de.json` and `genders_es.json` (the gender of common nouns) are made from the same Wiktionary data, under
 the same license. They are limited to the 100,000 most frequent words of the wordfreq list (Robyn Speer,
 https://github.com/rspeer/wordfreq).

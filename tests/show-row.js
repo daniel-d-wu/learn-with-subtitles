@@ -81,7 +81,7 @@ export default async function showRow(
   // Suggested words: my level marks nothing there. Spanish: el la.
   await d.ev("(()=>{const x=document.getElementById('lang');x.value='es';x.dispatchEvent(new Event('change',{bubbles:true}))})()");
   await is("el la for Spanish", "document.querySelector('#show label:nth-child(2)').textContent.trim()", "el la");
-  await is("Spanish verb", words("agua", "td.ex", ".mk-v"), "Me acuerdo");
+  await is("Spanish verb", words("agua", "td.ex", ".mk-v"), "Me acuerdo del");
   await click("gender");
   await is("Spanish gender", words("agua", "td.ex", ".lomb-g-f"), "agua");
   await d.ev("document.getElementById('tab-suggested').click()");

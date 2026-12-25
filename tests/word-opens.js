@@ -109,7 +109,7 @@ export default async function wordOpens(
   await pick("lang", "es");
   await open("acuerdo");
   await is("acordarse", FORMS, "me acuerdo 1");
-  await is("acordarse, grammar", GRAM, "acordarse Reflexive: acordarse");
+  await is("acordarse, grammar", GRAM, "acordarse Needs: de · Reflexive: acordarse");
   await open("soñé");
   await is("soñar", FORMS, "soñé 1");
   await open("mano");

@@ -897,7 +897,8 @@
 
   // Each surface owns its marks. Scope by rendered cue and token index, never
   // by spelling (the same particle can occur twice in different roles).
-  const lit = res => res.here && res.here.pair.length > 1 ? res.here : res.uses?.[0];           // wird … machen, or the verb's own pieces
+  // wird … machen, warte … auf, or the verb's own pieces
+  const lit = res => res.here && res.here.pair.length > 1 ? res.here : res.needs && res.needs.pair ? res.needs : res.uses?.[0];
   function markVerbPair(owner, use) {
     for (const el of owner.marks || []) el.classList.remove('lomb-verb-pair');
     owner.marks = [];
@@ -1404,10 +1405,12 @@
   // Then the word's tier (1 … 5, or Rare), and under it what it is a form of.
   // What wird, würde, haría … do in this line (core/helpers.js): "will do", "would buy (not real)".
   const hereHtml = res => !res.here ? '' : `<div class="lomb-here">${esc(res.here.text)}${res.here.unreal ? ` <span>(${esc(tr('box.unreal'))})</span>` : ''}</div>`;
+  // "Needs: auf + accusative" (core/preps.js)
+  const needsHtml = res => !res.needs ? '' : `<div class="lomb-needs">${esc(LombPreps.text(res.needs.list))}</div>`;
   const headWord = (word, res) => {
     const pair = res.uses?.[0]?.pair ? res.uses[0] : null;
     return `<div class="lomb-tip-word">${LombSaved.nounHtml(pair ? pairName(pair) : word, res.uses && nounOf(res.uses[0]), true)}${LombLevels.badge(huntMark(word, res.level), undefined, true)}${LombLevels.examBadge(res.level)}</div>` + hereHtml(res) +
-    (pair ? '' : LombSaved.formNoteHtml(sharedNote(res)));
+    (pair ? '' : LombSaved.formNoteHtml(sharedNote(res))) + needsHtml(res);
   };
   const stopCards = LombLevels.hoverCards(document, () => document.documentElement.hasAttribute('dark'));            // the card shown when hovering over a level badge
   const pageOf = res => res.uses ? (res.uses[0].base || res.term) : (res.useLemma ? res.lemma : res.term);

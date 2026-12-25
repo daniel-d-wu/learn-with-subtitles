@@ -2,7 +2,7 @@
 // Fetches dictionary entries from English Wiktionary for the hover dictionary and the expression (idiom) list.
 // Only builds Wiktionary URLs itself (never fetches an arbitrary URL from a page).
 
-importScripts('core/i18n.js', 'core/heard.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/reflexive.js', 'core/dict.js', 'core/reading.js', 'core/marks.js', 'core/helpers.js', 'core/levels.js', 'core/meanings.js', 'core/my_level.js', 'core/suggest.js', 'core/reports.js', 'core/flag_send.js', 'core/exam.js', 'core/translate_one.js', 'core/news.js');
+importScripts('core/i18n.js', 'core/heard.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/reflexive.js', 'core/preps.js', 'core/dict.js', 'core/reading.js', 'core/marks.js', 'core/helpers.js', 'core/levels.js', 'core/meanings.js', 'core/my_level.js', 'core/suggest.js', 'core/reports.js', 'core/flag_send.js', 'core/exam.js', 'core/translate_one.js', 'core/news.js');
 
 // Offline dictionary (dict/<lang>/, see core/dict.js): files shipped inside the extension, read on demand.
 const dict = LombDict.create(path => fetch(chrome.runtime.getURL('dict/' + path)).then(r => {
@@ -50,9 +50,22 @@ async function answer(lang, word, line, ctx = {}) {
   const wait = p => Promise.race([p, new Promise(done => setTimeout(() => done(null), 700))]);
   const here = out.found && await helpers.here(lang, word, line, ctx.at, ctx.continues, to, u => wait(meanings.ofUse(lang, to, u))).catch(() => null);
   if (here) out.here = here;
+  const needs = out.found && await needsOf(lang, line, ctx, out.uses[0]).catch(() => null);
+  if (needs) out.needs = needs;
   const tag = exam && out.level ? exam.tagOf(out.level.look) : null;
   if (tag) out.level.exam = tag;
   return out;
+}
+
+// "Needs: auf + accusative" (core/preps.js): the preposition the verb has in this line, else the ones it always needs. pair = the pieces
+// of the verb and its preposition in this line. Only when a verb is pointed at.
+async function needsOf(lang, line, ctx, use) {
+  if (lang !== 'de' && lang !== 'es') return null;
+  const hits = Number.isInteger(ctx.at) ? (await marks.preps(lang, line, ctx.continues)).filter(p => p.at.includes(ctx.at) && p.i !== ctx.at) : [];
+  if (hits.length) return { list: hits.map(p => [p.prep, p.kase]), pair: hits.length === 1 ? hits[0].at : null };
+  if (!use || use.pos !== 'verb') return null;
+  const base = String(use.base || use.word || '').toLowerCase(), list = LombPreps.needs(await dict.prepsOf(lang, (use.self ? use.self + ' ' : '') + base));
+  return list.length ? { list, pair: null } : null;
 }
 
 // ---------- meanings in the user's language (core/meanings.js) ----------
@@ -280,7 +293,7 @@ async function patternsOf(id) {
   const rec = { rec: 'patterns', v: LombMarks.PATTERNS, lang, n: track.cues.length, f: track.fetched_at || null, hits: [] };
   for (let i = 0; i < track.cues.length; i += 50) {
     const some = track.cues.slice(i, i + 50).map(c => String(c[2] || ''));
-    const got = await Promise.all(some.map(t => t && t.length <= 2000 ? marks.patterns(lang, t, lang === 'de' && !/[.,;:!?…]["”“»«]?\s*$/.test(t)) : []));
+    const got = await Promise.all(some.map(t => t && t.length <= 2000 ? marks.patterns(lang, t, !/[.,;:!?…]["”“»«]?\s*$/.test(t)) : []));
     got.forEach((hits, n) => { for (const h of hits) rec.hits.push([i + n, ...h]); });
   }
   await chrome.storage.local.set({ ['p:' + id]: rec });

@@ -9,6 +9,10 @@
 (function (g) {
   'use strict';
   const ENTRIES = [
+    { id: 'my-words-sidebar', since: '0.52.0', langs: ['de', 'es'], text: {
+      en: 'My Words has a new look: your lists are on the left, and one button filters by several levels at once.',
+      de: 'Meine Wörter sieht neu aus: Deine Listen stehen links, und ein Knopf filtert nach mehreren Stufen.',
+      es: 'Mis palabras estrena diseño: tus listas están a la izquierda y un botón filtra por varios niveles.' } },
     { id: 'verb-preposition', since: '0.50.0', langs: ['de'], text: {
       en: 'Point at a verb like “warten”: the box now says which preposition it needs, “auf + accusative”.',
       de: 'Zeig auf ein Verb wie „warten“: Das Fenster sagt jetzt, welche Präposition es braucht.',

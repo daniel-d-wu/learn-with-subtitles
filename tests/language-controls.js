@@ -55,7 +55,7 @@ export default async function languages(
   await choose("de");
   await until(d, "!!document.querySelector('#tbl .lomb-lv')");
   console.log(
-    await ev("document.querySelector('header').innerText.slice(0,350)"),
+    await ev("document.querySelector('#pageHead').innerText.slice(0,350)"),
     await ev("document.querySelector('#tbl .lomb-lv')?.innerText"),
   );
   assert.match(
@@ -116,6 +116,8 @@ export default async function languages(
     await ev("document.querySelector('#filterBtn').click()");
   }
   await resize(1180);
+  await ev("location.hash='settings'");
+  await until(d, "!document.querySelector('#pageSettings').hidden");
   const read = () => pop.ev("chrome.storage.local.get(null)");
   await choose("ar");
   await shot("remove");

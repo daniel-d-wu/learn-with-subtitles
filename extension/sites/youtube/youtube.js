@@ -552,12 +552,22 @@
   const lineKey = i => S.cues[i] ? (continuesAt(i) ? '+' : '-') + S.cues[i].t : '';
   const LINES_AT_ONCE = 60, WORDS_AT_ONCE = 500;
   const askMark = (msg, done) => {
-    const vid = S.vid, lang = S.audio, end = r => { asking = false; if (r && S.vid === vid && S.audio === lang) { done(r); askMarks(); } };
+    const vid = S.vid, lang = S.audio, end = r => {
+      asking = false;
+      if (S.vid !== vid || S.audio !== lang) askMarks();      // another video by now: its lines had to wait for this answer
+      else if (r) { done(r); askMarks(); }
+    };
     asking = true;
     try { chrome.runtime.sendMessage(Object.assign({ lang }, msg), r => end(chrome.runtime.lastError ? null : r)); } catch (e) { end(null); }
   };
+  // Another video or language in the same tab: nothing found for the last one counts, and the stars follow the new language's words.
+  function freshMarks() {
+    if (marksVid === S.vid + S.audio) return;
+    marksVid = S.vid + S.audio; marksOf = new Map(); baseOf = new Map(); starMemo = new Map(); savedSet = null;
+  }
   function askMarks() {
-    if (marksVid !== S.vid + S.audio) { marksVid = S.vid + S.audio; marksOf = new Map(); baseOf = new Map(); }
+    freshMarks();
+    if (hunts('saved') && !savedAsked) refreshSaved();           // without the sidebar, nothing else loads the saved words
     if (asking || !S.cues.length || !['gender', 'verb', 'saved'].some(hunts)) return;
     const here = Math.max(0, S.curIdx - 5), order = [...S.cues.keys()].sort((a, b) => (a < here) - (b < here) || a - b), keys = [];
     for (const i of order) { const k = lineKey(i); if (!marksOf.has(k) && !keys.includes(k)) { keys.push(k); if (keys.length === LINES_AT_ONCE) break; } }
@@ -612,6 +622,7 @@
   // The marks of one word on the page: a tint, the color of its letters, an underline, a star.
   const MARKS = ['lomb-hunt', 'lomb-hg-m', 'lomb-hg-f', 'lomb-hg-n', 'lomb-hg-x', 'lomb-hv', 'lomb-hs'];
   function markWord(w, i, on = { gender: hunts('gender'), verb: hunts('verb'), saved: hunts('saved') }) {
+    freshMarks();
     const wi = Number(w.dataset.wi), m = S.cues[i] ? marksOf.get(lineKey(i)) : null, want = new Set();
     if (huntGroup(w.textContent, NOUN[w.dataset.n])) want.add('lomb-hunt');
     if (on.gender && m && m.g.has(wi)) want.add('lomb-hg-' + m.g.get(wi));
@@ -2574,8 +2585,9 @@
   // A row saved from several lines expands to list them all.
   let savedItems = [];                  // [{ key, rec }]  key = storage key(s) to delete
   const savedOpen = new Set();          // expanded rows
-  let gendersAsked = false;
+  let gendersAsked = false, savedAsked = false;
   async function refreshSaved() {
+    savedAsked = true;
     const all = await chrome.storage.local.get(null);
     const entries = Object.entries(all).filter(([k, v]) => k.startsWith('s:') && v);
     // Nouns saved before v0.13 have no gender yet, compounds saved before v0.15 no parts, and words may have no meaning in the user's language: let the background add them (once per page load). The list
@@ -2645,7 +2657,7 @@
   }
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local' || !Object.keys(changes).some(k => k.startsWith('s:'))) return;
-    if (panel) refreshSaved();
+    if (panel || savedAsked) refreshSaved();
     // Keep open Save buttons in step (e.g. saved in the overlay while the sidebar card is open).
     if (hover.tip && hover.save) syncSaveBtn(hover.tip.querySelector('[data-save]'), hover.save);
     if (panelSel && S.sel && S.selRes) syncSaveBtn(panelSel.querySelector('[data-sel="save"]'), selSave());

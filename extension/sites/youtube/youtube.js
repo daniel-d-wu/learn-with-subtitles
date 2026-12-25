@@ -1954,6 +1954,9 @@
     // Click a word or an underlined expression = definition + Save; click the time = jump there.
     // A word inside an expression opens the word; the expression is a "Part of" link away.
     panelList.addEventListener('click', e => {
+      const t = e.target.closest('[data-tr]'), again = e.target.closest('[data-tr-again]');
+      if (t) { toggleTr(Number(t.dataset.tr)); return; }
+      if (again) { const s = S.sent && S.sent[Number(again.dataset.trAgain)]; if (s) askTr(s); return; }
       const w = e.target.closest('.lomb-sw') || e.target.closest('.lomb-ex');
       if (w && e.shiftKey && w.classList.contains('lomb-sw')) { toggleSpick(w); return; }   // phrase picking
       if (w) { selectItem(w); return; }
@@ -1965,7 +1968,13 @@
     });
     // Shift-click normally extends the browser's text selection (a blue band across the transcript).
     // Stop that on words only, so picking a phrase marks just the picked words.
+    // The translate buttons: Enter and Space press them and don't reach YouTube. A mouse click leaves the focus where it was,
+    // so that Space still pauses the video afterwards.
+    for (const type of ['keydown', 'keyup', 'keypress']) panelList.addEventListener(type, e => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.lomb-tr-btn, .lomb-tr')) e.stopPropagation();
+    });
     panelList.addEventListener('mousedown', e => {
+      if (e.target.closest('.lomb-tr-btn, .lomb-tr button')) e.preventDefault();
       if (e.shiftKey && e.target.closest('.lomb-sw')) { e.preventDefault(); clearTextSelection(); }
     });
     // Hover an expression or a word in the sidebar = definition, without pausing.
@@ -2503,6 +2512,75 @@
     if (panelSel && S.sel && S.selRes) syncSaveBtn(panelSel.querySelector('[data-sel="save"]'), selSave());
   });
 
+  // ---------- translate one sentence (since v0.42.0) ----------
+  // A button on every row; the translation appears under the last row of its sentence, only after a click. Kept in memory for this
+  // tab only: never in saved words, flags or the export, never on the video, and not used to choose word meanings.
+  const shownTr = new Map();   // key of a sentence -> { open, busy, text, error }
+  // The sentence of each line: { text, first, last }. Rows of one long sentence share `whole` (core/sentences.js); the same
+  // sentence said twice in a row is two sentences.
+  function sentencesOf(cues) {
+    const out = [], bare = t => t.replace(/\s+/g, '');
+    for (let i = 0; i < cues.length; i++) {
+      const whole = cues[i].whole, one = { text: whole || cues[i].t, first: i, last: i };
+      out[i] = one;
+      for (let seen = bare(cues[i].t); whole && cues[i + 1] && cues[i + 1].whole === whole && seen.length < bare(whole).length;) {
+        out[++i] = one; one.last = i; seen += bare(cues[i].t);
+      }
+    }
+    return out;
+  }
+  const trKey = s => [S.vid, S.audio, settings.nativeLang, S.cues[s.first].s, s.text].join('|');
+  const TR_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12.9 15l-2.5-2.5c1.7-1.9 3-4.1 3.7-6.5H17V4h-7V2H8v2H1v2h11.2c-.7 1.9-1.7 3.8-3.2 5.4C8 10.300 7.300 9.200 6.700 8h-2c.7 1.600 1.700 3.200 3 4.600L2.600 17.600 4 19l5-5 3.100 3.100.8-2.100zM18.500 10h-2L12 22h2l1.100-3h4.800l1.100 3h2l-4.500-12zm-2.600 7l1.600-4.300 1.600 4.300h-3.200z"/></svg>';
+  function trButton(i) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'lomb-tr-btn'; b.dataset.tr = i;
+    b.title = tr('side.translate'); b.setAttribute('aria-label', b.title); b.setAttribute('aria-expanded', 'false');
+    b.innerHTML = TR_ICON;
+    return b;
+  }
+  // Draw (or take away) the translation of one sentence. Everything from outside goes in as plain text.
+  function drawTr(s) {
+    const st = shownTr.get(trKey(s)), open = !!(st && st.open), lastRow = panelRows[s.last];
+    if (!lastRow) return;
+    for (let i = s.first; i <= s.last; i++) { const b = panelRows[i].querySelector('.lomb-tr-btn'); if (b) b.setAttribute('aria-expanded', String(open)); }
+    let box = lastRow.nextElementSibling;
+    if (!box || !box.classList.contains('lomb-tr')) box = null;
+    if (!open) { if (box) box.remove(); return; }
+    if (!box) { box = document.createElement('div'); box.className = 'lomb-tr'; box.setAttribute('role', 'status'); lastRow.after(box); }
+    box.textContent = ''; box.classList.toggle('busy', !!st.busy);
+    box.title = st.text ? tr('box.machine') : '';
+    if (!st.error) { box.lang = st.text ? settings.nativeLang : ''; box.textContent = st.text || tr('box.translating'); return; }
+    const again = document.createElement('button'), link = document.createElement('a'), what = document.createElement('span');
+    what.textContent = tr('side.noTranslation');
+    again.type = 'button'; again.className = 'lomb-icon'; again.dataset.trAgain = s.last; again.textContent = tr('side.tryAgain');
+    link.className = 'lomb-icon'; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = tr('side.google');
+    link.href = LombTranslate.google(S.audio, settings.nativeLang, s.text);
+    box.append(what, again, link);
+  }
+  function askTr(s) {
+    const key = trKey(s), st = { open: true, busy: true };
+    shownTr.set(key, st);
+    drawTr(s);
+    const done = r => {
+      st.busy = false;
+      if (r && r.text) st.text = r.text; else st.error = true;
+      // The list may be a new one by now (another video or language): draw only where this sentence still is.
+      const now = (S.sent || []).find(x => S.cues[x.first] && trKey(x) === key);
+      if (now) drawTr(now);
+    };
+    try {
+      chrome.runtime.sendMessage({ type: 'translateOne', from: S.audio, to: settings.nativeLang, text: s.text }, r => done(chrome.runtime.lastError ? null : r));
+    } catch (e) { done(null); }        // Lomb was updated: this copy has lost the extension
+  }
+  function toggleTr(i) {
+    const s = S.sent && S.sent[i];
+    if (!s) return;
+    const st = shownTr.get(trKey(s));
+    if (!st || (st.error && !st.open)) { askTr(s); return; }
+    st.open = !st.open;
+    drawTr(s);
+  }
+
   function renderPanelList() {
     renderPanelHeader();
     if (!panelList) return;
@@ -2510,6 +2588,8 @@
     panelRows = [];
     S.curIdx = -1;
     const frag = document.createDocumentFragment();
+    S.sent = sentencesOf(S.cues);
+    const canTr = LombTranslate.pair(S.audio, settings.nativeLang);
     S.cues.forEach((c, i) => {
       const row = document.createElement('div');
       row.className = 'lomb-row' + (S.seen.has(i) ? ' seen' : '');
@@ -2545,10 +2625,12 @@
       }
       if (last < c.t.length) tx.append(c.t.slice(last));
       row.append(tm, tx);
+      if (canTr && LombTranslate.worth(S.sent[i].text)) row.append(trButton(i));
       frag.appendChild(row);
       panelRows.push(row);
     });
     panelList.appendChild(frag);
+    if (canTr) for (const s of new Set(S.sent)) if (shownTr.has(trKey(s))) drawTr(s);
     markSpicked();
     applyTab();
   }

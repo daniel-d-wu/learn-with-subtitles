@@ -363,3 +363,24 @@ html[dark] .lomb-panel .lomb-g-note { color: #aaa; }
   box-shadow: inset 0 -2px 0 #75dfff;
   border-radius: 3px;
 }
+
+/* Translate one sentence (since v0.42.0). The button always has its place, so no text moves when it shows. */
+.lomb-tr-btn {
+  flex: 0 0 auto; align-self: flex-start; margin-left: auto; padding: 1px 3px; border: 0; border-radius: 6px; background: transparent;
+  color: var(--yt-spec-text-secondary, #606060); line-height: 0; cursor: pointer; opacity: 0;
+}
+.lomb-row:hover .lomb-tr-btn, .lomb-row.cur .lomb-tr-btn, .lomb-tr-btn:focus-visible, .lomb-tr-btn[aria-expanded="true"] { opacity: 1; }
+.lomb-tr-btn:hover, .lomb-tr-btn[aria-expanded="true"] { color: #1a73e8; }
+html[dark] .lomb-panel :is(.lomb-tr-btn:hover, .lomb-tr-btn[aria-expanded="true"]) { color: #8ab4f8; }
+.lomb-tr-btn:focus-visible { outline: 2px solid #1a73e8; }
+@media (hover: none) { .lomb-tr-btn { opacity: 1; } }
+.lomb-tr { padding: 0 32px 6px 50px; font-size: 12px; line-height: 1.35; color: var(--yt-spec-text-secondary, #606060); overflow-wrap: anywhere; }
+.lomb-tr.busy::before {
+  content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; vertical-align: -1px; border-radius: 50%;
+  border: 2px solid currentColor; border-top-color: transparent; animation: lomb-turn 0.8s linear infinite;
+}
+@keyframes lomb-turn { to { transform: rotate(360deg); } }
+.lomb-tr span { margin-right: 10px; }
+.lomb-tr .lomb-icon { display: inline-block; text-decoration: none; color: #1a73e8; padding: 1px 0; margin-right: 10px; border: 0; }
+.lomb-tr .lomb-icon:hover { text-decoration: underline; }
+html[dark] .lomb-panel .lomb-tr .lomb-icon { color: #8ab4f8; }

@@ -87,7 +87,7 @@
   }
 
   // ---------- the word in its line ----------
-  const REFLEXIVE = { me: '1s', te: '2s', se: '3', nos: '1p', os: '2p' };
+  const REFLEXIVE = { __proto__: null, me: '1s', te: '2s', se: '3', nos: '1p', os: '2p' };
   const BEFORE_VERB = new Set('me te se nos os le les lo no yo tú él ella ellos ellas usted ustedes nosotros nosotras vosotros'.split(' '));
   const ARTICLES = { m: new Set('el un del al este ese aquel los unos estos esos nuestro buen gran'.split(' ')), f: new Set('la una esta esa aquella las unas estas esas nuestra'.split(' ')) };
   // The word before `word` in its line (nothing but a space between them), lower case, or ''.

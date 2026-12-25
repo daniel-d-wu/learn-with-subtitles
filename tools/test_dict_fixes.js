@@ -52,6 +52,12 @@ for (const [word, line, pos, want] of [['cara', 'La falda es muy cara.', 'adject
   ['solo', 'Solo quiero dormir.', 'adverb', 'only'], ['cuenta', '¿Nos trae la cuenta, por favor?', 'noun', 'bill'], ['cuenta', 'Mi abuela me cuenta historias.', 'verb', 'tell'], ['bajo', 'Mi hermano es muy bajo.', 'adjective', 'short']]) {
   const u = await first(word, line, DS, 'es'); check(`${word} (${line}) is a ${pos}: ${want}`, u && u.pos === pos && u.gloss.includes(want), u && u.pos + ' ' + u.gloss);
 }
+// Words that every JavaScript object also knows (qa's finding, since v0.45.1)
+for (const [w, line, want] of [['constructor', 'El constructor trabaja mucho.', 'constructor'], ['valueOf', 'valueOf', null], ['toString', 'toString', null], ['__proto__', '__proto__', null]]) {
+  let got = null, error = ''; try { const r = await DS.lookup('es', w, line, false, 5); got = r && r.uses && r.uses[0] ? r.uses[0].gloss : null; } catch (e) { error = e.message; }
+  check(`Spanish "${w}": ${want || 'nothing, and no error'}`, !error && (want ? String(got).includes(want) : !got), error || got);
+}
+check('German "constructor": no error', !(await D.lookup('de', 'constructor', 'constructor', false, 5).then(() => null, e => e)));
 const fs = await file('fixes_es.json');
 for (const [k, v] of Object.entries(fs.first)) check(`Spanish first "${k}"`, ((await DS.probe('es', k)) || []).some(u => u[1] === v), v);
 for (const k of Object.keys(fs.meanings)) { const [w, pos] = k.split(' '); check(`Spanish meanings "${k}"`, ((await DS.probe('es', w)) || []).some(u => u[0] === w && u[1] === pos && u[2] === fs.meanings[k])); }

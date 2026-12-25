@@ -13,7 +13,7 @@
   const lc = s => s.toLowerCase();
 
   // ---------- German: which genders fit after an article or another determiner ----------
-  const FITS = { der: 'm f pl', die: 'f pl', das: 'n', dem: 'm n', den: 'm pl', des: 'm n', zur: 'f' };
+  const FITS = { __proto__: null, der: 'm f pl', die: 'f pl', das: 'n', dem: 'm n', den: 'm pl', des: 'm n', zur: 'f' };
   for (const w of ['im', 'am', 'vom', 'beim', 'zum']) FITS[w] = 'm n';
   for (const w of ['ins', 'ans', 'aufs', 'fürs', 'durchs', 'ums', 'übers']) FITS[w] = 'n';
   const EIN = { '': 'm n', e: 'f pl', en: 'm pl', em: 'm n', er: 'f pl', es: 'm n' }, DIES = { er: 'm f pl', e: 'f pl', es: 'n', en: 'm pl', em: 'm n' };
@@ -25,7 +25,7 @@
   const PLURAL_LIKE = /(er|en|el|chen|lein|e|s)$/;      // der Lehrer, die Lehrer: many plurals look like the singular
 
   // ---------- Spanish ----------
-  const ES_FITS = { el: 'm', un: 'm', al: 'm', del: 'm', los: 'mp', unos: 'mp', la: 'f', una: 'f', las: 'fp', unas: 'fp' };
+  const ES_FITS = { __proto__: null, el: 'm', un: 'm', al: 'm', del: 'm', los: 'mp', unos: 'mp', la: 'f', una: 'f', las: 'fp', unas: 'fp' };
   const ES_ARTICLE = set('el la los las un una unos unas');
 
   function create(dict, levels = async () => null) {

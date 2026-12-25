@@ -218,22 +218,21 @@ export default async function reports(
   await d.ev("document.getElementById('tab-saved').click()");
   await sleep(400);
   for (
-    const [name, id, last] of [["Saved words", "tab-saved", 2], [
+    const [name, id] of [["Saved words", "tab-saved"], [
       "All words",
       "tab-words",
-      1,
     ]]
   ) {
     await d.ev("document.getElementById('" + id + "').click()");
     await sleep(400);
     const g = JSON.parse(
       await d.ev(
-        "(()=>{const tr=document.querySelector('#tbl tbody tr'),f=tr.querySelector('.flag'),w=document.getElementById('tblWrap').getBoundingClientRect();return JSON.stringify({head:document.querySelectorAll('#tbl thead th').length,cells:tr.cells.length,at:f.closest('td').cellIndex,inWord:!!tr.querySelector('td.w .flag'),seen:f.getBoundingClientRect().right<=w.right})})()",
+        "(()=>{const tr=document.querySelector('#tbl tbody tr'),f=tr.querySelector('.flag'),w=document.getElementById('tblWrap').getBoundingClientRect();return JSON.stringify({head:document.querySelectorAll('#tbl thead th').length,cells:tr.cells.length,inWord:f===tr.querySelector('td.w .flag'),seen:f.getBoundingClientRect().right<=w.right})})()",
       ),
     );
     check(
-      name + ": the flag is in a column at the end: " + JSON.stringify(g),
-      g.head === g.cells && g.at === g.cells - last && !g.inWord && g.seen,
+      name + ": the flag is next to the word: " + JSON.stringify(g),
+      g.head === g.cells && g.inWord && g.seen,
     );
   }
   await d.ev("document.querySelector('#tab-suggested').click()");
@@ -247,7 +246,7 @@ export default async function reports(
   check(
     "Suggested words: one flag per card, about the word",
     await d.ev(
-      "(()=>{const c=[...document.querySelectorAll('.sug-card')];return c.length>0&&c.every(x=>x.querySelectorAll('[data-flag]').length===1&&x.querySelector('.sug-top .flag'))})()",
+      "(()=>{const c=[...document.querySelectorAll('.sug-card')];return c.length>0&&c.every(x=>x.querySelectorAll('[data-flag]').length===1&&x.querySelector('.sug-word .flag'))})()",
     ),
   );
   await c.send("Browser.setDownloadBehavior", {

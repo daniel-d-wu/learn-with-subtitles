@@ -108,9 +108,9 @@ button.tag.known:hover { color: var(--ink); }
 .flag { border: 0; background: none; color: var(--muted); cursor: pointer; font: 13px system-ui, sans-serif; padding: 0 4px; border-radius: 6px; opacity: .55; }
 tr:hover .flag, .sug-card:hover .flag, .flag:focus-visible { opacity: 1; }
 .flag:hover { color: #c5221f; background: var(--bg); } .flag.on { color: #c5221f; opacity: 1; }
-.sug-top .flag { margin-left: auto; }
+.w .flag, .sug-word .flag { margin-left: 2px; vertical-align: 1px; }
 .rep-ask section { border-top: 1px solid var(--line); padding-top: 8px; } .rep-ask p { margin: 4px 0 8px; font-size: 13px; color: var(--muted); }
-th.act, td.act { width: 1%; padding-left: 4px; padding-right: 8px; text-align: center; }     /* the last columns: flag, delete */
+th.act, td.act { width: 1%; padding-left: 4px; padding-right: 8px; text-align: center; }     /* the last column: delete */
 .rep-ask { position: fixed; z-index: 20; width: 320px; padding: 12px; border-radius: 10px; background: var(--card); color: var(--ink);
            border: 1px solid var(--line); box-shadow: 0 6px 24px rgba(0,0,0,.25); display: flex; flex-direction: column; gap: 8px; }
 .rep-ask textarea { font: 13px system-ui, sans-serif; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); resize: vertical; min-height: 54px; }

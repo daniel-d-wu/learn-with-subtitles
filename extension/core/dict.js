@@ -66,7 +66,11 @@
     return '';
   }
 
-  function create(loadJson, levels = async () => null) {
+  // A word like "constructor" must not find what every JavaScript object inherits: the loaded files get no prototype.
+  const bare = o => { if (o && typeof o === 'object' && !Array.isArray(o)) { Object.setPrototypeOf(o, null); for (const k in o) bare(o[k]); } return o; };
+
+  function create(load, levels = async () => null) {
+    const loadJson = path => load(path).then(bare);
     const index = new Map();                   // lang -> Promise(index) | null
     const fixes = new Map();                   // lang -> Promise(our corrections) | null
     const chunks = new Map();                  // "lang/NNN" -> Promise(object), most recently used last

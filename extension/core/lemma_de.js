@@ -12,7 +12,7 @@
   'use strict';
 
   // Spoken / short forms that dictionaries list under another spelling.
-  const SPOKEN = {
+  const SPOKEN = { __proto__: null,
     nich: 'nicht', net: 'nicht', is: 'ist', ham: 'haben', hamma: 'haben', nen: 'einen', ne: 'eine', nem: 'einem',
     ner: 'einer', grad: 'gerade', vielleich: 'vielleicht', jetz: 'jetzt', isses: 'ist es', gehts: 'geht',
   };
@@ -27,7 +27,7 @@
     'aus', 'bei', 'ein', 'zu', 'um', 'da', 'dar',
   ];
   // Colloquial short prefixes and their full forms ("ranhalten" is listed, but "rangucken" may only be "herangucken").
-  const CLIPPED = { ran: 'heran', rein: 'herein', raus: 'heraus', rauf: 'herauf', runter: 'herunter', rüber: 'herüber', rum: 'herum' };
+  const CLIPPED = { __proto__: null, ran: 'heran', rein: 'herein', raus: 'heraus', rauf: 'herauf', runter: 'herunter', rüber: 'herüber', rum: 'herum' };
   // Particles that can stand alone at the end of a clause ("Er kommt heute mit.").
   const PARTICLES = new Set(PREFIXES.filter(p => !['da', 'dar', 'kennen', 'statt', 'teil', 'fertig', 'kaputt', 'frei', 'fest'].includes(p)));
 

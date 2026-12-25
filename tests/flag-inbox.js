@@ -47,7 +47,7 @@ export default async function flags(
   const TIP = "document.querySelector('.lomb-ov .lomb-tip')";
 
   const y = await tab("https://www.youtube.com/watch?v=secretvid");
-  const click = async (sel, page = y) => {
+  const click = async (sel, page = y, modifiers = 0) => {
     const p = Array.isArray(sel) ? sel : await page.ev(
       `(()=>{const x=${sel};if(!x)return null;const r=x.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()`,
     );
@@ -55,6 +55,7 @@ export default async function flags(
     for (const type of ["mouseMoved", "mousePressed", "mouseReleased"]) {
       await c.send("Input.dispatchMouseEvent", {
         type,
+        modifiers,
         x: p[0],
         y: p[1],
         button: type === "mouseMoved" ? "none" : "left",
@@ -180,6 +181,44 @@ export default async function flags(
   await flagWord("Einen");
   await click("document.querySelector('.lomb-ov [data-rep-off]')");
   await sleep(500);
+
+  // A phrase picked with Shift, on the video and in the transcript (since v0.53.0). Its flag stays on this computer.
+  const PICKED = "Flug buchen", SHIFT = 8;
+  const phraseFlags = async () => (await kept()).filter((r) => r.word === PICKED);
+  await click([5, 700]);
+  for (const [where, word, box, attr] of [
+    ["the video", (w) => `[...document.querySelectorAll('.lomb-ov-main .lomb-w')].find(x=>x.textContent==='${w}')`, "document.querySelector('.lomb-pick-tip')", "data-pick"],
+    ["the transcript", (w) => `[...document.querySelectorAll('.lomb-row .lomb-sw')].find(x=>x.textContent==='${w}'&&x.getBoundingClientRect().height)`, "document.querySelector('.lomb-sel')", "data-spick"],
+  ]) {
+    if (!await until(y, "!!" + word("Flug"))) throw Error("no words on " + where);
+    for (const w of PICKED.split(" ")) await click(word(w), y, SHIFT);
+    const flag = `document.querySelector('[${attr}=flag]')`, BOX = `${flag}.closest('.lomb-tip, .lomb-sel')`;
+    check(where + ": the phrase has a flag", await until(y, `!!${flag}&&${flag}.offsetWidth>0&&!document.querySelector('[${attr}=save]').disabled`));
+    check(where + ": it says phrase, not word", await y.ev(`${flag}.title==='Report a problem with this phrase'`));
+    await sleep(800);
+    check(where + ": nothing covers it, with the mouse still on the word", await y.ev(`(()=>{const r=${flag}.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===${flag}})()`));
+    await click(flag);
+    check(where + ": flagged, with its words and line", await until(pop, `chrome.storage.local.get('reports').then(x=>Object.values(x.reports).some(r=>r.word==='${PICKED}'&&r.where==='box'&&/Flug/.test(r.line)))`));
+    await until(y, "!!document.querySelector('.lomb-rep .lomb-rep-said')");
+    const said = await y.ev("(()=>{const b=document.querySelector('.lomb-rep');return [[...b.querySelectorAll('[data-rep-why]')].map(x=>x.dataset.repWhy).join(),/stays on your computer/.test(b.innerText),!!b.querySelector('.lomb-rep-ask')].join()})()");
+    check(where + ": the reasons for a phrase, and that it stays here: " + said, said === "definition,no_definition,other,true,false");
+    check(where + ": the words stay picked", await y.ev(`!!${flag}&&/Flug buchen/.test(document.querySelector('${attr === "data-pick" ? ".lomb-pick-tip" : ".lomb-sel"}')?.innerText||${flag}.parentElement.parentElement.innerText)`));
+    await click("document.querySelector('.lomb-rep [data-rep-why=other]')");
+    await c.send("Input.insertText", { text: "should be one verb" }, y.sessionId);
+    await click("document.querySelector('.lomb-rep [data-rep-ok]')");
+    check(where + ": reason and note are kept", await until(pop, `chrome.storage.local.get('reports').then(x=>Object.values(x.reports).some(r=>r.word==='${PICKED}'&&r.reason==='other'&&r.note==='should be one verb'))`));
+    check(where + ": the flag is on", await y.ev(`${flag}.classList.contains('on')`));
+    await click(flag);
+    check(where + ": a second click takes it back", await until(pop, `chrome.storage.local.get('reports').then(x=>!Object.values(x.reports).some(r=>r.word==='${PICKED}'))`));
+    if (attr === "data-pick") {
+      await click("document.querySelector('.lomb-pick-tip [data-pick=clear]')");
+    } else {
+      await click(flag);
+      await until(pop, `chrome.storage.local.get('reports').then(x=>Object.values(x.reports).some(r=>r.word==='${PICKED}'))`);
+      await click("document.querySelector('[data-spick=clear]')");
+    }
+  }
+  check("one phrase flag is left, for the check of what was sent", (await phraseFlags()).length === 1);
   await playToEnd(y);
   // Saved phrases can be a whole subtitle line: one is saved, and two flags on it still wait from an older version.
   const PHRASE = "Das Wetter bleibt heute schön";
@@ -216,9 +255,21 @@ export default async function flags(
       Object.values(tabs).every(([, n]) => n <= 1),
   );
   check(
-    "My Words: a saved phrase is shown, without a flag",
-    tabs.phrases[0] === 1 && tabs.phrases[1] === 0,
+    "My Words: a saved phrase has a flag too",
+    tabs.phrases[0] === 1 && tabs.phrases[1] === 1,
   );
+  // The old flags on it count: a click takes them back, the next one flags it anew.
+  const PF = "document.querySelector('#tbl td.w .flag')";
+  await d.ev("document.querySelector('#tab-phrases').click()");
+  check("the old flag on it shows", await until(d, PF + "?.classList.contains('on')"));
+  await click(PF, d);
+  check("and can be taken back", await until(d, "!" + PF + ".classList.contains('on')"));
+  await click(PF, d);
+  await until(d, ASKBOX);
+  const forPhrase = await d.ev("[[...document.querySelectorAll('#repWhy .btn')].map(x=>x.dataset.why).join(),!document.getElementById('repSent').hidden&&/stays on your computer/.test(document.getElementById('repSent').textContent),document.getElementById('repSend').hidden].join()");
+  check("its box: the reasons for a phrase, and that it stays here: " + forPhrase, forPhrase === "definition,no_definition,other,true,true");
+  check("it is kept as a phrase", (await kept()).filter((r) => r.word === PHRASE && r.where === "phrases" && r.line === PHRASE + ".").length === 1);
+  await d.ev("document.getElementById('repDone').click();document.querySelector('#tab-words').click()");
   await until(d, "!!" + FLAG);
   await clickFlag();
   await until(d, "!document.getElementById('repAsk').hidden");
@@ -291,9 +342,9 @@ export default async function flags(
       inbox.requests.some((r) => r.method === "POST"),
   );
   check(
-    "never a phrase, also not one flagged before 0.40.0; it stays on the computer",
-    !/Wetter/.test(sent) &&
-      (await kept()).filter((r) => r.word === PHRASE).length === 2,
+    "never a phrase; it stays on the computer",
+    !/Wetter|Flug buchen/.test(sent) &&
+      (await kept()).filter((r) => [PHRASE, PICKED].includes(r.word)).length === 2,
   );
   check(
     "never the video, its title, or a time",

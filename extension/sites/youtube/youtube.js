@@ -1097,16 +1097,18 @@
       pick.tip = document.createElement('div');
       pick.tip.className = 'lomb-tip lomb-pick-tip';
       pick.tip.addEventListener('click', e => {
+        if (reportNoteClick(e)) return;
         const b = e.target.closest('[data-pick]');
         if (!b) return;
         if (b.dataset.pick === 'clear') clearPick();
+        else if (b.dataset.pick === 'flag') { if (pick.res && !b.disabled) reportWord(b, pickSave(), pick.items[0].wi); }
         else if (pick.res && !b.disabled) savePick(b);
       });
       overlay.appendChild(pick.tip);
     }
     const text = pickText();
     const seq = ++pick.seq;
-    const buttons = `<div class="lomb-sel-btns"><button class="lomb-save" data-pick="save" disabled>${esc(tr('box.savePhrase'))}</button>` +
+    const buttons = `<div class="lomb-sel-btns"><button class="lomb-save" data-pick="save" disabled>${esc(tr('box.savePhrase'))}</button>${flagBtn('data-pick="flag"', 'box.reportPhrase')}` +
       `<button class="lomb-icon" data-pick="clear">${esc(tr('box.clear'))}</button></div>` +
       `<div class="lomb-tip-hint">${esc(tr('box.pickHint'))}</div>`;
     pick.tip.innerHTML = `<div class="lomb-tip-word">${esc(text)}</div>` + lookingUp() + buttons;
@@ -1119,6 +1121,7 @@
       const btn = pick.tip.querySelector('[data-pick="save"]');
       btn.disabled = !!res.stale;
       syncSaveBtn(btn, pickSave());
+      syncFlag(pick.tip, pickSave());
     });
   }
 
@@ -1456,7 +1459,8 @@
   }
 
   // The flag next to Save: "something is wrong with this word" (core/reports.js). attr: data-flag (bubble) or data-sel="flag" (sidebar).
-  const flagBtn = attr => `<button class="lomb-icon lomb-flag" ${attr} title="${esc(tr('box.report'))}" aria-label="${esc(tr('box.report'))}">⚑</button>`;
+  // A phrase picked with Shift has one too (since v0.53.0): data-pick="flag" (video) or data-spick="flag" (sidebar).
+  const flagBtn = (attr, name = 'box.report') => `<button class="lomb-icon lomb-flag" ${attr} title="${esc(tr(name))}" aria-label="${esc(tr(name))}">⚑</button>`;
 
   // Sidebar box (a clicked word, or a phrase being picked): the word and its meaning line(s) only.
   // The rest (form, numbered definitions, Wiktionary link) waits behind "More" (see moreToggle).
@@ -1946,15 +1950,15 @@
   // and "Unflag". A flag that is on (this word in this line was reported) takes the report back, with Undo.
   // o: as for saving ({ text, res, cueIdx, … }); wi: which word of the line it is, if known.
   let reportMap = {};
-  const syncBoxes = () => { if (hover.tip && hover.save) syncFlag(hover.tip, hover.save); if (panelSel && S.sel && S.selRes) syncFlag(panelSel, selSave()); };
+  const syncBoxes = () => { if (hover.tip && hover.save) syncFlag(hover.tip, hover.save); if (pick.tip && pick.res && pick.items.length) syncFlag(pick.tip, pickSave());
+    if (panelSel && spick.items.length) { if (spick.res) syncFlag(panelSel, spickSave()); } else if (panelSel && S.sel && S.selRes) syncFlag(panelSel, selSave()); };
   chrome.storage.local.get('reports').then(r => { reportMap = r.reports || {}; syncBoxes(); }).catch(() => {});
   chrome.storage.onChanged.addListener((changes, area) => { if (area === 'local' && changes.reports) { reportMap = changes.reports.newValue || {}; syncBoxes(); } });
   const reportFor = o => o && LombReports.inLine(reportMap, S.audio, o.word || o.text, S.vid, sighting(o).cue_text || '');
   function syncFlag(root, o) {
     const btn = root.querySelector('.lomb-flag'); if (!btn) return;
-    const on = !!reportFor(o), label = tr(on ? 'box.unreport' : 'box.report');
+    const on = !!reportFor(o), label = tr(on ? 'box.unreport' : LombReports.isWord(o.word || o.text) ? 'box.report' : 'box.reportPhrase');
     btn.classList.toggle('on', on); btn.title = label; btn.setAttribute('aria-label', label);
-    btn.style.display = on || LombReports.isWord(o.word || o.text) ? '' : 'none';           // a phrase has no flag; one flagged before v0.40.0 can be taken back
   }
   const sendReport = msg => new Promise(done => chrome.runtime.sendMessage(Object.assign({ type: 'report' }, msg), x => done(chrome.runtime.lastError ? null : x)));
   // The box under the button row (one at a time).
@@ -1994,10 +1998,10 @@
       return;
     }
     box.innerHTML = `<div class="lomb-rep-msg"><span>⚑ ${esc(tr('box.reported'))}</span><button class="lomb-icon" data-rep-off>${esc(tr('box.unflag'))}</button></div>` +
-      `<div class="lomb-rep-row">${LombReports.REASONS.map(x => `<button class="lomb-icon${rep.reason === x ? ' on' : ''}" data-rep-why="${x}" aria-pressed="${rep.reason === x}">${esc(tr('rep.' + x))}</button>`).join('')}</div>` +
+      `<div class="lomb-rep-row">${LombReports.reasonsFor(rep.word).map(x => `<button class="lomb-icon${rep.reason === x ? ' on' : ''}" data-rep-why="${x}" aria-pressed="${rep.reason === x}">${esc(tr('rep.' + x))}</button>`).join('')}</div>` +
       `<div class="lomb-rep-row"><input class="lomb-rep-note" maxlength="1000" placeholder="${esc(tr('box.reportHint'))}">` +
       `<button class="lomb-icon" data-rep-ok>${esc(tr('box.reportOk'))}</button></div>` +
-      (said ? `<div class="lomb-rep-said">${esc(said)}</div>` : '');
+      (said || !LombReports.isWord(rep.word) ? `<div class="lomb-rep-said">${esc(said || tr('rep.phraseHere'))}</div>` : '');
     // Keys typed here are not YouTube's shortcuts (k = pause, f = full screen, …). Enter adds the note.
     const input = box.querySelector('input');
     for (const type of ['keydown', 'keyup', 'keypress']) input.addEventListener(type, e => {
@@ -2096,7 +2100,7 @@
       if (t) { toggleTr(Number(t.dataset.tr)); return; }
       if (again) { const s = S.sent && S.sent[Number(again.dataset.trAgain)]; if (s) askTr(s); return; }
       const w = e.target.closest('.lomb-sw') || e.target.closest('.lomb-ex');
-      if (w && e.shiftKey && w.classList.contains('lomb-sw')) { toggleSpick(w); return; }   // phrase picking
+      if (w && e.shiftKey && w.classList.contains('lomb-sw')) { clearTimeout(side.timer); closeSideTip(); toggleSpick(w); return; }   // phrase picking
       if (w) { selectItem(w); return; }
       // A shift-click that misses a word (the space beside it, the time) is a missed pick:
       // don't jump the video to that line and start it playing.
@@ -2120,7 +2124,8 @@
       const w = e.target.closest('.lomb-sw') || e.target.closest('.lomb-ex');
       if (!w || !settings.hoverDict || w === side.span) return;
       clearTimeout(side.timer);
-      side.timer = setTimeout(() => openSideTip(w), 350);
+      // While a phrase is being picked, its box above the transcript stays free (as on the video).
+      side.timer = setTimeout(() => { if (!spick.items.length) openSideTip(w); }, 350);
     });
     panelList.addEventListener('mouseout', e => {
       if ((e.target.closest('.lomb-sw') || e.target.closest('.lomb-ex')) && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.lomb-tip-side'))) {
@@ -2138,6 +2143,7 @@
       const sp = e.target.closest('[data-spick]');
       if (sp) {
         if (sp.dataset.spick === 'clear') clearSpick();
+        else if (sp.dataset.spick === 'flag') { if (spick.res && !sp.disabled && !boxJustOpened()) reportWord(sp, spickSave(), spick.items[0].wi); }
         else if (spick.res && !sp.disabled && !boxJustOpened()) saveSpick(sp);
         return;
       }
@@ -2425,7 +2431,7 @@
     if (!panelSel) return;
     const text = spickText();
     const seq = ++spick.seq;
-    const buttons = res => `<div class="lomb-sel-btns"><button class="lomb-save" data-spick="save" disabled>${esc(tr('box.savePhrase'))}</button>` +
+    const buttons = res => `<div class="lomb-sel-btns"><button class="lomb-save" data-spick="save" disabled>${esc(tr('box.savePhrase'))}</button>${flagBtn('data-spick="flag"', 'box.reportPhrase')}` +
       `<button class="lomb-icon" data-spick="clear">${esc(tr('box.clear'))}</button>${moreToggle(res)}</div>`;
     panelSel.innerHTML = `<div class="lomb-tip-word">${esc(text)}</div>` + lookingUp() + buttons(null);
     panelSel.style.display = '';
@@ -2439,6 +2445,7 @@
       const btn = panelSel.querySelector('[data-spick="save"]');
       btn.disabled = !!res.stale;
       syncSaveBtn(btn, spickSave());
+      syncFlag(panelSel, spickSave());
     });
   }
 

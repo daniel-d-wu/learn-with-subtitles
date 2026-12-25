@@ -19,8 +19,8 @@
   const mayAsk = (inbox, url = URL) => { const s = stateOf(inbox); return !!url && s.on === null && s.asked < ASK; };
 
   // What is sent of a report: a list of its own, so a new field of a report is never sent by accident.
-  // Never: the subtitle text (line, at_word; since v0.40.0), vid, title, t, the time of day. Only single words: a sentence
-  // or phrase flagged before v0.40.0 stays on the user's computer (and in the export).
+  // Never: the subtitle text (line, at_word; since v0.40.0), vid, title, t, the time of day. Only single words: a phrase
+  // (or a sentence flagged before v0.40.0) stays on the user's computer (and in the export).
   const isWord = r => !!r && r.where !== 'line' && g.LombReports.isWord(r.word);
   function outgoing(r, native) {
     if (!isWord(r) || !OK_ID.test(r.id)) return null;

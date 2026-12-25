@@ -988,7 +988,7 @@
       $('english').textContent = LombI18n.lang === V.lang ? t('box.onlyEnglish') + '.' : t('box.inEnglish') + (translator === 'missing' ? '. ' + t('box.getMt') + '.' : '');
       $('english').hidden = LombI18n.lang === 'en' || !r.some(s => LombSaved.savedMeaning(s) && !LombSaved.localMeaning(s));
       body.innerHTML = r.length ? r.map((s, i) => `<tr${rowAttrs(s)}>
-        <td class="w">${savedHtml(s)}${V.tab === 'phrases' ? '' : flagHtml(V.tab, i, baseLang(s.lang), s.verb || s.text)}${openBtn(s)}${s.not_found ? `<span class="tag miss">${esc(t('d.missing'))}</span>` : ''}${LombSaved.formNoteHtml(LombSaved.formNote(withNoun(s)))}</td>${lv ? levelCell(savedLevel(s), heardWord(s), s.verb || s.text) : ''}${ex ? examCell(savedExam(s)) : ''}
+        <td class="w">${savedHtml(s)}${flagHtml(V.tab, i, baseLang(s.lang), s.verb || s.text)}${openBtn(s)}${s.not_found ? `<span class="tag miss">${esc(t('d.missing'))}</span>` : ''}${LombSaved.formNoteHtml(LombSaved.formNote(withNoun(s)))}</td>${lv ? levelCell(savedLevel(s), heardWord(s), s.verb || s.text) : ''}${ex ? examCell(savedExam(s)) : ''}
         <td title="${esc(LombSaved.hoverText(s))}">${LombSaved.meaningHtml(s)}</td>
         <td class="date">${esc(showDate(s.saved_on))}</td>
         <td class="ex">${s.verb ? highlightPieces(s) : highlight(s.cue_text, s.text)}${s.title ? `<br><span class="tag">${esc(s.title)}</span>` : ''}</td>` +
@@ -1099,12 +1099,13 @@
     return flaggedMemo.keys;
   }
   function flagHtml(where, idx, lang, word) {
-    if (!canReport || !LombReports.isWord(word)) return '';
+    if (!canReport) return '';
+    const name = LombReports.isWord(word) ? 'box.report' : 'box.reportPhrase';
     const on = flagged().has(flagKey(lang, word)) || justFlagged.has(flagKey(lang, word));
-    return `<button class="flag${on ? ' on' : ''}" data-flag="${esc(where)}" data-i="${esc(idx)}" title="${esc(t(on ? 'box.unreport' : 'box.report'))}" aria-label="${esc(t(on ? 'box.unreport' : 'box.report'))}">⚑</button>`;
+    return `<button class="flag${on ? ' on' : ''}" data-flag="${esc(where)}" data-i="${esc(idx)}" title="${esc(t(on ? 'box.unreport' : name))}" aria-label="${esc(t(on ? 'box.unreport' : name))}">⚑</button>`;
   }
   // It stands right after the word, in the tables and on the cards (since v0.45.1; before, in a column at the end that could be off to
-  // the right). Flags are always about one word, so Saved phrases has none (a phrase can be a whole subtitle line; since v0.40.0).
+  // the right), and after a saved phrase (since v0.53.0; that flag stays on this computer, see core/reports.js).
   const wordAt = (line, word) => { const k = LombHeard.wordKey(word), i = LombHeard.words(String(line || '')).findIndex(x => LombHeard.wordKey(x) === k); return i >= 0 ? i : null; };
   // The report for a flag: what that row or card showed.
   function reportOf(where, idx) {
@@ -1122,7 +1123,7 @@
       shown.missing = false;                          // All words shows no meaning
       return { lang: w.lang, word: w.display, where, line: w.example, at_word: wordAt(w.example, w.display), shown, title: w.exampleTitle, t: w.sec };
     }
-    if (where !== 'saved') return null;
+    if (where !== 'saved' && where !== 'phrases') return null;
     const s = rowsSaved(where)[Number(idx)];
     if (!s) return null;
     const l = savedLevel(s), occ = (s.occurrences || []).slice(-1)[0] || {};
@@ -1153,10 +1154,10 @@
   function openAsk(id, word, rect, send) {
     const box = $('repAsk'), r = rect || { left: innerWidth / 2 - 160, bottom: innerHeight / 3 };
     $('repAskText').textContent = t('d.repAsk', { text: word });
-    $('repSend').hidden = !send; $('repSent').hidden = true;
+    $('repSend').hidden = !send; $('repSent').hidden = LombReports.isWord(word); $('repSent').textContent = $('repSent').hidden ? '' : t('rep.phraseHere');
     $('repNote').value = '';
     $('repNote').placeholder = t('d.repNoteHint'); $('repNote').setAttribute('aria-label', t('d.repNoteHint'));
-    $('repWhy').innerHTML = LombReports.REASONS.map(x => `<button class="btn" data-why="${x}" aria-pressed="false">${esc(t('rep.' + x))}</button>`).join('');
+    $('repWhy').innerHTML = LombReports.reasonsFor(word).map(x => `<button class="btn" data-why="${x}" aria-pressed="false">${esc(t('rep.' + x))}</button>`).join('');
     box.dataset.id = id;
     box.style.left = Math.max(8, Math.min(r.left - 140, innerWidth - 336)) + 'px';
     box.hidden = false;

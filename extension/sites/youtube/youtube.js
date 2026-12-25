@@ -422,7 +422,7 @@
     S.cur = null; S.lastVt = null; S.lastWall = null;
     S.audio = null; S.langStatus = ''; S.lastTracks = []; S.chosen = null; S.pending = {};
     S.track = null; S.trackUrl = null; S.raw = []; S.cues = []; S.joined = false; S.seen = new Set();
-    S.sel = null; S.selEl = null; S.selRes = null; S.selSeq++; S.selPaused = false; S.expr = null; S.exprList = null; S.slang = null;
+    S.sel = null; S.selEl = null; S.selRes = null; S.selSeq++; S.selPaused = false; S.expr = null; S.exprList = null;
     S.curIdx = -1; S.apArm = -1; S.apDone = -1; S.enableTries = 0; S.nextEnable = 0;
     dropPicks(false);                           // picks point at lines of the old video
     lvOf = new Map(); lvBase = new Map(); lvVid = null;     // Hunt mode: the old video's words
@@ -1670,7 +1670,7 @@
   // Wiktionary lists for the video's language, merged (an entry can be in several):
   //   multiword terms (≈3,500 German), idioms, phrases  -> expressions (orange underline)
   //   colloquialisms (≈4,200), slang (≈540), vulgarities -> multi-word ones are expressions too;
-  //                                                         single words get a dotted underline
+  //                                                         single words are left out (their dotted line went in v0.52.1)
   const EXPR_CATEGORIES = L => [
     { cat: `${L} multiword terms`, tag: 'phrase' }, { cat: `${L} idioms`, tag: 'idiom' },
     { cat: `${L} phrases`, tag: 'phrase' }, { cat: `${L} colloquialisms`, tag: 'colloquial' },
@@ -1679,10 +1679,6 @@
   const EXPR_CACHE_VER = 4;          // 4: German list ships with the extension (extension/lists/de.json)
   const BUNDLED_LISTS = new Set(['de', 'es']);
   const EXPR_RETRY_MS = 10 * 60 * 1000;       // after a failed download, try again in 10 minutes
-  const SLANG_TAGS = new Set(['colloquial', 'slang', 'vulgar']);
-  const COMMON_WORDS = new Set(('der die das den dem des und ist ich du er sie es wir ihr nicht ein eine so was wie aber auch ' +
-    'dann noch mal ja nein da hier mit auf in zu von für hat habe war sind man doch nur schon gut mehr jetzt immer kann muss ' +
-    'will wenn weil also oder als bei nach um aus the and you').split(' '));
 
   async function fetchCategory(cat) {
     const titles = [];
@@ -1737,17 +1733,9 @@
         }
       }
       const index = new Map();
-      const slang = new Map();                      // single colloquial / slang word -> tags
       let n = 0;
       for (const [t, tags] of Object.entries((cached && cached.entries) || {})) {
-        if (!/\s/.test(t)) {
-          // Single words: only slang / vulgar ones. "Colloquial" single words are mostly everyday words
-          // with one informal sense (und, so, er, komm), which underlined half of every line.
-          const lw = t.toLowerCase();
-          if (tags.some(x => x === 'slang' || x === 'vulgar') && lw.length >= 3 && !COMMON_WORDS.has(lw))
-            slang.set(lw, tags.filter(x => SLANG_TAGS.has(x)));
-          continue;
-        }
+        if (!/\s/.test(t)) continue;                // a single word is no expression
         const c = compileIdiom(t, lang);
         if (!c) continue;
         c.tags = tags;
@@ -1758,7 +1746,6 @@
       }
       index.total = cached ? Object.keys(cached.entries).length : 0;
       index.usable = n;
-      index.slang = slang;
       index.lists = cached ? cached.lists : null;
       index.failed = cached ? cached.failed : null;
       index.error = error || (!cached ? { key: 'side.exprNone' } : null);
@@ -1843,8 +1830,7 @@
     const lang = S.audio;
     const index = await loadIdioms(lang);
     if (lang !== S.audio || !index) return;
-    S.exprList = { total: index.total, usable: index.usable, slang: index.slang.size, error: index.error, failed: index.failed };
-    S.slang = index.slang;
+    S.exprList = { total: index.total, usable: index.usable, error: index.error, failed: index.failed };
     S.expr = findAllExpressions(S.cues, index);
     renderPanelList();
   }
@@ -2342,7 +2328,7 @@
     const x = S.exprList;
     if (!x) return tr('side.exprLoading');
     if (x.error) return tr('side.exprError', { error: tr(x.error.key, x.error.vars) });
-    return tr('side.exprStatus', { total: num(x.total), usable: num(x.usable), slang: num(x.slang) }) +
+    return tr('side.exprStatus', { total: num(x.total), usable: num(x.usable) }) +
       (x.failed && x.failed.length ? '\n' + tr('side.exprMissing', { list: x.failed.join(', ') }) : '');
   }
 
@@ -2779,8 +2765,6 @@
         const noun = tokens[wi] ? tokens[wi].noun : null;
         w.className = 'lomb-sw';
         w.dataset.n = nounMark(noun);
-        const sl = !ex && S.slang && S.slang.get(clean(m[0]).toLowerCase());
-        if (sl) { w.classList.add('lomb-slang'); w.title = sl.map(x => tr('slang.' + x)).join(' / '); }
         w.dataset.wi = wi;
         w.textContent = m[0];
         markWord(w, i, huntOn);

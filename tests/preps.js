@@ -71,6 +71,17 @@ export default async function preps({ tab, check, until, setSettings, store, pop
   }
   await set("en");
 
+  // No dotted line under single words with a slang meaning (removed in v0.52.1); expressions of several words are still found.
+  LINES.de = ["Ich gehe durch den Park.", "Das macht Spaß im Leben.", "Sie weiß es."];
+  LINES.es = ["Qué guay es la casa.", "Voy a casa."];
+  for (const lang of ["de", "es"]) {
+    const p = await open(lang, lang + "plain1");
+    const row = "document.querySelector('.lomb-row .lomb-sw')", tip = "(document.querySelector('.lomb-stats')?.title||'')";
+    check(`${lang}: the list of expressions is there`, await until(p, `!!${row}&&/Expression list: [\\d,]+ entries \\([\\d,]+ multi-word\\)$/.test(${tip})`));
+    const marked = await p.ev("[...document.querySelectorAll('.lomb-sw')].filter(w=>w.title||getComputedStyle(w).textDecorationLine!=='none').map(w=>w.textContent).join()");
+    check(`${lang}: no line under single words, but: "${marked}"`, marked === "");
+  }
+
   // My Words: the opened word says it too.
   const d = await tab("https://daniel-d-wu.github.io/learn-with-subtitles/");
   focus(d);

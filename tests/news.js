@@ -1,5 +1,6 @@
 // "New in Lomb" in the sidebar (since v0.43.0): a real update in Chrome, from a copy that calls itself 0.39.0.
 import { sleep } from "./chrome.js";
+import "../extension/core/news.js";
 export async function withOldVersion(temp) {
   const folder = temp + "/ext";
   const copy = async (from, to) => {
@@ -62,7 +63,11 @@ export default async function news(
   check(
     "after the update three things wait: " + state,
     JSON.parse(state)?.queue?.join() ===
-      "translate-sentence,split-verbs,longer-lines",
+      LombNews.ENTRIES.slice(0, 3).map((e) => e.id).join(),
+  );
+  // From here on always the same three, whatever later versions add.
+  await p2.ev(
+    `chrome.storage.local.set({news:{queue:["translate-sentence","split-verbs","longer-lines"],seen:{},done:[]}})`,
   );
 
   // Chill has no sidebar: nothing shows and nothing is used up.

@@ -175,7 +175,8 @@
       return { u, i, pts, why };
     });
     // Keep the linked verb first from either half, then rank the ordinary meanings.
-    scored.sort((a, b) => Number(!!b.u.pair) - Number(!!a.u.pair) || b.pts - a.pts || a.i - b.i);
+    const linked = u => u.self ? 2 : u.pair ? 1 : 0;        // "ziehe mich um": sich umziehen before umziehen
+    scored.sort((a, b) => linked(b.u) - linked(a.u) || b.pts - a.pts || a.i - b.i);
     return { uses: scored.slice(0, keep).map(s => s.u), why: scored.slice(0, keep).map(s => s.why) };
   }
 

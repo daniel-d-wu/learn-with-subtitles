@@ -18,7 +18,7 @@ async function test(line, pair, base, continues = false) {
       const ranked = LombReading.choose(result.uses, { lang: 'de', line, word, at: i, keep: 3 });
       const res = LombSaved.fromOffline({ ...result, uses: ranked.uses });
       const saved = LombSaved.fieldsOf(res, 'en');
-      if (saved.base !== base || saved.form_tag !== 'with “' + words[pair[1]] + '”') throw Error('Wrong saved hint: ' + line);
+      if (saved.base !== base || saved.verb !== base || /^with/.test(saved.form_tag || '') || LombSaved.piecesOf(res, words).text !== pair.map(i => words[i]).join(' ')) throw Error('Wrong saved hint: ' + line);
       if (String(use.pair) !== String(pair) || res.lemma !== base || !res.short ||
           result.uses.length < 2 || (base === 'aushalten' && !res.short.includes('stand'))) {
         throw Error(JSON.stringify({ line, word, use }));

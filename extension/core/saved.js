@@ -24,6 +24,13 @@
 // meanings (since v0.19, optional): the meaning in the user's language, { <lang>: { short, src, full? } }. src "dict" = from a
 // dictionary in that language, "mt" = machine-translated from short_gloss. short_gloss and gloss stay English.
 //
+// Verbs saved with all their pieces (since v0.44.0): text and words are the pieces that lit up, in the order on screen ("ziehe mich um");
+// base is the verb as a dictionary says it ("sich umziehen", "anziehen", "acordarse"), form_tag its form ("past", "infinitive", …), and
+// verb the plain verb ("umziehen", "acordar"), for its level. Such a record is a word (phrase: false), with the key
+// s:<lang>:<form>|verb. Older rows ("ziehe", or a phrase with the same words) stay.
+// Each occurrence may also have (since v0.44.0): meant { base, form_tag, short_gloss, gender?, noun_form?, noun_base? }, what the word
+// meant in that line (die Bank has two meanings), and at, the places of the pieces in the line (word indexes).
+//
 // Before schema 4, every click on Save wrote a new s:<uuid> record. migrateSaved() folds those in.
 (function (g) {
   'use strict';
@@ -35,7 +42,10 @@
 
   const savedForm = text => String(text == null ? '' : text).replace(/\s+/g, ' ').trim().toLowerCase()
     .replace(/^(?:\p{L}{1,5}\.\s?)+$/u, m => m.replace(/\s+/g, ''));   // "z. B." and "z.B." are one saved word
-  const savedKey = (lang, text) => `s:${lang || ''}:${savedForm(text)}`;
+  // pieces: text is the pieces of a verb ("ziehe mich um"). Its row has a key of its own, so it never joins a phrase saved with the
+  // same words, before or after.
+  const savedKey = (lang, text, pieces) => `s:${lang || ''}:${savedForm(text)}${pieces && /\s/.test(savedForm(text)) ? '|verb' : ''}`;
+  const keyOf = r => savedKey(r.lang, r.text, !!r.verb && !r.phrase);
   const isMerged = r => !!r && Array.isArray(r.occurrences);
   const localDate = t => { const d = new Date(t); return isNaN(d) ? null : d.toLocaleDateString('en-CA'); };
   // Two sightings are the same if they come from the same viewing (or video) and the same line.
@@ -44,7 +54,15 @@
   function occurrenceOf(r) {
     const o = {};
     for (const f of OCC_FIELDS) o[f] = r[f] === undefined ? null : r[f];
+    if (Array.isArray(r.at)) o.at = r.at;
     return o;
+  }
+
+  // What a saved item meant in the line it is saved from; kept with that occurrence.
+  function meantOf(item) {
+    const out = {};
+    for (const f of ['base', 'form_tag', 'short_gloss', ...NOUN_FIELDS]) if (item[f] != null && item[f] !== '') out[f] = item[f];
+    return Object.keys(out).length ? out : null;
   }
 
   const hasOccurrence = (rec, occ) => isMerged(rec) && rec.occurrences.some(o => occId(o) === occId(occ));
@@ -62,6 +80,7 @@
       out.words = item.words || [];
       out.lang = item.lang || '';
       out.phrase = !!item.phrase;
+      if (item.verb && !item.phrase) out.verb = item.verb;
     }
     // Fill in what an earlier save did not know (e.g. the lookup had failed then).
     for (const f of ['entry', 'gloss', 'base', 'form_tag']) if (out[f] == null) out[f] = item[f] == null ? null : item[f];
@@ -80,13 +99,14 @@
     else if (item.not_found) { out.not_found = true; if (item.suggestion) out.suggestion = item.suggestion; }
     for (const [lang, m] of Object.entries(item.meanings || {})) Object.assign(out, withMeaning(out, Object.assign({ lang }, m)));
     const occs = cur ? cur.occurrences.slice() : [];
-    if (!occs.some(o => occId(o) === occId(occ))) occs.push(occurrenceOf(occ));
+    if (!occs.some(o => occId(o) === occId(occ))) occs.push(Object.assign(occurrenceOf(occ), meantOf(item) ? { meant: meantOf(item) } : {}));
     occs.sort((a, b) => String(a.t).localeCompare(String(b.t)));
     out.occurrences = occs;
     out.save_count = occs.length;
     out.first_saved = occs[0].t;
     out.last_saved = occs[occs.length - 1].t;
-    Object.assign(out, occs[occs.length - 1]);   // latest sighting, at the top level
+    Object.assign(out, occurrenceOf(occs[occs.length - 1]));   // latest sighting, at the top level
+    delete out.at;
     out.t = out.last_saved;
     out.saved_on = localDate(out.last_saved) || out.saved_on || null;
     return out;
@@ -105,7 +125,7 @@
   // (before the migration has run) and by the migration itself. -> Map(key -> record)
   function mergeSaved(records) {
     const out = new Map();
-    for (const r of records) if (isMerged(r)) out.set(savedKey(r.lang, r.text), r);
+    for (const r of records) if (isMerged(r)) out.set(keyOf(r), r);
     const old = records.filter(r => r && r.rec === 'saved' && !isMerged(r) && r.text)
       .sort((a, b) => String(a.t).localeCompare(String(b.t)));
     for (const r of old) {
@@ -204,6 +224,7 @@
     if (noun) return noun;
     if (!r.base || savedForm(r.base) === savedForm(r.text)) return '';
     if (isVerbSplit(r)) return r.base;                                                // "reinfahren": rein + fahren
+    if (r.form_tag === 'infinitive') return r.base;                                    // "mich wehren": sich wehren
     const vars = { tag: tag(r.form_tag), base: r.base };
     if (/^from /.test(r.form_tag || '')) return vars.tag;                             // "dámelo": from da + me + lo
     if (MADE_FROM[r.form_tag]) return t(MADE_FROM[r.form_tag], { noun: r.base });      // "rapidísimo": very rápido
@@ -279,7 +300,7 @@
   // Fill in the gender of nouns saved before it was stored. lookup(lang, word, line) -> core/dict.js answer.
   // Records whose reading is not a noun are left as they are. Safe to run again. A word that cannot be
   // looked up is skipped, and tried again on the next run.
-  const needsGender = r => !!r && !r.phrase && r.gender == null && !!r.text && !!r.lang;
+  const needsGender = r => !!r && !r.phrase && !r.verb && r.gender == null && !!r.text && !!r.lang;
   async function fillGenders(store, lookup) {
     const all = await store.get(null);
     const todo = Object.keys(all).filter(k => k.startsWith('s:') && isMerged(all[k]) && needsGender(all[k]));
@@ -302,7 +323,7 @@
   }
 
   // Fill in the parts of split words saved before they were stored. Like fillGenders: offline, safe to run again.
-  const needsParts = r => !!r && !r.phrase && !r.parts && !!r.text && !!r.lang && (isGlued(r) || isVerbSplit(r) || noMeaning(r));
+  const needsParts = r => !!r && !r.phrase && !r.verb && !r.parts && !!r.text && !!r.lang && (isGlued(r) || isVerbSplit(r) || noMeaning(r));
   async function fillParts(store, lookup) {
     const all = await store.get(null);
     const todo = Object.keys(all).filter(k => k.startsWith('s:') && isMerged(all[k]) && needsParts(all[k]));
@@ -356,6 +377,16 @@
   // Records the background worker can complete from the offline dictionary ({ type: 'fillGenders' }).
   const needsFill = r => needsGender(r) || needsParts(r);
 
+  // ---------- verbs with several pieces ("ziehe mich um") ----------
+  // use: a dictionary reading with `pair`, the word indexes of its pieces. The verb as a dictionary says it, and the plain verb.
+  const pairName = u => (u.self ? u.self + ' ' : '') + u.base;
+  const plainVerb = u => !u.self && /[aeií]rse$/.test(u.base) ? u.base.slice(0, -2) : u.base;      // acordarse: acordar
+  // What Save keeps from a line: { text, words, at }, or null for a word that stands alone. words: the line's words.
+  function piecesOf(res, words) {
+    const use = res && res.found && res.uses && res.uses[0], got = use && use.pair ? use.pair.map(i => words[i]) : [];
+    return got.length > 1 && got.every(Boolean) ? { text: got.join(' '), words: got, at: use.pair } : null;
+  }
+
   // An offline answer of the background worker ({ type: 'dict' }, found) -> the same shape as a live lookup, so Save, the
   // Saved lists and the word box work unchanged. Used by the YouTube page and the dashboard bridge.
   function fromOffline(off) {
@@ -384,6 +415,7 @@
     const plural = noun.noun_form === 'plural' ? noun.noun_base : null;
     const u = res.uses ? res.uses[0] : res, m = u && u.local && u.local.lang === native ? u.local : null;
     const meant = (res.suggest || [])[0];
+    const pair = res.found && res.uses && u.pair ? { gloss: (u.senses || []).slice(0, 2).join('; ') || u.gloss || null, entry: pairName(u), base: pairName(u), form_tag: u.tag || null, verb: plainVerb(u) } : {};
     return Object.assign({
       gloss: senses.length ? senses.slice(0, 2).map(d => d.text).join('; ') : null,
       entry: res.found ? (res.useLemma ? res.lemma : res.term) : null,
@@ -391,11 +423,11 @@
       base_alt: res.found && res.uses ? res.uses[0].orBase || null : null,    // "fui": base ser, base_alt ir
       form_tag: res.found ? res.formTag || null : null,       // past, comparative, … (not case/gender)
       short_gloss: res.found ? res.short || '' : '',           // '' = looked up, nothing usable
-    }, res.found !== false || res.phrase || res.failed || res.stale ? {} : Object.assign({ not_found: true }, meant ? { suggestion: meant.word } : {}),   // a word the dictionary does not have
+    }, pair, res.found !== false || res.phrase || res.failed || res.stale ? {} : Object.assign({ not_found: true }, meant ? { suggestion: meant.word } : {}),   // a word the dictionary does not have
       noun,                                                                    // gender, noun_form, noun_base
       m ? { meanings: { [m.lang]: Object.assign({ short: m.short, src: m.src }, m.full ? { full: m.full } : {}) } } : {},
       res.found && res.uses ? partFields(res.uses[0]) : {});   // compounds: parts, and the meaning made of them
   }
 
-  g.LombSaved = { fromOffline, fieldsOf, localMeaning, needsMeaning, withMeaning, hoverText, isLiteral, partsLine, partsFull, partFields, partsUpdate, meaningHtml, needsParts, fillParts, recheckCompounds, needsFill, nounFields, nounParts, nounHtml, articleOf, elWithF, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formName, formNoteHtml };
+  g.LombSaved = { keyOf, pairName, plainVerb, piecesOf, fromOffline, fieldsOf, localMeaning, needsMeaning, withMeaning, hoverText, isLiteral, partsLine, partsFull, partFields, partsUpdate, meaningHtml, needsParts, fillParts, recheckCompounds, needsFill, nounFields, nounParts, nounHtml, articleOf, elWithF, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formName, formNoteHtml };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

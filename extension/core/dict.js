@@ -30,6 +30,9 @@
 //   meanings { "Platz noun": "place; seat" }            the short meaning of a word and part of speech ("See noun f": of one gender)
 //   readings { "mir": [entry, …] }                       entries in the format above; they replace those of the same part of speech
 //   first    { "aus": "preposition" }                    the reading to list first ("verb", or "verb gehören" with its base word); the line can still choose another
+//   reflexive { "anschauen": [0, "look at; watch"] }     the meaning with mich / with mir (0 = the dictionary's own); 0 for the whole verb:
+//                                                     never as a reflexive verb ("sich schicken" = be befitting)
+//   reflexiveIn { "es": { "umziehen": ["cambiarse de ropa"] } }   the same in the user's language (core/meanings.js)
 //   hide     { "paar": ["adjective"] }                   readings nobody means today
 //
 // suggest(lang, word) -> "Did you mean…?" for a word that was not found: at most 2 of [{ word, gloss }], most common first.
@@ -81,6 +84,9 @@
       let l = list || [];
       if (hide) l = l.filter(u => !hide.includes(u[1]));
       if (readings) l = readings.concat(l.filter(u => !readings.some(r => r[1] === u[1])));
+      // reflexive { "anschauen": [accusative, dative] }: short meanings of the verb with sich, or 0 (see build_dict_de.js, field 6).
+      const self = fx.reflexive && fx.reflexive[k];
+      if (self !== undefined) l = l.map(u => u[1] !== 'verb' || !u[2] || u[4] ? u : Object.assign(u.slice(), { 4: 0, 5: 0, 6: !self ? 0 : [0, 1].map(i => self[i] ? [self[i], (u[6] && u[6][i] || [0, []])[1]] : u[6] ? u[6][i] : 0) }));
       l = l.map(u => {
         const m = u[2] && !(readings && readings.includes(u)) && (M[`${u[0]} ${u[1]} ${u[6]}`] || M[`${u[0]} ${u[1]}`]);
         return m ? Object.assign(u.slice(), { 2: m }) : u;
@@ -236,12 +242,47 @@
           const m = await meaningOf(lang, particle + base, 'verb');
           if (!m || m.pos !== 'verb' || m.word !== particle + base) continue;
           if (match) return null;
-          match = { word, pos: 'verb', gloss: m.gloss, senses: m.senses, base: m.word,
-            tag: `with “${particle}”`, pair: [i, last] };
+          // The form on screen ("zog … an": past); the present has no name.
+          const form = ((await probe(lang, words[i])) || []).find(u => !own(u) && u[1] === 'verb' && u[4] === base);
+          match = { word, pos: 'verb', gloss: m.gloss, senses: m.senses, base: m.word, tag: (form && form[5]) || null, pair: [i, last] };
           break;
         }
       }
       return match && match.pair.includes(at) ? match : null;
+    }
+
+    // "Ich ziehe mich schnell um." Hovering any of the three: sich umziehen, with its reflexive meaning (core/reflexive.js).
+    async function reflexive(lang, word, line, index, continues) {
+      const R = g.LombReflexive;
+      if (lang !== 'de' || !R || !line) return null;
+      const list = await levels(lang);
+      const entry = async base => ((await probe(lang, base)) || []).find(u => own(u) && u[0] === base && u[1] === 'verb') || null;
+      const hit = await R.de(line, word, index, continues, {
+        // Forms that the level list counts for another kind of word ("meine") are not taken for verbs; adj: for an adjective.
+        async verbs(shown) {
+          const w = shown.toLowerCase(), main = list && list.baseOf && list.baseOf(w);
+          // A small letter: no noun ("ich stelle" is not die Stelle).
+          const l = ((await probe(lang, w)) || []).filter(u => u[0] === w || u[0] === shown), v = l.filter(u => u[1] === 'verb');
+          const baseOf = u => own(u) ? u[0] : u[4], other = v.length && l.length > v.length && main && main === main.toLowerCase() && !v.some(u => baseOf(u) === main), adj = other && l.every(u => /^(verb|adjective|adverb)$/.test(u[1]));
+          if (other && !adj) return [];
+          const out = v.map(u => ({ base: baseOf(u), form: own(u) ? 'infinitive' : u[5] === 'past participle' ? 'participle' : u[5] === 'zu-infinitive' ? 'zu' : u[5] === 'present participle' ? '' : 'finite', tag: own(u) ? 'infinitive' : u[5] || null }));
+          out.sort((a, b) => (a.base === main ? 0 : 1) - (b.base === main ? 0 : 1));
+          if (!l.length) for (const u of (await separable(lang, w)) || []) out.push({ base: u.base, form: u.tag === 'zu-infinitive' ? 'zu' : u.tag ? 'participle' : 'finite', tag: u.tag || null });
+          return out.filter(x => x.form).map(x => Object.assign(x, { adj }));
+        },
+        async reflexive(base) { const u = await entry(base); return u && Array.isArray(u[6]) ? u[6] : null; },
+        exists: async base => !!(await entry(base)),
+        unclear: particle => AMBIGUOUS_END.has(particle),
+      });
+      if (!hit) return null;
+      const [a, d] = (await entry(hit.base))[6], both = hit.kind === 'a' ? [a] : hit.kind === 'd' ? [d] : [a, d].filter((x, i, l) => x && (!i || !l[0] || l[0][0] !== x[0]));
+      const fx = await getFixes(lang), mine = {};
+      for (const [to, all] of Object.entries((fx && fx.reflexiveIn) || {})) {
+        const m = all[hit.base] && (hit.kind === 'a' ? [all[hit.base][0]] : hit.kind === 'd' ? [all[hit.base][1]] : all[hit.base]).filter(Boolean);
+        if (m && m.length) mine[to] = [...new Set(m)].join('; ');
+      }
+      const gloss = both.length > 1 ? [...new Set(both.map(x => x[0].split('; ')[0]).concat(both[0][0].split('; ')))].slice(0, 2).join('; ') : both[0][0];
+      return { word, pos: 'verb', gloss, senses: both.flatMap(x => x[1]).slice(0, 3), base: hit.base, self: 'sich', selfIn: mine, tag: hit.tag, pair: hit.pair };
     }
 
     // Separable verbs: "ranzuhalten", "rangehalten", "mitkommt" (also ran- as heran-).
@@ -287,6 +328,18 @@
         if (m) hits.push({ rank: (list && list.rankOf(u[4])) || Infinity, use: { word, pos: 'verb', gloss: m.gloss, senses: m.senses, base: m.word, tag: u[5] || null } });
       }
       return hits.length ? hits.sort((a, b) => (a.use.base === 'irse' ? -1 : b.use.base === 'irse' ? 1 : a.rank - b.rank))[0].use : null;
+    }
+    // "me quiero duchar", "se lo comió", and hovering the pronoun itself (core/reflexive.js): all pieces.
+    async function linked(lang, word, line, index) {
+      const list = await levels(lang);
+      const hit = line && g.LombReflexive && await g.LombReflexive.es(line, word, index, {
+        async verbs(w) {
+          return ((await probe(lang, w)) || []).filter(u => u[1] === 'verb').map(u => own(u) ? { base: u[0], form: 'infinitive', tag: 'infinitive' }
+            : { base: u[4], form: u[5] === 'gerund' ? 'gerund' : u[5] === 'past participle' ? 'participle' : 'finite', persons: u[6], tag: u[5] || null, rank: (list && list.rankOf(u[4])) || Infinity });
+        },
+        withSe: verb => withSe(lang, verb),
+      });
+      return hit ? { word, pos: 'verb', gloss: hit.verb.gloss, senses: hit.verb.senses, base: hit.verb.word, tag: hit.tag, pair: hit.pair } : null;
     }
     const withSe = async (lang, verb) => {
       const u = ((await probe(lang, verb + 'se')) || []).find(x => own(x) && x[1] === 'verb');
@@ -424,7 +477,12 @@
       let uses = await expand(lang, (await probe(lang, shown)) || [], shown, midSentence, before ? likely(shown, before) : null, max), via = uses.length ? 'word' : null;
       const sep = await separated(lang, shown, line, index, continues);
       if (sep) { uses = [sep].concat(uses.filter(u => u.base !== sep.base)).slice(0, max); via = 'separated'; }
+      const refl = await reflexive(lang, shown, line, index, continues);
+      // wehren is only used with sich: its own line would say the same again.
+      if (refl) { uses = [refl].concat(uses.filter(u => !(u.pos === 'verb' && (u.base || u.word) === refl.base && u.gloss === refl.gloss))).slice(0, max); via = 'reflexive'; }
       if (lang === 'es') {
+        const both = await linked(lang, shown, line, index);
+        if (both) return { available: true, found: true, word: shown, uses: [both].concat(uses.filter(u => u.base !== both.base)).slice(0, max), via: 'pronominal' };
         const self = before && await pronominal(lang, shown, before);
         if (self) return { available: true, found: true, word: shown, uses: [self].concat(uses.filter(u => u.pos !== 'verb')).slice(0, max), via: 'pronominal' };
         // Also for a spelling that is only a name ("dia"), unless it is written like one.

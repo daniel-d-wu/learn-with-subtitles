@@ -35,7 +35,7 @@
     if (!res || !res.found) return { readings: [], meaning: '', gender: null, level: null, missing: true };
     const level = res.level && res.level.group ? res.level.group : null;
     if (res.uses && res.uses.length) {
-      const readings = res.uses.slice(0, 5).map(u => ({ pos: str(u.pos, 30), gloss: str(u.gloss, 300), base: strOrNull(u.base, 80),
+      const readings = res.uses.slice(0, 5).map(u => ({ pos: str(u.pos, 30), gloss: str(u.gloss, 300), base: strOrNull(u.self ? u.self + ' ' + u.base : u.base, 80),
         gender: strOrNull(u.gender, 10), local: u.local && u.local.short ? str(u.local.short, 300) : null }));
       return { readings, meaning: readings[0].gloss, gender: readings[0].gender, level, missing: false };
     }

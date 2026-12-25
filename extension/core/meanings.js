@@ -52,6 +52,12 @@
     // A reading from core/dict.js.
     async function ofUse(lang, to, u) {
       if (!wanted(lang, to) || !u) return null;
+      // sich umziehen is not umziehen (mudarse): our own meaning, or the dictionary's if the verb means the same without sich.
+      if (u.self) {
+        if (u.selfIn && u.selfIn[to]) return { lang: to, short: u.selfIn[to], src: 'dict' };
+        const plain = await dict.probe(lang, u.base), own = (plain || []).find(x => x[1] === 'verb' && x[2]);
+        return own && first(own[2]) === first(u.gloss) ? fromDict(lang, to, u.base, u.pos) : byMachine(lang, u.gloss, u.pos, to);
+      }
       const split = u.parts && u.parts.length > 1, verbSplit = String(u.base || '').includes(' + ');
       if (split && !verbSplit && lang === to) {  // its own definition, or that of its last part: a Krämerbrücke is a Brücke
         const own = await fromDict(lang, to, u.word, u.pos, u.gender), last = u.parts[u.parts.length - 1].word;
@@ -99,7 +105,9 @@
         let local = null;
         try {
           // The reading it was saved with has the same English meaning.
-          const res = r.phrase ? null : await dict.lookup(lang, r.text, latest.cue_text || '');
+          // A verb with several pieces ("ziehe mich um"): by its first piece, at its place in the line.
+          const res = r.phrase || (r.verb && !latest.at) ? null : r.verb ? await dict.lookup(lang, r.words[0], latest.cue_text || '', false, undefined, latest.at[0])
+            : await dict.lookup(lang, r.text, latest.cue_text || '');
           const use = res && res.found && res.uses.find(u => u.gloss === r.short_gloss);
           local = use ? await by.ofUse(lang, to, use) : await by.ofWord(lang, to, r.base || r.entry || r.text, r.gender ? 'noun' : '', r.short_gloss, r.gender);
         } catch (e) { failed = true; continue; }

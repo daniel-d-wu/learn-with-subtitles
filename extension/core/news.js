@@ -9,6 +9,10 @@
 (function (g) {
   'use strict';
   const ENTRIES = [
+    { id: 'reflexive-verbs', since: '0.44.0', langs: ['de', 'es'], text: {
+      en: 'Point at one word of “ich freue mich” or “me acuerdo”: the whole verb lights up, and Save keeps all of it.',
+      de: 'Zeig bei „ich freue mich“ oder „me acuerdo“ auf ein Wort: Das ganze Verb leuchtet auf und wird so gespeichert.',
+      es: 'Pasa el ratón por una palabra de «ich freue mich» o «me acuerdo»: se ilumina y se guarda el verbo entero.' } },
     { id: 'translate-sentence', since: '0.43.0', langs: ['de', 'es'], text: {
       en: 'Don’t understand a line? Point at it here and click the translate button on the right.',
       de: 'Eine Zeile nicht verstanden? Zeig hier darauf und klicke rechts auf den Übersetzen-Knopf.',

@@ -42,8 +42,8 @@
     const savedBases = new Set();
     for (const s of saved || []) {
       const list = listFor(s.lang); if (!list || !s.text) continue;
-      const l = list.find(s.text, { noun: s.text === s.text.toLowerCase() ? false : s.gender ? true : null });
-      savedBases.add(wordKey(s.lang, l && l.base ? l.base : s.text));
+      const l = s.verb ? list.find(s.verb, { noun: false }) : list.find(s.text, { noun: s.text === s.text.toLowerCase() ? false : s.gender ? true : null });
+      savedBases.add(wordKey(s.lang, l && l.base ? l.base : s.verb || s.text));
     }
     const videos = new Map(), vidsOf = new Map();          // content_id -> { …, words: Map }, base key -> Set of videos
     for (const { day, lang, content_id, last: x, lines } of g.LombHeard.perDay(ok, tracks)) {

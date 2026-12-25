@@ -305,7 +305,7 @@
     }
   }
   const wordLevel = w => levelOf(w.lower, w.display === w.lower ? false : w.inside ? true : null), savedLevel = s => {
-    const l = isPhrase(s) ? null : levelOf(s.text, s.text === String(s.text).toLowerCase() ? false : savedNoun(s) ? true : null);
+    const l = isPhrase(s) ? null : s.verb ? levelOf(s.verb, false) : levelOf(s.text, s.text === String(s.text).toLowerCase() ? false : savedNoun(s) ? true : null);
     return s.not_found && l && l.source === 'compound' ? null : l;        // not a word we know: no level guessed from its ending
   };
   // The level's hover card also says how often the user heard the word (w: its row in All words, if any).
@@ -315,6 +315,8 @@
     return `<td>${l ? LombLevels.badge(l, you, true) : LombLevels.noBadge(levels.whyNone(text), you)}</td>`;
   };
   const heardWord = s => D.byKey.get(baseLang(s.lang) + '|' + LombSaved.savedForm(s.text));
+  // The base of a verb with several pieces is the one shown below the word: "sich wehren".
+  const savedCsv = s => { const c = levelCsv(savedLevel(s)); if (s.verb) c[3] = s.base; return c; };
   const levelCsv = l => l ? [l.group, l.band, l.source, l.base, l.rank] : ['', '', '', '', ''];
   // The step of an "I know it" record; records from before v0.30.0 (A1 … C1.3, in an old file) are looked up again.
   const stepNow = k => { if (/^\d\.\d$/.test(k.level)) return k.level; const l = levelOf(k.word); return l ? l.group : LombLevels.fromOld(k.level); };
@@ -362,7 +364,8 @@
   const examCell = x => `<td>${x ? `<span class="tag exam${x.est ? ' est' : ''}" title="${esc(t(x.est ? 'lv.examEst' : 'lv.exam', { level: x.level }))}">${esc(x.level)}</span>` : ''}</td>`;
 
   // A saved phrase (more than one word) or a saved word: each has its own tab.
-  const isPhrase = s => !!s.phrase || /\S\s+\S/.test(String(s.text || ''));
+  // "ziehe mich um" is one word, a verb with its pieces (s.verb, since v0.44.0).
+  const isPhrase = s => !!s.phrase || (!s.verb && /\S\s+\S/.test(String(s.text || '')));
 
   const SUG_PAGE = 10;               // Suggested words: videos shown at first, and added by "More videos"
   let D = null;                     // computed data
@@ -500,6 +503,15 @@
     const q = V.q.trim().toLowerCase();
     return sortRows(tab, savedOf(tab).filter(s => (!q || String(s.text).toLowerCase().includes(q)) && (tab === 'phrases' || levelOk(savedLevel(s)))));
   }
+  // A verb with several pieces: each piece at its place in the line.
+  function highlightPieces(s) {
+    const line = String(s.cue_text || ''), at = ((s.occurrences || []).slice(-1)[0] || {}).at || [];
+    const words = [...line.matchAll(LombHeard.WORD_RE)];
+    if (at.map(i => words[i] && words[i][0]).join(' ') !== s.text) return esc(line);
+    let out = '', last = 0;
+    for (const i of at) { const m = words[i]; out += esc(line.slice(last, m.index)) + '<mark>' + esc(m[0]) + '</mark>'; last = m.index + m[0].length; }
+    return out + esc(line.slice(last));
+  }
   function highlight(text, word) {
     const t = String(text || '');
     if (!word) return esc(t);
@@ -569,11 +581,11 @@
       $('english').textContent = LombI18n.lang === V.lang ? t('box.onlyEnglish') + '.' : t('box.inEnglish') + (translator === 'missing' ? '. ' + t('box.getMt') + '.' : '');
       $('english').hidden = LombI18n.lang === 'en' || !r.some(s => LombSaved.savedMeaning(s) && !LombSaved.localMeaning(s));
       body.innerHTML = r.length ? r.map((s, i) => `<tr>
-        <td class="w">${LombSaved.nounHtml(s.text, savedNoun(s), true)}${s.not_found ? `<span class="tag miss">${esc(t('d.missing'))}</span>` : ''}${LombSaved.formNoteHtml(LombSaved.formNote(withNoun(s)))}</td>${lv ? levelCell(savedLevel(s), heardWord(s), s.text) : ''}${ex ? examCell(savedExam(s)) : ''}
+        <td class="w">${LombSaved.nounHtml(s.text, savedNoun(s), true)}${s.not_found ? `<span class="tag miss">${esc(t('d.missing'))}</span>` : ''}${LombSaved.formNoteHtml(LombSaved.formNote(withNoun(s)))}</td>${lv ? levelCell(savedLevel(s), heardWord(s), s.verb || s.text) : ''}${ex ? examCell(savedExam(s)) : ''}
         <td title="${esc(LombSaved.hoverText(s))}">${LombSaved.meaningHtml(s)}</td>
         ${V.tab === 'phrases' ? `<td class="n">${s.save_count > 1 ? fmt(s.save_count) + '×' : '1'}</td>` : ''}
         <td class="date">${esc(showDate(s.saved_on))}</td>
-        <td class="ex">${highlight(s.cue_text, s.text)}${s.title ? `<br><span class="tag">${esc(s.title)}</span>` : ''}</td>${flagCell(V.tab, i, baseLang(s.lang), s.text)}` +
+        <td class="ex">${s.verb ? highlightPieces(s) : highlight(s.cue_text, s.text)}${s.title ? `<br><span class="tag">${esc(s.title)}</span>` : ''}</td>${flagCell(V.tab, i, baseLang(s.lang), s.verb || s.text)}` +
         (canEdit ? `<td class="act"><button class="del" data-del="${i}" title="${esc(t('deleteTip', { text: s.text }))}">✕</button></td>` : '') + `</tr>`).join('')
         : `<tr><td colspan="${COLS[V.tab].length + (canEdit ? 1 : 0) + (flagCol(V.tab) ? 1 : 0)}" class="empty">${esc(t(V.tab === 'phrases' ? (V.q ? 'd.noPhrases' : 'd.emptyPhrases') : V.level || V.q ? 'd.noSaved' : 'd.emptySaved'))}</td></tr>`;
       $('more').hidden = true;
@@ -709,7 +721,7 @@
     const s = rowsSaved(where)[Number(idx)];
     if (!s) return null;
     const l = savedLevel(s), occ = (s.occurrences || []).slice(-1)[0] || {};
-    return { lang: baseLang(s.lang), word: s.text, where, line: s.cue_text || occ.cue_text || '', at_word: wordAt(s.cue_text, s.text),
+    return { lang: baseLang(s.lang), word: s.verb || s.text, where, line: s.cue_text || occ.cue_text || '', at_word: wordAt(s.cue_text, s.text),
       shown: LombReports.shownOfFields(Object.assign({}, s, savedNoun(s)), l && l.group), vid: occ.vid || null, title: s.title || occ.title || '', t: occ.vt ?? null };
   }
   document.addEventListener('click', e => {
@@ -831,7 +843,7 @@
     const b = e.target.closest('[data-del]');
     if (!b || !canEdit) return;
     const s = rowsSaved(V.tab)[Number(b.dataset.del)];
-    if (s) tell({ __lomb: 'delete', lang: s.lang, text: s.text });
+    if (s) tell({ __lomb: 'delete', lang: s.lang, text: s.text, pieces: !!s.verb && !s.phrase });
   });
   let undo = null, toastTimer = 0;               // undo: what the Undo button does
   function toast(msg, again) {
@@ -867,7 +879,7 @@
     else if (V.tab === 'phrases') rows = [['text', 'language', 'meaning', 'meaning_language', 'meaning_source', 'full_definition', 'times_saved', 'first_saved', 'last_saved', 'latest_line', 'latest_video'],
       ...rowsSaved('phrases').map(s => [s.text, s.lang, ...meaningCsv(s), s.gloss, s.save_count, s.first_saved, s.last_saved, s.cue_text, s.title])];
     else rows = [['text', 'article', 'gender', 'el_with_f', 'form', 'parts', 'level_group', 'level_band', 'level_source', 'base', 'base_rank', 'language', 'meaning', 'meaning_language', 'meaning_source', 'full_definition', 'times_saved', 'first_saved', 'last_saved', 'latest_line', 'latest_video'],
-      ...rowsSaved('saved').map(s => [s.text, ...nounCsv(savedNoun(s), s.text), LombSaved.formName(withNoun(s)), LombSaved.partsLine(s), ...levelCsv(savedLevel(s)), s.lang, ...meaningCsv(s), s.gloss, s.save_count, s.first_saved, s.last_saved, s.cue_text, s.title])];
+      ...rowsSaved('saved').map(s => [s.text, ...nounCsv(savedNoun(s), s.text), LombSaved.formName(withNoun(s)), LombSaved.partsLine(s), ...savedCsv(s), s.lang, ...meaningCsv(s), s.gloss, s.save_count, s.first_saved, s.last_saved, s.cue_text, s.title])];
     rows[0] = rows[0].map(name => t('csv.' + name));
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.map(cell).join(',')).join('\n')], { type: 'text/csv' }));

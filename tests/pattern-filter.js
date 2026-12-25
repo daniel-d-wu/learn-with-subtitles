@@ -1,5 +1,6 @@
-// The filter Pattern on My Words (since v0.48.0): saved first, then heard, each with a sentence and how often it was heard.
+// The filter Grammar on My Words (since v0.48.0): saved first, then heard, each with a sentence and how often it was heard.
 import { sleep } from "./chrome.js";
+import { fieldValues, tick } from "./filter.js";
 const HOME = "https://daniel-d-wu.github.io/learn-with-subtitles/";
 export default async function patternFilter(
   { tab, check, until, setSettings, pop, focus, c },
@@ -41,38 +42,40 @@ export default async function patternFilter(
   const ROWS = "[...document.querySelectorAll('#tbl tbody tr:not(.fam)')].map(r=>r.matches('.part')?r.textContent.trim()+':':r.querySelector('td.n')?r.querySelector('td.w').firstChild.textContent+' '+(r.querySelector('td.n').textContent.trim()||'-'):r.textContent.trim()).join(' | ')";
   await pick(d, "lang", "de");
   const all = await d.ev("document.querySelectorAll('#tbl tr.opens').length");
-  await is("the choices", "[...document.querySelectorAll('#pattern option')].map(o=>o.textContent).join('|')", "All patterns|Reflexive verbs|Split verbs|Verbs with a preposition|Accusative after a preposition|Dative after a preposition");
+  await tick(d, "grammar");
+  await is("the choices", fieldValues, "Reflexive verbs|Split verbs|Verbs with a preposition|Accusative after a preposition|Dative after a preposition");
 
-  await pick(d, "pattern", "r");
+  await tick(d, "grammar", "r");
   await is("reflexive verbs, heard on two days", ROWS, "Saved: | sich umziehen 2 | sich freuen -");
   await is("the pattern is marked", "[...document.querySelectorAll('#tbl td.ex')][0].querySelectorAll('mark').length", 3);
   check("the sentence goes to its moment", (await d.ev("document.querySelector('#tbl td.ex a').href")) === "https://www.youtube.com/watch?v=dePatAAA01&t=0s");
-  await pick(d, "pattern", "s");
+  await tick(d, "grammar", "s");
   await is("split verbs: saved, then heard; the muted line does not count", ROWS, "Saved: | sich umziehen 2 | Heard, not saved: | anrufen 3");
   await d.ev("[...document.querySelectorAll('#tbl tr.opens')].at(-1).querySelector('td.n').click()");
   await is("the open word has the same count", "document.querySelector('.fam li b')?.textContent+' '+parseInt(document.querySelector('.fam-n')?.textContent)", "ruft an 3");
-  await pick(d, "pattern", "a");
+  await tick(d, "grammar", "a");
   await is("accusative", ROWS, "Saved: | in den Garten 1 | Heard, not saved: | auf den Tisch 1");
-  await pick(d, "pattern", "d");
+  await tick(d, "grammar", "d");
   await is("dative", ROWS, "Saved: | im Garten 1");
   check("no CSV of a pattern", await d.ev("document.getElementById('csv').hidden"));
   await d.ev("document.getElementById('tab-saved').click()");
-  await pick(d, "pattern", "s");
+  await tick(d, "grammar", "s");
   await is("Saved words: only the saved ones", ROWS, "sich umziehen 2");
   await d.ev("document.getElementById('tab-phrases').click()");
-  check("phrases have no patterns", await d.ev("document.getElementById('pattern').hidden&&!document.getElementById('csv').hidden"));
+  check("phrases have no patterns", await d.ev("document.getElementById('filter').hidden&&!document.getElementById('csv').hidden"));
   await d.ev("document.getElementById('tab-words').click()");
-  await pick(d, "pattern", "");
+  await d.ev("document.getElementById('filterOff').click()");
   await is("all words again", "document.querySelectorAll('#tbl tr.opens').length", all);
 
   await pick(d, "lang", "es");
-  await is("Spanish: two patterns", "[...document.querySelectorAll('#pattern option')].map(o=>o.value).join('|')", "|r|p");
-  await pick(d, "pattern", "p");
+  await tick(d, "grammar");
+  await is("Spanish: two patterns", fieldValues, "Reflexive verbs|Verbs with a preposition");
+  await tick(d, "grammar", "p");
   await is("verbs with their preposition", ROWS, "Heard, not saved: | acordarse de 1 | soñar con 1");
   await d.ev("[...document.querySelectorAll('#tbl tr.opens')].at(-1).querySelector('td.n').click()");
   await is("the open word is the verb, with what it needs", "(document.querySelector('.fam-gram')?.textContent||'').trim()+' | '+document.querySelector('.fam li b')?.textContent", "Needs: con | soñé");
   await d.ev("[...document.querySelectorAll('#tbl tr.opens')].at(-1).querySelector('td.n').click()");
-  await pick(d, "pattern", "r");
+  await tick(d, "grammar", "r");
   await is("acordarse", ROWS, "Heard, not saved: | acordarse 1");
 
   // Kept per video, and only worked out again when the subtitles change.
@@ -84,26 +87,27 @@ export default async function patternFilter(
   await sleep(1200);
   await until(d, "!document.getElementById('app').hidden");
   await pick(d, "lang", "es");
-  await pick(d, "pattern", "r");
+  await tick(d, "grammar", "r");
   await is("the kept result is used", ROWS, "Heard, not saved: | testarse 1");
   await pop.ev("chrome.storage.local.get('t:youtube:esPatAAA01:es:standard').then(x=>{const r=x['t:youtube:esPatAAA01:es:standard'];r.fetched_at='2026-12-05T10:00:00.000Z';return chrome.storage.local.set({'t:youtube:esPatAAA01:es:standard':r})})");
   await d.ev("location.reload()");
   await sleep(1200);
   await until(d, "!document.getElementById('app').hidden");
   await pick(d, "lang", "es");
-  await pick(d, "pattern", "r");
+  await tick(d, "grammar", "r");
   await is("other subtitles: worked out again", ROWS, "Heard, not saved: | acordarse 1");
   await d.ev("{const q=document.getElementById('q');q.value='zzz';q.dispatchEvent(new Event('input',{bubbles:true}))}");
   await is("nothing found", ROWS, "No words match.");
   await d.ev("{const q=document.getElementById('q');q.value='';q.dispatchEvent(new Event('input',{bubbles:true}))}");
 
-  for (const [lang, text] of [["de", "Alle Muster|Reflexive Verben|Verben mit Präposition"], ["es", "Todos los patrones|Verbos reflexivos|Verbos con preposición"]]) {
+  for (const [lang, text] of [["de", "Reflexive Verben|Verben mit Präposition"], ["es", "Verbos reflexivos|Verbos con preposición"]]) {
     await setSettings(pop, { nativeLang: lang });
-    await is("in " + lang, "[...document.querySelectorAll('#pattern option')].map(o=>o.textContent).join('|')", text);
+    await tick(d, "grammar");
+    await is("in " + lang, fieldValues, text);
   }
   await c.send("Emulation.setDeviceMetricsOverride", { width: 375, height: 800, deviceScaleFactor: 1, mobile: true }, d.sessionId);
   await sleep(300);
-  check("phone: the menu fits the screen", await d.ev("(()=>{const r=document.getElementById('pattern').getBoundingClientRect();return r.left>=0&&r.right<=375&&r.width>50})()"));
+  check("phone: the menu fits the screen", await d.ev("(()=>{const r=document.getElementById('filterMenu').getBoundingClientRect();return r.left>=0&&r.right<=375&&r.width>50})()"));
   const now = JSON.parse(await pop.ev(kept)), was = JSON.parse(before), strip = (x) => JSON.stringify(x.map(([k, v]) => [k, { ...v, fetched_at: 0 }]));
   check("saved words, viewings and subtitles are untouched", strip(now) === strip(was));
 
@@ -112,7 +116,7 @@ export default async function patternFilter(
   await until(x, "!!document.querySelector('#tbl tr.opens')");
   await x.ev("document.getElementById('tab-words').click()");
   for (const p of ["r", "s", "a", "d"]) {
-    await pick(x, "pattern", p);
+    await tick(x, "grammar", p);
     check("example: " + p, await until(x, "document.querySelectorAll('#tbl tr.opens td.ex mark').length>2"));
   }
 }

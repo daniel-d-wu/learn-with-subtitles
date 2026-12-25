@@ -843,7 +843,7 @@
     const b = e.target.closest('[data-del]');
     if (!b || !canEdit) return;
     const s = rowsSaved(V.tab)[Number(b.dataset.del)];
-    if (s) tell({ __lomb: 'delete', lang: s.lang, text: s.text });
+    if (s) tell({ __lomb: 'delete', lang: s.lang, text: s.text, pieces: !!s.verb && !s.phrase });
   });
   let undo = null, toastTimer = 0;               // undo: what the Undo button does
   function toast(msg, again) {

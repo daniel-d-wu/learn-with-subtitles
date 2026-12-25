@@ -51,15 +51,16 @@
   }
 
   // Delete one saved word / phrase: every saved record of that language + form (old one-click records too).
+  // pieces: the verb saved with its pieces, not a phrase with the same words.
   // The removed records go back to the page so it can offer Undo.
-  async function del(lang, text) {
+  async function del(lang, text, pieces) {
     if (typeof text !== 'string' || !text.trim()) return;
-    const want = LombSaved.savedKey(lang, text);
+    const want = LombSaved.savedKey(lang, text, pieces === true);
     const all = await chrome.storage.local.get(null);
     const entries = {};
     for (const [k, v] of Object.entries(all)) {
       if (!k.startsWith('s:') || !v) continue;
-      if (k === want || (v.text && LombSaved.savedKey(v.lang, v.text) === want)) entries[k] = v;
+      if (k === want || (v.text && LombSaved.keyOf(v) === want)) entries[k] = v;
     }
     const keys = Object.keys(entries);
     if (keys.length) await chrome.storage.local.remove(keys);
@@ -246,7 +247,7 @@
     if (m.__lomb === 'reportReason') { ask({ type: 'report', op: 'reason', id: m.id, reason: m.reason }); return; }
     if (m.__lomb === 'reportRemove') { reportRemove(m.id); return; }
     if (m.__lomb === 'request') send();
-    else if (m.__lomb === 'delete') del(m.lang, m.text);
+    else if (m.__lomb === 'delete') del(m.lang, m.text, m.pieces);
     else if (m.__lomb === 'restore') restore(m.entries);
     else if (m.__lomb === 'setLang') setLang(m.lang);
     else if (m.__lomb === 'setColors') setColors(m.theme);

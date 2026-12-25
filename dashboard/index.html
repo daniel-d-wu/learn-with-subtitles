@@ -116,6 +116,8 @@
 <script>if (!window.LombSuggest) document.write('<script src="../extension/core/suggest.js"><\/script>');</script>
 <script src="reports.js?v=dev"></script>
 <script>if (!window.LombReports) document.write('<script src="../extension/core/reports.js"><\/script>');</script>
+<script src="preps.js?v=dev"></script>
+<script>if (!window.LombPreps) document.write('<script src="../extension/core/preps.js"><\/script>');</script>
 <script src="levels_page.js?v=dev"></script>
 <script src="family.js?v=dev"></script>
 <script src="example.js?v=dev"></script>
@@ -261,6 +263,7 @@
   // "m=Angestellte" (form with the article), "p" (plural-only), and "?" when it is also another kind of word.
   // Spanish (genders_es.json, made by tools/build_dict_es.js): "m", "f", "mf", "fp" (plural-only: las gafas), "f+canción", "?" the same.
   const genders = {};                // language -> list
+  const preps = {};                  // language -> { warten: [["auf", "a"]] }: the prepositions verbs need (data/preps_de.json, made by tools/build_preps.js)
   const INSIDE = LombHeard.INSIDE;   // the text before a word: not a sentence start (core/heard.js)
   function savedNoun(s) {
     if (s.gender || s.phrase) return s;
@@ -312,9 +315,11 @@
       .catch(() => {});              // opened as a local file: no levels, and All words without articles
     if (lang === 'es') {
       get('data/genders_es.json?v=dev', j => { genders.es = j.words; });
+      get('data/preps_es.json?v=dev', j => { preps.es = j.words; });
       get('data/levels_es.json?v=dev', j => { levelLists.es = LombLevels.create(j, 'es'); });
     } else {
       get('data/genders_de.json?v=dev', j => { genders.de = j.words; });
+      get('data/preps_de.json?v=dev', j => { preps.de = j.words; });
       get('data/levels_de.json?v=dev', j => { levelLists.de = LombLevels.create(j, 'de'); });
     }
   }
@@ -701,7 +706,8 @@
     if (!LombFamily.isVerbName(V.lang, f.base)) return [];
     const isVerb = v => { const l = levels && v.length > 3 && levels.find(v, { noun: false }); return !!l && l.source === 'rank' && l.base === v && LombFamily.isVerbName('de', v); };
     const split = V.lang === 'de' ? f.split || LombFamily.separable(f.base, isVerb) : '';
-    return [split && t('open.separable', { form: split }), f.base !== LombFamily.plain(f.base) && t('open.reflexive', { form: f.base })].filter(Boolean);
+    const need = preps[V.lang] && Object.hasOwn(preps[V.lang], f.base) ? preps[V.lang][f.base] : null;
+    return [need && LombPreps.text(need), split && t('open.separable', { form: split }), f.base !== LombFamily.plain(f.base) && t('open.reflexive', { form: f.base })].filter(Boolean);
   }
   // A sentence with the form marked, linked to its moment in the video.
   function famLine(line, text) {
@@ -744,7 +750,7 @@
   // ---------- the filter Pattern (bring-together.md, part C, since v0.48.0) ----------
   // What each video has of a pattern is worked out once by the extension and kept there (p:<track>, core/marks.js patterns): the page gets
   // [line number, kinds, base, word indexes] per video and counts only the lines that were heard. The example words bring theirs along.
-  const PATTERNS = { de: ['r', 's', 'a', 'd'], es: ['r'] }, IN = { im: 'in', ins: 'in', am: 'an', ans: 'an', vom: 'von', beim: 'bei', zum: 'zu', zur: 'zu', aufs: 'auf', 'fürs': 'für', durchs: 'durch', ums: 'um', 'übers': 'über' };
+  const PATTERNS = { de: ['r', 's', 'p', 'a', 'd'], es: ['r', 'p'] }, IN = { im: 'in', ins: 'in', am: 'an', ans: 'an', vom: 'von', beim: 'bei', zum: 'zu', zur: 'zu', aufs: 'auf', 'fürs': 'für', durchs: 'durch', ums: 'um', 'übers': 'über' };
   const patHits = new Map(), exHits = new Map();                                          // "youtube:…:de:asr" -> line number -> hits; the example: text -> hits
   let patProgress = null, patAsked = null, patMemo = null;
   const patternOn = () => V.pattern && (V.tab === 'words' || V.tab === 'saved');
@@ -753,7 +759,7 @@
   function showPatterns() {
     const list = canPattern() ? PATTERNS[V.lang] : [];
     if (!list.includes(V.pattern)) V.pattern = '';
-    const names = { r: t('pat.r'), s: t('pat.s'), a: t('pat.a'), d: t('pat.d') };
+    const names = { r: t('pat.r'), s: t('pat.s'), p: t('pat.p'), a: t('pat.a'), d: t('pat.d') };
     $('pattern').hidden = !list.length || V.tab !== 'words' && V.tab !== 'saved';
     $('pattern').title = t('pat.label'); $('pattern').setAttribute('aria-label', t('pat.label'));
     $('pattern').innerHTML = [['', t('pat.all')], ...list.map(p => [p, names[p]])].map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('');
@@ -787,7 +793,7 @@
           if (!kinds.includes(kind)) continue;
           const words = LombHeard.words(l.text), first = String(words[at[0]] || '').toLowerCase(), k = noun ? (IN[first] || first) + ' ' + base : base;
           const text = noun ? at.map((i, n) => n < at.length - 1 ? words[i].toLowerCase() : words[i]).join(' ') : base;
-          const r = rows.get(k) || rows.set(k, { pat: kind, key: k, base, noun: noun ? true : V.lang === 'de' ? false : null, texts: new Map(), n: 0, line: null }).get(k);
+          const r = rows.get(k) || rows.set(k, { pat: kind, key: k, base: kind === 'p' ? base.replace(/ \S+$/, '') : base, noun: noun ? true : V.lang === 'de' ? false : null, texts: new Map(), n: 0, line: null }).get(k);
           r.n++; r.texts.set(text, (r.texts.get(text) || 0) + 1);
           if (!r.line || l.at > r.line.at || l.at === r.line.at && l.s >= r.line.s) r.line = Object.assign({}, l, { hits: at });
         }
@@ -795,7 +801,7 @@
       const saved = savedOf('saved'), mine = new Set(saved.map(s => savedBase(s) + (isNoun(savedNoun(s)) ? '#n' : '')));
       for (const r of rows.values()) { r.saved = mine.has(r.base + (noun ? '#n' : '')); r.text = [...r.texts].sort((a, b) => b[1] - a[1])[0][0]; }
       // Saved, but never heard in a video that counts: with the line it was saved from.
-      if (!noun) for (const s of saved) {
+      if (!noun && kind !== 'p') for (const s of saved) {
         const base = s.verb ? String(s.base || '').toLowerCase() : '', last = String((s.words || []).slice(-1)[0] || '').toLowerCase();
         if (!base || rows.has(base) || !(kind === 'r' ? base !== LombFamily.plain(base) : V.lang === 'de' && (s.words || []).length > 1 && LombFamily.plain(base).startsWith(last))) continue;
         const o = (s.occurrences || []).slice(-1)[0] || {};

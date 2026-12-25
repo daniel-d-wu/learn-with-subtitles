@@ -41,7 +41,7 @@ export default async function patternFilter(
   const ROWS = "[...document.querySelectorAll('#tbl tbody tr:not(.fam)')].map(r=>r.matches('.part')?r.textContent.trim()+':':r.querySelector('td.n')?r.querySelector('td.w').firstChild.textContent+' '+(r.querySelector('td.n').textContent.trim()||'-'):r.textContent.trim()).join(' | ')";
   await pick(d, "lang", "de");
   const all = await d.ev("document.querySelectorAll('#tbl tr.opens').length");
-  await is("the choices", "[...document.querySelectorAll('#pattern option')].map(o=>o.textContent).join('|')", "All patterns|Reflexive verbs|Split verbs|Accusative after a preposition|Dative after a preposition");
+  await is("the choices", "[...document.querySelectorAll('#pattern option')].map(o=>o.textContent).join('|')", "All patterns|Reflexive verbs|Split verbs|Verbs with a preposition|Accusative after a preposition|Dative after a preposition");
 
   await pick(d, "pattern", "r");
   await is("reflexive verbs, heard on two days", ROWS, "Saved: | sich umziehen 2 | sich freuen -");
@@ -66,7 +66,12 @@ export default async function patternFilter(
   await is("all words again", "document.querySelectorAll('#tbl tr.opens').length", all);
 
   await pick(d, "lang", "es");
-  await is("Spanish: only reflexive verbs", "[...document.querySelectorAll('#pattern option')].map(o=>o.value).join('|')", "|r");
+  await is("Spanish: two patterns", "[...document.querySelectorAll('#pattern option')].map(o=>o.value).join('|')", "|r|p");
+  await pick(d, "pattern", "p");
+  await is("verbs with their preposition", ROWS, "Heard, not saved: | acordarse de 1 | soñar con 1");
+  await d.ev("[...document.querySelectorAll('#tbl tr.opens')].at(-1).querySelector('td.n').click()");
+  await is("the open word is the verb, with what it needs", "(document.querySelector('.fam-gram')?.textContent||'').trim()+' | '+document.querySelector('.fam li b')?.textContent", "Needs: con | soñé");
+  await d.ev("[...document.querySelectorAll('#tbl tr.opens')].at(-1).querySelector('td.n').click()");
   await pick(d, "pattern", "r");
   await is("acordarse", ROWS, "Heard, not saved: | acordarse 1");
 
@@ -92,7 +97,7 @@ export default async function patternFilter(
   await is("nothing found", ROWS, "No words match.");
   await d.ev("{const q=document.getElementById('q');q.value='';q.dispatchEvent(new Event('input',{bubbles:true}))}");
 
-  for (const [lang, text] of [["de", "Alle Muster|Reflexive Verben"], ["es", "Todos los patrones|Verbos reflexivos"]]) {
+  for (const [lang, text] of [["de", "Alle Muster|Reflexive Verben|Verben mit Präposition"], ["es", "Todos los patrones|Verbos reflexivos|Verbos con preposición"]]) {
     await setSettings(pop, { nativeLang: lang });
     await is("in " + lang, "[...document.querySelectorAll('#pattern option')].map(o=>o.textContent).join('|')", text);
   }

@@ -18,6 +18,7 @@ import '../extension/core/saved.js';
 import '../extension/core/levels.js';
 import '../extension/core/reflexive.js';
 import '../extension/core/dict.js';
+import '../extension/core/preps.js';
 import '../extension/core/marks.js';
 import '../extension/core/reading.js';
 import '../extension/core/meanings.js';

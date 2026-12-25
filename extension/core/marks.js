@@ -8,7 +8,9 @@
 //   p  every verb in several pieces with its base word ("sich umziehen"), also those that are not underlined: for ★
 // create(…).bases(lang, words) -> { "ging": "gehen" }: the base word of each word, "tat#n" for the noun, as in the levels message
 // create(…).patterns(lang, text, continues) -> [[kinds, base, [word index, …]]]: what the filter Pattern on My Words finds (since v0.48.0)
-//   kinds  "r" a reflexive verb · "s" a split verb · "rs" both · "a" / "d" accusative / dative after a preposition, base = the noun
+//   kinds  "p" a verb with its preposition, base = "warten auf" (since v0.50.0)
+//          "r" a reflexive verb · "s" a split verb · "rs" both · "a" / "d" accusative / dative after a preposition, base = the noun
+// create(…).preps(lang, text, continues) -> the verbs of a line with their preposition, see core/preps.js
 // create(…).verbs(lang, words) -> { "acuerdo": ["acordar"] }: every verb each word can be a form of (My Words, since v0.47.0)
 (function (g) {
   'use strict';
@@ -182,11 +184,19 @@
       return out;
     }
 
+    async function preps(lang, text, continues, pairs) {
+      if (!g.LombPreps) return [];
+      const t = g.LombHeard.tokens(text), at = [...text.matchAll(g.LombHeard.WORD_RE)], near = i => /^\s+$/.test(text.slice(at[i].index + at[i][0].length, at[i + 1].index));
+      pairs = pairs || await dict.pairsOf(lang, text, continues);
+      return g.LombPreps.find(lang, text, continues, { dict, pairs, cases: lang === 'de' ? await germanCases(text, t, near, new Set(pairs.flatMap(p => p.at))) : [] });
+    }
     async function line(lang, text, continues) {
       const t = g.LombHeard.tokens(text), at = [...text.matchAll(g.LombHeard.WORD_RE)];
       const near = i => /^\s+$/.test(text.slice(at[i].index + at[i][0].length, at[i + 1].index));      // nothing but a space after word i
       const [genders, pairs] = await Promise.all([lang === 'de' ? germanGenders(text, t, near) : lang === 'es' ? spanishGenders(text, t, near) : [], dict.pairsOf(lang, text, continues)]);
-      return { g: genders, v: pairs.filter(p => p.mark).map(p => p.at), p: pairs.map(p => ({ base: p.base, at: p.at })) };
+      // "warte auf", and "verlasse mich auf" as one: a list that is part of a longer one goes.
+      const v = pairs.filter(p => p.mark).map(p => p.at).concat((await preps(lang, text, continues, pairs)).map(p => p.at));
+      return { g: genders, v: v.filter((a, i) => !v.some((b, j) => j !== i && b.length > a.length && a.every(x => b.includes(x)))), p: pairs.map(p => ({ base: p.base, at: p.at })) };
     }
 
     async function patterns(lang, text, continues) {
@@ -197,6 +207,7 @@
         const kinds = (self ? 'r' : '') + (lang === 'de' && base.replace(/^sich /, '').startsWith(last) && last.length < base.length ? 's' : '');
         if (kinds) out.push([kinds, base, p.at]);
       }
+      for (const p of await preps(lang, text, continues, pairs)) out.push(['p', p.base + ' ' + p.prep, p.at]);
       if (lang === 'de') out.push(...await germanCases(text, t, near, new Set(pairs.flatMap(p => p.at))));
       return out;
     }
@@ -220,8 +231,8 @@
       }
       return out;
     }
-    return { line, bases, verbs, patterns };
+    return { line, bases, verbs, patterns, preps };
   }
   // The patterns of a whole video, kept as p:<video, language, kind of its track> (background.js). PATTERNS: raise it when the rules change.
-  g.LombMarks = { create, PATTERNS: 1 };
+  g.LombMarks = { create, PATTERNS: 2 };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

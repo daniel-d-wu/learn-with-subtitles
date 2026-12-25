@@ -64,7 +64,7 @@ export default async function reflexive(
   }
   const marks = (sel) =>
     `[...document.querySelectorAll('${sel}.lomb-verb-pair')].map(w=>w.textContent).join(' ')`;
-  async function lights(page, where, lang, line, pieces, verb, meaning) {
+  async function lights(page, where, lang, line, pieces, verb, meaning, prep = "") {
     const words = LINES[lang][line].replace(/[.!?]/g, "").split(" ");
     for (const piece of pieces.split(" ")) {
       const { at, tip } = await point(
@@ -78,7 +78,7 @@ export default async function reflexive(
         `${where[0]} "${piece}": ${pieces} light up, ${verb} = ${meaning}`,
         await until(
           page,
-          `${marks(where[0])}==='${pieces}'&&${
+          `${marks(where[0])}==='${pieces + prep}'&&${
             text(tip + " .lomb-tip-word")
           }.includes('${verb}')&&${
             text(tip + " .lomb-use")
@@ -187,7 +187,7 @@ export default async function reflexive(
 
   const e = await open("es", "esrefl1");
   for (const where of [VIDEO, SIDE]) {
-    await lights(e, where, "es", 0, "Me acuerdo", "acordarse", "remember");
+    await lights(e, where, "es", 0, "Me acuerdo", "acordarse", "remember", " de");
     await lights(e, where, "es", 2, "Me duchar", "ducharse", "shower");
     const { tip } = await point(e, where, 1, 0, "Se");
     check(

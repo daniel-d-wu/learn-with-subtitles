@@ -142,6 +142,7 @@ html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !i
 .lomb-tip-short { font-size: 14px; font-weight: 500; margin: 1px 0 4px; }
 /* offline dictionary: one line per way the word can be read ("adverb · long", "adjective · lang: long") */
 .lomb-here { margin: 3px 0 2px; line-height: 1.35; font-weight: 600; }   /* what wird, würde do in this line */
+.lomb-needs { margin: 2px 0; line-height: 1.35; font-size: .92em; opacity: .85; }   /* Needs: auf + accusative */
 .lomb-here span { font-weight: 400; opacity: .75; }
 .lomb-use { margin: 3px 0 0; line-height: 1.35; }
 .lomb-tip-word + .lomb-use, .lomb-form-note + .lomb-use { font-weight: 500; }   /* no color: blue = der (see lomb-g-m) */

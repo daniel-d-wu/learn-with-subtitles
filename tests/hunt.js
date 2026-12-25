@@ -197,9 +197,9 @@ export default async function hunt(
   await shows(de, "German keeps its own mix", VIDEO, { gender: "", verb: "" });
   const es = await open("es", "eshunt1");
   focus(es);
-  await shows(es, "Spanish", VIDEO, { word: "", gender: "agua", verb: "Me acuerdo", saved: "Me" });
+  await shows(es, "Spanish", VIDEO, { word: "", gender: "agua", verb: "Me acuerdo del", saved: "Me" });
   await shows(es, "Spanish", row(1), { gender: "El agua", verb: "" });
-  await shows(es, "Spanish", row(2), { gender: "la gente", verb: "Se acuerda", saved: "Se" });
+  await shows(es, "Spanish", row(2), { gender: "la gente", verb: "Se acuerda de", saved: "Se" });
   check(
     "El agua is red like la",
     await es.ev(`document.querySelector('${row(1)}').classList.contains('lomb-hg-f')`),

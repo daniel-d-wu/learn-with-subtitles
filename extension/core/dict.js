@@ -262,6 +262,20 @@
       return match && match.pair.includes(at) ? match : null;
     }
 
+    // Forms that the level list counts for another kind of word ("meine") are not taken for verbs; adj: for an adjective.
+    async function verbForms(shown) {
+      const list = await levels('de');
+      const w = shown.toLowerCase(), main = list && list.baseOf && list.baseOf(w);
+      // A small letter: no noun ("ich stelle" is not die Stelle).
+      const l = ((await probe('de', w)) || []).filter(u => u[0] === w || u[0] === shown), v = l.filter(u => u[1] === 'verb');
+      const baseOf = u => own(u) ? u[0] : u[4], other = v.length && l.length > v.length && main && main === main.toLowerCase() && !v.some(u => baseOf(u) === main), adj = other && l.every(u => /^(verb|adjective|adverb)$/.test(u[1]));
+      if (other && !adj) return [];
+      const out = v.map(u => ({ base: baseOf(u), form: own(u) ? 'infinitive' : u[5] === 'past participle' ? 'participle' : u[5] === 'zu-infinitive' ? 'zu' : u[5] === 'present participle' ? '' : 'finite', tag: own(u) ? 'infinitive' : u[5] || null }));
+      out.sort((a, b) => (a.base === main ? 0 : 1) - (b.base === main ? 0 : 1));
+      if (!l.length) for (const u of (await separable('de', w)) || []) out.push({ base: u.base, form: u.tag === 'zu-infinitive' ? 'zu' : u.tag ? 'participle' : 'finite', tag: u.tag || null });
+      return out.filter(x => x.form).map(x => Object.assign(x, { adj }));
+    }
+
     // "Ich ziehe mich schnell um." Hovering any of the three: sich umziehen, with its reflexive meaning (core/reflexive.js).
     async function reflexive(lang, word, line, index, continues) {
       const R = g.LombReflexive;
@@ -269,18 +283,7 @@
       const list = await levels(lang);
       const entry = async base => ((await probe(lang, base)) || []).find(u => own(u) && u[0] === base && u[1] === 'verb') || null;
       const hit = await R.de(line, word, index, continues, {
-        // Forms that the level list counts for another kind of word ("meine") are not taken for verbs; adj: for an adjective.
-        async verbs(shown) {
-          const w = shown.toLowerCase(), main = list && list.baseOf && list.baseOf(w);
-          // A small letter: no noun ("ich stelle" is not die Stelle).
-          const l = ((await probe(lang, w)) || []).filter(u => u[0] === w || u[0] === shown), v = l.filter(u => u[1] === 'verb');
-          const baseOf = u => own(u) ? u[0] : u[4], other = v.length && l.length > v.length && main && main === main.toLowerCase() && !v.some(u => baseOf(u) === main), adj = other && l.every(u => /^(verb|adjective|adverb)$/.test(u[1]));
-          if (other && !adj) return [];
-          const out = v.map(u => ({ base: baseOf(u), form: own(u) ? 'infinitive' : u[5] === 'past participle' ? 'participle' : u[5] === 'zu-infinitive' ? 'zu' : u[5] === 'present participle' ? '' : 'finite', tag: own(u) ? 'infinitive' : u[5] || null }));
-          out.sort((a, b) => (a.base === main ? 0 : 1) - (b.base === main ? 0 : 1));
-          if (!l.length) for (const u of (await separable(lang, w)) || []) out.push({ base: u.base, form: u.tag === 'zu-infinitive' ? 'zu' : u.tag ? 'participle' : 'finite', tag: u.tag || null });
-          return out.filter(x => x.form).map(x => Object.assign(x, { adj }));
-        },
+        verbs: verbForms,
         async reflexive(base) { const u = await entry(base); return u && Array.isArray(u[6]) ? u[6] : null; },
         exists: async base => !!(await entry(base)),
         unclear: particle => AMBIGUOUS_END.has(particle),
@@ -565,7 +568,17 @@
       return out;
     }
 
-    return { lookup, probe, suggest, pairsOf, fixes: getFixes };
+    // The prepositions a verb needs (preps_<lang>.json, tools/build_preps.js): [[preposition, "a" | "d" | 0, meaning, 1 = its first meaning]].
+    let preps = {};
+    async function prepsOf(lang, verb) {
+      if (lang !== 'de' && lang !== 'es') return [];
+      const fx = await getFixes(lang), mine = fx && fx.preps;
+      if (mine && Object.hasOwn(mine, verb)) return mine[verb].map(([p, c, m, first = 1]) => [p, c, m, first]);
+      const all = await (preps[lang] = preps[lang] || Promise.resolve(loadJson(`preps_${lang}.json`)).catch(() => { delete preps[lang]; return null; }));
+      return all && Object.hasOwn(all.verbs, verb) ? all.verbs[verb] : [];
+    }
+
+    return { lookup, probe, suggest, pairsOf, prepsOf, verbForms, fixes: getFixes };
   }
 
   g.LombDict = { create, SPLIT_RULES, MAX_USES };

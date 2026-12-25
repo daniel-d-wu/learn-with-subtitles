@@ -253,6 +253,11 @@ export default async function flags(
       "Enviar mis informes",
     ]]
   ) {
+    // Lomb notes a removal after the inbox has answered. Written before that, this new state would be overwritten.
+    await until(
+      pop,
+      "chrome.storage.local.get('flagInbox').then(x=>!x.flagInbox.gone.length)",
+    );
     await pop.ev(
       "chrome.storage.local.set({flagInbox:{on:null,asked:0,gone:[],fails:0,next:0}})",
     );

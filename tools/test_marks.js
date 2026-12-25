@@ -22,6 +22,14 @@ const LINES = [
   // Helpers, chains, verbs in one piece, prepositions, places
   ['de', 'Ich habe das Auto gesehen.', 'das:n Auto:n', ''], ['de', 'Das muss repariert worden sein.', '', ''], ['de', 'Er hat angerufen.', '', ''],
   ['de', 'Ich fahre mit dem Bus.', 'dem:m Bus:m', ''], ['de', 'Das Meer sehe ich vom Balkon aus.', 'Das:n Meer:n Balkon:m', ''], ['de', 'Das geht hin und her.', '', ''], ['de', 'Ich will jetzt weg.', '', ''], ['de', 'Der Berg ist halt ziemlich hoch.', 'Der:m Berg:m', ''], ['de', 'Halt die Hand hoch.', 'die:f Hand:f', 'Halt hoch'], ['de', 'Es geht wohl um', '', ''],
+  // "wieder" is again; adverbs in the clause are no second verb; the rest of a sentence from the line before
+  ['de', 'Es gibt heute so ein Problem wieder.', 'ein:n Problem:n', ''], ['de', 'Morgen gibt es das wieder.', '', ''], ['de', 'Er gibt mir das Buch wieder.', 'das:n Buch:n', 'gibt wieder'],
+  ['de', 'Wir fangen jetzt gleich an und danach essen wir.', '', 'fangen an'], ['de', 'morgen gleich an und dann essen wir', '', ''], ['de', 'Probiert das neue Rezept mal aus.', 'das:n Rezept:n', 'Probiert aus'],
+  ['de', 'Bitte aus?', '', ''], ['de', 'Suche aus?', '', ''], ['de', 'Wer sucht die Suche aus?', 'die:f Suche:f', 'sucht aus'], ['de', 'Pass auf!', '', 'Pass auf'], ['de', 'Ich reise morgen ab.', '', 'reise ab'],
+  // Captions without capitals: "zwei unterschiede" is the noun, "das frage ich mich" the verb
+  ['de', 'das sind drei unterschiede die sich gut zeigen', '', ''], ['de', 'das frage ich mich', '', 'frage mich'],
+  // The common plural, not a rare word that looks the same: der Zweck, die Platte
+  ['de', 'Das ist für private Zwecke.', 'Zwecke:m', ''], ['de', 'Die Platten sind schwer.', 'Die:f Platten:f', ''], ['de', 'Eine Zwecke fehlt.', 'Eine:f Zwecke:f', ''], ['de', 'An der einen Wand.', 'einen:f Wand:f', ''], ['de', 'Das Kegeln macht Spaß.', 'Das:n Kegeln:n Spaß:m', ''],
   // Genders: article and noun, not the adjective; plurals; the article decides; not sure: nothing
   ['de', 'Er kauft ein sehr kleines Haus.', 'ein:n Haus:n', ''], ['de', 'Die Leute mögen die Kinder.', 'Die:x Leute:x die:n Kinder:n', ''],
   ['de', 'Die Lehrer helfen den Schülern.', 'Die:m Lehrer:m den:m Schülern:m', ''], ['de', 'Die See ist rau.', 'Die:f See:f', ''], ['de', 'Der See ist kalt.', '', ''],

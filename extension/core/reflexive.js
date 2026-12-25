@@ -3,7 +3,7 @@
 // match the subject, or two verbs could own it, the answer is null and everything stays as it was.
 //
 // German: de(line, word, at, continues, D) -> Promise of { base, pronoun, kind, pair } or null
-//   D = { verbs(word) -> [{ base, form, adj }] (adj: mostly an adjective, "interessiert"), reflexive(base) -> [accusative, dative] | null, exists(base) -> is it a verb? }
+//   D = { verbs(word, the word before, the word after) -> [{ base, form, adj }] (adj: mostly an adjective, "interessiert"), reflexive(base) -> [accusative, dative] | null, exists(base) -> is it a verb? }
 //       form = "finite" | "participle" | "infinitive" | "zu" (umzuziehen)
 //   kind = "a" (mich, dich) | "d" (mir, dir) | "" (sich, uns, euch: either); pair = the places of all pieces in the line, in order
 // Spanish: "me acuerdo" -> acordarse; see es() below.
@@ -101,7 +101,7 @@
       if (/^\p{Lu}/u.test(tokens[i][0]) && i > first) continue;                                     // a noun
       // "verändert", "interessiert" are adjectives too: verbs only at the end of the clause ("…, was sich verändert hat"), right before
       // the pronoun ("Warum verändert sich …?") or first ("Rasiert er sich …"), or right before ich ("Dann rege ich mich auf").
-      const verbs = (await D.verbs(tokens[i][0])).filter(v => !v.adj || i === last || HELPERS.has(words[i + 1]) || i === p - 1 || i === first && NOMINATIVE.has(words[i + 1]) || x.endsWith('e') && words[i + 1] === 'ich');
+      const verbs = (await D.verbs(tokens[i][0], words[i - 1], words[i + 1])).filter(v => !v.adj || i === last || HELPERS.has(words[i + 1]) || i === p - 1 || i === first && NOMINATIVE.has(words[i + 1]) || x.endsWith('e') && words[i + 1] === 'ich');
       if (verbs.length) found.push({ i, verbs, forms: new Set(verbs.map(v => v.form)) });
     }
     // A participle without haben, sein or werden describes something: "Ich fühle mich angegriffen".
@@ -200,5 +200,5 @@
     return null;
   }
 
-  g.LombReflexive = { de, es };
+  g.LombReflexive = { de, es, NO_VERB };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

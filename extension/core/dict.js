@@ -223,6 +223,14 @@
 
     // "Ich halte mich ran." Hovering "halte" (or "ran"): the particle at the end of the clause belongs to
     // the verb -> "ranhalten". Only when that verb is in the dictionary.
+    // "zwei unterschiede" in captions without capitals: after a number or an article, a word that is mostly a noun is one.
+    const BEFORE_NOUN = new Set(('der die das den dem ein eine einen einem einer kein keine keinen keiner zwei drei vier fünf sechs sieben acht neun zehn ' +
+      'viele alle einige mehrere wenige beide paar').split(' '));
+    async function nounThere(lang, word, before, after) {
+      if (!BEFORE_NOUN.has(before) || after === 'ich') return false;                              // "das frage ich mich"
+      const list = await levels(lang), main = list && list.baseOf && list.baseOf(word);
+      return !!main && main !== main.toLowerCase();
+    }
     const AMBIGUOUS_END = new Set('aus um mit auf an zu vor nach ein bei ab durch über unter'.split(' '));
     async function separated(lang, word, line, index, continues) {
       const L = g.LombLemmaDe;
@@ -240,12 +248,17 @@
       for (let i = first; i < last; i++) {
         if (i > first && /^\p{Lu}/u.test(tokens[i][0])) continue;
         if (/^(ich|du|er|sie|es|wir|ihr|das|der|die|und|oder|aber|nicht|auch|den|dem|ein|eine)$/.test(words[i])) continue;
-        if (words[i] === 'halt' && i > first) continue;                        // "Das ist halt … hoch": just a filler
+        // "morgen gleich an", "Das ist halt … hoch": hardly ever a verb; "Halt … hoch!" is one.
+        if (g.LombReflexive?.NO_VERB.has(words[i]) && !(words[i] === 'halt' && i === first)) continue;
+        if (await nounThere(lang, words[i], words[i - 1], words[i + 1])) continue;
+        // "Reise hin?", "Rede ab": the rest of a sentence that began in the line before, and mostly a noun.
+        if (i === first && i + 1 === last && /e$/.test(words[i]) && ((await probe(lang, tokens[i][0][0].toUpperCase() + words[i].slice(1))) || []).some(u => u[1] === 'noun')) continue;
         for (const base of await verbBases(lang, words[i], true)) {
           // Infinitives can also be plural finite forms (wir halten ... aus).
           // Before a coordinator they cannot take a particle from the next clause.
           if (base === words[i] && /^(und|oder|aber|sondern)$/.test(words[i + 1])) continue;
           if (base === 'gehen' && particle === 'um' && words.slice(first, last).includes('es')) continue;
+          if (base === 'geben' && particle === 'wieder' && words.slice(first, last).includes('es')) continue;       // "Es gibt … wieder": there is … again
           const m = await meaningOf(lang, particle + base, 'verb');
           if (!m || m.pos !== 'verb' || m.word !== particle + base) continue;
           if (match) return null;
@@ -266,7 +279,8 @@
       const entry = async base => ((await probe(lang, base)) || []).find(u => own(u) && u[0] === base && u[1] === 'verb') || null;
       const hit = await R.de(line, word, index, continues, {
         // Forms that the level list counts for another kind of word ("meine") are not taken for verbs; adj: for an adjective.
-        async verbs(shown) {
+        async verbs(shown, before, after) {
+          if (await nounThere(lang, shown.toLowerCase(), before, after)) return [];
           const w = shown.toLowerCase(), main = list && list.baseOf && list.baseOf(w);
           // A small letter: no noun ("ich stelle" is not die Stelle).
           const l = ((await probe(lang, w)) || []).filter(u => u[0] === w || u[0] === shown), v = l.filter(u => u[1] === 'verb');

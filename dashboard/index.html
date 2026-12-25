@@ -1143,19 +1143,47 @@
     const key = flagKey(rep.lang, rep.word), mine = LombReports.ofWord(reports, rep.lang, rep.word);
     if (mine.length) {                                   // flagged by mistake: the reports of this word go (the message has Undo)
       closeAsk();
-      for (const r of mine) tell({ __lomb: 'reportRemove', id: r.id });
+      for (const r of mine) removeFlag(r.id);
       return;
     }
     const before = flagging.get(key);
-    if (before && !before.failed && !before.wait) return;   // saved a moment ago, its data is on the way
+    if (before && !before.failed && !before.wait) { closeAsk(); removeFlag(before.id); return; }
     const id = before ? before.id : newId();
     b.classList.add('on', 'wait');
-    flagging.set(key, { id, wait: true });
-    askFor = { rect: b.getBoundingClientRect() };        // the table may be drawn anew before the answer comes
-    tell({ __lomb: 'report', report: Object.assign(rep, { id }) });
+    const pending = { id, wait: true, rect: b.getBoundingClientRect() };
+    flagging.set(key, pending);
+    const msg = { __lomb: 'report', report: Object.assign(rep, { id }) };
+    tell(msg);
+    // One retry with the original id. A snapshot can confirm the write even if the reply was lost.
+    function checkAdd(retry) {
+      if (flagging.get(key) !== pending || !pending.wait) return;
+      if (reports[id]) { heard({ data: { __lomb: 'reported', id, word: rep.word } }); return; }
+      if (!retry) { heard({ data: { __lomb: 'reportFailed', id } }); return; }
+      tell(msg);
+      pending.retried = true;
+      setTimeout(() => checkAdd(false), 6000);
+    }
+    setTimeout(() => checkAdd(true), 1500);
   });
+  const removing = new Map();
+  function removeFlag(id) {
+    for (const [key, f] of flagging) if (f.id === id) flagging.delete(key);
+    if (removing.has(id)) return;
+    const msg = { __lomb: 'reportRemove', id };
+    removing.set(id, msg);
+    tell(msg);
+    setTimeout(() => {
+      if (removing.get(id) !== msg) return;
+      tell(msg);
+      setTimeout(() => {
+        if (removing.get(id) !== msg) return;
+        removing.delete(id);
+        tell({ __lomb: 'request' });
+        toast(t('d.removeError'));
+      }, 6000);
+    }, 1500);
+  }
   // The note box, next to the flag.
-  let askFor = null;
   // send: also the question whether flags may be sent to the Lomb team (the extension's core/flag_send.js).
   function openAsk(id, word, rect, send) {
     const box = $('repAsk'), r = rect || { left: innerWidth / 2 - 160, bottom: innerHeight / 3 };
@@ -1177,7 +1205,7 @@
     box.hidden = true; delete box.dataset.id;
   }
   $('repDone').onclick = closeAsk;
-  $('repOff').onclick = () => { const id = $('repAsk').dataset.id; $('repAsk').hidden = true; delete $('repAsk').dataset.id; if (id) tell({ __lomb: 'reportRemove', id }); };
+  $('repOff').onclick = () => { const id = $('repAsk').dataset.id; $('repAsk').hidden = true; delete $('repAsk').dataset.id; if (id) removeFlag(id); };
   $('repWhy').onclick = e => {
     const b = e.target.closest('[data-why]'), id = $('repAsk').dataset.id;
     if (!b || !id) return;
@@ -1413,20 +1441,27 @@
     }
     if (e.data.__lomb === 'meanings') { gotMeanings(e.data.lang, e.data.items); if (V.open && V.tab !== 'suggested') render(); return; }
     if (e.data.__lomb === 'reported') {
-      const f = [...flagging.values()].find(x => x.id === e.data.id), again = !$('repAsk').hidden && $('repAsk').dataset.id === e.data.id;
-      if (f) { f.wait = f.failed = false; for (const b of document.querySelectorAll('.flag.wait')) b.classList.remove('wait'); }
-      if (!e.data.undone && !again) openAsk(e.data.id, String(e.data.word || ''), askFor && askFor.rect, e.data.ask === true);
-      askFor = null;
+      const f = [...flagging.values()].find(x => x.id === e.data.id);
+      if (!f || !f.wait || e.data.undone) return;
+      f.wait = f.failed = false;
+      if (D) render();
+      openAsk(e.data.id, String(e.data.word || ''), f.rect, e.data.ask === true);
+      if (!reports[f.id]) tell({ __lomb: 'request' });
       return;
     }
     if (e.data.__lomb === 'reportFailed') {
       const f = [...flagging.values()].find(x => x.id === e.data.id);
+      if (f && !f.wait) return;
       if (f) { f.wait = false; f.failed = true; if (D) render(); }
       toast(t('box.reportFail'));
       return;
     }
     if (e.data.__lomb === 'reportRemoved') {
       const rep = e.data.report;
+      if (rep) {
+        removing.delete(rep.id);
+        tell({ __lomb: 'request' });
+      }
       if (rep) toast(t('d.repRemoved', { text: String(rep.word || '') }), () => tell({ __lomb: 'report', report: rep, undone: true }));
       return;
     }
@@ -1444,7 +1479,11 @@
     canReport = !!e.data.canReport;   // nor word reports (before v0.29.0)
     hasExam = !!e.data.hasExam;       // nor exam tags (before v0.30.0)
     reports = e.data.reports && e.data.reports.map && typeof e.data.reports.map === 'object' ? e.data.reports.map : {};
-    for (const [key, f] of flagging) if (flagged().has(key) || !(f.wait || f.failed)) flagging.delete(key);
+    for (const [key, f] of flagging) if (!f.wait && (!f.failed || flagged().has(key))) flagging.delete(key);
+    for (const f of flagging.values()) if (f.wait && f.retried && reports[f.id]) {
+      heard({ data: { __lomb: "reported", id: f.id, word: reports[f.id].word } });
+    }
+    for (const id of removing.keys()) if (!reports[id]) removing.delete(id);
     sug = Object.assign({ known: {}, later: {} }, e.data.suggest);
     show(e.data.records, { key: 'd.live' });                 // draws the levels page too, when it is open
   }

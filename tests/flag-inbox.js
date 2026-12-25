@@ -304,6 +304,22 @@ export default async function flags(
   check("a late second answer makes no second flag and keeps the note being written", (await flagsOf()).length === 1 && await d.ev("document.getElementById('repNote').value==='half a note'"));
   await d.ev("document.getElementById('repOff').click()");
   await until(d, `!${FLAG}.classList.contains('on')`);
+  // Drop the first message in each direction of the toggle, without a refresh or second click.
+  await d.ev(`window.dropped={};window.postMessage=function(m,o){
+    if(m && ['report','reportRemove'].includes(m.__lomb) && !dropped[m.__lomb]){
+      dropped[m.__lomb]=m.id||m.report.id;return
+    }
+    return window.real.call(window,m,o)
+  }`);
+  await clickFlag();
+  check("one click recovers a missed add with the original id",
+    await until(d, askShown) && (await flagsOf()).length === 1 &&
+    (await flagsOf())[0].id === await d.ev("dropped.report"));
+  await d.ev("document.getElementById('repOff').click()");
+  check("one click recovers a missed removal",
+    await until(d, `!${FLAG}.classList.contains('on')`) &&
+    await d.ev("dropped.reportRemove===dropped.report") && !(await flagsOf()).length);
+  await d.ev("window.postMessage=window.real");
   await d.ev("window.fails=0;addEventListener('message',e=>{if(e.data&&e.data.__lomb==='reportFailed')window.fails++});window.postMessage({__lomb:'report',report:{id:'broken-flag-000001',lang:'??',word:'x'}},location.origin)");
   check("the extension says when it can't keep a flag", await until(d, "window.fails===1"));
   await pop.ev('chrome.storage.local.remove("s:de:suppe")');

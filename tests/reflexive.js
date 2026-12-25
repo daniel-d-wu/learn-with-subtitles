@@ -121,15 +121,36 @@ export default async function reflexive(
     );
   }
 
-  // Save from the video: all the pieces, one word.
+  // Save from the video: all the pieces, one word. The same words are already there as a phrase, from before: it stays as it is.
+  const phrase = {
+    rec: "saved",
+    schema: 4,
+    key: "ziehe mich um",
+    text: "ziehe mich um",
+    words: ["ziehe", "mich", "um"],
+    lang: "de",
+    phrase: true,
+    short_gloss: "an old phrase",
+    save_count: 1,
+    first_saved: "2025-11-02T10:00:00.000Z",
+    last_saved: "2025-11-02T10:00:00.000Z",
+    cue_text: "Ich ziehe mich um.",
+    occurrences: [{ t: "2025-11-02T10:00:00.000Z", vid: "old", cue_text: "Ich ziehe mich um." }],
+  };
+  await pop.ev(`chrome.storage.local.set(${JSON.stringify({ "s:de:ziehe mich um": phrase })})`);
   await saveOnVideo(y, 0, 2, "mich");
-  const row = await store(pop, "s:de:ziehe mich um");
+  const row = await store(pop, "s:de:ziehe mich um|verb");
   check(
     "saved as one word with its verb",
     row && row.text === "ziehe mich um" && row.phrase === false &&
       row.base === "sich umziehen" && row.verb === "umziehen" &&
       row.occurrences[0].at.join() === "1,2,4" &&
       row.occurrences[0].meant.short_gloss.includes("change clothes"),
+  );
+  const kept = await store(pop, "s:de:ziehe mich um");
+  check(
+    "the old phrase keeps its line and its meaning",
+    kept && kept.phrase === true && kept.save_count === 1 && kept.short_gloss === "an old phrase" && !kept.verb,
   );
   check("nothing is saved for mich alone", !(await store(pop, "s:de:mich")));
   await point(y, VIDEO, 0, 1, "ziehe");
@@ -155,7 +176,7 @@ export default async function reflexive(
   await y.ev(`document.querySelector('[data-sel="save"]').click()`);
   let split = null;
   for (let i = 0; i < 60 && !split; i++) {
-    split = await store(pop, "s:de:ziehe um");
+    split = await store(pop, "s:de:ziehe um|verb");
     if (!split) await sleep(100);
   }
   check(
@@ -227,4 +248,22 @@ export default async function reflexive(
       );
     }
   }
+
+  // On My Words the phrase is under Saved phrases. Deleting the verb leaves it there.
+  await setSettings(pop, { nativeLang: "en" });
+  const d = await tab("https://daniel-d-wu.github.io/learn-with-subtitles/");
+  await until(d, "document.querySelector('#lang')?.options.length>1");
+  await d.ev(
+    "{const l=document.querySelector('#lang');l.value='de';l.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('#tab-phrases').click()}",
+  );
+  check("the old phrase is under Saved phrases", await until(d, `${rows}.some(r=>r.word==='ziehe mich um')`));
+  await d.ev("document.querySelector('#tab-saved').click()");
+  await d.ev(
+    "[...document.querySelectorAll('#tbl tbody tr')].find(r=>r.querySelector('.w').firstChild.textContent==='ziehe mich um').querySelector('[data-del]').click()",
+  );
+  check("deleting the verb removes its row", await until(d, `!${rows}.some(r=>r.word==='ziehe mich um')`));
+  check(
+    "and only that one",
+    !(await store(pop, "s:de:ziehe mich um|verb")) && !!(await store(pop, "s:de:ziehe mich um")),
+  );
 }

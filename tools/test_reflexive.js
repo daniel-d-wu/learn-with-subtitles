@@ -73,6 +73,24 @@ check('no gender or parts to look for', LombSaved.needsFill(um), false);
 check('Spanish: the plain verb', (await saved('es', 'Me acuerdo de ti.', 0)).verb, 'acordar');
 check('not mixed with an older "ziehe"', LombSaved.savedKey('de', 'ziehe') === LombSaved.savedKey('de', um.text), false);
 check('level through the verb', lists.de.find(um.verb, { noun: false }).base, 'umziehen');
+// The same words saved as a phrase before (or after): two rows, whatever the order, and every line stays where it was.
+const put = (rows, item, o) => { const k = LombSaved.keyOf(item); rows[k] = LombSaved.upsertSaved(rows[k], item, o); };
+const phraseItem = { text: 'ziehe mich um', words: ['ziehe', 'mich', 'um'], lang: 'de', phrase: true, short_gloss: 'I get changed' };
+const verbItem = { text: um.text, words: um.words, lang: 'de', phrase: false, verb: um.verb, base: um.base, form_tag: um.form_tag, short_gloss: um.short_gloss };
+const oldLine = occ('Ich ziehe mich um.', { t: '2025-11-02T10:00:00.000Z' }), newLine = occ('Ich ziehe mich schnell um.', { at: [1, 2, 4] }), third = occ('Morgen ziehe ich mich um.', { t: '2026-01-05T10:00:00.000Z' });
+for (const [name, order] of [['phrase first', ['p', 'v']], ['verb first', ['v', 'p']], ['saved again', ['p', 'v', 'p', 'v', 'v']]]) {
+  const rows = {};
+  for (const x of order) x === 'p' ? put(rows, phraseItem, oldLine) : put(rows, verbItem, newLine);
+  put(rows, verbItem, third);
+  const p = rows['s:de:ziehe mich um'], v = rows['s:de:ziehe mich um|verb'];
+  check(name + ': two rows', Object.keys(rows).length, 2);
+  check(name + ': the phrase stays', [p.phrase, p.verb, p.save_count, p.cue_text, p.short_gloss], [true, undefined, 1, oldLine.cue_text, 'I get changed']);
+  check(name + ': the verb is a word', [v.phrase, v.verb, v.base, v.save_count], [false, 'umziehen', 'sich umziehen', 2]);
+  check(name + ': shown as two rows', [...LombSaved.mergeSaved(Object.values(rows)).keys()].sort(), ['s:de:ziehe mich um', 's:de:ziehe mich um|verb']);
+}
+// A one-click record from before schema 4 is a phrase too, and joins the phrase.
+check('an old record joins the phrase', [...LombSaved.mergeSaved([um, { rec: 'saved', text: 'ziehe mich um', lang: 'de', phrase: true, t: '2025-10-01T10:00:00.000Z', cue_text: 'Ich ziehe mich um.' }]).values()].map(r => [r.phrase, r.save_count]), [[false, 1], [true, 1]]);
+check('a word in one piece keeps its key', LombSaved.keyOf({ lang: 'de', text: 'umziehen', verb: 'umziehen' }), 's:de:umziehen');
 // One row, two meanings (die Bank).
 const bank = g => ({ text: 'Bank', words: ['Bank'], lang: 'de', phrase: false, short_gloss: g, gloss: g, gender: 'f' });
 const two = LombSaved.upsertSaved(LombSaved.upsertSaved(null, bank('bench'), occ('Wir sitzen auf der Bank.')), bank('bank'), occ('Das Geld ist auf der Bank.', { t: '2026-01-03T10:00:00.000Z' }));
@@ -85,9 +103,9 @@ LombI18n.setLang('en');
 // The meaning in the user's language is the reflexive one: not mudarse.
 const M = LombMeanings.create({ dict, translate: async () => null });
 for (const [to, want] of [['es', 'cambiarse de ropa'], ['de', 'andere Kleidung anziehen']]) {
-  const store = { all: { 's:de:ziehe mich um': structuredClone(um) }, async get(k) { return k == null ? this.all : { [k]: this.all[k] }; }, async set(x) { Object.assign(this.all, x); } };
+  const store = { all: { 's:de:ziehe mich um|verb': structuredClone(um) }, async get(k) { return k == null ? this.all : { [k]: this.all[k] }; }, async set(x) { Object.assign(this.all, x); } };
   await M.fillSaved(store, to);
-  check('meaning in ' + to, ((store.all['s:de:ziehe mich um'].meanings || {})[to] || {}).short, want);
+  check('meaning in ' + to, ((store.all['s:de:ziehe mich um|verb'].meanings || {})[to] || {}).short, want);
 }
 console.log(`${ok} ok, ${bad} failed`);
 if (bad) Deno.exit(1);

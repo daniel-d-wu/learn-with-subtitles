@@ -271,6 +271,8 @@
     'box.saveWord': ['☆ Save', '☆ Speichern', '☆ Guardar'],
     // Word reports (core/reports.js, since v0.29.0): the flag next to a word.
     'box.report': ['Report a problem with this word', 'Ein Problem mit diesem Wort melden', 'Informar de un problema con esta palabra'],
+    'box.reportPhrase': ['Report a problem with this phrase', 'Ein Problem mit dieser Wendung melden', 'Informar de un problema con esta frase'],
+    'rep.phraseHere': ['A flagged phrase stays on your computer. It is only in “Export JSONL” in the popup.', 'Eine gemeldete Wendung bleibt auf deinem Computer. Sie steht nur in „JSONL exportieren“ im Popup.', 'Una frase marcada se queda en tu ordenador. Solo está en «Exportar JSONL», en la ventana de Lomb.'],
     'box.reported': ['Reported. What is wrong?', 'Gemeldet. Was stimmt nicht?', 'Informado. ¿Qué está mal?'],
     'box.unreport': ['Remove your report', 'Deine Meldung entfernen', 'Quitar tu informe'],
     'box.unflag': ['Unflag', 'Nicht mehr melden', 'Desmarcar'],

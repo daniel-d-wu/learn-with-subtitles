@@ -9,6 +9,10 @@
 (function (g) {
   'use strict';
   const ENTRIES = [
+    { id: 'flag-phrases', since: '0.53.0', langs: ['de', 'es'], text: {
+      en: 'You can flag ⚑ phrases too: Shift + click several words, or open Saved phrases.',
+      de: 'Auch Wendungen kannst du melden ⚑: mit Umschalt + Klick auf mehrere Wörter oder unter Gespeicherte Wendungen.',
+      es: 'También puedes marcar ⚑ frases: Mayús + clic en varias palabras, o en Frases guardadas.' } },
     { id: 'my-words-sidebar', since: '0.52.0', langs: ['de', 'es'], text: {
       en: 'My Words has a new look: your lists are on the left, and one button filters by several levels at once.',
       de: 'Meine Wörter sieht neu aus: Deine Listen stehen links, und ein Knopf filtert nach mehreren Stufen.',

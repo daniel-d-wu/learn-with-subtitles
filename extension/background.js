@@ -237,7 +237,7 @@ function reportOp(msg) {
     if (msg.op === 'add') { rep = LombReports.make(Object.assign({}, msg.report, { ext: chrome.runtime.getManifest().version })); if (!rep) return { ok: false };
       ({ map: next, inbox } = LombFlags.back(LombReports.add(map, rep), inbox, rep.id));
       rep = next[rep.id];
-      ask = !msg.undone && LombFlags.mayAsk(inbox);                     // the page shows the question then
+      ask = !msg.undone && LombFlags.isWord(rep) && LombFlags.mayAsk(inbox);      // a phrase is not sent                     // the page shows the question then
       if (ask) inbox.asked++;
     }
     else if (msg.op === 'note' && map[msg.id]) next = LombFlags.changed(LombReports.setNote(map, msg.id, msg.note), msg.id);

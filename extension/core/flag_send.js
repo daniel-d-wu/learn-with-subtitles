@@ -19,9 +19,10 @@
   const mayAsk = (inbox, url = URL) => { const s = stateOf(inbox); return !!url && s.on === null && s.asked < ASK; };
 
   // What is sent of a report: a list of its own, so a new field of a report is never sent by accident.
-  // Never: the subtitle text (line, at_word; since v0.40.0), vid, title, t, the time of day. Only single words: a sentence
-  // or phrase flagged before v0.40.0 stays on the user's computer (and in the export).
-  const isWord = r => !!r && r.where !== 'line' && g.LombReports.isWord(r.word);
+  // Never: the subtitle text (line, at_word; since v0.40.0), vid, title, t, the time of day. Only single words: a phrase
+  // (or a sentence flagged before v0.40.0) stays on the user's computer (and in the export).
+  // What was flagged under Saved phrases never is, whatever it looks like.
+  const isWord = r => !!r && r.where !== 'line' && r.where !== 'phrases' && g.LombReports.isWord(r.word);
   function outgoing(r, native) {
     if (!isWord(r) || !OK_ID.test(r.id)) return null;
     const s = r.shown || {};
@@ -108,5 +109,5 @@
     return { soon, poke, run };
   }
 
-  g.LombFlags = { URL, ASK, PASS, PAUSES, stateOf, mayAsk, outgoing, pending, changed, forget, back, sender };
+  g.LombFlags = { URL, ASK, PASS, PAUSES, stateOf, mayAsk, isWord, outgoing, pending, changed, forget, back, sender };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

@@ -480,7 +480,6 @@
     'd.cFirst': ['First heard', 'Zuerst gehört', 'Oída por primera vez'],
     'd.cLast': ['Last heard', 'Zuletzt gehört', 'Oída por última vez'],
     'd.cLooked': ['Looked up', 'Nachgeschlagen', 'Consultada'],
-    'd.cSaved': ['Saved', 'Gespeichert', 'Guardada'],
     'd.cExample': ['Last heard in', 'Zuletzt gehört in', 'Oída por última vez en'],
     'd.cMeaning': ['Meaning', 'Bedeutung', 'Significado'],
     'd.cLastSaved': ['Last saved', 'Zuletzt gespeichert', 'Guardada por última vez'],

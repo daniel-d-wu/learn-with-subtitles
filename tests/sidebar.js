@@ -68,6 +68,15 @@ export default async function sidebar(
   await is("the page stays after a reload", HERE, "stats");
   check("Stats: the numbers", await until(d, "document.getElementById('t-saved').textContent==='1'&&document.getElementById('t-vids').textContent==='2'"));
 
+  // Saved phrases: how often you saved it is only in the CSV (since v0.52.1).
+  await click("#nav [data-view=phrases]");
+  await is("Saved phrases: the columns", "[...document.querySelectorAll('#tbl thead th')].map(x=>x.textContent.replace(/[^A-Za-z ()]/g,'').trim()).filter(Boolean).join('|')", "Phrase|Meaning|Last saved|From the line (latest)");
+  check("Saved phrases: a cell for each column", await d.ev("document.querySelectorAll('#tbl tbody tr:first-child td').length===document.querySelectorAll('#tbl thead th').length"));
+  await d.ev("{URL.createObjectURL=b=>{b.text().then(x=>window.__csv=x);return ''};HTMLAnchorElement.prototype.click=()=>{};document.getElementById('csv').click()}");
+  check("the CSV still has it", await until(d, "/times_saved/.test(window.__csv||'')"));
+  await d.ev("location.reload()");
+  await sleep(1000);
+
   // The count next to the filter is what is shown; the one on the left stays.
   await click("#nav [data-view=words]");
   await is("all shown", "document.getElementById('count').textContent", words + " words");

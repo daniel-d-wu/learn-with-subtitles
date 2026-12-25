@@ -7,6 +7,7 @@
 //   g  nouns and their article, in the hover box's colors (x = only plural)        v  pieces to underline, one list per verb
 //   p  every verb in several pieces with its base word ("sich umziehen"), also those that are not underlined: for ★
 // create(…).bases(lang, words) -> { "ging": "gehen" }: the base word of each word, "tat#n" for the noun, as in the levels message
+// create(…).verbs(lang, words) -> { "acuerdo": ["acordar"] }: every verb each word can be a form of (My Words, since v0.47.0)
 (function (g) {
   'use strict';
   const set = s => new Set(s.split(' '));
@@ -149,7 +150,16 @@
       }
       return out;
     }
-    return { line, bases };
+    // Every verb a form can belong to: "acuerdo" is a noun first, but also acordar.
+    async function verbs(lang, words) {
+      const out = {};
+      for (const w of words) {
+        const got = [...new Set(((await dict.probe(lang, w)) || []).filter(u => u[1] === 'verb').map(u => lc(u[4] || u[0])))].filter(b => b !== w);
+        if (got.length) out[w] = got;
+      }
+      return out;
+    }
+    return { line, bases, verbs };
   }
   g.LombMarks = { create };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

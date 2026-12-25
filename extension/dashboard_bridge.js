@@ -142,7 +142,7 @@
     post({ __lomb: 'meanings', lang, items });
   }
   // What "Show" marks in the sentences on the page (since v0.46.0): genders and verbs in pieces, from the background worker (core/marks.js).
-  // lines: [{ t: text, c: goes on }] -> { __lomb: 'marks', lang, lines: [text], marks: [{ g, v } or null] }
+  // lines: [{ t: text, c: goes on }] -> { __lomb: 'marks', lang, lines: [text], marks: [{ g, v, p } or null] }
   async function marks(lang, lines) {
     if (!LombMyLevel.canLearn(lang) || !Array.isArray(lines)) return;
     const todo = lines.filter(l => l && typeof l.t === 'string' && l.t.length <= 600).slice(0, 5000);
@@ -151,6 +151,17 @@
       todo.splice(i, some.length, ...some.map((l, n) => ({ t: l.t, m: r && r.lines ? r.lines[n] : null })));
     }
     if (todo.length) post({ __lomb: 'marks', lang, lines: todo.map(l => l.t), marks: todo.map(l => l.m) });
+  }
+  // The base word of each heard word, and the verbs it can be a form of, for a word that opens (since v0.47.0; core/marks.js).
+  // words: "zieht", or "essen#n" / "essen#l" (the noun, not the noun) -> { __lomb: 'bases', lang, words, bases, verbs }
+  async function bases(lang, words) {
+    if (!LombMyLevel.canLearn(lang) || !Array.isArray(words)) return;
+    const todo = words.filter(w => typeof w === 'string' && w.length <= 80).slice(0, 100000), out = { bases: {}, verbs: {} };
+    for (let i = 0; i < todo.length; i += 1000) {
+      const r = await ask({ type: 'bases', lang, words: todo.slice(i, i + 1000), verbs: true });
+      Object.assign(out.bases, r && r.bases); Object.assign(out.verbs, r && r.verbs);
+    }
+    post({ __lomb: 'bases', lang, words: todo, bases: out.bases, verbs: out.verbs });
   }
   // Words shown on the page for the first time (the "shown" count per step).
   const seen = (lang, words) => serial(async () => {
@@ -257,6 +268,7 @@
     else if (m.__lomb === 'restore') restore(m.entries);
     else if (m.__lomb === 'setLang') setLang(m.lang);
     else if (m.__lomb === 'marks') marks(m.lang, m.lines);
+    else if (m.__lomb === 'bases') bases(m.lang, m.words);
     else if (m.__lomb === 'setLevel') setLevel(m.lang, m.level);
     else if (m.__lomb === 'meanings') meanings(m.lang, m.words);
     else if (m.__lomb === 'seen') seen(m.lang, m.words);

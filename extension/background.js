@@ -339,7 +339,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
   if (msg && msg.type === 'bases' && LEVEL_LANGS.has(msg.lang) && Array.isArray(msg.words) && msg.words.length <= 1000) {
-    marks.bases(msg.lang, msg.words.filter(w => typeof w === 'string' && w.length <= 80)).then(bases => sendResponse({ bases })).catch(() => sendResponse({}));
+    const words = msg.words.filter(w => typeof w === 'string' && w.length <= 80);
+    Promise.all([marks.bases(msg.lang, words), msg.verbs === true ? marks.verbs(msg.lang, words.filter(w => !w.includes('#'))) : undefined])
+      .then(([bases, verbs]) => sendResponse({ bases, verbs })).catch(() => sendResponse({}));
     return true;
   }
   // The end-of-video note: how many suggested words this video has, counted like the dashboard does (core/suggest.js).

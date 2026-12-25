@@ -2,7 +2,7 @@
 // Fetches dictionary entries from English Wiktionary for the hover dictionary and the expression (idiom) list.
 // Only builds Wiktionary URLs itself (never fetches an arbitrary URL from a page).
 
-importScripts('core/i18n.js', 'core/heard.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/reflexive.js', 'core/dict.js', 'core/reading.js', 'core/marks.js', 'core/levels.js', 'core/meanings.js', 'core/my_level.js', 'core/suggest.js', 'core/reports.js', 'core/flag_send.js', 'core/exam.js', 'core/translate_one.js', 'core/news.js');
+importScripts('core/i18n.js', 'core/heard.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/reflexive.js', 'core/dict.js', 'core/reading.js', 'core/marks.js', 'core/helpers.js', 'core/levels.js', 'core/meanings.js', 'core/my_level.js', 'core/suggest.js', 'core/reports.js', 'core/flag_send.js', 'core/exam.js', 'core/translate_one.js', 'core/news.js');
 
 // Offline dictionary (dict/<lang>/, see core/dict.js): files shipped inside the extension, read on demand.
 const dict = LombDict.create(path => fetch(chrome.runtime.getURL('dict/' + path)).then(r => {
@@ -18,6 +18,7 @@ function levelsFor(lang) {
     .then(j => LombLevels.create(j, lang)).catch(e => { levels.delete(lang); console.warn('Lomb: word levels not loaded', e); return null; }));
   return levels.get(lang);
 }
+const helpers = LombHelpers.create(dict);               // the first line of the box for werden, würde, haría …
 const marks = LombMarks.create(dict, levelsFor);      // Hunt mode: genders, verbs in pieces, base words
 // Exam tags (core/exam.js): private data that is usually not there. German only.
 let exams = null;
@@ -45,6 +46,10 @@ async function answer(lang, word, line, ctx = {}) {
   const res = !found.found ? found : Object.assign({}, found, { uses: LombReading.choose(found.uses, base).uses });
   const out = await meanings.addTo(Object.assign({}, res, { level: levelOf(list, word, res), suggest: res.available && !res.found ? await dict.suggest(lang, word) : [] }), lang, to);
   if (out.found) out.level = levelOf(list, word, out);       // of the reading that is shown first
+  // What wird, würde, haría … do in this line. Waits for a translation no longer than the meanings above do.
+  const wait = p => Promise.race([p, new Promise(done => setTimeout(() => done(null), 700))]);
+  const here = out.found && await helpers.here(lang, word, line, ctx.at, ctx.continues, to, u => wait(meanings.ofUse(lang, to, u))).catch(() => null);
+  if (here) out.here = here;
   const tag = exam && out.level ? exam.tagOf(out.level.look) : null;
   if (tag) out.level.exam = tag;
   return out;

@@ -9,6 +9,14 @@
 (function (g) {
   'use strict';
   const ENTRIES = [
+    { id: 'werden-box', since: '0.49.0', langs: ['de'], text: {
+      en: 'Point at “wird” or “würde”: the box now says what it does in this sentence, like “will do” or “would buy”.',
+      de: 'Zeig auf „wird“ oder „würde“: Das Fenster sagt jetzt, was das Wort in diesem Satz tut.',
+      es: 'Señala «wird» o «würde»: el cuadro dice ahora qué hace en esta frase, como «va a hacer» o «compraría».' } },
+    { id: 'haria-box', since: '0.49.0', langs: ['es'], text: {
+      en: 'Point at “haría” or “tendría”: the box now says “would do” or “would have”.',
+      de: 'Zeig auf „haría“ oder „tendría“: Das Fenster sagt jetzt „würde machen“ oder „hätte“.',
+      es: 'Señala «haría» o «tendría»: el cuadro explica ahora qué significa la forma.' } },
     { id: 'pattern-filter', since: '0.48.0', langs: ['de'], text: {
       en: 'My Words can now show one pattern: split verbs, reflexive verbs, or the accusative after a preposition.',
       de: 'Meine Wörter zeigt jetzt auch Muster: trennbare Verben, reflexive Verben oder Akkusativ nach Präposition.',

@@ -897,6 +897,7 @@
 
   // Each surface owns its marks. Scope by rendered cue and token index, never
   // by spelling (the same particle can occur twice in different roles).
+  const lit = res => res.here && res.here.pair.length > 1 ? res.here : res.uses?.[0];           // wird … machen, or the verb's own pieces
   function markVerbPair(owner, use) {
     for (const el of owner.marks || []) el.classList.remove('lomb-verb-pair');
     owner.marks = [];
@@ -958,7 +959,7 @@
     const line = ovMain ? ovMain.textContent : '', look = () => isExpr ? lookupExpr(word) : lookup(word, S.audio, line, ctx);
     const draw = res => {
       if (seq !== hover.seq || !hover.tip) return false;
-      markVerbPair(hover, res.uses?.[0]);
+      markVerbPair(hover, lit(res));
       hover.tip.innerHTML = (isExpr && word.toLowerCase() !== shown.toLowerCase()
         ? `<div class="lomb-tip-form">${esc(tr('box.expression', { text: shown }))}</div>` : '') + partOf() + renderDefinition(word, res, true);
       placeTip(span);
@@ -1401,9 +1402,11 @@
   const pairNote = u => u.tag && u.tag !== 'infinitive' ? LombI18n.tag(u.tag) : '';
   // The word on top of a definition: a noun with its article, in the color of its gender.
   // Then the word's tier (1 … 5, or Rare), and under it what it is a form of.
+  // What wird, würde, haría … do in this line (core/helpers.js): "will do", "would buy (not real)".
+  const hereHtml = res => !res.here ? '' : `<div class="lomb-here">${esc(res.here.text)}${res.here.unreal ? ` <span>(${esc(tr('box.unreal'))})</span>` : ''}</div>`;
   const headWord = (word, res) => {
     const pair = res.uses?.[0]?.pair ? res.uses[0] : null;
-    return `<div class="lomb-tip-word">${LombSaved.nounHtml(pair ? pairName(pair) : word, res.uses && nounOf(res.uses[0]), true)}${LombLevels.badge(huntMark(word, res.level), undefined, true)}${LombLevels.examBadge(res.level)}</div>` +
+    return `<div class="lomb-tip-word">${LombSaved.nounHtml(pair ? pairName(pair) : word, res.uses && nounOf(res.uses[0]), true)}${LombLevels.badge(huntMark(word, res.level), undefined, true)}${LombLevels.examBadge(res.level)}</div>` + hereHtml(res) +
     (pair ? '' : LombSaved.formNoteHtml(sharedNote(res)));
   };
   const stopCards = LombLevels.hoverCards(document, () => document.documentElement.hasAttribute('dark'));            // the card shown when hovering over a level badge
@@ -2551,7 +2554,7 @@
     const look = () => isExpr ? lookupExpr(word) : lookup(word, S.audio, sideCue ? sideCue.t : '', ctx);
     const draw = res => {
       if (seq !== side.seq || !side.tip) return false;
-      markVerbPair(side, res.uses?.[0]);
+      markVerbPair(side, lit(res));
       side.tip.innerHTML = partOf() + renderDefinition(word, res, false);
       placeSideTip(span);
       return true;

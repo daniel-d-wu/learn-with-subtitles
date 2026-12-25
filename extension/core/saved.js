@@ -402,6 +402,7 @@
       formLine: formOf ? `${p.tag || 'form'} of ${p.base}` : '',
       formTag: formOf ? p.tag || null : null,
       short: p.gloss || '',
+      here: off.here || null,                    // "will do", for the box only (core/helpers.js); never saved
     };
   }
   // The fields a saved record keeps from a lookup (fromOffline, or a live lookup of the YouTube page): the meaning, the

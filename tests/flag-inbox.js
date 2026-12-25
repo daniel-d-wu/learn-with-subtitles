@@ -207,7 +207,7 @@ export default async function flags(
   const ASKBOX = "!document.getElementById('repAsk').hidden";
   const tabs = JSON.parse(
     await d.ev(
-      "(async()=>{const out={};for(const b of document.querySelectorAll('.tabs [id^=tab-]')){b.click();await new Promise(r=>setTimeout(r,300));const rows=[...document.querySelectorAll('#tbl tbody tr,.sug-card')].filter(r=>r.offsetParent&&!r.querySelector('.empty'));out[b.id.slice(4)]=[rows.length,Math.max(0,...rows.map(r=>r.querySelectorAll('[data-flag]').length))]}document.querySelector('#tab-words').click();return JSON.stringify(out)})()",
+      "(async()=>{const out={};for(const b of document.querySelectorAll('#nav [id^=tab-]')){b.click();await new Promise(r=>setTimeout(r,300));const rows=[...document.querySelectorAll('#tbl tbody tr,.sug-card')].filter(r=>r.offsetParent&&!r.querySelector('.empty'));out[b.id.slice(4)]=[rows.length,Math.max(0,...rows.map(r=>r.querySelectorAll('[data-flag]').length))]}document.querySelector('#tab-words').click();return JSON.stringify(out)})()",
     ),
   );
   check(

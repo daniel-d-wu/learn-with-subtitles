@@ -9,28 +9,22 @@
 </head>
 <body>
 <!-- Texts: data-i18n keys, see extension/core/i18n.js; filled in by showTexts(). -->
-<!-- Three pages in one: #words (also #suggested), #stats and #levels, see showView(). -->
-<header class="top"><div class="top-in">
-  <a class="brand" href="#words">Lomb</a>
-  <nav id="nav">
-    <a href="#words" data-view="words" data-i18n="d.title">My Words</a>
-    <a href="#stats" data-view="stats" data-i18n="d.navStats"></a>
-    <a href="#levels" data-view="levels" data-i18n="d.howLevels"></a>
-  </nav>
-  <select id="native" data-i18n-title="d.interface"></select>
-</div></header>
+<!-- One page with a sidebar (since v0.52.0): the four lists (#words, #saved, #suggested, #phrases), #stats, #levels and #settings, see
+     showView(). On a phone the lists are a bar at the bottom, and the sidebar opens with the menu button. -->
+<div class="shell" id="shell">
+<header class="side" id="side">
+  <div class="side-top"><a class="brand" href="#words">Lomb</a><button type="button" class="icon-btn" id="fold" aria-controls="nav"></button></div>
+  <div class="side-lang" id="sideLang"><label for="lang" data-i18n="d.learning"></label><b id="langCode" aria-hidden="true"></b><select id="lang" data-i18n-title="d.langTip"></select></div>
+  <nav id="nav"></nav>
+</header>
+<div class="content">
 <div class="example-bar" id="exampleBar" hidden><p><span data-i18n="d.exLine"></span>
   <a href="https://github.com/daniel-d-wu/learn-with-subtitles#install-lomb" target="_blank" rel="noopener" data-i18n="d.exInstall"></a> <a id="exampleClose" href="./" data-i18n="d.exClose"></a></p></div>
-<main>
+<main id="main" tabindex="-1">
+<button type="button" class="icon-btn" id="menuBtn" aria-expanded="false" aria-controls="side"></button>
 <div class="page-head" id="pageHead">
-  <div>
-    <h1 id="pageTitle"></h1>
-    <p id="sub"></p>
-  </div>
-  <div class="mysets" id="mysets">
-    <div class="mylevel" id="levelRow" hidden><label><span id="levelTitle"></span> <select id="myLevel"></select></label><small id="levelInfo" hidden></small></div>
-    <div class="myshow" role="group" aria-labelledby="showLabel"><span id="showLabel" data-i18n="show"></span><span id="show"></span></div>
-  </div>
+  <h1 id="pageTitle"></h1>
+  <p id="sub"></p>
 </div>
   <div id="empty" class="empty">
     <h2 data-i18n="d.waiting"></h2>
@@ -40,7 +34,6 @@
   </div>
 
   <div id="pageStats" hidden>
-    <select id="statLang" data-i18n-title="d.langTip"></select>
     <h2 class="sect" data-i18n="d.statsHeard"></h2>
     <div class="tiles">
       <div class="tile"><b id="t-total">0</b><span data-i18n="d.tTotal"></span></div>
@@ -58,41 +51,42 @@
 
   <div id="pageLevels" hidden></div>
 
-  <div id="app" hidden>
+  <div id="pageSettings" hidden>
+    <div class="set" id="levelRow" hidden><div><label for="myLevel" id="levelTitle"></label><p data-i18n="d.setLevel"></p><p id="levelInfo" hidden></p></div><select id="myLevel"></select></div>
+    <div class="set"><div><label for="native" data-i18n="d.interface"></label><p data-i18n="d.setLang"></p></div><select id="native"></select></div>
+    <div class="set" id="csvRow" hidden><div><b data-i18n="d.setCsv"></b><p id="csvInfo"></p></div><button class="btn" id="csv" data-i18n="d.csv"></button></div>
+    <div class="set" id="removeRow" hidden><div><b id="removeTitle"></b><p data-i18n="d.setRemove"></p></div><button type="button" class="btn" id="removeLang" hidden></button></div>
+  </div>
+
+  <!-- Also there, but empty, on Settings: the extension only removes a language while #app is shown. -->
+  <div id="app" hidden><div id="pageList">
     <div class="bar">
-      <div class="tabs">
-        <button id="tab-words" class="on" data-i18n="d.tabWords"></button>
-        <button id="tab-saved" data-i18n="d.tabSaved"></button>
-        <button id="tab-suggested" data-i18n="d.tabSuggested"></button>
-        <button id="tab-phrases" data-i18n="d.tabPhrases"></button>
-      </div>
-      <div class="language-tools">
-        <select id="lang" data-i18n-title="d.langTip"></select>
-        <button type="button" id="removeLang" hidden></button>
-      </div>
       <div class="find" id="find">
         <input type="search" id="q" data-i18n-placeholder="d.search" data-i18n-title="d.search">
         <div class="filter" id="filter"><button type="button" class="btn" id="filterBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="filterMenu"></button><button type="button" class="btn" id="filterOff" hidden>✕</button>
           <div class="filter-menu" id="filterMenu" role="dialog" hidden></div></div>
       </div>
-      <span class="spacer"></span>
+      <div class="myshow" role="group" aria-labelledby="showLabel"><span id="showLabel" data-i18n="show"></span><span id="show"></span></div>
+      <span class="count" id="count" role="status"></span>
       <button class="btn" id="reset" data-i18n-title="d.newestTip" data-i18n="d.newest" hidden></button>
-      <button class="btn" id="csv" data-i18n="d.csv"></button>
     </div>
 
     <p class="note" id="english" hidden></p>
     <p class="note" id="patNote" role="status" hidden></p>
     <div class="wrap" id="tblWrap"><table id="tbl"><thead></thead><tbody></tbody></table></div>
     <div id="sug" hidden></div>
+    <div class="more" id="more" hidden><button class="btn" id="more-btn" data-i18n="d.more"></button></div>
+    <p class="note" id="note"></p>
+  </div></div>
     <div class="rep-ask" id="repAsk" role="dialog" hidden><b id="repAskText"></b><div class="rep-why" id="repWhy"></div><textarea id="repNote" maxlength="1000"></textarea>
       <section id="repSend" hidden><b data-i18n="flags.ask"></b><p data-i18n="flags.what"></p><div class="rep-why"><button class="btn" data-send="yes" data-i18n="flags.yes"></button><button class="btn" data-send="no" data-i18n="flags.no"></button></div></section>
       <p id="repSent" hidden></p>
       <div><button class="btn unflag" id="repOff" data-i18n="box.unflag"></button><button class="btn" id="repDone" data-i18n="d.repDone"></button></div></div>
-    <div class="more" id="more" hidden><button class="btn" id="more-btn" data-i18n="d.more"></button></div>
     <div class="toast" id="toast" hidden><span id="toast-msg"></span><button id="toast-undo" data-i18n="undo"></button></div>
-    <p class="note" id="note"></p>
-  </div>
 </main>
+</div>
+<nav class="tabbar" id="tabbar"></nav>
+</div>
 
 <!-- i18n.js, lemma_es.js, saved.js, levels.js, heard.js, my_level.js, colors.js, suggest.js, reports.js, levels.css = extension/core/…, copied in by the publish workflow. Opened from the repo
      folder instead (no copy), it is loaded from the extension folder.
@@ -125,7 +119,7 @@
 (() => {
   'use strict';
   const PAGE = 300;
-  const TABS = ['words', 'saved', 'suggested', 'phrases'];
+  const TABS = ['words', 'saved', 'suggested', 'phrases'], PAGES = ['stats', 'levels', 'settings'];
   const { t, tn, num: fmt, date: showDate, langName } = LombI18n;
   const baseLang = c => String(c || '').split('-')[0].toLowerCase();      // "de-DE" and "de" are one language
   const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -159,22 +153,24 @@
   // as in Hunt mode, but a mix of its own, remembered in this browser. At first only the genders, and nothing for someone who
   // had chosen "No colors" (the extension's setting colorTheme; since then it is only about the word box).
   const SHOWS = ['level', 'gender', 'verb'];
-  let shows = null, theme = EXAMPLE ? null : remembered('lomb-colors');          // the example words start with the genders
+  let shows = null, theme = EXAMPLE ? null : remembered('lomb-colors');          // the example words start with the level and the genders
   if (!EXAMPLE) try { const x = JSON.parse(remembered('lomb-show')); if (Array.isArray(x)) shows = SHOWS.filter(s => x.includes(s)); } catch (e) {}
-  const isOn = id => (shows || (theme === 'none' ? [] : ['gender'])).includes(id);
+  const isOn = id => (shows || (EXAMPLE ? ['level', 'gender'] : theme === 'none' ? [] : ['gender'])).includes(id);
   const colorNouns = () => LombColors.apply({ colorTheme: isOn('gender') ? 'gender' : 'none' });
   function setShows(list) { shows = list; keep('lomb-show', JSON.stringify(list)); colorNouns(); }
   function showRow() {
     const lang = V && V.lang, level = LombMyLevel.myLevelFor(lang), noLevel = LombMyLevel.canLearn(lang) && !level;
     const sample = (lang === 'es' ? [['el', 'm'], ['la', 'f']] : [['der', 'm'], ['die', 'f'], ['das', 'n']]).map(([w, x]) => `<i class="lomb-c-${x}">${w}</i>`).join(' ');
     const name = { level: `<i class="mk-lv">${esc(t('show.level'))}</i>`, gender: sample, verb: `<i class="mk-v">${esc(t('show.verb'))}</i>` };
-    $('show').innerHTML = SHOWS.map(id => `<label${id === 'level' && noLevel ? ` data-off title="${esc(t('pop.huntNoLevel'))}"` : ''}><input type="checkbox" data-show="${id}"${isOn(id) ? ' checked' : ''}${id === 'level' && noLevel ? ' disabled' : ''}> ${name[id]}</label>`).join('');
+    const at = document.activeElement && document.activeElement.dataset.show;
+    $('show').innerHTML = SHOWS.map(id => `<button type="button" class="btn" data-show="${id}" aria-pressed="${isOn(id) && !(id === 'level' && noLevel)}"${id === 'level' && noLevel ? ` disabled title="${esc(t('pop.huntNoLevel'))}"` : ''}>${name[id]}</button>`).join('');
+    if (at) { const b = $('show').querySelector(`[data-show="${at}"]`); if (b) b.focus({ preventScroll: true }); }       // drawn anew: keep the keyboard focus
   }
-  $('show').onchange = e => {
-    const id = e.target.dataset.show;
-    setShows(SHOWS.filter(s => s === id ? e.target.checked : isOn(s)));
+  $('show').onclick = e => {
+    const b = e.target.closest('[data-show]');
+    if (!b) return;
+    setShows(SHOWS.filter(s => s === b.dataset.show ? !isOn(s) : isOn(s)));
     showTexts();                       // the row, and the line under the table that explains the colors
-    $('show').querySelector(`[data-show="${id}"]`).focus({ preventScroll: true });
   };
   colorNouns();
   // ---------- your level in the language shown (extension/core/my_level.js): the extension's setting too, kept the same way ----------
@@ -200,27 +196,82 @@
     const state = ok ? [LombI18n.lang, lang, LombMyLevel.choiceFor(lang)].join() : '';
     if (!ok || state === levelShown) return;
     levelShown = state;
-    $('levelTitle').innerHTML = LombMyLevel.titleHtml([lang], lang);
+    $('levelTitle').textContent = t('my.in', { lang: LombI18n.lang === 'es' ? langName(lang).toLowerCase() : langName(lang) });
     $('myLevel').innerHTML = LombMyLevel.optionsHtml(lang, true);
     $('levelInfo').textContent = LombMyLevel.infoText(lang);
     $('levelInfo').hidden = !$('levelInfo').textContent;
   }
-  // ---------- the three pages: My Words, Stats, How word levels work ----------
-  // Which one is in the address (fromHash). The parts that need the user's words wait for them; the levels page does not.
-  const VIEWS = { words: 'd.title', stats: 'd.navStats', levels: 'd.howLevels' };
+  // ---------- the sidebar and its pages (ops/pm/specs/my-words-sidebar.md, since v0.52.0) ----------
+  // The address says what is shown (fromHash). V.view: 'words' = one of the lists (V.tab), or a page of PAGES. The parts that need the
+  // user's words wait for them; Settings and the levels page do not. On a phone the lists are in #tabbar, with short names.
+  const NAV = {                        // name, short name, the line under the heading, icon
+    words: ['d.tabWords', 'd.sWords', 'd.sub', 'M4 6h16M4 12h16M4 18h16'],
+    saved: ['d.tabSaved', 'd.sSaved', 'd.savedSub', 'M6 3h12v18l-6-5-6 5z'],
+    suggested: ['d.tabSuggested', 'd.sSuggested', 'd.sugIntro', 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5.9 1.2.9 2V16h5.2v-.1c0-.8.3-1.5.9-2A6 6 0 0 0 12 3z'],
+    phrases: ['d.tabPhrases', 'd.sPhrases', 'd.phrasesSub', 'M4 4h16v13H9l-5 4z'],
+    stats: ['d.navStats', '', 'd.statsSub', 'M5 20v-8M12 20V4M19 20v-5'],
+    levels: ['d.howLevels', '', '', 'M3 20h5v-5h5v-5h5V5h3'],
+    settings: ['d.settings', '', 'd.settingsSub', 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4v6M8 14v6'],
+  };
+  const icon = path => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+  $('nav').innerHTML = Object.keys(NAV).map(v => `<a href="#${v}" data-view="${v}"${TABS.includes(v) ? ` id="tab-${v}"` : ''}>${icon(NAV[v][3])}<span></span>${TABS.includes(v) ? '<small></small>' : ''}</a>`).join('');
+  $('tabbar').innerHTML = TABS.map(v => `<a href="#${v}" data-view="${v}">${icon(NAV[v][3])}<span></span></a>`).join('');
+  $('fold').innerHTML = icon('M4 5h16v14H4zM10 5v14'); $('menuBtn').innerHTML = icon('M4 6h16M4 12h16M4 18h16');
+  let folded = remembered('lomb-side') === 'folded', menuOpen = false;                     // menuOpen: the sidebar over the page, phone width only
+  function showSide() {
+    $('shell').classList.toggle('folded', folded); $('shell').classList.toggle('menu-open', menuOpen);
+    const name = t(folded ? 'd.unfold' : 'd.fold');
+    $('fold').title = name; $('fold').setAttribute('aria-label', name); $('fold').setAttribute('aria-expanded', !folded);
+    $('menuBtn').title = t('d.menu'); $('menuBtn').setAttribute('aria-label', t('d.menu')); $('menuBtn').setAttribute('aria-expanded', menuOpen);
+    for (const a of $('nav').children) { a.querySelector('span').textContent = t(NAV[a.dataset.view][0]); if (folded) a.title = t(NAV[a.dataset.view][0]); else a.removeAttribute('title'); }
+    for (const a of $('tabbar').children) a.querySelector('span').textContent = t(NAV[a.dataset.view][1]), a.setAttribute('aria-label', t(NAV[a.dataset.view][0]));
+    $('nav').setAttribute('aria-label', t('d.menu')); $('tabbar').setAttribute('aria-label', t('d.lists'));
+  }
+  $('fold').onclick = () => { folded = !folded; keep('lomb-side', folded ? 'folded' : 'open'); showSide(); };
+  const focusLost = () => [document.body, $('main')].includes(document.activeElement);       // a click on something that takes no focus
+  function closeMenu(focus) { if (!menuOpen) return; menuOpen = false; showSide(); if (focus) $('menuBtn').focus({ preventScroll: true }); }
+  $('menuBtn').onclick = () => { menuOpen = !menuOpen; showSide(); if (menuOpen) ($('lang').offsetParent ? $('lang') : $('nav').querySelector('[data-view=stats]')).focus({ preventScroll: true }); };
+  document.addEventListener('click', e => {
+    if (!menuOpen || $('menuBtn').contains(e.target)) return;
+    if (e.target.closest('#side a')) { closeMenu(false); $('main').focus({ preventScroll: true }); } else if (!$('side').contains(e.target)) closeMenu(focusLost());
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && menuOpen) { e.preventDefault(); closeMenu(true); } });
+  $('side').addEventListener('focusout', e => { if (menuOpen && e.relatedTarget && ![$('menuBtn'), $('main')].includes(e.relatedTarget) && !$('side').contains(e.relatedTarget)) closeMenu(false); });
+  const here = () => V.view === 'words' ? V.tab : V.view;
+  function showNav() {
+    for (const a of [...$('nav').children, ...$('tabbar').children]) { if (a.dataset.view === here()) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+    $('pageTitle').textContent = t(NAV[here()][0]);
+    document.title = t(NAV[here()][0]) + ' · ' + t('d.title') + ' · Lomb';
+    showSource();
+  }
   function showView() {
     const v = V.view;
-    document.title = 'Learn with Subtitles — ' + t(VIEWS[v]);
-    for (const a of $('nav').children) { if (a.dataset.view === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+    showNav();
     $('pageHead').hidden = v === 'levels';
-    $('pageTitle').textContent = t(VIEWS[v]);
-    $('mysets').hidden = v !== 'words';
-    $('empty').hidden = !!D || v === 'levels' || EXAMPLE;
-    $('app').hidden = !D || v !== 'words';
+    $('empty').hidden = !!D || v === 'levels' || v === 'settings' || EXAMPLE;
+    $('app').hidden = !D || v !== 'words' && v !== 'settings';
+    $('pageList').hidden = v !== 'words';
     $('pageStats').hidden = !D || v !== 'stats';
     $('pageLevels').hidden = v !== 'levels';
+    $('pageSettings').hidden = v !== 'settings';
     if (v === 'levels') drawLevelsPage();
-    showSource();
+    showSettings();
+  }
+  // The whole list, without filter and search. The suggested ones are worked out after the page is drawn: they take a moment.
+  let sugTimer = 0;
+  function showCounts() {
+    const put = (tab, n) => { $('tab-' + tab).querySelector('small').textContent = n === null ? '' : fmt(n); };
+    const lang = V.lang, put3 = () => put('suggested', LombMyLevel.canLearn(lang) && LombMyLevel.myLevelFor(lang) ? sugCount() : null);
+    put('words', D.list.filter(w => w.lang === lang).length); put('saved', savedOf('saved').length); put('phrases', savedOf('phrases').length);
+    clearTimeout(sugTimer);
+    if (V.tab === 'suggested') put3(); else sugTimer = setTimeout(() => { if (D && V.lang === lang) put3(); }, 50);
+  }
+  function showSettings() {
+    $('csvRow').hidden = !D;
+    $('removeRow').hidden = $('removeLang').hidden;
+    if (!D) return;
+    const on = V.tab !== 'suggested' && !patternOn() && Object.keys(V.filter).map(f => t(FILTERS[f].name) + ': ' + picked(f)), q = V.tab === 'suggested' ? '' : V.q.trim();
+    $('csvInfo').textContent = V.tab === 'suggested' ? t('d.setCsvKnown') : t('d.setCsvList', { list: [t(NAV[V.tab][0]), ...(on || []), ...(q ? [t('d.setCsvSearch', { text: q })] : [])].join(' · ') });
   }
   let examAsked = false;
   let covLang = null;                // whose coverage the levels page shows, once picked there; else the language being learned
@@ -249,12 +300,14 @@
       der: '<span class="lomb-g-m">der</span>', die: '<span class="lomb-g-f">die</span>', das: '<span class="lomb-g-n">das</span>',
       wiktionary: out('https://en.wiktionary.org', 'Wiktionary'), license: out('https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 4.0') }) +
       ' ' + t('html.d.levels', { link: `<a href="#levels">${esc(t('d.howLevels'))}</a>` });
-    showView();
-    if (D) { showLangs(); showLevels(); render(); }
+    if (D) showLangs();
+    showView(); showSide();
+    if (D) { showLevels(); render(); }
   }
   // Under the title: what this page is, and where its data comes from.
   function showSource() {
-    $('sub').textContent = t(V.view === 'stats' ? 'd.statsSub' : 'd.sub') + (source ? ' · ' + t(source.key, source.vars) : '');
+    const line = NAV[here()][2];
+    $('sub').textContent = (line ? t(line) : '') + (V.view === 'words' && V.tab === 'suggested' && D && !canAnswer && !EXAMPLE ? ' ' + t('d.sugReadOnly') : '') + (source ? ' · ' + t(source.key, source.vars) : '');
   }
   const WORD = new RegExp(LombHeard.ABBR + '|' + /[\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*/.source, 'gu');   // "z.B." is one word (core/heard.js)
 
@@ -809,6 +862,7 @@
         <td class="n">${r.n ? fmt(r.n) : ''}</td><td class="ex">${famLine(r.line, r.text)}</td></tr>${openRow(r, cols)}`).join('') ||
       `<tr><td colspan="${cols}" class="empty">${esc(busy ? '…' : t(V.q ? 'd.noWords' : 'pat.none'))}</td></tr>`;
     $('more').hidden = rows.length <= V.shown;
+    showCount('d.nEntries', rows.length);
     $('patNote').hidden = !busy;
     if (busy) $('patNote').textContent = t('pat.wait', { done: fmt(patProgress.done), total: fmt(patProgress.total) });
   }
@@ -885,6 +939,7 @@
       $('more').hidden = true;
     }
   }
+  const showCount = (key, n) => { const text = tn(key, n); if ($('count').textContent !== text) $('count').textContent = text; };          // the words shown now
   function draw() {
     showMyLevel();
     const heard = D.list.filter(w => w.lang === V.lang), st = D.stats.get(V.lang);
@@ -894,14 +949,15 @@
     $('t-vids').textContent = fmt(st ? st.vids.size : 0);
     $('t-saved').textContent = fmt(savedOf('saved').length);
     $('t-phrases').textContent = fmt(savedOf('phrases').length);
-    for (const t of TABS) $('tab-' + t).classList.toggle('on', V.tab === t);
+    showNav(); showCounts();
     const sugTab = V.tab === 'suggested';
-    $('patNote').hidden = true; $('csv').hidden = !!patternOn();                            // the CSV is about words, not patterns
-    $('tblWrap').hidden = sugTab; $('sug').hidden = !sugTab; $('q').hidden = sugTab;
+    $('patNote').hidden = true;
+    $('tblWrap').hidden = sugTab; $('sug').hidden = !sugTab; $('find').hidden = sugTab;
     if (V.tab !== 'phrases') askExams();
     if (sugTab) {
       for (const id of ['reset', 'english', 'more']) $(id).hidden = true;
       drawSuggested();
+      showCount('d.sugWords', LombMyLevel.canLearn(V.lang) ? sugCount() : 0);
       return;
     }
     if (V.sorts[V.tab].k === 'exam' && !examCol()) V.sorts[V.tab] = { k: null, dir: 0 };
@@ -924,6 +980,7 @@
         <td class="ex">${highlight(w.example, w.display)}</td></tr>${openRow(w, 7 + (lv ? 1 : 0) + (ex ? 1 : 0))}`).join('')
         : `<tr><td colspan="${7 + (lv ? 1 : 0) + (ex ? 1 : 0)}" class="empty">${esc(t('d.noWords'))}</td></tr>`;
       $('more').hidden = r.length <= V.shown;
+      showCount('d.sugWords', r.length);
     } else {
       head.innerHTML = head2;
       const r = rowsSaved(V.tab), ex = examCol();
@@ -939,6 +996,7 @@
         (canEdit ? `<td class="act"><button class="del" data-del="${i}" title="${esc(t('deleteTip', { text: s.text }))}">✕</button></td>` : '') + `</tr>${openRow(s, 4 + (lv ? 1 : 0) + (ex ? 1 : 0) + (canEdit ? 1 : 0))}`).join('')
         : `<tr><td colspan="${COLS[V.tab].length + (canEdit ? 1 : 0)}" class="empty">${esc(t(V.tab === 'phrases' ? (V.q ? 'd.noPhrases' : 'd.emptyPhrases') : filterOn() || V.q ? 'd.noSaved' : 'd.emptySaved'))}</td></tr>`;
       $('more').hidden = true;
+      showCount(V.tab === 'phrases' ? 'd.nPhrases' : 'd.sugWords', r.length);
     }
   }
 
@@ -962,6 +1020,7 @@
     return out;
   }
   const clock = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const sugCount = () => new Set(suggestions().flatMap(v => v.words.map(w => LombSuggest.wordKey(V.lang, w.word)))).size;      // a word can be in several videos
   let sugShown = [];                   // the videos drawn, with the words drawn, for the buttons
   const sugMoreOf = new Map();         // content_id -> how many words "Show more" has opened (LombSuggest.SHOW at first)
   const sugLimit = v => sugMoreOf.get(v.content_id) || LombSuggest.SHOW;
@@ -972,8 +1031,7 @@
     const vids = LombMyLevel.canLearn(lang) ? suggestions() : [];
     if (!vids.length) { box.innerHTML = `<div class="empty">${esc(t('d.sugEmpty'))}</div>`; return; }
     sugShown = vids.slice(0, V.sugVideos).map(v => Object.assign({}, v, { words: v.words.slice(0, sugLimit(v)), total: v.words.length }));
-    box.innerHTML = `<p class="sug-intro">${esc(t('d.sugIntro'))}${canAnswer || EXAMPLE ? '' : ' ' + esc(t('d.sugReadOnly'))}</p>` +
-      sugShown.map((v, vi) => `<section class="sug-video"><h3>${esc(v.title || v.vid)}<small>${esc(tn('d.sugWords', v.total))}</small></h3>` +
+    box.innerHTML = sugShown.map((v, vi) => `<section class="sug-video"><h3>${esc(v.title || v.vid)}<small>${esc(tn('d.sugWords', v.total))}</small></h3>` +
         `<div class="sug-cards">${v.words.map((w, wi) => sugCard(v, w, vi, wi)).join('')}</div>${v.total > v.words.length ? `<div class="more"><button class="btn" data-sug-words="${esc(v.content_id)}">${esc(t('d.sugShowMore'))}</button></div>` : ''}</section>`).join('') +
       (vids.length > sugShown.length ? `<div class="more"><button class="btn" data-sug-more>${esc(t('d.sugMore'))}</button></div>` : '');
     askMeanings(lang);
@@ -1134,19 +1192,25 @@
     if (e.key === 'Escape') { $('repNote').value = ''; closeAsk(); }
   });
 
-  // #stats and #levels are pages of their own; everything else is My Words.
-  // #suggested or #suggested:de (the end-of-video note in the YouTube sidebar) opens Suggested words.
+  // What the address asks for, see NAV. #suggested:de (the end-of-video note in the YouTube sidebar) also picks the language.
+  // The example words start with Saved words (All words would start with "und" and "kommt").
   let wantLang = null;
   let langSet = false;               // the language shown was picked (now, by a link, or on an earlier visit), not just the one heard most
   function fromHash() {
-    V.view = location.hash === '#stats' ? 'stats' : location.hash === '#levels' ? 'levels' : 'words';
-    const m = location.hash.match(/^#suggested(?::([a-z]{2}))?$/);
-    if (!m) return false;
-    V.tab = 'suggested'; V.sugVideos = SUG_PAGE; wantLang = m[1] || null;
-    return true;
+    const [, name, lang] = location.hash.match(/^#([a-z]+)(?::([a-z]{2}))?$/) || [], page = PAGES.includes(name), tab = TABS.includes(name) ? name : EXAMPLE ? 'saved' : 'words';
+    V.view = page ? name : 'words';
+    if (page) return;
+    if (tab !== V.tab) { V.tab = tab; V.shown = PAGE; V.sugVideos = SUG_PAGE; }
+    if (tab === 'suggested') wantLang = lang || null;
   }
   fromHash();
-  window.addEventListener('hashchange', () => { const from = V.view, sug = fromHash(); showView(); if (V.view !== from) scrollTo(0, 0); if (sug && D) { if (wantLang && D.langs.includes(wantLang)) { V.lang = wantLang; wantLang = null; langSet = true; showTexts(); } else render(); } });
+  window.addEventListener('hashchange', () => {
+    const from = here();
+    fromHash(); filterOpen = null;
+    if (D && wantLang && D.langs.includes(wantLang)) { V.lang = wantLang; wantLang = null; langSet = true; showTexts(); }
+    else { showView(); if (D && V.view === 'words') render(); }
+    if (here() !== from) scrollTo(0, 0);
+  });
 
   // from: { key, vars } of the text that says where the data came from.
   function show(records, from) {
@@ -1161,15 +1225,16 @@
 
   function showLangs() {
     $('lang').innerHTML = D.langs.map(l => `<option value="${esc(l)}">${esc(langName(l))}</option>`).join('');
-    $('statLang').innerHTML = $('lang').innerHTML; $('statLang').hidden = D.langs.length < 2; $('statLang').value = V.lang;
     $('lang').disabled = !D.langs.length;
     if (D.langs.length) $('lang').value = V.lang;
     else $('lang').add(new Option(t('d.noHistory'), ''));
+    $('sideLang').classList.toggle('one', D.langs.length === 1); $('langCode').textContent = D.langs.length === 1 ? langName(V.lang) : (V.lang || '–').toUpperCase();
 
     const remove = $('removeLang');
     remove.hidden = !canRemoveLanguage || !V.lang || !/^[a-z]{2,8}$/.test(V.lang);
     remove.dataset.lang = V.lang || '';
     remove.textContent = remove.hidden ? '' : t('d.removeLang', { lang: langName(V.lang) });
+    $('removeTitle').textContent = remove.textContent.replace(/…$/, '');
   }
 
   // ---------- events ----------
@@ -1219,8 +1284,7 @@
     undo = null; $('toast').hidden = true; clearTimeout(toastTimer);
   };
 
-  for (const t of TABS) $('tab-' + t).onclick = () => { V.tab = t; V.shown = PAGE; V.sugVideos = SUG_PAGE; render(); };
-  $('lang').onchange = $('statLang').onchange = e => { V.lang = e.target.value; langSet = true; keep('lomb-learning', V.lang); V.shown = PAGE; V.sugVideos = SUG_PAGE; showTexts(); };
+  $('lang').onchange = e => { closeMenu(true); V.lang = e.target.value; langSet = true; keep('lomb-learning', V.lang); V.shown = PAGE; V.sugVideos = SUG_PAGE; showTexts(); };
   $('q').oninput = e => { V.q = e.target.value; V.shown = PAGE; render(); };
   $('filterBtn').onclick = () => {
     if (filterOpen) { closeFilter(true); return; }
@@ -1242,9 +1306,9 @@
     setFilter(on.size ? { [f]: on } : {});
   });
   // A click elsewhere, Escape, or Tab out of the menu closes it. The focus goes back to the button unless it went somewhere else.
-  document.addEventListener('click', e => { if (filterOpen && !$('filter').contains(e.target)) closeFilter(document.activeElement === document.body || $('filter').contains(document.activeElement)); }, true);
+  document.addEventListener('click', e => { if (filterOpen && !$('filter').contains(e.target)) closeFilter(focusLost() || $('filter').contains(document.activeElement)); }, true);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && filterOpen) { e.preventDefault(); closeFilter(true); } });
-  $('filter').addEventListener('focusout', e => { if (filterOpen && e.relatedTarget && !$('filter').contains(e.relatedTarget)) closeFilter(false); });
+  $('filter').addEventListener('focusout', e => { if (filterOpen && e.relatedTarget && e.relatedTarget !== $('main') && !$('filter').contains(e.relatedTarget)) closeFilter(false); });
   $('more-btn').onclick = () => { V.shown += PAGE; render(); };
   // meaning (as shown), its language, and "dict" or "mt" for one in the user's language. full_definition is always English.
   const meaningCsv = s => { const m = LombSaved.localMeaning(s), text = LombSaved.savedMeaning(s); return [text, m ? LombI18n.lang : text && 'en', m ? m.src : '']; };
@@ -1300,7 +1364,7 @@
       V.filter = {}; V.q = ''; $('q').value = ''; V.shown = PAGE; V.sugVideos = SUG_PAGE;
       sugMeaning.clear(); sugAsked.clear(); sugSeen.clear();
       toast(t('d.removedLang', { lang: langName(lang) }));
-      $('lang').focus();
+      ($('lang').offsetParent && !$('lang').disabled ? $('lang') : $('main')).focus({ preventScroll: true });
       return;
     }
     if (e.data.__lomb === 'deleted') {
@@ -1367,12 +1431,11 @@
     ask(); setTimeout(() => { if (!live) ask(); }, 800);
   }
 
-  // Learning German at level 3, on Saved words (All words would start with "und" and "kommt").
+  // Learning German at level 2.
   async function openExample() {
     $('exampleBar').hidden = false;
     $('exampleClose').href = location.pathname;
-    if (V.tab === 'words') V.tab = 'saved';
-    setMyLevel({ de: '3' });
+    setMyLevel({ de: '2' });
     const x = await fetch('data/example_de.json?v=dev').then(r => r.ok ? r.json() : null).catch(() => null);
     if (!x) { $('sub').textContent = t('d.exError'); return; }
     gotMarks('de', x.marks.map(m => x.lines[m[0]]), x.marks.map(m => ({ g: m[1], v: m[2], p: m[3] })));

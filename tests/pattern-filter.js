@@ -57,12 +57,12 @@ export default async function patternFilter(
   await is("accusative", ROWS, "Saved: | in den Garten 1 | Heard, not saved: | auf den Tisch 1");
   await tick(d, "grammar", "d");
   await is("dative", ROWS, "Saved: | im Garten 1");
-  check("no CSV of a pattern", await d.ev("document.getElementById('csv').hidden"));
+  check("the CSV in Settings is the whole list, not a pattern", await d.ev("document.getElementById('csvInfo').textContent==='The list you opened last: All words'"));
   await d.ev("document.getElementById('tab-saved').click()");
   await tick(d, "grammar", "s");
   await is("Saved words: only the saved ones", ROWS, "sich umziehen 2");
   await d.ev("document.getElementById('tab-phrases').click()");
-  check("phrases have no patterns", await d.ev("document.getElementById('filter').hidden&&!document.getElementById('csv').hidden"));
+  check("phrases have no patterns", await d.ev("document.getElementById('filter').hidden"));
   await d.ev("document.getElementById('tab-words').click()");
   await d.ev("document.getElementById('filterOff').click()");
   await is("all words again", "document.querySelectorAll('#tbl tr.opens').length", all);

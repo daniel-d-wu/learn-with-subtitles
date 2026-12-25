@@ -79,10 +79,10 @@ export default async function dashboard(
   const local = await prefs();
   if (example) {
     check(
-      "opens Saved words, German 3",
+      "opens Saved words, German 2, level and genders on",
       await until(
         d,
-        "document.querySelector('#tab-saved.on')!==null&&document.querySelector('#myLevel').value==='3'&&document.querySelector('#lang').value==='de'&&document.querySelectorAll('#tbl tbody tr').length===56",
+        "document.querySelector('#tab-saved[aria-current]')!==null&&document.querySelector('#myLevel').value==='2'&&[...document.querySelectorAll('#show [aria-pressed=true]')].map(x=>x.dataset.show).join()==='level,gender'&&document.querySelector('#lang').value==='de'&&document.querySelectorAll('#tbl tbody tr').length===56",
       ),
     );
     check(
@@ -106,8 +106,8 @@ export default async function dashboard(
   );
   await show("words");
   check(
-    "interface language in header",
-    await ev("!!document.querySelector('header #native')"),
+    "interface language in Settings",
+    await ev("!!document.querySelector('#pageSettings #native')"),
   );
   check(
     "current labels",
@@ -166,7 +166,7 @@ export default async function dashboard(
       "original word, level and color restored",
       await until(
         d,
-        "document.querySelectorAll('#tbl tbody tr').length===1&&document.querySelector('#tbl').innerText.includes('Garten')&&document.querySelector('#myLevel').value==='1'&&!document.querySelector('#show input:checked')",
+        "document.querySelectorAll('#tbl tbody tr').length===1&&document.querySelector('#tbl').innerText.includes('Garten')&&document.querySelector('#myLevel').value==='1'&&!document.querySelector('#show [aria-pressed=true]')",
       ),
     );
     assert.deepEqual(await read(), before);

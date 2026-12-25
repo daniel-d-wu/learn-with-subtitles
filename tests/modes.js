@@ -102,8 +102,8 @@ export default async function modes(
     );
     await until(summary, "!document.querySelector('#pageStats').hidden");
     await summary.ev(
-      "document.querySelector('#statLang').value='" + lang +
-        "';document.querySelector('#statLang').dispatchEvent(new Event('change'))",
+      "document.querySelector('#lang').value='" + lang +
+        "';document.querySelector('#lang').dispatchEvent(new Event('change'))",
     );
     check(
       lang + " dashboard has heard words after Chill",

@@ -40,7 +40,7 @@ export default async function showRow(
   focus(d);
   await until(d, "!document.getElementById('app').hidden");
   await d.ev("document.getElementById('tab-saved').click()");
-  const on = `[...document.querySelectorAll('#show input')].filter(x=>x.checked).map(x=>x.dataset.show).join()`;
+  const on = `[...document.querySelectorAll('#show [aria-pressed=true]')].map(x=>x.dataset.show).join()`;
   const rowOf = (word) => `[...document.querySelectorAll('#tbl tbody tr')].find(r=>r.querySelector('td.w')?.textContent.includes('${word}'))`;
   const words = (word, cell, cls) => `[...(${rowOf(word)}?.querySelectorAll('${cell} ${cls}')||[])].map(x=>x.textContent).join(' ')`;
   const is = async (what, js, want) =>
@@ -80,7 +80,7 @@ export default async function showRow(
 
   // Suggested words: my level marks nothing there. Spanish: el la.
   await d.ev("(()=>{const x=document.getElementById('lang');x.value='es';x.dispatchEvent(new Event('change',{bubbles:true}))})()");
-  await is("el la for Spanish", "document.querySelector('#show label:nth-child(2)').textContent.trim()", "el la");
+  await is("el la for Spanish", "document.querySelector('#show button:nth-child(2)').textContent.trim()", "el la");
   await is("Spanish verb", words("agua", "td.ex", ".mk-v"), "Me acuerdo del");
   await click("gender");
   await is("Spanish gender", words("agua", "td.ex", ".lomb-g-f"), "agua");
@@ -96,7 +96,7 @@ export default async function showRow(
   await setSettings(pop, { myLevel: {} });
   check(
     "my level needs a level",
-    await until(d, "document.querySelector('#show [data-show=level]').disabled&&document.querySelector('#show label').title==='Pick your level'"),
+    await until(d, "document.querySelector('#show [data-show=level]').disabled&&document.querySelector('#show button').title==='Pick your level'"),
   );
   for (const [lang, name] of [["de", "Anzeigen"], ["es", "Mostrar"]]) {
     await setSettings(pop, { nativeLang: lang });
@@ -109,7 +109,7 @@ export default async function showRow(
   await sleep(400);
   check(
     "phone: the row is inside the screen",
-    await d.ev("[...document.querySelectorAll('.myshow, #show label')].every(x=>{const r=x.getBoundingClientRect();return r.left>=0&&r.right<=375})"),
+    await d.ev("[...document.querySelectorAll('.myshow, #show button')].every(x=>{const r=x.getBoundingClientRect();return r.left>=0&&r.right<=375})"),
   );
   // The example words bring their marks along.
   const x = await tab(HOME + "?example");
@@ -118,7 +118,6 @@ export default async function showRow(
   check("example: genders in the sentences", await until(x, "document.querySelectorAll('#tbl td.ex .lomb-g-f').length>5"));
   await x.ev("document.querySelector('#show [data-show=verb]').click()");
   check("example: verbs", await until(x, "document.querySelectorAll('#tbl td.ex .mk-v').length>3"));
-  await x.ev("document.querySelector('#show [data-show=level]').click()");
   check("example: my level", await until(x, "document.querySelectorAll('#tbl td.ex .mk-lv').length>5"));
   await x.ev("document.getElementById('tab-phrases').click()");
   await sleep(300);

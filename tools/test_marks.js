@@ -24,6 +24,8 @@ const LINES = [
   ['de', 'Ich fahre mit dem Bus.', 'dem:m Bus:m', ''], ['de', 'Das Meer sehe ich vom Balkon aus.', 'Das:n Meer:n Balkon:m', ''], ['de', 'Das geht hin und her.', '', ''], ['de', 'Ich will jetzt weg.', '', ''], ['de', 'Der Berg ist halt ziemlich hoch.', 'Der:m Berg:m', ''], ['de', 'Halt die Hand hoch.', 'die:f Hand:f', 'Halt hoch'], ['de', 'Es geht wohl um', '', ''],
   // "wieder" is again; adverbs in the clause are no second verb; the rest of a sentence from the line before
   ['de', 'Es gibt heute so ein Problem wieder.', 'ein:n Problem:n', ''], ['de', 'Morgen gibt es das wieder.', '', ''], ['de', 'Er gibt mir das Buch wieder.', 'das:n Buch:n', 'gibt wieder'],
+  ['de', 'Ich gebe es wieder.', '', 'gebe wieder'], ['de', 'Er gibt es wieder.', '', 'gibt wieder'], ['de', 'Gibt sie es wieder?', '', 'Gibt wieder'], ['de', 'Der Rekorder gibt es wieder.', 'Der:m Rekorder:m', 'gibt wieder'], ['de', 'Die Software gibt das Video wieder.', 'Die:f Software:f das:n Video:n', 'gibt wieder'],
+  ['de', 'Es gab sie wieder.', '', ''], ['de', 'Im Sommer gibt es sie wieder.', 'Sommer:m', ''], ['de', 'Die Schuhe gibt es wieder.', 'Die:m Schuhe:m', ''],
   ['de', 'Wir fangen jetzt gleich an und danach essen wir.', '', 'fangen an'], ['de', 'morgen gleich an und dann essen wir', '', ''], ['de', 'Probiert das neue Rezept mal aus.', 'das:n Rezept:n', 'Probiert aus'],
   ['de', 'Bitte aus?', '', ''], ['de', 'Suche aus?', '', ''], ['de', 'Wer sucht die Suche aus?', 'die:f Suche:f', 'sucht aus'], ['de', 'Pass auf!', '', 'Pass auf'], ['de', 'Ich reise morgen ab.', '', 'reise ab'],
   // Captions without capitals: "zwei unterschiede" is the noun, "das frage ich mich" the verb

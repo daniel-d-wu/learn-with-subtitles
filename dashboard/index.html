@@ -29,7 +29,7 @@
   </div>
   <div class="mysets" id="mysets">
     <div class="mylevel" id="levelRow" hidden><label><span id="levelTitle"></span> <select id="myLevel"></select></label><small id="levelInfo" hidden></small></div>
-    <div class="mycolors" role="radiogroup" aria-labelledby="colorsLabel"><span id="colorsLabel" data-i18n="colors"></span><span id="colors"></span></div>
+    <div class="myshow" role="group" aria-labelledby="showLabel"><span id="showLabel" data-i18n="show"></span><span id="show"></span></div>
   </div>
 </div>
   <div id="empty" class="empty">
@@ -149,19 +149,29 @@
     keep('lomb-lang', LombI18n.lang);
     showTexts();
   }
-  // ---------- colors of nouns (extension/core/colors.js): the extension's setting too, kept the same way ----------
-  const look = { colorTheme: remembered('lomb-colors') };
-  function setColors(theme) {
-    look.colorTheme = theme;
-    keep('lomb-colors', theme);
-    LombColors.apply(look);
-    showTexts();                       // the options, and the line under the table that explains the colors
+  // ---------- "Show" (since v0.46.0): what stands out in the words and sentences of this page ----------
+  // level: words at the user's level (yellow) · gender: der die das (color) · verb: the pieces of a verb (underline). The same looks
+  // as in Hunt mode, but a mix of its own, remembered in this browser. At first only the genders, and nothing for someone who
+  // had chosen "No colors" (the extension's setting colorTheme; since then it is only about the word box).
+  const SHOWS = ['level', 'gender', 'verb'];
+  let shows = null, theme = EXAMPLE ? null : remembered('lomb-colors');          // the example words start with the genders
+  if (!EXAMPLE) try { const x = JSON.parse(remembered('lomb-show')); if (Array.isArray(x)) shows = SHOWS.filter(s => x.includes(s)); } catch (e) {}
+  const isOn = id => (shows || (theme === 'none' ? [] : ['gender'])).includes(id);
+  const colorNouns = () => LombColors.apply({ colorTheme: isOn('gender') ? 'gender' : 'none' });
+  function setShows(list) { shows = list; keep('lomb-show', JSON.stringify(list)); colorNouns(); }
+  function showRow() {
+    const lang = V && V.lang, level = LombMyLevel.myLevelFor(lang), noLevel = LombMyLevel.canLearn(lang) && !level;
+    const sample = (lang === 'es' ? [['el', 'm'], ['la', 'f']] : [['der', 'm'], ['die', 'f'], ['das', 'n']]).map(([w, x]) => `<i class="lomb-c-${x}">${w}</i>`).join(' ');
+    const name = { level: `<i class="mk-lv">${esc(t('show.level'))}</i>`, gender: sample, verb: `<i class="mk-v">${esc(t('show.verb'))}</i>` };
+    $('show').innerHTML = SHOWS.map(id => `<label${id === 'level' && noLevel ? ` data-off title="${esc(t('pop.huntNoLevel'))}"` : ''}><input type="checkbox" data-show="${id}"${isOn(id) ? ' checked' : ''}${id === 'level' && noLevel ? ' disabled' : ''}> ${name[id]}</label>`).join('');
   }
-  $('colors').onchange = e => {
-    setColors(e.target.value);
-    if (hasExtension) tell({ __lomb: 'setColors', theme: look.colorTheme });
+  $('show').onchange = e => {
+    const id = e.target.dataset.show;
+    setShows(SHOWS.filter(s => s === id ? e.target.checked : isOn(s)));
+    showTexts();                       // the row, and the line under the table that explains the colors
+    $('show').querySelector(`[data-show="${id}"]`).focus({ preventScroll: true });
   };
-  LombColors.apply(look);
+  colorNouns();
   // ---------- your level in the language shown (extension/core/my_level.js): the extension's setting too, kept the same way ----------
   let myLevel = {};
   try { myLevel = LombMyLevel.clean(JSON.parse(remembered('lomb-level'))); } catch (e) {}
@@ -169,6 +179,7 @@
     myLevel = LombMyLevel.clean(map);
     keep('lomb-level', JSON.stringify(myLevel));
     showMyLevel();
+    if (V) showRow();                  // "My level" needs one
     if (V.view === 'levels') drawLevelsPage();
   }
   $('myLevel').onchange = e => {
@@ -225,10 +236,10 @@
     document.documentElement.lang = LombI18n.lang;
     $('native').value = LombI18n.lang;
     LombI18n.apply(document);
-    $('colors').innerHTML = LombColors.optionsHtml(look, V && V.lang);     // der · die · das or el · la: the language picked in the menu
     showMyLevel();
+    showRow();
     const out = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
-    $('note').innerHTML = t(LombColors.themeOf(look) === 'none' ? 'html.d.nounsPlain' : V && V.lang === 'es' ? 'html.d.nounsEs' : 'html.d.nouns', {
+    $('note').innerHTML = t(!isOn('gender') ? 'html.d.nounsPlain' : V && V.lang === 'es' ? 'html.d.nounsEs' : 'html.d.nouns', {
       el: '<span class="lomb-g-m">el</span>', la: '<span class="lomb-g-f">la</span>', agua: '<span class="lomb-g-f">el agua</span>',
       der: '<span class="lomb-g-m">der</span>', die: '<span class="lomb-g-f">die</span>', das: '<span class="lomb-g-n">das</span>',
       wiktionary: out('https://en.wiktionary.org', 'Wiktionary'), license: out('https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 4.0') }) +
@@ -503,31 +514,82 @@
     const q = V.q.trim().toLowerCase();
     return sortRows(tab, savedOf(tab).filter(s => (!q || String(s.text).toLowerCase().includes(q)) && (tab === 'phrases' || levelOk(savedLevel(s)))));
   }
+  // ---------- the marks of "Show" ----------
+  // Genders and verbs in pieces come from the extension's dictionary (core/marks.js, through dashboard_bridge.js), for the lines on
+  // the page; the example words bring theirs along. Without them (a file, an older extension) only the words themselves are colored.
+  const lineMarks = new Map(), marksAsked = new Set(), linesDrawn = new Set();
+  const lineKey = (lang, line) => lang + '|' + line;
+  const goesOn = line => V.lang === 'de' && !/[.,;:!?…]["”“»«]?\s*$/.test(line);                          // a subtitle that ends in the middle
+  function gotMarks(lang, lines, marks) {
+    lines.forEach((line, i) => { const m = marks[i]; lineMarks.set(lineKey(lang, line), m && Array.isArray(m.g) && Array.isArray(m.v) ? { g: new Map(m.g), v: new Set(m.v.flat()) } : null); });
+  }
+  function askLineMarks() {
+    const lines = [...linesDrawn].filter(l => l.length <= 600 && !marksAsked.has(lineKey(V.lang, l)));
+    linesDrawn.clear();
+    if (EXAMPLE || !hasExtension || !LombMyLevel.canLearn(V.lang) || !lines.length || !(isOn('gender') || isOn('verb'))) return;
+    for (const l of lines) marksAsked.add(lineKey(V.lang, l));
+    tell({ __lomb: 'marks', lang: V.lang, lines: lines.map(l => ({ t: l, c: goesOn(l) })) });
+  }
+  // At the user's level, as in Hunt mode: not the words answered "I know it". Suggested words are all near it, so nothing there.
+  let steps = null;
+  const atLevel = l => !!l && !!steps && steps.has(l.group) && !Object.hasOwn(answers().known, LombSuggest.wordKey(V.lang, l.base));
+  function readSteps() {
+    const level = LombMyLevel.myLevelFor(V.lang);
+    steps = isOn('level') && level && V.tab !== 'suggested' ? new Set(LombLevels.huntGroups(level)) : null;
+  }
+  const inLevel = (l, html) => atLevel(l) ? `<span class="mk-lv">${html}</span>` : html;
+  // A sentence with its marks. hits: [from, to] of what the row is about, shown as <mark>.
+  function lineHtml(line, hits) {
+    linesDrawn.add(line);
+    const m = lineMarks.get(lineKey(V.lang, line)), cuts = [];
+    if (steps || m) {
+      const tokens = steps ? LombHeard.tokens(line) : null;
+      [...line.matchAll(LombHeard.WORD_RE)].forEach((w, i) => {
+        const x = tokens && tokens[i], c = [];
+        if (x && atLevel(levelOf(x.word, x.noun))) c.push('mk-lv');
+        if (m && isOn('gender') && /^[mfnx]$/.test(m.g.get(i))) c.push('lomb-g-' + m.g.get(i));
+        if (m && isOn('verb') && m.v.has(i)) c.push('mk-v');
+        if (c.length) cuts.push([w.index, w.index + w[0].length, c.join(' ')]);
+      });
+    }
+    const at = [...new Set([0, line.length, ...cuts.flatMap(c => c.slice(0, 2)), ...hits.flat()])].sort((a, b) => a - b);
+    let out = '';
+    at.forEach((from, k) => {
+      if (hits.some(h => h[1] === from)) out += '</mark>';
+      if (hits.some(h => h[0] === from)) out += '<mark>';
+      if (k === at.length - 1) return;
+      const text = esc(line.slice(from, at[k + 1])), c = cuts.find(x => x[0] <= from && from < x[1]);
+      out += c ? `<span class="${c[2]}">${text}</span>` : text;
+    });
+    return out;
+  }
   // A verb with several pieces: each piece at its place in the line.
-  function highlightPieces(s) {
+  function piecesAt(s) {
     const line = String(s.cue_text || ''), at = ((s.occurrences || []).slice(-1)[0] || {}).at || [];
     const words = [...line.matchAll(LombHeard.WORD_RE)];
-    if (at.map(i => words[i] && words[i][0]).join(' ') !== s.text) return esc(line);
-    let out = '', last = 0;
-    for (const i of at) { const m = words[i]; out += esc(line.slice(last, m.index)) + '<mark>' + esc(m[0]) + '</mark>'; last = m.index + m[0].length; }
-    return out + esc(line.slice(last));
+    return at.length && at.map(i => words[i] && words[i][0]).join(' ') === s.text ? { at, hits: at.map(i => [words[i].index, words[i].index + words[i][0].length]) } : { at: [], hits: [] };
+  }
+  const highlightPieces = s => lineHtml(String(s.cue_text || ''), piecesAt(s).hits);
+  // The saved verb itself is underlined when its pieces are in the line.
+  function savedHtml(s) {
+    const html = inLevel(savedLevel(s), LombSaved.nounHtml(s.text, savedNoun(s), true));
+    if (!s.verb || !isOn('verb')) return html;
+    const m = lineMarks.get(lineKey(V.lang, String(s.cue_text || ''))), { at } = piecesAt(s);
+    return m && at.length > 1 && at.every(i => m.v.has(i)) ? `<span class="mk-v">${html}</span>` : html;
   }
   function highlight(text, word) {
     const t = String(text || '');
-    if (!word) return esc(t);
+    if (!word) return lineHtml(t, []);
     const re = new RegExp('(^|[^\\p{L}])(' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![\\p{L}])', 'giu');
-    let out = '', last = 0, m;
-    while ((m = re.exec(t))) {
-      const at = m.index + m[1].length;
-      out += esc(t.slice(last, at)) + '<mark>' + esc(m[2]) + '</mark>';
-      last = at + m[2].length;
-    }
-    return out + esc(t.slice(last));
+    const hits = [];
+    let m;
+    while ((m = re.exec(t))) hits.push([m.index + m[1].length, m.index + m[0].length]);
+    return lineHtml(t, hits);
   }
 
   // If a list cannot be drawn, say so: never leave the other tab's rows under this tab's name.
   function render() {
-    try { draw(); } catch (e) {
+    try { readSteps(); draw(); askLineMarks(); } catch (e) {
       console.error(e);
       document.querySelector('#tbl thead').innerHTML = '';
       document.querySelector('#tbl tbody').innerHTML = `<tr><td class="empty">${esc(t('d.broken'))}</td></tr>`;
@@ -565,7 +627,7 @@
       head.innerHTML = head2;
       const r = rowsWords(), ex = examCol();
       body.innerHTML = r.length ? r.slice(0, V.shown).map((w, i) => `<tr>
-        <td class="w">${LombSaved.nounHtml(w.display, wordNoun(w), true)}${flagHtml('words', i, w.lang, w.display)}${knownTag(w)}${LombSaved.formNoteHtml(LombSaved.formNote(Object.assign({ text: w.display }, wordNoun(w))))}</td>${lv ? levelCell(wordLevel(w), w, w.lower) : ''}${ex ? examCell(wordExam(w)) : ''}
+        <td class="w">${inLevel(wordLevel(w), LombSaved.nounHtml(w.display, wordNoun(w), true))}${flagHtml('words', i, w.lang, w.display)}${knownTag(w)}${LombSaved.formNoteHtml(LombSaved.formNote(Object.assign({ text: w.display }, wordNoun(w))))}</td>${lv ? levelCell(wordLevel(w), w, w.lower) : ''}${ex ? examCell(wordExam(w)) : ''}
         <td class="n">${fmt(w.heard)}</td>
         <td class="n">${fmt(w.videos)}</td>
         <td class="date">${esc(showDate(w.first))}</td>
@@ -581,7 +643,7 @@
       $('english').textContent = LombI18n.lang === V.lang ? t('box.onlyEnglish') + '.' : t('box.inEnglish') + (translator === 'missing' ? '. ' + t('box.getMt') + '.' : '');
       $('english').hidden = LombI18n.lang === 'en' || !r.some(s => LombSaved.savedMeaning(s) && !LombSaved.localMeaning(s));
       body.innerHTML = r.length ? r.map((s, i) => `<tr>
-        <td class="w">${LombSaved.nounHtml(s.text, savedNoun(s), true)}${V.tab === 'phrases' ? '' : flagHtml(V.tab, i, baseLang(s.lang), s.verb || s.text)}${s.not_found ? `<span class="tag miss">${esc(t('d.missing'))}</span>` : ''}${LombSaved.formNoteHtml(LombSaved.formNote(withNoun(s)))}</td>${lv ? levelCell(savedLevel(s), heardWord(s), s.verb || s.text) : ''}${ex ? examCell(savedExam(s)) : ''}
+        <td class="w">${savedHtml(s)}${V.tab === 'phrases' ? '' : flagHtml(V.tab, i, baseLang(s.lang), s.verb || s.text)}${s.not_found ? `<span class="tag miss">${esc(t('d.missing'))}</span>` : ''}${LombSaved.formNoteHtml(LombSaved.formNote(withNoun(s)))}</td>${lv ? levelCell(savedLevel(s), heardWord(s), s.verb || s.text) : ''}${ex ? examCell(savedExam(s)) : ''}
         <td title="${esc(LombSaved.hoverText(s))}">${LombSaved.meaningHtml(s)}</td>
         ${V.tab === 'phrases' ? `<td class="n">${s.save_count > 1 ? fmt(s.save_count) + '×' : '1'}</td>` : ''}
         <td class="date">${esc(showDate(s.saved_on))}</td>
@@ -899,8 +961,11 @@
     if (EXAMPLE || e.source !== window || !e.data) return;
     if (e.data.settings && LombI18n.isLang(e.data.settings.nativeLang)) {      // also { __lomb: 'settings' }: changed in the popup
       hasExtension = true;
-      const theme = e.data.settings.colorTheme;
-      if (theme && theme !== LombColors.themeOf(look)) setColors(theme);                                    // missing: an extension from before v0.20
+      if (!shows) {                    // the first time: "No colors" stays that way
+        theme = e.data.settings.colorTheme || theme;                                                        // missing: an extension from before v0.20
+        setShows(SHOWS.filter(isOn));
+        showTexts();
+      }
       const level = e.data.settings.myLevel;                                                                // missing: before v0.23
       if (level && JSON.stringify(LombMyLevel.clean(level)) !== JSON.stringify(myLevel)) setMyLevel(level);
       if (e.data.settings.nativeLang !== LombI18n.lang) setLang(e.data.settings.nativeLang);
@@ -936,6 +1001,10 @@
       for (const w of e.data.words) if (!examTags.has(w)) examTags.set(w, null);
       for (const [w, x] of e.data.tags) if (x && typeof x.level === 'string') examTags.set(w, { level: x.level.slice(0, 3), est: !!x.est });
       examLangs.add(e.data.lang); if (D) render(); if (V.view === 'levels') drawLevelsPage();
+      return;
+    }
+    if (e.data.__lomb === 'marks') {
+      if (Array.isArray(e.data.lines) && Array.isArray(e.data.marks)) { gotMarks(e.data.lang, e.data.lines, e.data.marks); if (D && e.data.lang === V.lang) render(); }
       return;
     }
     if (e.data.__lomb === 'meanings') { gotMeanings(e.data.lang, e.data.items); return; }
@@ -982,6 +1051,7 @@
     setMyLevel({ de: '3' });
     const x = await fetch('data/example_de.json?v=dev').then(r => r.ok ? r.json() : null).catch(() => null);
     if (!x) { $('sub').textContent = t('d.exError'); return; }
+    gotMarks('de', x.marks.map(m => x.lines[m[0]]), x.marks.map(m => ({ g: m[1], v: m[2] })));
     gotMeanings('de', x.meanings.map(([word, line, en, de, es]) => ({ word, line: x.lines[line],
       fields: { short_gloss: en, meanings: { de: { short: de, src: 'dict' }, es: { short: es, src: 'dict' } } } })));
     show(LombExample.moved(x.records, x.newest, new Date()), null);

@@ -91,7 +91,7 @@ export default async function dashboard(
         "!document.querySelector('#tbl [data-del],#tbl .flag')&&document.querySelector('#removeLang').hidden",
       ),
     );
-    await ev("document.querySelector('#colors input[value=gender]').click()");
+    await ev("document.querySelector('#show [data-show=gender]').click()");
   }
   await show("stats");
   check(
@@ -166,7 +166,7 @@ export default async function dashboard(
       "original word, level and color restored",
       await until(
         d,
-        "document.querySelectorAll('#tbl tbody tr').length===1&&document.querySelector('#tbl').innerText.includes('Garten')&&document.querySelector('#myLevel').value==='1'&&document.querySelector('#colors input:checked').value==='none'",
+        "document.querySelectorAll('#tbl tbody tr').length===1&&document.querySelector('#tbl').innerText.includes('Garten')&&document.querySelector('#myLevel').value==='1'&&!document.querySelector('#show input:checked')",
       ),
     );
     assert.deepEqual(await read(), before);

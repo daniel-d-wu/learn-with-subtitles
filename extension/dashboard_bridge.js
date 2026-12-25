@@ -1,8 +1,8 @@
 // Runs only on the dashboard page (GitHub Pages; its source is dashboard/ at the repo root). Hands the page the records kept in
 // chrome.storage so it can show them, and lets the page delete (and undo deleting) a saved word or phrase.
 // The page sends nothing anywhere: it runs in this browser and has no server.
-// It also passes on the user's language (settings.nativeLang), the color theme (settings.colorTheme) and the user's level per language
-// (settings.myLevel), and stores them when they are changed on the page. core/i18n.js, saved.js, colors.js and my_level.js are loaded first.
+// It also passes on the user's language (settings.nativeLang) and the user's level per language (settings.myLevel), and stores them when
+// they are changed on the page, and the color theme (settings.colorTheme), which only decides how "Show" starts there. core/i18n.js, saved.js, colors.js and my_level.js are loaded first.
 // Suggested words (since v0.28.0): the answers kept for them (known, later, suggestStats; core/suggest.js, loaded first with
 // gloss.js and levels.js), the meanings of the words shown (from the background worker's offline dictionary), and the three
 // buttons: Save, I know it, Not now, each with an Undo.
@@ -35,11 +35,6 @@
     if (!LombMyLevel.canLearn(lang) || !(level === null || LombMyLevel.isChoice(level))) return;
     const settings = (await chrome.storage.local.get('settings')).settings || {};
     await chrome.storage.local.set({ settings: Object.assign({ enabled: true }, settings, { myLevel: LombMyLevel.withChoice(settings.myLevel, lang, level), askLevel: false }) });
-  }
-  async function setColors(theme) {
-    if (!LombColors.isTheme(theme)) return;
-    const settings = (await chrome.storage.local.get('settings')).settings || {};
-    await chrome.storage.local.set({ settings: Object.assign({ enabled: true }, settings, { colorTheme: theme }) });
   }
   async function setLang(lang) {
     if (!LombI18n.isLang(lang)) return;
@@ -146,6 +141,17 @@
     }
     post({ __lomb: 'meanings', lang, items });
   }
+  // What "Show" marks in the sentences on the page (since v0.46.0): genders and verbs in pieces, from the background worker (core/marks.js).
+  // lines: [{ t: text, c: goes on }] -> { __lomb: 'marks', lang, lines: [text], marks: [{ g, v } or null] }
+  async function marks(lang, lines) {
+    if (!LombMyLevel.canLearn(lang) || !Array.isArray(lines)) return;
+    const todo = lines.filter(l => l && typeof l.t === 'string' && l.t.length <= 600).slice(0, 5000);
+    for (let i = 0; i < todo.length; i += 60) {
+      const some = todo.slice(i, i + 60).map(l => ({ t: l.t, c: l.c === true })), r = await ask({ type: 'marks', lang, lines: some });
+      todo.splice(i, some.length, ...some.map((l, n) => ({ t: l.t, m: r && r.lines ? r.lines[n] : null })));
+    }
+    if (todo.length) post({ __lomb: 'marks', lang, lines: todo.map(l => l.t), marks: todo.map(l => l.m) });
+  }
   // Words shown on the page for the first time (the "shown" count per step).
   const seen = (lang, words) => serial(async () => {
     if (!LombMyLevel.canLearn(lang) || !words || typeof words !== 'object') return;
@@ -250,7 +256,7 @@
     else if (m.__lomb === 'delete') del(m.lang, m.text, m.pieces);
     else if (m.__lomb === 'restore') restore(m.entries);
     else if (m.__lomb === 'setLang') setLang(m.lang);
-    else if (m.__lomb === 'setColors') setColors(m.theme);
+    else if (m.__lomb === 'marks') marks(m.lang, m.lines);
     else if (m.__lomb === 'setLevel') setLevel(m.lang, m.level);
     else if (m.__lomb === 'meanings') meanings(m.lang, m.words);
     else if (m.__lomb === 'seen') seen(m.lang, m.words);

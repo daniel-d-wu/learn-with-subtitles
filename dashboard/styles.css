@@ -25,11 +25,13 @@ body { margin: 0; background: var(--bg); color: var(--ink);
 .page-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin-bottom: 20px; }
 .mysets { align-self: flex-start; display: grid; gap: 8px; max-width: 520px; }
 .mylevel { color: var(--muted); } .mylevel small { display: block; margin-top: 4px; }
-.mycolors { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); }
-#colors { display: flex; flex-wrap: wrap; gap: 4px 14px; }
-.lomb-color-opt { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); cursor: pointer; }
-.lomb-color-opt[data-off] { color: var(--muted); cursor: default; }
-.lomb-color-opt input { margin: 0; } .lomb-color-opt small { font-size: 12px; }
+.myshow { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); }
+#show { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+#show label { display: inline-flex; align-items: center; gap: 5px; color: var(--ink); cursor: pointer; } #show label[data-off] { color: var(--muted); cursor: default; }
+#show input { margin: 0; } #show i { font-style: normal; }
+/* "Show": the looks of Hunt mode, in the words and in the sentences */
+.mk-lv { background: rgba(255, 204, 0, .38); border-radius: 3px; padding: 0 2px; margin: 0 -2px; }
+.mk-v { text-decoration: underline 2px; text-underline-offset: 3px; }
 .lomb-c-m { color: var(--g-m); } .lomb-c-f { color: var(--g-f); } .lomb-c-n { color: var(--g-n); }
 h1 { margin: 0; font-size: 26px; line-height: 1.25; letter-spacing: -0.01em; }
 .page-head p { margin: 4px 0 0; color: var(--muted); }

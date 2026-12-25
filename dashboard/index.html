@@ -523,10 +523,10 @@
     ['display', 'd.cWord'], ['level', 'd.cLevel'], ['exam', 'd.cExam'], ['heard', 'd.cHeard', 'n'], ['videos', 'd.cVideos', 'n'],
     ['first', 'd.cFirst'], ['last', 'd.cLast'], ['looked', 'd.cLooked', 'n'], ['example', 'd.cExample'],
   ];
-  // How often a word was saved is only in the CSV (times_saved), not in the table (since v0.23.0). Phrases still show it.
-  const savedCols = (name, ...not) => [['text', name], ['level', 'd.cLevel'], ['exam', 'd.cExam'], ['gloss', 'd.cMeaning'], ['save_count', 'd.cSaved', 'n'],
+  // How often a word was saved is only in the CSV (times_saved), not in the tables (words since v0.23.0, phrases since v0.52.1).
+  const savedCols = (name, ...not) => [['text', name], ['level', 'd.cLevel'], ['exam', 'd.cExam'], ['gloss', 'd.cMeaning'],
     ['saved_on', 'd.cLastSaved'], ['cue_text', 'd.cLine']].filter(([k]) => !not.includes(k));
-  const COLS = { words: WCOLS, saved: savedCols('d.cWord', 'save_count'), phrases: savedCols('d.cPhrase', 'level', 'exam') };
+  const COLS = { words: WCOLS, saved: savedCols('d.cWord'), phrases: savedCols('d.cPhrase', 'level', 'exam') };
 
   // ---------- sorting ----------
   // Every list starts newest first (last heard / last saved). A click on a header sorts up, a second click down,
@@ -990,7 +990,6 @@
       body.innerHTML = r.length ? r.map((s, i) => `<tr${rowAttrs(s)}>
         <td class="w">${savedHtml(s)}${V.tab === 'phrases' ? '' : flagHtml(V.tab, i, baseLang(s.lang), s.verb || s.text)}${openBtn(s)}${s.not_found ? `<span class="tag miss">${esc(t('d.missing'))}</span>` : ''}${LombSaved.formNoteHtml(LombSaved.formNote(withNoun(s)))}</td>${lv ? levelCell(savedLevel(s), heardWord(s), s.verb || s.text) : ''}${ex ? examCell(savedExam(s)) : ''}
         <td title="${esc(LombSaved.hoverText(s))}">${LombSaved.meaningHtml(s)}</td>
-        ${V.tab === 'phrases' ? `<td class="n">${s.save_count > 1 ? fmt(s.save_count) + '×' : '1'}</td>` : ''}
         <td class="date">${esc(showDate(s.saved_on))}</td>
         <td class="ex">${s.verb ? highlightPieces(s) : highlight(s.cue_text, s.text)}${s.title ? `<br><span class="tag">${esc(s.title)}</span>` : ''}</td>` +
         (canEdit ? `<td class="act"><button class="del" data-del="${i}" title="${esc(t('deleteTip', { text: s.text }))}">✕</button></td>` : '') + `</tr>${openRow(s, 4 + (lv ? 1 : 0) + (ex ? 1 : 0) + (canEdit ? 1 : 0))}`).join('')

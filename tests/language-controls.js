@@ -1,4 +1,5 @@
 import { sleep } from "./chrome.js";
+import { tick } from "./filter.js";
 import assert from "node:assert/strict";
 export default async function languages(
   { pop, tab, c, until, playToEnd, check, focus },
@@ -105,12 +106,14 @@ export default async function languages(
     console.log(geometry);
     assert.equal(geometry.lang, lang);
     assert.equal(geometry.width, geometry.viewport);
+    await tick(d, "level");
     assert.equal(
       await ev(
-        "document.querySelector('#level option[value=none]').textContent",
+        "document.querySelector('#filterMenu label:has([data-value=none]) span').textContent",
       ),
       { es: "Sin clasificación", de: "Ohne Rang", en: "Unranked" }[lang],
     );
+    await ev("document.querySelector('#filterBtn').click()");
   }
   await resize(1180);
   const read = () => pop.ev("chrome.storage.local.get(null)");

@@ -2,12 +2,12 @@
    set the same thing. The colors of nouns follow data-lomb-colors on <html>, see extension/core/colors.js. */
 :root {
   --bg: #f7f7f5; --card: #fff; --ink: #1d1d1b; --muted: #6b6b66; --line: #e4e4df;
-  --accent: #e8590c; --accent-soft: #fff1e6; --star: #f59f00;
+  --accent: #e8590c; --accent-text: #b4430a; --accent-soft: #fff1e6; --star: #f59f00;
   --g-m: #2563eb; --g-f: #dc2626; --g-n: #15803d; --g-x: #6b7280;   /* der, die, das, plural-only (two genders: the first one's color) */
 }
 @media (prefers-color-scheme: dark) {
   :root { --bg: #161615; --card: #1f1f1d; --ink: #ecece8; --muted: #9a9a93; --line: #33332f;
-          --accent: #ff8a3d; --accent-soft: #3a2616; --star: #ffc94d;
+          --accent: #ff8a3d; --accent-text: #ff8a3d; --accent-soft: #3a2616; --star: #ffc94d;
           --g-m: #7ab0ff; --g-f: #ff8a80; --g-n: #5fd38a; --g-x: #a8adb5; }
 }
 * { box-sizing: border-box; }
@@ -48,7 +48,18 @@ main { padding: 28px 32px 64px; max-width: 1200px; margin: 0 auto; }
 input[type=search], select { font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px;
                              background: var(--card); color: var(--ink); }
 input[type=search] { width: 220px; }
-label.chk { color: var(--muted); display: flex; gap: 4px; align-items: center; cursor: pointer; }
+/* The Filter button and its menu (since v0.51.0) */
+.find { position: relative; display: flex; flex-wrap: wrap; gap: 8px; max-width: 100%; } .find input[type=search] { min-width: 0; }
+.filter { position: relative; display: flex; min-width: 0; }
+#filterBtn { max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.filter.on .btn { border-color: var(--accent); color: var(--accent-text); background: var(--accent-soft); } .filter.on #filterBtn { border-radius: 8px 0 0 8px; } .filter.on #filterOff { border-left: 0; border-radius: 0 8px 8px 0; }
+.filter-menu { position: absolute; z-index: 9; top: calc(100% + 4px); left: 0; width: 300px; max-height: min(70vh, 520px); overflow: auto; overscroll-behavior: contain; padding: 6px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+.f-field, .f-values label { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 36px; padding: 6px 10px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.f-field:hover, .f-values label:hover { background: var(--bg); } .f-field[aria-expanded=true] { font-weight: 600; }
+.f-field::after { content: ''; flex: none; width: 6px; height: 6px; margin: 0 4px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(-45deg); } .f-field[aria-expanded=true]::after { transform: rotate(45deg); }
+.f-field span, .f-values span { flex: 1; min-width: 0; } .f-field small { max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--accent-text); font-weight: 400; }
+.f-values { padding-bottom: 6px; } .f-values label { padding-left: 20px; } .f-values input { margin: 0; accent-color: var(--accent); } .f-values small { color: var(--muted); font-variant-numeric: tabular-nums; }
 .spacer { flex: 1; }
 .btn { font: inherit; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card);
        color: var(--ink); cursor: pointer; }
@@ -177,6 +188,7 @@ th.act, td.act { width: 1%; padding-left: 4px; padding-right: 8px; text-align: c
 .exam-info { margin-top: 36px; } .exam-info p { max-width: 860px; } .exam-info .fine { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; }
 #pageLevels .note { margin-top: 28px; }
 @media (max-width: 700px) {
+  .find { width: 100%; } .find input[type=search] { flex: 1 1 140px; } .filter { position: static; max-width: 100%; } .filter-menu { width: 100%; } .find .btn, .find input[type=search], .f-field, .f-values label { min-height: 44px; }
   main { padding: 20px 16px 48px; } .top { position: static; }
   .top-in { flex-wrap: wrap; justify-content: space-between; padding: 10px 16px 6px; }
   .example-bar p { padding: 10px 16px; } .example-bar a { margin: 0 12px 0 0; }

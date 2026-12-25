@@ -70,11 +70,11 @@
         <select id="lang" data-i18n-title="d.langTip"></select>
         <button type="button" id="removeLang" hidden></button>
       </div>
-      <select id="level" data-i18n-title="d.levelTip"></select>
-      <select id="pattern" hidden></select>
-      <input type="search" id="q" data-i18n-placeholder="d.search">
-      <label class="chk" id="f-wrap"><input type="checkbox" id="f-looked"> <span data-i18n="d.fLooked"></span></label>
-      <label class="chk" id="f-wrap2"><input type="checkbox" id="f-saved"> <span data-i18n="d.fSaved"></span></label>
+      <div class="find" id="find">
+        <input type="search" id="q" data-i18n-placeholder="d.search" data-i18n-title="d.search">
+        <div class="filter" id="filter"><button type="button" class="btn" id="filterBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="filterMenu"></button><button type="button" class="btn" id="filterOff" hidden>✕</button>
+          <div class="filter-menu" id="filterMenu" role="dialog" hidden></div></div>
+      </div>
       <span class="spacer"></span>
       <button class="btn" id="reset" data-i18n-title="d.newestTip" data-i18n="d.newest" hidden></button>
       <button class="btn" id="csv" data-i18n="d.csv"></button>
@@ -298,7 +298,7 @@
 
   // Levels of German words (data/levels_de.json, made by tools/build_levels_de.js; see core/levels.js).
   // Both lists are loaded when their language is first shown.
-  const LISTED = new Set(['de', 'es']), levelLists = {}, asked = new Set();
+  const LISTED = new Set(['de', 'es']), levelLists = {}, asked = new Set(), listsFailed = new Set();
   let levels = null;                 // the list of the language shown
   const levelCache = new Map();
   // noun: true / false / null = not known (die Tat is not tat, see LombHeard.tokens)
@@ -311,8 +311,8 @@
   function loadLists(lang) {
     if (!LISTED.has(lang) || asked.has(lang)) return;
     asked.add(lang);
-    const get = (url, done) => fetch(url).then(r => r.ok ? r.json() : null).then(j => { if (j) { done(j); if (D && V.lang === lang) { showLevels(); render(); } } })
-      .catch(() => {});              // opened as a local file: no levels, and All words without articles
+    const get = (url, done) => fetch(url).then(r => r.ok ? r.json() : null).then(j => { if (j) { done(j); if (D && V.lang === lang) { showLevels(); render(); } } else listsFailed.add(lang); })
+      .catch(() => listsFailed.add(lang));              // opened as a local file: no levels, and All words without articles
     if (lang === 'es') {
       get('data/genders_es.json?v=dev', j => { genders.es = j.words; });
       get('data/preps_es.json?v=dev', j => { preps.es = j.words; });
@@ -339,19 +339,14 @@
   const levelCsv = l => l ? [l.group, l.band, l.source, l.base, l.rank] : ['', '', '', '', ''];
   // The step of an "I know it" record; records from before v0.30.0 (A1 … C1.3, in an old file) are looked up again.
   const stepNow = k => { if (/^\d\.\d$/.test(k.level)) return k.level; const l = levelOf(k.word); return l ? l.group : LombLevels.fromOld(k.level); };
-  const levelOk = l => !V.level || (l ? l.band : 'none') === V.level;
   // Most common first (dir 1) or last (dir -1); words without a level always at the end.
   const byLevel = (a, b, dir) => a && b ? (a.sort - b.sort) * dir : (a ? 0 : 1) - (b ? 0 : 1);
-  // The Level column and filter: only for a language that has levels.
+  // The Level column and its filter: only for a language that has levels.
   const hasLevels = () => !!levels;
   function showLevels() {
     loadLists(V.lang);
     levels = levelLists[V.lang] || null;
-    $('level').hidden = !hasLevels();
-    if (!hasLevels()) { V.level = ''; for (const s of Object.values(V.sorts)) if (s.k === 'level') { s.k = null; s.dir = 0; } return; }
-    $('level').innerHTML = [['', t('d.allLevels')], ...levels.bands.map(b => [b, (b === 'Rare' ? '' : b + ' · ') + LombLevels.tierName(b)]), ['none', t('lv.none')]]
-      .map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
-    $('level').value = V.level;
+    if (!hasLevels()) for (const s of Object.values(V.sorts)) if (s.k === 'level') { s.k = null; s.dir = 0; }
   }
 
   const darkMode = matchMedia('(prefers-color-scheme: dark)');
@@ -391,7 +386,7 @@
   let canRemoveLanguage = false;
   let canEdit = false;              // live data from an extension that can delete saved items
   // sorts: per tab, the column (k) and direction (1 up, -1 down); k = null is the normal order, newest first.
-  const V = { tab: 'words', lang: null, q: '', looked: false, saved: false, shown: PAGE, level: '', pattern: '',
+  const V = { tab: 'words', lang: null, q: '', shown: PAGE, filter: {},
     sorts: { words: { k: null, dir: 0 }, saved: { k: null, dir: 0 }, phrases: { k: null, dir: 0 } }, sugVideos: SUG_PAGE };
 
   // ---------- compute ----------
@@ -515,13 +510,13 @@
   function rowsWords() {
     const q = V.q.trim().toLowerCase();
     return sortRows('words', D.list.filter(w => w.lang === V.lang && (!q || w.lower.includes(q)) &&
-      (!V.looked || w.looked > 0) && (!V.saved || w.saved) && levelOk(wordLevel(w))));
+      fits(w)));
   }
-  // The rows of Saved words or Saved phrases. Phrases have no level, so the level filter does not apply to them.
+  // The rows of Saved words or Saved phrases (which have no filter).
   const savedOf = tab => D.saved.filter(s => baseLang(s.lang) === V.lang && isPhrase(s) === (tab === 'phrases'));
   function rowsSaved(tab) {
     const q = V.q.trim().toLowerCase();
-    return sortRows(tab, savedOf(tab).filter(s => (!q || String(s.text).toLowerCase().includes(q)) && (tab === 'phrases' || levelOk(savedLevel(s)))));
+    return sortRows(tab, savedOf(tab).filter(s => (!q || String(s.text).toLowerCase().includes(q)) && (tab === 'phrases' || fits(s))));
   }
   // ---------- the marks of "Show" ----------
   // Genders and verbs in pieces come from the extension's dictionary (core/marks.js, through dashboard_bridge.js), for the lines on
@@ -747,24 +742,15 @@
   const openRow = (r, cols) => V.tab !== 'phrases' && isOpen(r) ? `<tr class="fam"><td colspan="${cols}"><div>${famHtml(r)}</div></td></tr>` : '';
   const rowAttrs = r => V.tab === 'phrases' ? '' : ` class="opens${isOpen(r) ? ' open' : ''}" data-id="${esc(rowId(r))}"`;
 
-  // ---------- the filter Pattern (bring-together.md, part C, since v0.48.0) ----------
+  // ---------- the filter Grammar (bring-together.md, part C, since v0.48.0) ----------
   // What each video has of a pattern is worked out once by the extension and kept there (p:<track>, core/marks.js patterns): the page gets
   // [line number, kinds, base, word indexes] per video and counts only the lines that were heard. The example words bring theirs along.
   const PATTERNS = { de: ['r', 's', 'p', 'a', 'd'], es: ['r', 'p'] }, IN = { im: 'in', ins: 'in', am: 'an', ans: 'an', vom: 'von', beim: 'bei', zum: 'zu', zur: 'zu', aufs: 'auf', 'fürs': 'für', durchs: 'durch', ums: 'um', 'übers': 'über' };
   const patHits = new Map(), exHits = new Map();                                          // "youtube:…:de:asr" -> line number -> hits; the example: text -> hits
   let patProgress = null, patAsked = null, patMemo = null;
-  const patternOn = () => V.pattern && (V.tab === 'words' || V.tab === 'saved');
+  const patternOn = () => V.filter.grammar ? [...V.filter.grammar][0] : null;
   const trackId = tr => [tr.content_id, tr.lang, tr.kind].join(':');
   const canPattern = () => (EXAMPLE || hasExtension && live) && Object.hasOwn(PATTERNS, V.lang);
-  function showPatterns() {
-    const list = canPattern() ? PATTERNS[V.lang] : [];
-    if (!list.includes(V.pattern)) V.pattern = '';
-    const names = { r: t('pat.r'), s: t('pat.s'), p: t('pat.p'), a: t('pat.a'), d: t('pat.d') };
-    $('pattern').hidden = !list.length || V.tab !== 'words' && V.tab !== 'saved';
-    $('pattern').title = t('pat.label'); $('pattern').setAttribute('aria-label', t('pat.label'));
-    $('pattern').innerHTML = [['', t('pat.all')], ...list.map(p => [p, names[p]])].map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('');
-    $('pattern').value = V.pattern;
-  }
   function askPatterns() {
     if (EXAMPLE || patAsked && patAsked.D === D && patAsked.lang === V.lang) return;
     patAsked = { D, lang: V.lang };
@@ -783,7 +769,7 @@
   }
   // The rows of a pattern: the saved ones first, then the ones that were only heard, the most often heard first.
   function rowsPattern() {
-    const kind = V.pattern, key = [D, V.lang, kind, patHits.size, patProgress && patProgress.done, levels, genders[V.lang], baseMap.size];
+    const kind = patternOn(), key = [D, V.lang, kind, patHits.size, patProgress && patProgress.done, levels, genders[V.lang], baseMap.size];
     if (!patMemo || !patMemo.key.every((x, i) => x === key[i])) {
       const noun = kind === 'a' || kind === 'd', rows = new Map(), ids = new Map();
       for (const l of D.heardLines.get(V.lang) || []) {
@@ -811,9 +797,9 @@
       patMemo = { key, out };
     }
     const q = V.q.trim().toLowerCase();
-    return patMemo.out.filter(r => (V.tab === 'words' || r.saved) && (!q || r.text.toLowerCase().includes(q)) && (!V.level || levelOk(patLevel(r))));
+    return patMemo.out.filter(r => (V.tab === 'words' || r.saved) && (!q || r.text.toLowerCase().includes(q)));
   }
-  const patLevel = r => levelOf(r.noun ? r.base : LombFamily.plain(r.base), !!r.noun);           // only for the rows shown, or with the level filter on: slow for thousands
+  const patLevel = r => levelOf(r.noun ? r.base : LombFamily.plain(r.base), !!r.noun);           // only for the rows shown: slow for thousands
   function drawPattern(head, body) {
     askPatterns();
     const lv = hasLevels(), cols = 3 + (lv ? 1 : 0), rows = rowsPattern(), shown = rows.slice(0, V.shown), busy = patProgress && patProgress.done < patProgress.total;
@@ -821,17 +807,76 @@
     const part = r => V.tab === 'words' && (r === shown[0] || r.saved !== shown[shown.indexOf(r) - 1].saved) ? `<tr class="part"><th colspan="${cols}" scope="colgroup">${esc(t(r.saved ? 'pat.saved' : 'pat.heard'))}</th></tr>` : '';
     body.innerHTML = shown.map(r => `${part(r)}<tr${rowAttrs(r)}><td class="w">${inLevel(patLevel(r), esc(r.text))}${openBtn(r)}</td>${lv ? levelCell(patLevel(r), null, r.base) : ''}
         <td class="n">${r.n ? fmt(r.n) : ''}</td><td class="ex">${famLine(r.line, r.text)}</td></tr>${openRow(r, cols)}`).join('') ||
-      `<tr><td colspan="${cols}" class="empty">${esc(busy ? '…' : t(V.q || V.level ? 'd.noWords' : 'pat.none'))}</td></tr>`;
+      `<tr><td colspan="${cols}" class="empty">${esc(busy ? '…' : t(V.q ? 'd.noWords' : 'pat.none'))}</td></tr>`;
     $('more').hidden = rows.length <= V.shown;
     $('patNote').hidden = !busy;
     if (busy) $('patNote').textContent = t('pat.wait', { done: fmt(patProgress.done), total: fmt(patProgress.total) });
   }
 
+  // ---------- the Filter button (ops/pm/specs/one-filter.md, since v0.51.0) ----------
+  // V.filter: field -> the ticked values (a Set). A row has to fit every field in it; today the menu keeps only one field at a time.
+  // A field is there when this list and language have the data for it. of(row): its value; without it (grammar) the field has its own rows.
+  // values: [value, name in the menu, short name on the button].
+  const onWords = () => V.tab === 'words' || V.tab === 'saved';
+  const tierOf = b => (b === 'Rare' ? '' : b + ' · ') + LombLevels.tierName(b);
+  const FILTERS = {
+    level: { name: 'd.levelTip', there: () => onWords() && hasLevels(),
+      values: () => [...levels.bands.map(b => [b, tierOf(b), b === 'Rare' ? tierOf(b) : b]), ['none', t('lv.none')]],
+      of: r => { const l = V.tab === 'words' ? wordLevel(r) : savedLevel(r); return l ? l.band : 'none'; } },
+    exam: { name: 'd.cExam', there: () => examCol() && examLevels().length > 0,
+      values: () => [...examLevels().map(x => [x, x]), ['none', t('d.fNoExam')]],
+      of: r => { const x = V.tab === 'words' ? wordExam(r) : savedExam(r); return x ? x.level : 'none'; } },
+    heard: { name: 'd.cHeard', there: () => V.tab === 'words', values: () => [['1', t('d.fOnce')], ['2', t('d.fFew')], ['5', t('d.fMany')]],
+      of: r => r.heard < 2 ? '1' : r.heard < 5 ? '2' : '5' },
+    looked: { name: 'd.fLooked', there: () => V.tab === 'words', values: () => [['yes', t('d.fLooked')], ['no', t('d.fNotLooked')]], of: r => r.looked > 0 ? 'yes' : 'no' },
+    grammar: { name: 'd.fGrammar', one: true, there: () => onWords() && canPattern(), values: () => PATTERNS[V.lang].map(p => [p, { r: t('pat.r'), s: t('pat.s'), p: t('pat.p'), a: t('pat.a'), d: t('pat.d') }[p]]) },
+  };
+  const examLevels = () => [...new Set([...examTags.values()].filter(Boolean).map(x => x.level))].sort();
+  const fits = r => Object.entries(V.filter).every(([f, on]) => !FILTERS[f].of || !FILTERS[f].there() || on.has(FILTERS[f].of(r)));
+  const filterOn = () => Object.keys(V.filter).length > 0;
+  // Another list or language: the filter stays if it is there with the same values. The levels of a language can still be on their way.
+  function checkFilter() {
+    for (const [f, on] of Object.entries(V.filter)) {
+      if (f === 'level' && onWords() && !hasLevels() && LISTED.has(V.lang) && !listsFailed.has(V.lang)) continue;
+      const have = FILTERS[f].there() ? FILTERS[f].values().map(v => v[0]) : [];
+      if (![...on].every(v => have.includes(v))) delete V.filter[f];
+    }
+  }
+  let filterOpen = null, filterDrawn = '';                                                 // filterOpen: null = the menu is closed, else { field } (the open one, or null)
+  const picked = f => FILTERS[f].values().filter(v => V.filter[f].has(v[0])).map(v => v[2] || v[1]).join(', ');
+  function drawFilter() {
+    const fields = Object.keys(FILTERS).filter(f => FILTERS[f].there()), on = fields.filter(f => V.filter[f]);
+    $('filter').hidden = !fields.length;
+    if (!fields.length) filterOpen = null;
+    const text = on.map(f => t(FILTERS[f].name) + ': ' + picked(f)).join(' · ') || t('d.filter'), btn = $('filterBtn');
+    btn.textContent = btn.title = text;
+    if (on.length) btn.setAttribute('aria-label', t('d.filter') + ', ' + text); else btn.removeAttribute('aria-label');
+    $('filter').classList.toggle('on', on.length > 0);
+    btn.setAttribute('aria-expanded', !!filterOpen);
+    $('filterOff').hidden = !on.length; $('filterOff').title = t('d.filterOff'); $('filterOff').setAttribute('aria-label', t('d.filterOff'));
+    const menu = $('filterMenu');
+    menu.hidden = !filterOpen; menu.setAttribute('aria-label', t('d.filter'));
+    if (!filterOpen) { menu.innerHTML = filterDrawn = ''; return; }
+    const html = fields.map(f => {
+      const { name, values, of } = FILTERS[f], open = filterOpen.field === f, count = {};
+      if (open && of) for (const r of V.tab === 'words' ? D.list.filter(w => w.lang === V.lang) : savedOf('saved')) { const v = of(r); count[v] = (count[v] || 0) + 1; }
+      return `<button type="button" class="f-field" data-field="${f}" aria-expanded="${open}"><span>${esc(t(name))}</span>${V.filter[f] ? `<small>${esc(picked(f))}</small>` : ''}</button>` + (open ? `<div class="f-values" role="group" aria-label="${esc(t(name))}">` +
+        values().map(([v, label]) => `<label><input type="checkbox" data-value="${esc(v)}"${V.filter[f] && V.filter[f].has(v) ? ' checked' : ''}><span>${esc(label)}</span>${of ? `<small>${fmt(count[v] || 0)}</small>` : ''}</label>`).join('') + '</div>' : '');
+    }).join('');
+    if (html === filterDrawn) return;                                                      // new data every few seconds: nothing jumps, the focus stays
+    const at = menu.contains(document.activeElement) && document.activeElement, key = at && (at.dataset.value !== undefined ? 'value' : at.dataset.field && 'field'), was = key && at.dataset[key];
+    menu.innerHTML = filterDrawn = html;
+    const again = key && [...menu.querySelectorAll(`[data-${key}]`)].find(x => x.dataset[key] === was);
+    if (again) again.focus({ preventScroll: true });
+  }
+  function closeFilter(focus) { if (!filterOpen) return; filterOpen = null; drawFilter(); if (focus) $('filterBtn').focus({ preventScroll: true }); }
+  function setFilter(filter) { V.filter = filter; V.open = null; V.shown = PAGE; render(); }
+
   // If a list cannot be drawn, say so: never leave the other tab's rows under this tab's name.
   function render() {
     const at = document.activeElement, row = at && at.closest && at.closest('#tbl tbody tr'), was = row && at.matches('[data-open],[data-fam-more],[data-fam-base]') && V.open;
     try {
-      readSteps(); draw(); askLineMarks();
+      checkFilter(); readSteps(); drawFilter(); draw(); askLineMarks();
       if (was) { const b = document.querySelector('#tbl tr.open [data-open]'); if (b) b.focus({ preventScroll: true }); }        // drawn anew: keep the keyboard focus
     } catch (e) {
       console.error(e);
@@ -851,23 +896,19 @@
     $('t-phrases').textContent = fmt(savedOf('phrases').length);
     for (const t of TABS) $('tab-' + t).classList.toggle('on', V.tab === t);
     const sugTab = V.tab === 'suggested';
-    showPatterns();
-    $('patNote').hidden = true; $('csv').hidden = patternOn();                             // the CSV is about words, not patterns
+    $('patNote').hidden = true; $('csv').hidden = !!patternOn();                            // the CSV is about words, not patterns
     $('tblWrap').hidden = sugTab; $('sug').hidden = !sugTab; $('q').hidden = sugTab;
     if (V.tab !== 'phrases') askExams();
     if (sugTab) {
-      for (const id of ['reset', 'level', 'f-wrap', 'f-wrap2', 'english', 'more']) $(id).hidden = true;
+      for (const id of ['reset', 'english', 'more']) $(id).hidden = true;
       drawSuggested();
       return;
     }
     if (V.sorts[V.tab].k === 'exam' && !examCol()) V.sorts[V.tab] = { k: null, dir: 0 };
     $('reset').hidden = !V.sorts[V.tab].k;
-    $('level').hidden = !hasLevels() || V.tab === 'phrases';
-    $('f-wrap').hidden = $('f-wrap2').hidden = V.tab !== 'words';
-
     $('english').hidden = true;
     const head = document.querySelector('#tbl thead'), body = document.querySelector('#tbl tbody');
-    if (patternOn()) { for (const id of ['reset', 'f-wrap', 'f-wrap2']) $(id).hidden = true; drawPattern(head, body); return; }
+    if (patternOn()) { $('reset').hidden = true; drawPattern(head, body); return; }
     const lv = hasLevels() && V.tab !== 'phrases';
     const head2 = headHtml(V.tab, lv);
     if (V.tab === 'words') {
@@ -896,7 +937,7 @@
         <td class="date">${esc(showDate(s.saved_on))}</td>
         <td class="ex">${s.verb ? highlightPieces(s) : highlight(s.cue_text, s.text)}${s.title ? `<br><span class="tag">${esc(s.title)}</span>` : ''}</td>` +
         (canEdit ? `<td class="act"><button class="del" data-del="${i}" title="${esc(t('deleteTip', { text: s.text }))}">✕</button></td>` : '') + `</tr>${openRow(s, 4 + (lv ? 1 : 0) + (ex ? 1 : 0) + (canEdit ? 1 : 0))}`).join('')
-        : `<tr><td colspan="${COLS[V.tab].length + (canEdit ? 1 : 0)}" class="empty">${esc(t(V.tab === 'phrases' ? (V.q ? 'd.noPhrases' : 'd.emptyPhrases') : V.level || V.q ? 'd.noSaved' : 'd.emptySaved'))}</td></tr>`;
+        : `<tr><td colspan="${COLS[V.tab].length + (canEdit ? 1 : 0)}" class="empty">${esc(t(V.tab === 'phrases' ? (V.q ? 'd.noPhrases' : 'd.emptyPhrases') : filterOn() || V.q ? 'd.noSaved' : 'd.emptySaved'))}</td></tr>`;
       $('more').hidden = true;
     }
   }
@@ -1180,11 +1221,30 @@
 
   for (const t of TABS) $('tab-' + t).onclick = () => { V.tab = t; V.shown = PAGE; V.sugVideos = SUG_PAGE; render(); };
   $('lang').onchange = $('statLang').onchange = e => { V.lang = e.target.value; langSet = true; keep('lomb-learning', V.lang); V.shown = PAGE; V.sugVideos = SUG_PAGE; showTexts(); };
-  $('level').onchange = e => { V.level = e.target.value; V.shown = PAGE; render(); };
-  $('pattern').onchange = e => { V.pattern = e.target.value; V.open = null; V.shown = PAGE; render(); };
   $('q').oninput = e => { V.q = e.target.value; V.shown = PAGE; render(); };
-  $('f-looked').onchange = e => { V.looked = e.target.checked; V.shown = PAGE; render(); };
-  $('f-saved').onchange = e => { V.saved = e.target.checked; V.shown = PAGE; render(); };
+  $('filterBtn').onclick = () => {
+    if (filterOpen) { closeFilter(true); return; }
+    filterOpen = { field: Object.keys(V.filter)[0] || null };
+    drawFilter();
+    const first = $('filterMenu').querySelector('[aria-expanded=true]') || $('filterMenu').querySelector('button');
+    if (first) first.focus({ preventScroll: true });
+    $('filterMenu').scrollIntoView({ block: 'nearest' });
+  };
+  $('filterOff').onclick = () => { filterOpen = null; setFilter({}); $('filterBtn').focus({ preventScroll: true }); };
+  $('filterMenu').addEventListener('click', e => {
+    const b = e.target.closest('[data-field]');
+    if (b) { filterOpen.field = filterOpen.field === b.dataset.field ? null : b.dataset.field; drawFilter(); }
+  });
+  // A tick in another field lets go of the first one. Grammar has its own rows, so one value there.
+  $('filterMenu').addEventListener('change', e => {
+    const v = e.target.dataset.value, f = filterOpen.field, on = new Set(FILTERS[f].one ? [] : V.filter[f]);
+    if (e.target.checked) on.add(v); else on.delete(v);
+    setFilter(on.size ? { [f]: on } : {});
+  });
+  // A click elsewhere, Escape, or Tab out of the menu closes it. The focus goes back to the button unless it went somewhere else.
+  document.addEventListener('click', e => { if (filterOpen && !$('filter').contains(e.target)) closeFilter(document.activeElement === document.body || $('filter').contains(document.activeElement)); }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && filterOpen) { e.preventDefault(); closeFilter(true); } });
+  $('filter').addEventListener('focusout', e => { if (filterOpen && e.relatedTarget && !$('filter').contains(e.relatedTarget)) closeFilter(false); });
   $('more-btn').onclick = () => { V.shown += PAGE; render(); };
   // meaning (as shown), its language, and "dict" or "mt" for one in the user's language. full_definition is always English.
   const meaningCsv = s => { const m = LombSaved.localMeaning(s), text = LombSaved.savedMeaning(s); return [text, m ? LombI18n.lang : text && 'en', m ? m.src : '']; };
@@ -1237,9 +1297,8 @@
       if (remembered('lomb-learning') === lang) {
         try { localStorage.removeItem('lomb-learning'); } catch {}
       }
-      V.level = ''; V.q = ''; $('q').value = ''; V.shown = PAGE; V.sugVideos = SUG_PAGE;
+      V.filter = {}; V.q = ''; $('q').value = ''; V.shown = PAGE; V.sugVideos = SUG_PAGE;
       sugMeaning.clear(); sugAsked.clear(); sugSeen.clear();
-      V.looked = V.saved = $('f-looked').checked = $('f-saved').checked = false;
       toast(t('d.removedLang', { lang: langName(lang) }));
       $('lang').focus();
       return;

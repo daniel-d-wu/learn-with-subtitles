@@ -21,7 +21,8 @@ const LINES = [
   ['de', 'Wir machen uns auf den Weg.', 'den:m Weg:m', ''], ['de', 'Er macht den Fleck weg.', 'den:m Fleck:m', 'macht weg'],
   // The subject is on the line before: the form says who it is. Not with an order about someone else, or when the subject is another.
   ['de', 'und wundere mich', '', 'wundere mich'], ['de', 'freue mich da sehr', '', 'freue mich'], ['de', 'freust dich schon', '', 'freust dich'], ['de', 'und freuen uns', '', 'freuen uns'],
-  ['de', 'und stelle mir das vor', '', 'stelle mir vor'], ['de', 'Verlasse mich nicht!', '', ''], ['de', 'Entschuldige mich!', '', ''], ['de', 'Stelle mich vor!', '', 'Stelle vor'],
+  ['de', 'und stelle mir vor, wie es wird', '', 'stelle mir vor'], ['de', 'Verlasse mich nicht!', '', ''], ['de', 'Entschuldige mich!', '', ''], ['de', 'Stelle mich vor!', '', 'Stelle vor'],
+  ['de', 'Bitte melde mich krank!', '', ''], ['de', 'Stelle mir den neuen Kollegen vor!', 'den:m Kollegen:m', 'Stelle vor'], ['de', 'Traue mir!', '', ''], ['de', 'Leiste mir Gesellschaft!', 'Gesellschaft:f', ''], ['de', 'Wünsche mir Glück!', 'Glück:n', ''],
   ['de', 'Der Kuchen freut mich.', 'Der:m Kuchen:m', ''], ['de', 'Er freue mich.', '', ''], ['de', 'ihre Briefe freuen uns sehr', 'Briefe:m', ''],
   // The verb means the same without its pronoun: only the split part.
   ['de', 'Ich wasche mich.', '', ''], ['de', 'Ich ziehe mir die Jacke an.', 'die:f Jacke:f', 'ziehe an'],

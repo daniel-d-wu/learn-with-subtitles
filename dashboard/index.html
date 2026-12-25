@@ -149,10 +149,10 @@
     showTexts();
   }
   // ---------- "Show" (since v0.46.0): what stands out in the words and sentences of this page ----------
-  // level: words at the user's level (yellow) · gender: der die das (color) · verb: the pieces of a verb (underline). The same looks
+  // level: words at the user's level (yellow) · gender: der die das (color). Until v0.53.3 also the verbs (underline). The same looks
   // as in Hunt mode, but a mix of its own, remembered in this browser. At first only the genders, and nothing for someone who
   // had chosen "No colors" (the extension's setting colorTheme; since then it is only about the word box).
-  const SHOWS = ['level', 'gender', 'verb'];
+  const SHOWS = ['level', 'gender'];
   let shows = null, theme = EXAMPLE ? null : remembered('lomb-colors');          // the example words start with the level and the genders
   if (!EXAMPLE) try { const x = JSON.parse(remembered('lomb-show')); if (Array.isArray(x)) shows = SHOWS.filter(s => x.includes(s)); } catch (e) {}
   const isOn = id => (shows || (EXAMPLE ? ['level', 'gender'] : theme === 'none' ? [] : ['gender'])).includes(id);
@@ -161,7 +161,7 @@
   function showRow() {
     const lang = V && V.lang, level = LombMyLevel.myLevelFor(lang), noLevel = LombMyLevel.canLearn(lang) && !level;
     const sample = (lang === 'es' ? [['el', 'm'], ['la', 'f']] : [['der', 'm'], ['die', 'f'], ['das', 'n']]).map(([w, x]) => `<i class="lomb-c-${x}">${w}</i>`).join(' ');
-    const name = { level: `<i class="mk-lv">${esc(t('show.level'))}</i>`, gender: sample, verb: `<i class="mk-v">${esc(t('show.verb'))}</i>` };
+    const name = { level: `<i class="mk-lv">${esc(t('show.level'))}</i>`, gender: sample };
     const at = document.activeElement && document.activeElement.dataset.show;
     $('show').innerHTML = SHOWS.map(id => `<button type="button" class="btn" data-show="${id}" aria-pressed="${isOn(id) && !(id === 'level' && noLevel)}"${id === 'level' && noLevel ? ` disabled title="${esc(t('pop.huntNoLevel'))}"` : ''}>${name[id]}</button>`).join('');
     if (at) { const b = $('show').querySelector(`[data-show="${at}"]`); if (b) b.focus({ preventScroll: true }); }       // drawn anew: keep the keyboard focus
@@ -577,13 +577,16 @@
   const lineMarks = new Map(), marksAsked = new Set(), linesDrawn = new Set();
   const lineKey = (lang, line) => lang + '|' + line;
   const goesOn = line => V.lang === 'de' && !/[.,;:!?…]["”“»«]?\s*$/.test(line);                          // a subtitle that ends in the middle
+  // Verbs in several pieces that Verb Hunter underlines too: [[the verb, …its other pieces]], without a preposition ("freue mich", not "auf").
+  const PRONOUN = /^(mich|dich|sich|uns|euch|mir|dir|me|te|se|nos|os)$/i;
+  const wholeVerbs = m => (Array.isArray(m.p) ? m.p : []).map(p => p.at).filter(at => m.v.some(v => at.every(i => v.includes(i))));
   function gotMarks(lang, lines, marks) {
-    lines.forEach((line, i) => { const m = marks[i]; lineMarks.set(lineKey(lang, line), m && Array.isArray(m.g) && Array.isArray(m.v) ? { g: new Map(m.g), v: new Set(m.v.flat()), p: Array.isArray(m.p) ? m.p : [] } : null); });
+    lines.forEach((line, i) => { const m = marks[i]; lineMarks.set(lineKey(lang, line), m && Array.isArray(m.g) && Array.isArray(m.v) ? { g: new Map(m.g), p: Array.isArray(m.p) ? m.p : [], whole: wholeVerbs(m) } : null); });
   }
   function askLineMarks() {
     const lines = [...linesDrawn].filter(l => l.length <= 600 && !marksAsked.has(lineKey(V.lang, l)));
     linesDrawn.clear();
-    if (EXAMPLE || !hasExtension || !LombMyLevel.canLearn(V.lang) || !lines.length || !(isOn('gender') || isOn('verb'))) return;
+    if (EXAMPLE || !hasExtension || !LombMyLevel.canLearn(V.lang) || !lines.length || !(isOn('gender') || V.tab === 'words')) return;
     for (const l of lines) marksAsked.add(lineKey(V.lang, l));
     tell({ __lomb: 'marks', lang: V.lang, lines: lines.map(l => ({ t: l, c: goesOn(l) })) });
   }
@@ -605,7 +608,6 @@
         const x = tokens && tokens[i], c = [];
         if (x && atLevel(levelOf(x.word, x.noun))) c.push('mk-lv');
         if (m && isOn('gender') && /^[mfnx]$/.test(m.g.get(i))) c.push('lomb-g-' + m.g.get(i));
-        if (m && isOn('verb') && m.v.has(i)) c.push('mk-v');
         if (c.length) cuts.push([w.index, w.index + w[0].length, c.join(' ')]);
       });
     }
@@ -627,20 +629,20 @@
     return at.length && at.map(i => words[i] && words[i][0]).join(' ') === s.text ? { at, hits: at.map(i => [words[i].index, words[i].index + words[i][0].length]) } : { at: [], hits: [] };
   }
   const highlightPieces = s => lineHtml(String(s.cue_text || ''), piecesAt(s).hits);
-  // The saved verb itself is underlined when its pieces are in the line.
-  function savedHtml(s) {
-    const html = inLevel(savedLevel(s), LombSaved.nounHtml(s.text, savedNoun(s), true));
-    if (!s.verb || !isOn('verb')) return html;
-    const m = lineMarks.get(lineKey(V.lang, String(s.cue_text || ''))), { at } = piecesAt(s);
-    return m && at.length > 1 && at.every(i => m.v.has(i)) ? `<span class="mk-v">${html}</span>` : html;
+  const savedHtml = s => inLevel(savedLevel(s), LombSaved.nounHtml(s.text, savedNoun(s), true));
+  // All words: "fängt … an", when the row's word is the verb (not its pronoun or the piece at the end).
+  function highlightVerb(line, word) {
+    const m = lineMarks.get(lineKey(V.lang, line)), words = [...String(line || '').matchAll(LombHeard.WORD_RE)], low = String(word).toLowerCase();
+    const more = (m ? m.whole : []).filter(at => { const verb = at.find(i => words[i] && !PRONOUN.test(words[i][0])); return verb !== undefined && words[verb][0].toLowerCase() === low; }).flat();
+    return highlight(line, word, more.map(i => [words[i].index, words[i].index + words[i][0].length]));
   }
-  function highlight(text, word) {
+  function highlight(text, word, more = []) {
     const t = String(text || '');
     if (!word) return lineHtml(t, []);
     const re = new RegExp('(^|[^\\p{L}])(' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![\\p{L}])', 'giu');
-    const hits = [];
+    const hits = [...more];
     let m;
-    while ((m = re.exec(t))) hits.push([m.index + m[1].length, m.index + m[0].length]);
+    while ((m = re.exec(t))) { const h = [m.index + m[1].length, m.index + m[0].length]; if (!hits.some(x => x[0] === h[0])) hits.push(h); }
     return lineHtml(t, hits);
   }
 
@@ -977,7 +979,7 @@
         <td class="date">${esc(showDate(w.first))}</td>
         <td class="date">${esc(showDate(w.last))}</td>
         <td class="n">${w.looked ? fmt(w.looked) : ''}</td>
-        <td class="ex">${highlight(w.example, w.display)}</td></tr>${openRow(w, 7 + (lv ? 1 : 0) + (ex ? 1 : 0))}`).join('')
+        <td class="ex">${highlightVerb(w.example, w.display)}</td></tr>${openRow(w, 7 + (lv ? 1 : 0) + (ex ? 1 : 0))}`).join('')
         : `<tr><td colspan="${7 + (lv ? 1 : 0) + (ex ? 1 : 0)}" class="empty">${esc(t('d.noWords'))}</td></tr>`;
       $('more').hidden = r.length <= V.shown;
       showCount('d.sugWords', r.length);

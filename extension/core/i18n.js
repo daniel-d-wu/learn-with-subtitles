@@ -67,7 +67,6 @@
     // My Words: the row "Show" (since v0.46.0)
     'show': ['Show', 'Anzeigen', 'Mostrar'],
     'show.level': ['My level', 'Meine Stufe', 'Mi nivel'],
-    'show.verb': ['Verbs', 'Verben', 'Verbos'],
     // My Words: the filter Grammar (since v0.48.0)
     'pat.r': ['Reflexive verbs', 'Reflexive Verben', 'Verbos reflexivos'],
     'pat.s': ['Split verbs', 'Trennbare Verben', 'Verbos separables'],

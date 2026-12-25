@@ -1,4 +1,4 @@
-// "Show" on My Words (since v0.46.0): my level, der die das and verbs, in the words and in the sentences.
+// "Show" on My Words (since v0.46.0): my level and der die das, in the words and in the sentences.
 import { sleep } from "./chrome.js";
 const HOME = "https://daniel-d-wu.github.io/learn-with-subtitles/";
 export default async function showRow(
@@ -51,12 +51,8 @@ export default async function showRow(
   await is("at first only the genders", on, "gender");
   await is("genders in the sentence", words("Auto", "td.ex", ".lomb-g-n"), "das Auto");
   await is("genders in another one", words("ziehe", "td.ex", ".lomb-g-f"), "der Küche");
-  await is("no verb yet", words("ziehe", "td.ex", ".mk-v"), "");
+  await is("two buttons, none for verbs", "[...document.querySelectorAll('#show [data-show]')].map(x=>x.dataset.show).join()", "level,gender");
   await is("the word is marked as before", words("ziehe", "td.ex", "mark"), "ziehe mich um");
-  await click("verb");
-  await is("verbs in the sentence", words("ziehe", "td.ex", ".mk-v"), "ziehe mich um");
-  await is("the saved verb itself", words("ziehe", "td.w", ".mk-v"), "ziehe mich um");
-  await is("no verb where there is none", words("Auto", "td.ex", ".mk-v"), "");
   await click("level");
   await is("my level in the sentence", words("ziehe", "td.ex", ".mk-lv"), "Küche");
   await click("level");
@@ -70,18 +66,19 @@ export default async function showRow(
   await click("level");
 
   // Remembered, and apart from the videos' switches and the popup's colors.
-  await d.ev("location.reload()");
+  // A choice from before v0.53.4, with verbs in it, still works.
+  await is("what is kept", "localStorage.getItem('lomb-show')", '["level"]');
+  await d.ev("localStorage.setItem('lomb-show','[\"level\",\"verb\"]');location.reload()");
   await sleep(1200);
   await until(d, "!document.getElementById('app').hidden");
   await d.ev("document.getElementById('tab-saved').click()");
-  await is("the mix survives a reload", on, "level,verb");
+  await is("the mix survives a reload", on, "level");
   const settings = JSON.parse(await pop.ev("chrome.storage.local.get('settings').then(x=>JSON.stringify(x.settings))"));
   check("the extension's settings are untouched", settings.colorTheme === "gender" && !settings.hunts);
 
   // Suggested words: my level marks nothing there. Spanish: el la.
   await d.ev("(()=>{const x=document.getElementById('lang');x.value='es';x.dispatchEvent(new Event('change',{bubbles:true}))})()");
   await is("el la for Spanish", "document.querySelector('#show button:nth-child(2)').textContent.trim()", "el la");
-  await is("Spanish verb", words("agua", "td.ex", ".mk-v"), "Me acuerdo del");
   await click("gender");
   await is("Spanish gender", words("agua", "td.ex", ".lomb-g-f"), "agua");
   await d.ev("document.getElementById('tab-suggested').click()");
@@ -116,8 +113,12 @@ export default async function showRow(
   focus(x);
   await until(x, "!!document.querySelector('#tbl tbody td.ex')");
   check("example: genders in the sentences", await until(x, "document.querySelectorAll('#tbl td.ex .lomb-g-f').length>5"));
-  await x.ev("document.querySelector('#show [data-show=verb]').click()");
-  check("example: verbs", await until(x, "document.querySelectorAll('#tbl td.ex .mk-v').length>3"));
+  check("example: no button for verbs", await x.ev("document.querySelectorAll('#show button').length===2"));
+  await x.ev("document.getElementById('tab-words').click()");
+  check(
+    "example: a verb in pieces is marked whole",
+    await until(x, "[...document.querySelectorAll('#tbl td.ex')].some(e=>e.querySelectorAll('mark').length>1)"),
+  );
   check("example: my level", await until(x, "document.querySelectorAll('#tbl td.ex .mk-lv').length>5"));
   await x.ev("document.getElementById('tab-phrases').click()");
   await sleep(300);

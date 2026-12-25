@@ -39,6 +39,23 @@
   // The other half of a verb may only come in the next line: "stellt sich im Kurs …" (… vor).
   const LATER = 'ein an auf aus ab vor um zu zusammen zurück hin durch'.split(' ');
 
+  // Subtitles often leave the subject on the line before: "… und freue mich auf den Kaffee". Without it only these count, by hand: with
+  // others the same words can be an order about someone else ("Erinnere mich an Onkel Theo", "Melde mich krank", "Verlasse mich nicht", "Entschuldige mich").
+  const CLEAR = set('freuen beeilen erkälten kümmern bedanken befinden bewerben entscheiden konzentrieren schämen verlieben verspäten weigern ' +
+    'wundern sehnen auskennen ausruhen bemühen benehmen beschweren erholen interessieren irren trauen ' +
+    'wehren fühlen vorstellen merken vornehmen');
+  // The form says who it is: freue = ich, freust = du, and freuen = wir when the line starts with it ("und freuen uns").
+  function clearWithout(c, p, hit) {
+    const { words, first, last } = c, want = SUBJECT[words[p]], v = words[hit.f.i];
+    if (!want || !/^(finite|infinitive)$/.test(hit.form) || !CLEAR.has(hit.base) || hit.base === 'trauen' && KIND[words[p]] === 'd') return false;     // "Traue mir!"
+    if (hit.base === 'vorstellen' && (words[p] === 'mich' || last !== p + 1)) return false;     // only "stelle mir vor, …", not "Stelle mir den Kollegen vor!"
+    for (let i = first; i <= last; i++) if (NOMINATIVE.has(words[i])) return false;
+    const base = hit.f.verbs[0].base, stem = base.replace(/e?n$/, '');
+    if (want === 'ich') return v === stem + 'e' || /[^e]e[rl]n$/.test(base) && v === base.replace(/e([rl])n$/, '$1') + 'e';
+    if (want === 'du') return (v === stem + 'st' || v === stem + 'est') && !/[sßzx]$/.test(stem);
+    return want === 'wir' && v === base && hit.f.i === p - 1 && !first && (!hit.f.i || hit.f.i === 1 && OPENS.has(words[0]));
+  }
+
   // The words of the line, and the clause around one of them.
   function clauseOf(line, at) {
     const tokens = [...line.matchAll(g.LombHeard?.WORD_RE || /[\p{L}\p{M}][\p{L}\p{M}'’-]*/gu)], words = tokens.map(m => m[0].toLowerCase());
@@ -111,7 +128,7 @@
     if (!owners.length) return null;
 
     // Each verb with the particle at the end of the clause, and whether it can be reflexive.
-    const end = g.LombLemmaDe.PARTICLES.has(words[last]) && last !== p ? words[last] : null, unsure = end && continues && last === words.length - 1;
+    const end = g.LombLemmaDe.PARTICLES.has(words[last]) && last !== p && (tokens[last][0] === words[last] || line === line.toUpperCase()) ? words[last] : null, unsure = end && continues && last === words.length - 1;
     const read = async f => {
       for (const { base, form, tag } of f.verbs) {
         // "Meld dich bitte an im Büro": a particle before the end. One that is also a preposition ("stellt sich vor den Spiegel"): not clear.
@@ -137,7 +154,7 @@
       if (zu(b.f) && !zu(a.f)) hit = p < a.f.i || a.ok && !b.ok ? a : a.ok ? null : b;
     }
     if (!hit || !hit.ok) return null;
-    if (!matches(c, p) && !(hit.f.i === p - 1 && commands(c, p, hit.f.verbs[0].base))) return null;
+    if (!matches(c, p) && !(hit.f.i === p - 1 && commands(c, p, hit.f.verbs[0].base)) && !clearWithout(c, p, hit)) return null;
     // The name of the form. "Wir wehren uns" is no infinitive: that needs a helper ("will mich wehren") or zu.
     const helped = zu(hit.f) || words.slice(first, last + 1).some(x => HELPERS.has(x) || /^(lass|lasst|lässt|lassen|lasse|ließ|ließen)$/.test(x));
     const tag = hit.tag === 'infinitive' && (hit.split || !helped) ? null : hit.tag || null;

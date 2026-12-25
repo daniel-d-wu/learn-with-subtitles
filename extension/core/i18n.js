@@ -311,6 +311,8 @@
     'side.noTranslation': ['No translation right now', 'Gerade keine Übersetzung möglich', 'Ahora mismo no hay traducción'],
     'side.tryAgain': ['Try again', 'Noch einmal versuchen', 'Volver a intentarlo'],
     'side.google': ['Open in Google Translate', 'In Google Übersetzer öffnen', 'Abrir en el Traductor de Google'],
+    'side.new': ['New:', 'Neu:', 'Nuevo:'],
+    'side.newClose': ['Close', 'Schließen', 'Cerrar'],
     'side.transcript': ['Transcript', 'Transkript', 'Transcripción'],
     'side.saved': ['Saved ({n})', 'Gespeichert ({n})', 'Guardadas ({n})'],
     'side.exprLoading': ['Expression list: loading…', 'Liste der Wendungen: wird geladen …', 'Lista de expresiones: cargando…'],

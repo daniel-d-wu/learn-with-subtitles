@@ -2,7 +2,7 @@
 // Fetches dictionary entries from English Wiktionary for the hover dictionary and the expression (idiom) list.
 // Only builds Wiktionary URLs itself (never fetches an arbitrary URL from a page).
 
-importScripts('core/i18n.js', 'core/heard.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/dict.js', 'core/reading.js', 'core/levels.js', 'core/meanings.js', 'core/my_level.js', 'core/suggest.js', 'core/reports.js', 'core/flag_send.js', 'core/exam.js', 'core/translate_one.js');
+importScripts('core/i18n.js', 'core/heard.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/dict.js', 'core/reading.js', 'core/levels.js', 'core/meanings.js', 'core/my_level.js', 'core/suggest.js', 'core/reports.js', 'core/flag_send.js', 'core/exam.js', 'core/translate_one.js', 'core/news.js');
 
 // Offline dictionary (dict/<lang>/, see core/dict.js): files shipped inside the extension, read on demand.
 const dict = LombDict.create(path => fetch(chrome.runtime.getURL('dict/' + path)).then(r => {
@@ -161,6 +161,20 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   await chrome.storage.local.set({ settings: next });
 });
 chrome.runtime.onStartup.addListener(migrate);
+// "New in Lomb" (core/news.js): what an update brought, for the sidebar. One change at a time. A new install shows nothing.
+let newsQueue = Promise.resolve();
+function changeNews(fn) {
+  const p = newsQueue.then(async () => {
+    const was = (await chrome.storage.local.get('news')).news, { state, id = null } = fn(was);
+    if (JSON.stringify(state) !== JSON.stringify(was)) await chrome.storage.local.set({ news: state });
+    return { id };
+  });
+  newsQueue = p.catch(() => {});
+  return p;
+}
+chrome.runtime.onInstalled.addListener(({ reason, previousVersion }) => {
+  if (reason === 'update' && previousVersion) changeNews(s => ({ state: LombNews.updated(s, previousVersion, chrome.runtime.getManifest().version) }));
+});
 // Installed, updated or reloaded while YouTube is open: put Lomb into those tabs, so nobody has to refresh them (since v0.31.0).
 // Chrome does this by itself only for pages opened later. The old copy in the tab takes itself off (youtube.js, retire).
 async function intoOpenTabs() {
@@ -255,6 +269,11 @@ const translateOne = LombTranslate.create({
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   flags.poke();
+  if (msg && msg.type === 'news' && typeof msg.vid === 'string' && msg.vid.length <= 100) {
+    changeNews(s => LombNews.pick(s, msg.vid, { lang: msg.lang, native: msg.native })).then(sendResponse).catch(() => sendResponse({ id: null }));
+    return true;
+  }
+  if (msg && msg.type === 'newsClose' && typeof msg.id === 'string') { changeNews(s => ({ state: LombNews.close(s, msg.id) })).then(sendResponse).catch(() => sendResponse({})); return true; }
   if (msg && msg.type === 'translateOne') { translateOne(msg.from, msg.to, msg.text).then(sendResponse); return true; }
   if (msg && msg.type === 'flagAnswer' && typeof msg.on === 'boolean') { flagAnswer(msg.on).then(sendResponse).catch(() => sendResponse({ ok: false })); return true; }
   if (msg && msg.type === 'report' && ['add', 'note', 'reason', 'remove', 'sent', 'forget'].includes(msg.op)) {

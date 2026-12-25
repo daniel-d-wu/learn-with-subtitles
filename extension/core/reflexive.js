@@ -200,5 +200,5 @@
     return null;
   }
 
-  g.LombReflexive = { de, es };
+  g.LombReflexive = { de, es, clauseOf, NO_VERB };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

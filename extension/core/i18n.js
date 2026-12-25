@@ -260,6 +260,7 @@
       'Exportado: {views} vídeos vistos, {tracks} pistas de subtítulos, {lookups} consultas y {saved} palabras/frases guardadas.'],
 
     // ---------- word box, hover bubble ----------
+    'box.unreal': ['not real', 'nicht wirklich so', 'no es real'],
     'box.looking': ['Looking up…', 'Wird nachgeschlagen …', 'Buscando…'],
     'box.partOf': ['Part of: {title}', 'Teil von: {title}', 'Parte de: {title}'],
     'box.partOfMeans': ['Part of “{title}”: {meaning}', 'Teil von „{title}“: {meaning}', 'Parte de «{title}»: {meaning}'],

@@ -3,6 +3,7 @@
 import '../extension/core/i18n.js';
 import '../extension/core/lemma_es.js';
 import '../extension/core/saved.js';
+import '../extension/core/heard.js';
 import '../extension/core/reports.js';
 const R = globalThis.LombReports;
 let ok = 0, bad = 0;
@@ -63,7 +64,7 @@ const said = { id: 'rep-line01', at: '2026-12-20T10:00:00.000Z', lang: 'de', wor
 const withLine = R.add({ [said.id]: said }, rep);
 check('line: an old one stays, goes into the export, and is no word', withLine[said.id] === said && R.lines(withLine).some(r => r.trans === said.trans && r.reason === 'literal') && !R.ofWord(withLine, 'de', 'Wurst').length, withLine);
 
-check('isWord', ['Haus', 'E-Mail', ' Haus '].every(R.isWord) && !['Das Haus', 'Das\u00a0Haus', 'a\nb', '', ' ', null].some(R.isWord), null);
+check('isWord', ['Haus', 'E-Mail', ' Haus ', 'z.B.', "geht’s", 'año'].every(R.isWord) && !['Guten—Morgen', 'Guten\u200bMorgen', 'Guten.Morgen'].some(R.isWord) && !['Das Haus', 'Das\u00a0Haus', 'a\nb', '', ' ', null].some(R.isWord), null);
 
 // the lines of the export file
 const lines = R.lines(map);

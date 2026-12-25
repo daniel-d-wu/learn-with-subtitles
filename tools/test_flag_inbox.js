@@ -1,5 +1,6 @@
 // The way of a flag (since v0.37.0): core/flag_send.js in Lomb, server/flag-inbox/worker.js, tools/fetch_flags.js. The real code of all
 // three, with a database in memory. Never the real inbox. Run: deno run --allow-read tools/test_flag_inbox.js
+import '../extension/core/heard.js';
 import '../extension/core/reports.js';
 import '../extension/core/flag_send.js';
 import worker, { cleanUp, valid } from '../server/flag-inbox/worker.js';
@@ -32,6 +33,16 @@ const SAID = /Brücke ist/;
 check('a phrase is never sent, wherever it was flagged (found by qa, PR #56)', ['phrases', 'saved', 'box', 'words', 'suggested'].every(where => F.outgoing(phrase(2, { where }), 'en') === null) && F.outgoing(phrase(2, { word: 'Die\u00a0Brücke' }), 'en') === null && !F.pending({ [id(2)]: phrase(2), [id(3)]: phrase(3, { inbox: 'try' }) }).length, null);
 check('a single word is, also with a hyphen or a space around it', ['Brücke', 'E-Mail', ' Brücke ', "geht's"].every(x => F.outgoing(word(2, { word: x }), 'en')), null);
 check('the inbox accepts it, and what older versions send', valid(w) && valid(oldWord) && valid(oldLine), null);
+// Two words without a space between them are a phrase too, and Saved phrases never send anything (found by qa, PR #73).
+const GLUED = ['Guten—Morgen', 'Guten–Morgen', 'Guten\u200bMorgen', 'Guten\u2060Morgen', 'Guten.Morgen', 'Guten/Morgen', 'Guten,Morgen', 'Guten…Morgen', 'Guten_Morgen', 'Guten·Morgen'];
+check('words joined by a dash, a dot or an invisible sign are never sent', GLUED.filter(x => F.outgoing(word(2, { word: x }), 'en') || F.pending({ a: word(2, { word: x, inbox: 'try' }) }).length).length === 0, GLUED.filter(x => F.outgoing(word(2, { word: x }), 'en')));
+check('nothing flagged under Saved phrases is sent, not even one word', F.outgoing(word(2, { where: 'phrases' }), 'en') === null && !F.pending({ a: word(2, { where: 'phrases', inbox: 'try' }) }).length, null);
+{
+  const posts = [], st = { map: { [id(5)]: word(5, { word: 'Guten—Morgen', where: 'phrases' }), [id(6)]: word(6, { word: 'Guten\u200bMorgen' }), [id(7)]: word(7) }, inbox: F.stateOf({ on: true }) };
+  const s = F.sender({ url: BASE, native: () => 'en', change: async fn => { const n = fn(st); st.map = n.map; st.inbox = n.inbox; return n.out; }, fetch: async (u, o) => { posts.push(JSON.parse(o.body).word); return { ok: true, status: 200 }; }, later: () => 1, stop() {} });
+  await s.run();
+  check('the sender: only the single word goes out', posts.join() === 'Brücke', posts);
+}
 check('every report make() lets through is accepted', [word(3, { note: 'n'.repeat(9000), line: 'x'.repeat(9000), shown: null, reason: null }), word(5, { where: 'suggested', at_word: null })].every(r => valid(F.outgoing(r, 'de'))), null);
 
 // 2. The inbox

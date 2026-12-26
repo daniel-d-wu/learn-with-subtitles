@@ -1,7 +1,7 @@
 // Runs only on the dashboard page (GitHub Pages; its source is dashboard/ at the repo root). Hands the page the records kept in
 // chrome.storage so it can show them, and lets the page delete (and undo deleting) a saved word or phrase.
 // The page sends nothing anywhere: it runs in this browser and has no server. Signing in with Google, for the same words on every
-// computer (since v0.54.0), is done by the background worker (core/sync_service.js); the buttons in Settings only reach it from here.
+// computer (since v0.56.0), is done by the background worker (core/sync_service.js); the buttons in Settings only reach it from here.
 // It also passes on the user's language (settings.nativeLang) and the user's level per language (settings.myLevel), and stores them when
 // they are changed on the page, and the color theme (settings.colorTheme), which only decides how "Show" starts there. core/i18n.js, saved.js, colors.js and my_level.js are loaded first.
 // Suggested words (since v0.28.0): the answers kept for them (known, later, suggestStats; core/suggest.js, loaded first with
@@ -12,6 +12,11 @@
 (() => {
   // The example words (index.html?example, since v0.36.0) have nothing to do with the user's data: nothing is read, sent or filled in.
   if (new URLSearchParams(location.search).has('example')) return;
+  // Lomb was updated or reloaded: background.js puts a new copy into this open tab, and the old one, which has lost its connection,
+  // keeps quiet. Never two that work: a tab that was just loading can get the script twice.
+  const connected = () => { try { return !!chrome.runtime.id; } catch { return false; } };
+  if (globalThis.lombBridge && globalThis.lombBridge()) return;
+  globalThis.lombBridge = connected;
   const KEEP = ['x:', 't:', 'l:', 's:'];
   const post = msg => window.postMessage(msg, location.origin);
   let asked = false;
@@ -24,7 +29,7 @@
       chrome.runtime.sendMessage({ type: 'fillGenders' }, () => void chrome.runtime.lastError);
     }
     const records = Object.entries(all).filter(([k]) => KEEP.some(p => k.startsWith(p))).map(([, v]) => v);
-    const suggest = { known: all.known || {}, later: all.later || {}, stats: LombSuggest.withOthers(all.suggestStats, all.suggestOthers) };
+    const suggest = { known: all.known || {}, later: all.later || {}, cleared: all.sugCleared || {}, canClear: true, stats: LombSuggest.withOthers(all.suggestStats, all.suggestOthers) };
     const reports = { map: all.reports || {} };
     post({ __lomb: 'data', records, canEdit: true, canRemoveLanguage: true, canAnswer: true, canReport: true, hasExam: true, reports, suggest, settings: shared(all.settings), translator: translatorOf(all.mt, native) });
   }
@@ -76,7 +81,7 @@
   // command can authorize it. Chrome's confirmation runs in the isolated world.
   document.addEventListener('click', e => {
     const button = document.getElementById('removeLang');
-    if (!e.isTrusted || !button || e.target !== button || button.hidden || button.disabled ||
+    if (!connected() || !e.isTrusted || !button || e.target !== button || button.hidden || button.disabled ||
         window !== window.top || document.getElementById('app')?.hidden) return;
     const lang = document.getElementById('lang')?.value;
     if (!lang || button.dataset.lang !== lang) return;
@@ -205,6 +210,29 @@
       post({ __lomb: 'patterns', lang, items: got, done, total });
     }
   }
+  // "Clear all suggestions" (since v0.55.2): a real click and Chrome's question, as for removing a language. Only the time is kept
+  // (sugCleared): saved and known words, the viewings and the answers stay as they are.
+  document.addEventListener('click', e => {
+    const button = document.getElementById('clearSug');
+    if (!e.isTrusted || !button || e.target !== button || button.disabled || window !== window.top) return;
+    const lang = document.getElementById('lang')?.value;
+    if (!LombMyLevel.canLearn(lang) || button.dataset.lang !== lang) return;
+    serial(async () => {
+      LombI18n.setLang(LombI18n.nativeOf((await chrome.storage.local.get('settings')).settings, navigator.language));
+      if (!confirm(LombI18n.t('d.sugClearAsk', { lang: LombI18n.langName(lang) }))) return;
+      const map = (await chrome.storage.local.get('sugCleared')).sugCleared || {}, at = new Date().toISOString();
+      await chrome.storage.local.set({ sugCleared: Object.assign({}, map, { [lang]: at }) });
+      post({ __lomb: 'sugCleared', lang, at, before: map[lang] || null });
+    });
+  });
+  // Undo: the time from before. Not if the list was cleared again since.
+  const undoClear = m => serial(async () => {
+    if (!LombMyLevel.canLearn(m.lang)) return;
+    const map = Object.assign({}, (await chrome.storage.local.get('sugCleared')).sugCleared);
+    if (!map[m.lang] || map[m.lang] !== m.at) return;
+    if (typeof m.before === 'string' && Date.parse(m.before) < Date.parse(m.at)) map[m.lang] = m.before; else delete map[m.lang];
+    await chrome.storage.local.set({ sugCleared: map });
+  });
   // Words shown on the page for the first time (the "shown" count per step).
   const seen = (lang, words) => serial(async () => {
     if (!LombMyLevel.canLearn(lang) || !words || typeof words !== 'object') return;
@@ -300,7 +328,7 @@
   }
 
   window.addEventListener('message', e => {
-    if (e.source !== window || !e.data) return;
+    if (e.source !== window || !e.data || !connected()) return;
     const m = e.data;
     if (m.__lomb === 'exam') { exam(m); return; }
     if (m.__lomb === 'exams') { exams(m); return; }
@@ -321,6 +349,7 @@
     else if (m.__lomb === 'seen') seen(m.lang, m.words);
     else if (m.__lomb === 'answer') answer(m);
     else if (m.__lomb === 'undoAnswer') takeBack(m.undo);
+    else if (m.__lomb === 'undoClear') undoClear(m);
     else if (m.__lomb === 'unknown') unknown(m.lang, m.word);
   });
   // Keep the page in step with changes (a delete here, or a save in a YouTube tab).
@@ -328,7 +357,7 @@
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && changes.sync) sendSync();
     if (area === 'local' && changes.settings) post({ __lomb: 'settings', settings: shared(changes.settings.newValue) });
-    if (area !== 'local' || !Object.keys(changes).some(k => (k.startsWith('x:') && !changes[k].newValue) || k.startsWith('s:') || ['mt', 'known', 'later', 'reports'].includes(k))) return;
+    if (area !== 'local' || !Object.keys(changes).some(k => (k.startsWith('x:') && !changes[k].newValue) || k.startsWith('s:') || ['mt', 'known', 'later', 'sugCleared', 'reports'].includes(k))) return;
     clearTimeout(t);
     t = setTimeout(send, 150);
   });

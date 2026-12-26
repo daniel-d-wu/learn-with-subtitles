@@ -20,6 +20,8 @@ import translate, { withTranslator } from "./translate.js";
 import news, { withOldVersion } from "./news.js";
 import { both, ending } from "./sync.js";
 import { withGoogle } from "./google.js";
+import clearSuggestions from "./clear-suggestions.js";
+import flagFirstClick from "./flag-first-click.js";
 import flags, { withInbox } from "./flag-inbox.js";
 const areas = { reports, modes, dashboard, languages };
 try {
@@ -48,6 +50,8 @@ areas.translate = translate;
 areas.news = news;
 areas.sync = both;
 areas.syncend = ending;
+areas.clear = clearSuggestions;
+areas.firstclick = flagFirstClick;
 const failures = [];
 if (Deno.args.length && !Object.hasOwn(areas, Deno.args[0])) {
   throw Error("Choose " + Object.keys(areas).join(", "));

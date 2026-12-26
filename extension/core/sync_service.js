@@ -1,4 +1,4 @@
-// The same words on every computer (since v0.54.0): when to sync, signing in and out, and the copy kept before the first sync.
+// The same words on every computer (since v0.56.0): when to sync, signing in and out, and the copy kept before the first sync.
 // Only the background worker loads this. Rounds: core/sync.js · joining: core/sync_join.js · Google: core/google.js.
 //
 // chrome.storage.local, `sync`: { on, sub, email, state, last, busy }. Missing: never signed in, and nothing of this runs.
@@ -9,7 +9,7 @@
 (function (g) {
   'use strict';
   const J = g.LombSyncJoin, EVERY = 5, SOON = 4000, COPIES = 3;                                     // minutes, ms
-  const COPIED = /^[xtls]:|^(known|later|settings|suggestStats|suggestOthers)$/;
+  const COPIED = /^[xtls]:|^(known|later|sugCleared|settings|suggestStats|suggestOthers)$/;
 
   // A small store for big things: chrome.storage.local is read as a whole in many places, this is not.
   function box(name) {
@@ -134,8 +134,8 @@
       const copy = await kv.get('copy:' + at);
       if (!copy) return;
       if ((await stateOf()).on) await leave();
-      const now = await local.get(['known', 'later', 'settings']);
-      for (const k of ['known', 'later', 'settings']) if (copy[k]) copy[k] = Object.assign({}, now[k], copy[k]);
+      const now = await local.get(['known', 'later', 'sugCleared', 'settings']);
+      for (const k of ['known', 'later', 'sugCleared', 'settings']) if (copy[k]) copy[k] = Object.assign({}, now[k], copy[k]);
       await local.set(copy);
     }
 

@@ -108,6 +108,20 @@ check('counts: shown only', JSON.stringify(c.de['3.2']) === JSON.stringify({ sho
   check('nothing stored: nothing to do', S.migrateLevels({}, find) === null, null);
 }
 
+// "Clear all suggestions": only viewings started after it count, for that language alone
+{
+  const mk = (id, lang, line, start, more) => ({ exp: { rec: 'exposure', content_id: 'youtube:' + id, vid: id, lang, audio_lang: lang, watched_on: start.slice(0, 10), t_start: start, t_end: start.slice(0, 11) + '23:00:00.000Z', plays: [[0, 10, 1]], ...more },
+    track: { rec: 'track', content_id: 'youtube:' + id, lang, audio_lang: lang, cues: [[0, 5, line]] } });
+  const vs = [mk('a', 'de', 'Wir gehen über die Brücke.', '2026-01-01T10:00:00.000Z'), mk('b', 'de', 'Wir gehen über die Brücke.', '2026-01-03T10:00:00.000Z'), mk('c', 'es', 'Vamos por el puente.', '2026-01-01T10:00:00.000Z')];
+  const one = () => ({ find: f => /^(brücke|puente)$/i.test(f) ? { base: f, source: 'rank', group: '3.1', sort: 1, rank: 1 } : null });
+  const run = (cleared, exps = vs.map(v => v.exp)) => S.forVideos({ exps, tracks: Object.fromEntries(vs.map(v => [v.exp.content_id, [v.track]])), listFor: one, levelFor: () => '3', saved: [], known: {}, later: {}, cleared, now: 0 }).map(v => v.vid).sort().join();
+  check('clear: nothing cleared, everything is there', run(undefined) === 'a,b,c' && run({}) === 'a,b,c', run({}));
+  check('clear: German, only the video watched after it, Spanish stays', run({ de: '2026-01-02T00:00:00.000Z' }) === 'b,c', run({ de: '2026-01-02T00:00:00.000Z' }));
+  check('clear: Spanish', run({ es: '2026-01-02T00:00:00.000Z' }) === 'a,b', run({ es: '2026-01-02T00:00:00.000Z' }));
+  check('clear: a video running at that moment is cleared too', run({ de: '2026-01-03T12:00:00.000Z' }) === 'c', run({ de: '2026-01-03T12:00:00.000Z' }));
+  check('clear: watched again later, it gives suggestions again', run({ de: '2026-01-04T00:00:00.000Z' }, [...vs.map(v => v.exp), { ...vs[0].exp, watched_on: '2026-01-05', t_start: '2026-01-05T10:00:00.000Z', t_end: '2026-01-05T11:00:00.000Z' }]) === 'a,c', null);
+}
+
 // known words are not hunted, by base word
 L.setKnown({ 'de|brücke': k });
 check('known: not hunted', L.isKnownForHunt('Brücke', 'de') && L.isKnownForHunt('brücke', 'de'), null);

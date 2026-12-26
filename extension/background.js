@@ -121,7 +121,7 @@ async function suggestCount(content_id, lang) {
     else if (v.rec === 'saved') saved.push(v);
   }
   const vids = LombSuggest.forVideos({ exps, tracks, listFor: l => l === lang ? list : null, levelFor: LombMyLevel.myLevelFor,
-    saved, known: all.known, later: all.later, now: Date.now() });
+    saved, known: all.known, later: all.later, cleared: all.sugCleared, now: Date.now() });
   return vids.reduce((n, v) => n + Math.min(v.words.length, LombSuggest.SHOW), 0);     // as many as My Words shows at first
 }
 
@@ -196,14 +196,16 @@ function changeNews(fn) {
 chrome.runtime.onInstalled.addListener(({ reason, previousVersion }) => {
   if (reason === 'update' && previousVersion) changeNews(s => ({ state: LombNews.updated(s, previousVersion, chrome.runtime.getManifest().version) }));
 });
-// Installed, updated or reloaded while YouTube is open: put Lomb into those tabs, so nobody has to refresh them (since v0.31.0).
-// Chrome does this by itself only for pages opened later. The old copy in the tab takes itself off (youtube.js, retire).
-async function intoOpenTabs() {
-  for (const tab of await chrome.tabs.query({ url: 'https://www.youtube.com/*' })) {
+// Installed, updated or reloaded while YouTube or My Words is open: put Lomb into those tabs, so nobody has to refresh them
+// (YouTube since v0.31.0, My Words since v0.55.1: until then its flags and buttons did nothing before a refresh).
+// Chrome does this by itself only for pages opened later. The old copy in the tab takes itself off (youtube.js, retire; dashboard_bridge.js, connected).
+const intoOpenTabs = () => Promise.all(['https://www.youtube.com/*', 'https://daniel-d-wu.github.io/learn-with-subtitles/*'].map(intoTabsOf));
+async function intoTabsOf(url) {
+  for (const tab of await chrome.tabs.query({ url })) {
     if (tab.discarded) continue;                 // loads fresh when it is opened
     const target = { tabId: tab.id };
     try {
-      for (const s of chrome.runtime.getManifest().content_scripts.filter(s => s.matches.some(m => m.includes('youtube')))) {
+      for (const s of chrome.runtime.getManifest().content_scripts.filter(s => s.matches.includes(url))) {
         if (s.css) await chrome.scripting.insertCSS({ target, files: s.css });
         await chrome.scripting.executeScript({ target, files: s.js, world: s.world || 'ISOLATED' });
       }
@@ -302,7 +304,7 @@ async function patternsOf(id) {
   return rec;
 }
 
-// The same words on every computer (core/sync_service.js, since v0.54.0). Does nothing for someone who hasn't signed in.
+// The same words on every computer (core/sync_service.js, since v0.56.0). Does nothing for someone who hasn't signed in.
 const sync = LombSyncService.create({ chrome,
   before: async () => { await tiers; await LombSaved.migrateSaved(chrome.storage.local); },
   came: patch => { if (patch.set.settings || Object.keys(patch.set).some(k => k.startsWith('s:'))) fillMeanings(); },

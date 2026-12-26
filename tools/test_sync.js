@@ -59,7 +59,7 @@ function computer(name, c) {
   return me;
 }
 // What both must have in common.
-const common = m => { const out = {}; for (const [k, v] of Object.entries(m.data)) if (/^[xls]:/.test(k) || (k === 'known' || k === 'later') && Object.keys(v).length) out[k] = v; else if (k.startsWith('t:')) out[k] = v.cues;
+const common = m => { const out = {}; for (const [k, v] of Object.entries(m.data)) if (/^[xls]:/.test(k) || ['known', 'later', 'sugCleared'].includes(k) && Object.keys(v).length) out[k] = v; else if (k.startsWith('t:')) out[k] = v.cues;
   out.settings = { nativeLang: (m.data.settings || {}).nativeLang, myLevel: (m.data.settings || {}).myLevel || {} }; out.counts = m.counts(); return out; };
 const equal = (what, a, b) => check(what, same(common(a), common(b)), [a, b].map(m => Object.keys(common(m))));
 
@@ -124,6 +124,14 @@ for (const [lang, one, two, line] of [['de', 'Brücke', 'gehen', 'Die Brücke is
   check(T('signed in again: a word this computer still has comes back, it is not deleted'), a.row(other, 'algo') || !b.row(other, 'algo'));
 }
 
+for (const lang of ['de', 'es']) { // "Clear all suggestions" counts on every computer, and so does its Undo.
+  const c = cloud(), a = computer('aaa', c), b = computer('bbb', c), T = s => lang + ': ' + s, at = m => (m.data.sugCleared || {})[lang], both = async () => { later(); await a.sync(); later(); await b.sync(); later(); await a.sync(); };
+  const early = iso(); await b.store.set({ sugCleared: { [lang]: early } }); later(); const late = iso(); await a.store.set({ sugCleared: { [lang]: late } }); later(); await a.signIn(); later(); await b.signIn(); await both();
+  check(T('cleared on both before the first sync: the later time'), at(a) === late && at(b) === late, [at(a), at(b)]);
+  later(); const third = iso(); await b.store.set({ sugCleared: { [lang]: third, xx: third } }); await both(); check(T('cleared on one: cleared on both'), at(a) === third && a.data.sugCleared.xx === third, a.data.sugCleared);
+  later(); await a.store.set({ sugCleared: { [lang]: late, xx: third } }); await both(); check(T('Undo on the other computer counts too'), at(a) === late && at(b) === late && b.data.sugCleared.xx === third, b.data.sugCleared);
+  later(); await b.store.set({ sugCleared: { xx: third } }); await both(); check(T('Undo of the first time: gone on both'), !at(a) && !at(b) && a.data.sugCleared.xx === third, a.data.sugCleared);
+}
 { // The first sync never deletes, whatever the copy says.
   const c = cloud(), a = computer('aaa', c), b = computer('bbb', c);
   await a.save('de', 'Haus', 'Z1'); await a.save('de', 'Baum', 'Z1'); await b.save('de', 'Haus', 'Z2'); Object.assign(b.data, copy(Object.fromEntries(Object.entries(a.data).filter(([k]) => k.includes('baum')))));

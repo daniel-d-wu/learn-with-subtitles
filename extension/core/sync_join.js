@@ -1,4 +1,4 @@
-// The same words on every computer (since v0.54.0): how the data of two computers is joined. Only rules here: no storage, no network.
+// The same words on every computer (since v0.56.0): how the data of two computers is joined. Only rules here: no storage, no network.
 // core/sync.js reads and writes the files, core/google.js signs in.
 //
 // Each computer writes only its own files and reads everybody's. Everything that is synced is an item with a key and a time of change.
@@ -6,7 +6,7 @@
 //   x: t: l:             viewings, caption tracks, lookups: the record, under its storage key
 //   s:                   saved words: the set of their sentences, each with its own "added at" or "deleted at"; the word is there as
 //                        long as one sentence is. The rest of the row (meaning, gender …) counts as one piece
-//   k:<lang>|<word>      "I know it"        n:<lang>|<word>   "Not now"
+//   k:<lang>|<word>      "I know it"        n:<lang>|<word>   "Not now"        q:<lang>  when its suggestions were last cleared
 //   g:nativeLang  g:colorTheme  g:level:<lang>
 //   c:<computer>:<lang>  counts of answers: one part per computer, added up when read (LombSuggest.withOthers), so they never grow by syncing
 //
@@ -33,12 +33,13 @@
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
   // ---------- storage <-> items ----------
-  const DIRECT = /^[xtls]:/, MAPS = ['known', 'later', 'settings', 'suggestStats', 'suggestOthers'];
+  const DIRECT = /^[xtls]:/, MAPS = ['known', 'later', 'sugCleared', 'settings', 'suggestStats', 'suggestOthers'];
   const isSynced = storageKey => DIRECT.test(storageKey) || MAPS.includes(storageKey);
   function storageKeyOf(k, device) {
     if (DIRECT.test(k)) return k;
     if (k.startsWith('k:')) return 'known';
     if (k.startsWith('n:')) return 'later';
+    if (k.startsWith('q:')) return 'sugCleared';
     if (k.startsWith('g:')) return 'settings';
     if (k.startsWith('c:')) return k.startsWith('c:' + device + ':') ? 'suggestStats' : 'suggestOthers';
     return null;                 // from a newer Lomb: left alone
@@ -55,6 +56,7 @@
       if (isRow(k)) { if (S.isMerged(v) && v.text && v.occurrences.length) out.set(k, v); }     // one record per click (before v0.10): merged first, background.js
       else if (DIRECT.test(k)) out.set(k, v);
       else if (k === 'known' || k === 'later') for (const [w, r] of Object.entries(v)) out.set((k === 'known' ? 'k:' : 'n:') + w, r);
+      else if (k === 'sugCleared') { for (const [lang, at] of Object.entries(v)) if (Date.parse(at) > 0) out.set('q:' + lang, at); }
       else if (k === 'settings') {
         if (v.nativeLang && !v.askLang) out.set('g:nativeLang', v.nativeLang);
         if (v.colorTheme) out.set('g:colorTheme', v.colorTheme);
@@ -71,7 +73,7 @@
     for (const [k, v] of changes) {
       const sk = storageKeyOf(k, device), gone = v === undefined;
       if (DIRECT.test(k)) { if (!gone) set[k] = v; else { remove.push(k); if (k.startsWith('t:')) remove.push('p:' + k.slice(2)); } }
-      else if (sk === 'known' || sk === 'later') { const m = map(sk); if (gone) delete m[k.slice(2)]; else m[k.slice(2)] = v; }
+      else if (sk === 'known' || sk === 'later' || sk === 'sugCleared') { const m = map(sk); if (gone) delete m[k.slice(2)]; else m[k.slice(2)] = v; }
       else if (sk === 'settings') {
         const s = map(sk);
         if (!own(s, 'enabled')) s.enabled = true;
@@ -105,6 +107,7 @@
   // When something from before the first sync was last changed. Settings: unknown, so the ones in the account win.
   function naturalAt(k, v, device, now) {
     if (k.startsWith('g:')) return 0;
+    if (k.startsWith('q:')) return Math.min(now, time(v) || now);
     if (k.startsWith('c:')) return k.startsWith('c:' + device + ':') ? now : 0;
     return Math.min(now, time(v.t_end, v.t_start, v.fetched_at, v.at, v.t) || now);
   }
@@ -179,7 +182,7 @@
     if (isRow(k)) return joinRow(book, k, wire, value, now);
     if (!Array.isArray(wire) || !okTime(wire[0])) return NOTHING;
     const [at, v] = wire, there = wire.length > 1, h = there ? hashOf(k, v) : '';
-    if (there && (v === null || v === undefined || k.startsWith('t:') && !Array.isArray(v.cues))) return NOTHING;
+    if (there && (v === null || v === undefined || k.startsWith('q:') && !(Date.parse(v) > 0) || k.startsWith('t:') && !Array.isArray(v.cues))) return NOTHING;
     const take = () => { items[k] = Object.assign(there ? { at, h } : { at, d: 1 }, e && e.m ? { m: 1 } : {}, there && k.startsWith('t:') ? { f: v.fetched_at } : {}); };
     if (!e) { take(); return { write: there, value: v }; }
     if (book.first && e.l && !e.d && !there) { e.at = Math.max(now, at + 1); mark(e); return NOTHING; }      // the first sync only adds

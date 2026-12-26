@@ -233,21 +233,74 @@
     delete book.first;
   }
 
-  // A page wrote `theirs` while this computer wrote `mine` (undefined: deleted it), both starting from `before`: what the page added is
-  // added to mine. What `before` had and mine has not was deleted, and stays so.
-  function rejoin(storageKey, before, mine, theirs) {
-    if (!theirs) return mine;
-    if (isRow(storageKey)) {
-      const had = before ? split(before).occ : new Map(), b = split(theirs), a = mine ? split(mine) : { info: b.info, occ: new Map() }, n = a.occ.size;
-      for (const [id, o] of b.occ) if (!had.has(id) && !a.occ.has(id)) a.occ.set(id, o);
-      return a.occ.size === n ? mine : S.rowOf(a.info, [...a.occ.values()]);
+  // ---------- a page changes something while this computer writes ----------
+  // The parts of a storage key that change on their own: the sentences of a saved word and the rest of its row, the entries of a list.
+  function partsOf(storageKey, v) {
+    if (!v) return new Map();
+    if (isRow(storageKey)) { if (!v.occurrences) return new Map(); const { info, occ } = split(v); return occ.set('', info); }
+    if (DIRECT.test(storageKey)) return new Map([['', v]]);
+    const out = new Map(), deep = storageKey !== 'known' && storageKey !== 'later';
+    for (const [k, x] of Object.entries(v)) if (deep && x && typeof x === 'object' && !Array.isArray(x)) for (const [j, y] of Object.entries(x)) out.set(k + '\n' + j, y); else out.set(k, x);
+    return out;
+  }
+  const same = (a, b) => canon(a) === canon(b);
+  function difference(a, b) {      // -> [[part, value in b or undefined]]
+    const out = [];
+    for (const [k, x] of b) if (!a.has(k) || !same(a.get(k), x)) out.push([k, x]);
+    for (const k of a.keys()) if (!b.has(k)) out.push([k, undefined]);
+    return out;
+  }
+  // What a page's new value v started from: a page may have read storage before the last change. The value it differs least from.
+  function startOf(storageKey, values, v) {
+    const parts = partsOf(storageKey, v); let best = values.length - 1, least = Infinity;
+    for (let i = values.length - 1; i >= 0; i--) {
+      const n = difference(partsOf(storageKey, values[i]), parts).length;
+      if (n < least && (n || isRow(storageKey))) { best = i; least = n; }                  // a page never writes a list it didn't change
     }
-    if (!mine && !MAPS.includes(storageKey)) return canon(theirs) === canon(before) ? mine : theirs;       // changed after it was deleted
-    if (!MAPS.includes(storageKey)) return mine;
+    return values[best];
+  }
+  // Makes the change from `base` to `theirs` in `mine`.
+  function change(storageKey, mine, base, theirs) {
+    const todo = difference(partsOf(storageKey, base), partsOf(storageKey, theirs));
+    if (!todo.length) return mine;
+    if (isRow(storageKey)) {
+      const m = mine ? split(mine) : { info: null, occ: new Map() };
+      for (const [id, x] of todo) if (!id) m.info = x || m.info; else if (x) m.occ.set(id, x); else m.occ.delete(id);
+      return m.occ.size ? S.rowOf(m.info || S.infoOf(theirs), [...m.occ.values()]) : undefined;
+    }
+    if (DIRECT.test(storageKey)) return theirs;
     const out = Object.assign({}, mine);
-    for (const k of Object.keys(theirs)) if (canon(theirs[k]) !== canon((before || {})[k])) out[k] = theirs[k];
-    return canon(out) === canon(mine) ? mine : out;
+    for (const [path, x] of todo) {
+      const [k, j] = path.split('\n');
+      if (j === undefined) { if (x === undefined) delete out[k]; else out[k] = x; continue; }
+      out[k] = Object.assign({}, out[k]);
+      if (x === undefined) delete out[k][j]; else out[k][j] = x;
+    }
+    return out;
+  }
+  // seen: all values of a storage key since it was read (then: `before`), in order. ours: what this computer wrote, in order (undefined:
+  // removed). Returns what it should be: ours[0] with every change the pages made, new sentences and deletions alike, and `values`,
+  // what a page may still start from.
+  function replay(storageKey, before, ours, seen) {
+    const at = new Set(); let last = -1;
+    ours.forEach((v, n) => {       // which of them are ours. Can't be told for certain with two removals: then nothing gets lost
+      let i = seen.findIndex((x, i) => i > last && same(x, v));
+      if (v === undefined && i >= 0) {
+        const next = n + 1 < ours.length ? seen.findIndex((x, j) => j > i && same(x, ours[n + 1])) : -1;
+        for (let j = next < 0 ? seen.length - 1 : next - 1; j > i; j--) if (seen[j] === undefined) { i = j; break; }
+      }
+      if (i >= 0) { at.add(i); last = i; }
+    });
+    const first = at.size ? Math.min(...at) : seen.length;
+    let values = [before], value = ours[0];
+    for (let i = seen.slice(0, first).findLastIndex(x => same(x, before)) + 1; i < seen.length; i++) {          // up to there: known when it was read
+      const v = seen[i], now = values[values.length - 1];
+      if (at.has(i)) values.push(v);
+      else if (v === undefined) { value = change(storageKey, value, now, v); values = [v]; }                    // a removal is always meant
+      else if (!same(v, now)) { value = change(storageKey, value, startOf(storageKey, values, v), v); values.push(v); }
+    }
+    return { value, values };
   }
 
-  g.LombSyncJoin = { itemsOf, patchOf, storageKeyOf, isSynced, note, wireOf, join, finishFirst, rejoin, alive, canon, hash, GRACE };
+  g.LombSyncJoin = { itemsOf, patchOf, storageKeyOf, isSynced, note, wireOf, join, finishFirst, replay, startOf, alive, canon, hash, GRACE };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -25,11 +25,13 @@ function cloud() {
 // A computer: storage like chrome.storage.local, and Lomb on it.
 function computer(name, c) {
   const data = {}; let kept = null, onWrite = null, onBefore = null;
-  const first = async (op, keys) => { if (onBefore && onBefore.op === op && keys.includes(onBefore.key)) { const f = onBefore.f; onBefore = null; await f(); } };
+  const first = async (op, keys) => { if (onBefore && onBefore.op === op && keys.includes(onBefore.key)) { const f = onBefore.f; onBefore = null; await page(f); } };
+  // f: what a page does in the middle of a write. Its own writes don't count as the write to wait for.
+  const page = async f => { const kept = [onBefore, onWrite]; onBefore = onWrite = null; await f(); [onBefore, onWrite] = kept; };
   const pick = keys => Object.fromEntries((keys === null ? Object.keys(data) : [].concat(keys)).filter(k => k in data).map(k => [k, copy(data[k])]));
   const store = { get: async keys => pick(keys),
-    set: async o => { await first('set', Object.keys(o)); for (const [k, v] of Object.entries(o)) { data[k] = copy(v); engine.saw(k, copy(v)); } if (onWrite) { const f = onWrite; onWrite = null; await f(); } },
-    remove: async keys => { await first('remove', [].concat(keys)); for (const k of [].concat(keys)) if (k in data) { delete data[k]; engine.saw(k, undefined); } } };
+    set: async o => { await first('set', Object.keys(o)); for (const [k, v] of Object.entries(o)) { data[k] = copy(v); engine.saw(k, copy(v)); } if (onWrite) { const f = onWrite; onWrite = null; await page(f); } },
+    remove: async keys => { await first('remove', [].concat(keys)); for (const k of [].concat(keys)) if (k in data) { delete data[k]; engine.saw(k, undefined); } if (onWrite) { const f = onWrite; onWrite = null; await page(f); } } };
   const keep = { load: async () => copy(kept), save: async b => { kept = copy(b); }, clear: async () => { kept = null; } };
   const make = () => Y.create({ store, keep, drive: c.drive, device: name, now: () => clock, settle: 1 });
   let engine = make();
@@ -171,6 +173,38 @@ for (const [lang, word] of [['de', 'Brücke'], ['es', 'puente']]) { // … or in
     b.justBefore('set', 'known', () => b.know(lang, 'x2')); await b.sync(); await settled(a, b);
     check(lang + ': a Known mark set in that moment stays', [a, b].every(m => Object.keys(m.data.known).includes(lang + '|x2')), [a.data.known, b.data.known]); }
 }
+for (const [lang, word] of [['de', 'Brücke'], ['es', 'puente']]) { // Deleted in the moment a change of another computer is written, or right after (found by the Quality Engineer).
+  const key = S.savedKey(lang, word), rounds = async (a, b) => { for (let i = 0; i < 5; i++) { later(); await b.sync(); later(); await a.sync(); } };
+  const arriving = async (more = async () => {}) => { const c = cloud(), a = computer('aaa', c), b = computer('bbb', c); await a.save(lang, word, 'Z1'); await a.know(lang, 'x1'); await a.signIn(); later(); await b.signIn(); later();
+    await a.save(lang, word, 'Z2'); await a.know(lang, 'x2'); await more(a, b); await a.sync(); later(10e3); return [a, b]; };
+  const gone = (what, a, b, lines = []) => check(lang + ': ' + what, [a, b].every(m => same(m.lines(lang, word), lines)), [a.lines(lang, word), b.lines(lang, word)]);
+  const marks = (what, a, b, list) => check(lang + ': ' + what, [a, b].every(m => same(Object.keys(m.data.known).sort(), list.map(w => lang + '|' + w))), [a, b].map(m => Object.keys(m.data.known)));
+  { const [a, b] = await arriving(); let saw = 0; b.during(async () => { saw = b.lines(lang, word).length; await b.del(lang, word); }); await b.sync();
+    check(lang + ': deleted right after the new sentence was written: gone at once', saw === 2 && !b.row(lang, word), b.lines(lang, word)); await rounds(a, b); gone('… and on both for good', a, b); }
+  { const [a, b] = await arriving(); b.justBefore('set', key, () => b.del(lang, word)); await b.sync(); await rounds(a, b); gone('deleted just before: only the sentence that was not known yet', a, b, ['Z2']); }
+  { const [a, b] = await arriving(); b.during(async () => { await b.del(lang, word); await b.save(lang, word, 'Z3'); }); await b.sync(); await rounds(a, b); gone('deleted and saved again in that moment: only the new one', a, b, ['Z3']); }
+  { const [a, b] = await arriving(); b.during(async () => { await (await b.del(lang, word))(); }); await b.sync(); await rounds(a, b); gone('deleted and Undo in that moment: all there', a, b, ['Z1', 'Z2']); }
+  { const [a, b] = await arriving(); await b.sync(); later(1000); await b.del(lang, word); await b.sync(); await rounds(a, b); gone('deleted a second after it came', a, b); }
+  { const [a, b] = await arriving(); await b.sync(); later(1000); await b.del(lang, word); await b.save(lang, word, 'Z3'); await b.sync(); await rounds(a, b); gone('deleted and saved again a second after it came', a, b, ['Z3']); }
+  { const [a, b] = await arriving(); await b.del(lang, word); await b.sync(); await rounds(a, b); gone('deleted before the round: only the sentence that was not known yet', a, b, ['Z2']); }
+  for (const w of ['x1', 'x2']) {
+    { const [a, b] = await arriving(); b.during(() => b.unknow(lang, w)); await b.sync(); await rounds(a, b); marks('a Known mark taken back in that moment: ' + w, a, b, ['x1', 'x2'].filter(x => x !== w)); }
+    { const [a, b] = await arriving(); await b.sync(); later(1000); await b.unknow(lang, w); await b.sync(['known']); await rounds(a, b); marks('… and a second later: ' + w, a, b, ['x1', 'x2'].filter(x => x !== w)); }
+  }
+  { const [a, b] = await arriving(); b.justBefore('set', 'known', () => b.unknow(lang, 'x1')); await b.sync(); await rounds(a, b); marks('… and just before', a, b, ['x2']); }
+  { const [a, b] = await arriving(); const old = copy(b.data.known); b.during(() => { delete old[lang + '|x1']; return b.store.set({ known: old }); }); await b.sync(); await rounds(a, b); marks('… by a page that did not know the new mark yet: that one stays', a, b, ['x2']); }
+  { const other = lang === 'de' ? 'es' : 'de', [a, b] = await arriving(a => a.level(other, '3')); b.justBefore('set', 'settings', () => b.level(lang, '4')); await b.sync(); await rounds(a, b);
+    check(lang + ': two languages\' levels set in the same moment: both stay', [a, b].every(m => m.data.settings.myLevel[lang] === '4' && m.data.settings.myLevel[other] === '3'), [a.data.settings, b.data.settings]); }
+  { const [a, b] = await arriving(a => a.watch('a1', 'v1', lang, 2)), x = 'x:2026-01-10:a1'; b.during(() => b.store.remove([x])); await b.sync(); const at = x in b.data; await rounds(a, b);
+    check(lang + ': a viewing removed in that moment stays removed', !at && !(x in a.data) && !(x in b.data)); }
+}
+{ // Uploaded, but never confirmed, and Chrome restarted: a word deleted after that stays deleted.
+  const c = cloud(), a = computer('aaa', c), b = computer('bbb', c); await a.signIn(); await b.signIn(); later(); await b.know('de', 'gut'); await b.sync(); later();
+  let there = false; c.fail = op => { if (op === 'written') { there = [...c.files.values()].some(f => f.text.includes('Z5')); throw Object.assign(Error(), { kind: 'offline' }); } };
+  await a.save('de', 'Haus', 'Z4'); a.during(() => a.save('de', 'Haus', 'Z5')); await a.sync().catch(() => {}); c.fail = () => {}; a.restart(); later(); await a.del('de', 'Haus');
+  for (let i = 0; i < 3; i++) { later(); await a.sync(); later(); await b.sync(); }
+  check('uploaded without a confirmation, then deleted: stays deleted', there && !a.row('de', 'Haus') && !b.row('de', 'Haus'), [there, a.lines('de', 'Haus'), b.lines('de', 'Haus')]);
+}
 { // Files are tidied up, and a third computer still gets everything.
   const c = cloud(), a = computer('aaa', c), b = computer('bbb', c), d = computer('ddd', c);
   await a.signIn(); await b.signIn();
@@ -194,22 +228,26 @@ for (const [lang, word] of [['de', 'Brücke'], ['es', 'puente']]) { // … or in
 { // Chance: three computers do random things in random order. In the end all are the same, and no sentence is lost that nobody deleted.
   let seed = +(globalThis.Deno.args[0] || 7); const rnd = n => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed >> 8) % n; };
   for (let game = 0; game < 40; game++) {
-    const c = cloud(), all = ['aaa', 'bbb', 'ddd'].map(n => computer(n, c)), words = ['Haus', 'Tür', 'gehen', 'puente'], added = new Map(); let n = 0;
+    const c = cloud(), all = ['aaa', 'bbb', 'ddd'].map(n => computer(n, c)), words = ['Haus', 'Tür', 'gehen', 'puente'], added = new Map(), dropped = []; let n = 0;
+    const drop = async (m, w) => { for (const l of m.lines('de', w)) { added.delete(l); dropped.push([l, w]); } if (m.row('de', w)) await m.del('de', w); };
     for (const m of all) { if (rnd(2)) { await m.save('de', words[rnd(4)], 'before ' + m.name); } }
     const start = new Map(all.map(m => [m, copy(m.data)]));
     for (const m of all) { later(); await m.signIn(); }
     for (let i = 0; i < 40; i++) {
       later(5000 + rnd(60) * 1000); const m = all[rnd(3)], w = words[rnd(4)], op = rnd(10);
-      if (op < 4) { const line = 'S' + n++; await m.save('de', w, line); added.set(line, w); }
-      else if (op === 4) { for (const l of m.lines('de', w)) added.delete(l); if (m.row('de', w)) await m.del('de', w); }
+      if (op < 4) { const line = 'S' + n++; added.set(line, w); await m.save('de', w, line); }
+      else if (op === 4) await drop(m, w);
       else if (op === 5) await m.know('de', w); else if (op === 6) await m.unknow('de', w); else if (op === 7) m.restart();
-      else { if (!rnd(3)) { const line = 'S' + n++, k = S.savedKey('de', w), at = ['set', 'remove'][rnd(2)]; m.justBefore(at, k, async () => { await m.save('de', w, line); added.set(line, w); }); }
-        try { c.fail = () => { if (!rnd(12)) throw Object.assign(Error(), { kind: 'offline' }); }; await m.sync(); } catch (e) { if (e.kind !== 'offline') throw e; } finally { c.fail = () => {}; m.justBefore(); } }
+      else { if (!rnd(3)) { const line = 'S' + n++, k = S.savedKey('de', w), at = ['set', 'remove'][rnd(2)]; m.justBefore(at, k, async () => { added.set(line, w); await m.save('de', w, line); }); }
+        const what = rnd(6); if (what < 3) m.during(what < 2 ? () => drop(m, w) : async () => { const line = 'S' + n++; added.set(line, w); await m.save('de', w, line); });
+        try { c.fail = () => { if (!rnd(12)) throw Object.assign(Error(), { kind: 'offline' }); }; await m.sync(); } catch (e) { if (e.kind !== 'offline') throw e; } finally { c.fail = () => {}; m.justBefore(); m.during(null); } }
     }
     for (let r = 0; r < 3; r++) for (const m of all) { later(); await m.sync(); }
     const left = [...added].filter(([line, w]) => !all[0].lines('de', w).includes(line));
     check('game ' + game + ': all the same', same(common(all[0]), common(all[1])) && same(common(all[0]), common(all[2])), Object.keys(Object.assign({}, ...all.map(m => m.data))).filter(k => !all.every(m => same(m.data[k], all[0].data[k]))).map(k => [k, all.map(m => [m.lines('de', k.slice(5)), m.book.items[k]])]));
     check('game ' + game + ': no sentence lost', !left.length, left);
+    const back = dropped.filter(([line, w]) => all[0].lines('de', w).includes(line));
+    check('game ' + game + ': nothing deleted came back', !back.length, back);
   }
 }
 console.log(ok + ' passed, ' + bad + ' failed');

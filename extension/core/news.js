@@ -9,6 +9,10 @@
 (function (g) {
   'use strict';
   const ENTRIES = [
+    { id: 'clear-suggestions', since: '0.55.2', langs: ['de', 'es'], text: {
+      en: 'Too many suggested words? In My Words, you can now clear all suggestions and start fresh.',
+      de: 'Zu viele vorgeschlagene Wörter? In Meine Wörter kannst du jetzt alle Vorschläge löschen.',
+      es: '¿Demasiadas palabras sugeridas? En Mis palabras ya puedes borrar todas las sugerencias.' } },
     { id: 'flag-phrases', since: '0.53.0', langs: ['de', 'es'], text: {
       en: 'You can flag ⚑ phrases too: Shift + click several words, or open Saved phrases.',
       de: 'Auch Wendungen kannst du melden ⚑: mit Umschalt + Klick auf mehrere Wörter oder unter Gespeicherte Wendungen.',

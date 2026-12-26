@@ -28,7 +28,7 @@
       chrome.runtime.sendMessage({ type: 'fillGenders' }, () => void chrome.runtime.lastError);
     }
     const records = Object.entries(all).filter(([k]) => KEEP.some(p => k.startsWith(p))).map(([, v]) => v);
-    const suggest = { known: all.known || {}, later: all.later || {}, stats: all.suggestStats || null };
+    const suggest = { known: all.known || {}, later: all.later || {}, cleared: all.sugCleared || {}, canClear: true, stats: all.suggestStats || null };
     const reports = { map: all.reports || {} };
     post({ __lomb: 'data', records, canEdit: true, canRemoveLanguage: true, canAnswer: true, canReport: true, hasExam: true, reports, suggest, settings: shared(all.settings), translator: translatorOf(all.mt, native) });
   }
@@ -187,6 +187,29 @@
       post({ __lomb: 'patterns', lang, items: got, done, total });
     }
   }
+  // "Clear all suggestions" (since v0.55.2): a real click and Chrome's question, as for removing a language. Only the time is kept
+  // (sugCleared): saved and known words, the viewings and the answers stay as they are.
+  document.addEventListener('click', e => {
+    const button = document.getElementById('clearSug');
+    if (!e.isTrusted || !button || e.target !== button || button.disabled || window !== window.top) return;
+    const lang = document.getElementById('lang')?.value;
+    if (!LombMyLevel.canLearn(lang) || button.dataset.lang !== lang) return;
+    serial(async () => {
+      LombI18n.setLang(LombI18n.nativeOf((await chrome.storage.local.get('settings')).settings, navigator.language));
+      if (!confirm(LombI18n.t('d.sugClearAsk', { lang: LombI18n.langName(lang) }))) return;
+      const map = (await chrome.storage.local.get('sugCleared')).sugCleared || {}, at = new Date().toISOString();
+      await chrome.storage.local.set({ sugCleared: Object.assign({}, map, { [lang]: at }) });
+      post({ __lomb: 'sugCleared', lang, at, before: map[lang] || null });
+    });
+  });
+  // Undo: the time from before. Not if the list was cleared again since.
+  const undoClear = m => serial(async () => {
+    if (!LombMyLevel.canLearn(m.lang)) return;
+    const map = Object.assign({}, (await chrome.storage.local.get('sugCleared')).sugCleared);
+    if (!map[m.lang] || map[m.lang] !== m.at) return;
+    if (typeof m.before === 'string' && Date.parse(m.before) < Date.parse(m.at)) map[m.lang] = m.before; else delete map[m.lang];
+    await chrome.storage.local.set({ sugCleared: map });
+  });
   // Words shown on the page for the first time (the "shown" count per step).
   const seen = (lang, words) => serial(async () => {
     if (!LombMyLevel.canLearn(lang) || !words || typeof words !== 'object') return;
@@ -303,13 +326,14 @@
     else if (m.__lomb === 'seen') seen(m.lang, m.words);
     else if (m.__lomb === 'answer') answer(m);
     else if (m.__lomb === 'undoAnswer') takeBack(m.undo);
+    else if (m.__lomb === 'undoClear') undoClear(m);
     else if (m.__lomb === 'unknown') unknown(m.lang, m.word);
   });
   // Keep the page in step with changes (a delete here, or a save in a YouTube tab).
   let t = 0;
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && changes.settings) post({ __lomb: 'settings', settings: shared(changes.settings.newValue) });
-    if (area !== 'local' || !Object.keys(changes).some(k => (k.startsWith('x:') && !changes[k].newValue) || k.startsWith('s:') || ['mt', 'known', 'later', 'reports'].includes(k))) return;
+    if (area !== 'local' || !Object.keys(changes).some(k => (k.startsWith('x:') && !changes[k].newValue) || k.startsWith('s:') || ['mt', 'known', 'later', 'sugCleared', 'reports'].includes(k))) return;
     clearTimeout(t);
     t = setTimeout(send, 150);
   });

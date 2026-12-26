@@ -120,7 +120,7 @@ async function suggestCount(content_id, lang) {
     else if (v.rec === 'saved') saved.push(v);
   }
   const vids = LombSuggest.forVideos({ exps, tracks, listFor: l => l === lang ? list : null, levelFor: LombMyLevel.myLevelFor,
-    saved, known: all.known, later: all.later, now: Date.now() });
+    saved, known: all.known, later: all.later, cleared: all.sugCleared, now: Date.now() });
   return vids.reduce((n, v) => n + Math.min(v.words.length, LombSuggest.SHOW), 0);     // as many as My Words shows at first
 }
 

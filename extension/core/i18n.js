@@ -435,6 +435,12 @@
     'd.repDone': ['Done', 'Fertig', 'Listo'],
     'd.sugNoLevel': ['Pick your level to get suggestions.', 'Wähle deine Stufe, um Vorschläge zu bekommen.', 'Elige tu nivel para recibir sugerencias.'],
     'd.sugEmpty': ['No suggested words yet. They come from videos watched in Standard or Chill mode, with the sound on.', 'Noch keine vorgeschlagenen Wörter. Sie kommen aus Videos, die du im Standard- oder Chill-Modus mit Ton schaust.', 'Todavía no hay palabras sugeridas. Salen de los vídeos que ves en modo estándar o Chill, con sonido.'],
+    'd.sugClear': ['Clear all suggestions…', 'Alle Vorschläge löschen…', 'Borrar todas las sugerencias…'],
+    'd.sugClearAsk': [
+      'Clear all suggested words for {lang}?\n\nYour saved words, known words and history stay. New suggestions come from the next videos you watch.',
+      'Alle vorgeschlagenen Wörter für {lang} löschen?\n\nDeine gespeicherten und bekannten Wörter und dein Verlauf bleiben. Neue Vorschläge kommen aus den nächsten Videos, die du schaust.',
+      '¿Borrar todas las palabras sugeridas de {lang}?\n\nTus palabras guardadas y conocidas y tu historial se conservan. Las nuevas sugerencias saldrán de los próximos vídeos que veas.'],
+    'd.sugCleared': ['Suggestions cleared', 'Vorschläge gelöscht', 'Sugerencias borradas'],
     'd.sugIntro': ['Words you heard at your level first, then one level up, then one down.', 'Zuerst Wörter auf deiner Stufe, die du gehört hast, dann eine Stufe höher, dann eine tiefer.', 'Primero las palabras de tu nivel que oíste, luego un nivel más arriba y después uno más abajo.'],
     'd.sugWords.one': ['{n} word', '{n} Wort', '{n} palabra'],
     'd.sugWords.other': ['{n} words', '{n} Wörter', '{n} palabras'],

@@ -123,7 +123,7 @@ a { color: var(--accent); }
 .del { border: 0; background: none; color: var(--muted); cursor: pointer; font: inherit; padding: 0 4px; border-radius: 6px; }
 .del:hover { color: #c5221f; background: var(--bg); }
 /* Suggested words (since v0.28.0) */
-.sug-video { margin: 0 0 18px; }
+.sug-video { margin: 0 0 18px; } .sug-clear { display: flex; justify-content: flex-end; margin: 0 0 8px; }
 .sug-video h3 { margin: 0 0 8px; font-size: 14px; } .sug-video h3 small { color: var(--muted); font-weight: 400; margin-left: 6px; }
 .sug-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
 .sug-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }

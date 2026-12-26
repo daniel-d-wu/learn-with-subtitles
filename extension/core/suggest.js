@@ -9,6 +9,7 @@
 //   later   { "de|brücke": { at, level } }                                          "Not now": hidden for 7 days from `at`
 //   suggestStats { seen: { de: { "brücke": "2.1" } }, answers: { de: { "2.1": { known, saved, later } } } }
 //            seen = words really displayed on My Words at least once, with their step (shown per step = how many of them have it)
+//   sugCleared { de: "2026-12-26T…" }  "Clear all suggestions" (since v0.55.0): only videos started after it give suggestions
 //   level is the step ("3.1"). Before v0.30.0 it was "B1.1" …: migrateLevels() changes those once.
 (function (g) {
   'use strict';
@@ -47,11 +48,12 @@
   // The suggested words of each video, newest video first.
   //   exps, tracks: the viewing and track records (as for LombHeard.perDay); Hunt viewings give none.
   //   listFor(lang) -> LombLevels list or null; levelFor(lang) -> the user's level or null.
-  //   saved: [{ lang, text }]; known, later: the stored maps; now: ms.
+  //   saved: [{ lang, text }]; known, later, cleared (sugCleared): the stored maps; now: ms.
   // All of a video's words, in order; the page shows the first SHOW and "Show more".
   // -> [{ content_id, vid, lang, title, at, words: [{ word (base form), key, level (from the list), form, line, s, videos }] }]
-  function forVideos({ exps, tracks, listFor, levelFor, saved, known, later, now }) {
-    const out = [], ok = exps.filter(x => x && x.mode !== 'hunt');
+  function forVideos({ exps, tracks, listFor, levelFor, saved, known, later, cleared, now }) {
+    const gone = x => { const at = cleared && cleared[g.LombHeard.langOf(x, g.LombHeard.trackOf(x, tracks[x.content_id]))]; return !!at && String(x.t_start || x.t_end || x.watched_on || '') <= at; };
+    const out = [], ok = exps.filter(x => x && x.mode !== 'hunt' && !gone(x));
     const savedBases = new Set();
     for (const s of saved || []) {
       const list = listFor(s.lang); if (!list || !s.text) continue;

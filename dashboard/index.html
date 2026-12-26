@@ -1016,7 +1016,7 @@
     const key = [D, lang, level, list, a];
     if (sugMemo && sugMemo.key.every((x, i) => x === key[i])) return sugMemo.out;
     const out = !list || !level ? [] : LombSuggest.forVideos({ exps: D.exps, tracks: D.tracks, listFor: l => l === lang ? list : null,
-      levelFor: () => level, saved: D.saved, known: a.known, later: a.later, now: Date.now() });
+      levelFor: () => level, saved: D.saved, known: a.known, later: a.later, cleared: a.cleared, now: Date.now() });
     sugMemo = { key, out };
     return out;
   }
@@ -1032,7 +1032,9 @@
     const vids = LombMyLevel.canLearn(lang) ? suggestions() : [];
     if (!vids.length) { box.innerHTML = `<div class="empty">${esc(t('d.sugEmpty'))}</div>`; return; }
     sugShown = vids.slice(0, V.sugVideos).map(v => Object.assign({}, v, { words: v.words.slice(0, sugLimit(v)), total: v.words.length }));
-    box.innerHTML = sugShown.map((v, vi) => `<section class="sug-video"><h3>${esc(v.title || v.vid)}<small>${esc(tn('d.sugWords', v.total))}</small></h3>` +
+    // The extension listens for this button itself (dashboard_bridge.js): it asks first.
+    box.innerHTML = (canAnswer && sug.canClear ? `<div class="sug-clear"><button type="button" class="btn" id="clearSug" data-lang="${esc(lang)}">${esc(t('d.sugClear'))}</button></div>` : '') +
+      sugShown.map((v, vi) => `<section class="sug-video"><h3>${esc(v.title || v.vid)}<small>${esc(tn('d.sugWords', v.total))}</small></h3>` +
         `<div class="sug-cards">${v.words.map((w, wi) => sugCard(v, w, vi, wi)).join('')}</div>${v.total > v.words.length ? `<div class="more"><button class="btn" data-sug-words="${esc(v.content_id)}">${esc(t('d.sugShowMore'))}</button></div>` : ''}</section>`).join('') +
       (vids.length > sugShown.length ? `<div class="more"><button class="btn" data-sug-more>${esc(t('d.sugMore'))}</button></div>` : '');
     askMeanings(lang);
@@ -1430,6 +1432,11 @@
     if (e.data.__lomb === 'reportRemoved') {
       const rep = e.data.report;
       if (rep) toast(t('d.repRemoved', { text: String(rep.word || '') }), () => tell({ __lomb: 'report', report: rep, undone: true }));
+      return;
+    }
+    if (e.data.__lomb === 'sugCleared') {
+      const { lang, at, before } = e.data;
+      toast(t('d.sugCleared'), () => tell({ __lomb: 'undoClear', lang, at, before }));
       return;
     }
     if (e.data.__lomb === 'answered') {

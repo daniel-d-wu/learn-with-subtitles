@@ -43,7 +43,7 @@
       for (const k of keys) delete next[k];
       return next;
     }
-    for (const key of ['known', 'later', 'reports']) {
+    for (const key of ['known', 'later', 'sugCleared', 'reports']) {
       const next = without(all[key], (k, r) => base(key === 'reports' ? r?.lang : k.split('|')[0]) === lang);
       if (next !== all[key]) update[key] = next;
     }

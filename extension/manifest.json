@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Lomb Input - YouTube",
-  "version": "0.53.6",
+  "version": "0.55.1",
   "description": "Subtitle overlay and transcript panel for YouTube that logs which parts of each video you watched, tagged by spoken language.",
   "permissions": [
     "storage",
@@ -74,6 +74,7 @@
   },
   "host_permissions": [
     "https://www.youtube.com/*",
+    "https://daniel-d-wu.github.io/*",
     "https://en.wiktionary.org/*"
   ]
 }

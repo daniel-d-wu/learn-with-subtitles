@@ -1152,8 +1152,10 @@
     if (before && !before.failed && !before.wait) { closeAsk(); removeFlag(before.id); return; }
     const id = before ? before.id : newId();
     b.classList.add('on', 'wait');
-    const pending = { id, wait: true, rect: b.getBoundingClientRect() };
+    const pending = { id, wait: true, held: before ? before.held : {} };
+    closeAsk();                                          // the box of another word: its note is kept
     flagging.set(key, pending);
+    openAsk(id, rep.word, b.getBoundingClientRect());    // at once (since v0.55.1): it does not wait for the extension's answer
     const msg = { __lomb: 'report', report: Object.assign(rep, { id }) };
     tell(msg);
     // One retry with the original id. A snapshot can confirm the write even if the reply was lost.
@@ -1181,29 +1183,35 @@
         if (removing.get(id) !== msg) return;
         removing.delete(id);
         tell({ __lomb: 'request' });
-        toast(t('d.repRemoveError'));
+        if (reports[id]) toast(t('d.repRemoveError'));
       }, 6000);
     }, 1500);
   }
   // The note box, next to the flag.
-  // send: also the question whether flags may be sent to the Lomb team (the extension's core/flag_send.js).
-  function openAsk(id, word, rect, send) {
+  // A reason or note given before the flag is stored waits for it: the extension only adds them to a flag it has.
+  function tellRep(msg) {
+    const f = [...flagging.values()].find(x => x.id === msg.id);
+    if (f && (f.wait || f.failed)) f.held[msg.__lomb] = msg; else tell(msg);
+  }
+  function openAsk(id, word, rect) {
     const box = $('repAsk'), r = rect || { left: innerWidth / 2 - 160, bottom: innerHeight / 3 };
     $('repAskText').textContent = t('d.repAsk', { text: word });
-    $('repSend').hidden = !send; $('repSent').hidden = LombReports.isWord(word) && V.tab !== 'phrases'; $('repSent').textContent = $('repSent').hidden ? '' : t('rep.phraseHere');
+    $('repSend').hidden = true; $('repSent').hidden = LombReports.isWord(word) && V.tab !== 'phrases'; $('repSent').textContent = $('repSent').hidden ? '' : t('rep.phraseHere');
     $('repNote').value = '';
     $('repNote').placeholder = t('d.repNoteHint'); $('repNote').setAttribute('aria-label', t('d.repNoteHint'));
     $('repWhy').innerHTML = LombReports.reasonsFor(word).map(x => `<button class="btn" data-why="${x}" aria-pressed="false">${esc(t('rep.' + x))}</button>`).join('');
     box.dataset.id = id;
     box.style.left = Math.max(8, Math.min(r.left - 140, innerWidth - 336)) + 'px';
     box.hidden = false;
-    box.style.top = Math.max(8, Math.min(r.bottom + 6, innerHeight - box.offsetHeight - 8)) + 'px';
+    box.style.top = r.bottom + 6 + 'px';
+    keepInView();
   }
+  function keepInView() { const box = $('repAsk'); box.style.top = Math.max(8, Math.min(parseFloat(box.style.top), innerHeight - box.offsetHeight - 8)) + 'px'; }
   function closeAsk() {
     const box = $('repAsk');
     if (box.hidden) return;
     const note = $('repNote').value.trim();
-    if (box.dataset.id && note) tell({ __lomb: 'reportNote', id: box.dataset.id, note });
+    if (box.dataset.id && note) tellRep({ __lomb: 'reportNote', id: box.dataset.id, note });
     box.hidden = true; delete box.dataset.id;
   }
   $('repDone').onclick = closeAsk;
@@ -1213,7 +1221,7 @@
     if (!b || !id) return;
     const on = !b.classList.contains('on');              // a second click takes the reason back
     for (const x of $('repWhy').children) { x.classList.toggle('on', on && x === b); x.setAttribute('aria-pressed', on && x === b); }
-    tell({ __lomb: 'reportReason', id, reason: on ? b.dataset.why : null });
+    tellRep({ __lomb: 'reportReason', id, reason: on ? b.dataset.why : null });
     if (on && b.dataset.why === 'other') $('repNote').focus();
   };
   $('repSend').onclick = e => {
@@ -1455,14 +1463,17 @@
       const f = [...flagging.values()].find(x => x.id === e.data.id);
       if (!f || !f.wait || e.data.undone) return;
       f.wait = f.failed = false;
+      for (const msg of Object.values(f.held)) tell(msg);
       if (D) render();
-      openAsk(e.data.id, String(e.data.word || ''), f.rect, e.data.ask === true);
+      // Also the question whether flags may be sent to the Lomb team (the extension's core/flag_send.js).
+      if (e.data.ask === true && $('repAsk').dataset.id === f.id) { $('repSend').hidden = false; keepInView(); }
       verifyReport(f.id, true);
       return;
     }
     if (e.data.__lomb === 'reportFailed') {
       const f = [...flagging.values()].find(x => x.id === e.data.id);
       if (f && !f.wait) return;
+      if (f && $('repAsk').dataset.id === f.id) closeAsk();      // what was typed is kept for the next try
       if (f) { f.wait = false; f.failed = true; if (D) render(); }
       toast(t('box.reportFail'));
       return;

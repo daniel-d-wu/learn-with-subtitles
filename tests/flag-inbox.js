@@ -274,6 +274,11 @@ export default async function flags(
   await until(d, "!!" + FLAG);
   const flagsOf = async () => (await kept()).filter((r) => r.where === "words");
   const askShown = "!document.getElementById('repAsk').hidden";
+  // The box opens at once (since v0.55.1); the flag is stored a moment later.
+  const storedFlag = async () => {
+    for (let i = 0; i < 80 && !(await flagsOf()).length; i++) await sleep(100);
+    return (await flagsOf()).length === 1;
+  };
   // 1. New data arrives between pressing the button and letting go.
   await d.ev(FLAG + ".scrollIntoView({block:'center',inline:'nearest'})");
   const at = await d.ev(`(()=>{window.held=${FLAG};const r=held.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()`);
@@ -284,21 +289,21 @@ export default async function flags(
   await pop.ev('chrome.storage.local.set({"s:de:suppe":{rec:"saved",schema:4,lang:"de",text:"Suppe",cue_text:"Heute essen wir Suppe.",occurrences:[{t:"2026-01-03T12:00:00Z"}],last_saved:"2026-01-03T12:00:00Z",saved_on:"2026-01-03"}})');
   check("new data came during the press, and nothing was drawn anew", await until(d, "window.datas>0") && await d.ev("held.isConnected"));
   await mouse("mouseReleased");
-  check("the click still counts, for the same word", await until(d, askShown) && (await flagsOf()).length === 1 && (await flagsOf())[0].word.toLowerCase() === word.toLowerCase());
+  check("the click still counts, for the same word", await until(d, askShown) && await storedFlag() && (await flagsOf())[0].word.toLowerCase() === word.toLowerCase());
   check("then the new data is shown", await until(d, "!held.isConnected&&document.querySelector('#nav #tab-saved').textContent.includes('1')"));
   await d.ev("document.getElementById('repOff').click()");
   await until(d, `!${FLAG}.classList.contains('on')`);
   // 2. The extension doesn't answer: the page's message is held back.
   await d.ev("window.real=window.postMessage;window.sentIds=[];window.postMessage=function(m,o){if(m&&m.__lomb==='report'){window.sentIds.push(m.report.id);window.lost=m;return}return window.real.call(window,m,o)}");
   await clickFlag();
-  check("no answer yet: the flag is on, but pale, and nothing asks", await d.ev(`${FLAG}.matches('.on.wait')&&!(${askShown})`));
+  check("no answer yet: the flag is on, but pale, and the box is there", await d.ev(`${FLAG}.matches('.on.wait')&&${askShown}`));
   await clickFlag();
   check("a second click asks again, for the same flag", await d.ev("sentIds.length===2&&sentIds[0]===sentIds[1]"));
   await d.ev("window.real({__lomb:'reportFailed',id:sentIds[0]},location.origin)");
   check("it failed: the flag goes off, and it says so", await until(d, `!${FLAG}.classList.contains('on')&&/Could not save the report/.test(document.getElementById('toast').innerText)`));
   await d.ev("window.postMessage=window.real");
   await clickFlag();
-  check("the next click works, with the same id", await until(d, askShown) && (await flagsOf()).length === 1 && (await flagsOf())[0].id === await d.ev("sentIds[0]"));
+  check("the next click works, with the same id", await until(d, askShown) && await storedFlag() && (await flagsOf())[0].id === await d.ev("sentIds[0]"));
   await d.ev("document.getElementById('repNote').value='half a note';window.postMessage(lost,location.origin)");
   await sleep(500);
   check("a late second answer makes no second flag and keeps the note being written", (await flagsOf()).length === 1 && await d.ev("document.getElementById('repNote').value==='half a note'"));
@@ -307,6 +312,7 @@ export default async function flags(
   // Hold a second flag across the first flag's failure timeout.
   await d.ev(`window.postMessage=function(m,o){if(m&&m.__lomb==='report')return;return window.real.call(window,m,o)}`);
   await clickFlag();
+  await d.ev("document.getElementById('repDone').click()"); // it would cover the second flag
   await sleep(7000);
   const second = await d.ev(`(()=>{
     const other=[...document.querySelectorAll('#tbl tbody .flag')].find(b=>b!==${FLAG});
@@ -331,7 +337,7 @@ export default async function flags(
   }`);
   await clickFlag();
   check("one click recovers a missed add with the original id",
-    await until(d, askShown) && (await flagsOf()).length === 1 &&
+    await until(d, askShown) && await storedFlag() &&
     (await flagsOf())[0].id === await d.ev("dropped.report"));
   await d.ev("document.getElementById('repOff').click()");
   check("one click recovers a missed removal",

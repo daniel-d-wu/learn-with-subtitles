@@ -9,6 +9,14 @@
 (function (g) {
   'use strict';
   const ENTRIES = [
+    { id: 'verb-da-words', since: '0.57.0', langs: ['de'], text: {
+      en: 'The underline now also joins a verb with “damit”, “dazu” or “darum”: “Damit habe ich nicht gerechnet”.',
+      de: 'Die Unterstreichung verbindet Verben jetzt auch mit „damit“, „dazu“ oder „darum“: „Damit habe ich nicht gerechnet“.',
+      es: 'El subrayado une ahora el verbo también con «damit», «dazu» o «darum»: «Damit habe ich nicht gerechnet».' } },
+    { id: 'verb-questions-es', since: '0.57.0', langs: ['es'], text: {
+      en: 'In questions too, the underline now joins a verb with its preposition: “¿En qué piensas?”.',
+      de: 'Auch in Fragen verbindet die Unterstreichung jetzt das Verb mit seiner Präposition: „¿En qué piensas?“.',
+      es: 'También en las preguntas, el subrayado une ahora el verbo con su preposición: «¿En qué piensas?».' } },
     { id: 'clear-suggestions', since: '0.55.2', langs: ['de', 'es'], text: {
       en: 'Too many suggested words? In My Words, you can now clear all suggestions and start fresh.',
       de: 'Zu viele vorgeschlagene Wörter? In Meine Wörter kannst du jetzt alle Vorschläge löschen.',

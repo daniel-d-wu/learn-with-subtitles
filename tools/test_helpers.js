@@ -20,7 +20,7 @@ for (const [line, word, want] of [
   // Passive: now, before, with a second helper.
   ['Die Häuser werden gebaut.', 'werden', 'are being built [werden gebaut]'], ['Das Haus wurde 1990 verkauft.', 'wurde', 'was sold [wurde verkauft]'], ['Es ist gemacht worden.', 'worden', 'was done [gemacht worden]'],
   ['Das muss gemacht werden.', 'werden', 'be done [muss gemacht werden]'], ['Das wird morgen gemacht werden.', 'wird', 'will be done [wird gemacht werden]'], ['Er weiß, dass es gemacht wird.', 'wird', 'is being done [gemacht wird]'],
-  ['Die Lampen, die produziert wurden.', 'wurden', 'were produced [produziert wurden]'], ['Heute wird entschieden.', 'wird', 'is being decided [wird entschieden]'],
+  ['Die Lampen, die produziert wurden.', 'wurden', 'were produced [produziert wurden]'], ['Heute wird entschieden.', 'wird', 'is being decided [wird entschieden]'], ['Die Kerze wird angezündet.', 'wird', 'is being lit [wird angezündet]'],
   // Will, with sich and a verb in two pieces.
   ['Er wird sich umziehen.', 'wird', 'will change clothes [wird sich umziehen]'], ['Ich werde dich anrufen.', 'werde', 'will call [werde anrufen]'], ['Wird er kommen?', 'wird', 'will come [Wird kommen]'],
   // Becomes, became.

@@ -100,7 +100,11 @@
     for (const [lang, m] of Object.entries(item.meanings || {})) Object.assign(out, withMeaning(out, Object.assign({ lang }, m)));
     const occs = cur ? cur.occurrences.slice() : [];
     if (!occs.some(o => occId(o) === occId(occ))) occs.push(Object.assign(occurrenceOf(occ), meantOf(item) ? { meant: meantOf(item) } : {}));
-    occs.sort((a, b) => String(a.t).localeCompare(String(b.t)));
+    return withOccurrences(out, occs);
+  }
+  // The fields worked out from the sentences.
+  function withOccurrences(out, occs) {
+    occs.sort((a, b) => String(a.t).localeCompare(String(b.t)) || (occId(a) < occId(b) ? -1 : 1));      // the same order on every computer
     out.occurrences = occs;
     out.save_count = occs.length;
     out.first_saved = occs[0].t;
@@ -111,6 +115,12 @@
     out.saved_on = localDate(out.last_saved) || out.saved_on || null;
     return out;
   }
+
+  // A row taken apart and put together again, to join the ones of two computers (core/sync_join.js): infoOf = all but the sentences
+  // and what is worked out from them.
+  const FROM_OCCS = new Set([...OCC_FIELDS, 'occurrences', 'save_count', 'first_saved', 'last_saved', 'saved_on']);
+  const infoOf = r => Object.fromEntries(Object.entries(r).filter(([k]) => !FROM_OCCS.has(k)));
+  const rowOf = (info, occs) => withOccurrences(Object.assign({}, info), occs.slice());
 
   // An old one-click record (schema <= 3) -> the item it describes.
   function itemOfOld(r) {
@@ -440,5 +450,5 @@
       res.found && res.uses ? partFields(res.uses[0]) : {});   // compounds: parts, and the meaning made of them
   }
 
-  g.LombSaved = { keyOf, pairName, plainVerb, piecesOf, fromOffline, fieldsOf, localMeaning, needsMeaning, withMeaning, hoverText, isLiteral, partsLine, partsFull, partFields, partsUpdate, meaningHtml, needsParts, fillParts, recheckCompounds, needsFill, nounFields, nounParts, nounHtml, articleOf, elWithF, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formName, formNoteHtml, formNoteBold };
+  g.LombSaved = { occId, infoOf, rowOf, keyOf, pairName, plainVerb, piecesOf, fromOffline, fieldsOf, localMeaning, needsMeaning, withMeaning, hoverText, isLiteral, partsLine, partsFull, partFields, partsUpdate, meaningHtml, needsParts, fillParts, recheckCompounds, needsFill, nounFields, nounParts, nounHtml, articleOf, elWithF, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formName, formNoteHtml, formNoteBold };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

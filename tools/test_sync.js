@@ -1,0 +1,195 @@
+// The same words on every computer: joining (extension/core/sync_join.js) and the rounds of syncing (core/sync.js), with made-up
+// words, storage and a drive in memory. Run: deno run --allow-read tools/test_sync.js
+await import('../extension/core/i18n.js'); await import('../extension/core/lemma_es.js'); await import('../extension/core/levels.js'); await import('../extension/core/saved.js');
+await import('../extension/core/my_level.js'); await import('../extension/core/suggest.js'); await import('../extension/core/heard.js'); await import('../extension/core/language_data.js');
+await import('../extension/core/sync_join.js'); await import('../extension/core/sync.js');
+const S = globalThis.LombSaved, J = globalThis.LombSyncJoin, Y = globalThis.LombSync, G = globalThis.LombSuggest;
+let ok = 0, bad = 0;
+const check = (what, yes, more) => { if (yes) ok++; else { bad++; console.log('FAIL', what, more === undefined ? '' : JSON.stringify(more).slice(0, 900)); } };
+const same = (a, b) => J.canon(a) === J.canon(b), copy = v => v === undefined ? v : JSON.parse(JSON.stringify(v));
+
+let clock = Date.parse('2026-01-10T10:00:00Z');
+const iso = () => new Date(clock).toISOString(), later = (ms = 60e3) => { clock += ms; };
+// The user's Google Drive. fail(op, n): called before every request, may throw.
+function cloud() {
+  const files = new Map(); let n = 0;
+  const me = { files, reads: 0, writes: 0, fail: () => {}, newest: null };
+  me.drive = {
+    list: async () => { me.fail('list'); return [...files].map(([id, f]) => ({ id, name: f.name })); },
+    read: async id => { me.fail('read'); me.reads++; return files.has(id) ? JSON.parse(files.get(id).text) : null; },
+    write: async (name, data) => { me.fail('write'); me.writes++; const id = 'f' + ++n; files.set(id, { name, text: JSON.stringify(data) }); me.fail('written'); return id; },
+    remove: async id => { me.fail('remove'); files.delete(id); },
+  };
+  return me;
+}
+// A computer: storage like chrome.storage.local, and Lomb on it.
+function computer(name, c) {
+  const data = {}; let kept = null, onWrite = null;
+  const pick = keys => Object.fromEntries((keys === null ? Object.keys(data) : [].concat(keys)).filter(k => k in data).map(k => [k, copy(data[k])]));
+  const store = { get: async keys => pick(keys),
+    set: async o => { for (const [k, v] of Object.entries(o)) { data[k] = copy(v); engine.saw(k, copy(v)); } if (onWrite) { const f = onWrite; onWrite = null; await f(); } },
+    remove: async keys => { for (const k of [].concat(keys)) if (k in data) { delete data[k]; engine.saw(k, undefined); } } };
+  const keep = { load: async () => copy(kept), save: async b => { kept = copy(b); }, clear: async () => { kept = null; } };
+  const make = () => Y.create({ store, keep, drive: c.drive, device: name, now: () => clock, settle: 1 });
+  let engine = make();
+  const me = { name, data, store,
+    get engine() { return engine; }, get book() { return kept; },
+    restart: () => { engine = make(); }, during: f => { onWrite = f; },
+    signIn: async () => { await engine.start(); await engine.round(null); }, sync: keys => engine.round(keys === undefined ? null : keys),
+    save: async (lang, text, line, more = {}) => {
+      const k = S.savedKey(lang, text);
+      await store.set({ [k]: S.upsertSaved(data[k], Object.assign({ text, words: [text], lang, phrase: false, meaning_lang: 'en', short_gloss: 'meaning of ' + text, gloss: 'meaning of ' + text }, more),
+        { t: iso(), vid: 'v1', content_id: 'youtube:v1', title: 'T', exp_id: name + '-1', vt: 1, cue_idx: 0, cue_text: line, source: 'overlay' }) });
+    },
+    del: async (lang, text) => { const k = S.savedKey(lang, text), was = copy(data[k]); await store.remove(k); return () => store.set({ [k]: was }); },
+    row: (lang, text) => data[S.savedKey(lang, text)],
+    lines: (lang, text) => ((data[S.savedKey(lang, text)] || {}).occurrences || []).map(o => o.cue_text).sort(),
+    know: (lang, word) => store.set({ known: Object.assign({}, data.known, { [lang + '|' + word]: { word, lang, at: iso(), level: '2.1', source: 'suggested', check: false } }) }),
+    unknow: (lang, word) => { const m = Object.assign({}, data.known); delete m[lang + '|' + word]; return store.set({ known: m }); },
+    watch: (id, vid, lang, minutes) => store.set({
+      ['x:2026-01-10:' + id]: { rec: 'exposure', exp_id: id, content_id: 'youtube:' + vid, vid, watched_on: '2026-01-10', t_start: iso(), t_end: iso(), audio_lang: lang, track_lang: lang, minutes, plays: [[0, minutes * 60, 1]], ranges: [[0, minutes * 60]] },
+      [`t:youtube:${vid}:${lang}:asr`]: { rec: 'track', content_id: 'youtube:' + vid, vid, lang, audio_lang: lang, kind: 'asr', fetched_at: iso(), n_cues: 2, cues: [[0, 2, 'uno ' + vid], [2, 4, 'dos ' + vid]] } }),
+    level: (lang, l) => store.set({ settings: Object.assign({ enabled: true, askLang: true, askLevel: true }, data.settings, { myLevel: Object.assign({}, (data.settings || {}).myLevel, { [lang]: l }), askLevel: false }) }),
+    lang: l => store.set({ settings: Object.assign({ enabled: true }, data.settings, { nativeLang: l, askLang: false }) }),
+    counts: () => G.counts(G.withOthers(data.suggestStats, data.suggestOthers)),
+  };
+  return me;
+}
+// What both must have in common.
+const common = m => { const out = {}; for (const [k, v] of Object.entries(m.data)) if (/^[xls]:/.test(k) || (k === 'known' || k === 'later') && Object.keys(v).length) out[k] = v; else if (k.startsWith('t:')) out[k] = v.cues;
+  out.settings = { nativeLang: (m.data.settings || {}).nativeLang, myLevel: (m.data.settings || {}).myLevel || {} }; out.counts = m.counts(); return out; };
+const equal = (what, a, b) => check(what, same(common(a), common(b)), [a, b].map(m => Object.keys(common(m))));
+
+for (const [lang, one, two, line] of [['de', 'Brücke', 'gehen', 'Die Brücke ist lang.'], ['es', 'puente', 'andar', 'El puente es largo.']]) {
+  const T = s => lang + ': ' + s, c = cloud(), a = computer('aaa', c), b = computer('bbb', c);
+  await a.lang('en'); await a.level(lang, '3'); await a.watch('a1', 'v1', lang, 5); await a.save(lang, one, line); later(); await a.know(lang, two);
+  await a.store.set({ suggestStats: G.countAnswer(G.addSeen(null, lang, { [two]: '2.1' }), lang, '2.1', 'known', 1) });
+  const before = copy(a.data);
+  await a.signIn();
+  check(T('the first sync changes nothing on the first computer'), same(before, a.data), a.data);
+  later(); await b.store.set({ settings: { enabled: true, nativeLang: 'es', askLang: true, askLevel: true, sidebar: false } }); await b.signIn();
+  equal(T('a new computer has the same'), a, b);
+  check(T('level and language came along and are not asked again'), b.data.settings.myLevel[lang] === '3' && b.data.settings.nativeLang === 'en' && !b.data.settings.askLang && !b.data.settings.askLevel, b.data.settings);
+  check(T('the sidebar setting stays on each computer'), b.data.settings.sidebar === false && !('sidebar' in a.data.settings));
+  check(T('counts: once'), b.counts()[lang]['2.1'].known === 1 && b.counts()[lang]['2.1'].shown === 1 && !b.data.suggestStats, b.counts());
+  // Test 1: both ways
+  later(); await b.save(lang, one, 'x2'); await b.sync(); await a.sync();
+  check(T('a change on the second shows up on the first'), same(a.lines(lang, one), [line, 'x2'].sort()) && a.row(lang, one).save_count === 2 && a.row(lang, one).last_saved === iso(), a.row(lang, one));
+  equal(T('both the same'), a, b);
+  // Test 5: ten times without a change
+  const still = [copy(a.data), copy(b.data)], writes = c.writes, reads = c.reads;
+  for (let i = 0; i < 10; i++) { later(); await a.sync(); await b.sync(); }
+  check(T('ten rounds without a change change nothing'), same(still, [a.data, b.data]) && c.writes === writes && c.reads - reads <= 1, [c.writes - writes, c.reads - reads]);
+  // Test 2: both offline, the same word
+  later(); await a.save(lang, 'neu', 'on a'); later(); await b.save(lang, 'neu', 'on b', { short_gloss: '', gloss: null });
+  await a.sync(); await b.sync(); await a.sync();
+  check(T('saved on both: one row, both sentences, with its meaning'), [a, b].every(m => same(m.lines(lang, 'neu'), ['on a', 'on b']) && m.row(lang, 'neu').short_gloss === 'meaning of neu'), a.row(lang, 'neu'));
+  equal(T('both the same after that'), a, b);
+  // Test 3: deleting while the other is offline, and Undo
+  later(); const undo = await a.del(lang, 'neu'); await a.sync(); later(); await b.sync();
+  check(T('deleted on both'), !a.row(lang, 'neu') && !b.row(lang, 'neu'));
+  for (let i = 0; i < 3; i++) { later(); await b.sync(); await a.sync(); }
+  check(T('it stays deleted'), !a.row(lang, 'neu') && !b.row(lang, 'neu'));
+  later(); await undo(); await a.sync(); await b.sync();
+  check(T('Undo brings it back on both'), same(a.lines(lang, 'neu'), ['on a', 'on b']) && same(b.lines(lang, 'neu'), ['on a', 'on b']), b.row(lang, 'neu'));
+  later(); await a.del(lang, 'neu'); later(); await b.save(lang, 'neu', 'saved again'); await a.sync(); await b.sync(); await a.sync();
+  check(T('deleted on one, saved again on the other: the new sentence stays'), same(a.lines(lang, 'neu'), ['saved again']) && same(b.lines(lang, 'neu'), ['saved again']), [a.lines(lang, 'neu'), b.lines(lang, 'neu')]);
+  // I know it, taken back
+  later(); await b.unknow(lang, two); await b.sync(); await a.sync();
+  check(T('a Known mark removed on one is removed on both'), !Object.keys(a.data.known).length && !Object.keys(b.data.known).length);
+  // Newest level
+  later(); await a.level(lang, '4'); later(); await b.level(lang, '5'); await a.sync(); await b.sync(); await a.sync();
+  check(T('the newest level'), a.data.settings.myLevel[lang] === '5' && b.data.settings.myLevel[lang] === '5');
+  // Counts: one part per computer
+  later(); await b.store.set({ suggestStats: G.countAnswer(b.data.suggestStats, lang, '2.1', 'saved', 1) }); await a.store.set({ suggestStats: G.countAnswer(a.data.suggestStats, lang, '2.1', 'known', 1) });
+  for (let i = 0; i < 4; i++) { later(); await a.sync(); await b.sync(); }
+  check(T('counts are added up, not doubled'), [a, b].every(m => m.counts()[lang]['2.1'].known === 2 && m.counts()[lang]['2.1'].saved === 1), [a.counts(), b.counts()]);
+  // The same video on both: two viewings, one track, uploaded once
+  later(); await a.watch('a2', 'v9', lang, 3); await b.watch('b2', 'v9', lang, 4); await a.sync(); await b.sync(); await a.sync();
+  const tracks = [...c.files.values()].filter(f => f.name.includes('.t.')).flatMap(f => Object.keys(JSON.parse(f.text).items)).filter(k => k.includes('v9'));
+  check(T('the same video on both: two viewings, its captions uploaded once'), Object.keys(a.data).filter(k => k.startsWith('x:')).length === 3 && tracks.length === 1, tracks);
+  equal(T('both the same with videos'), a, b);
+  // Test 8: remove a language, on every computer; the other language stays
+  const other = lang === 'de' ? 'es' : 'de';
+  await a.save(other, 'algo', 'otra'); await a.watch('a3', 'v3', other, 2); later(); await a.sync(); await b.sync(); later();
+  const plan = LombLanguageData.plan(copy(a.data), lang); await a.store.set(plan.update); await a.store.remove(plan.remove); await a.sync(); later(); await b.sync(); later(); await a.sync();
+  check(T('a removed language is gone on both, the other stays'), [a, b].every(m => !Object.keys(m.data).some(k => k.startsWith('s:' + lang)) && m.row(other, 'algo') && !(m.data.settings.myLevel || {})[lang] && !m.counts()[lang]
+    && Object.keys(m.data).filter(k => /^[xt]:/.test(k)).length === 2), [Object.keys(b.data), b.counts()]);
+  check(T('and its captions and lines are gone from the copy'), ![...c.files.values()].some(f => f.text.includes('uno v1') || f.text.includes(line)), [...c.files.values()].map(f => f.name));
+  // Sign out, delete words, sign in: the first sync only adds
+  later(); await a.del(other, 'algo'); await a.sync(); await b.engine.stop(); later(); await b.signIn(); await a.sync();
+  check(T('signed in again: a word this computer still has comes back, it is not deleted'), a.row(other, 'algo') || !b.row(other, 'algo'));
+}
+
+{ // The first sync never deletes, whatever the copy says.
+  const c = cloud(), a = computer('aaa', c), b = computer('bbb', c);
+  await a.save('de', 'Haus', 'Z1'); await a.save('de', 'Baum', 'Z1'); await b.save('de', 'Haus', 'Z2'); Object.assign(b.data, copy(Object.fromEntries(Object.entries(a.data).filter(([k]) => k.includes('baum')))));
+  await a.signIn(); later(); await a.del('de', 'Haus'); await a.del('de', 'Baum'); await a.sync(); later();
+  await b.signIn(); await a.sync();
+  check('first sync: deleted elsewhere, still here: stays, on both', [a, b].every(m => m.row('de', 'Baum') && same(m.lines('de', 'Haus'), ['Z2'])), [a.data, b.data]);
+}
+{ // Stopped at every possible request, on either side: nothing lost, nothing twice.
+  for (let stop = 1; stop < 40; stop++) {
+    const c = cloud(), a = computer('aaa', c), b = computer('bbb', c); let left = stop;
+    for (const w of ['eins', 'zwei', 'drei']) { await a.save('de', w, 'A ' + w); await b.save('de', w, 'B ' + w); }
+    await a.watch('a1', 'v1', 'de', 1); await b.watch('b1', 'v2', 'de', 1);
+    c.fail = () => { if (--left === 0) throw Object.assign(Error('offline'), { kind: 'offline' }); };
+    for (const m of [a, b, a, b]) { later(); try { if (!m.book) await m.signIn(); else await m.sync(); } catch (e) { if (e.kind !== 'offline') throw e; m.restart(); } }
+    c.fail = () => {}; later(); await a.sync(); await b.sync(); await a.sync();
+    const good = [a, b].every(m => ['eins', 'zwei', 'drei'].every(w => same(m.lines('de', w), ['A ' + w, 'B ' + w])) && Object.keys(m.data).filter(k => k.startsWith('x:')).length === 2);
+    check('internet lost at request ' + stop, good && same(common(a), common(b)), common(a));
+  }
+}
+{ // A page saves in the very moment another computer's change is written.
+  const c = cloud(), a = computer('aaa', c), b = computer('bbb', c);
+  await a.save('de', 'Haus', 'Z1'); await a.signIn(); await b.signIn(); later(); await a.save('de', 'Haus', 'Z2'); await a.know('de', 'gut'); await a.sync();
+  const old = copy(b.data[S.savedKey('de', 'Haus')]); later(10e3);
+  b.during(async () => { b.data[S.savedKey('de', 'Haus')] = old; await b.save('de', 'Haus', 'Z3'); });     // it had read the row before
+  await b.sync(); await b.sync(); await a.sync();
+  check('saved in the same moment: all three sentences on both', [a, b].every(m => same(m.lines('de', 'Haus'), ['Z1', 'Z2', 'Z3'])), [a.lines('de', 'Haus'), b.lines('de', 'Haus')]);
+  later(); await a.know('de', 'neu'); await a.sync(); later(10e3); const was = copy(b.data.known); await b.sync(); later(100); b.data.known = was; await b.know('de', 'alt'); later(5000);
+  await b.sync(['known']); await a.sync();
+  check('a list overwritten right after: nothing counts as deleted', [a, b].every(m => same(Object.keys(m.data.known).sort(), ['de|alt', 'de|gut', 'de|neu'])), [a.data.known, b.data.known]);
+}
+{ // Files are tidied up, and a third computer still gets everything.
+  const c = cloud(), a = computer('aaa', c), b = computer('bbb', c), d = computer('ddd', c);
+  await a.signIn(); await b.signIn();
+  for (let i = 0; i < 50; i++) { later(); await a.save('es', 'palabra' + i, 'L' + i); await a.sync(); if (i % 7 === 0) await b.sync(); }
+  await b.sync(); await d.signIn();
+  check('at most ' + Y.LIMIT + ' files with changes', c.files.size <= Y.LIMIT + 1, c.files.size);
+  check('after tidying up everybody has all 50', [a, b, d].every(m => Object.keys(m.data).filter(k => k.startsWith('s:')).length === 50));
+}
+{ // The copy was deleted; a newer Lomb; a change is not everything again.
+  const c = cloud(), a = computer('aaa', c), b = computer('bbb', c);
+  await a.save('de', 'Haus', 'Z1'); await a.signIn(); await b.signIn(); await b.save('de', 'Tür', 'Z2'); await b.sync(); later(30 * 60e3);
+  await a.engine.wipe(); let kind = null; try { await b.sync(); } catch (e) { kind = e.kind; }
+  check('the copy was deleted: noticed, the words stay', kind === 'gone' && b.row('de', 'Haus') && b.row('de', 'Tür') && !c.files.size, kind);
+  await a.engine.stop(); later(); await a.signIn(); c.files.set('n1', { name: 'lomb2.zzz.d.1.gz', text: '{}' }); const n = c.writes; await a.save('de', 'Dach', 'Z'); kind = null;
+  try { await a.sync(); } catch (e) { kind = e.kind; }
+  check('files of a newer Lomb: stops and writes nothing', kind === 'update' && c.writes === n, kind);
+  c.files.delete('n1'); c.files.set('n2', { name: 'lomb1.zzz.d.1.gz', text: JSON.stringify({ format: 1, items: { 's:de:x': { o: 5 }, 'x:1': 'no', 'x:2': [1, null], 'zz:1': [1, 2], 's:de:y': { o: { a: [5, { t: 'x' }] } }, 'known': [3, 4] } }) });
+  await a.sync(); check('nonsense in a file is ignored', !Object.keys(a.data).some(k => ['s:de:x', 'x:1', 'x:2', 'zz:1', 's:de:y'].includes(k)));
+  const text = [...c.files.values()].filter(f => f.name.includes('.aaa.')).pop().text; check('only the change is sent', text.includes('Dach') && !text.includes('Haus'), text);
+}
+{ // Chance: three computers do random things in random order. In the end all are the same, and no sentence is lost that nobody deleted.
+  let seed = +(globalThis.Deno.args[0] || 7); const rnd = n => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed >> 8) % n; };
+  for (let game = 0; game < 40; game++) {
+    const c = cloud(), all = ['aaa', 'bbb', 'ddd'].map(n => computer(n, c)), words = ['Haus', 'Tür', 'gehen', 'puente'], added = new Map(); let n = 0;
+    for (const m of all) { if (rnd(2)) { await m.save('de', words[rnd(4)], 'before ' + m.name); } }
+    const start = new Map(all.map(m => [m, copy(m.data)]));
+    for (const m of all) { later(); await m.signIn(); }
+    for (let i = 0; i < 40; i++) {
+      later(5000 + rnd(60) * 1000); const m = all[rnd(3)], w = words[rnd(4)], op = rnd(10);
+      if (op < 4) { const line = 'S' + n++; await m.save('de', w, line); added.set(line, w); }
+      else if (op === 4) { for (const l of m.lines('de', w)) added.delete(l); if (m.row('de', w)) await m.del('de', w); }
+      else if (op === 5) await m.know('de', w); else if (op === 6) await m.unknow('de', w); else if (op === 7) m.restart();
+      else { try { c.fail = () => { if (!rnd(12)) throw Object.assign(Error(), { kind: 'offline' }); }; await m.sync(); } catch (e) { if (e.kind !== 'offline') throw e; } finally { c.fail = () => {}; } }
+    }
+    for (let r = 0; r < 3; r++) for (const m of all) { later(); await m.sync(); }
+    const left = [...added].filter(([line, w]) => !all[0].lines('de', w).includes(line));
+    check('game ' + game + ': all the same', same(common(all[0]), common(all[1])) && same(common(all[0]), common(all[2])), Object.keys(Object.assign({}, ...all.map(m => m.data))).filter(k => !all.every(m => same(m.data[k], all[0].data[k]))).map(k => [k, all.map(m => [m.lines('de', k.slice(5)), m.book.items[k]])]));
+    check('game ' + game + ': no sentence lost', !left.length, left);
+  }
+}
+console.log(ok + ' passed, ' + bad + ' failed');
+if (bad) Deno.exit(1);

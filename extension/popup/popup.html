@@ -148,6 +148,9 @@
     <p class="info" data-i18n="flags.what"></p>
   </section>
 
+  <!-- The same words on every computer (since v0.54.0): the way to Settings on My Words. -->
+  <section class="sec" id="syncSec" hidden><button class="link" id="syncLink"></button></section>
+
   <!-- Stats are on the dashboard only (since v0.27.2). -->
   <div class="foot">
     <button class="primary" id="dash" data-i18n="pop.myWords"></button>
@@ -161,6 +164,7 @@
   <script src="../core/suggest.js"></script>
 <script src="../core/reports.js"></script>
 <script src="../core/flag_send.js"></script>     <!-- modeOf: Hunt / Standard / Chill -->
+  <script src="../core/google.js"></script>        <!-- only .ready: is signing in offered at all? -->
   <script src="popup.js"></script>
 </body>
 </html>

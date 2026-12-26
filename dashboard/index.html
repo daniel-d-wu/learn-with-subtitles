@@ -54,6 +54,8 @@
   <div id="pageSettings" hidden>
     <div class="set" id="levelRow" hidden><div><label for="myLevel" id="levelTitle"></label><p data-i18n="d.setLevel"></p><p id="levelInfo" hidden></p></div><select id="myLevel"></select></div>
     <div class="set"><div><label for="native" data-i18n="d.interface"></label><p data-i18n="d.setLang"></p></div><select id="native"></select></div>
+    <!-- The same words on every computer. Shown once the extension says that it can (message "sync"); its clicks are heard by dashboard_bridge.js. -->
+    <div class="set" id="syncRow" hidden><div><b data-i18n="sync.title"></b><p id="syncWhy"></p><p id="syncLine" role="status"></p><p id="syncCopy" hidden><span></span> <button type="button" class="linkbtn" data-sync="bringBack" data-i18n="sync.back"></button></p></div><div class="sync-btns" id="syncBtns"></div></div>
     <div class="set" id="csvRow" hidden><div><b data-i18n="d.setCsv"></b><p id="csvInfo"></p></div><button class="btn" id="csv" data-i18n="d.csv"></button></div>
     <div class="set" id="removeRow" hidden><div><b id="removeTitle"></b><p data-i18n="d.setRemove"></p></div><button type="button" class="btn" id="removeLang" hidden></button></div>
   </div>
@@ -266,7 +268,33 @@
     clearTimeout(sugTimer);
     if (V.tab === 'suggested') put3(); else sugTimer = setTimeout(() => { if (D && V.lang === lang) put3(); }, 50);
   }
+  // The same words on every computer: { on, email, state, last, busy, copies }, null until the extension offers it.
+  let synced = null, syncDrawn = '';
+  function ago(ms) {
+    const min = Math.max(0, Math.round((Date.now() - ms) / 60e3)), f = new Intl.RelativeTimeFormat(LombI18n.lang, { numeric: 'auto' });
+    return min < 1 ? f.format(0, 'second') : min < 60 ? f.format(-min, 'minute') : min < 1440 ? f.format(-Math.round(min / 60), 'hour') : f.format(-Math.round(min / 1440), 'day');
+  }
+  function showSync() {
+    $('syncRow').hidden = !synced;
+    if (!synced) return;
+    const s = synced, busy = s.busy && Date.now() - s.busy < 120e3, ask = s.state === 'signin' || s.state === 'scope';
+    $('syncWhy').textContent = s.on ? '' : t('sync.why');
+    $('syncWhy').hidden = s.on;
+    const line = s.on ? t('sync.who', { email: s.email }) + ' · ' + (busy ? t('sync.busy') : s.state === 'ok' ? (s.last ? t('sync.ok', { when: ago(s.last) }) : t('sync.busy'))
+      : t({ offline: 'sync.offline', signin: 'sync.again', scope: 'sync.scope', full: 'sync.full', update: 'sync.update' }[s.state] || 'sync.error'))
+      : s.state === 'gone' ? t('sync.gone') : s.state === 'deleted' ? t('sync.deleted') : '';
+    if ($('syncLine').textContent !== line) $('syncLine').textContent = line;
+    $('syncLine').hidden = !line;
+    const at = (s.copies || [])[0], button = (op, text, main) => `<button type="button" class="btn${main ? ' main' : ''}" data-sync="${op}">${esc(t(text))}</button>`;
+    $('syncCopy').hidden = !at;
+    $('syncCopy').querySelector('button').dataset.at = at || '';
+    if (at) $('syncCopy').querySelector('span').textContent = t('sync.copy', { date: new Date(at).toLocaleString(LombI18n.lang, { dateStyle: 'medium', timeStyle: 'short' }) });
+    const html = (!s.on || ask ? button('signIn', 'sync.signIn', true) : button('now', 'sync.now')) + (s.on ? button('signOut', 'sync.signOut') + button('delete', 'sync.delete') : '');
+    if (html !== syncDrawn) $('syncBtns').innerHTML = syncDrawn = html;                       // only when it changed: a click must find its button
+  }
+  setInterval(() => { if (V.view === 'settings') showSync(); }, 30e3);
   function showSettings() {
+    showSync();
     $('csvRow').hidden = !D;
     $('removeRow').hidden = $('removeLang').hidden;
     if (!D) return;
@@ -1371,6 +1399,12 @@
       const level = e.data.settings.myLevel;                                                                // missing: before v0.23
       if (level && JSON.stringify(LombMyLevel.clean(level)) !== JSON.stringify(myLevel)) setMyLevel(level);
       if (e.data.settings.nativeLang !== LombI18n.lang) setLang(e.data.settings.nativeLang);
+    }
+    if (e.data.__lomb === 'sync') { synced = e.data.sync; showSync(); return; }
+    if (e.data.__lomb === 'syncDone') {
+      const { op, ok, kind } = e.data, say = !ok ? (kind === 'cancelled' ? '' : { scope: 'sync.scope', offline: 'sync.offline', full: 'sync.full' }[kind] || 'sync.failed') : { signOut: 'sync.signedOut', delete: 'sync.deleted', bringBack: 'sync.backDone' }[op];
+      if (say) toast(t(say));
+      return;
     }
     if (e.data.__lomb === 'languageRemoveChanged') { toast(t('d.removeChanged')); return; }
     if (e.data.__lomb === 'languageRemoveError') { toast(t('d.removeError')); return; }

@@ -9,7 +9,7 @@
 //   later   { "de|brücke": { at, level } }                                          "Not now": hidden for 7 days from `at`
 //   suggestStats { seen: { de: { "brücke": "2.1" } }, answers: { de: { "2.1": { known, saved, later } } } }
 //            seen = words really displayed on My Words at least once, with their step (shown per step = how many of them have it)
-//   sugCleared { de: "2026-12-26T…" }  "Clear all suggestions" (since v0.55.0): only videos started after it give suggestions
+//   sugCleared { de: "2026-12-26T…" }  "Clear all suggestions" (since v0.55.2): only videos started after it give suggestions
 //   level is the step ("3.1"). Before v0.30.0 it was "B1.1" …: migrateLevels() changes those once.
 (function (g) {
   'use strict';

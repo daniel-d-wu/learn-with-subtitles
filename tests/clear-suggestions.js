@@ -1,4 +1,4 @@
-// "Clear all suggestions" on My Words (since v0.55.0), German and Spanish.
+// "Clear all suggestions" on My Words (since v0.55.2), German and Spanish.
 import { sleep } from "./chrome.js";
 export default async function clearSuggestions(
   { c, pop, tab, check, until, store, setSettings, playToEnd },

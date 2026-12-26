@@ -9,7 +9,7 @@
 (function (g) {
   'use strict';
   const ENTRIES = [
-    { id: 'clear-suggestions', since: '0.55.0', langs: ['de', 'es'], text: {
+    { id: 'clear-suggestions', since: '0.55.2', langs: ['de', 'es'], text: {
       en: 'Too many suggested words? In My Words, you can now clear all suggestions and start fresh.',
       de: 'Zu viele vorgeschlagene Wörter? In Meine Wörter kannst du jetzt alle Vorschläge löschen.',
       es: '¿Demasiadas palabras sugeridas? En Mis palabras ya puedes borrar todas las sugerencias.' } },

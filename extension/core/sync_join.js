@@ -233,15 +233,16 @@
     delete book.first;
   }
 
-  // A page wrote `theirs` while this computer wrote `mine`, both starting from `before`: what the page added is added to mine.
+  // A page wrote `theirs` while this computer wrote `mine` (undefined: deleted it), both starting from `before`: what the page added is
+  // added to mine. What `before` had and mine has not was deleted, and stays so.
   function rejoin(storageKey, before, mine, theirs) {
     if (!theirs) return mine;
-    if (!mine) return isRow(storageKey) ? theirs : mine;
     if (isRow(storageKey)) {
-      const had = before ? split(before).occ : new Map(), a = split(mine), b = split(theirs), n = a.occ.size;
+      const had = before ? split(before).occ : new Map(), b = split(theirs), a = mine ? split(mine) : { info: b.info, occ: new Map() }, n = a.occ.size;
       for (const [id, o] of b.occ) if (!had.has(id) && !a.occ.has(id)) a.occ.set(id, o);
       return a.occ.size === n ? mine : S.rowOf(a.info, [...a.occ.values()]);
     }
+    if (!mine && !MAPS.includes(storageKey)) return canon(theirs) === canon(before) ? mine : theirs;       // changed after it was deleted
     if (!MAPS.includes(storageKey)) return mine;
     const out = Object.assign({}, mine);
     for (const k of Object.keys(theirs)) if (canon(theirs[k]) !== canon((before || {})[k])) out[k] = theirs[k];

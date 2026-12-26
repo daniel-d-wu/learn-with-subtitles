@@ -24,17 +24,18 @@ function cloud() {
 }
 // A computer: storage like chrome.storage.local, and Lomb on it.
 function computer(name, c) {
-  const data = {}; let kept = null, onWrite = null;
+  const data = {}; let kept = null, onWrite = null, onBefore = null;
+  const first = async (op, keys) => { if (onBefore && onBefore.op === op && keys.includes(onBefore.key)) { const f = onBefore.f; onBefore = null; await f(); } };
   const pick = keys => Object.fromEntries((keys === null ? Object.keys(data) : [].concat(keys)).filter(k => k in data).map(k => [k, copy(data[k])]));
   const store = { get: async keys => pick(keys),
-    set: async o => { for (const [k, v] of Object.entries(o)) { data[k] = copy(v); engine.saw(k, copy(v)); } if (onWrite) { const f = onWrite; onWrite = null; await f(); } },
-    remove: async keys => { for (const k of [].concat(keys)) if (k in data) { delete data[k]; engine.saw(k, undefined); } } };
+    set: async o => { await first('set', Object.keys(o)); for (const [k, v] of Object.entries(o)) { data[k] = copy(v); engine.saw(k, copy(v)); } if (onWrite) { const f = onWrite; onWrite = null; await f(); } },
+    remove: async keys => { await first('remove', [].concat(keys)); for (const k of [].concat(keys)) if (k in data) { delete data[k]; engine.saw(k, undefined); } } };
   const keep = { load: async () => copy(kept), save: async b => { kept = copy(b); }, clear: async () => { kept = null; } };
   const make = () => Y.create({ store, keep, drive: c.drive, device: name, now: () => clock, settle: 1 });
   let engine = make();
   const me = { name, data, store,
     get engine() { return engine; }, get book() { return kept; },
-    restart: () => { engine = make(); }, during: f => { onWrite = f; },
+    restart: () => { engine = make(); }, during: f => { onWrite = f; }, justBefore: (op, key, f) => { onBefore = { op, key, f }; },
     signIn: async () => { await engine.start(); await engine.round(null); }, sync: keys => engine.round(keys === undefined ? null : keys),
     save: async (lang, text, line, more = {}) => {
       const k = S.savedKey(lang, text);
@@ -151,6 +152,25 @@ for (const [lang, one, two, line] of [['de', 'Brücke', 'gehen', 'Die Brücke is
   await b.sync(['known']); await a.sync();
   check('a list overwritten right after: nothing counts as deleted', [a, b].every(m => same(Object.keys(m.data.known).sort(), ['de|alt', 'de|gut', 'de|neu'])), [a.data.known, b.data.known]);
 }
+for (const [lang, word] of [['de', 'Brücke'], ['es', 'puente']]) { // … or in the moment just before it (found by the Quality Engineer).
+  const key = S.savedKey(lang, word), settled = async (a, b) => { for (let i = 0; i < 3; i++) { later(); await b.sync(); later(); await a.sync(); } };
+  const two = async () => { const c = cloud(), a = computer('aaa', c), b = computer('bbb', c); await a.save(lang, word, 'Z1'); await a.signIn(); later(); await b.signIn(); later(); return [a, b]; };
+  { const [a, b] = await two(); await a.del(lang, word); await a.sync(); later();
+    b.justBefore('remove', key, () => b.save(lang, word, 'Z2')); await b.sync(); await settled(a, b);
+    check(lang + ': saved just before another computer\'s deletion: only the new sentence, on both', [a, b].every(m => same(m.lines(lang, word), ['Z2'])), [a.lines(lang, word), b.lines(lang, word)]); }
+  { const [a, b] = await two(); await a.del(lang, word); await a.sync(); later(); const was = copy(b.data[key]);
+    b.justBefore('remove', key, async () => { await b.store.remove(key); await b.store.set({ [key]: was }); }); await b.sync(); await settled(a, b);
+    check(lang + ': the same row written again adds nothing: it stays deleted', [a, b].every(m => !m.row(lang, word)), [a.lines(lang, word), b.lines(lang, word)]); }
+  { const [a, b] = await two(); await a.save(lang, word, 'Z2'); await a.sync(); later();
+    b.justBefore('set', key, () => b.save(lang, word, 'Z3')); await b.sync(); await settled(a, b);
+    check(lang + ': saved just before another computer\'s sentence is written: all three, on both', [a, b].every(m => same(m.lines(lang, word), ['Z1', 'Z2', 'Z3'])), [a.lines(lang, word), b.lines(lang, word)]); }
+  { const [a, b] = await two(); await a.del(lang, word); later(); await a.save(lang, word, 'Z2'); await a.sync(); later();
+    b.justBefore('set', key, () => b.save(lang, word, 'Z3')); await b.sync(); await settled(a, b);
+    check(lang + ': the deleted sentence does not come back with the new one', [a, b].every(m => same(m.lines(lang, word), ['Z2', 'Z3'])), [a.lines(lang, word), b.lines(lang, word)]); }
+  { const [a, b] = await two(); await a.know(lang, 'x1'); await a.sync(); later(); await b.know(lang, 'x0'); await b.sync(); later(); await a.unknow(lang, 'x1'); await a.sync(); later();
+    b.justBefore('set', 'known', () => b.know(lang, 'x2')); await b.sync(); await settled(a, b);
+    check(lang + ': a Known mark set in that moment stays', [a, b].every(m => Object.keys(m.data.known).includes(lang + '|x2')), [a.data.known, b.data.known]); }
+}
 { // Files are tidied up, and a third computer still gets everything.
   const c = cloud(), a = computer('aaa', c), b = computer('bbb', c), d = computer('ddd', c);
   await a.signIn(); await b.signIn();
@@ -183,7 +203,8 @@ for (const [lang, one, two, line] of [['de', 'Brücke', 'gehen', 'Die Brücke is
       if (op < 4) { const line = 'S' + n++; await m.save('de', w, line); added.set(line, w); }
       else if (op === 4) { for (const l of m.lines('de', w)) added.delete(l); if (m.row('de', w)) await m.del('de', w); }
       else if (op === 5) await m.know('de', w); else if (op === 6) await m.unknow('de', w); else if (op === 7) m.restart();
-      else { try { c.fail = () => { if (!rnd(12)) throw Object.assign(Error(), { kind: 'offline' }); }; await m.sync(); } catch (e) { if (e.kind !== 'offline') throw e; } finally { c.fail = () => {}; } }
+      else { if (!rnd(3)) { const line = 'S' + n++, k = S.savedKey('de', w), at = ['set', 'remove'][rnd(2)]; m.justBefore(at, k, async () => { await m.save('de', w, line); added.set(line, w); }); }
+        try { c.fail = () => { if (!rnd(12)) throw Object.assign(Error(), { kind: 'offline' }); }; await m.sync(); } catch (e) { if (e.kind !== 'offline') throw e; } finally { c.fail = () => {}; m.justBefore(); } }
     }
     for (let r = 0; r < 3; r++) for (const m of all) { later(); await m.sync(); }
     const left = [...added].filter(([line, w]) => !all[0].lines('de', w).includes(line));

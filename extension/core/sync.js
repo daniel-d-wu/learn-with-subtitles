@@ -27,8 +27,9 @@
   function create({ store, keep, drive, device, now = Date.now, came = () => {}, settle = 60 }) {
     let book = null, watching = null, line = Promise.resolve(), halt = false, busy = null;
     const applied = new Map(), changed = new Map();             // item key -> { t, value } that came · storage key -> when it last changed
+    // watching: storage key -> all its values since storage was last read, in order
     // One change of the book at a time. halt: the user signs out while a round is running.
-    const one = fn => { const p = line.then(() => { if (halt) throw fail('off'); return fn(); }); line = p.catch(() => {}); return p; };
+    const one = fn => { const p = line.then(() => { if (halt) throw fail('off'); return fn(); }), done = () => { watching = null; }; line = p.then(done, done); return p; };
     const open = async () => book || (book = await keep.load() || null);
     const save = () => keep.save(book);
     const start = async () => { book = { format: FORMAT, device, first: true, items: {}, seen: {}, own: [] }; applied.clear(); await save(); };
@@ -40,29 +41,38 @@
     };
     const waiting = () => Object.keys(book.items).filter(k => book.items[k].u);
 
+    // Writes what came from other computers. before: what storage had when it was read. A page may have saved something since then, just
+    // before this write (which then wrote over it) or right after it (writing over this): nothing of it may get lost. Chrome reports all
+    // changes in their order, so once this write has been reported, everything before it has been too.
     async function write(patch, before) {
-      watching = new Map();
+      const now = new Map([...Object.entries(patch.set), ...patch.remove.map(k => [k, undefined])]);
       if (Object.keys(patch.set).length) await store.set(patch.set);
       if (patch.remove.length) await store.remove(patch.remove);
-      // A page may have saved something in the same moment, starting from what was there before: nothing of it may get lost.
-      if (settle) await sleep(settle);
-      const seen = watching, again = {};
-      watching = null;
-      for (const [k, theirs] of seen) {
-        const mine = patch.set[k];
-        if (!mine || !theirs || J.canon(mine) === J.canon(theirs)) continue;
-        const both = J.rejoin(k, before[k], mine, theirs);
-        if (J.canon(both) !== J.canon(theirs)) again[k] = both;
+      const values = k => watching && watching.get(k) || [], same = (a, b) => J.canon(a) === J.canon(b);
+      for (let n = 0; settle && n < 5; n++) {
+        for (let i = 0; i < 16; i++) { await sleep(settle); if ([...now].every(([k, v]) => values(k).some(x => same(x, v)))) break; }
+        const again = {};
+        for (const [k, mine] of now) {
+          const seen = values(k), from = seen.findLastIndex(x => same(x, before[k]));      // up to there: known when it was read
+          let both = mine;
+          for (const theirs of seen.slice(from + 1)) if (theirs && !same(theirs, both)) both = J.rejoin(k, before[k], both, theirs);
+          const last = seen.length ? seen[seen.length - 1] : mine;
+          if (both !== undefined && !same(both, last)) again[k] = both;
+        }
+        if (!Object.keys(again).length) return;
+        for (const [k, v] of Object.entries(again)) now.set(k, v);
+        await store.set(again);
       }
-      if (Object.keys(again).length) await store.set(again);
     }
     // Reads the storage keys (null: all) and notes in the book what changed on this computer.
     async function look(keys) {
-      const all = await store.get(keys), t = now();
+      watching = new Map();                          // from before reading: what a page saves from now on is noticed
+      let all = await store.get(keys);
+      const t = now();
       for (const [k, a] of applied) if (t - a.t > 60e3) applied.delete(k);
       const back = J.note(book, all, keys, { device, now: t, when: k => changed.get(k), applied });
       for (const k of keys || [...changed.keys()]) changed.delete(k);
-      if (back.length) await write(J.patchOf(new Map(back), all, device), all);
+      if (back.length) { await write(J.patchOf(new Map(back), all, device), all); watching = new Map(); all = await store.get(keys); }
       return all;
     }
     // Joins items of other computers into the book and into storage.
@@ -176,7 +186,7 @@
       throw fail('error');
     }
     // storage.onChanged, for every key that is synced.
-    const saw = (k, value) => { changed.set(k, now()); if (watching) watching.set(k, value); };
+    const saw = (k, value) => { changed.set(k, now()); if (watching) watching.set(k, [...(watching.get(k) || []), value]); };
     return { start, stop, round, notice, wipe, saw, open };
   }
 

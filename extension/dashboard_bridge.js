@@ -11,6 +11,11 @@
 (() => {
   // The example words (index.html?example, since v0.36.0) have nothing to do with the user's data: nothing is read, sent or filled in.
   if (new URLSearchParams(location.search).has('example')) return;
+  // Lomb was updated or reloaded: background.js puts a new copy into this open tab, and the old one, which has lost its connection,
+  // keeps quiet. Never two that work: a tab that was just loading can get the script twice.
+  const connected = () => { try { return !!chrome.runtime.id; } catch { return false; } };
+  if (globalThis.lombBridge && globalThis.lombBridge()) return;
+  globalThis.lombBridge = connected;
   const KEEP = ['x:', 't:', 'l:', 's:'];
   const post = msg => window.postMessage(msg, location.origin);
   let asked = false;
@@ -75,7 +80,7 @@
   // command can authorize it. Chrome's confirmation runs in the isolated world.
   document.addEventListener('click', e => {
     const button = document.getElementById('removeLang');
-    if (!e.isTrusted || !button || e.target !== button || button.hidden || button.disabled ||
+    if (!connected() || !e.isTrusted || !button || e.target !== button || button.hidden || button.disabled ||
         window !== window.top || document.getElementById('app')?.hidden) return;
     const lang = document.getElementById('lang')?.value;
     if (!lang || button.dataset.lang !== lang) return;
@@ -277,7 +282,7 @@
   }
 
   window.addEventListener('message', e => {
-    if (e.source !== window || !e.data) return;
+    if (e.source !== window || !e.data || !connected()) return;
     const m = e.data;
     if (m.__lomb === 'exam') { exam(m); return; }
     if (m.__lomb === 'exams') { exams(m); return; }

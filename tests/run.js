@@ -18,6 +18,7 @@ import legacy from "./legacy-example.js";
 import subtitles from "./subtitles.js";
 import translate, { withTranslator } from "./translate.js";
 import news, { withOldVersion } from "./news.js";
+import flagFirstClick from "./flag-first-click.js";
 import flags, { withInbox } from "./flag-inbox.js";
 const areas = { reports, modes, dashboard, languages };
 try {
@@ -44,6 +45,7 @@ areas.preps = preps;
 areas.subtitles = subtitles;
 areas.translate = translate;
 areas.news = news;
+areas.firstclick = flagFirstClick;
 const failures = [];
 if (Deno.args.length && !Object.hasOwn(areas, Deno.args[0])) {
   throw Error("Choose " + Object.keys(areas).join(", "));

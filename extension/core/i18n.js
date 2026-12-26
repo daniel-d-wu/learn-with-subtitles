@@ -429,6 +429,7 @@
     'd.tabWords': ['All words', 'Alle Wörter', 'Todas las palabras'],
     'd.tabSaved': ['Saved words', 'Gespeicherte Wörter', 'Palabras guardadas'],
     'd.tabSuggested': ['Suggested words', 'Vorgeschlagene Wörter', 'Palabras sugeridas'],
+    'd.repRemoveError': ['Could not remove the report. Try again.', 'Die Meldung konnte nicht entfernt werden. Versuche es erneut.', 'No se pudo eliminar el informe. Inténtalo de nuevo.'],
     'd.repRemoved': ['Report on “{text}” removed', 'Meldung zu „{text}“ entfernt', 'Informe sobre «{text}» eliminado'],
     'd.repAsk': ['What is wrong with “{text}”?', 'Was stimmt mit „{text}“ nicht?', '¿Qué está mal con «{text}»?'],
     'd.repNoteHint': ['Note (optional)', 'Notiz (optional)', 'Nota (opcional)'],

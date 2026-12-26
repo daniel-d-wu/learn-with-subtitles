@@ -251,6 +251,7 @@
       if (!clause) return null;
       const { at, first, last, words, tokens } = clause;
       const particle = words[last];
+      if (tokens[last][0] !== particle && line !== line.toUpperCase()) return null;                      // "auf den Weg": the noun
       // "von oben aus", "vom Geschmack her", "auf und ab", "hin und her": the word belongs there, not to the verb.
       if (/^(von|vom)$/.test(words[last - 2]) && last - 2 > first || words[last + 1] === 'und' && /^(her|ab|zu|wieder)$/.test(words[last + 2]) && /^(hin|auf|ab)$/.test(particle)) return null;
       if (continues && last === words.length - 1 && AMBIGUOUS_END.has(particle)) return null;

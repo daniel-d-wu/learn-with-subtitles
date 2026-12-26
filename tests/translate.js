@@ -114,7 +114,7 @@ export default async function translate(
       parts > 1 && rows.length === sound + 1 &&
         rows.every((r, i) => r[1] === (i !== sound)),
     );
-    const whole = rows.slice(0, parts).map((r) => r[0]).join(" ");
+
     const press = (i) =>
       y.ev(`document.querySelectorAll('.lomb-tr-btn')[${i}].click()`);
     const shown = () =>
@@ -129,7 +129,9 @@ export default async function translate(
     await sleep(300);
     check(name + "nothing is sent before a click", !inbox.asked.length);
 
-    // The long sentence, from its first row.
+    // Playback has moved on. Each earlier row still owns its translation.
+    await y.ev("document.querySelector('video').currentTime=8");
+    await until(y, "document.querySelector('video').currentTime>=7.9");
     inbox.wait = 500;
     await press(0);
     check(
@@ -138,19 +140,17 @@ export default async function translate(
     );
     await settled(1);
     check(
-      name + "only the languages and the whole sentence are sent " +
+      name + "only the languages and the clicked row are sent " +
         JSON.stringify(inbox.asked),
       inbox.asked.length === 1 &&
         JSON.stringify(Object.entries(inbox.asked[0]).sort()) ===
-          JSON.stringify([["from", lang], ["text", whole], ["to", native]]),
+          JSON.stringify([["from", lang], ["text", rows[0][0]], ["to", native]]),
     );
     check(
-      name + "shown once, as plain text, under the last row " + await shown(),
+      name + "shown once, as plain text, under the clicked row " + await shown(),
       await shown() === '["Answer 1 <b>& more</b>"]' &&
         await y.ev(
-          `document.querySelector('.lomb-tr').previousElementSibling===document.querySelectorAll('.lomb-row')[${
-            parts - 1
-          }]&&!document.querySelector('.lomb-tr b')`,
+          `document.querySelector('.lomb-tr').previousElementSibling===document.querySelectorAll('.lomb-row')[0]&&!document.querySelector('.lomb-tr b')`,
         ),
     );
     check(
@@ -159,7 +159,7 @@ export default async function translate(
         "/Answer/.test(document.querySelector('#movie_player').textContent)",
       )),
     );
-    await press(1);
+    await press(0);
     const hidden = await shown();
     await press(0);
     check(
@@ -223,13 +223,18 @@ export default async function translate(
     );
     check(
       name + "the clicks did not move the video",
-      await y.ev("document.querySelector('video').currentTime<0.5"),
+      await y.ev("document.querySelector('video').currentTime===8"),
     );
+    await press(1);
+    await settled(5);
+    check(name + "second part has a separate request and result",
+      inbox.asked[5]?.text === rows[1][0] &&
+      await y.ev("[...document.querySelectorAll('.lomb-row')].slice(0,2).every((r,i)=>r.nextElementSibling.textContent.startsWith('Answer '+(i?6:1)+' '))"));
     check(name + "nothing else is stored", before === await everything());
   }
   focus(pop);
   const count = await store(pop, "translateCount");
-  check("16 counted today: " + JSON.stringify(count), count.n === 16);
+  check("20 counted today: " + JSON.stringify(count), count.n === 20);
   await setSettings(pop, { nativeLang: "de" });
   const own = await tab("https://www.youtube.com/watch?v=delongown");
   await until(own, "document.querySelectorAll('.lomb-row').length>5");

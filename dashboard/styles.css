@@ -45,7 +45,6 @@ body { margin: 0; background: var(--bg); color: var(--ink);
 .set > div { flex: 1 1 300px; } .set label, .set b { font-weight: 600; } .set p { margin: 2px 0 0; color: var(--muted); } .set select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
 /* "Show": the looks of Hunt mode, in the words and in the sentences */
 .mk-lv { background: rgba(255, 204, 0, .38); border-radius: 3px; padding: 0 2px; margin: 0 -2px; }
-.mk-v { text-decoration: underline 2px; text-underline-offset: 3px; }
 .lomb-c-m { color: var(--g-m); } .lomb-c-f { color: var(--g-f); } .lomb-c-n { color: var(--g-n); }
 h1 { margin: 0; font-size: 26px; line-height: 1.25; letter-spacing: -0.01em; }
 .page-head p { margin: 4px 0 0; color: var(--muted); }

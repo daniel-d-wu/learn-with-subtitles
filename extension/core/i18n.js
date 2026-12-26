@@ -67,7 +67,6 @@
     // My Words: the row "Show" (since v0.46.0)
     'show': ['Show', 'Anzeigen', 'Mostrar'],
     'show.level': ['My level', 'Meine Stufe', 'Mi nivel'],
-    'show.verb': ['Verbs', 'Verben', 'Verbos'],
     // My Words: the filter Grammar (since v0.48.0)
     'pat.r': ['Reflexive verbs', 'Reflexive Verben', 'Verbos reflexivos'],
     'pat.s': ['Split verbs', 'Trennbare Verben', 'Verbos separables'],
@@ -349,8 +348,8 @@
       'Pausa automática después de cada línea (Q). Teclas: A anterior · S repetir · D siguiente'],
     'side.exprFail': ['Expression list unavailable', 'Liste der Wendungen nicht verfügbar', 'Lista de expresiones no disponible'],
     'side.retry': ['Retry', 'Erneut versuchen', 'Reintentar'],
-    'side.translate': ['Translate this sentence. Only this sentence is sent, and it isn\'t stored.', 'Diesen Satz übersetzen. Nur dieser Satz wird gesendet, und er wird nicht gespeichert.',
-      'Traducir esta frase. Solo se envía esta frase, y no se guarda.'],
+    'side.translate': ['Translate this line. Only this line is sent, and it isn\'t stored.', 'Diese Zeile übersetzen. Nur diese Zeile wird gesendet, und sie wird nicht gespeichert.',
+      'Traducir esta línea. Solo se envía esta línea, y no se guarda.'],
     'side.noTranslation': ['No translation right now', 'Gerade keine Übersetzung möglich', 'Ahora mismo no hay traducción'],
     'side.tryAgain': ['Try again', 'Noch einmal versuchen', 'Volver a intentarlo'],
     'side.google': ['Open in Google Translate', 'In Google Übersetzer öffnen', 'Abrir en el Traductor de Google'],
@@ -430,6 +429,7 @@
     'd.tabWords': ['All words', 'Alle Wörter', 'Todas las palabras'],
     'd.tabSaved': ['Saved words', 'Gespeicherte Wörter', 'Palabras guardadas'],
     'd.tabSuggested': ['Suggested words', 'Vorgeschlagene Wörter', 'Palabras sugeridas'],
+    'd.repRemoveError': ['Could not remove the report. Try again.', 'Die Meldung konnte nicht entfernt werden. Versuche es erneut.', 'No se pudo eliminar el informe. Inténtalo de nuevo.'],
     'd.repRemoved': ['Report on “{text}” removed', 'Meldung zu „{text}“ entfernt', 'Informe sobre «{text}» eliminado'],
     'd.repAsk': ['What is wrong with “{text}”?', 'Was stimmt mit „{text}“ nicht?', '¿Qué está mal con «{text}»?'],
     'd.repNoteHint': ['Note (optional)', 'Notiz (optional)', 'Nota (opcional)'],

@@ -304,6 +304,24 @@ export default async function flags(
   check("a late second answer makes no second flag and keeps the note being written", (await flagsOf()).length === 1 && await d.ev("document.getElementById('repNote').value==='half a note'"));
   await d.ev("document.getElementById('repOff').click()");
   await until(d, `!${FLAG}.classList.contains('on')`);
+  // Hold a second flag across the first flag's failure timeout.
+  await d.ev(`window.postMessage=function(m,o){if(m&&m.__lomb==='report')return;return window.real.call(window,m,o)}`);
+  await clickFlag();
+  await sleep(7000);
+  const second = await d.ev(`(()=>{
+    const other=[...document.querySelectorAll('#tbl tbody .flag')].find(b=>b!==${FLAG});
+    window.secondClicks=0;
+    other.addEventListener('click',e=>{e.stopPropagation();window.secondClicks++},{once:true});
+    other.scrollIntoView({block:'center'});
+    const r=other.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]
+  })()`);
+  for (const type of ["mousePressed","mouseReleased"]) {
+    await c.send("Input.dispatchMouseEvent",{type,x:second[0],y:second[1],button:"left",clickCount:1},d.sessionId);
+    if(type==="mousePressed") await sleep(1100);
+  }
+  check("retry timeout preserves a second flag click", await d.ev("window.secondClicks===1"));
+  await d.ev("window.postMessage=window.real");
+  await sleep(300);
   // Drop the first message in each direction of the toggle, without a refresh or second click.
   await d.ev(`window.dropped={};window.postMessage=function(m,o){
     if(m && ['report','reportRemove'].includes(m.__lomb) && !dropped[m.__lomb]){

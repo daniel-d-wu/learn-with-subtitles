@@ -108,8 +108,7 @@ async function openTranslator() {
   await opening;
 }
 const meanings = LombMeanings.create({ dict, translate });
-// Suggested words of one video (spec chill-mode-and-suggested-words): its viewings and tracks, the saved, known and
-// "Not now" words, and the user's level, all from storage.
+// How many suggested words one video has. Which ones they are depends on everything heard (core/suggest.js), all from storage.
 async function suggestCount(content_id, lang) {
   const [all, list] = await Promise.all([chrome.storage.local.get(null), levelsFor(lang)]);
   if (!list) return 0;
@@ -117,13 +116,14 @@ async function suggestCount(content_id, lang) {
   const exps = [], tracks = {}, saved = [];
   for (const v of Object.values(all)) {
     if (!v || typeof v !== 'object') continue;
-    if (v.rec === 'exposure' && v.content_id === content_id) exps.push(v);
-    else if (v.rec === 'track' && v.content_id === content_id) (tracks[content_id] = tracks[content_id] || []).push(v);
+    if (v.rec === 'exposure') exps.push(v);
+    else if (v.rec === 'track') (tracks[v.content_id] = tracks[v.content_id] || []).push(v);
     else if (v.rec === 'saved') saved.push(v);
   }
   const vids = LombSuggest.forVideos({ exps, tracks, listFor: l => l === lang ? list : null, levelFor: LombMyLevel.myLevelFor,
     saved, known: all.known, later: all.later, cleared: all.sugCleared, now: Date.now() });
-  return vids.reduce((n, v) => n + Math.min(v.words.length, LombSuggest.SHOW), 0);     // as many as My Words shows at first
+  const v = vids.find(x => x.content_id === content_id);
+  return v ? v.first : 0;                    // as many as My Words shows at first
 }
 
 // Records from before v0.30.0 have levels (A1 … C1.3): once to steps (core/suggest.js). The words are looked up in the lists again.

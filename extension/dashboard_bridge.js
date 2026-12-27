@@ -32,7 +32,7 @@
     const records = Object.entries(all).filter(([k]) => KEEP.some(p => k.startsWith(p))).map(([, v]) => v);
     const suggest = { known: all.known || {}, later: all.later || {}, cleared: all.sugCleared || {}, canClear: true, stats: LombSuggest.withOthers(all.suggestStats, all.suggestOthers) };
     const reports = { map: all.reports || {} };
-    post({ __lomb: 'data', copy, records, canEdit: true, canRemoveLanguage: true, canAnswer: true, canReport: true, hasExam: true, reports, suggest, settings: shared(all.settings), translator: translatorOf(all.mt, native) });
+    post({ __lomb: 'data', copy, records, canEdit: true, subLevels: true, canRemoveLanguage: true, canAnswer: true, canReport: true, hasExam: true, reports, suggest, settings: shared(all.settings), translator: translatorOf(all.mt, native) });
   }
   // Chrome's translator for the user's language: "missing" = not downloaded yet (the popup does that).
   const translatorOf = (mt, native) => mt && (mt.none || mt[native]) ? 'ready' : 'missing';

@@ -59,8 +59,8 @@ export default async function languages(
     await ev("document.querySelector('#tbl .lomb-lv')?.innerText"),
   );
   assert.match(
-    await ev("document.querySelector('#myLevel').selectedOptions[0].text"),
-    /3 · Follow everyday conversations — Conversational/,
+    await ev("document.querySelector('#myLevel .on').textContent"),
+    /^Follow everyday conversations3 Conversational3\.1More common words3\.2Less common words/,
   );
   assert.match(
     await ev("document.querySelector('#tbl .lomb-lv').innerText"),
@@ -82,9 +82,9 @@ export default async function languages(
   await sleep(800);
   assert.match(
     await pop.ev(
-      "document.querySelector('#optLevel option[value=\"3\"]').textContent",
+      "(o=>o.parentNode.label+'|'+o.textContent)(document.querySelector('#optLevel option[value=\"3.1\"]'))",
     ),
-    /3 · Follow everyday conversations — Conversational/,
+    /^3 Conversational · Follow everyday conversations\|3\.1 more common words$/,
   );
   const resize = (width) =>
     send("Emulation.setDeviceMetricsOverride", {

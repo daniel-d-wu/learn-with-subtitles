@@ -60,7 +60,7 @@ const hand = JSON.parse(Deno.readTextFileSync('tools/example_meanings_de.json'))
 const take = (part, w) => { if (hand[part][w]) used.add(part + ' ' + w); return hand[part][w] || []; };
 const lines = [], lineNo = new Map(), numberOf = l => { if (!lineNo.has(l)) { lineNo.set(l, lines.length); lines.push(l); } return lineNo.get(l); };
 const wanted = new Map();
-for (const level of g.LombMyLevel.LEVELS) for (const v of g.LombSuggest.forVideos({ exps, tracks, listFor: l => l === 'de' ? levels : null, levelFor: () => level, saved, known, later: {}, now }))
+for (const level of g.LombMyLevel.STEPS) for (const v of g.LombSuggest.forVideos({ exps, tracks, listFor: l => l === 'de' ? levels : null, levelFor: () => level, saved, known, later: {}, now }))
   for (const w of v.words) wanted.set(w.word + '\n' + w.line, w);
 const meanings = [];
 for (const { word, line, form } of wanted.values()) {

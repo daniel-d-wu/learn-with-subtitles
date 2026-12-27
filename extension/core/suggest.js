@@ -1,5 +1,4 @@
-// Suggested words (ops/pm/specs/chill-mode-and-suggested-words.md, since v0.28.0; order and "Show more" by
-// lomb-tiers-and-exam-tag.md, since v0.30.0).
+// Suggested words (ops/pm/specs/chill-mode-and-suggested-words.md, since v0.28.0; which words and how many: sub-levels.md, since v0.59.0).
 // Shared by the YouTube script (end-of-video note), the background worker (the note's count) and the
 // dashboard (the Suggested words tab), so that all of them pick the same words.
 //
@@ -14,62 +13,103 @@
 (function (g) {
   'use strict';
   const LATER_MS = 7 * 24 * 3600 * 1000, CHECK_PART = 0.2;
-  const SHOW = 10;                               // words shown per video at first, and added by "Show more"
+  const SHOW = 10;                               // at most so many words per video; "Show more" adds as many again
+  const TWICE = 2;                               // heard so often, in any form: a word worth learning
   const levelGroups = () => g.LombLevels.GROUPS;  // 1.1 … 5.3 (Rare is no tier); core/levels.js, read when needed
   const wordKey = (lang, word) => lang + '|' + String(word).toLowerCase();
 
-  // The steps suggested for a tier, in the order they are shown: your own tier, one tier up, one tier down. Tier 1 is split:
-  // "own" is 1.2 and "down" is 1.1. Above Tier 5 there is nothing (rare words are never suggested).
-  function groupsFor(tier) {
-    const steps = g.LombLevels.stepsOf, n = Number(tier);
-    if (!steps(tier).length) return null;
-    return [n === 1 ? ['1.2'] : steps(n), steps(n + 1), n === 1 ? ['1.1'] : steps(n - 1)];
+  // The steps suggested for a level, the user's own first: that step and the next one. Level 1 is 1.2 (1.1 are the 300 most common
+  // words). After 5.3 comes nothing (rare words are never suggested).
+  function groupsFor(level) {
+    const all = levelGroups(), at = all.indexOf(level === '1' ? '1.2' : level);
+    return at < 0 ? null : all.slice(at, at + 2);
   }
   const isLater = (later, key, now) => { const x = later && later[key]; return !!x && now - Date.parse(x.at) < LATER_MS; };
 
   // The suggested words of each video, newest video first.
-  //   exps, tracks: the viewing and track records (as for LombHeard.perDay); Hunt viewings give none.
+  //   exps, tracks: all viewing and track records (as for LombHeard.perDay). Hunt viewings and cleared ones give no words, but they
+  //   count for how often a word was heard, as in "Times heard".
   //   listFor(lang) -> LombLevels list or null; levelFor(lang) -> the user's level or null.
-  //   saved: [{ lang, text }]; known, later, cleared (sugCleared): the stored maps; now: ms.
-  // All of a video's words, in order; the page shows the first SHOW and "Show more".
-  // -> [{ content_id, vid, lang, title, at, words: [{ word (base form), key, level (from the list), form, line, s, videos }] }]
+  //   saved: the saved records; known, later, cleared (sugCleared): the stored maps; now: ms.
+  // A word is in one video only, the newest it was heard in. The ones heard most often come first; a video's first SHOW words heard at
+  // least twice are its list. A word answered after the video keeps its place there, unseen, so that a list can be finished: when all
+  // of it is answered, the video goes. While a language has fewer than SHOW such words, the newest video is filled up with words heard once.
+  // -> [{ content_id, vid, lang, title, at, first: how many of the words are its list, the rest is behind "Show more",
+  //       words: [{ word (base form), key, level (from the list), form, line, s, times }] }]
   function forVideos({ exps, tracks, listFor, levelFor, saved, known, later, cleared, now }) {
-    const gone = x => { const at = cleared && cleared[g.LombHeard.langOf(x, g.LombHeard.trackOf(x, tracks[x.content_id]))]; return !!at && String(x.t_start || x.t_end || x.watched_on || '') <= at; };
-    const out = [], ok = exps.filter(x => x && x.mode !== 'hunt' && !gone(x));
-    const savedBases = new Set();
-    for (const s of saved || []) {
-      const list = listFor(s.lang); if (!list || !s.text) continue;
-      const l = s.verb ? list.find(s.verb, { noun: false }) : list.find(s.text, { noun: s.text === s.text.toLowerCase() ? false : s.gender ? true : null });
-      savedBases.add(wordKey(s.lang, l && l.base ? l.base : s.verb || s.text));
+    const langs = new Map();
+    for (const x of exps) {
+      if (!x) continue;
+      const lang = g.LombHeard.langOf(x, g.LombHeard.trackOf(x, tracks[x.content_id]));
+      if (!langs.has(lang)) { const list = listFor(lang), steps = list && groupsFor(levelFor(lang)); langs.set(lang, list && steps ? { list, steps, all: [], some: [] } : null); }
+      const l = langs.get(lang);
+      if (!l) continue;
+      l.all.push(x);
+      const at = cleared && cleared[lang];
+      if (x.mode !== 'hunt' && !(at && String(x.t_start || x.t_end || x.watched_on || '') <= at)) l.some.push(x);
     }
-    const videos = new Map(), vidsOf = new Map();          // content_id -> { …, words: Map }, base key -> Set of videos
-    for (const { day, lang, content_id, last: x, lines } of g.LombHeard.perDay(ok, tracks)) {
-      const list = listFor(lang); if (!list) continue;
+    const out = [];
+    for (const [lang, l] of langs) if (l && l.some.length) out.push(...forLanguage(lang, l, { tracks, saved, known, later, now }));
+    return out.sort((a, b) => b.at.localeCompare(a.at));
+  }
+  function forLanguage(lang, { list, steps, all, some }, { tracks, saved, known, later, now }) {
+    // The words of a line at these steps. A word is looked up once, a line that comes again (the same video on another day) too.
+    const found = new Map(), lines = new Map();
+    const lookUp = (form, noun) => {
+      const id = form + (noun === null ? '' : noun ? '#n' : '#l');
+      let f = found.get(id);
+      if (f === undefined) {
+        const l = list.find(form, { noun });
+        found.set(id, f = l && l.source === 'rank' && l.base && steps.includes(l.group) ? { level: l, key: wordKey(lang, l.base) } : null);      // no Rare, names, numbers, estimates
+      }
+      return f;
+    };
+    const wordsIn = text => {
+      let w = lines.get(text);
+      if (!w) { w = []; for (const { word, noun } of g.LombHeard.tokens(text)) { const f = lookUp(word, noun); if (f) w.push({ form: word, level: f.level, key: f.key }); } lines.set(text, w); }
+      return w;
+    };
+    const times = new Map(), videos = new Map(), days = g.LombHeard.perDay(all, tracks);
+    for (const { lines } of days) for (const { cue, heard } of lines) if (heard) for (const { key } of wordsIn(cue[2])) times.set(key, (times.get(key) || 0) + 1);
+    for (const { day, content_id, last: x, lines } of some.length === all.length ? days : g.LombHeard.perDay(some, tracks)) {
       const at = String(x.t_end || x.t_start || day);
       const v = videos.get(content_id) || videos.set(content_id, { content_id, vid: x.vid || String(content_id).replace(/^youtube:/, ''), lang, title: x.title || '', at: '', words: new Map() }).get(content_id);
       if (at > v.at) { v.at = at; if (x.title) v.title = x.title; }
-      for (const { cue: [s, , text], heard } of lines) {
-        if (!heard) continue;
-        for (const { word: form, noun } of g.LombHeard.tokens(text)) {
-          const l = list.find(form, { noun });
-          if (!l || l.source !== 'rank' || !levelGroups().includes(l.group) || !l.base) continue;     // no Rare, names, numbers, estimates
-          const key = wordKey(lang, l.base);
-          (vidsOf.get(key) || vidsOf.set(key, new Set()).get(key)).add(content_id);
-          const w = v.words.get(key), first = [day, s];
-          if (!w || first[0] < w.first[0] || (first[0] === w.first[0] && s < w.first[1])) v.words.set(key, { word: l.base, key, level: l, form, line: text, s, first });
-        }
+      for (const { cue: [s, , text], heard } of lines) if (heard) for (const { form, level, key } of wordsIn(text)) {
+        const w = v.words.get(key);
+        if (!w || day < w.first[0] || (day === w.first[0] && s < w.first[1])) v.words.set(key, { word: level.base, key, level, form, line: text, s, first: [day, s] });
       }
     }
-    for (const v of videos.values()) {
-      const gs = groupsFor(levelFor(v.lang));
-      if (!gs) continue;
-      const turn = w => gs.findIndex(steps => steps.includes(w.level.group));
-      const words = [...v.words.values()].filter(w => turn(w) >= 0 && !savedBases.has(w.key) && !(known && known[w.key]) && !isLater(later, w.key, now))
-        .map(w => Object.assign(w, { videos: (vidsOf.get(w.key) || new Set()).size }))
-        .sort((a, b) => turn(a) - turn(b) || a.level.sort - b.level.sort || a.level.rank - b.level.rank || b.videos - a.videos);     // in each: most common first
-      if (words.length) out.push(Object.assign(v, { words: words.map(({ first, ...w }) => w) }));
+    // When a word was answered or saved, in ms; -Infinity if nobody knows; undefined = still open.
+    const answered = new Map(), answer = (key, at) => { const ms = Date.parse(at), was = answered.get(key); answered.set(key, Math.min(was === undefined ? Infinity : was, isNaN(ms) ? -Infinity : ms)); };
+    for (const s of saved || []) {
+      if (s.lang !== lang || !s.text) continue;
+      const l = s.verb ? list.find(s.verb, { noun: false }) : list.find(s.text, { noun: s.text === s.text.toLowerCase() ? false : s.gender ? true : null });
+      const key = wordKey(lang, l && l.base ? l.base : s.verb || s.text), occs = s.occurrences || [];
+      if (occs.length) for (const o of occs) answer(key, o.t); else answer(key, s.t);
     }
-    return out.sort((a, b) => b.at.localeCompare(a.at));
+    const newest = [...videos.values()].sort((a, b) => b.at.localeCompare(a.at)), placed = new Set(), often = new Set(), out = [];
+    for (const v of newest) for (const key of v.words.keys()) {
+      if (times.get(key) >= TWICE) often.add(key);
+      if (known && known[key]) answer(key, known[key].at);
+      if (isLater(later, key, now)) answer(key, later[key].at);
+    }
+    let fill = often.size < SHOW;
+    for (const v of newest) {
+      const end = Date.parse(v.at) || 0, mine = [];
+      for (const w of v.words.values()) {
+        const at = answered.get(w.key);
+        if (placed.has(w.key) || (at !== undefined && at < end)) continue;              // answered before this video: nothing to do with it
+        placed.add(w.key);
+        mine.push(Object.assign(w, { times: times.get(w.key), done: at !== undefined }));
+      }
+      mine.sort((a, b) => b.times - a.times || steps.indexOf(a.level.group) - steps.indexOf(b.level.group) || a.level.sort - b.level.sort || a.level.rank - b.level.rank);
+      const heardTwice = mine.filter(w => w.times >= TWICE).length, size = Math.min(SHOW, fill ? mine.length : heardTwice);
+      if (mine.length) fill = false;                                                    // only the newest video with words
+      const own = mine.slice(0, size).filter(w => !w.done);
+      if (own.length) out.push(Object.assign(v, { first: own.length, words: [...own, ...mine.slice(size).filter(w => !w.done)].map(({ first, done, ...w }) => w) }));
+    }
+    return out;
   }
 
   // youtube.com/watch?v=<id>&t=<seconds - 2>

@@ -57,7 +57,7 @@ function showLevel() {
   $('askLevelTitle').innerHTML = asking ? title : '';
   $('askLevelBtns').innerHTML = LombMyLevel.buttonsHtml();
   $('levelTitle').innerHTML = title;
-  $('optLevel').innerHTML = LombMyLevel.optionsHtml(lang, true);
+  $('optLevel').innerHTML = LombMyLevel.optionsHtml(lang);
   $('levelInfo').textContent = LombMyLevel.infoText(lang);
   $('levelInfo').hidden = !$('levelInfo').textContent;
   // Hunt or Chill, and what Hunt marks (core/hunters.js), for the language of the level row. Only Level Hunter needs a level.

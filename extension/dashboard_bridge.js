@@ -20,6 +20,7 @@
   const KEEP = ['x:', 't:', 'l:', 's:'];
   const post = msg => window.postMessage(msg, location.origin);
   let asked = false;
+  const copy = Math.random().toString(36).slice(2);          // which copy of this script answers: a new one lets the page ask again what got lost
   async function send() {
     const all = await chrome.storage.local.get(null), native = LombI18n.nativeOf(all.settings, navigator.language);
     // Nouns saved before v0.13 have no gender yet, and compounds saved before v0.15 no parts,
@@ -31,7 +32,7 @@
     const records = Object.entries(all).filter(([k]) => KEEP.some(p => k.startsWith(p))).map(([, v]) => v);
     const suggest = { known: all.known || {}, later: all.later || {}, cleared: all.sugCleared || {}, canClear: true, stats: LombSuggest.withOthers(all.suggestStats, all.suggestOthers) };
     const reports = { map: all.reports || {} };
-    post({ __lomb: 'data', records, canEdit: true, canRemoveLanguage: true, canAnswer: true, canReport: true, hasExam: true, reports, suggest, settings: shared(all.settings), translator: translatorOf(all.mt, native) });
+    post({ __lomb: 'data', copy, records, canEdit: true, canRemoveLanguage: true, canAnswer: true, canReport: true, hasExam: true, reports, suggest, settings: shared(all.settings), translator: translatorOf(all.mt, native) });
   }
   // Chrome's translator for the user's language: "missing" = not downloaded yet (the popup does that).
   const translatorOf = (mt, native) => mt && (mt.none || mt[native]) ? 'ready' : 'missing';
@@ -171,25 +172,38 @@
   }
   // What "Show" marks in the sentences on the page (since v0.46.0): genders and verbs in pieces, from the background worker (core/marks.js).
   // lines: [{ t: text, c: goes on }] -> { __lomb: 'marks', lang, lines: [text], marks: [{ g, v, p } or null] }
-  async function marks(lang, lines) {
+  // verbs: only p, the verbs in pieces, for a word that opens: much faster, and the answer says so too.
+  // No answer from the background worker: { __lomb: 'askFailed', what, lang }, never an empty answer (since v0.57.3).
+  async function marks(lang, lines, verbs) {
     if (!LombMyLevel.canLearn(lang) || !Array.isArray(lines)) return;
     const todo = lines.filter(l => l && typeof l.t === 'string' && l.t.length <= 600).slice(0, 5000);
-    for (let i = 0; i < todo.length; i += 60) {
-      const some = todo.slice(i, i + 60).map(l => ({ t: l.t, c: l.c === true })), r = await ask({ type: 'marks', lang, lines: some });
-      todo.splice(i, some.length, ...some.map((l, n) => ({ t: l.t, m: r && r.lines ? r.lines[n] : null })));
+    const got = [], size = verbs ? 100 : 60;
+    for (let i = 0; i < todo.length; i += size) {
+      const some = todo.slice(i, i + size).map(l => ({ t: l.t, c: l.c === true })), r = await ask({ type: 'marks', lang, lines: some, verbs });
+      if (!connected()) return;
+      if (!r || !Array.isArray(r.lines)) break;
+      got.push(...r.lines);
     }
-    if (todo.length) post({ __lomb: 'marks', lang, lines: todo.map(l => l.t), marks: todo.map(l => l.m) });
+    if (got.length) post({ __lomb: 'marks', lang, verbs, lines: todo.slice(0, got.length).map(l => l.t), marks: got });
+    if (got.length < todo.length) post({ __lomb: 'askFailed', what: verbs ? 'verbs' : 'marks', lang });
   }
   // The base word of each heard word, and the verbs it can be a form of, for a word that opens (since v0.47.0; core/marks.js).
-  // words: "zieht", or "essen#n" / "essen#l" (the noun, not the noun) -> { __lomb: 'bases', lang, words, bases, verbs }
+  // words: "zieht", or "essen#n" / "essen#l" (the noun, not the noun) -> { __lomb: 'bases', lang, words, bases, verbs },
+  // in several answers, or 'askFailed' as above
   async function bases(lang, words) {
     if (!LombMyLevel.canLearn(lang) || !Array.isArray(words)) return;
-    const todo = words.filter(w => typeof w === 'string' && w.length <= 80).slice(0, 100000), out = { bases: {}, verbs: {} };
-    for (let i = 0; i < todo.length; i += 1000) {
-      const r = await ask({ type: 'bases', lang, words: todo.slice(i, i + 1000), verbs: true });
-      Object.assign(out.bases, r && r.bases); Object.assign(out.verbs, r && r.verbs);
-    }
-    post({ __lomb: 'bases', lang, words: todo, bases: out.bases, verbs: out.verbs });
+    const todo = words.filter(w => typeof w === 'string' && w.length <= 80);
+    // Four parts of the alphabet at once: most of the time goes into waiting for the dictionary's files.
+    let failed = false;
+    const part = Math.ceil(todo.length / 4);
+    await Promise.all([0, 1, 2, 3].map(async p => {
+      for (let i = p * part; i < Math.min(todo.length, (p + 1) * part) && !failed; i += 1000) {
+        const some = todo.slice(i, Math.min(i + 1000, (p + 1) * part)), r = await ask({ type: 'bases', lang, words: some, verbs: true });
+        if (!connected()) { failed = true; return; }
+        if (r && r.bases) post({ __lomb: 'bases', lang, words: some, bases: r.bases, verbs: r.verbs || {} });
+        else if (!failed) { failed = true; post({ __lomb: 'askFailed', what: 'bases', lang }); }
+      }
+    }));
   }
   // The filter Pattern (since v0.48.0): what each of these videos has, the kept ones at once, then the others as they are worked out.
   // tracks: [[id, number of lines, fetched_at]] -> { __lomb: 'patterns', lang, items: [{ id, hits }], done, total }
@@ -341,8 +355,8 @@
     else if (m.__lomb === 'delete') del(m.lang, m.text, m.pieces);
     else if (m.__lomb === 'restore') restore(m.entries);
     else if (m.__lomb === 'setLang') setLang(m.lang);
-    else if (m.__lomb === 'marks') marks(m.lang, m.lines);
-    else if (m.__lomb === 'bases') bases(m.lang, m.words);
+    else if (m.__lomb === 'marks') marks(m.lang, m.lines, m.verbs === true);
+    else if (m.__lomb === 'bases' && !m.bases) bases(m.lang, m.words);        // with bases it is our own answer: until v0.57.3 it was answered again, without end
     else if (m.__lomb === 'patterns') patterns(m.lang, m.tracks);
     else if (m.__lomb === 'setLevel') setLevel(m.lang, m.level);
     else if (m.__lomb === 'meanings') meanings(m.lang, m.words);

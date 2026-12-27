@@ -80,5 +80,18 @@ for (const [lang, line, want] of [
   ['de', 'Ich freue mich auf den Sommer.', 's: | r:freue mich | p:freue mich auf'], ['de', 'Das Haus ist alt.', 's: | r: | p:'],
   ['es', 'Me acuerdo del agua.', 's: | r:Me acuerdo | p:Me acuerdo del'], ['es', 'Pienso en mi hermana.', 's: | r: | p:Pienso en'], ['es', 'La casa es vieja.', 's: | r: | p:'],
 ]) is(line, await kinds(lang, line), want);
+// For a word that opens on My Words (since v0.57.3): only the verbs in pieces, the same ones; and base words of many words the dictionary
+// lacks (compounds, foreign words) without reading its files again and again.
+for (const [lang, line] of [['de', 'Ich ziehe mich in der Küche um.'], ['de', 'Sie ruft ihre Mutter an.'], ['de', 'Das Haus ist alt.'], ['es', 'Me acuerdo del agua.'], ['es', 'La casa es vieja.']])
+  is('only the verbs: ' + line, (await marks.line(lang, line, false, 'verbs')).p, (await marks.line(lang, line, false)).p);
+{
+  let files = 0;
+  const load = async p => { files++; return JSON.parse(await Deno.readTextFile(new URL('../extension/dict/' + p, import.meta.url))); };
+  let list; const levels = lang => list = list || load(`levels_${lang}.json`).then(j => LombLevels.create(j, lang)), M = LombMarks.create(LombDict.create(load, levels), levels);
+  const heads = 'apfel berg dorf fenster garten hund insel kaffee lampen musik nacht papier regen sommer tee wald'.split(' '), tails = 'brücke dose ecke farbe gabel hütte jacke kiste leiter mappe'.split(' ');
+  const made = heads.flatMap(h => tails.map(x => h + x)), got = await M.bases('de', [...made, 'apfelringing', 'brückenning', 'ging']);
+  is('compounds have no base word, forms do', [got.ging, made.filter(w => got[w]).length < 20], ['gehen', true]);
+  is('few files for ' + made.length + ' compounds: ' + files, files < 120, true);
+}
 console.log(`${ok} ok, ${bad} failed`);
 if (bad) Deno.exit(1);

@@ -610,6 +610,12 @@
   const wholeVerbs = m => (Array.isArray(m.p) ? m.p : []).map(p => p.at).filter(at => m.v.some(v => at.every(i => v.includes(i))));
   function gotMarks(lang, lines, marks) {
     lines.forEach((line, i) => { const m = marks[i]; lineMarks.set(lineKey(lang, line), m && Array.isArray(m.g) && Array.isArray(m.v) ? { g: new Map(m.g), p: Array.isArray(m.p) ? m.p : [], whole: wholeVerbs(m) } : null); });
+    answered(lines.map(l => 'v|' + lineKey(lang, l)));                                     // an extension from before v0.57.3 answers an opened verb like this
+  }
+  // The answer for an opened verb: only the verbs in pieces.
+  function gotPairs(lang, lines, marks) {
+    lines.forEach((line, i) => linePairs.set(lineKey(lang, line), marks[i] && Array.isArray(marks[i].p) ? marks[i].p : []));
+    answered(lines.map(l => 'v|' + lineKey(lang, l)));
   }
   function askLineMarks() {
     const lines = [...linesDrawn].filter(l => l.length <= 600 && !marksAsked.has(lineKey(V.lang, l)));
@@ -674,11 +680,12 @@
     return lineHtml(t, hits);
   }
 
-  // ---------- a word opens (ops/pm/specs/bring-together.md, part B, since v0.47.0) ----------
-  // V.open: { id: the row, base: its standard form, noun, more }. The logic is in family.js. The base words come from the extension, all
-  // heard words at once when the first word opens; the marks of a verb's lines when they are needed. Both are kept while the page is open.
+  // ---------- a saved word opens (ops/pm/specs/bring-together.md, part B, since v0.47.0; since v0.57.3 only in Saved words) ----------
+  // It shows the sentence it was saved from and everything heard of it, before and after the save, in all its forms.
+  // V.open: { id: the row, base: its standard form, more }. The logic is in family.js. The base words of what was heard come
+  // from the extension as soon as Saved words is shown; the verbs in pieces of a verb's lines when they are needed.
   const FAM_LINES = 5, FAM_MARKS = 3000, VERB_END = new Set(['weil', 'dass', 'wenn', 'ob']);
-  const baseMap = new Map(), verbMap = new Map(), basesAsked = new Set();                   // "de|zieht" -> ziehen; "es|acuerdo" -> [acordar]
+  const baseMap = new Map(), verbMap = new Map(), linePairs = new Map();                    // "de|zieht" -> ziehen; "es|acuerdo" -> [acordar]
   const baseIn = (lang, word, noun) => {
     const k = lang + '|' + word, end = noun === true ? '#n' : noun === false ? '#l' : '';
     if (end && baseMap.has(k + end)) return baseMap.get(k + end);
@@ -686,79 +693,111 @@
     const l = levelOf(word, noun);                                                         // a file, or a word the dictionary lacks
     return !hasExtension && l && l.source === 'rank' ? l.base.toLowerCase() : word;
   };
-  const basesReady = () => !hasExtension || !live || !LombMyLevel.canLearn(V.lang) || D.list.every(w => w.lang !== V.lang || basesAsked.has(w.key + '!'));
+  // Questions still without an answer (since v0.57.3). One can get lost: Lomb is restarted, or its background worker stops. Then it is asked
+  // again, once by itself and after that with a button, so an opened word never waits forever.
+  const LONG_WORD = 78, ANSWER_MS = 20000, open = { waits: new Set(), timer: 0, tries: 0, failed: false, copy: null };
+  const canAsk = () => hasExtension && live && LombMyLevel.canLearn(V.lang);
+  function asks(keys) { for (const k of keys) open.waits.add(k); clearTimeout(open.timer); open.timer = setTimeout(askLost, ANSWER_MS); }
+  function answered(keys) {
+    for (const k of keys) open.waits.delete(k);
+    open.tries = 0; open.failed = false;
+    clearTimeout(open.timer); if (open.waits.size) open.timer = setTimeout(askLost, ANSWER_MS);
+  }
+  function askLost() {
+    clearTimeout(open.timer); open.waits.clear();
+    open.failed = ++open.tries > 1;
+    if (D && (V.open || !open.failed)) render();
+  }
+  // Another copy of the extension's script answers now: whatever the old one still had to answer is gone.
+  function newCopy(copy) {
+    if (!copy || copy === open.copy) return;
+    open.copy = copy; open.waits.clear(); clearTimeout(open.timer); open.tries = 0; open.failed = false;
+    for (const k of marksAsked) if (!lineMarks.has(k)) marksAsked.delete(k);
+  }
+  // The words whose base word is needed: the heard ones, if there is a saved word at all, and saved ones that came without a base word.
+  // Longer ones are no words ("haaaaaahahaha…" in automatic captions): they stay as they are.
+  let needMemo = [];
+  function needed() {
+    if (needMemo[0] === D && needMemo[1] === V.lang) return needMemo[2];
+    const words = new Set(), saved = savedOf('saved');
+    const add = (w, noun, lower) => { if (w.length > LONG_WORD || /\s/.test(w)) return; words.add(w); if (V.lang === 'de' && noun) words.add(w + '#n'); if (V.lang === 'de' && lower) words.add(w + '#l'); };
+    for (const s of saved) if (!s.verb && !s.base && !(savedNoun(s) || {}).noun_base) { const n = isNoun(savedNoun(s)); add(LombSaved.savedForm(s.text), n === true, n === false); }
+    if (saved.length) for (const w of D.list) if (w.lang === V.lang) add(w.lower, w.inside, w.forms[w.lower]);
+    needMemo = [D, V.lang, [...words]];
+    return needMemo[2];
+  }
+  const missing = () => needed().filter(w => !baseMap.has(V.lang + '|' + w));
+  let readyMemo = [];
+  function basesReady() {
+    if (!canAsk() || readyMemo[0] === D && readyMemo[1] === V.lang) return true;
+    if (missing().length) return false;
+    readyMemo = [D, V.lang];
+    return true;
+  }
   function gotBases(lang, words, bases, verbs) {
-    for (const w of words) { baseMap.set(lang + '|' + w, bases[w] || String(w).replace(/#[nl]$/, '')); basesAsked.add(lang + '|' + w + '!'); }
+    for (const w of words) { baseMap.set(lang + '|' + w, bases[w] || String(w).replace(/#[nl]$/, '')); }
     for (const w of Object.keys(verbs || {})) verbMap.set(lang + '|' + w, verbs[w]);
+    answered(words.map(w => 'b|' + lang + '|' + w));
   }
   function askBases() {
-    const words = [];
-    for (const w of D.list) {
-      if (w.lang !== V.lang || basesAsked.has(w.key)) continue;
-      basesAsked.add(w.key); words.push(w.lower);
-      if (V.lang === 'de' && w.inside) words.push(w.lower + '#n');
-      if (V.lang === 'de' && w.forms[w.lower]) words.push(w.lower + '#l');
-    }
-    if (words.length) tell({ __lomb: 'bases', lang: V.lang, words: words.sort() });        // in order: the dictionary comes in files by first letters
+    if (open.failed || basesReady()) return;
+    const words = missing().filter(w => !open.waits.has('b|' + V.lang + '|' + w));
+    if (!words.length) return;
+    asks(words.map(w => 'b|' + V.lang + '|' + w));
+    tell({ __lomb: 'bases', lang: V.lang, words: words.sort() });                          // in order: the dictionary comes in files by first letters
   }
   // Which word a row is about.
   const isNoun = f => V.lang === 'de' ? !!(f && f.gender) : null;
   function rowWord(r) {
     if (r.pat) return { base: r.base, form: r.base, noun: r.noun };
-    if (V.tab === 'words') return { base: null, form: r.lower, noun: r.display === r.lower ? (V.lang === 'de' ? false : null) : r.inside && V.lang === 'de' ? true : null };
     const n = savedNoun(r), base = r.verb ? r.base : (n && n.noun_base) || r.base;
     return { base: base ? String(base).toLowerCase() : null, form: LombSaved.savedForm(r.text), noun: r.verb ? false : isNoun(n) };
   }
-  const rowId = r => r.pat ? 'p|' + r.pat + '|' + r.key : V.tab === 'words' ? r.key : LombSaved.keyOf(r);
+  const rowId = r => r.pat ? 'p|' + r.pat + '|' + r.key : LombSaved.keyOf(r);
   const savedBase = s => String(s.verb ? s.base : (savedNoun(s) || {}).noun_base || s.base || baseIn(V.lang, LombSaved.savedForm(s.text), isNoun(savedNoun(s)))).toLowerCase();
   // Everything about the opened word, or null while its base words or marks are on their way.
   let famMemo = null;
   function family(r) {
     if (!basesReady()) { askBases(); return null; }
-    const key = [D, V.lang, rowId(r), V.open.base, baseMap.size, lineMarks.size, levels];
+    const key = [D, V.lang, rowId(r), V.open.base, baseMap.size, lineMarks.size, linePairs.size, levels];
     if (famMemo && famMemo.key.every((x, i) => x === key[i])) return famMemo.out;
     const own = rowWord(r), first = own.base || baseIn(V.lang, own.form, own.noun);
     const can = own.noun === true ? [] : verbMap.get(V.lang + '|' + own.form) || [];           // "acuerdo": also acordar
+    const saved = savedOf('saved');
+    // What was saved of a standard form.
+    const savesOf = base => saved.filter(s => savedBase(s) === base && (own.noun === null || isNoun(savedNoun(s)) === null || isNoun(savedNoun(s)) === own.noun));
     const of = base => {
       const isVerb = own.noun !== true && (LombFamily.isVerbName(V.lang, base) || base === first && can.length > 0), want = new Set(isVerb ? LombFamily.stems(V.lang, base) : [base]);
       const ends = V.lang === 'de' ? [null, true, false] : [null];
       const forms = D.list.filter(w => w.lang === V.lang && (ends.some(n => want.has(baseIn(V.lang, w.lower, n))) || isVerb && (verbMap.get(w.key) || []).some(b => want.has(b))));
       const refs = [...new Set(forms.flatMap(w => w.refs))].sort((a, b) => String(b.at).localeCompare(String(a.at)));
-      if (isVerb && hasExtension && live) {
-        const need = [...new Set(refs.map(x => x.text))].slice(0, FAM_MARKS).filter(l => l.length <= 600 && !lineMarks.has(lineKey(V.lang, l)));
-        const ask = need.filter(l => !marksAsked.has(lineKey(V.lang, l)));
-        for (const l of ask) marksAsked.add(lineKey(V.lang, l));
-        if (ask.length) tell({ __lomb: 'marks', lang: V.lang, lines: ask.map(l => ({ t: l, c: goesOn(l) })) });
+      if (isVerb && canAsk()) {
+        const need = [...new Set(refs.map(x => x.text))].slice(0, FAM_MARKS).filter(l => l.length <= 600 && !linePairs.has(lineKey(V.lang, l)) && !lineMarks.has(lineKey(V.lang, l)));
+        const ask = open.failed ? [] : need.filter(l => !open.waits.has('v|' + lineKey(V.lang, l)));
+        if (ask.length) { asks(ask.map(l => 'v|' + lineKey(V.lang, l))); tell({ __lomb: 'marks', verbs: true, lang: V.lang, lines: ask.map(l => ({ t: l, c: goesOn(l) })) }); }
         if (need.length) return null;
       }
-      return LombFamily.collect({ lang: V.lang, base, noun: own.noun, refs, baseOf: (w, n) => baseIn(V.lang, w, n), marksOf: l => (lineMarks.get(lineKey(V.lang, l)) || {}).p });
+      return LombFamily.collect({ lang: V.lang, base, noun: own.noun, refs, baseOf: (w, n) => baseIn(V.lang, w, n), marksOf: l => linePairs.get(lineKey(V.lang, l)) || (lineMarks.get(lineKey(V.lang, l)) || {}).p });
     };
-    let base = V.open.base || first, got = of(base);
+    const base = V.open.base || first, mine = savesOf(base), got = of(base), { save, line } = LombFamily.start(mine);
     if (!got) return null;
-    // "rufst" was only heard as "rufst … an": anrufen is what the row is about.
-    if (!V.open.base && !own.base && !got.forms.length) {
-      const [other] = [...LombFamily.related(base, got.others), ...can.flatMap(v => LombFamily.related(v, got.others))];
-      if (other) { base = other; got = of(base); if (!got) return null; }
-    }
-    // The saved ones: ★ at their form; a form that was never heard comes with the line it was saved from.
-    const mine = savedOf('saved').filter(s => savedBase(s) === base && (own.noun === null || isNoun(savedNoun(s)) === null || isNoun(savedNoun(s)) === own.noun));
-    const forms = got.forms.map(f => Object.assign({}, f));
-    for (const s of mine) {
-      const f = forms.find(f => LombSaved.savedForm(f.text) === LombSaved.savedForm(s.text));
-      if (f) { f.saved = true; continue; }
-      forms.push({ text: s.text, n: 0, saved: true, lines: (s.occurrences || []).filter(o => o.cue_text).map(o => ({ text: o.cue_text, at: o.t, s: o.vt, hits: o.at || null, vid: o.vid, x: { title: o.title, content_id: o.content_id } })).reverse() });
-    }
+    const isSaved = new Set(mine.map(s => LombSaved.savedForm(s.text))), forms = got.forms.map(f => Object.assign({}, f, { saved: isSaved.has(LombSaved.savedForm(f.text)) }));
+    const from1 = save && line && line.cue_text ? { text: save.text, line: { text: line.cue_text, at: line.t, s: line.vt, hits: line.at || null, vid: line.vid, x: { title: line.title, content_id: line.content_id } } } : null;
+    // "zieht … um" as it was saved, until it is heard again.
+    const parts = save && save.verb && V.lang === 'de' ? (save.words || []).map(w => w.toLowerCase()) : [], end = parts[parts.length - 1];
+    const split = got.split || (parts.length > 1 && LombFamily.plain(base).startsWith(end) ? parts.find(w => !/^(mich|mir|dich|dir|sich|uns|euch)$/.test(w)) + ' … ' + end : '');
     // Each meaning that was saved, with its line.
     const meant = new Map();
     for (const s of mine) for (const o of s.occurrences || []) {
       const m = o.meant || (s.occurrences.length === 1 ? s : null);
       if (m && m.short_gloss && !meant.has(m.short_gloss)) meant.set(m.short_gloss, { en: m.short_gloss, word: s.words && s.words[0] || s.text, line: o.cue_text || '', at: o.at ? o.at[0] : undefined });
     }
-    const others = new Map(got.others);
-    for (const s of savedOf('saved')) if (s.verb && s.base) others.set(s.base.toLowerCase(), (others.get(s.base.toLowerCase()) || 0) + 1);
-    const also = own.noun === true ? [] : [...new Set([...LombFamily.related(base, others), ...(base === first ? can.flatMap(v => LombFamily.related(v, got.others)) : [])])];
-    if (base !== first && !also.includes(first) && (of(first) || { forms: [] }).forms.length) also.push(first);
-    const out = { base, first, noun: own.noun, forms, split: got.split, meanings: meant.size > 1 ? [...meant.values()] : [], also: also.slice(0, 6) };
+    // "See also" leads only to other saved words.
+    const others = new Map();
+    if (own.noun !== true) for (const s of saved) if (isNoun(savedNoun(s)) !== true) { const b = savedBase(s); others.set(b, (others.get(b) || 0) + 1); }
+    const also = own.noun === true ? [] : [...new Set([...LombFamily.related(base, others), ...can.flatMap(v => LombFamily.related(v, others))])].filter(b => b !== base);
+    if (base !== first && !also.includes(first)) also.push(first);
+    const out = { base, first, noun: own.noun, from: from1, forms, split, meanings: meant.size > 1 ? [...meant.values()] : [], also: also.slice(0, 6) };
     famMemo = { key, out };
     return out;
   }
@@ -798,7 +837,7 @@
   }
   function famHtml(r) {
     const f = family(r);
-    if (!f) return `<p class="fam-gram">${esc(t('open.wait'))}</p>`;
+    if (!f) return open.failed ? `<p class="fam-gram" role="status">${esc(t('open.failed'))} <button class="btn" data-fam-again>${esc(t('side.tryAgain'))}</button></p>` : `<p class="fam-gram">${esc(t('open.wait'))}</p>`;
     const gram = grammarOf(f), other = f.base !== f.first || V.open.base;
     let out = other || gram.length ? `<p class="fam-gram">${other ? `<b>${esc(f.base)}</b> ` : ''}${gram.map(esc).join(' · ')}</p>` : '';
     if (f.meanings.length) {
@@ -811,19 +850,27 @@
       }).join('') + '</ul>';
       if (ask.length) tell({ __lomb: 'meanings', lang: V.lang, words: ask });
     }
-    // One line for each form; a word that has only one form (weil) shows more of its sentences.
-    const single = f.forms.length === 1, rows = single ? f.forms[0].lines.map((l, i) => ({ f: f.forms[0], l, first: !i })) : f.forms.map(x => ({ f: x, l: x.lines[0], first: true }));
+    const n = x => x.n ? ` <span class="fam-n">${esc(tn('d.times', x.n))}</span>` : '', star = `<span class="fam-star" role="img" aria-label="${esc(t('open.saved'))}" title="${esc(t('open.saved'))}">★</span> `;
+    // The sentence it was saved from stands on top, with how often its form was heard, and isn't listed again.
+    const flat = s => String(s || '').replace(/\s+/g, ' ').trim(), key = s => LombSaved.savedForm(s), top = f.from && f.forms.find(x => key(x.text) === key(f.from.text)), seen = new Set(top ? [top] : []);
+    if (f.from) out += `<h3>${esc(t('open.from'))}</h3><ul class="fam-from"><li><b>${star}${esc(f.from.text)}</b>${top ? n(top) : ''}<span class="fam-ex">${famLine(f.from.line, f.from.text)}</span></li></ul>`;
+    // Every sentence, the newest first, with its form; how often a form was heard stands at its first one.
+    const newest = (a, b) => String(b.l.at).localeCompare(String(a.l.at)) || (b.l.s || 0) - (a.l.s || 0);
+    const rows = f.forms.flatMap(x => x.lines.filter(l => !f.from || flat(l.text) !== flat(f.from.line.text)).map(l => ({ f: x, l }))).sort(newest);
+    for (const r of rows) { r.first = !seen.has(r.f); seen.add(r.f); }
+    const several = new Set(rows.map(r => r.f)).size > 1;                                   // then each sentence has its form next to it
     const shown = rows.slice(0, V.open.more ? 200 : FAM_LINES);
-    out += rows.length ? `<h3>${esc(t('open.seen'))}</h3><ul>` + shown.map(({ f, l, first }) => `<li>${first ? `<b>${f.saved ? `<span class="fam-star" role="img" aria-label="${esc(t('open.saved'))}" title="${esc(t('open.saved'))}">★</span> ` : ''}${esc(f.text)}</b>${f.n ? ` <span class="fam-n">${esc(tn('d.times', f.n))}</span>` : ''}` : ''}<span class="fam-ex">${l ? famLine(l, f.text) : ''}</span></li>`).join('') + '</ul>'
-      : `<p>${esc(t('open.none'))}</p>`;
+    out += rows.length ? `<h3>${esc(t('open.seen'))}</h3><ul class="fam-heard">` + shown.map(({ f, l, first }) => `<li>${first || several ? `<b>${f.saved ? star : ''}${esc(f.text)}</b>${first ? n(f) : ''}` : ''}<span class="fam-ex">${l ? famLine(l, f.text) : ''}</span></li>`).join('') + '</ul>'
+      : `<p class="fam-none">${esc(t('open.none'))}</p>`;
     if (rows.length > shown.length && !V.open.more) out += `<button class="btn" data-fam-more>${esc(t('d.more'))}</button>`;
     if (f.also.length) out += `<p class="fam-also">${esc(t('open.seeAlso'))} ${f.also.map(b => `<button data-fam-base="${esc(b)}">${esc(b)}</button>`).join(' ')}</p>`;
     return out;
   }
   const isOpen = r => !!V.open && V.open.tab === V.tab && V.open.lang === V.lang && V.open.id === rowId(r);
-  const openBtn = r => V.tab === 'phrases' ? '' : `<button class="opener" data-open aria-expanded="${isOpen(r)}" title="${esc(t('open.show', { text: r.display || r.text }))}" aria-label="${esc(t('open.show', { text: r.display || r.text }))}"></button>`;
-  const openRow = (r, cols) => V.tab !== 'phrases' && isOpen(r) ? `<tr class="fam"><td colspan="${cols}"><div>${famHtml(r)}</div></td></tr>` : '';
-  const rowAttrs = r => V.tab === 'phrases' ? '' : ` class="opens${isOpen(r) ? ' open' : ''}" data-id="${esc(rowId(r))}"`;
+  const opens = () => V.tab === 'saved';
+  const openBtn = r => !opens() ? '' : `<button class="opener" data-open aria-expanded="${isOpen(r)}" title="${esc(t('open.show', { text: r.display || r.text }))}" aria-label="${esc(t('open.show', { text: r.display || r.text }))}"></button>`;
+  const openRow = (r, cols) => opens() && isOpen(r) ? `<tr class="fam"><td colspan="${cols}"><div>${famHtml(r)}</div></td></tr>` : '';
+  const rowAttrs = r => !opens() ? '' : ` class="opens${isOpen(r) ? ' open' : ''}" data-id="${esc(rowId(r))}"`;
 
   // ---------- the filter Grammar (bring-together.md, part C, since v0.48.0) ----------
   // What each video has of a pattern is worked out once by the extension and kept there (p:<track>, core/marks.js patterns): the page gets
@@ -961,6 +1008,7 @@
     const at = document.activeElement, row = at && at.closest && at.closest('#tbl tbody tr'), was = row && at.matches('[data-open],[data-fam-more],[data-fam-base]') && V.open;
     try {
       checkFilter(); readSteps(); drawFilter(); draw(); askLineMarks();
+      if (opens() && canAsk() && open.copy) askBases();                                      // so that the first word opens at once; not with an extension from before v0.57.3, which would then never stop working
       if (was) { const b = document.querySelector('#tbl tr.open [data-open]'); if (b) b.focus({ preventScroll: true }); }        // drawn anew: keep the keyboard focus
     } catch (e) {
       console.error(e);
@@ -1335,11 +1383,13 @@
   // A click anywhere on a row opens it, another one closes it; the arrow does the same for the keyboard.
   document.querySelector('#tbl tbody').addEventListener('click', e => {
     if (e.target.closest('[data-fam-more]')) { V.open.more = true; render(); return; }
+    if (e.target.closest('[data-fam-again]')) { open.tries = 0; open.failed = false; render(); return; }
     const b = e.target.closest('[data-fam-base]');
     if (b) { V.open.base = b.dataset.famBase; V.open.more = false; render(); return; }
     const row = e.target.closest('tr.opens'), other = e.target.closest('button, a, input');
     if (!row || other && !other.matches('[data-open]') || !other && String(getSelection())) return;
     const same = V.open && V.open.id === row.dataset.id && V.open.tab === V.tab;
+    open.tries = 0; open.failed = false;                                                   // another word: worth another try
     V.open = same ? null : { tab: V.tab, lang: V.lang, id: row.dataset.id, base: null, more: false };
     render();
     if (other) { const again = [...document.querySelectorAll('#tbl tr.opens')].find(x => x.dataset.id === row.dataset.id); if (again) again.querySelector('[data-open]').focus({ preventScroll: true }); }
@@ -1486,12 +1536,16 @@
       return;
     }
     if (e.data.__lomb === 'marks') {
-      if (Array.isArray(e.data.lines) && Array.isArray(e.data.marks)) { gotMarks(e.data.lang, e.data.lines, e.data.marks); if (D && e.data.lang === V.lang) render(); }
+      if (Array.isArray(e.data.lines) && Array.isArray(e.data.marks)) { (e.data.verbs === true ? gotPairs : gotMarks)(e.data.lang, e.data.lines, e.data.marks); if (D && e.data.lang === V.lang) render(); }
+      return;
+    }
+    if (e.data.__lomb === 'askFailed') {
+      if (e.data.what !== 'marks') askLost(); else for (const k of marksAsked) if (!lineMarks.has(k)) marksAsked.delete(k);
       return;
     }
     if (e.data.__lomb === 'patterns') { gotPatterns(e.data); if (D && patternOn()) render(); return; }
     if (e.data.__lomb === 'bases') {
-      if (Array.isArray(e.data.words) && e.data.bases) { gotBases(e.data.lang, e.data.words, e.data.bases, e.data.verbs); if (D && V.open) render(); }
+      if (Array.isArray(e.data.words) && e.data.bases) { gotBases(e.data.lang, e.data.words, e.data.bases, e.data.verbs); if (D && V.open && basesReady()) render(); }
       return;
     }
     if (e.data.__lomb === 'meanings') { gotMeanings(e.data.lang, e.data.items); if (V.open && V.tab !== 'suggested') render(); return; }
@@ -1534,7 +1588,7 @@
       return;
     }
     if (e.data.__lomb !== 'data' || !Array.isArray(e.data.records)) return;
-    live = true;
+    live = true; newCopy(e.data.copy);
     translator = e.data.translator || '';
     canRemoveLanguage = e.data.canRemoveLanguage === true;
     canEdit = !!e.data.canEdit;       // older extensions don't support deleting from here

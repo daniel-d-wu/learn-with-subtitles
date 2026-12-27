@@ -20,16 +20,17 @@ export default async function clearSuggestions(
   await watch("esvid1");
   const d = await tab(HOME + "#suggested");
   await c.send("Page.enable", {}, d.sessionId);
-  const pick = async (lang) => {
+  // has: whether this language has suggestions. The page is empty for a moment while the word levels load, so an empty page alone says nothing.
+  const pick = async (lang, has = true) => {
     await until(d, `!!document.querySelector('#lang option[value=${lang}]')`);
     await d.ev(
       `(()=>{const l=document.querySelector('#lang');l.value='${lang}';l.dispatchEvent(new Event('change',{bubbles:true}))})()`,
     );
     await until(
       d,
-      `document.querySelector('#clearSug')?.dataset.lang==='${lang}'||!!document.querySelector('#sug .empty')`,
+      has ? `document.querySelector('#clearSug')?.dataset.lang==='${lang}'&&!!document.querySelector('.sug-card')` : "!!document.querySelector('#sug .empty')",
     );
-    await sleep(200);
+    await sleep(has ? 200 : 1000);
   };
   const cards = () => d.ev("document.querySelectorAll('.sug-card').length");
   // A real click; the browser's question is answered with yes or no. -> the question
@@ -97,10 +98,10 @@ export default async function clearSuggestions(
     await until(d, "!document.querySelector('.sug-card')");
     await pick(other);
     check(lang + ": the other language keeps its list", await cards() === m);
-    await pick(lang);
+    await pick(lang, false);
     await d.ev("location.reload()");
     await sleep(800);
-    await pick(lang);
+    await pick(lang, false);
     check(lang + ": still empty after a reload", await cards() === 0);
     await watch(lang === "de" ? "devid1" : "esvid1");
     await d.ev("location.reload()"); // My Words reads new viewings when it opens

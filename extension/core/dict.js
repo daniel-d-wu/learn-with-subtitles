@@ -501,7 +501,8 @@
         lastUse ? tailGender(lastUse, b => word.slice(0, word.lastIndexOf('-') + 1) + b) : {})];
     }
 
-    // inner: a part of a hyphenated word (no hyphen rule again). max: how many readings at most (more for the reading
+    // inner: a part of a hyphenated word (no hyphen rule again), or "base": only the base word is wanted, so a word is not split into its
+    // parts, which reads many files. max: how many readings at most (more for the reading
     // chooser, core/reading.js, which puts them in order for the line and keeps MAX_USES).
     async function lookup(lang, word, line, inner, max = MAX_USES, index, continues = false) {
       const idx = await getIndex(lang);
@@ -545,7 +546,7 @@
       }
       if (!uses.length && L) { const u = await separableLoose(lang, shown); if (u) { uses = u; via = 'separable verb'; } }
       if (!uses.length && L && !inner && shown.includes('-')) { const u = await hyphenated(lang, shown); if (u) { uses = u; via = 'compound'; } }
-      if (!uses.length && L) { const u = await compound(lang, shown); if (u) { uses = u; via = 'compound'; } }
+      if (!uses.length && L && inner !== 'base') { const u = await compound(lang, shown); if (u) { uses = u; via = 'compound'; } }
       return { available: true, found: uses.length > 0, word: shown, uses, via };
     }
 

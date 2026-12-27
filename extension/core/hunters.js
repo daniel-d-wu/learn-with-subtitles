@@ -9,12 +9,13 @@
   'use strict';
   const MODES = ['hunt', 'chill'], LANGS = ['de', 'es'], LOOKS = ['highlight', 'color', 'underline'];
   // One row per concept. A new one needs a line here, its texts in core/i18n.js and its words in core/marks.js; the menu follows by itself.
+  // levels: at which level learners meet it, 1 to 5, for each language that has it; null = the user's own level. It only informs.
   const CONCEPTS = [
-    { id: 'level', hunter: 'word', looks: ['highlight', 'color', 'underline'], usual: 'highlight', langs: ['de', 'es'] },
-    { id: 'sep', hunter: 'verb', looks: ['color', 'underline'], usual: 'underline', langs: ['de'] },
-    { id: 'refl', hunter: 'verb', looks: ['color', 'underline'], usual: 'underline', langs: ['de', 'es'] },
-    { id: 'prep', hunter: 'verb', looks: ['color', 'underline'], usual: 'underline', langs: ['de', 'es'] },
-    { id: 'gender', hunter: 'gender', looks: ['color'], usual: 'color', langs: ['de', 'es'] },
+    { id: 'level', hunter: 'word', looks: ['highlight', 'color', 'underline'], usual: 'highlight', levels: { de: null, es: null } },
+    { id: 'sep', hunter: 'verb', looks: ['color', 'underline'], usual: 'underline', levels: { de: 1 } },
+    { id: 'refl', hunter: 'verb', looks: ['color', 'underline'], usual: 'underline', levels: { de: 2, es: 2 } },
+    { id: 'prep', hunter: 'verb', looks: ['color', 'underline'], usual: 'underline', levels: { de: 2, es: 2 } },
+    { id: 'gender', hunter: 'gender', looks: ['color'], usual: 'color', levels: { de: 1, es: 1 } },
   ];
   // word: Level Hunter · verb: Verb Hunter · gender: Noun Hunter · saved: ★, without concepts and without a look of its own to choose.
   const HUNTERS = ['word', 'verb', 'gender', 'saved'], NEW = ['word', 'verb', 'saved'];
@@ -27,7 +28,8 @@
   const modeSettings = m => Object.assign({ mode: m }, m === 'hunt' ? { overlay: true, sidebar: true } : {});
   const stored = (s, lang) => { const l = s && s.hunts && Object.hasOwn(s.hunts, lang) ? s.hunts[lang] : null; return Array.isArray(l) ? HUNTERS.filter(x => l.includes(x)) : null; };
   const huntsOf = (s, lang) => stored(s, lang) || NEW;
-  const conceptsOf = (hunter, lang) => CONCEPTS.filter(c => c.hunter === hunter && c.langs.includes(lang));
+  const fits = (c, lang) => Object.hasOwn(c.levels, lang);
+  const conceptsOf = (hunter, lang) => CONCEPTS.filter(c => c.hunter === hunter && fits(c, lang));
   function lookOf(s, lang, c) {
     const of = s && s.looks && Object.hasOwn(s.looks, lang) && s.looks[lang] || {}, x = Object.hasOwn(of, c.id) ? of[c.id] : undefined;
     return x === null || c.looks.includes(x) ? x : c.usual;
@@ -36,7 +38,7 @@
   // What is marked now: { level: "highlight", sep: "underline", saved: true }.
   function active(s, lang) {
     const on = huntsOf(s, lang), out = {};
-    for (const c of CONCEPTS) if (on.includes(c.hunter) && c.langs.includes(lang)) { const l = lookOf(s, lang, c); if (l) out[c.id] = l; }
+    for (const c of CONCEPTS) if (on.includes(c.hunter) && fits(c, lang)) { const l = lookOf(s, lang, c); if (l) out[c.id] = l; }
     if (on.includes('saved')) out.saved = true;
     return out;
   }
@@ -72,7 +74,7 @@
   // of a hunter switches the hunter off, and stays its pick for the next time.
   function pick(settings, lang, id, look) {
     const s = both(settings), c = CONCEPTS.find(x => x.id === id);
-    if (!c || !c.langs.includes(lang) || !c.looks.includes(look)) return { patch: s, moved: [] };
+    if (!c || !fits(c, lang) || !c.looks.includes(look)) return { patch: s, moved: [] };
     const on = huntsOf(s, lang).includes(c.hunter);
     if (on && lookOf(s, lang, c) === look) {
       if (conceptsOf(c.hunter, lang).every(x => x === c || !lookOf(s, lang, x))) return toggle(settings, lang, c.hunter, false);
@@ -109,6 +111,9 @@
     if (c.id === 'gender') return ARTICLES[lang].map(([w, x]) => look ? `<i class="lomb-hn-${x}">${w}</i>` : w).join(', ');
     return `<i class="${wear(look, c.hunter)}">${esc(t('concept.' + c.id))}</i>`;
   }
+  // The small gray numbers: the level of a concept, or of all concepts of a folded hunter, each once.
+  const numbers = (concepts, lang, level) => [...new Set(concepts.map(c => c.levels[lang] || +level || 0))].filter(Boolean).sort()
+    .map(n => { const says = esc(t('hunt.level', { n, name: t('freq.' + n) })); return ` <b class="lomb-hlv" role="img" title="${says}" aria-label="${says}">${n}</b>`; }).join('');
   // open: the hunters whose concepts are shown (a Set) · note: movedText of the last change.
   function menuHtml(s, lang, { level, open, note }) {
     const on = huntsOf(s, lang);
@@ -118,11 +123,11 @@
       const columns = LOOKS.filter(l => concepts.some(c => c.looks.includes(l)));
       const dot = (c, l) => c.looks.includes(l) ? `<button class="lomb-hdot" data-look="${c.id}:${l}" aria-pressed="${lookOf(s, lang, c) === l}" aria-label="${esc(`${c.id === 'gender' ? ARTICLES[lang].map(a => a[0]).join(', ') : t('concept.' + c.id)}: ${lookName(l)}`)}"></button>` : '<span></span>';
       return `<div class="lomb-hrow"><button class="lomb-hsw" role="switch" aria-checked="${is}" data-hunt="${h}" aria-label="${name}"></button>` +
-        (concepts.length ? `<button class="lomb-hname" data-open="${h}" aria-expanded="${!!wide}">${name} <span aria-hidden="true">${wide ? '▴' : '▾'}</span></button>` : `<span class="lomb-hname">${name.replace('★', '<i class="lomb-hstar">★</i>')}</span>`) +
+        (concepts.length ? `<button class="lomb-hname" data-open="${h}" aria-expanded="${!!wide}">${name}${wide ? '' : numbers(concepts, lang, level)} <span aria-hidden="true">${wide ? '▴' : '▾'}</span></button>` : `<span class="lomb-hname">${name.replace('★', '<i class="lomb-hstar">★</i>')}</span>`) +
         (concepts.length && !wide ? `<span class="lomb-hlook">${is ? looks : esc(t('hunt.off'))}</span>` : '') + `</div>` +
         (h === 'word' && !level ? `<small class="lomb-hneed">${esc(t('pop.huntNoLevel'))}</small>` : '') +
         (wide ? `<div class="lomb-hbox${is ? '' : ' off'}" style="grid-template-columns:1fr${' auto'.repeat(columns.length)}"><span></span>${columns.map(l => `<i class="lomb-hcol ${wear(l, h)}">${esc(lookName(l))}</i>`).join('')}` +
-          concepts.map(c => `<span class="lomb-hcon">${conceptName(c, lang, lookOf(s, lang, c))}</span>${columns.map(l => dot(c, l)).join('')}`).join('') + `</div>` : '');
+          concepts.map(c => `<span class="lomb-hcon">${conceptName(c, lang, lookOf(s, lang, c))}${numbers([c], lang, level)}</span>${columns.map(l => dot(c, l)).join('')}`).join('') + `</div>` : '');
     };
     const say = [note, on.length ? '' : t('hunt.none')].filter(Boolean).join(' ');
     return `<div class="lomb-hunts" role="group" aria-label="${esc(t('hunt.which'))}"><p class="lomb-hq">${esc(t('hunt.which'))}</p>${HUNTERS.map(row).join('')}` +

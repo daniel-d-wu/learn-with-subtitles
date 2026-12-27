@@ -20,7 +20,7 @@ for (const lang of ['de', 'es']) {
   is(lang + ': all together', play(none, lang, 'word', 'verb', 'gender', 'saved').is, { level: 'highlight', ...VERBS[lang], gender: 'color', saved: true });
   is(lang + ': nothing moved', play(none, lang, 'word', 'verb', 'gender', 'saved').say, '');
   // Every circle: picked it is on, picked again it is out.
-  for (const c of H.CONCEPTS.filter(c => c.langs.includes(lang))) for (const look of c.looks) {
+  for (const c of H.CONCEPTS.filter(c => Object.hasOwn(c.levels, lang))) for (const look of c.looks) {
     const on = play(none, lang, c.id + ':' + look);
     is(`${lang}: ${c.id} in ${look} switches its hunter on`, [on.on, on.is[c.id]], [[c.hunter], look]);
     const again = play(on.s, lang, c.id + ':' + look), others = H.conceptsOf(c.hunter, lang).length > 1;
@@ -49,7 +49,7 @@ for (const lang of ['de', 'es']) {
   const mixed = play(none, lang, 'verb', 'refl:color', 'level:color');
   is(lang + ': only the concepts in that look move', mixed.is, { level: 'color', ...VERBS[lang] });
   // Whatever is clicked: never one look for two hunters.
-  const clicks = [...H.HUNTERS, ...H.CONCEPTS.filter(c => c.langs.includes(lang)).flatMap(c => c.looks.map(l => c.id + ':' + l))];
+  const clicks = [...H.HUNTERS, ...H.CONCEPTS.filter(c => Object.hasOwn(c.levels, lang)).flatMap(c => c.looks.map(l => c.id + ':' + l))];
   let s = none, shared = 0, seed = 7;
   for (let n = 0; n < 3000; n++) {
     seed = seed * 48271 % 2147483647; s = play(s, lang, clicks[seed % clicks.length]).s;
@@ -87,6 +87,13 @@ for (const native of ['en', 'de', 'es']) for (const lang of ['de', 'es']) {
   is(`${native}/${lang}: four switches`, html.match(/role="switch"/g).length, 4);
 }
 I.setLang('en');
+// The small level numbers: which, where, and what they say.
+const nums = (lang, level, open) => [...H.menuHtml(start(['word', 'verb', 'saved'], null, lang), lang, { level, open: new Set(open), note: '' }).matchAll(/data-(hunt|look)="([a-z]+)|title="([^"]+)" aria-label="\3">(\d)</g)].reduce((o, m) => { if (m[1] === 'hunt') o.now = o.all[m[2]] = []; else if (m[4]) o.now.push(m[4] + (m[3].startsWith('Level ' + m[4] + ' ') ? '' : ' wrong')); return o; }, { all: {}, now: null }).all;
+is('numbers, folded', nums('de', '3', []), { word: ['3'], verb: ['1', '2'], gender: ['1'], saved: [] });
+is('numbers, open', nums('de', '3', H.HUNTERS), { word: ['3'], verb: ['1', '2', '2'], gender: ['1'], saved: [] });
+is('numbers, Spanish', [nums('es', '4', []), nums('es', '4', ['verb']).verb], [{ word: ['4'], verb: ['2'], gender: ['1'], saved: [] }, ['2', '2']]);
+is('numbers, no level chosen', [nums('de', null, []).word, nums('es', null, ['word']).word], [[], []]);
+is('what a number says', /title="Level 2 Everyday"/.test(H.menuHtml(H.fresh(), 'es', { level: '3', open: new Set(), note: '' })), true);
 is('no level yet', H.menuHtml(H.fresh(), 'de', { level: null, open: new Set(), note: '' }).includes('Pick your level'), true);
 is('everything off', H.menuHtml(start([]), 'de', { level: '3', open: new Set(), note: '' }).includes('Everything is off: plain subtitles.'), true);
 is('the popup: four rows', H.rows(H.fresh(), 'de', '3').map(r => [r.name, r.on]), [['Level Hunter', true], ['Verb Hunter', true], ['Noun Hunter', false], ['★ Saved words', true]]);

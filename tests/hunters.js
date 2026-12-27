@@ -97,6 +97,19 @@ export default async function hunters({ c, tab, check, until, setSettings, store
       await p.ev("document.documentElement.removeAttribute('dark')");
     }
 
+    // The level numbers, folded and open; another level: the number follows.
+    const nums = (h) => `[...document.querySelector('[data-open=${h}]').closest('.lomb-hrow').querySelectorAll('.lomb-hlv')].map(x=>x.textContent).join()`;
+    const inside = "[...document.querySelectorAll('.lomb-hbox .lomb-hlv')].map(x=>x.textContent).join()";
+    const fold = async (h, wide) => { if (await p.ev(`!!document.querySelector('[data-open=${h}][aria-expanded=true]')`) !== wide) await click(p, `[data-open=${h}]`); };
+    await set({ hunts: { de: ["word", "verb"], es: ["word", "verb"] } });
+    for (const h of ["word", "verb", "gender"]) await fold(h, false);
+    await has(p, lang + ": numbers, folded", `[${["word", "verb", "gender"].map(nums).join()}].join(' ')`, lang === "de" ? "3 1,2 1" : "3 2 1");
+    await set({ myLevel: { de: "4", es: "4" }, hunts: { de: ["word", "verb"], es: ["word", "verb"] } });
+    await has(p, lang + ": the number of Level Hunter follows", nums("word"), "4");
+    await fold("verb", true);
+    await has(p, lang + ": numbers, open", `${nums("verb")}+'|'+${inside}`, lang === "de" ? "|1,2,2" : "|2,2");
+    check(lang + ": what a number says", await p.ev("document.querySelector('.lomb-hbox .lomb-hlv').title") === (lang === "de" ? "Level 1 Essential" : "Level 2 Everyday"));
+
     // Chill and back.
     await set({ hunts: { de: ["verb"], es: ["verb"] } });
     await click(p, ".lomb-modes [data-mode=chill]");

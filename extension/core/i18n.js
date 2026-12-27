@@ -49,6 +49,7 @@
     'hunt.verbLine': ['The pieces of a verb', 'Die Teile eines Verbs', 'Las partes de un verbo'],
     'hunt.saved': ['★ Saved words', '★ Gespeicherte Wörter', '★ Palabras guardadas'],
     'hunt.savedLine': ['Words you saved', 'Wörter, die du gespeichert hast', 'Palabras que guardaste'],
+    'hunt.level': ['Level {n} {name}', 'Stufe {n} {name}', 'Nivel {n} {name}'],
     'hunt.which': ['Switch on what you want to hunt for', 'Schalte ein, worauf du Jagd machst', 'Activa lo que quieres cazar'],
     'hunt.off': ['Off', 'Aus', 'Apagado'],
     'hunt.none': ['Everything is off: plain subtitles.', 'Alles ist aus: Untertitel ohne Markierungen.', 'Todo está apagado: subtítulos sin marcas.'],

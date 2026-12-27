@@ -1,11 +1,11 @@
-// A word opens on My Words (since v0.47.0): all its forms, each with an own sentence and how often it was heard.
+// A saved word opens on My Words (since v0.47.0): the sentence it was saved from and what was heard of it since, in all its forms.
+// Words in All words don't open (since v0.57.1).
 import { sleep } from "./chrome.js";
 const HOME = "https://daniel-d-wu.github.io/learn-with-subtitles/";
 export default async function wordOpens(
   { tab, check, until, setSettings, pop, focus, c },
 ) {
-  const T = "2026-12-01T10:00:00.000Z", store = {};
-  // Two videos, each watched with sound from start to end.
+  const T = "2026-12-01T10:02:00.000Z", store = {};
   const video = (id, lang, day, lines) => {
     const content_id = "youtube:" + id, end = lines.length * 3;
     store["x:" + id] = {
@@ -16,13 +16,19 @@ export default async function wordOpens(
       rec: "track", content_id, vid: id, lang, audio_lang: lang, kind: "standard", cues: lines.map((t, i) => [i * 3, i * 3 + 3, t]),
     };
   };
-  video("deTestAAA01", "de", "2026-12-01", [
-    "Wir ziehen morgen um.", "Er zieht sich schnell um.", "Sie ist gestern umgezogen.", "Ich ziehe die Jacke an.", "Er zieht den Wagen.",
-    "Ich warte auf den Bus.", "Er ruft dich an.", "In der Küche ist es warm.", "Die Küchen sind klein.",
-    "Ich bleibe hier, weil es regnet.", "Er schläft, weil er müde ist.", "Wir lesen, weil es Spaß macht.", "Sie geht, weil sie muss.",
-    "Er kommt, weil er will.", "Wir essen, weil es schmeckt.", "Sie ruft ihre Mutter an.",
+  // Three videos, each watched with sound from start to end: before the saves, the one the words were saved in, and a later one.
+  video("deOldddAA01", "de", "2026-11-20", [
+    "Ihr wartet zu lange.", "Wir ziehen morgen um.", "Er ruft uns nie an.", "Unsere Küche ist alt.", "Er kam nicht, weil er schlief.", "Der Wagen ist rot.",
   ]);
-  video("esTestAAA01", "es", "2026-12-02", ["Me acuerdo de ti.", "Ayer soñé contigo.", "Dame la mano.", "Tiene las manos frías."]);
+  video("deTestAAA01", "de", "2026-12-01", [
+    "Sie ist gestern umgezogen.", "Er zieht sich schnell um.", "Ich ziehe die Jacke an.", "Ich warte auf den Bus.", "Er ruft dich an.", "In der Küche ist es warm.",
+    "Die Küchen sind klein.", "Ich bleibe hier, weil es regnet.", "Er schläft, weil er müde ist.", "Wir lesen, weil es Spaß macht.", "Sie geht, weil sie muss.",
+    "Er kommt, weil er will.", "Wir essen, weil es schmeckt.", "Er lacht, weil es lustig ist.", "Er zieht den Wagen.",
+  ]);
+  video("deLaterAA01", "de", "2026-12-03", ["Wir warten auf dich.", "Sie zieht sich um.", "Bald ziehen wir um.", "Sie ruft ihre Mutter an.", "Sie rufen uns an.", "Ich warte schon."]);
+  video("esOldddAA01", "es", "2026-11-20", ["No se acuerda de nada.", "Ella soñó contigo.", "Sus manos tiemblan."]);
+  video("esTestAAA01", "es", "2026-12-01", ["Me acuerdo de ti.", "Ayer soñé contigo.", "Dame la mano.", "Tiene las manos frías."]);
+  video("esLaterAA01", "es", "2026-12-03", ["Nos acordamos de ella.", "Siempre sueña con el mar.", "Te acuerdas de mí."]);
   const occ = (cue_text, more = {}) => ({ t: T, vid: "deTestAAA01", content_id: "youtube:deTestAAA01", vt: 3, title: "Video", cue_text, ...more });
   const saved = (key, text, more, occs) => {
     store[key] = {
@@ -37,6 +43,18 @@ export default async function wordOpens(
     occ("Wir sitzen auf der Bank.", { meant: { short_gloss: "bench" } }),
     occ("Das Geld ist auf der Bank.", { meant: { short_gloss: "bank" }, vid: null, content_id: null }),
   ]);
+  const one = (lang, text, line, more = {}) => saved(`s:${lang}:${text.toLowerCase()}`, text, { lang, ...more }, [occ(line, lang === "es" ? { vid: "esTestAAA01", content_id: "youtube:esTestAAA01" } : {})]);
+  one("de", "umgezogen", "Sie ist gestern umgezogen.", { base: "umziehen" });
+  one("de", "warte", "Ich warte auf den Bus.", { base: "warten" });
+  one("de", "ruft an", "Er ruft dich an.", { verb: "anrufen", base: "anrufen" });
+  one("de", "Küche", "In der Küche ist es warm.", { gender: "f" });
+  one("de", "weil", "Ich bleibe hier, weil es regnet.");
+  one("de", "Wagen", "Der Wagen ist rot.", { gender: "m", first_saved: "2026-12-02T10:00:00.000Z" });
+  one("es", "acuerdo", "Me acuerdo de ti.", { base: "acordarse", verb: "acordarse", words: ["me", "acuerdo"], text: "me acuerdo" });
+  one("es", "soñé", "Ayer soñé contigo.", { base: "soñar" });
+  one("es", "mano", "Dame la mano.", { gender: "f" });
+  // Another form, saved later: the earlier save counts.
+  one("de", "Küchen", "Die Küchen sind klein.", { gender: "p", noun_base: "Küche", first_saved: "2026-12-03T10:00:00.000Z" });
   await pop.ev(`chrome.storage.local.set(${JSON.stringify(store)})`);
   await setSettings(pop, { nativeLang: "en", myLevel: { de: "1", es: "1" }, askLevel: false });
   // Not meanings: when the user switches the language, the background adds the meaning in it to the saved words.
@@ -47,16 +65,17 @@ export default async function wordOpens(
   await until(d, "!document.getElementById('app').hidden");
   const pick = (id, value) => d.ev(`{const x=document.getElementById('${id}');x.value='${value}';x.dispatchEvent(new Event('change',{bubbles:true}))}`);
   await pick("lang", "de");
-  const row = (word) => `[...document.querySelectorAll('#tbl tr.opens')].find(r=>r.querySelector('td.w').firstChild.textContent.replace(/^(der|die|das|el|la) /,'')==='${word}')`;
-  const more = "document.getElementById('more-btn').click()";
-  // What the open row says: "form n | sentence", and the lines around it.
-  const FORMS = "[...document.querySelectorAll('.fam li')].filter(l=>l.querySelector('b')).map(l=>(l.querySelector('b')?.textContent.trim()||'')+' '+(parseInt(l.querySelector('.fam-n')?.textContent)||0)).join(', ')";
-  const GRAM = "document.querySelector('.fam-gram')?.textContent.trim()||''";
+  const row = (word) => `[...document.querySelectorAll('#tbl tbody tr:not(.fam)')].find(r=>r.querySelector('td.w')?.firstChild.textContent.replace(/^((der|die|das|el|la|los|las)\\/?)+ /,'')==='${word}')`;
+  const more = "document.getElementById('more-btn').click()", tabTo = (name) => d.ev(`document.getElementById('tab-${name}').click()`);
+  // What the open row says: "form n" for each form heard since the save, and the lines around it.
+  const FORMS = "[...document.querySelectorAll('.fam-heard li')].filter(l=>l.querySelector('.fam-n')).map(l=>l.querySelector('b').textContent.trim()+' '+parseInt(l.querySelector('.fam-n').textContent)).sort().join(', ')";
+  const FROM = "document.querySelector('.fam-from .fam-ex > a')?.textContent||''", HEARD = "[...document.querySelectorAll('.fam-heard .fam-ex > a')].map(a=>a.textContent).join(' ')";
+  const GRAM = "document.querySelector('.fam-gram')?.textContent.trim()||''", FAM = "document.querySelector('.fam')?.textContent||''";
   const ALSO = "[...document.querySelectorAll('[data-fam-base]')].map(b=>b.textContent).sort().join()";
   const is = async (what, js, want) => check(`${what}: "${want}", but: "${await d.ev(js)}"`, await until(d, `(${js})===${JSON.stringify(want)}`));
   const open = async (word) => {
     await d.ev(`document.querySelector('tr.open [data-open]')?.click()`);
-    if (!(await until(d, `!!(${row(word)})`))) { await d.ev(more); await sleep(200); }
+    check(word + " is listed", await until(d, `!!(${row(word)})`));
     await d.ev(`(${row(word)}).querySelector('td.date').click()`);
     check(word + " opens", await until(d, "!!document.querySelector('.fam li, .fam p')&&!document.querySelector('.fam').textContent.includes('Looking through')"));
   };
@@ -71,7 +90,7 @@ export default async function wordOpens(
   await sleep(1200);
   await until(d, "!document.getElementById('app').hidden");
   await pick("lang", "de");
-  await marked("ziehen", "ziehen um", "Wir ziehen morgen um.");
+  await marked("ziehen", "ziehen um", "Bald ziehen wir um.");
   await d.ev("localStorage.removeItem('lomb-show');location.reload()");
   await sleep(1200);
   await until(d, "!document.getElementById('app').hidden");
@@ -83,67 +102,100 @@ export default async function wordOpens(
   await pick("lang", "es");
   await marked("acuerdo", "Me acuerdo");
   await marked("soñé", "soñé");
-  await pick("lang", "de");
 
-  await open("Wagen");
-  await open("umgezogen");
-  await is("umziehen, all forms", `${FORMS}.split(', ').sort().join(', ')`, "umgezogen 1, ziehen um 1");
-  await is("umziehen, grammar", GRAM, "Separable: ziehen … um");
-  await is("umziehen, link", ALSO, "sich umziehen");
+  // All words: nothing to open, and "Times heard" counts everything, also from before the save.
+  for (const [lang, word, heard] of [["es", "manos", "2"], ["de", "warte", "2"]]) {
+    await pick("lang", lang);
+    if (!(await until(d, `!!(${row(word)})`, 1500))) { await d.ev(more); await sleep(200); }
+    check(lang + ", All words: no arrow", await d.ev("!document.querySelector('.opener, [data-open], tr.opens')"));
+    await d.ev(`(${row(word)}).querySelector('td.date').click()`);
+    await sleep(150);
+    check(lang + ", All words: a click opens nothing", await d.ev("!document.querySelector('.fam')"));
+    await is(lang + ", times heard", `(${row(word)}).querySelector('td.n').textContent`, heard);
+  }
+
+  await tabTo("saved");
+  await open("zieht sich um");
+  await is("saved from", FROM, "Er zieht sich schnell um.");
+  await is("sich umziehen, heard since", FORMS, "★ zieht sich um 1");
+  await is("its sentence", HEARD, "Sie zieht sich um.");
+  await is("its grammar", GRAM, "Separable: zieht … um · Reflexive: sich umziehen");
+  await is("the link", ALSO, "umziehen");
+  check("the pieces are marked", (await d.ev("[...document.querySelectorAll('.fam-heard mark')].map(m=>m.textContent).join(' ')")) === "zieht sich um");
+  await is("the sentence goes to its moment", "document.querySelector('.fam-heard a').href", "https://www.youtube.com/watch?v=deLaterAA01&t=3s");
   await d.ev("document.querySelector('[data-fam-base]').click()");
-  await is("the link opens sich umziehen, saved with a star", FORMS, "★ zieht sich um 1");
-  await is("its grammar", GRAM, "sich umziehen Separable: zieht … um · Reflexive: sich umziehen");
-  await is("and back", ALSO, "umziehen");
-  check("the pieces are marked", (await d.ev("[...document.querySelectorAll('.fam-ex mark')].map(m=>m.textContent).join(' ')")) === "zieht sich um");
-  await is("the sentence goes to its moment", "document.querySelector('.fam-ex a').href", "https://www.youtube.com/watch?v=deTestAAA01&t=3s");
+  await is("the link opens umziehen, nothing from before the save", FORMS, "ziehen um 1");
+  await is("saved from, there", FROM, "Sie ist gestern umgezogen.");
+  await is("its grammar, there", GRAM, "umziehen Separable: ziehen … um");
+  await is("and back", ALSO, "sich umziehen");
   await open("warte");
-  await is("warten", FORMS, "warte 1");
-  await open("ruft");
-  await is("ruft, only heard as ruft … an", FORMS, "ruft an 2");
-  await is("anrufen, grammar", GRAM, "anrufen Separable: ruft … an");
+  await is("warten: two forms", FORMS, "warten 1, ★ warte 1");
+  await is("the newest first", HEARD, "Ich warte schon. Wir warten auf dich.");
+  await is("no link to words that aren't saved", ALSO, "");
+  await open("ruft an");
+  await is("anrufen", FORMS, "rufen an 1, ★ ruft an 1");
+  await is("anrufen, grammar", GRAM, "Separable: ruft … an");
   await open("Küche");
-  await is("Küche", `${FORMS}.split(', ').sort().join(', ')`, "Küche 1, Küchen 1");
+  await is("Küche: the rest of the viewing it was saved in counts", FORMS, "★ Küchen 1");
   await is("Küche, plural", GRAM, "Plural: die Küchen");
-  await open("auf");
-  await is("auf: nothing to say", GRAM, "");
+  await open("Küchen");
+  await is("Küchen, saved later: the earliest save counts", `(${FROM})+'|'+${FORMS}`, "In der Küche ist es warm.|★ Küchen 1");
   await open("weil");
   await is("weil", GRAM, "The verb goes to the end");
-  await is("five sentences", "document.querySelectorAll('.fam li').length", 5);
+  await is("five sentences", "document.querySelectorAll('.fam-heard li').length", 5);
   await d.ev("document.querySelector('[data-fam-more]').click()");
-  await is("then all", "document.querySelectorAll('.fam li').length", 6);
+  await is("then all", "document.querySelectorAll('.fam-heard li').length", 6);
+  await is("the number counts since the save", FORMS, "★ weil 6");
   await d.ev(`(${row("weil")}).querySelector('td.date').click()`);
   check("a second click closes it", await until(d, "!document.querySelector('.fam')"));
+  await open("Bank");
+  await is("two meanings, each with its line", "[...document.querySelectorAll('.fam ul')][0].innerText.replace(/\\s+/g,' ').trim()", "bench Wir sitzen auf der Bank. bank Das Geld ist auf der Bank.");
+
+  // Heard before the save, not since. Then removed and saved again: from the new save.
+  const NOT_YET = "New sentences show up here when you hear it again.";
+  await open("Wagen");
+  await is("not heard again yet", `(${FROM})+'|'+(document.querySelector('.fam-none')?.textContent||'')`, "Der Wagen ist rot.|" + NOT_YET);
+  await open("warte");
+  const again = async (key, first_saved) => {
+    const rec = { ...store[key], first_saved, last_saved: first_saved, saved_on: first_saved.slice(0, 10), occurrences: store[key].occurrences.map((o) => ({ ...o, t: first_saved, vid: null, content_id: null })) };
+    await pop.ev(`chrome.storage.local.remove('${key}')`);
+    await until(d, `!(${row(rec.text)})`);
+    await pop.ev(`chrome.storage.local.set(${JSON.stringify({ [key]: rec })})`);
+    check(rec.text + " is back", await until(d, `!!(${row(rec.text)})`));
+    if (!(await d.ev("!!document.querySelector('.fam')"))) await open(rec.text);
+  };
+  await again("s:de:warte", "2026-12-04T10:00:00.000Z");
+  await is("saved again: nothing from before the new save", `(${FAM}).includes('${NOT_YET}')`, true);
+  await pop.ev(`chrome.storage.local.set(${JSON.stringify({ "s:de:warte": store["s:de:warte"] })})`);
+  await is("and as before", FORMS, "warten 1, ★ warte 1");
 
   // Keyboard: the arrow is a button, and keeps the focus.
+  await d.ev(`document.querySelector('tr.open [data-open]')?.click()`);
+  await until(d, `!!(${row("warte")})`);
   await d.ev(`(${row("warte")}).querySelector('[data-open]').focus()`);
   await d.ev("document.activeElement.click()");
   check("keyboard: open, the focus stays", await until(d, "!!document.querySelector('.fam li')&&document.activeElement.matches('tr.open [data-open][aria-expanded=true]')"));
   // The flag and the level card are not the row.
-  await d.ev(`(${row("auf")}).querySelector('.flag').click()`);
+  await d.ev(`(${row("weil")}).querySelector('.flag').click()`);
   check("a click on the flag opens nothing", await d.ev("document.querySelectorAll('.fam').length===1&&document.querySelector('tr.open td.w').textContent.startsWith('warte')"));
-
-  await d.ev("document.getElementById('tab-saved').click()");
-  await open("Bank");
-  await is("two meanings, each with its line", "[...document.querySelectorAll('.fam ul')][0].innerText.replace(/\\s+/g,' ').trim()", "bench Wir sitzen auf der Bank. bank Das Geld ist auf der Bank.");
-  await open("zieht sich um");
-  await is("a saved verb opens as itself", FORMS, "★ zieht sich um 1");
-  await d.ev("document.getElementById('tab-phrases').click()");
+  await tabTo("phrases");
   check("phrases don't open", await d.ev("!document.querySelector('tr.opens, .opener')"));
-  await d.ev("document.getElementById('tab-words').click()");
 
+  await tabTo("saved");
   await pick("lang", "es");
-  await open("acuerdo");
-  await is("acordarse", FORMS, "me acuerdo 1");
-  await is("acordarse, grammar", GRAM, "acordarse Needs: de · Reflexive: acordarse");
+  await open("me acuerdo");
+  await is("acordarse", FORMS, "nos acordamos 1, te acuerdas 1");
+  await is("acordarse, saved from", FROM, "Me acuerdo de ti.");
+  await is("acordarse, grammar", GRAM, "Needs: de · Reflexive: acordarse");
   await open("soñé");
-  await is("soñar", FORMS, "soñé 1");
+  await is("soñar", FORMS, "sueña 1");
   await open("mano");
-  await is("mano", `${FORMS}.split(', ').sort().join(', ')`, "mano 1, manos 1");
+  await is("mano", FORMS, "manos 1");
   await is("mano, plural", GRAM, "Plural: las manos");
 
-  for (const [lang, text] of [["de", "Plural: las manos|Was du davon gesehen hast"], ["es", "Plural: las manos|Lo que has visto"]]) {
+  for (const [lang, text] of [["de", "Plural: las manos|Gespeichert aus|Gehört, seit du es gespeichert hast"], ["es", "Plural: las manos|Guardada de|Oída desde que la guardaste"]]) {
     await setSettings(pop, { nativeLang: lang });
-    await is("in " + lang, `(${GRAM})+'|'+document.querySelector('.fam h3').textContent`, text);
+    await is("in " + lang, `(${GRAM})+'|'+[...document.querySelectorAll('.fam h3')].map(h=>h.textContent).join('|')`, text);
   }
   await c.send("Emulation.setDeviceMetricsOverride", { width: 375, height: 800, deviceScaleFactor: 1, mobile: true }, d.sessionId);
   await sleep(300);
@@ -155,9 +207,10 @@ export default async function wordOpens(
   focus(x);
   await until(x, "!!document.querySelector('#tbl tr.opens')");
   await x.ev("document.querySelector('#tbl tr.opens td.date').click()");
-  check("example: a saved word opens", await until(x, "!!document.querySelector('.fam .fam-star')&&document.querySelector('.fam-ex').textContent.length>10"));
+  check("example: a saved word opens", await until(x, "!!document.querySelector('.fam-from .fam-star')&&document.querySelector('.fam-from .fam-ex').textContent.length>10"));
+  const heard = await x.ev("(()=>{let n=0;for(const b of [...document.querySelectorAll('#tbl tr.opens')].map(r=>r.dataset.id)){const r=[...document.querySelectorAll('#tbl tr.opens')].find(r=>r.dataset.id===b);if(!r.matches('.open'))r.querySelector('td.date').click();if(document.querySelector('.fam-heard li'))n++}return n})()");
+  check("example: some were heard again: " + heard, heard > 0);
   await x.ev("document.getElementById('tab-words').click()");
-  await x.ev("[...document.querySelectorAll('#tbl tr.opens')].find(r=>/[a-z]en$/.test(r.querySelector('td.w').firstChild.textContent)).querySelector('td.date').click()");
-  check("example: a heard word opens", await until(x, "!!document.querySelector('.fam li b')"));
+  check("example: All words doesn't open", await x.ev("!document.querySelector('.opener, tr.opens')&&document.querySelectorAll('#tbl tbody tr').length>5"));
   await sleep(300);
 }

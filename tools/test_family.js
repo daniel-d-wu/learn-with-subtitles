@@ -57,6 +57,21 @@ check('acordarse', forms(r).sort(), ['me acuerdo 1', 'se acuerda 1'].sort());
 check('soñar', forms(open('es', 'soñar')).sort(), ['soñé 1', 'sueña 1'].sort());
 check('mano', forms(open('es', 'mano')).sort(), ['mano 1', 'manos 1']);
 check('el acuerdo is not acordarse', forms(open('es', 'acuerdo')), ['acuerdo 1']);
+// What counts since a word was saved: the earliest save, the whole viewing it was made in, not the sentence itself.
+{
+  const x = (id, day) => ({ content_id: 'youtube:' + id, watched_on: day }), t = (day, h) => new Date(day + 'T' + h + ':00').toISOString(), day = '2026-03-10';
+  const save = (text, at, id, line) => ({ text, first_saved: at, occurrences: [{ t: at, content_id: 'youtube:' + id, cue_text: line }] });
+  const early = save('Küche', t(day, '12:00'), 'a', 'Die Küche ist  warm.'), late = save('Küchen', t('2026-03-12', '12:00'), 'b', 'Die Küchen sind klein.');
+  const s = F.start([late, early]), ref = (text, at, x) => s.counts({ text, at, x });
+  check('the earliest save', [s.save.text, s.line.cue_text], ['Küche', 'Die Küche ist  warm.']);
+  check('the sentence itself: no', ref('Die Küche ist warm.', t(day, '12:30'), x('a', day)), false);
+  check('the same viewing, its end known before the save: yes', ref('Unsere Küche glänzt.', t(day, '11:58'), x('a', day)), true);
+  check('another video that day, before the save: no', ref('Unsere Küche glänzt.', t(day, '11:58'), x('b', day)), false);
+  check('the same video the day before: no', ref('Unsere Küche glänzt.', t('2026-03-09', '12:00'), x('a', '2026-03-09')), false);
+  check('the same sentence on another day: yes', ref('Die Küche ist warm.', t('2026-03-11', '12:00'), x('a', '2026-03-11')), true);
+  check('no save: nothing', [F.start([]).save, F.start([]).counts({ at: t(day, '12:00') })], [null, false]);
+  check('a save without a video', F.start([{ text: 'x', first_saved: t(day, '12:00'), occurrences: [] }]).counts({ text: 'x', at: t(day, '13:00'), x: x('a', day) }), true);
+}
 // The same line on another day counts again, but is one sentence.
 const twice = F.collect({ lang: 'de', base: 'warten', refs: [{ text: 'Ich warte.', at: '2026-01-01' }, { text: 'Ich warte.', at: '2026-01-02' }], baseOf: () => 'warten', marksOf: () => [] });
 check('two days', [twice.forms.find(f => f.text === 'warte').n, twice.forms.find(f => f.text === 'warte').lines.map(l => l.at)], [2, ['2026-01-02']]);

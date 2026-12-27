@@ -1,4 +1,4 @@
-// A word opens on My Words (since v0.47.0): everything the user saw of it. Only logic, no page and no dictionary: index.html hands in
+// A saved word opens on My Words (since v0.47.0): what the user heard of it since saving it. Only logic, no page and no dictionary: index.html hands in
 // the heard lines, the base words and the marks of the lines (from the extension, core/marks.js; the example words bring theirs along).
 //
 //   stems(lang, base)      the plain verbs whose forms can be part of it: "sich umziehen" -> umziehen, ziehen
@@ -10,6 +10,8 @@
 //     forms: the most often heard first; n = how often; lines = different sentences with it, the newest first
 //     others: verbs in several pieces that took the word with them ("ziehe … um" is no "ziehen")
 //     split: the pieces of a split verb as heard most, "ruft … an"
+//   start(saves)           -> { save, line, counts(ref) }: the earliest save of a word, the sentence it was saved from, and whether a heard
+//     line counts: everything after that save and the whole viewing it was made in, but not that sentence itself (since v0.57.1)
 //   separable(base, isVerb)  "rufen … an" for a verb that is surely separable, else ''
 //   plurals(base, keys)      the ones that are the word's own plural (not "manitos" for "mano")
 //   related(base, others)    other standard forms to link to
@@ -66,6 +68,16 @@
     return { forms: list, others, split: split ? split[0] : '' };
   }
 
+  const p2 = n => String(n).padStart(2, '0'), flat = s => String(s || '').replace(/\s+/g, ' ').trim();
+  function start(saves) {
+    const at = s => String(s.first_saved || s.last_saved || ''), save = [...saves || []].filter(at).sort((a, b) => at(a).localeCompare(at(b)))[0] || null;
+    if (!save) return { save, line: null, counts: () => false };
+    const since = at(save), d = new Date(since), day = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+    const line = (save.occurrences || [])[0] || null, video = line && (line.content_id || line.vid && 'youtube:' + line.vid) || '';
+    const here = r => !!video && !!r.x && r.x.content_id === video && r.x.watched_on === day;
+    return { save, line, counts: r => (String(r.at) >= since || here(r)) && !(here(r) && flat(r.text) === flat(line.cue_text)) };
+  }
+
   function separable(base, isVerb) {
     const v = plain(lc(base)), p = SPLIT.find(x => v.startsWith(x) && isVerb(v.slice(x.length)));
     return p && isVerbName('de', v) ? v.slice(p.length) + ' … ' + p : '';
@@ -78,5 +90,5 @@
     const b = lc(base), v = plain(b);
     return [...others].filter(([o]) => o !== b && (plain(o) === v || PARTICLE.some(p => plain(o) === p + v))).sort((x, y) => y[1] - x[1]).map(([o]) => o);
   }
-  g.LombFamily = { stems, collect, separable, plurals, related, plain, isVerbName };
+  g.LombFamily = { stems, collect, start, separable, plurals, related, plain, isVerbName };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

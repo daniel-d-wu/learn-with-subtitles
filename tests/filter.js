@@ -46,9 +46,9 @@ export default async function filter(
   const search = (q) => d.ev(`{const x=document.getElementById('q');x.value='${q}';x.dispatchEvent(new Event('input',{bubbles:true}))}`);
   const click = (id) => d.ev(`document.getElementById('${id}').click()`);
   const is = async (what, js, want) => check(`${what}: ${JSON.stringify(want)}, but: ${JSON.stringify(await d.ev(js))}`, await until(d, `(${js})===${JSON.stringify(want)}`));
-  const ROWS = "document.querySelectorAll('#tbl tr.opens').length", BUTTON = "document.getElementById('filterBtn').textContent";
+  const ROWS = "document.querySelectorAll('#tbl tbody tr:not(:has(.empty))').length", BUTTON = "document.getElementById('filterBtn').textContent";
   const FIELDS = "[...document.querySelectorAll('#filterMenu .f-field span')].map(x=>x.textContent).join('|')";
-  const LEVELS = "[...new Set([...document.querySelectorAll('#tbl tr.opens td:nth-child(2)')].map(x=>x.textContent.trim()))].sort().join('|')";
+  const LEVELS = "[...new Set([...document.querySelectorAll('#tbl tbody tr:not(:has(.empty)) td:nth-child(2)')].map(x=>x.textContent.trim()))].sort().join('|')";
   const FOCUS = "document.activeElement.id||document.activeElement.dataset.field||document.activeElement.dataset.value||''";
   const key = async (k, more = {}) => { for (const type of ["keyDown", "keyUp"]) await c.send("Input.dispatchKeyEvent", { type, key: k, code: k, windowsVirtualKeyCode: { Tab: 9, Escape: 27, " ": 32, Enter: 13 }[k], ...(type === "keyDown" && k === "Enter" ? { text: "\r" } : {}), ...more }, d.sessionId); await sleep(60); };
   await lang("de");
@@ -87,7 +87,7 @@ export default async function filter(
   await is("the closed one shows its ticks", "document.querySelector('#filterMenu [data-field=level] small')?.textContent", "1, 2");
   await tick(d, "heard", "5");
   await is("a tick there lets go of the first", BUTTON, "Times heard: 5 or more");
-  await is("heard five times or more", "[...document.querySelectorAll('#tbl tr.opens td.w')].map(x=>x.textContent.replace('das ','').replace('der ','').match(/^[A-Za-zäöü]+/)[0]).sort().join()", "Der,Hund");
+  await is("heard five times or more", "[...document.querySelectorAll('#tbl tbody tr:not(:has(.empty)) td.w')].map(x=>x.textContent.replace('das ','').replace('der ','').match(/^[A-Za-zäöü]+/)[0]).sort().join()", "Der,Hund");
   await search("hun");
   await is("search and filter together", ROWS, 1);
   await search("katze");
@@ -136,7 +136,7 @@ export default async function filter(
   await is("opened only: the level stays", BUTTON, "Word level: 1");
   await tick(d, "exam", "Q2");
   await is("the level is gone", BUTTON, "Exam word: Q2");
-  await is("listed and estimated", "[...document.querySelectorAll('#tbl tr.opens .tag.exam')].map(x=>x.textContent).join()", "Q2,Q2");
+  await is("listed and estimated", "[...document.querySelectorAll('#tbl tbody tr:not(:has(.empty)) .tag.exam')].map(x=>x.textContent).join()", "Q2,Q2");
   await tick(d, "exam", "none");
   await tick(d, "exam", "Q1");
   await is("all three: all words", ROWS, all);
@@ -195,7 +195,7 @@ export default async function filter(
 
   const x = await tab(HOME + "?example");
   focus(x);
-  await until(x, "!!document.querySelector('#tbl tr.opens .lomb-lv')");
+  await until(x, "!!document.querySelector('#tbl tbody tr:not(:has(.empty)) .lomb-lv')");
   const before = await x.ev(ROWS);
   await tick(x, "level", "3");
   check("example: fewer words", await until(x, `${ROWS}>0&&${ROWS}<${before}&&document.getElementById('filterBtn').textContent==='Word level: 3'`));

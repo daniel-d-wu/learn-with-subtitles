@@ -52,7 +52,7 @@ export default async function subLevels({ c, tab, check, until, setSettings, pop
     await is(lang + ": level 3 is now 3.1: ten words, those heard most often first", CARDS, ten.join());
     await is(lang + ": the number next to the video", text(".sug-video h3 small"), "10 words");
     await is(lang + ": the number in the menu", text("#tab-suggested small"), "10");
-    check(lang + ": the number at the end of the video", await pop.ev(`chrome.runtime.sendMessage({type:'suggestCount',content_id:'youtube:${lang}SubLev001',lang:'${lang}'}).then(r=>r.n)`) === 10);
+    check(lang + ": the number in the note after a video", await pop.ev(`chrome.runtime.sendMessage({type:'suggestCount',content_id:'youtube:${lang}SubLev001',lang:'${lang}'}).then(r=>r.n)`) === 10);
     check(lang + ": no number for a video that isn't listed", await pop.ev(`chrome.runtime.sendMessage({type:'suggestCount',content_id:'youtube:${lang}SubLev002',lang:'${lang}'}).then(r=>r.n)`) === 0);
     await is(lang + ": the card's sub-level", "[...document.querySelectorAll('.sug-card .lomb-lv')].slice(0,3).map(x=>x.textContent).join()", "3.1,3.2,3.1");
     await is(lang + ": how often it was heard", "[...document.querySelectorAll('.sug-heard')].slice(0,3).map(x=>x.textContent).join()", "Heard 3 times,Heard 3 times,Heard 2 times");
@@ -81,7 +81,7 @@ export default async function subLevels({ c, tab, check, until, setSettings, pop
     await d.ev("document.querySelector('#yourLevel a').click()");
     await is(lang + ": Change opens Settings", "location.hash+!document.getElementById('levelRow').hidden+document.getElementById('levelTitle').textContent", "#settingstrueYour level in " + name);
     await is(lang + ": only the chosen level is open", PRESSED, "3.1*,3.2");
-    await is(lang + ": what it does", text(".lvl-in p"), "Suggested words come from 3.1 and 3.2. Level Hunter marks 3.1 and 3.2.");
+    await is(lang + ": the sentence below", text(".lvl-in p"), "Suggested words come from 3.1 and 3.2. Level Hunter marks 3.1 and 3.2.");
     await shot("settings-" + lang);
     await d.ev("{const b=document.querySelector('[data-level=\"3.2\"]');b.focus();b.click()}");
     await is(lang + ": 3.2", `${PRESSED}+${text(".lvl-in p")}`, "3.1,3.2*Suggested words come from 3.2 and 4.1. Level Hunter marks 3.2.");

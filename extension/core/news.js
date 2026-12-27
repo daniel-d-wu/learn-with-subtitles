@@ -9,6 +9,10 @@
 (function (g) {
   'use strict';
   const ENTRIES = [
+    { id: 'what-marks-mean', since: '0.60.0', langs: ['de', 'es'], text: {
+      en: 'Wondering why a word is marked? In Hunt mode’s menu, click “What do the marks mean?”.',
+      de: 'Warum ist ein Wort markiert? Klicke im Menü vom Jagdmodus auf „Was bedeuten die Markierungen?“.',
+      es: '¿Por qué está marcada una palabra? En el menú del modo caza, haz clic en «¿Qué significan las marcas?».' } },
     { id: 'two-modes', since: '0.58.0', langs: ['de', 'es'], text: {
       en: 'Standard mode is gone. For plain subtitles, switch all hunters off: click “Hunt mode” here.',
       de: 'Der Standardmodus ist weg. Für Untertitel ohne Markierungen: Klicke hier auf „Jagdmodus“ und schalte alles aus.',

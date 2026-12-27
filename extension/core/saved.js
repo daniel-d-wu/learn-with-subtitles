@@ -307,13 +307,14 @@
   // The word as HTML: article and word in the gender's color, then the small note. Not a noun: just the word.
   // formsBelow: "pl. of das Haus" is left out here, because it is shown under the word (formNote).
   // Spanish nouns with both genders (el/la estudiante): each article in its own color.
-  function nounHtml(text, f, formsBelow) {
+  // inBox: the hover box, with room to say what "pl." at a plural-only noun means (die Leute).
+  function nounHtml(text, f, formsBelow, inBox) {
     const p = nounParts(f, text);
     if (!p.cls) return escHtml(text);
     const both = langOf(f.lang) === 'es' && String(f.gender).includes('|');
     const article = both && p.article ? articlesOf(f.gender, f.lang, text, f.noun_form === 'plural').map(([a, x]) => `<span class="lomb-g-${x}">${a}</span>`).join('/') : p.article;
     return `<span class="lomb-g ${p.cls}">${article ? article + ' ' : ''}${escHtml(text)}</span>` +
-      (p.note && !(formsBelow && f.noun_form) ? ` <small class="lomb-g-note">${escHtml(p.note)}</small>` : '');
+      (p.note && !(formsBelow && f.noun_form) ? ` <small class="lomb-g-note">${escHtml(inBox && f.gender === 'pl' && !f.noun_form ? t('form.onlyPlural') : p.note)}</small>` : '');
   }
 
   // Fill in the gender of nouns saved before it was stored. lookup(lang, word, line) -> core/dict.js answer.

@@ -3,7 +3,7 @@
 // The page sends nothing anywhere: it runs in this browser and has no server. Signing in with Google, for the same words on every
 // computer (since v0.57.2), is done by the background worker (core/sync_service.js); the buttons in Settings only reach it from here.
 // It also passes on the user's language (settings.nativeLang) and the user's level per language (settings.myLevel), and stores them when
-// they are changed on the page, and the color theme (settings.colorTheme), which only decides how "Show" starts there. core/i18n.js, saved.js, colors.js and my_level.js are loaded first.
+// they are changed on the page, the color theme (settings.colorTheme), which only decides how "Show" starts there, and the looks of the marks (settings.looks) for "What the marks mean". core/i18n.js, saved.js, colors.js and my_level.js are loaded first.
 // Suggested words (since v0.28.0): the answers kept for them (known, later, suggestStats; core/suggest.js, loaded first with
 // gloss.js and levels.js), the meanings of the words shown (from the background worker's offline dictionary), and the three
 // buttons: Save, I know it, Not now, each with an Undo.
@@ -37,7 +37,7 @@
   // Chrome's translator for the user's language: "missing" = not downloaded yet (the popup does that).
   const translatorOf = (mt, native) => mt && (mt.none || mt[native]) ? 'ready' : 'missing';
   // The settings the page shows.
-  const shared = settings => ({ nativeLang: LombI18n.nativeOf(settings, navigator.language), colorTheme: LombColors.themeOf(settings), myLevel: LombMyLevel.clean(settings && settings.myLevel) });
+  const shared = settings => ({ nativeLang: LombI18n.nativeOf(settings, navigator.language), colorTheme: LombColors.themeOf(settings), myLevel: LombMyLevel.clean(settings && settings.myLevel), looks: settings && settings.looks || {} });
   async function setLevel(lang, level) {
     if (!LombMyLevel.canLearn(lang) || !(level === null || LombMyLevel.isChoice(level))) return;
     const settings = (await chrome.storage.local.get('settings')).settings || {};

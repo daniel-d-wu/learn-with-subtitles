@@ -100,15 +100,15 @@
 
   // "sich wohl zu fühlen", "Ich fühle mich hier wohl": wohlfühlen, which subtitles often write apart. "wohl" is no particle like "an": it
   // mostly means probably ("Er fühlt sich wohl schlecht"). So it counts only right before fühlen, or after "fühle mich" at the end of the
-  // clause or before a place. f: the index of fühlen, p: of the pronoun, helped: fühlen is an infinitive. -> the index of wohl, or -1
-  const AFTER_WELL = set('in im an am auf bei beim mit zu zuhause unter ohne hier da dort damit dabei darin wie wenn als');
+  // clause, before a word like hier or zuhause, or before a preposition when a word like sehr says that it means well ("wohl in Gefahr": probably). f: the index of fühlen, p: of the pronoun, helped: fühlen is an infinitive. -> the index of wohl, or -1
+  const AFTER_WELL = set('zuhause hier da dort damit dabei darin wenn'), THEN_WELL = set('in im an am auf bei beim mit zu unter ohne wie als'), VERY = set('sehr so ganz richtig echt total besonders wirklich unglaublich nicht');
   function wellAt({ words, tokens, first, last }, p, f, helped, continues) {
     for (let i = Math.max(first, p + 1); i <= last; i++) {
       if (tokens[i][0] !== 'wohl') continue;
       if (f === i + 1 || f === i + 2 && words[i + 1] === 'zu') return i;
       if (helped || f > i) continue;
       // "… fühlt sich wohl" at the end of a line that goes on: "schlecht" may come next.
-      if (i === last ? !(continues && last === words.length - 1 && i === Math.max(p, f) + 1) : AFTER_WELL.has(words[i + 1])) return i;
+      if (i === last ? !(continues && last === words.length - 1 && i === Math.max(p, f) + 1) : AFTER_WELL.has(words[i + 1]) || THEN_WELL.has(words[i + 1]) && VERY.has(words[i - 1])) return i;
     }
     return -1;
   }

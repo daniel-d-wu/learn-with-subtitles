@@ -82,6 +82,8 @@ for (const [lang, line, want] of [
   // wohlfühlen written apart, not "wohl" = probably
   ['de', 'Es ist schön, sich hier wohl zu fühlen.', 's:wohl fühlen | r:sich wohl fühlen | p:'], ['de', 'Ich fühle mich hier wohl.', 's:fühle wohl | r:fühle mich wohl | p:'],
   ['de', 'Hast du dich wohl gefühlt?', 's:wohl gefühlt | r:dich wohl gefühlt | p:'], ['de', 'Wir fühlen uns sehr wohl in Berlin.', 's:fühlen wohl | r:fühlen uns wohl | p:'],
+  ['de', 'Er fühlt sich wohl in Gefahr.', 's: | r:fühlt sich | p:'], ['de', 'Sie fühlt sich wohl wie eine Fremde.', 's: | r:fühlt sich | p:'], ['de', 'Er fühlt sich wohl im Recht.', 's: | r:fühlt sich | p:'],
+  ['de', 'Sie fühlt sich hier nicht wohl in ihrer Haut.', 's:fühlt wohl | r:fühlt sich wohl | p:'], ['de', 'Er fühlt sich wohl hier.', 's:fühlt wohl | r:fühlt sich wohl | p:'],
   ['de', 'Er fühlt sich wohl schlecht.', 's: | r:fühlt sich | p:'], ['de', 'Sie wird sich wohl schlecht fühlen.', 's: | r:sich fühlen | p:'], ['de', 'Er wird sich wohl freuen.', 's: | r:sich freuen | p:'], ['de', 'Das wird wohl stimmen.', 's: | r: | p:'],
   ['de', 'Ich freue mich auf den Sommer.', 's: | r:freue mich | p:freue mich auf'], ['de', 'Das Haus ist alt.', 's: | r: | p:'],
   ['es', 'Me acuerdo del agua.', 's: | r:Me acuerdo | p:Me acuerdo del'], ['es', 'Pienso en mi hermana.', 's: | r: | p:Pienso en'], ['es', 'La casa es vieja.', 's: | r: | p:'],

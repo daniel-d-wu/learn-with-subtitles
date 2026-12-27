@@ -1,6 +1,10 @@
 import { sleep } from "./chrome.js";
 import assert from "node:assert/strict";
 const home = "https://daniel-d-wu.github.io/learn-with-subtitles/";
+// A level on the page Settings: the row, then the sub-level.
+async function pickLevel(d, step) {
+  await d.ev(`document.querySelector('#myLevel input[value="${step[0]}"]').click();document.querySelector('#myLevel [data-level="${step}"]')?.click()`);
+}
 async function select(d, id, value) {
   await d.ev(
     "(()=>{const x=document.getElementById('" + id + "');x.value='" + value +
@@ -74,7 +78,7 @@ export default async function dashboard(
     await ev("document.querySelector('a.example').click()");
     await sleep(1200);
   }
-  await until(d, "!!document.querySelector('#myLevel option[value=\"3\"]')");
+  await until(d, "!!document.querySelector('#myLevel input[value=\"3\"]')");
   const prefs = () => ev("JSON.stringify({...localStorage})");
   const local = await prefs();
   if (example) {
@@ -82,7 +86,7 @@ export default async function dashboard(
       "opens Saved words, German 2, level and genders on",
       await until(
         d,
-        "document.querySelector('#tab-saved[aria-current]')!==null&&document.querySelector('#myLevel').value==='2'&&[...document.querySelectorAll('#show [aria-pressed=true]')].map(x=>x.dataset.show).join()==='level,gender'&&document.querySelector('#lang').value==='de'&&document.querySelectorAll('#tbl tbody tr').length===56",
+        "document.querySelector('#tab-saved[aria-current]')!==null&&document.querySelector('#myLevel [data-level][aria-pressed=true]').dataset.level==='2.1'&&[...document.querySelectorAll('#show [aria-pressed=true]')].map(x=>x.dataset.show).join()==='level,gender'&&document.querySelector('#lang').value==='de'&&document.querySelectorAll('#tbl tbody tr').length===56",
       ),
     );
     check(
@@ -126,8 +130,8 @@ export default async function dashboard(
     }, d.sessionId);
     for (const lang of ["en", "es", "de"]) {
       await select(d, "native", lang);
-      for (const n of [1, 2, 3, 4, 5]) {
-        await select(d, "myLevel", n);
+      for (const n of ["1", "2.1", "2.2", "3.1", "3.2", "4.1", "4.2", "5.1", "5.2", "5.3"]) {
+        await pickLevel(d, n);
         check(
           lang + " level " + n + " meanings",
           await until(
@@ -166,7 +170,7 @@ export default async function dashboard(
       "original word, level and color restored",
       await until(
         d,
-        "document.querySelectorAll('#tbl tbody tr').length===1&&document.querySelector('#tbl').innerText.includes('Garten')&&document.querySelector('#myLevel').value==='1'&&!document.querySelector('#show [aria-pressed=true]')",
+        "document.querySelectorAll('#tbl tbody tr').length===1&&document.querySelector('#tbl').innerText.includes('Garten')&&document.querySelector('#myLevel input:checked')?.value==='1'&&!document.querySelector('#show [aria-pressed=true]')",
       ),
     );
     assert.deepEqual(await read(), before);

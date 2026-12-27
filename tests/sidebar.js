@@ -89,8 +89,8 @@ export default async function sidebar(
   await d.ev("{URL.createObjectURL=b=>{b.text().then(x=>window.__csv=x);return ''};document.getElementById('csv').addEventListener('click',()=>{},{once:true});document.addEventListener('click',e=>{if(e.target.download)e.preventDefault()},true);document.getElementById('csv').click()}");
   await is("the CSV has that row", "(window.__csv||'').trim().split('\\n').length", 2);
   check("Settings: every control", await d.ev("['myLevel','native','csv','removeLang'].every(x=>document.getElementById(x).offsetParent)"));
-  await d.ev("{const x=document.getElementById('myLevel');x.value='3';x.dispatchEvent(new Event('change',{bubbles:true}))}");
-  check("the level goes to the extension", await until(pop, "chrome.storage.local.get('settings').then(x=>x.settings.myLevel.de==='3')"));
+  await d.ev("document.querySelector('#myLevel input[value=\"3\"]').click()");
+  check("the level goes to the extension", await until(pop, "chrome.storage.local.get('settings').then(x=>x.settings.myLevel.de==='3.1')"));
   await d.ev("{const x=document.getElementById('native');x.value='de';x.dispatchEvent(new Event('change',{bubbles:true}))}");
   await is("the interface language", NAME, "Einstellungen");
   check("and the extension's", await until(pop, "chrome.storage.local.get('settings').then(x=>x.settings.nativeLang==='de')"));
@@ -199,6 +199,6 @@ export default async function sidebar(
     check("example: its line is on top", await d.ev("document.getElementById('exampleBar').getBoundingClientRect().top===0"));
   }
   await click("#nav [data-view=settings]");
-  await is("example: level 2", "document.getElementById('myLevel').value", "2");
+  await is("example: level 2", "document.querySelector('#myLevel [aria-pressed=true]').dataset.level", "2.1");
   check("example: nothing to remove", await d.ev("!document.getElementById('removeLang').offsetParent&&!!document.getElementById('csv').offsetParent"));
 }

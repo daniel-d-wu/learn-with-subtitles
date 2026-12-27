@@ -112,7 +112,7 @@
     return `<i class="${wear(look, c.hunter)}">${esc(t('concept.' + c.id))}</i>`;
   }
   // The small gray numbers: the level of a concept, or of all concepts of a folded hunter, each once.
-  const numbers = (concepts, lang, level) => [...new Set(concepts.map(c => c.levels[lang] || +level || 0))].filter(Boolean).sort()
+  const numbers = (concepts, lang, level) => [...new Set(concepts.map(c => c.levels[lang] || Math.floor(+level) || 0))].filter(Boolean).sort()
     .map(n => { const says = esc(t('hunt.level', { n, name: t('freq.' + n) })); return ` <b class="lomb-hlv" role="img" title="${says}" aria-label="${says}">${n}</b>`; }).join('');
   // open: the hunters whose concepts are shown (a Set) · note: movedText of the last change.
   function menuHtml(s, lang, { level, open, note }) {

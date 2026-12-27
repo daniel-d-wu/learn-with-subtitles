@@ -23,6 +23,7 @@
 <main id="main" tabindex="-1">
 <button type="button" class="icon-btn" id="menuBtn" aria-expanded="false" aria-controls="side"></button>
 <div class="page-head" id="pageHead">
+  <p class="your-level" id="yourLevel" hidden></p>
   <h1 id="pageTitle"></h1>
   <p id="sub"></p>
 </div>
@@ -52,7 +53,7 @@
   <div id="pageLevels" hidden></div>
 
   <div id="pageSettings" hidden>
-    <div class="set" id="levelRow" hidden><div><label for="myLevel" id="levelTitle"></label><p data-i18n="d.setLevel"></p><p id="levelInfo" hidden></p></div><select id="myLevel"></select></div>
+    <section class="levels" id="levelRow" aria-labelledby="levelTitle" hidden><h2 id="levelTitle"></h2><div id="myLevel" role="radiogroup" aria-labelledby="levelTitle"></div></section>
     <div class="set"><div><label for="native" data-i18n="d.interface"></label><p data-i18n="d.setLang"></p></div><select id="native"></select></div>
     <!-- The same words on every computer. Shown once the extension says that it can (message "sync"); its clicks are heard by dashboard_bridge.js. -->
     <div class="set" id="syncRow" hidden><div><b data-i18n="sync.title"></b><p id="syncWhy"></p><p id="syncLine" role="status"></p><p id="syncCopy" hidden><span></span> <button type="button" class="linkbtn" data-sync="bringBack" data-i18n="sync.back"></button></p></div><div class="sync-btns" id="syncBtns"></div></div>
@@ -185,24 +186,36 @@
     if (V) showRow();                  // "My level" needs one
     if (V.view === 'levels') drawLevelsPage();
   }
-  $('myLevel').onchange = e => {
-    const level = e.target.value || null;
-    if (hasExtension) tell({ __lomb: 'setLevel', lang: V.lang, level });
+  let subLevels = true;                // false: the extension is older than v0.59.0 and knows only whole levels
+  const listed = (list) => { const names = list.map(LombMyLevel.stepName); return typeof Intl.ListFormat === 'function' ? new Intl.ListFormat(LombI18n.lang, { type: 'conjunction' }).format(names) : names.join(', '); };
+  const levelDoes = step => t('d.levelDoes', { from: listed(LombSuggest.groupsFor(step)), marks: listed(LombLevels.huntGroups(step)) });
+  function pickLevel(level) {
+    if (hasExtension) tell({ __lomb: 'setLevel', lang: V.lang, level: subLevels || level === 'estimate' ? level : LombMyLevel.levelOf(level) });
     setMyLevel(LombMyLevel.withChoice(myLevel, V.lang, level));
-  };
-  let levelShown = '';                 // redrawn only when something changed, so that an open dropdown stays open
+  }
+  $('myLevel').addEventListener('change', e => { if (e.target.name === 'myLevel') pickLevel(LombMyLevel.SUBS[e.target.value][0]); });
+  $('myLevel').addEventListener('click', e => { const b = e.target.closest('[data-level]'); if (b) pickLevel(b.dataset.level); });
+  // "Your level 3.1 Conversational · Change", on Suggested words and How word levels work.
+  function yourLevelHtml() {
+    const now = LombMyLevel.canLearn(V.lang) ? LombMyLevel.choiceFor(V.lang) : null;
+    return `${esc(t('d.yourLevel'))} <b>${esc(!now ? t('my.choose') : now === 'estimate' ? t('my.estimating') : LombMyLevel.nameOf(now))}</b> <a href="#settings">${esc(t('d.change'))}</a>`;
+  }
+  let levelShown = '';                 // redrawn only when something changed
   function showMyLevel() {
     const lang = V && V.lang, ok = LombMyLevel.canLearn(lang);
     $('levelRow').hidden = !ok;
     LombMyLevel.set(myLevel);
+    $('yourLevel').hidden = !ok || V.view !== 'words' || V.tab !== 'suggested';
+    if (!$('yourLevel').hidden) $('yourLevel').innerHTML = yourLevelHtml();
     const state = ok ? [LombI18n.lang, lang, LombMyLevel.choiceFor(lang)].join() : '';
     if (!ok || state === levelShown) return;
     levelShown = state;
     $('levelTitle').textContent = t('my.in', { lang: LombI18n.lang === 'es' ? langName(lang).toLowerCase() : langName(lang) });
-    $('myLevel').innerHTML = LombMyLevel.optionsHtml(lang, true);
-    $('levelInfo').textContent = LombMyLevel.infoText(lang);
-    $('levelInfo').hidden = !$('levelInfo').textContent;
-  }
+    const at = $('myLevel').contains(document.activeElement) ? document.activeElement : null, had = at && (at.dataset.level ? `[data-level="${at.dataset.level}"]` : at.name ? `[value="${at.value}"]` : '');
+    $('myLevel').innerHTML = LombMyLevel.chooserHtml(lang, levelDoes);
+    const again = had && $('myLevel').querySelector(had);
+    if (again) again.focus({ preventScroll: true });                 // drawn anew: keep the keyboard focus
+      }
   // ---------- the sidebar and its pages (ops/pm/specs/my-words-sidebar.md, since v0.52.0) ----------
   // The address says what is shown (fromHash). V.view: 'words' = one of the lists (V.tab), or a page of PAGES. The parts that need the
   // user's words wait for them; Settings and the levels page do not. On a phone the lists are in #tabbar, with short names.
@@ -243,6 +256,7 @@
   function showNav() {
     for (const a of [...$('nav').children, ...$('tabbar').children]) { if (a.dataset.view === here()) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
     $('pageTitle').textContent = t(NAV[here()][0]);
+    showMyLevel();
     document.title = t(NAV[here()][0]) + ' · ' + t('d.title') + ' · Lomb';
     showSource();
   }
@@ -306,7 +320,7 @@
   function drawLevelsPage() {
     const lang = covLang || (LombMyLevel.canLearn(V.lang) ? V.lang : 'de');
     LombMyLevel.set(myLevel);
-    $('pageLevels').innerHTML = LombLevelsPage.html({ learning: lang, mine: LombMyLevel.myLevelFor(lang), exam: examLangs.has('de') });
+    $('pageLevels').innerHTML = LombLevelsPage.html({ learning: lang, mine: LombMyLevel.myLevelFor(lang), yours: LombMyLevel.canLearn(V.lang) && LombMyLevel.choiceFor(V.lang) ? yourLevelHtml() : '', exam: examLangs.has('de') });
     if (hasExam && !examAsked) { examAsked = true; tell({ __lomb: 'exams', lang: 'de', words: ['Haus'] }); }     // is the exam list there? The answer: examTags
   }
   $('pageLevels').addEventListener('click', e => {
@@ -1097,21 +1111,21 @@
     return out;
   }
   const clock = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-  const sugCount = () => new Set(suggestions().flatMap(v => v.words.map(w => LombSuggest.wordKey(V.lang, w.word)))).size;      // a word can be in several videos
+  const sugCount = () => suggestions().reduce((n, v) => n + v.first, 0);      // never what is behind "Show more"
   let sugShown = [];                   // the videos drawn, with the words drawn, for the buttons
-  const sugMoreOf = new Map();         // content_id -> how many words "Show more" has opened (LombSuggest.SHOW at first)
-  const sugLimit = v => sugMoreOf.get(v.content_id) || LombSuggest.SHOW;
+  const sugMoreOf = new Map();         // content_id -> how many words "Show more" has added to the video's own ones
+  const sugLimit = v => v.first + (sugMoreOf.get(v.content_id) || 0);
   function drawSuggested() {
     const box = $('sug'), lang = V.lang, level = LombMyLevel.myLevelFor(lang);
     sugShown = [];
     if (LombMyLevel.canLearn(lang) && !level) { box.innerHTML = `<div class="empty"><h2>${esc(t('d.sugNoLevel'))}</h2></div>`; return; }
     const vids = LombMyLevel.canLearn(lang) ? suggestions() : [];
     if (!vids.length) { box.innerHTML = `<div class="empty">${esc(t('d.sugEmpty'))}</div>`; return; }
-    sugShown = vids.slice(0, V.sugVideos).map(v => Object.assign({}, v, { words: v.words.slice(0, sugLimit(v)), total: v.words.length }));
+    sugShown = vids.slice(0, V.sugVideos).map(v => Object.assign({}, v, { words: v.words.slice(0, sugLimit(v)), more: v.words.length > sugLimit(v) }));
     // The extension listens for this button itself (dashboard_bridge.js): it asks first.
     box.innerHTML = (canAnswer && sug.canClear ? `<div class="sug-clear"><button type="button" class="btn" id="clearSug" data-lang="${esc(lang)}">${esc(t('d.sugClear'))}</button></div>` : '') +
-      sugShown.map((v, vi) => `<section class="sug-video"><h3>${esc(v.title || v.vid)}<small>${esc(tn('d.sugWords', v.total))}</small></h3>` +
-        `<div class="sug-cards">${v.words.map((w, wi) => sugCard(v, w, vi, wi)).join('')}</div>${v.total > v.words.length ? `<div class="more"><button class="btn" data-sug-words="${esc(v.content_id)}">${esc(t('d.sugShowMore'))}</button></div>` : ''}</section>`).join('') +
+      sugShown.map((v, vi) => `<section class="sug-video"><h3>${esc(v.title || v.vid)}<small>${esc(tn('d.sugWords', v.first))}</small></h3>` +
+        `<div class="sug-cards">${v.words.map((w, wi) => sugCard(v, w, vi, wi)).join('')}</div>${v.more ? `<div class="more"><button class="btn" data-sug-words="${esc(v.content_id)}">${esc(t('d.sugShowMore'))}</button></div>` : ''}</section>`).join('') +
       (vids.length > sugShown.length ? `<div class="more"><button class="btn" data-sug-more>${esc(t('d.sugMore'))}</button></div>` : '');
     askMeanings(lang);
     markSeen(lang);
@@ -1121,9 +1135,10 @@
     const noun = wordNoun({ lang: v.lang, lower: w.word.toLowerCase(), display: w.word, inside: true });
     const at = Math.max(0, Math.floor(w.s - 2));
     return `<div class="sug-card" data-word="${esc(w.word)}">
-      <div class="sug-top"><span class="sug-word">${LombSaved.nounHtml(w.word, noun, true)}${flagHtml('suggested', vi + ':' + wi, v.lang, w.word)}</span>${LombLevels.badge(w.level, undefined, true)}${examLangs.has(v.lang) ? examTag(examAt(w.level)) : ''}</div>
+      <div class="sug-top"><span class="sug-word">${LombSaved.nounHtml(w.word, noun, true)}${flagHtml('suggested', vi + ':' + wi, v.lang, w.word)}</span>${LombLevels.badge(w.level, undefined, 'step')}${examLangs.has(v.lang) ? examTag(examAt(w.level)) : ''}</div>
       <div class="sug-mean${sugMeaning.has(meanKey(v.lang, w.word, w.line)) ? '' : ' wait'}" data-v="${vi}" data-w="${wi}">${sugMean(w, v.lang)}</div>
-      <div class="sug-line">${highlight(w.line, w.form)}${EXAMPLE ? '' : ` <a href="${esc(LombSuggest.linkOf(v.vid, w.s))}" target="_blank" rel="noopener">▶ ${esc(t('d.sugWatch', { time: clock(at) }))}</a>`}</div>` +
+      <div class="sug-line">${highlight(w.line, w.form)}${EXAMPLE ? '' : ` <a href="${esc(LombSuggest.linkOf(v.vid, w.s))}" target="_blank" rel="noopener">▶ ${esc(t('d.sugWatch', { time: clock(at) }))}</a>`}</div>
+      <div class="sug-heard">${esc(tn('d.sugHeard', w.times))}</div>` +
       (canAnswer ? `<div class="sug-btns"><button class="btn save" data-ans="save" data-v="${vi}" data-w="${wi}">${esc(t('d.sugSave'))}</button>` +
         `<button class="btn" data-ans="known" data-v="${vi}" data-w="${wi}">${esc(t('d.sugKnow'))}</button>` +
         `<button class="btn" data-ans="later" data-v="${vi}" data-w="${wi}">${esc(t('d.sugLater'))}</button></div>` : '') + `</div>`;
@@ -1153,7 +1168,7 @@
   $('sug').addEventListener('click', e => {
     if (e.target.closest('[data-sug-more]')) { V.sugVideos += SUG_PAGE; render(); return; }
     const more = e.target.closest('[data-sug-words]');
-    if (more) { const id = more.dataset.sugWords; sugMoreOf.set(id, (sugMoreOf.get(id) || LombSuggest.SHOW) + LombSuggest.SHOW); render(); return; }
+    if (more) { const id = more.dataset.sugWords; sugMoreOf.set(id, (sugMoreOf.get(id) || 0) + LombSuggest.SHOW); render(); return; }
     const b = e.target.closest('[data-ans]');
     if (!b || !canAnswer) return;
     const v = sugShown[Number(b.dataset.v)], w = v && v.words[Number(b.dataset.w)];
@@ -1485,6 +1500,8 @@
       if (!!reports[id] !== present) tell({ __lomb: 'request' });
     }, 1200);
   }
+  // An extension from before v0.59.0 says only "3": the sub-level picked here stays.
+  const sameLevels = theirs => !subLevels && Object.keys({ ...theirs, ...myLevel }).every(l => theirs[l] && myLevel[l] && theirs[l][0] === myLevel[l][0]);
   function heard(e) {
     if (e.data.settings && LombI18n.isLang(e.data.settings.nativeLang)) {      // also { __lomb: 'settings' }: changed in the popup
       hasExtension = true;
@@ -1494,7 +1511,8 @@
         showTexts();
       }
       const level = e.data.settings.myLevel;                                                                // missing: before v0.23
-      if (level && JSON.stringify(LombMyLevel.clean(level)) !== JSON.stringify(myLevel)) setMyLevel(level);
+      if (e.data.__lomb === 'data') subLevels = !!e.data.subLevels;
+      if (level && !(sameLevels(level) || JSON.stringify(LombMyLevel.clean(level)) === JSON.stringify(myLevel))) setMyLevel(level);
       if (e.data.settings.nativeLang !== LombI18n.lang) setLang(e.data.settings.nativeLang);
     }
     if (e.data.__lomb === 'sync') { synced = e.data.sync; showSync(); return; }

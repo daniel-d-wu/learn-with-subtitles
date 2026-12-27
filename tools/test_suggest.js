@@ -10,13 +10,10 @@ const check = (name, cond, got) => { if (cond) ok++; else { bad++; console.log(`
 
 // modes: an old Hunt switch on arrives as Hunt, off as Standard; Standard by default
 
-// groups: your own tier, one up, one down
+// steps: your own and the next one
 const gs = l => JSON.stringify(S.groupsFor(l));
-check('groups Tier 3', gs('3') === JSON.stringify([['3.1', '3.2'], ['4.1', '4.2'], ['2.1', '2.2']]), gs('3'));
-check('groups Tier 1: own is 1.2, down is 1.1', gs('1') === JSON.stringify([['1.2'], ['2.1', '2.2'], ['1.1']]), gs('1'));
-check('groups Tier 2: down is all of Tier 1', gs('2') === JSON.stringify([['2.1', '2.2'], ['3.1', '3.2'], ['1.1', '1.2']]), gs('2'));
-check('groups Tier 5: nothing up (no Rare)', gs('5') === JSON.stringify([['5.1', '5.2', '5.3'], [], ['4.1', '4.2']]), gs('5'));
-check('groups: no tier', S.groupsFor(null) === null && S.groupsFor('estimate') === null, [gs(null), gs('estimate')]);
+for (const [l, want] of Object.entries({ 1: ['1.2', '2.1'], 2.1: ['2.1', '2.2'], 2.2: ['2.2', '3.1'], 3.1: ['3.1', '3.2'], 3.2: ['3.2', '4.1'], 4.2: ['4.2', '5.1'], 5.2: ['5.2', '5.3'], 5.3: ['5.3'] })) check('steps of ' + l, gs(l) === JSON.stringify(want), gs(l));
+check('steps: no level', S.groupsFor(null) === null && S.groupsFor('estimate') === null, [gs(null), gs('estimate')]);
 
 // a small level list, plus a name
 const list = L.create({ cutoffs: [['1.1', 5], ['1.2', 10], ['2.1', 15], ['2.2', 20], ['3.1', 30], ['3.2', 40], ['4.1', 50], ['4.2', 60], ['5.1', 70], ['5.2', 80], ['5.3', 90], ['Rare', null]],
@@ -28,45 +25,67 @@ const exp = (vid, day, plays, mode, title) => ({ rec: 'exposure', content_id: 'y
 const track = (vid, cues) => ({ rec: 'track', content_id: 'youtube:' + vid, lang: 'de', kind: 'asr', cues });
 const cuesA = [[0, 2, 'Eins Haus und Berlin'], [2, 4, 'Die Brücke über dem Weg'], [4, 6, 'Ufer und Gipfel und Grat'], [6, 8, 'Zinne selten 2024'], [8, 10, 'Er ging zur Brücke']];
 const tracks = { 'youtube:a': [track('a', cuesA)], 'youtube:b': [track('b', [[0, 2, 'Die Häuser am Weg'], [2, 4, 'Brücke']])], 'youtube:h': [track('h', [[0, 2, 'Brücke Weg Ufer']])] };
-const base = { tracks, listFor: lang => lang === 'de' ? list : null, levelFor: () => '3', saved: [], known: {}, later: {}, now: Date.parse('2026-12-21T12:00:00Z') };
+const base = { tracks, listFor: lang => lang === 'de' ? list : null, levelFor: () => '3.1', saved: [], known: {}, later: {}, now: Date.parse('2026-12-21T12:00:00Z') };
 const run = o => S.forVideos(Object.assign({}, base, o));
 const words = v => v ? v.words.map(w => w.word).join(' ') : null;
 
 let r = run({ exps: [exp('a', '2026-12-20', [[0, 10, 1]])] });
-// own tier: Brücke (25), Weg (35); one up: Ufer (45), Grat (52), Gipfel (55); one down: gehen (12), Haus (15). In each: most common first.
-check('own tier, then one up, then one down', words(r[0]) === 'Brücke Weg Ufer Grat Gipfel gehen Haus', words(r[0]));
-const of = tier => words(run({ exps: [exp('a', '2026-12-20', [[0, 10, 1]])], levelFor: () => tier })[0]);
-check('Tier 2: own, up, down', of('2') === 'gehen Haus Brücke Weg Eins'.replace('Eins', 'eins'), of('2'));
-check('Tier 5: own, then one down, never Rare', of('5') === 'Zinne Ufer Grat Gipfel', of('5'));
-check('Tier 1: up, then 1.1', of('1') === 'gehen Haus eins', of('1'));
-const br = r[0] && r[0].words.find(w => w.word === 'Brücke');
+// Brücke is heard twice, Weg once. Just started (fewer than 10 words heard twice): the newest video shows both.
+check('most often heard first', words(r[0]) === 'Brücke Weg' && r[0].first === 2, r[0]);
+check('how often it was heard', r[0].words.map(w => w.times).join() === '2,1', r[0].words);
+const of = level => words(run({ exps: [exp('a', '2026-12-20', [[0, 10, 1]])], levelFor: () => level })[0]);
+check('3.2: 3.2 and 4.1', of('3.2') === 'Weg Ufer', of('3.2'));
+check('2.1: only 2.1 and 2.2', of('2.1') === 'gehen Haus', of('2.1'));
+check('5.3 and 5.2: never Rare', of('5.3') === null && of('5.2') === null && of('5.1') === 'Zinne', [of('5.3'), of('5.1')]);
+check('4.2: its own step first, then the more common word', of('4.2') === 'Grat Gipfel Zinne', of('4.2'));
+check('Level 1: 2.1, never 1.1', of('1') === 'gehen Haus', of('1'));
+const br = r[0].words.find(w => w.word === 'Brücke');
 check('first line and time of the word in the video', br && br.line === 'Die Brücke über dem Weg' && br.s === 2, br);
-const ge = r[0] && r[0].words.find(w => w.word === 'gehen');
+const ge = run({ exps: [exp('a', '2026-12-20', [[0, 10, 1]])], levelFor: () => '2.1' })[0].words.find(w => w.word === 'gehen');
 check('a form counts for its base word, with the form heard', ge && ge.form === 'ging' && ge.level.group === '2.1', ge);
-check('no names, numbers, Rare, or words two tiers away', !/Berlin|selten|2024|Eins/.test(words(r[0])), words(r[0]));
 
 r = run({ exps: [exp('a', '2026-12-20', [[0, 10, 0]])] });
 check('muted: nothing heard, no suggestions', r.length === 0, r);
 r = run({ exps: [exp('a', '2026-12-20', [[0, 3, 1]])] });
-check('only lines heard (≥ half with sound)', words(r[0]) === 'Brücke Weg Haus', words(r[0]));       // line 2 played 1 of 2 s: half counts
+check('only lines heard (≥ half with sound)', words(r[0]) === 'Brücke Weg' && r[0].words[0].times === 1, r[0]);       // line 2 played 1 of 2 s: half counts
 r = run({ exps: [exp('h', '2026-12-20', [[0, 2, 1]], 'hunt')] });
 check('Hunt viewings give none', r.length === 0, r);
-r = run({ exps: [exp('a', '2026-12-20', [[0, 10, 1]], 'chill')] });
-check('Chill viewings give suggestions', r.length === 1, r.length);
-
-r = run({ exps: [exp('a', '2026-12-20', [[0, 10, 1]])], saved: [{ lang: 'de', text: 'Brücken' }, { lang: 'de', text: 'ging' }],
-  known: { 'de|weg': { word: 'Weg' } }, later: { 'de|ufer': { at: '2026-12-18T00:00:00Z' }, 'de|grat': { at: '2026-12-10T00:00:00Z' } } });
-// Brücken: a compound/plural? not in the list -> saved as itself, so Brücke stays; ging saved -> gehen out; Weg known; Ufer hidden (3 days); Grat back (11 days)
-check('saved (by base), known and Not now (7 days) are left out', words(r[0]) === 'Brücke Grat Gipfel Haus', words(r[0]));
-
-// order: most common first, then heard in more videos; newest video first
+r = run({ exps: [exp('b', '2026-12-20', [[0, 4, 1]], 'chill'), exp('h', '2026-12-21', [[0, 2, 1]], 'hunt')] });
+check('… but they count for how often a word was heard; Chill gives suggestions', r.length === 1 && r[0].vid === 'b' && r[0].words.every(w => w.times === 2), r);
 r = run({ exps: [exp('a', '2026-12-20', [[0, 10, 1]]), exp('b', '2026-12-21', [[0, 4, 1]], undefined, 'Video B')] });
-check('newest video first', r.map(v => v.vid).join() === 'b,a', r.map(v => v.vid));
-check('video B: its words', words(r[0]) === 'Brücke Weg Haus', words(r[0]));
-const bb = r[0].words.find(w => w.word === 'Brücke');
-check('heard in 2 videos', bb && bb.videos === 2, bb && bb.videos);
-check('title kept', r[0].title === 'Video B', r[0].title);
+check('each word once, under the newest video; a video without one is not listed', r.length === 1 && r[0].vid === 'b' && r[0].title === 'Video B' && r[0].words.map(w => w.word + w.times).join() === 'Brücke3,Weg2', r);
 check('no level: nothing', run({ exps: [exp('a', '2026-12-20', [[0, 10, 1]])], levelFor: () => null }).length === 0, null);
+
+// Bigger: German with forms, Spanish without. Made-up words w1, w2 …: rank = number; 1 to 20 are 3.1, 21 to 40 are 3.2, 41 to 60 are 4.1.
+for (const lang of ['de', 'es']) {
+  const word = i => 'w' + 'abcdefghij'[Math.floor(i / 10)] + 'abcdefghij'[i % 10], step = i => i <= 20 ? '3.1' : i <= 40 ? '3.2' : '4.1';
+  const big = L.create({ cutoffs: [['3.1', 20], ['3.2', 40], ['4.1', 60], ['Rare', null]], bases: Object.fromEntries(Array.from({ length: 60 }, (_, i) => [word(i + 1), { group: step(i + 1), rank: i + 1 }])),
+    forms: Object.fromEntries(Array.from({ length: 60 }, (_, i) => [word(i + 1) + 'en', word(i + 1)])) }, lang);
+  // video(id, day, { number: how often }): each word in lines of its own, every second time in its other form
+  const video = (id, day, ns, more = {}) => { let s = 0; const cues = []; for (const [i, n] of Object.entries(ns)) for (let k = 0; k < n; k++) cues.push([s, s += 2, word(+i) + (k % 2 ? 'en' : '')]);
+    return { exp: { ...exp(id, day, [[0, s, 1]]), audio_lang: lang, track_lang: lang, ...more }, track: { ...track(id, cues), lang } }; };
+  const all = (vs, o = {}) => S.forVideos({ exps: vs.map(v => v.exp), tracks: Object.fromEntries(vs.map(v => [v.exp.content_id, [v.track]])), listFor: l => l === lang ? big : null, levelFor: () => '3.1', saved: [], known: {}, later: {}, now: Date.parse('2026-12-21T12:00:00Z'), ...o });
+  const nums = v => v.words.map(w => { for (let i = 1; i <= 60; i++) if (word(i) === w.word) return i; }), show = r => r.map(v => v.vid + ' ' + nums(v).slice(0, v.first).join() + ' | ' + nums(v).slice(v.first).join()).join(' / ');
+  const is = (name, r, want) => check(lang + ': ' + name, show(r) === want, show(r));
+  const many = Object.fromEntries(Array.from({ length: 11 }, (_, i) => [i + 1, 2])), key = i => lang + '|' + word(i), at = '2026-12-20T20:00:00Z';
+  const A = video('a', '2026-12-20', { ...many, 30: 5, 12: 1, 25: 1, 45: 9 });
+  is('12 words heard twice: 10, the most often heard first, then the more common one; words heard once last', all([A]), 'a 30,1,2,3,4,5,6,7,8,9 | 10,11,12,25');
+  is('heard equally often: the own step first', all([video('a', '2026-12-20', { ...many, 21: 3, 2: 3, 1: 3 })]), 'a 1,2,21,3,4,5,6,7,8,9 | 10,11');
+  is('3.2: the next step is 4.1', all([A], { levelFor: () => '3.2' }), 'a 45,30,25 | ');
+  const ans = (o, ...is) => Object.fromEntries(is.map(i => [key(i), { at: o }]));
+  is('answered after the video: no new one moves up', all([A], { known: ans(at, 30, 1), later: ans(at, 2) }), 'a 3,4,5,6,7,8,9 | 10,11,12,25');
+  is('saved after the video: the same', all([A], { saved: [{ lang, text: word(30), occurrences: [{ t: at }] }] }), 'a 1,2,3,4,5,6,7,8,9 | 10,11,12,25');
+  is('answered before the video: no place in its list', all([A], { known: ans('2026-12-19T00:00:00Z', 30), saved: [{ lang, text: word(1), occurrences: [{ t: '2026-12-01T00:00:00Z' }, { t: at }] }] }), 'a 2,3,4,5,6,7,8,9,10,11 | 12,25');
+  is('"Not now" is over after 7 days', all([A], { later: { ...ans('2026-12-10T00:00:00Z', 30) } }), 'a 30,1,2,3,4,5,6,7,8,9 | 10,11,12,25');
+  const done = ans(at, 30, 1, 2, 3, 4, 5, 6, 7, 8, 9);
+  is('all ten answered: the video goes, with what is behind "Show more"', all([A], { known: done }), '');
+  is('… and a word from there comes back when it is heard again', all([A, video('b', '2026-12-21', { 11: 1, 1: 1 })], { known: done }), 'b 11 | ');
+  is('one word in three videos: under the newest', all([video('a', '2026-12-18', { ...many, 30: 1 }), video('b', '2026-12-19', { 30: 1, 5: 1 }), video('c', '2026-12-20', { 30: 1 })]), 'c 30 |  / b 5 |  / a 1,2,3,4,6,7,8,9,10,11 | ');
+  is('no word heard twice in the newest video: it is not listed', all([A, video('b', '2026-12-21', { 13: 1 })]), 'a 30,1,2,3,4,5,6,7,8,9 | 10,11,12,25');
+  is('just started: the newest video is filled up to 10 with words heard once', all([video('a', '2026-12-19', { 1: 2, 2: 1 }), video('b', '2026-12-20', { 20: 2, 21: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1 })]), 'b 20,3,4,5,6,7,8,9,10,11 | 12,21 / a 1 | 2');
+  is('just started, all answered: the page is finished', all([video('a', '2026-12-20', { 1: 1, 2: 1 })], { known: ans(at, 1, 2) }), '');
+  is('two forms are one word', all([video('a', '2026-12-20', { ...many, 1: 1 }), { ...video('b', '2026-12-19', {}), track: { ...track('b', [[0, 2, word(1) + 'en']]), lang } }].map((v, i) => i ? { exp: { ...v.exp, plays: [[0, 2, 1]] }, track: v.track } : v)), 'a 1,2,3,4,5,6,7,8,9,10 | 11');
+}
 
 // link, known record, counts
 check('link 2 s before', S.linkOf('abc', 83.7) === 'https://www.youtube.com/watch?v=abc&t=81s', S.linkOf('abc', 83.7));
@@ -105,10 +124,10 @@ check('counts: shown only', JSON.stringify(c.de['3.2']) === JSON.stringify({ sho
 // "Clear all suggestions": only viewings started after it count, for that language alone
 {
   const mk = (id, lang, line, start, more) => ({ exp: { rec: 'exposure', content_id: 'youtube:' + id, vid: id, lang, audio_lang: lang, watched_on: start.slice(0, 10), t_start: start, t_end: start.slice(0, 11) + '23:00:00.000Z', plays: [[0, 10, 1]], ...more },
-    track: { rec: 'track', content_id: 'youtube:' + id, lang, audio_lang: lang, cues: [[0, 5, line]] } });
-  const vs = [mk('a', 'de', 'Wir gehen über die Brücke.', '2026-01-01T10:00:00.000Z'), mk('b', 'de', 'Wir gehen über die Brücke.', '2026-01-03T10:00:00.000Z'), mk('c', 'es', 'Vamos por el puente.', '2026-01-01T10:00:00.000Z')];
-  const one = () => ({ find: f => /^(brücke|puente)$/i.test(f) ? { base: f, source: 'rank', group: '3.1', sort: 1, rank: 1 } : null });
-  const run = (cleared, exps = vs.map(v => v.exp)) => S.forVideos({ exps, tracks: Object.fromEntries(vs.map(v => [v.exp.content_id, [v.track]])), listFor: one, levelFor: () => '3', saved: [], known: {}, later: {}, cleared, now: 0 }).map(v => v.vid).sort().join();
+    track: { rec: 'track', content_id: 'youtube:' + id, lang, audio_lang: lang, cues: [[0, 5, line], [5, 10, line]] } });
+  const vs = [mk('a', 'de', 'Wir sehen einen Fluss.', '2026-01-01T10:00:00.000Z'), mk('b', 'de', 'Wir gehen über die Brücke.', '2026-01-03T10:00:00.000Z'), mk('c', 'es', 'Vamos por el puente.', '2026-01-01T10:00:00.000Z')];
+  const one = () => ({ find: f => /^(brücke|fluss|puente)$/i.test(f) ? { base: f, source: 'rank', group: '3.1', sort: 1, rank: 1 } : null });
+  const run = (cleared, exps = vs.map(v => v.exp)) => S.forVideos({ exps, tracks: Object.fromEntries(vs.map(v => [v.exp.content_id, [v.track]])), listFor: one, levelFor: () => '3.1', saved: [], known: {}, later: {}, cleared, now: 0 }).map(v => v.vid).sort().join();
   check('clear: nothing cleared, everything is there', run(undefined) === 'a,b,c' && run({}) === 'a,b,c', run({}));
   check('clear: German, only the video watched after it, Spanish stays', run({ de: '2026-01-02T00:00:00.000Z' }) === 'b,c', run({ de: '2026-01-02T00:00:00.000Z' }));
   check('clear: Spanish', run({ es: '2026-01-02T00:00:00.000Z' }) === 'a,b', run({ es: '2026-01-02T00:00:00.000Z' }));

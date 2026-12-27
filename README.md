@@ -76,6 +76,8 @@ Open **My words** from the extension or visit the [My Words dashboard](https://d
 
 Lomb stores viewing records, caption text, saved vocabulary, and settings locally in your Chrome profile. The hosted dashboard reads your learning data directly from the extension in that browser.
 
+You can sign in with Google to have the same words on every computer. Then, and only then, Lomb also keeps a copy in a hidden folder in your own Google Drive: your saved words, viewing records, lookups, caption text, answers to suggested words, level and language. Lomb asks Google for that folder and your email address, nothing else. We run no server for this and can't see the copy. You can delete it in Settings on My Words; your words on your computers stay. The rules for joining two computers are in [`extension/core/sync_join.js`](extension/core/sync_join.js).
+
 You can export your learning records as JSONL and open the file in the dashboard without the extension. The dashboard also offers CSV downloads. Keep exports private because they can reveal what you watched and saved.
 
 When you click the translate button on a sentence in the sidebar, Lomb sends that sentence and the two languages to a small server of ours, which has an AI model at Cloudflare translate it. The video, its title and your name are not sent, and the server stores and logs nothing. Its code is in [`server/translate/`](server/translate/).

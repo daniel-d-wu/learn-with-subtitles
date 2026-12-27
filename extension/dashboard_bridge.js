@@ -1,7 +1,7 @@
 // Runs only on the dashboard page (GitHub Pages; its source is dashboard/ at the repo root). Hands the page the records kept in
 // chrome.storage so it can show them, and lets the page delete (and undo deleting) a saved word or phrase.
 // The page sends nothing anywhere: it runs in this browser and has no server. Signing in with Google, for the same words on every
-// computer (since v0.56.0), is done by the background worker (core/sync_service.js); the buttons in Settings only reach it from here.
+// computer (since v0.57.2), is done by the background worker (core/sync_service.js); the buttons in Settings only reach it from here.
 // It also passes on the user's language (settings.nativeLang) and the user's level per language (settings.myLevel), and stores them when
 // they are changed on the page, and the color theme (settings.colorTheme), which only decides how "Show" starts there. core/i18n.js, saved.js, colors.js and my_level.js are loaded first.
 // Suggested words (since v0.28.0): the answers kept for them (known, later, suggestStats; core/suggest.js, loaded first with

@@ -1,4 +1,4 @@
-// Signing in with Google and Lomb's hidden folder in the user's own Google Drive (since v0.56.0, for core/sync.js).
+// Signing in with Google and Lomb's hidden folder in the user's own Google Drive (since v0.57.2, for core/sync.js).
 // Nothing here runs, and nothing is asked of Google, before the user clicks "Sign in with Google" on My Words.
 //
 // What Lomb asks for: drive.appdata (a folder only Lomb can open; no other file of the user) and the email address, to show who is

@@ -116,7 +116,7 @@
     return s;
   }
   // suggestStats with the counts of the user's other computers added (suggestOthers: { <computer>: { <lang>: { seen, answers } } },
-  // since v0.56.0, core/sync_join.js). A word shown on two computers counts once.
+  // since v0.57.2, core/sync_join.js). A word shown on two computers counts once.
   function withOthers(stats, others) {
     if (!others || !Object.keys(others).length) return stats || null;
     let s = { seen: {}, answers: {} };

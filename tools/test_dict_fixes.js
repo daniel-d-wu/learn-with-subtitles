@@ -71,7 +71,7 @@ for (const [k, m] of Object.entries(fx.meanings)) {
 }
 for (const [k, l] of Object.entries(fx.readings)) check(`readings "${k}"`, k === k.toLowerCase() && l.length && l.every(u => u[0].toLowerCase() === k && POS.has(u[1]) && (u[2] || u[4])));
 for (const [k, v] of Object.entries(fx.first)) check(`first "${k}"`, k === k.toLowerCase() && ((await D.probe('de', k)) || []).some(u => u[1] === v.split(' ')[0] && (!v.split(' ')[1] || u[4] === v.split(' ')[1])), v);
-for (const [k, v] of Object.entries(fx.hide)) check(`hide "${k}"`, k === k.toLowerCase() && v.every(p => POS.has(p)) && ((await D.probe('de', k)) || []).length > 0);
+for (const [k, v] of Object.entries(fx.hide)) check(`hide "${k}"`, k === k.toLowerCase() && v.every(p => { const [pos, one, more] = p.split(" "); return POS.has(pos) && (one === undefined || pos === "noun" && /^[mfn]$/.test(one)) && more === undefined; }) && ((await D.probe('de', k)) || []).length > 0);
 // Another dictionary, or none of our corrections: the word box still works, and the corrections do not depend on the data behind them.
 check('works without the corrections file', (await first('Haus', 'Das ist ein Haus.', bare)).gloss.startsWith('house'));
 const other = globalThis.LombDict.create(async p => p === 'de/index.json' ? { chunks: ['a'] } : p === 'de/000.json' ? { platz: [['Platz', 'noun', 'plaza', ['plaza'], 0, 0, 'm']], haus: [['Haus', 'noun', 'building', ['building'], 0, 0, 'n']] } : file(p), async () => L);

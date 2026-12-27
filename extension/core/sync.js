@@ -1,4 +1,4 @@
-// The same words on every computer (since v0.56.0): one round of syncing. Rules for joining: core/sync_join.js.
+// The same words on every computer (since v0.57.2): one round of syncing. Rules for joining: core/sync_join.js.
 // The files lie in a folder that only Lomb can open, in the user's own Google Drive (core/google.js; tests use a stand-in).
 //
 //   lomb1.<computer>.<kind>.<name>.gz      1 = FORMAT · kind d = everything but captions, t = caption tracks

@@ -1,4 +1,4 @@
-// The same words on every computer (since v0.56.0): how the data of two computers is joined. Only rules here: no storage, no network.
+// The same words on every computer (since v0.57.2): how the data of two computers is joined. Only rules here: no storage, no network.
 // core/sync.js reads and writes the files, core/google.js signs in.
 //
 // Each computer writes only its own files and reads everybody's. Everything that is synced is an item with a key and a time of change.

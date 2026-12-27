@@ -305,7 +305,7 @@ async function patternsOf(id) {
   return rec;
 }
 
-// The same words on every computer (core/sync_service.js, since v0.56.0). Does nothing for someone who hasn't signed in.
+// The same words on every computer (core/sync_service.js, since v0.57.2). Does nothing for someone who hasn't signed in.
 const sync = LombSyncService.create({ chrome,
   before: async () => { await tiers; await LombSaved.migrateSaved(chrome.storage.local); },
   came: patch => { if (patch.set.settings || Object.keys(patch.set).some(k => k.startsWith('s:'))) fillMeanings(); },

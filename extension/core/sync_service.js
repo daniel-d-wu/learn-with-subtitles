@@ -1,4 +1,4 @@
-// The same words on every computer (since v0.56.0): when to sync, signing in and out, and the copy kept before the first sync.
+// The same words on every computer (since v0.57.2): when to sync, signing in and out, and the copy kept before the first sync.
 // Only the background worker loads this. Rounds: core/sync.js · joining: core/sync_join.js · Google: core/google.js.
 //
 // chrome.storage.local, `sync`: { on, sub, email, state, last, busy }. Missing: never signed in, and nothing of this runs.

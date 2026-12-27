@@ -190,6 +190,11 @@ th.act, td.act { width: 1%; padding-left: 4px; padding-right: 8px; text-align: c
 .good { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; } .good .panel { padding: 16px 18px; font-size: 14px; }
 .exam-info { margin-top: 36px; } .exam-info p { max-width: 860px; } .exam-info .fine { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; }
 #pageLevels .note { margin-top: 28px; }
+/* The table of the levels goes by the width of its card, not of the window: next to the sidebar the card is narrow in a wide window too. */
+#pageLevels > .panel { container-type: inline-size; }
+@container (max-width: 600px) {
+  .ladder { font-size: 13px; table-layout: fixed; } .ladder th, .ladder td { padding: 10px 3px; } .ladder thead th { font-size: 10px; } .ladder thead th:nth-child(1) { width: 38%; } .ladder thead th:nth-child(2) { width: 16%; } .ladder thead th:nth-child(4) { width: 22%; } .ladder th b { font-size: 13px; } .ladder .lad-cov { width: auto; } .lad-you { display: table; margin: 2px 0 0; padding: 1px 6px; white-space: normal; } .lad-cov .meter { display: none; } .ladder th b, .ladder th small, .ladder thead th { hyphens: auto; overflow-wrap: anywhere; }
+}
 @media (max-width: 700px) {
   .find { width: 100%; } .find input[type=search] { flex: 1 1 140px; } .filter { position: static; max-width: 100%; } .filter-menu { width: 100%; } .find .btn, .find input[type=search], .f-field, .f-values label { min-height: 44px; }
   main { padding: 16px 16px 96px; } .page-head, .lead h1 { padding-right: 52px; } .page-head { margin-bottom: 14px; }
@@ -202,6 +207,6 @@ th.act, td.act { width: 1%; padding-left: 4px; padding-right: 8px; text-align: c
   .example-bar p { padding: 10px 16px; } .example-bar a { margin: 0 12px 0 0; }
   th, td { padding: 8px; } td.ex { min-width: 260px; } td.w { padding-left: 12px; } .fam li { grid-template-columns: 1fr; } .fam-n, .fam-ex { grid-column: 1; grid-row: auto; } tr.fam > td > div { width: calc(100vw - 72px); }      /* else the line, off to the right, makes every row tall */
   .panel { padding: 16px; }
-  .ladder { font-size: 13px; table-layout: fixed; } .ladder th, .ladder td { padding: 10px 3px; } .ladder thead th { font-size: 10px; } .ladder thead th:nth-child(1) { width: 38%; } .ladder thead th:nth-child(2) { width: 16%; } .ladder thead th:nth-child(4) { width: 22%; } .ladder th b { font-size: 13px; } .ladder .lad-cov { width: auto; } .lad-you { display: table; margin: 2px 0 0; } .lad-cov .meter { display: none; } .ladder th small, .ladder thead th { overflow-wrap: anywhere; } .page-head .your-level, .lead .your-level { float: none; width: fit-content; margin: 0 52px 10px 0; } .lvl-in { padding-left: 16px; }
+  .page-head .your-level, .lead .your-level { float: none; width: fit-content; margin: 0 52px 10px 0; } .lvl-in { padding-left: 16px; }
   #pageStats .tiles { grid-template-columns: repeat(2, 1fr); }
 }

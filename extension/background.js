@@ -2,7 +2,7 @@
 // Fetches dictionary entries from English Wiktionary for the hover dictionary and the expression (idiom) list.
 // Only builds Wiktionary URLs itself (never fetches an arbitrary URL from a page).
 
-importScripts('core/i18n.js', 'core/heard.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/reflexive.js', 'core/preps.js', 'core/dict.js', 'core/reading.js', 'core/marks.js', 'core/helpers.js', 'core/levels.js', 'core/meanings.js', 'core/my_level.js', 'core/suggest.js', 'core/reports.js', 'core/flag_send.js', 'core/exam.js', 'core/translate_one.js', 'core/news.js');
+importScripts('core/i18n.js', 'core/heard.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/reflexive.js', 'core/preps.js', 'core/dict.js', 'core/reading.js', 'core/marks.js', 'core/helpers.js', 'core/levels.js', 'core/meanings.js', 'core/my_level.js', 'core/hunters.js', 'core/suggest.js', 'core/reports.js', 'core/flag_send.js', 'core/exam.js', 'core/translate_one.js', 'core/news.js');
 
 // Offline dictionary (dict/<lang>/, see core/dict.js): files shipped inside the extension, read on demand.
 const dict = LombDict.create(path => fetch(chrome.runtime.getURL('dict/' + path)).then(r => {
@@ -170,15 +170,18 @@ const runMigration = () => LombSaved.migrateSaved(chrome.storage.local)
 chrome.runtime.onInstalled.addListener(migrate);
 // The user's language (settings.nativeLang, since v0.17). A new install starts with the browser's language and the popup asks
 // once (askLang); an update keeps the language chosen before v0.17 (secondLang), which was English unless changed.
+// Hunt and Chill, and the hunters switched on (core/hunters.js, since v0.58.0): settings from before are changed once, here.
 chrome.runtime.onInstalled.addListener(async ({ reason }) => {
-  const settings = (await chrome.storage.local.get('settings')).settings || {};
-  if (LombI18n.isLang(settings.nativeLang)) return;
-  const fresh = reason === 'install' && !settings.secondLang;
-  const next = Object.assign({}, settings, { nativeLang: fresh ? LombI18n.fromBrowser(navigator.language) : LombI18n.isLang(settings.secondLang) ? settings.secondLang : 'en' });
-  if (fresh) next.askLang = next.askLevel = true;      // the popup asks for the language, then for the level (core/my_level.js)
-  if (next.enabled === undefined) next.enabled = true;
-  delete next.secondLang;
-  await chrome.storage.local.set({ settings: next });
+  const stored = (await chrome.storage.local.get('settings')).settings;
+  const next = Object.assign({}, reason === 'install' && !stored ? LombHunters.fresh() : LombHunters.upgrade(stored));
+  if (!LombI18n.isLang(next.nativeLang)) {
+    const fresh = reason === 'install' && !next.secondLang;
+    next.nativeLang = fresh ? LombI18n.fromBrowser(navigator.language) : LombI18n.isLang(next.secondLang) ? next.secondLang : 'en';
+    if (fresh) next.askLang = next.askLevel = true;      // the popup asks for the language, then for the level (core/my_level.js)
+    if (next.enabled === undefined) next.enabled = true;
+    delete next.secondLang;
+  }
+  if (JSON.stringify(next) !== JSON.stringify(stored)) await chrome.storage.local.set({ settings: next });
 });
 chrome.runtime.onStartup.addListener(migrate);
 // "New in Lomb" (core/news.js): what an update brought, for the sidebar. One change at a time. A new install shows nothing.

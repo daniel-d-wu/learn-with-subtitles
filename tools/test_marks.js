@@ -59,22 +59,6 @@ is('★: Spanish', await verbs('es', 'Me acuerdo de ti.'), ['acordarse']);
 is('base words', await marks.bases('de', ['ging', 'häuser#n', 'haus#n']), { ging: 'gehen', 'häuser#n': 'haus' });
 is('base words, Spanish', await marks.bases('es', ['tengo', 'casas']), { tengo: 'tener', casas: 'casa' });
 
-// The switches
-const S = LombSuggest;
-is('today: only Word Hunter', S.huntsOf({ mode: 'hunt' }, 'de'), ['word']);
-is('nonsense is ignored', S.huntsOf({ hunts: { de: ['x', 'verb'], es: 'word' } }, 'de'), ['verb']);
-is('no list: as today', S.huntsOf({ hunts: { es: 'word' } }, 'es'), ['word']);
-is('everything can be off', S.huntsOf({ hunts: { de: [] } }, 'de'), []);
-const one = S.withHunt({}, 'de', 'gender', true);
-is('one more', one, { de: ['word', 'gender'] });
-is('each language has its own', S.withHunt({ hunts: one }, 'es', 'word', false), { de: ['word', 'gender'], es: [] });
-for (const lang of ['en', 'de', 'es']) {
-  LombI18n.setLang(lang);
-  is(lang + ': four switches with a name and a line', S.huntRows({}, 'de', '3').filter(x => x.name && x.line && !/hunt\.|pop\./.test(x.name + x.line)).length, 4);
-  is(lang + ': three colors, two for Spanish', ['de', 'es'].map(l => S.huntRows({}, l, '3')[1].name.match(/<i /g).length), [3, 2]);
-}
-LombI18n.setLang('en');
-is('without a level Word Hunter says so', S.huntRows({}, 'de', null).map(x => x.line), ['Pick your level', 'The gender of the noun', 'The pieces of a verb', 'Words you saved']);
 // The filter Pattern on My Words (since v0.48.0): "a" accusative, "d" dative after a preposition, "s" split, "r" reflexive.
 const patterns = async (lang, line) => { const w = LombHeard.words(line); return (await marks.patterns(lang, line, false)).map(([k, b, at]) => k + ' ' + b + ': ' + at.map(i => w[i]).join(' ')).join('; '); };
 for (const [line, want] of [
@@ -87,5 +71,14 @@ for (const [line, want] of [
   ['Ich denke an den Studenten.', ''], ['Das Haus, in dem Kinder spielen.', ''], ['Er kommt, um den Koffer zu packen.', ''], ['Sie bleibt, um Freunde einzuladen.', ''],
   ['Was für ein Buch ist das?', ''], ['Was ist das für eine Frage?', ''], ['Er wartet, bis die Kinder schlafen.', ''], ['Er sieht aus wie Papier.', ''], ['Er hat den Wagen gesehen.', '']]) is('pattern: ' + line, await patterns('de', line), want);
 is('pattern, Spanish', await patterns('es', 'Me acuerdo de ti.'), 'r acordarse: Me acuerdo');
+// The same words by concept (core/hunters.js, since v0.58.0): s split, r reflexive, p with a preposition.
+await import('../extension/core/preps.js');
+const kinds = async (lang, line) => { const w = LombHeard.words(line), k = (await marks.line(lang, line, false)).k; return Object.keys(k).map(x => x + ':' + [...new Set(k[x])].sort((a, b) => a - b).map(i => w[i]).join(' ')).join(' | '); };
+for (const [lang, line, want] of [
+  ['de', 'Sie ruft ihre Mutter an.', 's:ruft an | r: | p:'], ['de', 'Er freut sich sehr.', 's: | r:freut sich | p:'],
+  ['de', 'Ich ziehe mich in der Küche um.', 's:ziehe um | r:ziehe mich um | p:'], ['de', 'Wir warten auf den Bus.', 's: | r: | p:warten auf'],
+  ['de', 'Ich freue mich auf den Sommer.', 's: | r:freue mich | p:freue mich auf'], ['de', 'Das Haus ist alt.', 's: | r: | p:'],
+  ['es', 'Me acuerdo del agua.', 's: | r:Me acuerdo | p:Me acuerdo del'], ['es', 'Pienso en mi hermana.', 's: | r: | p:Pienso en'], ['es', 'La casa es vieja.', 's: | r: | p:'],
+]) is(line, await kinds(lang, line), want);
 console.log(`${ok} ok, ${bad} failed`);
 if (bad) Deno.exit(1);

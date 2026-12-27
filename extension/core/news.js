@@ -9,6 +9,10 @@
 (function (g) {
   'use strict';
   const ENTRIES = [
+    { id: 'two-modes', since: '0.58.0', langs: ['de', 'es'], text: {
+      en: 'Standard mode is gone. For plain subtitles, switch all hunters off: click “Hunt mode” here.',
+      de: 'Der Standardmodus ist weg. Für Untertitel ohne Markierungen: Klicke hier auf „Jagdmodus“ und schalte alles aus.',
+      es: 'Ya no hay modo estándar. Para subtítulos sin marcas, haz clic aquí en «Modo caza» y apágalo todo.' } },
     { id: 'clear-suggestions', since: '0.55.2', langs: ['de', 'es'], text: {
       en: 'Too many suggested words? In My Words, you can now clear all suggestions and start fresh.',
       de: 'Zu viele vorgeschlagene Wörter? In Meine Wörter kannst du jetzt alle Vorschläge löschen.',

@@ -33,7 +33,7 @@ No build step is required. To update, replace the files in the same location, cl
 
 1. **Pick a German video with German captions.** Start with a topic you know well enough to follow even if you miss a few words.
 2. **Choose your language and your German level.** Your language controls the interface and the meanings you see. Your level helps Lomb choose which words to highlight or suggest. You can change it later.
-3. **Start in Standard mode.** Follow the subtitles on the video or read ahead in the synced sidebar. If you don’t understand a sentence, click its translate button in the sidebar.
+3. **Start in Hunt mode.** Follow the subtitles on the video or read ahead in the synced sidebar. If you don’t understand a sentence, click its translate button in the sidebar.
 4. **Pause on one useful sentence.** Click a word to see its meaning, base form, and frequency. You can also enable lookup on hover. Save a word or expression you’d like to recognize next time.
 5. **Listen again.** Press **S** to replay the line. Try it once without looking at the subtitles.
 
@@ -45,11 +45,10 @@ Open **Learn Mode** in the Lomb popup.
 
 | Mode | When to use it | What Lomb does |
 | --- | --- | --- |
-| **Standard** | You want to follow the story and look things up as needed. | Shows your chosen subtitles and sidebar. At the end, a sidebar link appears if there are words to review. |
-| **Hunt** | You want to notice vocabulary at your level. | Highlights matching words as you watch. Hunt viewings don’t generate suggested words afterward. |
-| **Chill** | You want to relax and just watch, or the video already has subtitles built into the picture (burned-in subtitles). | Hides subtitles and the sidebar while still tracking what you hear. You can review suggestions afterward. |
+| **Hunt mode** | You want to follow the story and notice words at your level, whole verbs or genders. | Shows subtitles and sidebar and marks what you switch on: Level Hunter, Verb Hunter, Noun Hunter, saved words. In the sidebar you pick a look for each. With everything off you get plain subtitles. With Level Hunter off, a sidebar link appears at the end if there are words to review. |
+| **Chill mode** | You want to relax and just watch, or the video already has subtitles built into the picture (burned-in subtitles). | Hides subtitles and the sidebar while still tracking what you hear. You can review suggestions afterward. |
 
-In Chill, Lomb keeps the player’s captions running in the background so it can follow the dialogue. YouTube’s **CC** button may appear to do nothing. Switch back to Standard to restore your subtitle and sidebar preferences.
+In Chill, Lomb keeps the player’s captions running in the background so it can follow the dialogue. YouTube’s **CC** button may appear to do nothing. Switch back to Hunt mode to restore your subtitle and sidebar preferences.
 
 ### Replay a line with the keyboard
 

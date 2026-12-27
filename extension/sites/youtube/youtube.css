@@ -255,9 +255,16 @@ html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !i
 .lomb-ex.sel { background: #e37400; color: #fff; text-decoration-color: #fff; }
 .lomb-ex.sel .lomb-sw.sel { background: transparent; }
 
-.lomb-seg { display: inline-flex; }                       /* Hunt | Standard (since v0.28.0) */
-.lomb-seg .lomb-btn:first-child { border-radius: 10px 0 0 10px; }
-.lomb-seg .lomb-btn:last-child { border-radius: 0 10px 10px 0; margin-left: -1px; }
+/* Hunt mode | Chill mode (since v0.58.0) */
+.lomb-modes { display: flex; gap: 6px; margin-top: 8px; }
+.lomb-mode { flex: 1 1 0; padding: 6px 8px; border: 1px solid var(--yt-spec-10-percent-layer, rgba(127, 127, 127, 0.4)); border-radius: 8px; background: transparent; color: var(--yt-spec-text-primary, #0f0f0f); font: 500 13px "Roboto", "Arial", sans-serif; cursor: pointer; }
+.lomb-mode:hover { background: rgba(127, 127, 127, 0.15); }
+.lomb-mode.on { background: #1967d2; border-color: #1967d2; color: #fff; }
+/* Chill: the way back, where the sidebar was */
+.lomb-chillbar { margin: 0 0 16px; padding: 8px 10px 10px; border: 1px solid var(--yt-spec-10-percent-layer, rgba(127, 127, 127, 0.3)); border-radius: 12px; background: var(--yt-spec-base-background, #fff); color: var(--yt-spec-text-primary, #0f0f0f); font: 13px "Roboto", "Arial", sans-serif; }
+.lomb-chillbar p { margin: 8px 0 0; font-size: 12px; color: var(--yt-spec-text-secondary, #606060); }
+.lomb-chillbar.lomb-floating { position: fixed; z-index: 2300; width: 260px; box-sizing: border-box; margin: 0; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3); }
+:root:has(:fullscreen) .lomb-chillbar, :root:fullscreen .lomb-chillbar { display: none; }
 .lomb-endnote { display: block; margin-top: 6px; padding: 6px 8px; border-radius: 8px; background: #e8f0fe; color: #1a56c4; font-size: 12px; font-weight: 500; text-decoration: none; }
 .lomb-endnote:hover { text-decoration: underline; }
 .lomb-warn { margin-top: 6px; font-size: 12px; color: #b06000; display: flex; align-items: center; gap: 6px; }
@@ -326,10 +333,14 @@ html[dark] .lomb-panel .lomb-g-note { color: #aaa; }
 /* Hunt mode (since v0.27.0): a soft marker tint behind words at the learner's tier. Background only, so
    article colors, expression underlines and the other marks stay; :where keeps it below hover, selection and picked words. */
 :where(.lomb-w, .lomb-sw).lomb-hunt { background: rgba(255, 204, 0, 0.32); }
-/* The other marks of Hunt mode (since v0.45.0). Each uses something of its own: the color of the letters for the gender, an underline
-   for a verb in pieces, a star before a saved word. On the video and on YouTube's dark theme the lighter shades. */
+/* The other marks of Hunt mode (since v0.45.0): the color of the letters, an underline, a star before a saved word. Which one a concept
+   wears is chosen in the menu (core/hunters.js). On the video and on YouTube's dark theme the lighter shades. */
 :where(.lomb-sw).lomb-hg-m { color: #2563eb; } :where(.lomb-sw).lomb-hg-f { color: #dc2626; } :where(.lomb-sw).lomb-hg-n { color: #15803d; } :where(.lomb-sw).lomb-hg-x { color: #6b7280; }
 :where(.lomb-w).lomb-hg-m, :where(html[dark] .lomb-sw).lomb-hg-m, html[dark] .lomb-hunts .lomb-hn-m { color: #7ab0ff; }
+/* Level and verbs as a color (since v0.58.0) */
+:where(.lomb-sw).lomb-hc-word, .lomb-hunts .lomb-hc-word { color: #a34700; } :where(.lomb-sw).lomb-hc-verb, .lomb-hunts .lomb-hc-verb { color: #7c3aed; }
+:where(.lomb-w).lomb-hc-word, :where(html[dark] .lomb-sw).lomb-hc-word, html[dark] .lomb-hunts .lomb-hc-word { color: #ffb74d; }
+:where(.lomb-w).lomb-hc-verb, :where(html[dark] .lomb-sw).lomb-hc-verb, html[dark] .lomb-hunts .lomb-hc-verb { color: #c9adff; }
 :where(.lomb-w).lomb-hg-f, :where(html[dark] .lomb-sw).lomb-hg-f, html[dark] .lomb-hunts .lomb-hn-f { color: #ff8a80; }
 :where(.lomb-w).lomb-hg-n, :where(html[dark] .lomb-sw).lomb-hg-n, html[dark] .lomb-hunts .lomb-hn-n { color: #5fd38a; }
 :where(.lomb-w).lomb-hg-x, :where(html[dark] .lomb-sw).lomb-hg-x { color: #b0b5bd; }
@@ -337,19 +348,34 @@ html[dark] .lomb-panel .lomb-g-note { color: #aaa; }
 .lomb-hv { text-decoration: underline solid currentColor 2px; text-underline-offset: 3px; }
 .lomb-hs::before { content: "★"; display: inline-block; margin-right: 1px; font-size: .6em; line-height: 1; vertical-align: .45em; color: #f5b301; text-decoration: none; }
 .lomb-sw.lomb-hs::before { font-size: .8em; vertical-align: .2em; }
-/* its switches, under the Hunt button in the sidebar */
-.lomb-hunts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 6px; margin-top: 8px; }
-.lomb-hsw { position: relative; padding: 5px 34px 5px 8px; border: 1px solid var(--yt-spec-10-percent-layer, rgba(127, 127, 127, 0.4)); border-radius: 8px; background: transparent; color: var(--yt-spec-text-primary, #0f0f0f); font: 500 12px "Roboto", "Arial", sans-serif; text-align: left; cursor: pointer; }
-.lomb-hsw small { display: block; font-size: 11px; font-weight: 400; color: var(--yt-spec-text-secondary, #606060); }
-.lomb-hsw i { font-style: normal; } .lomb-hsw-name { display: block; line-height: 18px; }
-.lomb-hsw-dot { position: absolute; right: 7px; top: 50%; width: 22px; height: 12px; margin-top: -6px; border-radius: 6px; background: #909090; }
-.lomb-hsw-dot::after { content: ""; position: absolute; top: 2px; left: 2px; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
-.lomb-hsw[aria-checked="true"] { border-color: #1a73e8; }
-.lomb-hsw[aria-checked="true"] .lomb-hsw-dot { background: #1a73e8; }
-.lomb-hsw[aria-checked="true"] .lomb-hsw-dot::after { left: 12px; }
-.lomb-hn-word { background: rgba(255, 204, 0, 0.45); border-radius: 3px; padding: 0 3px; margin-left: -3px; }
-.lomb-hn-m { color: #2563eb; } .lomb-hn-f { color: #dc2626; } .lomb-hn-n { color: #15803d; }
-.lomb-hn-verb { text-decoration: underline 2px; text-underline-offset: 3px; }
+/* the menu of the hunters, under the two modes (core/hunters.js) */
+.lomb-hunts { margin-top: 8px; padding: 6px 10px 8px; border-radius: 10px; background: rgba(127, 127, 127, 0.1); max-height: 46vh; overflow-y: auto; }
+/* a small floating sidebar: the menu scrolls, the transcript keeps some room */
+.lomb-panel.lomb-floating .lomb-head { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; }
+.lomb-panel.lomb-floating .lomb-head > * { flex: none; } .lomb-panel.lomb-floating .lomb-head > .lomb-hunts { flex: 0 1 auto; min-height: 64px; max-height: none; }
+.lomb-panel.lomb-floating:has(.lomb-hunts) .lomb-body { flex: 1 0 90px; }
+.lomb-hunts p { margin: 0; font-size: 12px; color: var(--yt-spec-text-secondary, #606060); }
+.lomb-hunts .lomb-hq { padding: 2px 0 6px; } .lomb-hunts .lomb-hsay:not(:empty) { padding-top: 6px; border-top: 1px solid var(--yt-spec-10-percent-layer, rgba(127, 127, 127, 0.3)); }
+.lomb-hunts i { font-style: normal; } .lomb-hunts button { font: inherit; cursor: pointer; }
+.lomb-hrow { display: flex; align-items: center; gap: 8px; min-height: 32px; border-top: 1px solid var(--yt-spec-10-percent-layer, rgba(127, 127, 127, 0.3)); }
+.lomb-hsw { flex: none; position: relative; width: 28px; height: 16px; padding: 0; border: 0; border-radius: 8px; background: #757575; }
+.lomb-hsw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+.lomb-hsw[aria-checked="true"] { background: #1a73e8; } .lomb-hsw[aria-checked="true"]::after { left: 14px; }
+.lomb-hname { flex: 1 1 auto; padding: 6px 0; border: 0; background: none; color: inherit; font-weight: 500 !important; text-align: left; }
+.lomb-hlook { flex: none; font-size: 12px; color: var(--yt-spec-text-secondary, #606060); } .lomb-hlook i { margin-left: 6px; color: var(--yt-spec-text-primary, #0f0f0f); }
+.lomb-hneed { display: block; margin: -4px 0 6px 36px; font-size: 12px; color: var(--yt-spec-text-secondary, #606060); }
+.lomb-hbox { display: grid; align-items: center; gap: 0 8px; margin: 0 0 8px; padding: 6px 8px 6px 10px; border-radius: 8px; background: var(--yt-spec-base-background, #fff); font-size: 12px; }
+.lomb-hbox.off > .lomb-hcon { opacity: .7; }
+.lomb-hcol { justify-self: center; font-size: 11px; font-weight: 500; } .lomb-hcon { padding: 5px 0; }
+.lomb-hdot { justify-self: center; width: 24px; height: 24px; padding: 0; border: 0; background: none; position: relative; }
+.lomb-hdot::before { content: ""; position: absolute; inset: 5px; border: 1.5px solid #808080; border-radius: 50%; }
+.lomb-hdot[aria-pressed="true"]::before { border: 4px solid #1a73e8; background: #fff; }
+.lomb-hbox.off .lomb-hdot[aria-pressed="true"]::before { border-color: #808080; }
+.lomb-hunts button:focus-visible, .lomb-mode:focus-visible { outline: 2px solid #1a73e8; outline-offset: 2px; }
+.lomb-hl-highlight { box-decoration-break: clone; -webkit-box-decoration-break: clone; background: rgba(255, 204, 0, 0.45); border-radius: 3px; padding: 0 3px; } html[dark] .lomb-hl-highlight { background: rgba(255, 204, 0, 0.32); }
+.lomb-hstar { color: #f5b301; }
+.lomb-hl-underline { text-decoration: underline 2px; text-underline-offset: 3px; }
+.lomb-hunts .lomb-hn-m { color: #2563eb; } .lomb-hunts .lomb-hn-f { color: #dc2626; } .lomb-hunts .lomb-hn-n { color: #15803d; }
 
 /* v0.27.1 (Dan): expressions are no longer marked in the lines (no underline, no orange background or hover): too
    distracting. They are still found: a word's box offers "Part of: <expression> →", and an expression opened from there

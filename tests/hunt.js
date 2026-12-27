@@ -1,4 +1,4 @@
-// Hunt mode's switches (since v0.45.0): Word, Der-Die-Das and Verb Hunter, and ★ for saved words, on the video and in the sidebar.
+// Hunt mode's hunters (since v0.45.0; looks since v0.58.0): Level, Verb and Noun Hunter, and ★ for saved words, on the video and in the sidebar.
 import { sleep } from "./chrome.js";
 export default async function hunt(
   { tab, check, until, setSettings, pop, focus },
@@ -19,6 +19,8 @@ export default async function hunt(
     nativeLang: "en",
     myLevel: { de: "1", es: "1" },
     hunts: null, // removed: the user never touched the switches
+    looks: null,
+    hunters: null, // settings from before v0.58.0
   };
   const open = async (lang, vid) => {
     const page = await tab("https://www.youtube.com/watch?v=" + vid);
@@ -145,34 +147,33 @@ export default async function hunt(
     `document.querySelector('#hunts [data-hunt=saved]').click()`,
   );
   await shows(de, "switched off in the popup", VIDEO, { saved: "", verb: "ziehe mich um" });
-  await de.ev("document.querySelector('.lomb-seg [data-mode=hunt]').click()");
+  await de.ev("document.querySelector('.lomb-modes [data-mode=hunt]').click()");
   check(
     "a click on Hunt opens its switches, the same as in the popup",
-    await until(de, `${side}==='word,gender,verb'`) &&
-      await pop.ev(`${popup()}==='word,gender,verb'`),
+    await until(de, `${side}==='word,verb,gender'`) &&
+      await pop.ev(`${popup()}==='word,verb,gender'`),
   );
   await de.ev("document.querySelector('.lomb-hunts [data-hunt=verb]').click()");
   await shows(de, "switched off in the sidebar", VIDEO, { verb: "", gender: "der Küche" });
   check("the popup follows", await until(pop, `${popup()}==='word,gender'`));
-  await de.ev("document.querySelector('.lomb-seg [data-mode=hunt]').click()");
+  await de.ev("document.querySelector('.lomb-modes [data-mode=hunt]').click()");
   check(
     "a second click closes them, Hunt stays on",
     await until(
       de,
-      "!document.querySelector('.lomb-hunts')&&document.querySelector('.lomb-seg [data-mode=hunt]').classList.contains('on')",
+      "!document.querySelector('.lomb-hunts')&&document.querySelector('.lomb-modes [data-mode=hunt]').classList.contains('on')",
     ),
   );
-  await de.ev("document.querySelector('.lomb-seg [data-mode=standard]').click()");
-  await shows(de, "Standard", VIDEO, none);
-  check("no switches in Standard", await until(pop, "document.getElementById('hunts').hidden"));
+  await pop.ev("document.getElementById('modeChill').click()");
+  check("no switches in Chill", await until(pop, "document.getElementById('hunts').hidden"));
   await pop.ev("document.getElementById('modeHunt').click()");
   await shows(de, "back in Hunt: the same mix", VIDEO, { gender: "der Küche", verb: "" });
 
-  // Without a level only Word Hunter waits.
+  // Without a level only Level Hunter waits.
   await setSettings(pop, { ...base, mode: "hunt", myLevel: {}, hunts: { de: ["word", "gender"] } });
   await shows(de, "without a level", VIDEO, { word: "", gender: "der Küche" });
   check(
-    "Word Hunter says what is missing",
+    "Level Hunter says what is missing",
     await until(pop, "document.getElementById('hunts').textContent.includes('Pick your level')"),
   );
 
@@ -204,10 +205,10 @@ export default async function hunt(
     "El agua is red like la",
     await es.ev(`document.querySelector('${row(1)}').classList.contains('lomb-hg-f')`),
   );
-  await es.ev("document.querySelector('.lomb-seg [data-mode=hunt]').click()");
+  await es.ev("document.querySelector('.lomb-modes [data-mode=hunt]').click()");
   check(
-    "El-La Hunter",
-    await until(es, "document.querySelector('.lomb-hunts [data-hunt=gender]')?.textContent.includes('El-La Hunter')"),
+    "Noun Hunter in Spanish",
+    await until(es, "document.querySelector('.lomb-hunts [data-hunt=gender]')?.getAttribute('aria-label')==='Noun Hunter'"),
   );
   // From a German video to a Spanish one and back in the same tab, as YouTube does it: the stars follow the language.
   const word = (lang, text, base, more) => ({

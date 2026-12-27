@@ -2,7 +2,7 @@ import { sleep } from "./chrome.js";
 export default async function reports(
   { pop, tab, check, c, until, store, setSettings, playToEnd, DL },
 ) {
-  await setSettings(pop, { mode: "standard" });
+  await setSettings(pop, { hunts: { de: [], es: [] } });
   const reps = async () =>
     Object.values((await store(pop, "reports")) || {}).sort((a, b) =>
       String(a.at).localeCompare(String(b.at))

@@ -1,9 +1,9 @@
-// Modes and Suggested words (ops/pm/specs/chill-mode-and-suggested-words.md, since v0.28.0; order and "Show more" by
+// Suggested words (ops/pm/specs/chill-mode-and-suggested-words.md, since v0.28.0; order and "Show more" by
 // lomb-tiers-and-exam-tag.md, since v0.30.0).
-// Shared by the YouTube script (mode, end-of-video note), the popup (mode), the background worker (the note's count) and the
+// Shared by the YouTube script (end-of-video note), the background worker (the note's count) and the
 // dashboard (the Suggested words tab), so that all of them pick the same words.
 //
-// Modes: settings.mode = 'hunt' | 'standard' | 'chill', one for all languages. Before v0.28.0 there was only settings.hunt.
+// The modes themselves: core/hunters.js. A viewing keeps 'hunt' (Level Hunter was on), 'standard' (it was off) or 'chill'.
 // Storage (see ops/shared/data_contract.md):
 //   known   { "de|brücke": { word, lang, at, level, source: 'suggested', check } }   "I know it" (check: ~1 in 5, a later meaning check)
 //   later   { "de|brücke": { at, level } }                                          "Not now": hidden for 7 days from `at`
@@ -13,27 +13,9 @@
 //   level is the step ("3.1"). Before v0.30.0 it was "B1.1" …: migrateLevels() changes those once.
 (function (g) {
   'use strict';
-  const MODES = ['hunt', 'standard', 'chill'];
-  // What Hunt marks, any mix, for each learning language: settings.hunts = { de: ["word", "gender"] } (since v0.45.0). Not set: only
-  // the words at the user's level, as before. word: Word Hunter · gender: Der-Die-Das Hunter · verb: Verb Hunter · saved: ★.
-  const HUNTS = ['word', 'gender', 'verb', 'saved'];
-  const huntsOf = (s, lang) => { const l = s && s.hunts && Object.hasOwn(s.hunts, lang) ? s.hunts[lang] : null; return Array.isArray(l) ? HUNTS.filter(x => l.includes(x)) : ['word']; };
-  const withHunt = (s, lang, id, on) => Object.assign({}, s && s.hunts, { [lang]: HUNTS.filter(x => x === id ? on : huntsOf(s, lang).includes(x)) });
-  // The switches as HTML, for the popup and the sidebar: each name in its own look. level: the user has one (Word Hunter needs it).
-  const text = key => g.LombI18n.t(key), LOOK = { Der: 'm', Die: 'f', Das: 'n', El: 'm', La: 'f' };
-  const TEXTS = { word: ['hunt.word', 'hunt.wordLine'], gender: ['hunt.gender', 'hunt.genderLine'], verb: ['hunt.verb', 'hunt.verbLine'], saved: ['hunt.saved', 'hunt.savedLine'] };
-  const huntName = (id, lang) => {
-    const name = text(id === 'gender' && lang === 'es' ? 'hunt.genderEs' : TEXTS[id][0]);
-    return id === 'gender' ? name.replace(/\b(Der|Die|Das|El|La)\b/g, w => `<i class="lomb-hn-${LOOK[w]}">${w}</i>`) : `<i class="lomb-hn-${id}">${name}</i>`;
-  };
-  const huntRows = (s, lang, level) => HUNTS.map(id => ({ id, on: huntsOf(s, lang).includes(id), name: huntName(id, lang), line: text(id === 'word' && !level ? 'pop.huntNoLevel' : TEXTS[id][1]) }));
-  const modeOf = s => s && MODES.includes(s.mode) ? s.mode : s && s.hunt === true ? 'hunt' : 'standard';
   const LATER_MS = 7 * 24 * 3600 * 1000, CHECK_PART = 0.2;
-  // The settings a mode sets when it is chosen. Hunt is about seeing words, so it brings the subtitles and the sidebar back when
-  // they were off (Dan, since v0.31.0); both can be switched off again after that.
-  const modeSettings = m => Object.assign({ mode: m }, m === 'hunt' ? { overlay: true, sidebar: true } : {});
   const SHOW = 10;                               // words shown per video at first, and added by "Show more"
-  const levelGroups = () => g.LombLevels.GROUPS;  // 1.1 … 5.3 (Rare is no tier); core/levels.js, not needed for modeOf (popup)
+  const levelGroups = () => g.LombLevels.GROUPS;  // 1.1 … 5.3 (Rare is no tier); core/levels.js, read when needed
   const wordKey = (lang, word) => lang + '|' + String(word).toLowerCase();
 
   // The steps suggested for a tier, in the order they are shown: your own tier, one tier up, one tier down. Tier 1 is split:
@@ -173,5 +155,5 @@
     return Object.keys(out).length ? out : null;
   }
 
-  g.LombSuggest = { HUNTS, huntsOf, withHunt, huntRows, SHOW, migrateLevels, MODES, modeOf, modeSettings, LATER_MS, wordKey, groupsFor, isLater, forVideos, linkOf, knownRecord, countAnswer, addSeen, counts };
+  g.LombSuggest = { SHOW, migrateLevels, LATER_MS, wordKey, groupsFor, isLater, forVideos, linkOf, knownRecord, countAnswer, addSeen, counts };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

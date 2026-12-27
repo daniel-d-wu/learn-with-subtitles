@@ -64,11 +64,11 @@
     hoverDict: true,      // hover a word in the overlay: pause + definition
     colorTheme: 'gender', // colors of nouns: 'gender' | 'none' ('custom' is reserved), see core/colors.js
     panelFloat: null,     // null = docked in YouTube's right column; {x, y, w, h} = floating
-    // mode: 'hunt' | 'standard' | 'chill' (since v0.28.0, core/suggest.js); not set = the old Hunt switch (settings.hunt), else Standard.
+    // mode: 'hunt' | 'chill'; hunts and looks: what Hunt marks, and how, per language (core/hunters.js, since v0.58.0)
   };
   // Chill (since v0.28.0): no subtitles and no sidebar, whatever their switches say (they are kept for when Chill is left).
   // Lomb still reads the captions (switched on in the player and hidden, as with the sidebar alone), so heard counts go on.
-  const mode = () => LombSuggest.modeOf(settings);
+  const mode = () => LombHunters.modeOf(settings);
   const chill = () => mode() === 'chill';
   const ovOn = () => !!settings.overlay && !chill();
   const sbOn = () => !!settings.sidebar && !chill();
@@ -80,7 +80,7 @@
     return chrome.storage.local.set({ settings: rest });
   };
   chrome.storage.local.get('settings').then(r => {
-    const stored = r.settings || {};
+    const stored = LombHunters.upgrade(r.settings);
     Object.assign(settings, stored, { autopause: false, nativeLang: LombI18n.nativeOf(r.settings ? stored : { nativeLang: 'en' }, navigator.language) });
     delete settings.secondLang;                  // before v0.17: the language of the second line only
     LombI18n.setLang(settings.nativeLang);
@@ -104,8 +104,8 @@
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local' || !changes.settings) return;
     const wasOn = settings.enabled, wasLang = settings.nativeLang;
-    const huntNow = () => JSON.stringify([mode(), settings.myLevel || {}, settings.hunts || {}]), wasHunt = huntNow();
-    Object.assign(settings, changes.settings.newValue || {}, { autopause: settings.autopause });
+    const huntNow = () => JSON.stringify([mode(), settings.myLevel || {}, settings.hunts || {}, settings.looks || {}]), wasHunt = huntNow();
+    Object.assign(settings, { looks: undefined }, LombHunters.upgrade(changes.settings.newValue), { autopause: settings.autopause });
     LombMyLevel.set(settings.myLevel);
     if (huntNow() !== wasHunt) huntChanged();
     if (settings.nativeLang !== wasLang) changeLang();
@@ -405,12 +405,13 @@
     catch (err) { /* Lomb was reloaded: this copy can no longer write (tick retires it) */ }
   }
 
-  // The mode of a viewing (since v0.28.0), noted while the video plays: Hunt once Hunt was on while it played (its words were
-  // tinted, so a word not looked up says little), else the last mode it played in. Hunt without a level tints nothing: Standard.
+  // What a viewing counts as (since v0.28.0), noted while the video plays: 'hunt' once Level Hunter was on while it played (its words
+  // were marked, so a word not looked up says little), else the last of the two it played in: 'chill', or 'standard' = Level Hunter off.
+  // Level Hunter without a level marks nothing: 'standard'. The three names are older than v0.58.0, so old and new viewings count the same.
+  const countsAs = () => chill() ? 'chill' : huntLevel() ? 'hunt' : 'standard';
   function noteMode() {
     if (!S.exp) return;
-    const m = mode() === 'hunt' && !huntLevel() ? 'standard' : mode();
-    S.exp.mode = S.exp.mode === 'hunt' ? 'hunt' : m;
+    S.exp.mode = S.exp.mode === 'hunt' ? 'hunt' : countsAs();
   }
 
   function startVideo(vid) {
@@ -503,7 +504,7 @@
       closeHover();
       if (overlay) overlay.remove();
       overlay = null;
-      removePanel();
+      removePanel(); removeChillBar();
     }
   }
 
@@ -513,8 +514,10 @@
   // LombLevels.huntGroups(the user's level), the same rule everywhere. Off by default; the popup and the sidebar switch it.
   let lvOf = new Map(), lvVid = null;           // lower-case word -> step ("3.2") or null; for which video
   let lvBase = new Map();                       // lower-case word -> its base word ("ging" -> "gehen"), for the words known (core/suggest.js)
-  // What Hunt marks is chosen per language (since v0.45.0, core/suggest.js): word, gender, verb, saved.
-  const hunts = id => mode() === 'hunt' && !!S.audio && LombMyLevel.canLearn(S.audio) && LombSuggest.huntsOf(settings, S.audio).includes(id);
+  // What Hunt marks is chosen per language (since v0.45.0), and in which look (since v0.58.0): core/hunters.js.
+  const hunting = () => mode() === 'hunt' && !!S.audio && LombMyLevel.canLearn(S.audio);
+  const hunts = id => hunting() && LombHunters.huntsOf(settings, S.audio).includes(id);
+  const looks = () => hunting() ? LombHunters.active(settings, S.audio) : {};         // { level: 'highlight', sep: 'underline', saved: true }
   const huntLevel = () => hunts('word') ? LombMyLevel.myLevelFor(S.audio) : null;
   // noun: true / false / null, see LombHeard.tokens ("die Tat" is not "tat").
   function huntGroup(word, noun) {
@@ -547,7 +550,7 @@
   const NOUN = { n: true, l: false };           // data-n of a word on the page
   const nounMark = noun => noun === true ? 'n' : noun === false ? 'l' : '';
   // Genders, verbs in pieces and saved words (since v0.45.0). The background finds them line by line (core/marks.js); the lines
-  // around the one being watched come first. marksOf: a line's text -> { g: Map(word -> gender), v: Set(words), p: [verbs] }.
+  // around the one being watched come first. marksOf: a line's text -> { g: Map(word -> gender), v: Set(words), k: { s, r, p: Set(words) }, p: [verbs] }.
   let marksOf = new Map(), marksVid = null, asking = false, baseOf = new Map();
   const lineKey = i => S.cues[i] ? (continuesAt(i) ? '+' : '-') + S.cues[i].t : '';
   const LINES_AT_ONCE = 60, WORDS_AT_ONCE = 500;
@@ -574,7 +577,7 @@
     if (keys.length) {
       askMark({ type: 'marks', lines: keys.map(k => ({ t: k.slice(1), c: k[0] === '+' })) }, r => {
         const got = r.lines || [];
-        keys.forEach((k, n) => { const m = got[n]; marksOf.set(k, m ? { g: new Map(m.g), v: new Set(m.v.flat()), p: m.p } : { g: new Map(), v: new Set(), p: [] }); });
+        keys.forEach((k, n) => { const m = got[n]; marksOf.set(k, m ? { g: new Map(m.g), v: new Set(m.v.flat()), k: Object.fromEntries(Object.entries(m.k).map(([x, at]) => [x, new Set(at)])), p: m.p } : { g: new Map(), v: new Set(), k: {}, p: [] }); });
         paintHunt(new Set(keys));
       });
     } else if (hunts('saved') && savedItems.length) {
@@ -619,20 +622,22 @@
     return out;
   }
   function savedChanged() { savedSet = null; starMemo = new Map(); if (hunts('saved')) { askMarks(); paintHunt(); } }
-  // The marks of one word on the page: a tint, the color of its letters, an underline, a star.
-  const MARKS = ['lomb-hunt', 'lomb-hg-m', 'lomb-hg-f', 'lomb-hg-n', 'lomb-hg-x', 'lomb-hv', 'lomb-hs'];
-  function markWord(w, i, on = { gender: hunts('gender'), verb: hunts('verb'), saved: hunts('saved') }) {
+  // The marks of one word on the page: a tint, the color of its letters, an underline, a star; several at once from different concepts.
+  const MARKS = ['lomb-hunt', 'lomb-hc-word', 'lomb-hc-verb', 'lomb-hg-m', 'lomb-hg-f', 'lomb-hg-n', 'lomb-hg-x', 'lomb-hv', 'lomb-hs'];
+  const lookClass = (look, hunter) => look === 'highlight' ? 'lomb-hunt' : look === 'underline' ? 'lomb-hv' : 'lomb-hc-' + hunter;
+  const VERBS = [['sep', 's'], ['refl', 'r'], ['prep', 'p']];
+  function markWord(w, i, on = looks()) {
     freshMarks();
     const wi = Number(w.dataset.wi), m = S.cues[i] ? marksOf.get(lineKey(i)) : null, want = new Set();
-    if (huntGroup(w.textContent, NOUN[w.dataset.n])) want.add('lomb-hunt');
+    if (on.level && huntGroup(w.textContent, NOUN[w.dataset.n])) want.add(lookClass(on.level, 'word'));
     if (on.gender && m && m.g.has(wi)) want.add('lomb-hg-' + m.g.get(wi));
-    if (on.verb && m && m.v.has(wi)) want.add('lomb-hv');
+    for (const [c, k] of VERBS) if (on[c] && m && m.k[k] && m.k[k].has(wi)) want.add(lookClass(on[c], 'verb'));
     if (on.saved && S.cues[i] && starsOf(i).has(wi)) want.add('lomb-hs');
     for (const c of MARKS) if (w.classList.contains(c) !== want.has(c)) w.classList.toggle(c);
   }
   // Marks the words already on the page: no redraw, so an open word box or a selection stays. keys: only these lines.
   function paintHunt(keys) {
-    const on = { gender: hunts('gender'), verb: hunts('verb'), saved: hunts('saved') };
+    const on = looks();
     if (keys) for (const k of keys) starMemo.delete(k); else starMemo = new Map();
     const paint = (root, i) => { if (S.cues[i] && keys && !keys.has(lineKey(i))) return; for (const w of root.querySelectorAll('.lomb-w, .lomb-sw')) markWord(w, i, on); };
     if (ovMain) paint(ovMain, Number(ovMain.dataset.cue));
@@ -645,25 +650,25 @@
     if (area === 'local' && changes.known) { LombLevels.setKnown(changes.known.newValue); paintHunt(); }
   });
 
-  // ---------- end-of-video note (Standard only, since v0.28.0) ----------
+  // ---------- end-of-video note (only with Level Hunter off, since v0.28.0) ----------
   // When the video itself ends (not on leaving the page) and it has suggested words, one line in the sidebar leads to them.
   // The background worker counts them from the stored records, the same way as the dashboard (core/suggest.js).
   let endNote = null;                           // { vid, n, lang }
   document.addEventListener('ended', e => { if (e.target === getVideo()) videoEnded(); }, true);
   function videoEnded() {
-    if (mode() !== 'standard' || !sbOn() || !S.exp || !S.audio || !LombMyLevel.canLearn(S.audio)) return;
+    if (countsAs() !== 'standard' || !sbOn() || !S.exp || !S.audio || !LombMyLevel.canLearn(S.audio)) return;
     const vid = S.vid, content_id = S.exp.content_id, lang = S.audio;
     Promise.resolve(saveExposure(true)).then(() => {
       try {
         chrome.runtime.sendMessage({ type: 'suggestCount', content_id, lang }, r => {
-          if (chrome.runtime.lastError || !r || !(r.n > 0) || S.vid !== vid || mode() !== 'standard') return;
+          if (chrome.runtime.lastError || !r || !(r.n > 0) || S.vid !== vid || countsAs() !== 'standard') return;
           endNote = { vid, n: r.n, lang };
           renderPanelHeader();
         });
       } catch (e) {}                            // Lomb was reloaded
     });
   }
-  const endNoteHtml = () => endNote && endNote.vid === S.vid && mode() === 'standard'
+  const endNoteHtml = () => endNote && endNote.vid === S.vid && countsAs() === 'standard'
     ? `<a class="lomb-endnote" href="${esc(DASHBOARD + '#suggested:' + endNote.lang)}" target="_blank" rel="noopener">${esc(tn('side.endNote', endNote.n))}</a>` : '';
 
   // ---------- "New in Lomb" (since v0.43.0) ----------
@@ -2184,20 +2189,17 @@
       saveSettings(); applySettings();
     });
     panelHead.addEventListener('click', e => {
-      const h = e.target.closest('[data-hunt]');
-      if (h) {
-        settings.hunts = LombSuggest.withHunt(settings, S.audio, h.dataset.hunt, h.getAttribute('aria-checked') !== 'true');
-        saveSettings(); huntChanged();
-        const again = panelHead.querySelector(`[data-hunt="${h.dataset.hunt}"]`);
-        if (again) again.focus({ preventScroll: true });
-        return;
-      }
-      const b = e.target.closest('[data-mode]');
-      if (!b) return;
-      huntOpen = b.dataset.mode === 'hunt' && !(mode() === 'hunt' && huntOpen);       // a second click on Hunt closes its switches
-      Object.assign(settings, LombSuggest.modeSettings(b.dataset.mode));
-      delete settings.hunt;                     // replaced by mode (since v0.28.0)
-      saveSettings(); applySettings(); huntChanged();
+      const { hunt, open, look, mode: to } = (e.target.closest('[data-hunt],[data-open],[data-look],[data-mode]') || { dataset: {} }).dataset;
+      if (to) { chooseMode(to); return; }
+      if (open) { if (!huntersOpen.delete(open)) huntersOpen.add(open); renderPanelHeader(); return; }
+      if (!hunt && !look) return;
+      const was = LombHunters.huntsOf(settings, S.audio);
+      const { patch, moved } = hunt ? LombHunters.toggle(settings, S.audio, hunt, !was.includes(hunt)) : LombHunters.pick(settings, S.audio, ...look.split(':'));
+      Object.assign(settings, patch);
+      huntNote = LombHunters.movedText(moved);
+      const now = LombHunters.huntsOf(settings, S.audio);         // switching on opens a hunter, switching off closes it
+      for (const h of LombHunters.HUNTERS) if (now.includes(h) !== was.includes(h)) { if (now.includes(h)) huntersOpen.add(h); else huntersOpen.delete(h); }
+      saveSettings(); huntChanged();
     });
 
     // Drag by the title bar. Dragging a docked panel pulls it out into a floating one.
@@ -2288,6 +2290,8 @@
     const trackLabel = S.track ? langName(S.audio) + (S.track.kind === 'asr' ? ' · ' + tr('side.auto') : '') + (S.joined ? ' · ' + tr('side.sentences') : '') : tr('side.loading');
     const btn = (key, label, tip) =>
       `<button class="lomb-btn${settings[key] ? ' on' : ''}" data-toggle="${key}" title="${esc(tr(tip))}">${esc(label)}</button>`;
+    // Drawn again: the button with the focus keeps it.
+    const at = panelHead.contains(document.activeElement) ? Object.entries(document.activeElement.dataset)[0] : null;
     panelHead.innerHTML =
       `<div class="lomb-bar" title="${esc(tr('side.drag'))}">` +
         `<span class="lomb-grip">⠿</span><span class="lomb-title">Lomb</span>` +
@@ -2299,30 +2303,55 @@
         `<span class="lomb-stats" title="${esc(exprStatus())}">` +
           (n ? `${seen}/${n} · ${pct}%` : '') + ` · ${fmtTime(watched)}` + (S.exprList && !S.exprList.error ? ' · ' + esc(tr('side.expr', { n: num(nExpr) })) : '') + `</span>` +
         `<span class="lomb-btns">${btn('overlay', tr('side.subs'), 'side.subsTip')}` +
-          huntBtn() +
           `${btn('autopause', '⏸', 'side.pauseTip')}</span>` +
       `</div>` +
-      huntSwitches() + endNoteHtml() + newsHtml() +
+      (S.audio && LombMyLevel.canLearn(S.audio) ? modeButtons() : '') + huntMenu() + endNoteHtml() + newsHtml() +
       (S.exprList && S.exprList.error
         ? `<div class="lomb-warn">⚠ ${esc(tr('side.exprFail'))} <button class="lomb-icon" data-act="retryexpr">${esc(tr('side.retry'))}</button></div>` : '') +
       `<div class="lomb-tabs"><button data-tab="transcript" class="${S.tab === 'saved' ? '' : 'on'}">${esc(tr('side.transcript'))}</button>` +
       `<button data-tab="saved" class="${S.tab === 'saved' ? 'on' : ''}">${esc(tr('side.saved', { n: num(savedItems.length) }))}</button></div>`;
+    const again = at && panelHead.querySelector(`[data-${at[0]}="${CSS.escape(at[1])}"]`);
+    if (again) again.focus({ preventScroll: true });
   }
 
-  // The Hunt / Standard switch in the sidebar (since v0.28.0; Chill only in the popup, since there is no sidebar in Chill),
-  // for a language with word levels. A click on Hunt also opens what it marks (since v0.45.0), the same switches as in the popup.
-  let huntOpen = false;
-  function huntSwitches() {
-    if (!huntOpen || mode() !== 'hunt' || !S.audio || !LombMyLevel.canLearn(S.audio)) return '';
-    return `<div class="lomb-hunts" role="group" aria-label="${esc(tr('hunt.which'))}">` + LombSuggest.huntRows(settings, S.audio, LombMyLevel.myLevelFor(S.audio)).map(h =>
-      `<button class="lomb-hsw" role="switch" aria-checked="${h.on}" data-hunt="${h.id}"><span class="lomb-hsw-name">${h.name}</span><small>${esc(h.line)}</small><span class="lomb-hsw-dot"></span></button>`).join('') + `</div>`;
+  // The two modes, for a language with word levels, and under them the menu of the hunters (core/hunters.js, since v0.58.0). A click on
+  // Hunt mode opens it, a second one folds it. When a page loads, everything is folded.
+  let huntOpen = false, huntersOpen = new Set(), huntNote = '';
+  function huntMenu() {
+    if (!huntOpen || !hunting()) return '';
+    return LombHunters.menuHtml(settings, S.audio, { level: LombMyLevel.myLevelFor(S.audio), open: huntersOpen, note: huntNote });
   }
-  function huntBtn() {
-    if (!S.audio || !LombMyLevel.canLearn(S.audio)) return '';
-    const now = mode() === 'hunt' ? 'hunt' : 'standard';
-    const one = (m, label, tip) => `<button class="lomb-btn${now === m ? ' on' : ''}" data-mode="${m}"${m === 'hunt' ? ` aria-expanded="${now === 'hunt' && huntOpen}"` : ''} title="${esc(tip)}">${esc(label)}${m === 'hunt' ? (now === 'hunt' && huntOpen ? ' ▴' : ' ▾') : ''}</button>`;
-    return `<span class="lomb-seg">` + one('hunt', tr('side.hunt'), tr('side.huntTip')) + one('standard', tr('side.standard'), tr('side.standardTip')) + `</span>`;
+  function modeButtons() {
+    const one = (m, label, tip, open) => `<button class="lomb-mode${mode() === m ? ' on' : ''}" data-mode="${m}" aria-pressed="${mode() === m}"${open === undefined ? '' : ` aria-expanded="${open}"`} title="${esc(tip)}">${esc(label)}</button>`;
+    return `<div class="lomb-modes">` + one('hunt', tr('side.hunt'), tr('side.huntTip'), mode() === 'hunt' && huntOpen) + one('chill', tr('side.chill'), tr('side.chillTip')) + `</div>`;
   }
+  function chooseMode(m) {
+    huntOpen = m === 'hunt' && !(mode() === 'hunt' && huntOpen);
+    huntNote = '';
+    Object.assign(settings, LombHunters.modeSettings(m));
+    saveSettings(); applySettings(); huntChanged();
+    tick();                                     // the sidebar or the bar at once, not half a second later
+  }
+
+  // Chill: a small bar with the two modes where the sidebar was, so there is a way back (since v0.58.0). Not with the sidebar switched
+  // off, and not over a full-screen video (youtube.css).
+  let chillBar = null;
+  function ensureChillBar() {
+    if (!chill() || !settings.sidebar || !S.active) { removeChillBar(); return; }
+    const f = settings.panelFloat, host = f ? document.body : dockHost();
+    if (!host) return;
+    const html = `<b class="lomb-title">Lomb</b>${modeButtons()}<p>${esc(tr('side.chillLine'))}</p>`;
+    if (!chillBar) {
+      chillBar = document.createElement('div');
+      chillBar.addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b && b.dataset.mode !== mode()) chooseMode(b.dataset.mode); });
+    }
+    if (chillBar.dataset.text !== html) { chillBar.innerHTML = html; chillBar.dataset.text = html; }
+    chillBar.className = 'lomb-chillbar' + (f ? ' lomb-floating' : '');
+    chillBar.style.left = f ? Math.max(0, Math.min(f.x, window.innerWidth - 260)) + 'px' : '';
+    chillBar.style.top = f ? Math.max(0, Math.min(f.y, window.innerHeight - 120)) + 'px' : '';
+    if (chillBar.parentElement !== host) host.prepend(chillBar);
+  }
+  function removeChillBar() { if (chillBar) chillBar.remove(); chillBar = null; }
 
   function exprStatus() {
     const x = S.exprList;
@@ -2723,7 +2752,7 @@
     S.curIdx = -1;
     const frag = document.createDocumentFragment();
     const canTr = LombTranslate.pair(S.audio, settings.nativeLang);
-    const huntOn = { gender: hunts('gender'), verb: hunts('verb'), saved: hunts('saved') };
+    const huntOn = looks();
     S.cues.forEach((c, i) => {
       const row = document.createElement('div');
       row.className = 'lomb-row' + (S.seen.has(i) ? ' seen' : '');
@@ -2794,6 +2823,7 @@
       !!settings.enabled && (chill() || (!ovOn() && sbOn())));     // old setting ytCaptions ignored since v0.27.4
     if (!sbOn()) removePanel();
     else if (panel) placePanel();
+    ensureChillBar();
     renderPanelHeader();
   }
 
@@ -2851,6 +2881,7 @@
 
     if (S.active && ovOn()) ensureOverlay();
     if (S.active && sbOn()) ensurePanel();
+    ensureChillBar();
     askNews();
 
     // Ask the player for the spoken-language track until it arrives.

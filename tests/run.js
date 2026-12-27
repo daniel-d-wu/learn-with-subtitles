@@ -1,6 +1,7 @@
 import verbPairs from "./verb-pairs.js";
 import reflexive from "./reflexive.js";
 import hunt from "./hunt.js";
+import hunters from "./hunters.js";
 import showRow from "./show-row.js";
 import wordOpens from "./word-opens.js";
 import patternFilter from "./pattern-filter.js";
@@ -36,6 +37,7 @@ if (
 areas.verbs = verbPairs;
 areas.reflexive = reflexive;
 areas.hunt = hunt;
+areas.hunters = hunters;
 areas.show = showRow;
 areas.opens = wordOpens;
 areas.pattern = patternFilter;

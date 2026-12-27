@@ -82,7 +82,7 @@
         left = by(false);
         if (!left.length) left = by(true);
       }
-      if (!left.length || nouns.short || nouns.rare && !fits) return null;
+      if (!left.length || nouns.short || (nouns.rare || nouns.main === '') && !fits) return null;
       if (left.some(c => c.genders.includes(nouns.main))) return nouns.main;
       if (!one && left.some(c => c.usual)) left = left.filter(c => c.usual);
       if (left.some(c => c.own && !c.plural)) left = left.filter(c => c.own);
@@ -240,5 +240,5 @@
     return { line, bases, verbs, patterns, preps };
   }
   // The patterns of a whole video, kept as p:<video, language, kind of its track> (background.js). PATTERNS: raise it when the rules change.
-  g.LombMarks = { create, PATTERNS: 4 };
+  g.LombMarks = { create, PATTERNS: 5 };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

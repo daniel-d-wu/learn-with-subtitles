@@ -41,7 +41,7 @@ export default async function patternFilter(
   const is = async (what, js, want) => check(`${what}: "${want}", but: "${await d.ev(js)}"`, await until(d, `(${js})===${JSON.stringify(want)}`));
   const ROWS = "[...document.querySelectorAll('#tbl tbody tr:not(.fam)')].map(r=>r.matches('.part')?r.textContent.trim()+':':r.querySelector('td.n')?r.querySelector('td.w').firstChild.textContent+' '+(r.querySelector('td.n').textContent.trim()||'-'):r.textContent.trim()).join(' | ')";
   await pick(d, "lang", "de");
-  const all = await d.ev("document.querySelectorAll('#tbl tr.opens').length");
+  const all = await d.ev("document.querySelectorAll('#tbl tbody tr').length");
   await tick(d, "grammar");
   await is("the choices", fieldValues, "Reflexive verbs|Split verbs|Verbs with a preposition|Accusative after a preposition|Dative after a preposition");
 
@@ -51,8 +51,7 @@ export default async function patternFilter(
   check("the sentence goes to its moment", (await d.ev("document.querySelector('#tbl td.ex a').href")) === "https://www.youtube.com/watch?v=dePatAAA01&t=0s");
   await tick(d, "grammar", "s");
   await is("split verbs: saved, then heard; the muted line does not count", ROWS, "Saved: | sich umziehen 2 | Heard, not saved: | anrufen 3");
-  await d.ev("[...document.querySelectorAll('#tbl tr.opens')].at(-1).querySelector('td.n').click()");
-  await is("the open word has the same count", "document.querySelector('.fam li b')?.textContent+' '+parseInt(document.querySelector('.fam-n')?.textContent)", "ruft an 3");
+  check("All words: a pattern's rows don't open either", await d.ev("document.querySelectorAll('#tbl tbody tr:last-child td.n').forEach(x=>x.click()),!document.querySelector('.fam, .opener, tr.opens')"));
   await tick(d, "grammar", "a");
   await is("accusative", ROWS, "Saved: | in den Garten 1 | Heard, not saved: | auf den Tisch 1");
   await tick(d, "grammar", "d");
@@ -61,20 +60,19 @@ export default async function patternFilter(
   await d.ev("document.getElementById('tab-saved').click()");
   await tick(d, "grammar", "s");
   await is("Saved words: only the saved ones", ROWS, "sich umziehen 2");
+  await d.ev("[...document.querySelectorAll('#tbl tr.opens')].at(-1).querySelector('td.n').click()");
+  await is("a pattern's row opens there, with what it needs", "(document.querySelector('.fam-gram')?.textContent||'').trim()+' | '+!!document.querySelector('.fam-from li')", "Separable: zieht … um · Reflexive: sich umziehen | true");
   await d.ev("document.getElementById('tab-phrases').click()");
   check("phrases have no patterns", await d.ev("document.getElementById('filter').hidden"));
   await d.ev("document.getElementById('tab-words').click()");
   await d.ev("document.getElementById('filterOff').click()");
-  await is("all words again", "document.querySelectorAll('#tbl tr.opens').length", all);
+  await is("all words again", "document.querySelectorAll('#tbl tbody tr').length", all);
 
   await pick(d, "lang", "es");
   await tick(d, "grammar");
   await is("Spanish: two patterns", fieldValues, "Reflexive verbs|Verbs with a preposition");
   await tick(d, "grammar", "p");
   await is("verbs with their preposition", ROWS, "Heard, not saved: | acordarse de 1 | soñar con 1");
-  await d.ev("[...document.querySelectorAll('#tbl tr.opens')].at(-1).querySelector('td.n').click()");
-  await is("the open word is the verb, with what it needs", "(document.querySelector('.fam-gram')?.textContent||'').trim()+' | '+document.querySelector('.fam li b')?.textContent", "Needs: con | soñé");
-  await d.ev("[...document.querySelectorAll('#tbl tr.opens')].at(-1).querySelector('td.n').click()");
   await tick(d, "grammar", "r");
   await is("acordarse", ROWS, "Heard, not saved: | acordarse 1");
 
@@ -117,6 +115,6 @@ export default async function patternFilter(
   await x.ev("document.getElementById('tab-words').click()");
   for (const p of ["r", "s", "a", "d"]) {
     await tick(x, "grammar", p);
-    check("example: " + p, await until(x, "document.querySelectorAll('#tbl tr.opens td.ex mark').length>2"));
+    check("example: " + p, await until(x, "document.querySelectorAll('#tbl td.ex mark').length>2"));
   }
 }

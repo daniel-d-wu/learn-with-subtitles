@@ -196,7 +196,9 @@
       pairs = pairs || await dict.pairsOf(lang, text, continues);
       return g.LombPreps.find(lang, text, continues, { dict, pairs, cases: lang === 'de' ? await germanCases(text, t, near, new Set(pairs.flatMap(p => p.at))) : [] });
     }
-    async function line(lang, text, continues) {
+    // only = 'verbs': just p, for an opened word on My Words, which needs it for thousands of lines (since v0.57.3).
+    async function line(lang, text, continues, only) {
+      if (only === 'verbs') return { g: [], v: [], p: (await dict.pairsOf(lang, text, continues)).map(p => ({ base: p.base, at: p.at })) };
       const t = g.LombHeard.tokens(text), at = [...text.matchAll(g.LombHeard.WORD_RE)];
       const near = i => /^\s+$/.test(text.slice(at[i].index + at[i][0].length, at[i + 1].index));      // nothing but a space after word i
       const [genders, pairs] = await Promise.all([lang === 'de' ? germanGenders(text, t, near) : lang === 'es' ? spanishGenders(text, t, near) : [], dict.pairsOf(lang, text, continues)]);
@@ -223,7 +225,7 @@
       for (const key of words) {
         const w = key.replace(/#[nl]$/, ''), l = list && list.find(w, { noun: /#n$/.test(key) ? true : /#l$/.test(key) ? false : undefined });
         let base = l && l.source === 'rank' ? l.base : null;
-        if (!base) { const r = await dict.lookup(lang, w, ''); base = r.found && r.via !== 'compound' ? r.uses[0].base || r.uses[0].word : null; }
+        if (!base) { const r = await dict.lookup(lang, w, '', 'base'); base = r.found ? r.uses[0].base || r.uses[0].word : null; }
         if (base && lc(base) !== w) out[key] = lc(base);
       }
       return out;

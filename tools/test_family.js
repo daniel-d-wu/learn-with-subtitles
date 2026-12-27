@@ -57,6 +57,14 @@ check('acordarse', forms(r).sort(), ['me acuerdo 1', 'se acuerda 1'].sort());
 check('soñar', forms(open('es', 'soñar')).sort(), ['soñé 1', 'sueña 1'].sort());
 check('mano', forms(open('es', 'mano')).sort(), ['mano 1', 'manos 1']);
 check('el acuerdo is not acordarse', forms(open('es', 'acuerdo')), ['acuerdo 1']);
+// The sentence a word was saved from: the one of the earliest save.
+{
+  const save = (text, first_saved, line) => ({ text, first_saved, occurrences: [{ t: first_saved, cue_text: line }, { t: first_saved, cue_text: 'later' }] });
+  const s = F.start([save('Küchen', '2026-03-12T12:00:00.000Z', 'Die Küchen sind klein.'), save('Küche', '2026-03-10T12:00:00.000Z', 'Die Küche ist warm.')]);
+  check('the earliest save', [s.save.text, s.line.cue_text], ['Küche', 'Die Küche ist warm.']);
+  check('nothing saved', F.start([]), { save: null, line: null });
+  check('a save without a sentence', F.start([{ text: 'x', first_saved: '2026-03-10', occurrences: [] }]).line, null);
+}
 // The same line on another day counts again, but is one sentence.
 const twice = F.collect({ lang: 'de', base: 'warten', refs: [{ text: 'Ich warte.', at: '2026-01-01' }, { text: 'Ich warte.', at: '2026-01-02' }], baseOf: () => 'warten', marksOf: () => [] });
 check('two days', [twice.forms.find(f => f.text === 'warte').n, twice.forms.find(f => f.text === 'warte').lines.map(l => l.at)], [2, ['2026-01-02']]);

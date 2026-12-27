@@ -153,7 +153,9 @@
       out.push({ base: v.base, prep, kase, short: hit.short, first: !!hit.main, at: [...v.at, i].sort((a, b) => a - b), i });
     }
     // One preposition per verb and line: with two of them, both stay ("spricht mit ihm über das Buch").
-    return out;
+    // "Darum kümmere ich mich um dich": the verb has its um already, so darum means therefore.
+    const verbOf = x => x.at.filter(n => n !== x.i).join();
+    return out.filter(x => !Object.hasOwn(SOFT, low[x.i]) || !out.some(y => y !== x && y.prep === x.prep && !Object.hasOwn(DA, low[y.i]) && !Object.hasOwn(SOFT, low[y.i]) && verbOf(y) === verbOf(x)));
   }
 
   // ---------- Spanish ----------

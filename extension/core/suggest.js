@@ -97,6 +97,19 @@
     s.seen = Object.assign({}, s.seen, { [lang]: mine });
     return s;
   }
+  // suggestStats with the counts of the user's other computers added (suggestOthers: { <computer>: { <lang>: { seen, answers } } },
+  // since v0.57.2, core/sync_join.js). A word shown on two computers counts once.
+  function withOthers(stats, others) {
+    if (!others || !Object.keys(others).length) return stats || null;
+    let s = { seen: {}, answers: {} };
+    const add = (lang, { seen, answers }) => {
+      s.seen[lang] = Object.assign({}, seen, s.seen[lang]);
+      for (const [group, a] of Object.entries(answers || {})) for (const [answer, n] of Object.entries(a)) s = countAnswer(s, lang, group, answer, n || 0);
+    };
+    for (const lang of new Set([...Object.keys((stats && stats.seen) || {}), ...Object.keys((stats && stats.answers) || {})])) add(lang, { seen: ((stats.seen || {})[lang]), answers: (stats.answers || {})[lang] });
+    for (const langs of Object.values(others)) for (const [lang, part] of Object.entries(langs)) add(lang, part);
+    return s;
+  }
   // Per language and group: { shown, known, saved, later }.
   function counts(stats) {
     const out = {};
@@ -155,5 +168,5 @@
     return Object.keys(out).length ? out : null;
   }
 
-  g.LombSuggest = { SHOW, migrateLevels, LATER_MS, wordKey, groupsFor, isLater, forVideos, linkOf, knownRecord, countAnswer, addSeen, counts };
+  g.LombSuggest = { SHOW, migrateLevels, LATER_MS, wordKey, groupsFor, isLater, forVideos, linkOf, knownRecord, countAnswer, addSeen, withOthers, counts };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

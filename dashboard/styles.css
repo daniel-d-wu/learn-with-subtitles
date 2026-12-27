@@ -41,7 +41,7 @@ body { margin: 0; background: var(--bg); color: var(--ink);
 #show .btn[aria-pressed=true] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); } #show .btn:disabled { opacity: .55; cursor: default; }
 #show i { font-style: normal; } .count { margin: 0 auto 0 4px; color: var(--muted); font-variant-numeric: tabular-nums; }
 /* Settings */
-#pageSettings { max-width: 760px; } .set { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding: 18px 0; border-top: 1px solid var(--line); } .set:last-child { border-bottom: 1px solid var(--line); }
+#pageSettings { max-width: 760px; } .sync-btns { display: flex; flex-wrap: wrap; gap: 8px; } .set > .sync-btns { flex: 0 1 auto; } .linkbtn { font: inherit; padding: 0; border: 0; background: none; color: inherit; text-decoration: underline; cursor: pointer; } .linkbtn:hover { color: var(--ink); } .sync-btns .main { border-color: var(--accent); color: var(--accent-text); } .set { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding: 18px 0; border-top: 1px solid var(--line); } .set:last-child { border-bottom: 1px solid var(--line); }
 .set > div { flex: 1 1 300px; } .set label, .set b { font-weight: 600; } .set p { margin: 2px 0 0; color: var(--muted); } .set select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
 /* "Show": the looks of Hunt mode, in the words and in the sentences */
 .mk-lv { background: rgba(255, 204, 0, .38); border-radius: 3px; padding: 0 2px; margin: 0 -2px; }

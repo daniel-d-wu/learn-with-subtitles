@@ -2,7 +2,9 @@
 // Fetches dictionary entries from English Wiktionary for the hover dictionary and the expression (idiom) list.
 // Only builds Wiktionary URLs itself (never fetches an arbitrary URL from a page).
 
-importScripts('core/i18n.js', 'core/heard.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/reflexive.js', 'core/preps.js', 'core/dict.js', 'core/reading.js', 'core/marks.js', 'core/helpers.js', 'core/levels.js', 'core/meanings.js', 'core/my_level.js', 'core/hunters.js', 'core/suggest.js', 'core/reports.js', 'core/flag_send.js', 'core/exam.js', 'core/translate_one.js', 'core/news.js');
+try { importScripts('core/google_id.js'); } catch { /* usually not there: no signing in with Google (core/google.js) */ }
+importScripts('core/i18n.js', 'core/heard.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/reflexive.js', 'core/preps.js', 'core/dict.js', 'core/reading.js', 'core/marks.js', 'core/helpers.js', 'core/levels.js', 'core/meanings.js', 'core/my_level.js', 'core/hunters.js', 'core/suggest.js', 'core/reports.js', 'core/flag_send.js', 'core/exam.js', 'core/translate_one.js', 'core/news.js',
+  'core/language_data.js', 'core/sync_join.js', 'core/sync.js', 'core/google.js', 'core/sync_service.js');
 
 // Offline dictionary (dict/<lang>/, see core/dict.js): files shipped inside the extension, read on demand.
 const dict = LombDict.create(path => fetch(chrome.runtime.getURL('dict/' + path)).then(r => {
@@ -138,7 +140,7 @@ async function migrateTiers() {
   if (s.myLevel && JSON.stringify(mine) !== JSON.stringify(s.myLevel)) out.settings = Object.assign({}, s, { myLevel: mine });
   if (Object.keys(out).length) await chrome.storage.local.set(out);
 }
-migrateTiers().catch(e => console.warn('Lomb: changing levels to tiers failed', e));
+const tiers = migrateTiers().catch(e => console.warn('Lomb: changing levels to tiers failed', e));
 
 // Saved words that have no meaning in the user's language yet. One run at a time; a later call waits and runs again.
 let filling = Promise.resolve();
@@ -306,8 +308,16 @@ async function patternsOf(id) {
   return rec;
 }
 
+// The same words on every computer (core/sync_service.js, since v0.57.2). Does nothing for someone who hasn't signed in.
+const sync = LombSyncService.create({ chrome,
+  before: async () => { await tiers; await LombSaved.migrateSaved(chrome.storage.local); },
+  came: patch => { if (patch.set.settings || Object.keys(patch.set).some(k => k.startsWith('s:'))) fillMeanings(); },
+});
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   flags.poke();
+  if (sync.message(msg, sender, sendResponse)) return true;
+  if (msg && msg.type === 'syncReady') { sendResponse(sync.ready); return; }        // the popup: is signing in offered at all?
   if (msg && msg.type === 'news' && typeof msg.vid === 'string' && msg.vid.length <= 100) {
     changeNews(s => LombNews.pick(s, msg.vid, { lang: msg.lang, native: msg.native })).then(sendResponse).catch(() => sendResponse({ id: null }));
     return true;

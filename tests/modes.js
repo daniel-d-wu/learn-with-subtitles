@@ -22,6 +22,11 @@ export default async function modes(
     "Hunt by default, and no Standard: " + await popRadio(pop),
     await popRadio(pop) === '["hunt*","chill"]',
   );
+  // The released extension has no core/google_id.js: the worker runs, and signing in is not offered.
+  check(
+    "No Google ID: no line about other computers",
+    await pop.ev("chrome.runtime.sendMessage({type:'syncReady'}).then(r=>r===false&&document.getElementById('syncSec').hidden)"),
+  );
   let st = await store(pop, "settings");
   check(
     "a new install: Level Hunter, Verb Hunter and ★ on: " + JSON.stringify(st.hunts),

@@ -34,6 +34,7 @@ export default async function clearSuggestions(
   const cards = () => d.ev("document.querySelectorAll('.sug-card').length");
   // A real click; the browser's question is answered with yes or no. -> the question
   const click = async (accept) => {
+    await until(d, "!!document.querySelector('#clearSug')"); // drawn a moment after the language was switched
     const [x, y] = await d.ev(
       "(()=>{const b=document.querySelector('#clearSug');b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()",
     );

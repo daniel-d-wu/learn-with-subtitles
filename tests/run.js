@@ -19,6 +19,8 @@ import legacy from "./legacy-example.js";
 import subtitles from "./subtitles.js";
 import translate, { withTranslator } from "./translate.js";
 import news, { withOldVersion } from "./news.js";
+import { both, ending } from "./sync.js";
+import { withGoogle } from "./google.js";
 import clearSuggestions from "./clear-suggestions.js";
 import flagFirstClick from "./flag-first-click.js";
 import flags, { withInbox } from "./flag-inbox.js";
@@ -48,6 +50,8 @@ areas.preps = preps;
 areas.subtitles = subtitles;
 areas.translate = translate;
 areas.news = news;
+areas.sync = both;
+areas.syncend = ending;
 areas.clear = clearSuggestions;
 areas.firstclick = flagFirstClick;
 const failures = [];
@@ -68,6 +72,7 @@ for (const [name, test] of Object.entries(areas)) {
     if (name === "flags") inbox = await withInbox(temp);
     // Named inbox for both: a stand-in for one of our servers, on this computer.
     if (name === "translate") inbox = await withTranslator(temp);
+    if (name.startsWith("sync")) inbox = await withGoogle(temp);
     if (name === "news") inbox = await withOldVersion(temp);
     ctx = await setup(temp + "/profile", focus, !visitor, inbox?.folder);
     const { c, until } = ctx;

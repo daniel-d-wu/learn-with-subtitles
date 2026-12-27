@@ -31,6 +31,28 @@
   // Particles that can stand alone at the end of a clause ("Er kommt heute mit.").
   const PARTICLES = new Set(PREFIXES.filter(p => !['da', 'dar', 'kennen', 'statt', 'teil', 'fertig', 'kaputt', 'frei', 'fest'].includes(p)));
 
+  PARTICLES.add('hinzu').add('zurecht');
+  // Words that are mostly something else ("Das ist klar.", "Er sitzt unter dem Baum."): a particle only with these verbs.
+  // Left out on purpose, as both readings are common: "Er spricht frei", "Ich komme gleich", "Das Bild liegt schief".
+  const ONLY_WITH = { __proto__: null,
+    statt: 'finden', teil: 'nehmen haben', kennen: 'lernen', dar: 'stellen bieten legen reichen bringen', kaputt: 'gehen machen',
+    unter: 'gehen bringen kommen tauchen kriegen ordnen mischen jubeln schlüpfen stellen',
+    fest: 'halten stellen legen stehen nehmen machen setzen sitzen stecken binden kleben hängen nageln schrauben klammern frieren',
+    frei: 'haben geben lassen nehmen halten machen kommen', fertig: 'machen bringen stellen kriegen', klar: 'machen stellen kommen',
+    fern: 'sehen halten bleiben', schief: 'gehen laufen', still: 'halten stehen sitzen legen', gleich: 'setzen stellen',
+  };
+  for (const p in ONLY_WITH) ONLY_WITH[p] = new Set(ONLY_WITH[p].split(' '));
+  // Can this word end a clause as the second piece of a verb, and of this verb? words: of the clause.
+  const endsClause = word => PARTICLES.has(word) || word in ONLY_WITH;
+  const some = (words, list) => words.some(w => list.split(' ').includes(w));
+  function goesWith(particle, base, words) {
+    if (PARTICLES.has(particle)) return true;
+    if (!ONLY_WITH[particle]?.has(base)) return false;
+    if (particle === 'gleich') return words.includes('mit') && !some(words, 'mich dich sich uns euch');      // equal, not soon
+    if (particle === 'frei' && base === 'haben') return !some(words, 'ein eine einen kein keine keinen den die das noch');      // time off, not "hat ein Zimmer frei"
+    return true;
+  }
+
   // Words starting with a prefix: [{ prefix, rest }], longest prefix first; the rest must be a plausible word.
   function splitPrefix(word) {
     const w = word.toLowerCase();
@@ -94,12 +116,13 @@
     function boundary(i) {
       const left = tokens[i], right = tokens[i + 1];
       return /[.,;:!?…–—"„“”()]/u.test(line.slice(left.index + left[0].length, right.index)) ||
-        (PARTICLES.has(words[i]) && /^(und|oder|aber|denn|sondern|weil|dass)$/.test(words[i + 1]));
+        (PARTICLES.has(words[i]) || left[0] === words[i] && words[i] in ONLY_WITH && (/^(statt|teil|dar|unter)$/.test(words[i]) || /^(ich|du|er|sie|es|wir|ihr|das|der|die|dann)$/.test(words[i + 2]))) &&     // not "stellt es klar und deutlich dar"
+        /^(und|oder|aber|denn|sondern|weil|dass)$/.test(words[i + 1]);
     }
     let first = at, last = at;
     while (first > 0 && !boundary(first - 1)) first--;
     while (last + 1 < words.length && !boundary(last)) last++;
-    if (last === first || !PARTICLES.has(words[last])) return null;
+    if (last === first || !endsClause(words[last])) return null;
     return { at, first, last, words, tokens };
   }
 
@@ -120,5 +143,5 @@
     return [...out];
   }
 
-  g.LombLemmaDe = { similar, SPOKEN, PREFIXES, CLIPPED, PARTICLES, splitPrefix, spoken, stems, deUmlaut, compoundSplits, verbClause };
+  g.LombLemmaDe = { similar, SPOKEN, PREFIXES, CLIPPED, PARTICLES, endsClause, goesWith, splitPrefix, spoken, stems, deUmlaut, compoundSplits, verbClause };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

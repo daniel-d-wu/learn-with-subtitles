@@ -1,0 +1,50 @@
+// German separable verbs whose second piece is far from the first (core/lemma_de.js endsClause, goesWith; core/dict.js separated).
+// Since v0.60.2: teil, statt, kennen, fest, unter … and "hängt vom Wetter ab". Run: deno run --allow-read tools/test_separable.js
+for (const f of ['i18n', 'heard', 'lemma_de', 'lemma_es', 'reflexive', 'dict', 'levels', 'reading', 'preps', 'marks']) await import(`../extension/core/${f}.js`);
+const files = {}, load = path => files[path] = files[path] || Deno.readTextFile(new URL('../extension/dict/' + path, import.meta.url)).then(JSON.parse);
+let list; const levels = lang => list = list || load(`levels_${lang}.json`).then(j => LombLevels.create(j, lang));
+const dict = LombDict.create(load, levels), marks = LombMarks.create(dict, levels);
+let ok = 0, bad = 0;
+const is = (what, got, want) => { if (JSON.stringify(got) === JSON.stringify(want)) ok++; else { bad++; console.log('FAIL', what, '\n  got   ', JSON.stringify(got), '\n  wanted', JSON.stringify(want)); } };
+
+// [line, the pieces that Verb Hunter underlines, the verb]
+const YES = [
+  ['Das Konzert findet morgen statt.', 'findet statt', 'stattfinden'], ['Das Fest findet statt und alle kommen.', 'findet statt', 'stattfinden'],
+  ['Er nimmt am Kurs teil.', 'nimmt teil', 'teilnehmen'], ['Ich lerne ihn morgen kennen.', 'lerne kennen', 'kennenlernen'],
+  ['Er stellt das fest.', 'stellt fest', 'feststellen'], ['Ich halte mich am Geländer fest.', 'halte fest', 'festhalten'],
+  ['Der Mond geht unter.', 'geht unter', 'untergehen'], ['Die Sonne geht unter und es wird kalt.', 'geht unter', 'untergehen'],
+  ['Man fügt Salz hinzu.', 'fügt hinzu', 'hinzufügen'], ['Er kommt mit wenig Geld zurecht.', 'kommt zurecht', 'zurechtkommen'],
+  ['Das Bild stellt einen Wald dar.', 'stellt dar', 'darstellen'], ['Er stellt es klar und deutlich dar.', 'stellt dar', 'darstellen'],
+  ['Das Handy ging gestern kaputt.', 'ging kaputt', 'kaputtgehen'], ['Mach das bitte fertig!', 'Mach fertig', 'fertigmachen'],
+  ['Ich komme damit gut klar.', 'komme klar', 'klarkommen'], ['Er kommt klar und wir auch.', 'kommt klar', 'klarkommen'], ['Wir sehen abends fern.', 'sehen fern', 'fernsehen'],
+  ['Das geht bestimmt schief.', 'geht schief', 'schiefgehen'], ['Haltet bitte still!', 'Haltet still', 'stillhalten'],
+  ['Er setzt das eine mit dem anderen gleich.', 'setzt gleich', 'gleichsetzen'], ['Ich habe morgen frei.', 'habe frei', 'freihaben'], ['Er nimmt die Hälfte frei.', 'nimmt frei', 'freinehmen'],
+  // von and vom before the last noun
+  ['Das hängt vom Wetter ab.', 'hängt ab', 'abhängen'], ['Es hängt von dir ab.', 'hängt ab', 'abhängen'], ['Er holt mich vom Bahnhof ab.', 'holt ab', 'abholen'],
+  ['Er kommt vom Arzt zurück.', 'kommt zurück', 'zurückkommen'], ['Sie steht vom Stuhl auf.', 'steht auf', 'aufstehen'], ['Ich gehe vom Gegenteil aus.', 'gehe aus', 'ausgehen'],
+  ['Ich habe eine Jacke an.', 'habe an', 'anhaben'], ['Was hast du heute an?', 'hast an', 'anhaben'],
+  // laut is hardly ever a form of lauten
+  ['Wir sprechen das laut aus.', 'sprechen aus', 'aussprechen'],
+];
+for (const [line, pieces, base] of YES) {
+  const w = LombHeard.words(line), m = await marks.line('de', line, false);
+  is(line, m.k.s.map(i => w[i]).join(' '), pieces);
+  // Hovering either piece names the whole verb.
+  const at = pieces.split(' ').map(x => w.indexOf(x));
+  for (const i of at) { const r = await dict.lookup('de', w[i], line, false, 3, i); is(line + ' (' + w[i] + ')', (r.uses || []).some(u => u.base === base && u.pair && u.pair.includes(i)), true); }
+  is(line + ' pattern', (await marks.patterns('de', line, false)).some(p => p[0].includes('s')), true);
+}
+
+// The same words where they are no piece of a verb. "+": the line goes on in the next one.
+const NO = ['Das ist klar.', 'Er sitzt unter dem Baum.', 'Ich komme gleich.', 'Ich mache das gleich.', 'Ich setze mich mit dir gleich.', 'Ich habe an dich gedacht.', '+Ich habe an',
+  'Er ist seit gestern fertig.', 'Der Platz ist noch frei.', 'Er hat ein Zimmer frei.', 'Er spricht sehr frei.', 'Es macht das Leben frei und schön.', 'Er schläft tief und fest.',
+  'Ich glaube fest daran.', 'Er steht fest auf dem Boden.', 'Wir bleiben still.', 'Er sagt das ganz klar.', 'Er geht statt mir.', 'Ich finde das gut, statt nur zu reden.',
+  'Wir kennen sie.', 'Ich möchte ihn kennen.', 'Er macht immer einen Teil.', 'Er legt sich unter das Auto.', '+Das Messer liegt unter', '+Er stellt das Glas unter',
+  'Von mir aus.', 'Ich mag das von Anfang an.', 'Er sieht von oben aus.', 'Er macht das von klein auf.', 'Er kommt vom Geschmack her.', 'Ich gehe von hier aus.', 'Das hängt von heute ab.',
+  '+was ich gesagt habe an', 'Sie gibt den Ball quer durch.', '+Dann stelle ich mir den Mann, denke ich, vor', 'Das Licht war gestern noch an.'];
+for (const line of NO) {
+  const open = line[0] === '+', t = line.replace(/^\+/, ''), w = LombHeard.words(t);
+  is('nothing: ' + line, (await marks.line('de', t, open)).k.s.map(i => w[i]).join(' '), '');
+}
+console.log(`${ok} ok, ${bad} failed`);
+if (bad) Deno.exit(1);

@@ -23,7 +23,9 @@
     'dürfte dürftest dürften mag magst mögen mögt mochte mochtest mochten möchte möchtest möchten möchtet');
   const PERFECT = set('habe hab hast hat haben habt hatte hattest hatten hattet hätte hättest hätten hättet bin bist ist sind seid war warst waren wart wäre wärst wären werde wirst wird werden werdet wurde wurdest wurden würde');
   // Words that start a new clause. Automatic captions have few commas.
-  const OPENS = set('und oder sondern weil dass ob wenn obwohl damit bevor nachdem während sodass falls sobald solange indem');
+  // "Ich habe damit nicht gerechnet": with it. "…, damit er kommt": so that, a new clause; then its subject comes next.
+  const SO_THAT = /^(ich|du|er|sie|es|wir|ihr|man|das|der|die|ein|eine|alle|alles|jeder|jede|jemand|niemand|keiner|nichts|sich|dies(e|er|es)|(mein|dein|sein|unser|euer|kein|ihr)e?|eure)$/;
+  const OPENS = set('und oder sondern weil dass ob wenn obwohl bevor nachdem während sodass falls sobald solange indem');
   // aber and denn can also stand in the middle ("Was würdest du dir denn wünschen?"): only before a subject or an article.
   const STARTS = set('ich du er sie es wir ihr man das der die ein eine');
   // Words that look like a verb form but hardly ever are one.
@@ -62,7 +64,7 @@
     const particles = g.LombLemmaDe.PARTICLES;
     const cut = i => {                       // between word i and the next
       const a = tokens[i], b = tokens[i + 1];
-      return /[.,;:!?…–—"„“”()]/u.test(line.slice(a.index + a[0].length, b.index)) || OPENS.has(words[i + 1]) ||
+      return /[.,;:!?…–—"„“”()]/u.test(line.slice(a.index + a[0].length, b.index)) || OPENS.has(words[i + 1]) || words[i + 1] === 'damit' && (SO_THAT.test(words[i + 2] || '') || /^\p{Lu}/u.test((tokens[i + 2] || [''])[0])) ||
         /^(aber|denn|also)$/.test(words[i + 1]) && STARTS.has(words[i + 2]) ||
         /^(als|wie)$/.test(words[i + 1]) && NOMINATIVE.has(words[i + 2]) || particles.has(words[i]) && i > 0 && NOMINATIVE.has(words[i + 1]);
     };

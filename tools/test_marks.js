@@ -87,7 +87,7 @@ for (const [line, want] of [
   ['Ich denke an den Studenten.', ''], ['Das Haus, in dem Kinder spielen.', ''], ['Er kommt, um den Koffer zu packen.', ''], ['Sie bleibt, um Freunde einzuladen.', ''],
   ['Was für ein Buch ist das?', ''], ['Was ist das für eine Frage?', ''], ['Er wartet, bis die Kinder schlafen.', ''], ['Er sieht aus wie Papier.', ''], ['Er hat den Wagen gesehen.', '']]) is('pattern: ' + line, await patterns('de', line), want);
 is('pattern, Spanish', await patterns('es', 'Me acuerdo de ti.'), 'r acordarse: Me acuerdo');
-// For a word that opens on My Words (since v0.55.3): only the verbs in pieces, the same ones; and base words of many words the dictionary
+// For a word that opens on My Words (since v0.57.1): only the verbs in pieces, the same ones; and base words of many words the dictionary
 // lacks (compounds, foreign words) without reading its files again and again.
 for (const [lang, line] of [['de', 'Ich ziehe mich in der Küche um.'], ['de', 'Sie ruft ihre Mutter an.'], ['de', 'Das Haus ist alt.'], ['es', 'Me acuerdo del agua.'], ['es', 'La casa es vieja.']])
   is('only the verbs: ' + line, (await marks.line(lang, line, false, 'verbs')).p, (await marks.line(lang, line, false)).p);

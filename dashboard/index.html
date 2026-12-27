@@ -582,7 +582,7 @@
   const wholeVerbs = m => (Array.isArray(m.p) ? m.p : []).map(p => p.at).filter(at => m.v.some(v => at.every(i => v.includes(i))));
   function gotMarks(lang, lines, marks) {
     lines.forEach((line, i) => { const m = marks[i]; lineMarks.set(lineKey(lang, line), m && Array.isArray(m.g) && Array.isArray(m.v) ? { g: new Map(m.g), p: Array.isArray(m.p) ? m.p : [], whole: wholeVerbs(m) } : null); });
-    answered(lines.map(l => 'v|' + lineKey(lang, l)));                                     // an extension from before v0.55.3 answers an opened verb like this
+    answered(lines.map(l => 'v|' + lineKey(lang, l)));                                     // an extension from before v0.57.1 answers an opened verb like this
   }
   // The answer for an opened verb: only the verbs in pieces.
   function gotPairs(lang, lines, marks) {
@@ -664,7 +664,7 @@
     const l = levelOf(word, noun);                                                         // a file, or a word the dictionary lacks
     return !hasExtension && l && l.source === 'rank' ? l.base.toLowerCase() : word;
   };
-  // Questions still without an answer (since v0.55.3). One can get lost: Lomb is restarted, or its background worker stops. Then it is asked
+  // Questions still without an answer (since v0.57.1). One can get lost: Lomb is restarted, or its background worker stops. Then it is asked
   // again, once by itself and after that with a button, so an opened word never waits forever.
   const LONG_WORD = 78, ANSWER_MS = 20000, open = { waits: new Set(), timer: 0, tries: 0, failed: false, copy: null };
   const canAsk = () => hasExtension && live && LombMyLevel.canLearn(V.lang);
@@ -971,7 +971,7 @@
     const at = document.activeElement, row = at && at.closest && at.closest('#tbl tbody tr'), was = row && at.matches('[data-open],[data-fam-more],[data-fam-base]') && V.open;
     try {
       checkFilter(); readSteps(); drawFilter(); draw(); askLineMarks();
-      if (V.tab !== 'suggested' && canAsk() && open.copy) askBases();                                      // so that the first word opens at once; not with an extension from before v0.55.3, which would then never stop working
+      if (V.tab !== 'suggested' && canAsk() && open.copy) askBases();                                      // so that the first word opens at once; not with an extension from before v0.57.1, which would then never stop working
       if (was) { const b = document.querySelector('#tbl tr.open [data-open]'); if (b) b.focus({ preventScroll: true }); }        // drawn anew: keep the keyboard focus
     } catch (e) {
       console.error(e);

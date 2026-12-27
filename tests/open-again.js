@@ -1,4 +1,4 @@
-// An opened word on My Words never waits forever (since v0.55.3): Lomb restarted before the answer, no answer at all, and very long "words".
+// An opened word on My Words never waits forever (since v0.57.1): Lomb restarted before the answer, no answer at all, and very long "words".
 // German and Spanish, made-up sentences.
 import { sleep } from "./chrome.js";
 const HOME = "https://daniel-d-wu.github.io/learn-with-subtitles/";

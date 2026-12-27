@@ -34,8 +34,8 @@
 //                                                     never as a reflexive verb ("sich schicken" = be befitting)
 //   reflexiveIn { "es": { "umziehen": ["cambiarse de ropa"] } }   the same in the user's language (core/meanings.js)
 //   needsSelf { "a": ["umziehen"], "d": ["vorstellen"] }    verbs that need mich / mir, or mean something else with it: underlined in Hunt mode
-//   gender   { "Teil": "m" }                             the gender people mean when nothing in the line decides (core/marks.js)
-//   hide     { "paar": ["adjective"] }                   readings nobody means today
+//   gender   { "Teil": "m" }                             the gender people mean when nothing in the line decides (core/marks.js); "": none, it varies
+//   hide     { "paar": ["adjective"], "pläne": ["noun f"] }   readings nobody means today ("noun f": only that gender)
 //
 // suggest(lang, word) -> "Did you mean…?" for a word that was not found: at most 2 of [{ word, gloss }], most common first.
 // levels(lang) -> Promise of the word levels (core/levels.js) or null: both rules use its frequency ranks.
@@ -88,7 +88,7 @@
     function corrected(list, k, fx) {
       const readings = fx.readings && fx.readings[k], hide = fx.hide && fx.hide[k], first = fx.first && fx.first[k], M = fx.meanings || {};
       let l = list || [];
-      if (hide) l = l.filter(u => !hide.includes(u[1]));
+      if (hide) l = l.filter(u => !hide.includes(u[1]) && !hide.includes(u[1] + ' ' + u[6]));
       if (readings) l = readings.concat(l.filter(u => !readings.some(r => r[1] === u[1])));
       // reflexive { "anschauen": [accusative, dative] }: short meanings of the verb with sich, or 0 (see build_dict_de.js, field 6).
       const self = fx.reflexive && fx.reflexive[k];
@@ -270,6 +270,7 @@
           // Infinitives can also be plural finite forms (wir halten ... aus).
           // Before a coordinator they cannot take a particle from the next clause.
           if (base === words[i] && /^(und|oder|aber|sondern)$/.test(words[i + 1])) continue;
+          if (base === 'langen' && /^(her|hin)$/.test(particle) && /^lange?$/.test(words[i])) continue;      // "lange her": the adverb
           if (base === 'gehen' && particle === 'um' && words.slice(first, last).includes('es')) continue;
           if (base === 'geben' && particle === 'wieder' && thereIs(words.slice(first, last), i - first)) continue;
           const m = await meaningOf(lang, particle + base, 'verb');

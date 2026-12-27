@@ -150,7 +150,7 @@
   // What "Show" marks in the sentences on the page (since v0.46.0): genders and verbs in pieces, from the background worker (core/marks.js).
   // lines: [{ t: text, c: goes on }] -> { __lomb: 'marks', lang, lines: [text], marks: [{ g, v, p } or null] }
   // verbs: only p, the verbs in pieces, for a word that opens: much faster, and the answer says so too.
-  // No answer from the background worker: { __lomb: 'askFailed', what, lang }, never an empty answer (since v0.55.3).
+  // No answer from the background worker: { __lomb: 'askFailed', what, lang }, never an empty answer (since v0.57.1).
   async function marks(lang, lines, verbs) {
     if (!LombMyLevel.canLearn(lang) || !Array.isArray(lines)) return;
     const todo = lines.filter(l => l && typeof l.t === 'string' && l.t.length <= 600).slice(0, 5000);
@@ -333,7 +333,7 @@
     else if (m.__lomb === 'restore') restore(m.entries);
     else if (m.__lomb === 'setLang') setLang(m.lang);
     else if (m.__lomb === 'marks') marks(m.lang, m.lines, m.verbs === true);
-    else if (m.__lomb === 'bases' && !m.bases) bases(m.lang, m.words);        // with bases it is our own answer: until v0.55.3 it was answered again, without end
+    else if (m.__lomb === 'bases' && !m.bases) bases(m.lang, m.words);        // with bases it is our own answer: until v0.57.1 it was answered again, without end
     else if (m.__lomb === 'patterns') patterns(m.lang, m.tracks);
     else if (m.__lomb === 'setLevel') setLevel(m.lang, m.level);
     else if (m.__lomb === 'meanings') meanings(m.lang, m.words);

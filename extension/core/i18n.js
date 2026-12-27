@@ -443,9 +443,9 @@
     'd.sugEmpty': ['No suggested words yet. They come from videos watched with Level Hunter off or in Chill mode, with the sound on.', 'Noch keine vorgeschlagenen Wörter. Sie kommen aus Videos, die du mit Ton schaust: ohne Stufenjagd oder im Chill-Modus.', 'Todavía no hay palabras sugeridas. Salen de los vídeos que ves con sonido, sin la caza de nivel o en modo Chill.'],
     'd.sugClear': ['Clear all suggestions…', 'Alle Vorschläge löschen…', 'Borrar todas las sugerencias…'],
     'd.sugClearAsk': [
-      'Clear all suggested words for {lang}?\n\nYour saved words, known words and history stay. New suggestions come from the next videos you watch.',
-      'Alle vorgeschlagenen Wörter für {lang} löschen?\n\nDeine gespeicherten und bekannten Wörter und dein Verlauf bleiben. Neue Vorschläge kommen aus den nächsten Videos, die du schaust.',
-      '¿Borrar todas las palabras sugeridas de {lang}?\n\nTus palabras guardadas y conocidas y tu historial se conservan. Las nuevas sugerencias saldrán de los próximos vídeos que veas.'],
+      'Clear all suggested words for {lang}?\n\nYour saved words, known words and history stay. New suggestions come from the next videos you watch; a cleared word can come back if you hear it there.',
+      'Alle vorgeschlagenen Wörter für {lang} löschen?\n\nDeine gespeicherten und bekannten Wörter und dein Verlauf bleiben. Neue Vorschläge kommen aus den nächsten Videos, die du schaust; auch ein gelöschtes Wort kann dabei wiederkommen.',
+      '¿Borrar todas las palabras sugeridas de {lang}?\n\nTus palabras guardadas y conocidas y tu historial se conservan. Las nuevas sugerencias saldrán de los próximos vídeos que veas; una palabra borrada puede volver si la oyes ahí.'],
     'd.sugCleared': ['Suggestions cleared', 'Vorschläge gelöscht', 'Sugerencias borradas'],
     'd.sugIntro': ['Words you heard at your level first, then one level up, then one down.', 'Zuerst Wörter auf deiner Stufe, die du gehört hast, dann eine Stufe höher, dann eine tiefer.', 'Primero las palabras de tu nivel que oíste, luego un nivel más arriba y después uno más abajo.'],
     'd.sugWords.one': ['{n} word', '{n} Wort', '{n} palabra'],

@@ -2,6 +2,7 @@
 // Fetches dictionary entries from English Wiktionary for the hover dictionary and the expression (idiom) list.
 // Only builds Wiktionary URLs itself (never fetches an arbitrary URL from a page).
 
+try { importScripts('core/google_id.js'); } catch { /* usually not there: no signing in with Google (core/google.js) */ }
 importScripts('core/i18n.js', 'core/heard.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/reflexive.js', 'core/preps.js', 'core/dict.js', 'core/reading.js', 'core/marks.js', 'core/helpers.js', 'core/levels.js', 'core/meanings.js', 'core/my_level.js', 'core/suggest.js', 'core/reports.js', 'core/flag_send.js', 'core/exam.js', 'core/translate_one.js', 'core/news.js',
   'core/language_data.js', 'core/sync_join.js', 'core/sync.js', 'core/google.js', 'core/sync_service.js');
 
@@ -313,6 +314,7 @@ const sync = LombSyncService.create({ chrome,
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   flags.poke();
   if (sync.message(msg, sender, sendResponse)) return true;
+  if (msg && msg.type === 'syncReady') { sendResponse(sync.ready); return; }        // the popup: is signing in offered at all?
   if (msg && msg.type === 'news' && typeof msg.vid === 'string' && msg.vid.length <= 100) {
     changeNews(s => LombNews.pick(s, msg.vid, { lang: msg.lang, native: msg.native })).then(sendResponse).catch(() => sendResponse({ id: null }));
     return true;

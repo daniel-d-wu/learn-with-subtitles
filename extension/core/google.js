@@ -3,10 +3,13 @@
 //
 // What Lomb asks for: drive.appdata (a folder only Lomb can open; no other file of the user) and the email address, to show who is
 // signed in. The pass Google gives lasts an hour and is kept in memory only (chrome.storage.session); a new one is fetched silently as long as the
-// user is signed in to Google in this browser. There is no secret in here, and none is needed; the client ID is public.
+// user is signed in to Google in this browser. There is no secret in here, and none is needed.
+//
+// Lomb's ID at Google stands in a file of its own, core/google_id.js, one line: globalThis.LOMB_GOOGLE_ID = '…';
+// That file is not in the repository (.gitignore). Without it signing in is not offered anywhere and nothing goes to Google.
 (function (g) {
   'use strict';
-  const CLIENT_ID = '';          // from the Google Cloud console. Empty: signing in is not offered anywhere
+  const CLIENT_ID = typeof g.LOMB_GOOGLE_ID === 'string' ? g.LOMB_GOOGLE_ID.trim() : '';
   const AUTH = 'https://accounts.google.com/o/oauth2/v2/auth';
   const API = 'https://www.googleapis.com';
   const DRIVE = 'https://www.googleapis.com/auth/drive.appdata', SCOPES = `openid https://www.googleapis.com/auth/userinfo.email ${DRIVE}`;

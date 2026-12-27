@@ -203,7 +203,7 @@ showFlags();
 // The same words on every computer: one line that leads to Settings on My Words.
 async function showSync() {
   const s = (await chrome.storage.local.get('sync')).sync || {};
-  $('syncSec').hidden = !LombGoogle.ready;
+  $('syncSec').hidden = await chrome.runtime.sendMessage({ type: 'syncReady' }).catch(() => false) !== true;
   $('syncLink').textContent = t(!s.on ? 'sync.popOff' : s.state === 'signin' || s.state === 'scope' ? 'sync.again' : 'sync.popOn');
 }
 $('syncLink').onclick = () => chrome.tabs.create({ url: 'https://daniel-d-wu.github.io/learn-with-subtitles/#settings' });

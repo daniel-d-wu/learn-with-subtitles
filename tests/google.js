@@ -124,8 +124,8 @@ export async function withGoogle(temp) {
     }
     await Deno.writeTextFile(folder + "/core/" + file, text);
   };
+  await Deno.writeTextFile(folder + "/core/google_id.js", "globalThis.LOMB_GOOGLE_ID = 'test-client';\n");
   await change("google.js", [
-    [/const CLIENT_ID = '[^']*';/, "const CLIENT_ID = 'test-client';"],
     [/const AUTH = '[^']*';/, `const AUTH = '${g.url}/auth';`],
     [/const API = '[^']*';/, `const API = '${g.url}';`],
   ]);

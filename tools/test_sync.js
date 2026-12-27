@@ -258,5 +258,16 @@ for (const [lang, word] of [['de', 'Brücke'], ['es', 'puente']]) { // Deleted i
     check('game ' + game + ': nothing deleted came back', !back.length, back);
   }
 }
+// ---------- Lomb's ID at Google: a file of its own, never in the repository ----------
+{
+  const code = Deno.readTextFileSync('extension/core/google.js');
+  const ready = id => { const w = { LOMB_GOOGLE_ID: id }; new Function('window', code)(w); return w.LombGoogle.ready; };
+  check('no ID: not ready', [undefined, '', '  ', 5].every(id => ready(id) === false));
+  check('an ID: ready', ready('made-up') === true);
+  check('google_id.js is ignored by git', /^google_id\.js$/m.test(Deno.readTextFileSync('.gitignore').replaceAll('\r', '')));
+  const found = [], look = dir => { for (const f of Deno.readDirSync(dir)) { const p = dir + '/' + f.name; if (f.isDirectory) { if (f.name !== 'dict' && f.name !== 'data') look(p); } else if (/\.(js|json|html|md)$/.test(f.name) && f.name !== 'google_id.js' && /\d-?\w*\.apps\.googleusercontent\.com/.test(Deno.readTextFileSync(p))) found.push(p); } };
+  for (const d of ['extension', 'dashboard', 'tests', 'tools']) look(d);
+  check('no ID in any other file', !found.length, found);
+}
 console.log(ok + ' passed, ' + bad + ' failed');
 if (bad) Deno.exit(1);

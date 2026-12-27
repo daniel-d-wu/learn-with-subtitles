@@ -9,6 +9,10 @@
 (function (g) {
   'use strict';
   const ENTRIES = [
+    { id: 'two-modes', since: '0.58.0', langs: ['de', 'es'], text: {
+      en: 'Standard mode is gone. For plain subtitles, switch all hunters off: click “Hunt mode” here.',
+      de: 'Der Standardmodus ist weg. Für Untertitel ohne Markierungen: Klicke hier auf „Jagdmodus“ und schalte alles aus.',
+      es: 'Ya no hay modo estándar. Para subtítulos sin marcas, haz clic aquí en «Modo caza» y apágalo todo.' } },
     { id: 'saved-opens', since: '0.57.3', langs: ['de', 'es'], text: {
       en: 'In My Words, only saved words open now, with every sentence you heard them in, also before you saved them.',
       de: 'In Meine Wörter öffnen sich nur noch gespeicherte Wörter: mit jedem Satz, in dem du sie gehört hast.',

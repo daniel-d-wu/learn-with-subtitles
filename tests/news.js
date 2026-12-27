@@ -47,6 +47,8 @@ export default async function news(
   );
   await c.send("Target.closeTarget", { targetId: first.targetId });
 
+  // Settings as v0.55 kept them: Standard mode, with hunters chosen for Hunt earlier.
+  await setSettings(pop, { mode: "standard", hunts: { de: ["word", "gender"] }, looks: null, hunters: null });
   await inbox.update();
   // Loading the changed folder again is an update for Chrome.
   await c.send("Extensions.loadUnpacked", {
@@ -64,6 +66,11 @@ export default async function news(
     "after the update three things wait: " + state,
     JSON.parse(state)?.queue?.join() ===
       LombNews.ENTRIES.slice(0, 3).map((e) => e.id).join(),
+  );
+  const st = await store(p2, "settings");
+  check(
+    "Standard becomes Hunt with everything off, kept by the update itself: " + JSON.stringify([st.mode, st.hunts]),
+    st.mode === "hunt" && st.hunters === 2 && JSON.stringify(st.hunts) === '{"de":[],"es":[]}' && st.nativeLang === "en",
   );
   // From here on always the same three, whatever later versions add.
   await p2.ev(

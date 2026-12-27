@@ -19,27 +19,19 @@ export default async function modes(
       'JSON.stringify([...document.querySelectorAll("input[name=mode]")].map(r=>r.value+(r.checked?"*":"")+(r.disabled?"(off)":"")))',
     );
   check(
-    "Standard by default: " + await popRadio(pop),
-    (await popRadio(pop)).includes('"standard*"'),
+    "Hunt by default, and no Standard: " + await popRadio(pop),
+    await popRadio(pop) === '["hunt*","chill"]',
   );
   // The released extension has no core/google_id.js: the worker runs, and signing in is not offered.
   check(
     "No Google ID: no line about other computers",
     await pop.ev("chrome.runtime.sendMessage({type:'syncReady'}).then(r=>r===false&&document.getElementById('syncSec').hidden)"),
   );
-  await until(pop, '!document.getElementById("askHunt").hidden', 3000);
-  await pop.ev('document.getElementById("askHuntYes").click()');
-  await until(pop, 'document.getElementById("askHunt").hidden', 3000);
   let st = await store(pop, "settings");
   check(
-    '"Turn on Hunt mode?" Yes sets the mode: mode=' + st.mode + " hunt=" +
-      st.hunt,
-    st.mode === "hunt" && !("hunt" in st),
-  );
-  await sleep(300);
-  check(
-    "Hunt checked: " + await popRadio(pop),
-    (await popRadio(pop)).includes('"hunt*"'),
+    "a new install: Level Hunter, Verb Hunter and ★ on: " + JSON.stringify(st.hunts),
+    st.mode === "hunt" && !("hunt" in st) &&
+      JSON.stringify(st.hunts) === '{"de":["word","verb","saved"],"es":["word","verb","saved"]}',
   );
   const level = await pop.ev("LombMyLevel.LEVELS[2]");
   await setSettings(pop, { myLevel: { de: level, es: level } });
@@ -128,18 +120,24 @@ export default async function modes(
       "Chill: no end-of-video note",
       !(await y.ev("!!document.querySelector('.lomb-endnote')")),
     );
-    await pop.ev('document.getElementById("modeStandard").click()');
+    check(
+      "Chill: the small bar instead of the sidebar",
+      await y.ev(
+        "document.querySelector('.lomb-chillbar p')?.textContent==='Just watch. New words for you wait on My Words.'&&document.querySelectorAll('.lomb-chillbar [data-mode]').length===2",
+      ),
+    );
+    await y.ev("document.querySelector('.lomb-chillbar [data-mode=hunt]').click()");
     await sleep(500);
     const back = await pop.ev(
       'JSON.stringify([optOverlay.checked,optOverlay.disabled,optSidebar.checked,optSidebar.disabled,document.getElementById("chillNote").hidden])',
     );
     check(
-      "back to Standard restores the switches: " + back,
+      "back to Hunt restores the switches: " + back,
       back === "[true,false,true,false,true]",
     );
     const ui2 = await until(
       y,
-      "document.querySelector('.lomb-ov') && document.querySelector('.lomb-panel') && !document.documentElement.classList.contains('lomb-hide-yt')",
+      "document.querySelector('.lomb-ov') && document.querySelector('.lomb-panel') && !document.querySelector('.lomb-chillbar') && !document.documentElement.classList.contains('lomb-hide-yt')",
       4000,
     );
     check("on the page: overlay and sidebar back", !!ui2);
@@ -147,17 +145,26 @@ export default async function modes(
       await y.go("https://www.youtube.com/watch?v=" + lang + mode);
       await until(y, "document.querySelectorAll('.lomb-sw').length>0");
     };
+    // Level Hunter off: the video gives suggestions, as Standard mode did. The other hunters don't matter.
+    await setSettings(pop, { hunts: { de: ["verb", "saved"], es: ["verb", "saved"] } });
     await go("standard");
     await playToEnd(y);
     check(
-      lang + " Standard end note",
+      lang + " Level Hunter off: end note",
       await until(
         y,
         "document.querySelector('.lomb-endnote')?.href.endsWith('#suggested:" +
           lang + "')",
       ),
     );
-    await y.ev("document.querySelector('.lomb-seg [data-mode=hunt]').click()");
+    check(
+      lang + " Level Hunter off: stored as before",
+      (await exposures(pop)).some((x) => x.vid === lang + "standard" && x.mode === "standard"),
+    );
+    if (!await y.ev("!!document.querySelector('.lomb-hunts')")) {
+      await y.ev("document.querySelector('.lomb-modes [data-mode=hunt]').click()");
+    }
+    await y.ev("document.querySelector('.lomb-hunts [data-hunt=word]').click()");
     await sleep(500);
     await go("hunt");
     const word = lang === "de" ? "überraschend" : "sorprendente";

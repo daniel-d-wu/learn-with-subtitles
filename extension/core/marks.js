@@ -196,6 +196,9 @@
       pairs = pairs || await dict.pairsOf(lang, text, continues);
       return g.LombPreps.find(lang, text, continues, { dict, pairs, cases: lang === 'de' ? await germanCases(text, t, near, new Set(pairs.flatMap(p => p.at))) : [] });
     }
+    // What kind of verb in several pieces: r = with its own pronoun, s = split, both for "ziehe mich um".
+    const isSelf = (lang, base) => lang === 'es' ? /[aeií]rse$/.test(base) : base.startsWith('sich ');
+    const isSplit = (lang, base, last) => lang === 'de' && base.replace(/^sich /, '').startsWith(last) && last.length < base.length;
     // only = 'verbs': just p, for an opened word on My Words, which needs it for thousands of lines (since v0.57.3).
     async function line(lang, text, continues, only) {
       if (only === 'verbs') return { g: [], v: [], p: (await dict.pairsOf(lang, text, continues)).map(p => ({ base: p.base, at: p.at })) };
@@ -203,16 +206,23 @@
       const near = i => /^\s+$/.test(text.slice(at[i].index + at[i][0].length, at[i + 1].index));      // nothing but a space after word i
       const [genders, pairs] = await Promise.all([lang === 'de' ? germanGenders(text, t, near) : lang === 'es' ? spanishGenders(text, t, near) : [], dict.pairsOf(lang, text, continues)]);
       // "warte auf", and "verlasse mich auf" as one: a list that is part of a longer one goes.
-      const v = pairs.filter(p => p.mark).map(p => p.at).concat((await preps(lang, text, continues, pairs)).map(p => p.at));
-      return { g: genders, v: v.filter((a, i) => !v.some((b, j) => j !== i && b.length > a.length && a.every(x => b.includes(x)))), p: pairs.map(p => ({ base: p.base, at: p.at })) };
+      const marked = pairs.filter(p => p.mark), needs = await preps(lang, text, continues, pairs), v = marked.map(p => p.at).concat(needs.map(p => p.at));
+      // k: the same words by concept (core/hunters.js): s split verbs (without the pronoun), r reflexive verbs, p verbs with their preposition.
+      const k = { s: [], r: [], p: needs.flatMap(p => p.at) };
+      for (const p of marked) {
+        const base = lc(p.base), self = isSelf(lang, base);
+        if (self) k.r.push(...p.at);
+        if (!self || isSplit(lang, base, lc(t[p.at[p.at.length - 1]].word))) k.s.push(...(self ? p.at.filter(i => !/^(mich|dich|sich|uns|euch|mir|dir)$/.test(lc(t[i].word))) : p.at));
+      }
+      return { g: genders, v: v.filter((a, i) => !v.some((b, j) => j !== i && b.length > a.length && a.every(x => b.includes(x)))), k, p: pairs.map(p => ({ base: p.base, at: p.at })) };
     }
 
     async function patterns(lang, text, continues) {
       const t = g.LombHeard.tokens(text), at = [...text.matchAll(g.LombHeard.WORD_RE)], near = i => /^\s+$/.test(text.slice(at[i].index + at[i][0].length, at[i + 1].index));
       const pairs = await dict.pairsOf(lang, text, continues), out = [];
       for (const p of pairs) {
-        const base = lc(p.base), self = lang === 'es' ? /[aeií]rse$/.test(base) : base.startsWith('sich '), last = lc(t[p.at[p.at.length - 1]].word);
-        const kinds = (self ? 'r' : '') + (lang === 'de' && base.replace(/^sich /, '').startsWith(last) && last.length < base.length ? 's' : '');
+        const base = lc(p.base), self = isSelf(lang, base), last = lc(t[p.at[p.at.length - 1]].word);
+        const kinds = (self ? 'r' : '') + (isSplit(lang, base, last) ? 's' : '');
         if (kinds) out.push([kinds, base, p.at]);
       }
       for (const p of await preps(lang, text, continues, pairs)) out.push(['p', p.base + ' ' + p.prep, p.at]);

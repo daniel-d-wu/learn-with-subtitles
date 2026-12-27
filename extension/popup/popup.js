@@ -8,7 +8,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const power = document.getElementById('power');
 let settings = {};
 async function loadSettings() {
-  settings = (await chrome.storage.local.get('settings')).settings || {};
+  settings = LombHunters.upgrade((await chrome.storage.local.get('settings')).settings);
   if (settings.enabled === undefined) settings.enabled = true;
   settings.nativeLang = LombI18n.nativeOf(settings, navigator.language);
   showTexts();
@@ -60,33 +60,31 @@ function showLevel() {
   $('optLevel').innerHTML = LombMyLevel.optionsHtml(lang, true);
   $('levelInfo').textContent = LombMyLevel.infoText(lang);
   $('levelInfo').hidden = !$('levelInfo').textContent;
-  // The mode (since v0.28.0; Hunt since v0.27.0). Hunt needs a level for this language; it is offered once after the
-  // first-run level question.
-  const lv = LombMyLevel.myLevelFor(lang), offering = !settings.askLang && !asking && !!settings.askHunt;
-  const mode = LombSuggest.modeOf(settings);
-  for (const m of LombSuggest.MODES) $('mode' + m[0].toUpperCase() + m.slice(1)).checked = mode === m;
-  // What Hunt marks (since v0.45.0), for the language of the level row. Only Word Hunter needs a level.
+  // Hunt or Chill, and what Hunt marks (core/hunters.js), for the language of the level row. Only Level Hunter needs a level.
+  const mode = LombHunters.modeOf(settings);
+  for (const m of LombHunters.MODES) $('mode' + m[0].toUpperCase() + m.slice(1)).checked = mode === m;
   $('hunts').hidden = mode !== 'hunt';
-  document.querySelector('.hunt-sample').hidden = mode === 'hunt';        // the switches show it themselves
+  $('huntNote').hidden = mode !== 'hunt' || !$('huntNote').textContent;
   $('hunts').setAttribute('aria-label', t('hunt.which'));
-  $('hunts').innerHTML = LombSuggest.huntRows(settings, lang, lv).map(h => `<label><span><b>${h.name}</b><small>${esc(h.line)}</small></span><input type="checkbox" class="toggle" data-hunt="${h.id}"${h.on ? ' checked' : ''}></label>`).join('');
-  $('askHunt').hidden = !offering;
-  if (offering) $('levelRow').hidden = true;
+  $('hunts').innerHTML = LombHunters.rows(settings, lang, LombMyLevel.myLevelFor(lang)).map(h => `<label><span><b>${esc(h.name)}</b><small>${esc(h.line)}</small></span><input type="checkbox" class="toggle" data-hunt="${h.id}"${h.on ? ' checked' : ''}></label>`).join('');
 }
 const pickLevel = choice => setOpts({ myLevel: LombMyLevel.withChoice(settings.myLevel, levelLang().lang, choice), askLevel: false });
 $('optLevel').onchange = e => pickLevel(e.target.value);
 $('askLevelBtns').onclick = e => {
   const b = e.target.closest('[data-level]');
   if (!b) return;
-  const choice = b.dataset.level;     // a real level: offer Hunt mode next (not for "Let us estimate", which gives no level yet)
-  setOpts({ myLevel: LombMyLevel.withChoice(settings.myLevel, levelLang().lang, choice), askLevel: false, askHunt: LombMyLevel.LEVELS.includes(choice) && LombSuggest.modeOf(settings) !== 'hunt' });
+  pickLevel(b.dataset.level);
 };
-// settings.mode replaces settings.hunt (an old Hunt switch on arrives as Hunt, off as Standard: LombSuggest.modeOf).
-const setMode = (m, more) => setOpts(Object.assign(LombSuggest.modeSettings(m), { hunt: undefined }, more));
-$('huntRow').onchange = e => { if (e.target.name === 'mode' && e.target.checked) setMode(e.target.value); };
-$('hunts').onchange = e => { const id = e.target.dataset.hunt; if (id) setOpts({ hunts: LombSuggest.withHunt(settings, levelLang().lang, id, e.target.checked) }).then(() => { const b = $('hunts').querySelector(`[data-hunt="${id}"]`); if (b) b.focus(); }); };
-$('askHuntYes').onclick = () => setMode('hunt', { askHunt: false });
-$('askHuntNo').onclick = () => setOpts({ askHunt: false });
+$('huntRow').onchange = e => { if (e.target.name === 'mode' && e.target.checked) { $('huntNote').textContent = ''; setOpts(LombHunters.modeSettings(e.target.value)); } };
+$('hunts').onchange = async e => {
+  const id = e.target.dataset.hunt;
+  if (!id) return;
+  const { patch, moved } = LombHunters.toggle(settings, levelLang().lang, id, e.target.checked);
+  $('huntNote').textContent = LombHunters.movedText(moved);        // "Verb Hunter moved to Underline, …"
+  await setOpts(patch);
+  const b = $('hunts').querySelector(`[data-hunt="${id}"]`);
+  if (b) b.focus();
+};
 $('askLevelSkip').onclick = () => setOpt('askLevel', false);
 document.addEventListener('change', e => { if (e.target.matches('select.learn')) { pickedLang = e.target.value; showLevel(); showColors(); } });
 // ---------- colors of nouns (core/colors.js) ----------
@@ -149,10 +147,10 @@ mtGet.onclick = async () => {
   }
 };
 chrome.storage.onChanged.addListener((changes, area) => {
-  const now = area === 'local' && changes.settings && changes.settings.newValue;
-  if (!now) return;
+  if (area !== 'local' || !changes.settings || !changes.settings.newValue) return;
+  const now = LombHunters.upgrade(changes.settings.newValue);
   const lang = now.nativeLang && now.nativeLang !== settings.nativeLang, colors = LombColors.themeOf(now) !== LombColors.themeOf(settings);
-  const level = JSON.stringify([now.myLevel, now.askLevel, LombSuggest.modeOf(now), now.askHunt, now.hunts]) !== JSON.stringify([settings.myLevel, settings.askLevel, LombSuggest.modeOf(settings), settings.askHunt, settings.hunts]);
+  const of = s => JSON.stringify([s.myLevel, s.askLevel, LombHunters.modeOf(s), s.hunts, s.looks]), level = of(now) !== of(settings);
   if (lang || colors || level) settings = now;
   if (lang) showTexts(); else { if (colors) showColors(); if (level) showOpts(); }
 });
@@ -160,7 +158,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
 const optOverlay = document.getElementById('optOverlay');   // Lomb's subtitles on the video
 const optSidebar = document.getElementById('optSidebar');
 const optHover = document.getElementById('optHover');
-const chillOn = () => LombSuggest.modeOf(settings) === 'chill';
+const chillOn = () => LombHunters.modeOf(settings) === 'chill';
 const overlayOn = () => settings.overlay !== false && !chillOn();
 function showOpts() {
   optLang.value = settings.nativeLang;
@@ -177,8 +175,8 @@ function showOpts() {
   document.body.classList.toggle('logonly', !chill && !overlayOn() && !optSidebar.checked);
 }
 async function setOpts(patch) {
-  const cur = (await chrome.storage.local.get('settings')).settings || {};
-  settings = Object.assign(cur, patch);
+  const cur = LombHunters.upgrade((await chrome.storage.local.get('settings')).settings);
+  settings = Object.assign({}, cur, patch);
   if (settings.enabled === undefined) settings.enabled = true;
   settings.nativeLang = LombI18n.nativeOf(settings, navigator.language);
   delete settings.secondLang;

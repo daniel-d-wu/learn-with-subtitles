@@ -9,12 +9,6 @@ let ok = 0, bad = 0;
 const check = (name, cond, got) => { if (cond) ok++; else { bad++; console.log(`FAIL ${name}   got ${JSON.stringify(got)}`); } };
 
 // modes: an old Hunt switch on arrives as Hunt, off as Standard; Standard by default
-check('mode: default', S.modeOf({}) === 'standard', S.modeOf({}));
-check('mode: none', S.modeOf(null) === 'standard', S.modeOf(null));
-check('mode: old hunt on', S.modeOf({ hunt: true }) === 'hunt', S.modeOf({ hunt: true }));
-check('mode: old hunt off', S.modeOf({ hunt: false }) === 'standard', S.modeOf({ hunt: false }));
-check('mode: chill', S.modeOf({ mode: 'chill', hunt: true }) === 'chill', S.modeOf({ mode: 'chill', hunt: true }));
-check('mode: unknown value', S.modeOf({ mode: 'party' }) === 'standard', S.modeOf({ mode: 'party' }));
 
 // groups: your own tier, one up, one down
 const gs = l => JSON.stringify(S.groupsFor(l));

@@ -74,7 +74,7 @@ export default async function showRow(
   await d.ev("document.getElementById('tab-saved').click()");
   await is("the mix survives a reload", on, "level");
   const settings = JSON.parse(await pop.ev("chrome.storage.local.get('settings').then(x=>JSON.stringify(x.settings))"));
-  check("the extension's settings are untouched", settings.colorTheme === "gender" && !settings.hunts);
+  check("the extension's settings are untouched", settings.colorTheme === "gender" && JSON.stringify(settings.hunts.de) === '["word","verb","saved"]' && !settings.looks);
 
   // Suggested words: my level marks nothing there. Spanish: el la.
   await d.ev("(()=>{const x=document.getElementById('lang');x.value='es';x.dispatchEvent(new Event('change',{bubbles:true}))})()");

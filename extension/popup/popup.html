@@ -48,14 +48,10 @@
   .mode-opt small { display: block; color: #606060; font-size: 12px; }
   .mode-opt.off { color: #9a9a9a; cursor: default; }
   .chill-note { margin: -2px 0 8px; font-size: 12px; color: #606060; font-style: italic; }
-  .hunt-sample { background: rgba(255, 204, 0, 0.45); border-radius: 3px; padding: 0 3px; margin-left: 4px; font-size: 12px; color: inherit; }
   .hunts { margin: 0 0 8px 22px; }
   .hunts label { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 3px 0; cursor: pointer; }
   .hunts small { display: block; color: #606060; font-size: 12px; }
-  .hunts i { font-style: normal; } .hunts b { display: block; font-weight: 500; line-height: 20px; }
-  .lomb-hn-word { background: rgba(255, 204, 0, 0.45); border-radius: 3px; padding: 0 3px; margin-left: -3px; }
-  .lomb-hn-m { color: #2563eb; } .lomb-hn-f { color: #dc2626; } .lomb-hn-n { color: #15803d; }
-  .lomb-hn-verb { text-decoration: underline 2px; text-underline-offset: 3px; }
+  .hunts b { display: block; font-weight: 500; line-height: 20px; }
   input.toggle { appearance: none; flex: none; width: 38px; height: 22px; margin: 0; border-radius: 11px; background: #bbb; position: relative; cursor: pointer; transition: background .15s; }
   input.toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .15s; }
   input.toggle:checked { background: #1a73e8; } input.toggle:checked::after { left: 19px; }
@@ -93,12 +89,6 @@
     <div class="levels" id="askLevelBtns"></div>
     <button class="skip" id="askLevelSkip" data-i18n="my.skip"></button>
   </div>
-  <!-- Hunt mode, offered once after the first-run level question (since v0.27.0). -->
-  <div class="ask" id="askHunt" hidden>
-    <h2 data-i18n="pop.huntAsk"></h2>
-    <p data-i18n="pop.huntWhy"></p>
-    <div class="btns"><button class="primary" id="askHuntYes" data-i18n="pop.huntYes"></button><button id="askHuntNo" data-i18n="pop.huntNo"></button></div>
-  </div>
 
   <!-- Settings in four sections (since v0.27.2). -->
   <section class="sec">
@@ -110,18 +100,17 @@
     </div>
   </section>
 
-  <!-- Subtitles and sidebar (since v0.27.4): the Mode first, in a card of its own (the main learning setting; Hunt / Standard /
-       Chill since v0.28.0, one for all languages), then plain on/off switches: Lomb's subtitles, the line in the user's
-       language under them, the sidebar. Chill turns those off while it is on, without changing them. -->
+  <!-- Subtitles and sidebar (since v0.27.4): the mode first, in a card of its own (Hunt mode with its hunters, or Chill mode; one for
+       all languages; the looks are chosen in the sidebar), then plain on/off switches: Lomb's subtitles, the sidebar. Chill turns those
+       off while it is on, without changing them. -->
   <section class="sec">
     <h2 data-i18n="pop.secSubs"></h2>
     <div class="hunt" id="huntRow" role="radiogroup" aria-labelledby="modeTitle">
       <b id="modeTitle" data-i18n="pop.mode"></b>
       <label class="mode-opt" id="modeHuntRow"><input type="radio" name="mode" value="hunt" id="modeHunt">
-        <span><b data-i18n="pop.modeHunt"></b> <mark class="hunt-sample" data-i18n="pop.huntSample"></mark><small data-i18n="pop.modeHuntLine"></small></span></label>
+        <span><b data-i18n="pop.modeHunt"></b><small data-i18n="pop.modeHuntLine"></small></span></label>
       <div class="hunts" id="hunts" role="group" hidden></div>
-      <label class="mode-opt"><input type="radio" name="mode" value="standard" id="modeStandard">
-        <span><b data-i18n="pop.modeStandard"></b><small data-i18n="pop.modeStandardLine"></small></span></label>
+      <p class="info" id="huntNote" role="status" hidden></p>
       <label class="mode-opt"><input type="radio" name="mode" value="chill" id="modeChill">
         <span><b data-i18n="pop.modeChill"></b><small data-i18n="pop.modeChillLine"></small></span></label>
     </div>
@@ -161,9 +150,10 @@
   <script src="../core/colors.js"></script>
   <script src="../core/heard.js"></script>      <!-- the language watched most, for the level row -->
   <script src="../core/my_level.js"></script>
+  <script src="../core/hunters.js"></script>    <!-- Hunt / Chill, and what Hunt marks -->
   <script src="../core/suggest.js"></script>
 <script src="../core/reports.js"></script>
-<script src="../core/flag_send.js"></script>     <!-- modeOf: Hunt / Standard / Chill -->
+<script src="../core/flag_send.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

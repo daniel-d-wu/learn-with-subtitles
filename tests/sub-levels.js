@@ -117,18 +117,20 @@ export default async function subLevels({ c, tab, check, until, setSettings, pop
   await is("an older extension: the sub-level stays", PRESSED, "4.1,4.2*");
   await d.ev("document.querySelector('[data-level=\"4.1\"]').click()");
   await is("… and it gets the whole level", "sent.join()", "4");
-  await d.ev("location.reload()");
-  await until(d, "document.querySelector('#lang').options.length>=2");
-  // Every language of the interface, narrow and wide, light and dark: nothing sticks out.
+  await d.ev("window.before=true;location.reload()");
+  await until(d, "!window.before&&document.querySelector('#lang')?.options.length>=2");
+  // Every language of the interface, narrow and wide, light and dark: nothing sticks out. In a wide font, as on Linux.
+  await d.ev("document.head.appendChild(document.createElement('style')).textContent='body{font-family:\"DejaVu Sans\",Verdana,sans-serif!important}'");
   for (const [native, dark] of [["en", false], ["de", true], ["es", false]]) {
     await setSettings(pop, { nativeLang: native, myLevel: { de: "5.2", es: "4.2" } });
     await until(d, `document.documentElement.lang==='${native}'`);
-    for (const width of [375, 1100]) {
+    for (const width of [375, 760, 1100]) {
       await size(width, dark);
       for (const v of ["settings", "levels", "suggested"]) {
         await go(v);
         await sleep(250);
-        check(`${native} ${width} ${v}: nothing sticks out`, await d.ev("document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('.lvl-steps button,.ladder td,.ladder th,.your-level')].filter(x=>x.offsetParent).every(x=>x.scrollWidth<=x.clientWidth+1&&x.getBoundingClientRect().right<=innerWidth)"));
+        const out = await d.ev("[document.documentElement.scrollWidth>innerWidth?'the page':'',...[...document.querySelectorAll('.lvl-steps button,.ladder td,.ladder th,.your-level')].filter(x=>x.offsetParent&&(x.scrollWidth>x.clientWidth+1||x.getBoundingClientRect().right>innerWidth)).map(x=>x.textContent.trim()+' '+x.scrollWidth+'>'+x.clientWidth)].filter(Boolean).join(' | ')");
+        check(`${native} ${width} ${v}: nothing sticks out, but: ${out}`, !out);
         await shot(`${v}-${native}-${width}`);
       }
     }

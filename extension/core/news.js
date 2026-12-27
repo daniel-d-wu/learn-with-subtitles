@@ -9,10 +9,10 @@
 (function (g) {
   'use strict';
   const ENTRIES = [
-    { id: 'saved-opens', since: '0.57.1', langs: ['de', 'es'], text: {
-      en: 'In My Words, only saved words open now. You see where you saved the word and what you heard since.',
-      de: 'In Meine Wörter öffnen sich jetzt nur gespeicherte Wörter: mit allem, was du seit dem Speichern gehört hast.',
-      es: 'En Mis palabras, ahora solo se abren las guardadas: con todo lo que has oído desde que las guardaste.' } },
+    { id: 'saved-opens', since: '0.57.3', langs: ['de', 'es'], text: {
+      en: 'In My Words, only saved words open now, with every sentence you heard them in, also before you saved them.',
+      de: 'In Meine Wörter öffnen sich nur noch gespeicherte Wörter: mit jedem Satz, in dem du sie gehört hast.',
+      es: 'En Mis palabras, ahora solo se abren las guardadas: con cada frase en la que las has oído, también antes.' } },
     { id: 'verb-da-words', since: '0.57.0', langs: ['de'], text: {
       en: 'The underline now also joins a verb with “damit”, “dazu” or “darum”: “Damit habe ich nicht gerechnet”.',
       de: 'Die Unterstreichung verbindet Verben jetzt auch mit „damit“, „dazu“ oder „darum“: „Damit habe ich nicht gerechnet“.',

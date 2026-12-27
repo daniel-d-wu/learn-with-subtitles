@@ -54,6 +54,8 @@
   <div id="pageSettings" hidden>
     <div class="set" id="levelRow" hidden><div><label for="myLevel" id="levelTitle"></label><p data-i18n="d.setLevel"></p><p id="levelInfo" hidden></p></div><select id="myLevel"></select></div>
     <div class="set"><div><label for="native" data-i18n="d.interface"></label><p data-i18n="d.setLang"></p></div><select id="native"></select></div>
+    <!-- The same words on every computer. Shown once the extension says that it can (message "sync"); its clicks are heard by dashboard_bridge.js. -->
+    <div class="set" id="syncRow" hidden><div><b data-i18n="sync.title"></b><p id="syncWhy"></p><p id="syncLine" role="status"></p><p id="syncCopy" hidden><span></span> <button type="button" class="linkbtn" data-sync="bringBack" data-i18n="sync.back"></button></p></div><div class="sync-btns" id="syncBtns"></div></div>
     <div class="set" id="csvRow" hidden><div><b data-i18n="d.setCsv"></b><p id="csvInfo"></p></div><button class="btn" id="csv" data-i18n="d.csv"></button></div>
     <div class="set" id="removeRow" hidden><div><b id="removeTitle"></b><p data-i18n="d.setRemove"></p></div><button type="button" class="btn" id="removeLang" hidden></button></div>
   </div>
@@ -266,7 +268,33 @@
     clearTimeout(sugTimer);
     if (V.tab === 'suggested') put3(); else sugTimer = setTimeout(() => { if (D && V.lang === lang) put3(); }, 50);
   }
+  // The same words on every computer: { on, email, state, last, busy, copies }, null until the extension offers it.
+  let synced = null, syncDrawn = '';
+  function ago(ms) {
+    const min = Math.max(0, Math.round((Date.now() - ms) / 60e3)), f = new Intl.RelativeTimeFormat(LombI18n.lang, { numeric: 'auto' });
+    return min < 1 ? f.format(0, 'second') : min < 60 ? f.format(-min, 'minute') : min < 1440 ? f.format(-Math.round(min / 60), 'hour') : f.format(-Math.round(min / 1440), 'day');
+  }
+  function showSync() {
+    $('syncRow').hidden = !synced;
+    if (!synced) return;
+    const s = synced, busy = s.busy && Date.now() - s.busy < 120e3, ask = s.state === 'signin' || s.state === 'scope';
+    $('syncWhy').textContent = s.on ? '' : t('sync.why');
+    $('syncWhy').hidden = s.on;
+    const line = s.on ? t('sync.who', { email: s.email }) + ' · ' + (busy ? t('sync.busy') : s.state === 'ok' ? (s.last ? t('sync.ok', { when: ago(s.last) }) : t('sync.busy'))
+      : t({ offline: 'sync.offline', signin: 'sync.again', scope: 'sync.scope', full: 'sync.full', update: 'sync.update' }[s.state] || 'sync.error'))
+      : s.state === 'gone' ? t('sync.gone') : s.state === 'deleted' ? t('sync.deleted') : '';
+    if ($('syncLine').textContent !== line) $('syncLine').textContent = line;
+    $('syncLine').hidden = !line;
+    const at = (s.copies || [])[0], button = (op, text, main) => `<button type="button" class="btn${main ? ' main' : ''}" data-sync="${op}">${esc(t(text))}</button>`;
+    $('syncCopy').hidden = !at;
+    $('syncCopy').querySelector('button').dataset.at = at || '';
+    if (at) $('syncCopy').querySelector('span').textContent = t('sync.copy', { date: new Date(at).toLocaleString(LombI18n.lang, { dateStyle: 'medium', timeStyle: 'short' }) });
+    const html = (!s.on || ask ? button('signIn', 'sync.signIn', true) : button('now', 'sync.now')) + (s.on ? button('signOut', 'sync.signOut') + button('delete', 'sync.delete') : '');
+    if (html !== syncDrawn) $('syncBtns').innerHTML = syncDrawn = html;                       // only when it changed: a click must find its button
+  }
+  setInterval(() => { if (V.view === 'settings') showSync(); }, 30e3);
   function showSettings() {
+    showSync();
     $('csvRow').hidden = !D;
     $('removeRow').hidden = $('removeLang').hidden;
     if (!D) return;
@@ -582,7 +610,7 @@
   const wholeVerbs = m => (Array.isArray(m.p) ? m.p : []).map(p => p.at).filter(at => m.v.some(v => at.every(i => v.includes(i))));
   function gotMarks(lang, lines, marks) {
     lines.forEach((line, i) => { const m = marks[i]; lineMarks.set(lineKey(lang, line), m && Array.isArray(m.g) && Array.isArray(m.v) ? { g: new Map(m.g), p: Array.isArray(m.p) ? m.p : [], whole: wholeVerbs(m) } : null); });
-    answered(lines.map(l => 'v|' + lineKey(lang, l)));                                     // an extension from before v0.57.1 answers an opened verb like this
+    answered(lines.map(l => 'v|' + lineKey(lang, l)));                                     // an extension from before v0.57.3 answers an opened verb like this
   }
   // The answer for an opened verb: only the verbs in pieces.
   function gotPairs(lang, lines, marks) {
@@ -652,10 +680,10 @@
     return lineHtml(t, hits);
   }
 
-  // ---------- a saved word opens (ops/pm/specs/bring-together.md, part B, since v0.47.0; since v0.57.1 only in Saved words) ----------
-  // It shows the sentence it was saved from and what was heard of it since then, in all its forms.
-  // V.open: { id: the row, base: its standard form, more }. The logic is in family.js. The base words of what was heard since the first save
-  // come from the extension as soon as Saved words is shown; the verbs in pieces of a verb's lines when they are needed.
+  // ---------- a saved word opens (ops/pm/specs/bring-together.md, part B, since v0.47.0; since v0.57.3 only in Saved words) ----------
+  // It shows the sentence it was saved from and everything heard of it, before and after the save, in all its forms.
+  // V.open: { id: the row, base: its standard form, more }. The logic is in family.js. The base words of what was heard come
+  // from the extension as soon as Saved words is shown; the verbs in pieces of a verb's lines when they are needed.
   const FAM_LINES = 5, FAM_MARKS = 3000, VERB_END = new Set(['weil', 'dass', 'wenn', 'ob']);
   const baseMap = new Map(), verbMap = new Map(), linePairs = new Map();                    // "de|zieht" -> ziehen; "es|acuerdo" -> [acordar]
   const baseIn = (lang, word, noun) => {
@@ -665,7 +693,7 @@
     const l = levelOf(word, noun);                                                         // a file, or a word the dictionary lacks
     return !hasExtension && l && l.source === 'rank' ? l.base.toLowerCase() : word;
   };
-  // Questions still without an answer (since v0.57.1). One can get lost: Lomb is restarted, or its background worker stops. Then it is asked
+  // Questions still without an answer (since v0.57.3). One can get lost: Lomb is restarted, or its background worker stops. Then it is asked
   // again, once by itself and after that with a button, so an opened word never waits forever.
   const LONG_WORD = 78, ANSWER_MS = 20000, open = { waits: new Set(), timer: 0, tries: 0, failed: false, copy: null };
   const canAsk = () => hasExtension && live && LombMyLevel.canLearn(V.lang);
@@ -686,21 +714,18 @@
     open.copy = copy; open.waits.clear(); clearTimeout(open.timer); open.tries = 0; open.failed = false;
     for (const k of marksAsked) if (!lineMarks.has(k)) marksAsked.delete(k);
   }
-  // The words whose base word is needed: the ones heard since the first save in this language, and saved ones that came without a base word.
+  // The words whose base word is needed: the heard ones, if there is a saved word at all, and saved ones that came without a base word.
   // Longer ones are no words ("haaaaaahahaha…" in automatic captions): they stay as they are.
   let needMemo = [];
   function needed() {
     if (needMemo[0] === D && needMemo[1] === V.lang) return needMemo[2];
-    const words = new Set(), saved = savedOf('saved'), from = heardFrom(saved);
+    const words = new Set(), saved = savedOf('saved');
     const add = (w, noun, lower) => { if (w.length > LONG_WORD || /\s/.test(w)) return; words.add(w); if (V.lang === 'de' && noun) words.add(w + '#n'); if (V.lang === 'de' && lower) words.add(w + '#l'); };
     for (const s of saved) if (!s.verb && !s.base && !(savedNoun(s) || {}).noun_base) { const n = isNoun(savedNoun(s)); add(LombSaved.savedForm(s.text), n === true, n === false); }
-    if (from) for (const w of D.list) if (w.lang === V.lang && w.at >= from) add(w.lower, w.inside, w.forms[w.lower]);
+    if (saved.length) for (const w of D.list) if (w.lang === V.lang) add(w.lower, w.inside, w.forms[w.lower]);
     needMemo = [D, V.lang, [...words]];
     return needMemo[2];
   }
-  // A day and a half before the first save: whatever family() below can count was heard after that.
-  const firstSave = list => list.map(s => String(s.first_saved || s.last_saved || '')).filter(Boolean).sort()[0] || '';
-  function heardFrom(list) { const t = Date.parse(firstSave(list)); return Number.isFinite(t) ? new Date(t - 36 * 36e5).toISOString() : ''; }
   const missing = () => needed().filter(w => !baseMap.has(V.lang + '|' + w));
   let readyMemo = [];
   function basesReady() {
@@ -738,15 +763,14 @@
     if (famMemo && famMemo.key.every((x, i) => x === key[i])) return famMemo.out;
     const own = rowWord(r), first = own.base || baseIn(V.lang, own.form, own.noun);
     const can = own.noun === true ? [] : verbMap.get(V.lang + '|' + own.form) || [];           // "acuerdo": also acordar
-    const saved = savedOf('saved'), from = heardFrom(saved);
-    // What was saved of a standard form, and when it began: the earliest save counts, and with it the whole viewing it was made in.
+    const saved = savedOf('saved');
+    // What was saved of a standard form.
     const savesOf = base => saved.filter(s => savedBase(s) === base && (own.noun === null || isNoun(savedNoun(s)) === null || isNoun(savedNoun(s)) === own.noun));
-    const of = (base, mine) => {
-      const start = LombFamily.start(mine);
+    const of = base => {
       const isVerb = own.noun !== true && (LombFamily.isVerbName(V.lang, base) || base === first && can.length > 0), want = new Set(isVerb ? LombFamily.stems(V.lang, base) : [base]);
       const ends = V.lang === 'de' ? [null, true, false] : [null];
-      const forms = D.list.filter(w => w.lang === V.lang && w.at >= from && (ends.some(n => want.has(baseIn(V.lang, w.lower, n))) || isVerb && (verbMap.get(w.key) || []).some(b => want.has(b))));
-      const refs = [...new Set(forms.flatMap(w => w.refs))].filter(start.counts).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+      const forms = D.list.filter(w => w.lang === V.lang && (ends.some(n => want.has(baseIn(V.lang, w.lower, n))) || isVerb && (verbMap.get(w.key) || []).some(b => want.has(b))));
+      const refs = [...new Set(forms.flatMap(w => w.refs))].sort((a, b) => String(b.at).localeCompare(String(a.at)));
       if (isVerb && canAsk()) {
         const need = [...new Set(refs.map(x => x.text))].slice(0, FAM_MARKS).filter(l => l.length <= 600 && !linePairs.has(lineKey(V.lang, l)) && !lineMarks.has(lineKey(V.lang, l)));
         const ask = open.failed ? [] : need.filter(l => !open.waits.has('v|' + lineKey(V.lang, l)));
@@ -755,7 +779,7 @@
       }
       return LombFamily.collect({ lang: V.lang, base, noun: own.noun, refs, baseOf: (w, n) => baseIn(V.lang, w, n), marksOf: l => linePairs.get(lineKey(V.lang, l)) || (lineMarks.get(lineKey(V.lang, l)) || {}).p });
     };
-    const base = V.open.base || first, mine = savesOf(base), got = of(base, mine), { save, line } = LombFamily.start(mine);
+    const base = V.open.base || first, mine = savesOf(base), got = of(base), { save, line } = LombFamily.start(mine);
     if (!got) return null;
     const isSaved = new Set(mine.map(s => LombSaved.savedForm(s.text))), forms = got.forms.map(f => Object.assign({}, f, { saved: isSaved.has(LombSaved.savedForm(f.text)) }));
     const from1 = save && line && line.cue_text ? { text: save.text, line: { text: line.cue_text, at: line.t, s: line.vt, hits: line.at || null, vid: line.vid, x: { title: line.title, content_id: line.content_id } } } : null;
@@ -826,14 +850,17 @@
       }).join('') + '</ul>';
       if (ask.length) tell({ __lomb: 'meanings', lang: V.lang, words: ask });
     }
-    const star = `<span class="fam-star" role="img" aria-label="${esc(t('open.saved'))}" title="${esc(t('open.saved'))}">★</span> `;
-    if (f.from) out += `<h3>${esc(t('open.from'))}</h3><ul class="fam-from"><li><b>${star}${esc(f.from.text)}</b><span class="fam-ex">${famLine(f.from.line, f.from.text)}</span></li></ul>`;
+    const n = x => x.n ? ` <span class="fam-n">${esc(tn('d.times', x.n))}</span>` : '', star = `<span class="fam-star" role="img" aria-label="${esc(t('open.saved'))}" title="${esc(t('open.saved'))}">★</span> `;
+    // The sentence it was saved from stands on top, with how often its form was heard, and isn't listed again.
+    const flat = s => String(s || '').replace(/\s+/g, ' ').trim(), key = s => LombSaved.savedForm(s), top = f.from && f.forms.find(x => key(x.text) === key(f.from.text)), seen = new Set(top ? [top] : []);
+    if (f.from) out += `<h3>${esc(t('open.from'))}</h3><ul class="fam-from"><li><b>${star}${esc(f.from.text)}</b>${top ? n(top) : ''}<span class="fam-ex">${famLine(f.from.line, f.from.text)}</span></li></ul>`;
     // Every sentence, the newest first, with its form; how often a form was heard stands at its first one.
-    const newest = (a, b) => String(b.l.at).localeCompare(String(a.l.at)) || (b.l.s || 0) - (a.l.s || 0), seen = new Set();
-    const rows = f.forms.flatMap(x => x.lines.map(l => ({ f: x, l }))).sort(newest);
+    const newest = (a, b) => String(b.l.at).localeCompare(String(a.l.at)) || (b.l.s || 0) - (a.l.s || 0);
+    const rows = f.forms.flatMap(x => x.lines.filter(l => !f.from || flat(l.text) !== flat(f.from.line.text)).map(l => ({ f: x, l }))).sort(newest);
     for (const r of rows) { r.first = !seen.has(r.f); seen.add(r.f); }
+    const several = new Set(rows.map(r => r.f)).size > 1;                                   // then each sentence has its form next to it
     const shown = rows.slice(0, V.open.more ? 200 : FAM_LINES);
-    out += rows.length ? `<h3>${esc(t('open.seen'))}</h3><ul class="fam-heard">` + shown.map(({ f, l, first }) => `<li>${first ? `<b>${f.saved ? `<span class="fam-star" role="img" aria-label="${esc(t('open.saved'))}" title="${esc(t('open.saved'))}">★</span> ` : ''}${esc(f.text)}</b>${f.n ? ` <span class="fam-n">${esc(tn('d.times', f.n))}</span>` : ''}` : ''}<span class="fam-ex">${l ? famLine(l, f.text) : ''}</span></li>`).join('') + '</ul>'
+    out += rows.length ? `<h3>${esc(t('open.seen'))}</h3><ul class="fam-heard">` + shown.map(({ f, l, first }) => `<li>${first || several ? `<b>${f.saved ? star : ''}${esc(f.text)}</b>${first ? n(f) : ''}` : ''}<span class="fam-ex">${l ? famLine(l, f.text) : ''}</span></li>`).join('') + '</ul>'
       : `<p class="fam-none">${esc(t('open.none'))}</p>`;
     if (rows.length > shown.length && !V.open.more) out += `<button class="btn" data-fam-more>${esc(t('d.more'))}</button>`;
     if (f.also.length) out += `<p class="fam-also">${esc(t('open.seeAlso'))} ${f.also.map(b => `<button data-fam-base="${esc(b)}">${esc(b)}</button>`).join(' ')}</p>`;
@@ -981,7 +1008,7 @@
     const at = document.activeElement, row = at && at.closest && at.closest('#tbl tbody tr'), was = row && at.matches('[data-open],[data-fam-more],[data-fam-base]') && V.open;
     try {
       checkFilter(); readSteps(); drawFilter(); draw(); askLineMarks();
-      if (opens() && canAsk() && open.copy) askBases();                                      // so that the first word opens at once; not with an extension from before v0.57.1, which would then never stop working
+      if (opens() && canAsk() && open.copy) askBases();                                      // so that the first word opens at once; not with an extension from before v0.57.3, which would then never stop working
       if (was) { const b = document.querySelector('#tbl tr.open [data-open]'); if (b) b.focus({ preventScroll: true }); }        // drawn anew: keep the keyboard focus
     } catch (e) {
       console.error(e);
@@ -1469,6 +1496,12 @@
       const level = e.data.settings.myLevel;                                                                // missing: before v0.23
       if (level && JSON.stringify(LombMyLevel.clean(level)) !== JSON.stringify(myLevel)) setMyLevel(level);
       if (e.data.settings.nativeLang !== LombI18n.lang) setLang(e.data.settings.nativeLang);
+    }
+    if (e.data.__lomb === 'sync') { synced = e.data.sync; showSync(); return; }
+    if (e.data.__lomb === 'syncDone') {
+      const { op, ok, kind } = e.data, say = !ok ? (kind === 'cancelled' ? '' : { scope: 'sync.scope', offline: 'sync.offline', full: 'sync.full' }[kind] || 'sync.failed') : { signOut: 'sync.signedOut', delete: 'sync.deleted', bringBack: 'sync.backDone' }[op];
+      if (say) toast(t(say));
+      return;
     }
     if (e.data.__lomb === 'languageRemoveChanged') { toast(t('d.removeChanged')); return; }
     if (e.data.__lomb === 'languageRemoveError') { toast(t('d.removeError')); return; }

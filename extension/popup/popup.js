@@ -24,6 +24,7 @@ function showTexts() {
   showAsk();
   askVideoLang();
   showTranslator();
+  showSync();
   render();
 }
 // ---------- your language ----------
@@ -199,6 +200,14 @@ optFlags.onchange = () => chrome.runtime.sendMessage({ type: 'flagAnswer', on: o
 chrome.storage.onChanged.addListener((changes, area) => { if (area === 'local' && changes.flagInbox) showFlags(); });
 showFlags();
 
+// The same words on every computer: one line that leads to Settings on My Words.
+async function showSync() {
+  const s = (await chrome.storage.local.get('sync')).sync || {};
+  $('syncSec').hidden = await chrome.runtime.sendMessage({ type: 'syncReady' }).catch(() => false) !== true;
+  $('syncLink').textContent = t(!s.on ? 'sync.popOff' : s.state === 'signin' || s.state === 'scope' ? 'sync.again' : 'sync.popOn');
+}
+$('syncLink').onclick = () => chrome.tabs.create({ url: 'https://daniel-d-wu.github.io/learn-with-subtitles/#settings' });
+
 function showPower() {
   power.classList.toggle('on', settings.enabled);
   power.setAttribute('aria-checked', String(settings.enabled));
@@ -247,10 +256,10 @@ document.getElementById('export').onclick = async () => {
   const ids = new Set(exps.map(x => x.content_id));
   const trackRecs = Object.entries(tracks).filter(([id]) => ids.has(id)).flatMap(([, v]) => v);
   // Suggested words (since v0.28.0): one line per "I know it" and "Not now" word, and one with the counts per level group.
-  const sug = await chrome.storage.local.get(['known', 'later', 'suggestStats']);
+  const sug = await chrome.storage.local.get(['known', 'later', 'suggestStats', 'suggestOthers']), stats = LombSuggest.withOthers(sug.suggestStats, sug.suggestOthers);
   const answers = [...Object.values(sug.known || {}).map(k => Object.assign({ rec: 'known' }, k)),
     ...Object.entries(sug.later || {}).map(([key, v]) => Object.assign({ rec: 'later', lang: key.split('|')[0], word: key.slice(key.indexOf('|') + 1) }, v)),
-    ...(sug.suggestStats ? [{ rec: 'suggest_stats', counts: LombSuggest.counts(sug.suggestStats) }] : [])];
+    ...(stats ? [{ rec: 'suggest_stats', counts: LombSuggest.counts(stats) }] : [])];
   const lines = [...exps, ...trackRecs, ...lookups, ...saved, ...answers, ...reports].map(r => JSON.stringify(r)).join('\n') + '\n';
   const dates = [...exps.map(x => x.watched_on), ...saved.map(x => x.saved_on), ...(exps.length || saved.length ? [] : reports.map(r => r.at.slice(0, 10)))].sort();
   const a = document.createElement('a');
@@ -262,7 +271,10 @@ document.getElementById('export').onclick = async () => {
 };
 
 document.getElementById('clear').onclick = async () => {
-  if (!confirm(t('pop.clearAsk'))) return;
+  // Only on this computer: it signs out first, or the other computers would lose everything too.
+  const { sync } = await chrome.storage.local.get('sync');
+  if (!confirm(t('pop.clearAsk') + (sync && sync.on ? '\n\n' + t('sync.clearToo') : ''))) return;
+  if (sync && sync.on && !((await chrome.runtime.sendMessage({ type: 'sync', op: 'signOut' })) || {}).ok) return;
   const all = await chrome.storage.local.get(null);
   await chrome.storage.local.remove(Object.keys(all).filter(k => k.startsWith('x:') || k.startsWith('l:')));
   render();

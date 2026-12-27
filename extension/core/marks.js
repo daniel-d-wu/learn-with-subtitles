@@ -196,7 +196,7 @@
       pairs = pairs || await dict.pairsOf(lang, text, continues);
       return g.LombPreps.find(lang, text, continues, { dict, pairs, cases: lang === 'de' ? await germanCases(text, t, near, new Set(pairs.flatMap(p => p.at))) : [] });
     }
-    // only = 'verbs': just p, for an opened word on My Words, which needs it for thousands of lines (since v0.57.1).
+    // only = 'verbs': just p, for an opened word on My Words, which needs it for thousands of lines (since v0.57.3).
     async function line(lang, text, continues, only) {
       if (only === 'verbs') return { g: [], v: [], p: (await dict.pairsOf(lang, text, continues)).map(p => ({ base: p.base, at: p.at })) };
       const t = g.LombHeard.tokens(text), at = [...text.matchAll(g.LombHeard.WORD_RE)];

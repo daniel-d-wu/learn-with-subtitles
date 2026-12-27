@@ -1,6 +1,7 @@
 // Runs only on the dashboard page (GitHub Pages; its source is dashboard/ at the repo root). Hands the page the records kept in
 // chrome.storage so it can show them, and lets the page delete (and undo deleting) a saved word or phrase.
-// The page sends nothing anywhere: it runs in this browser and has no server.
+// The page sends nothing anywhere: it runs in this browser and has no server. Signing in with Google, for the same words on every
+// computer (since v0.57.2), is done by the background worker (core/sync_service.js); the buttons in Settings only reach it from here.
 // It also passes on the user's language (settings.nativeLang) and the user's level per language (settings.myLevel), and stores them when
 // they are changed on the page, and the color theme (settings.colorTheme), which only decides how "Show" starts there. core/i18n.js, saved.js, colors.js and my_level.js are loaded first.
 // Suggested words (since v0.28.0): the answers kept for them (known, later, suggestStats; core/suggest.js, loaded first with
@@ -29,7 +30,7 @@
       chrome.runtime.sendMessage({ type: 'fillGenders' }, () => void chrome.runtime.lastError);
     }
     const records = Object.entries(all).filter(([k]) => KEEP.some(p => k.startsWith(p))).map(([, v]) => v);
-    const suggest = { known: all.known || {}, later: all.later || {}, cleared: all.sugCleared || {}, canClear: true, stats: all.suggestStats || null };
+    const suggest = { known: all.known || {}, later: all.later || {}, cleared: all.sugCleared || {}, canClear: true, stats: LombSuggest.withOthers(all.suggestStats, all.suggestOthers) };
     const reports = { map: all.reports || {} };
     post({ __lomb: 'data', copy, records, canEdit: true, canRemoveLanguage: true, canAnswer: true, canReport: true, hasExam: true, reports, suggest, settings: shared(all.settings), translator: translatorOf(all.mt, native) });
   }
@@ -92,8 +93,8 @@
         const preview = LombLanguageData.plan(all, lang);
         if (!preview.views && !preview.saves) return;
         LombI18n.setLang(LombI18n.nativeOf(all.settings, navigator.language));
-        const label = LombI18n.langName(lang) + ' (' + lang + ')';
-        if (!confirm(LombI18n.t('d.removeAsk', { lang: label, views: preview.views, saves: preview.saves }))) return;
+        const label = LombI18n.langName(lang) + ' (' + lang + ')', everywhere = all.sync && all.sync.on ? '\n\n' + LombI18n.t('sync.removeAll') : '';
+        if (!confirm(LombI18n.t('d.removeAsk', { lang: label, views: preview.views, saves: preview.saves }) + everywhere)) return;
         // Re-read after confirmation so another tab's changes aren't rolled back.
         const fresh = LombLanguageData.plan(await chrome.storage.local.get(null), lang);
         const confirmed = new Set(preview.remove);
@@ -114,6 +115,28 @@
         await send();
       }
     });
+  });
+
+  // ---------- the same words on every computer ----------
+  // What Settings shows: { on, email, state, last, busy, copies: [ms] }. No answer: this Lomb can't do it, and the page shows nothing.
+  async function sendSync() {
+    const r = await ask({ type: 'sync', op: 'copies' }, 5000);
+    if (!r || !r.ok) return;
+    const { on, email, state, last, busy } = (await chrome.storage.local.get('sync')).sync || {};
+    post({ __lomb: 'sync', sync: { on: !!on, email: on ? email : '', state, last, busy, copies: r.r } });
+  }
+  // Like removing a language: only a real click on the page's own button, never a message.
+  document.addEventListener('click', async e => {
+    const button = e.isTrusted && window === window.top && e.target.closest && e.target.closest('#syncRow button[data-sync]'), op = button && button.dataset.sync;
+    if (!op || button.disabled || !['signIn', 'now', 'signOut', 'delete', 'bringBack'].includes(op)) return;
+    const { settings } = await chrome.storage.local.get('settings');
+    LombI18n.setLang(LombI18n.nativeOf(settings, navigator.language));
+    if (op === 'delete' && !confirm(LombI18n.t('sync.deleteAsk')) || op === 'bringBack' && !confirm(LombI18n.t('sync.backAsk'))) return;
+    button.disabled = true;
+    const r = await ask({ type: 'sync', op, at: Number(button.dataset.at) || 0 }, 10 * 60e3);
+    button.disabled = false;
+    post({ __lomb: 'syncDone', op, ok: !!(r && r.ok), kind: r ? r.kind : 'error' });
+    sendSync();
   });
 
   // ---------- Suggested words ----------
@@ -150,7 +173,7 @@
   // What "Show" marks in the sentences on the page (since v0.46.0): genders and verbs in pieces, from the background worker (core/marks.js).
   // lines: [{ t: text, c: goes on }] -> { __lomb: 'marks', lang, lines: [text], marks: [{ g, v, p } or null] }
   // verbs: only p, the verbs in pieces, for a word that opens: much faster, and the answer says so too.
-  // No answer from the background worker: { __lomb: 'askFailed', what, lang }, never an empty answer (since v0.57.1).
+  // No answer from the background worker: { __lomb: 'askFailed', what, lang }, never an empty answer (since v0.57.3).
   async function marks(lang, lines, verbs) {
     if (!LombMyLevel.canLearn(lang) || !Array.isArray(lines)) return;
     const todo = lines.filter(l => l && typeof l.t === 'string' && l.t.length <= 600).slice(0, 5000);
@@ -333,7 +356,7 @@
     else if (m.__lomb === 'restore') restore(m.entries);
     else if (m.__lomb === 'setLang') setLang(m.lang);
     else if (m.__lomb === 'marks') marks(m.lang, m.lines, m.verbs === true);
-    else if (m.__lomb === 'bases' && !m.bases) bases(m.lang, m.words);        // with bases it is our own answer: until v0.57.1 it was answered again, without end
+    else if (m.__lomb === 'bases' && !m.bases) bases(m.lang, m.words);        // with bases it is our own answer: until v0.57.3 it was answered again, without end
     else if (m.__lomb === 'patterns') patterns(m.lang, m.tracks);
     else if (m.__lomb === 'setLevel') setLevel(m.lang, m.level);
     else if (m.__lomb === 'meanings') meanings(m.lang, m.words);
@@ -346,10 +369,13 @@
   // Keep the page in step with changes (a delete here, or a save in a YouTube tab).
   let t = 0;
   chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && changes.sync) sendSync();
     if (area === 'local' && changes.settings) post({ __lomb: 'settings', settings: shared(changes.settings.newValue) });
     if (area !== 'local' || !Object.keys(changes).some(k => (k.startsWith('x:') && !changes[k].newValue) || k.startsWith('s:') || ['mt', 'known', 'later', 'sugCleared', 'reports'].includes(k))) return;
     clearTimeout(t);
     t = setTimeout(send, 150);
   });
   send();
+  ask({ type: 'sync', op: 'open' }, 5000);          // signed in: the page is about to show the words, so look for changes now
+  sendSync();
 })();

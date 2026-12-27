@@ -20,6 +20,8 @@ desktop.ini
 ops/
 CLAUDE.md
 .claude/
+# Lomb's ID at Google (extension/core/google.js): kept on the owner's computers for now
+google_id.js
 # Exam tags: derived from word lists we may not publish. Local only (ops/pm/specs/lomb-tiers-and-exam-tag.md)
 exam_tags_*.json
 

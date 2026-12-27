@@ -1,4 +1,4 @@
-// An opened word on My Words never waits forever (since v0.57.1): Lomb restarted before the answer, no answer at all, and very long "words".
+// An opened word on My Words never waits forever (since v0.57.3): Lomb restarted before the answer, no answer at all, and very long "words".
 // German and Spanish, made-up sentences.
 import { sleep } from "./chrome.js";
 const HOME = "https://daniel-d-wu.github.io/learn-with-subtitles/";
@@ -24,7 +24,7 @@ export default async function openAgain({ tab, check, until, setSettings, pop, f
   await setSettings(pop, { nativeLang: "en", myLevel: { de: "1", es: "1" }, askLevel: false });
   const row = (word) => `[...document.querySelectorAll('#tbl tr.opens')].find(r=>r.querySelector('td.w').firstChild.textContent.replace(/^(der|die|das|el|la) /,'')==='${word}')`;
   const click = (d, word) => d.ev(`(${row(word)}).querySelector('td.date').click()`);
-  const FORMS = "[...document.querySelectorAll('.fam-heard li b')].map(b=>b.textContent.replace('★ ','')).sort().join()";
+  const FORMS = "[...new Set([...document.querySelectorAll('.fam li b')].map(b=>b.textContent.replace('★ ','').trim()))].sort().join()";
   const FAM = "document.querySelector('.fam')?.textContent||''";
   const is = async (d, what, js, want, ms) => check(`${what}: wanted "${want}", got "${await d.ev(js)}"`, await until(d, `(${js})===${JSON.stringify(want)}`, ms));
   // The page's questions of a kind in `lost` never arrive. The wait for an answer is shortened from 20 seconds to 0.7.
@@ -48,7 +48,7 @@ export default async function openAgain({ tab, check, until, setSettings, pop, f
   const close = (d) => c.send("Target.closeTarget", { targetId: d.targetId });
   const W = {
     de: { noun: "Tisch", nouns: "Tisch,Tische", verb: "rufst", verbs: "rufst" },
-    es: { noun: "mesa", nouns: "mesa,mesas", verb: "acuerdo", verbs: "me acuerdo,te acuerdas" },
+    es: { noun: "mesa", nouns: "mesa,mesas", verb: "acuerdo", verbs: "acuerdo,me acuerdo,te acuerdas" },
   };
   for (const lang of ["de", "es"]) {
     const w = W[lang];

@@ -51,6 +51,9 @@
       const map = all.suggestStats?.[key], next = without(map, k => base(k) === lang);
       if (next !== map) (update.suggestStats ??= { ...all.suggestStats })[key] = next;
     }
+    // The counts of the user's other computers (core/sync_join.js).
+    const others = all.suggestOthers, left = others && Object.fromEntries(Object.entries(others).map(([dev, m]) => [dev, without(m, k => base(k) === lang)]));
+    if (others && Object.keys(others).some(dev => left[dev] !== others[dev])) update.suggestOthers = left;
     const levels = all.settings?.myLevel, myLevel = without(levels, k => base(k) === lang);
     if (myLevel !== levels) update.settings = { ...all.settings, myLevel };
     return { remove, update, views, saves };

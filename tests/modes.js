@@ -22,6 +22,11 @@ export default async function modes(
     "Standard by default: " + await popRadio(pop),
     (await popRadio(pop)).includes('"standard*"'),
   );
+  // The released extension has no core/google_id.js: the worker runs, and signing in is not offered.
+  check(
+    "No Google ID: no line about other computers",
+    await pop.ev("chrome.runtime.sendMessage({type:'syncReady'}).then(r=>r===false&&document.getElementById('syncSec').hidden)"),
+  );
   await until(pop, '!document.getElementById("askHunt").hidden', 3000);
   await pop.ev('document.getElementById("askHuntYes").click()');
   await until(pop, 'document.getElementById("askHunt").hidden', 3000);

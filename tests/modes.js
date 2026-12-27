@@ -197,7 +197,7 @@ export default async function modes(
     );
     check(
       lang + " suggestions exclude Hunt: " + vids,
-      vids.join() === lang + "standard," + id,
+      vids.join() === lang + "standard",
     );
     const card = ".sug-card[data-word=" + word + "]:not(.gone)";
     for (const answer of ["known", "later", "save"]) {
@@ -213,7 +213,7 @@ export default async function modes(
       await d.ev("document.querySelector('#toast-undo').click()");
       check(
         answer + " Undo",
-        await until(d, "document.querySelectorAll('" + card + "').length===2"),
+        await until(d, "document.querySelectorAll('" + card + "').length===1"),
       );
       await sleep(500);
     }

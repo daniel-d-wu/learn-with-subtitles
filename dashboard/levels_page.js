@@ -1,14 +1,15 @@
 // The page "How word levels work" of the dashboard (index.html#levels), in the user's language.
 // The names of the levels come from core/i18n.js (freq.*, tier.*), so they are the same here as on the words. The long texts are only here:
 // the extension does not need them. tools/test_levels_page.js checks the numbers against tools/level_bands.js.
-//   LombLevelsPage.html({ learning, mine, exam })   learning: "de" | "es", whose coverage is shown; mine: the user's level "1" … "5" or null;
+//   LombLevelsPage.html({ learning, mine, yours, exam })   learning: "de" | "es", whose coverage is shown; mine: the user's level "1", "2.1" … "5.3" or null;
+//                                                   yours: HTML of "Your level … Change", at the top right;
 //                                                   exam: true = this user has the exam labels (a private file, see core/exam.js), else they are not mentioned
 (function (g) {
   'use strict';
   const { t, num, langName } = g.LombI18n;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  // The last rank of each level, and the share of all words heard that the levels up to it cover, in percent.
-  const TOP = [1000, 2000, 4000, 8000, 18500];
+  // The last rank of each sub-level (Level 1 has none), and the share of all words heard that the words up to the end of a level cover, in percent.
+  const TOP = { 1: 1000, 2.1: 1500, 2.2: 2000, 3.1: 2800, 3.2: 4000, 4.1: 5700, 4.2: 8000, 5.1: 10200, 5.2: 13200, 5.3: 18500 };
   const COVERAGE = { de: [81, 87, 92, 96, 99], es: [83, 89, 94, 98, 99.7] };
 
   const m = w => `<b class="lomb-c-m">${w}</b>`, f = w => `<b class="lomb-c-f">${w}</b>`, n = w => `<b class="lomb-c-n">${w}</b>`;
@@ -22,13 +23,13 @@
       'Lomb ordnet Wörter danach, wie oft sie benutzt werden. Je häufiger ein Wort ist, desto niedriger ist seine Stufe und desto eher lohnt es sich, es zu lernen.',
       'Lomb ordena las palabras según la frecuencia con que se usan. Cuanto más común es una palabra, más bajo es su nivel y antes vale la pena aprenderla.'],
     five: ['The five levels', 'Die fünf Stufen', 'Los cinco niveles'],
-    fiveSub: ['Pick the one that sounds most like you.', 'Wähle die Stufe, die am besten zu dir passt.', 'Elige el que mejor te describa.'],
-    top: ['Top {n} words', 'Die {n} häufigsten Wörter', 'Las {n} palabras más comunes'],
+    fiveSub: ['Five levels by how common a word is. Levels 2 to 5 have sub-levels.', 'Fünf Stufen danach, wie häufig ein Wort ist. Die Stufen 2 bis 5 haben Teilstufen.', 'Cinco niveles según lo común que es una palabra. Los niveles 2 a 5 tienen subniveles.'],
+    range: ['{from} to {to}', '{from} bis {to}', '{from} a {to}'],
     yours: ['Your level', 'Deine Stufe', 'Tu nivel'],
     coverage: ['Coverage', 'Abdeckung', 'Cobertura'],
-    upTo: ['Words up to here', 'Wörter bis hier', 'Palabras hasta aquí'],
-    rareTop: ['Everything else', 'Alles andere', 'Todo lo demás'],
-    rareSub: ['Even native speakers may not know these', 'Auch Muttersprachler kennen sie vielleicht nicht', 'Puede que ni los hablantes nativos las conozcan'],
+    sub: ['Sub-level', 'Teilstufe', 'Subnivel'],
+    byHow: ['Words by how common they are', 'Wörter nach Häufigkeit', 'Palabras por frecuencia'],
+    rare: ['Less common words are “{name}”. Lomb never suggests them: even native speakers may not know them.', 'Seltenere Wörter heißen „{name}“. Lomb schlägt sie nie vor: Auch Muttersprachler kennen sie vielleicht nicht.', 'Las palabras menos comunes son «{name}». Lomb nunca las sugiere: puede que ni los hablantes nativos las conozcan.'],
     covNote: ['<b>What is coverage?</b> If you know every word up to that level, you know about this share of the words you hear. It can be a little different from video to video.',
       '<b>Was heißt Abdeckung?</b> Wenn du alle Wörter bis zu dieser Stufe kennst, kennst du etwa diesen Anteil der Wörter, die du hörst. Von Video zu Video kann er etwas anders sein.',
       '<b>¿Qué es la cobertura?</b> Si conoces todas las palabras hasta ese nivel, conoces más o menos esta parte de las palabras que oyes. Puede variar un poco de un vídeo a otro.'],
@@ -62,22 +63,20 @@
   const x = (key, vars = {}) => TEXTS[key][Math.max(0, CODES.indexOf(g.LombI18n.lang))].replace(/\{(\w+)\}/g, (_, k) => vars[k]);
   const percent = p => new Intl.NumberFormat(LOCALE[g.LombI18n.lang] || 'en-US', { style: 'percent', maximumFractionDigits: 1 }).format(p / 100);
 
-  function html({ learning, mine, exam } = {}) {
-    const lang = Object.hasOwn(COVERAGE, learning) ? learning : 'de';
-    const row = (top, i) => {
-      const level = String(i + 1), share = COVERAGE[lang][i];
-      return `<li${mine === level ? ' class="mine"' : ''}><span class="lad-n">${level}</span>
-        <div class="lad-name"><b>${esc(t('freq.' + level))}</b>${mine === level ? `<span class="lad-you">${x('yours')}</span>` : ''}<small>${esc(t('tier.' + level))}</small></div>
-        <span class="lad-top">${x('top', { n: num(top) })}</span>
-        <div class="lad-cov" data-label="${x('coverage')}"><span class="meter" aria-hidden="true"><i style="width:${share}%"></i></span><b>${percent(share)}</b></div></li>`;
+  function html({ learning, mine, yours, exam } = {}) {
+    const lang = Object.hasOwn(COVERAGE, learning) ? learning : 'de', steps = Object.keys(TOP).sort();
+    const row = (step, i) => {
+      const level = step[0], first = !i || steps[i - 1][0] !== level, share = COVERAGE[lang][level - 1], you = mine === step;
+      return `<tr class="${first ? 'first' : ''}${you ? ' mine' : ''}"><th scope="row">${first ? `<b>${level} ${esc(t('freq.' + level))}</b><small>${esc(t('tier.' + level))}</small>` : ''}</th>
+        <td class="lad-sub"><b>${step}</b></td><td>${x('range', { from: num(i ? TOP[steps[i - 1]] + 1 : 1), to: num(TOP[step]) })}${you ? ` <span class="lad-you">${x('yours')}</span>` : ''}</td>${first ? `
+        <td class="lad-cov" rowspan="${steps.filter(s => s[0] === level).length}"><span class="meter" aria-hidden="true"><i style="width:${share}%"></i></span><b>${percent(share)}</b></td>` : ''}</tr>`;
     };
     const card = i => `<div class="panel"><h3>${x('c' + i)}</h3><p>${x('c' + i + 't', { 1: esc(t('freq.1')), 2: esc(t('freq.2')) })}</p></div>`;
-    return `<div class="lead"><h1>${esc(t('d.howLevels'))}</h1><p>${x('lead')}</p></div>
+    return `<div class="lead">${yours ? `<p class="your-level">${yours}</p>` : ''}<h1>${esc(t('d.howLevels'))}</h1><p>${x('lead')}</p></div>
       <section class="panel"><div class="panel-top"><div><h2>${x('five')}</h2><p>${x('fiveSub')}</p></div>
         <div class="seg" role="group" aria-label="${x('coverage')}">${Object.keys(COVERAGE).map(l => `<button type="button" data-cov="${l}" aria-pressed="${l === lang}">${esc(langName(l))}</button>`).join('')}</div></div>
-        <div class="lad-head" aria-hidden="true"><span></span><span>${esc(t('d.cLevel'))}</span><span>${x('upTo')}</span><span>${x('coverage')}</span></div>
-        <ol class="ladder">${TOP.map(row).join('')}<li class="rare"><span class="lad-n">–</span>
-          <div class="lad-name"><b>${esc(t('lv.rare'))}</b><small>${x('rareSub')}</small></div><span class="lad-top">${x('rareTop')}</span><div class="lad-cov"></div></li></ol>
+        <table class="ladder"><thead><tr><th>${esc(t('d.cLevel'))}</th><th>${x('sub')}</th><th>${x('byHow')}</th><th>${x('coverage')}</th></tr></thead><tbody>${steps.map(row).join('')}</tbody></table>
+        <p class="lad-rare">${x('rare', { name: esc(t('lv.rare')) })}</p>
         <p class="lad-note">${x('covNote')}</p></section>
       <h2 class="sect">${x('good')}</h2><div class="good">${[1, 2, 3, 4, 5, 6].map(card).join('')}</div>
       ${exam ? `<section class="panel exam-info"><h2>${x('exam')}</h2><p>${x('examT')} <span class="tag exam">${esc(t('lv.exam', { level: 'A1' }))}</span></p><p class="fine">${x('examNot')}</p></section>` : ''}

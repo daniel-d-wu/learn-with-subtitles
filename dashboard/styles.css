@@ -168,23 +168,33 @@ th.act, td.act { width: 1%; padding-left: 4px; padding-right: 8px; text-align: c
 .seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
 .seg button { border: 0; border-radius: 7px; padding: 5px 14px; background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
 .seg button[aria-pressed=true] { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
-.ladder { list-style: none; margin: 0; padding: 0; }
-.ladder li, .lad-head { display: grid; grid-template-columns: 32px minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: 4px 16px; padding: 14px 12px; margin: 0 -12px; border-top: 1px solid var(--line); }
-.lad-head.lad-head { padding-block: 0 8px; border: 0; font-size: 12px; font-weight: 600; color: var(--muted); }
-.ladder li.mine { background: var(--accent-soft); border-radius: 10px; border-color: transparent; } .ladder li.mine + li { border-color: transparent; }
-.lad-n { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--accent-soft); color: var(--ink); font-weight: 700; font-size: 14px; }
-.mine .lad-n { background: var(--card); }
-.lad-name b { font-size: 16px; } .lad-name small { display: block; font-size: 13px; color: var(--muted); }
+.ladder { width: 100%; border-collapse: collapse; } .ladder th, .ladder td { padding: 10px 12px; text-align: left; vertical-align: middle; position: static; background: none; color: inherit; font-size: inherit; font-weight: 400; white-space: normal; border: 0; } .ladder tr.first > * { border-top: 1px solid var(--line); }
+.ladder thead th { font-size: 12px; font-weight: 600; color: var(--muted); padding-block: 0 8px; }
+.ladder tr.mine > :not(.lad-cov) { background: var(--accent-soft); }
+.ladder th b { font-size: 16px; } .ladder th small { display: block; font-size: 13px; color: var(--muted); } .lad-sub, .ladder td { font-variant-numeric: tabular-nums; }
 .lad-you { margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--card); border: 1px solid var(--accent); font-size: 11px; font-weight: 600; white-space: nowrap; }
-.lad-top { font-size: 14px; color: var(--muted); }
-.lad-cov { display: flex; align-items: center; gap: 12px; } .lad-cov b { min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; }
+.ladder .lad-cov { width: 26%; } .lad-cov .meter { display: inline-block; vertical-align: middle; width: calc(100% - 64px); margin-right: 8px; } .panel .lad-rare { margin-top: 12px; font-size: 13px; }
+/* "Your level 3.1 Conversational · Change", at the top right of Suggested words and How word levels work */
+.page-head .your-level, .lead .your-level { float: right; margin: 0 0 8px 16px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font-size: 13px; } .your-level b { margin: 0 4px; } .your-level a { color: var(--accent-text); text-decoration: none; } .your-level a:hover { text-decoration: underline; }
+/* Settings: the level */
+.levels { margin: 0 0 24px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; } .levels h2 { margin: 0; padding: 14px 16px; font-size: 14px; }
+.lvl { border-top: 1px solid var(--line); } .lvl.on { background: var(--accent-soft); } .lvl label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 16px; cursor: pointer; } .lvl input { margin: 0; accent-color: var(--accent); }
+.lvl label b { flex: 1; font-weight: 400; } .lvl.on label b { font-weight: 600; } .lvl label span { color: var(--muted); text-align: right; } .lvl.on label span { color: var(--ink); }
+.lvl-in { padding: 0 16px 14px 39px; } .lvl-in p, .lvl-est p { margin: 0; color: var(--muted); font-size: 13px; } .lvl-steps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin: 0 0 10px; }
+.lvl-steps button { padding: 8px 12px; min-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer; } .lvl-steps button b, .lvl-steps button small { display: block; } .lvl-steps button small { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; } .lvl-steps button:hover { border-color: var(--accent); } .lvl-steps button[aria-pressed=true] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.lvl-est { padding: 12px 16px; border-top: 1px solid var(--line); } .lvl-est .linkbtn { color: var(--accent-text); text-decoration: none; } .lvl-est .linkbtn:hover { text-decoration: underline; }
+.sug-heard { color: var(--muted); font-size: 12px; }
 .meter { flex: 1; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; } .meter i { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
-.rare .lad-n { background: var(--line); }
 .panel .lad-note { margin-top: 12px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; } .lad-note b, .fine b { color: var(--ink); }
 #pageLevels .sect { margin: 36px 0 12px; font-size: 18px; }
 .good { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; } .good .panel { padding: 16px 18px; font-size: 14px; }
 .exam-info { margin-top: 36px; } .exam-info p { max-width: 860px; } .exam-info .fine { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; }
 #pageLevels .note { margin-top: 28px; }
+/* The table of the levels goes by the width of its card, not of the window: next to the sidebar the card is narrow in a wide window too. */
+#pageLevels > .panel { container-type: inline-size; }
+@container (max-width: 600px) {
+  .ladder { font-size: 13px; table-layout: fixed; } .ladder th, .ladder td { padding: 10px 3px; } .ladder thead th { font-size: 10px; } .ladder thead th:nth-child(1) { width: 38%; } .ladder thead th:nth-child(2) { width: 16%; } .ladder thead th:nth-child(4) { width: 22%; } .ladder th b { font-size: 13px; } .ladder .lad-cov { width: auto; } .lad-you { display: table; margin: 2px 0 0; padding: 1px 6px; white-space: normal; } .lad-cov .meter { display: none; } .ladder th b, .ladder th small, .ladder thead th { hyphens: auto; overflow-wrap: anywhere; }
+}
 @media (max-width: 700px) {
   .find { width: 100%; } .find input[type=search] { flex: 1 1 140px; } .filter { position: static; max-width: 100%; } .filter-menu { width: 100%; } .find .btn, .find input[type=search], .f-field, .f-values label { min-height: 44px; }
   main { padding: 16px 16px 96px; } .page-head, .lead h1 { padding-right: 52px; } .page-head { margin-bottom: 14px; }
@@ -197,7 +207,6 @@ th.act, td.act { width: 1%; padding-left: 4px; padding-right: 8px; text-align: c
   .example-bar p { padding: 10px 16px; } .example-bar a { margin: 0 12px 0 0; }
   th, td { padding: 8px; } td.ex { min-width: 260px; } td.w { padding-left: 12px; } .fam li { grid-template-columns: 1fr; } .fam-n, .fam-ex { grid-column: 1; grid-row: auto; } tr.fam > td > div { width: calc(100vw - 72px); }      /* else the line, off to the right, makes every row tall */
   .panel { padding: 16px; }
-  .lad-head.lad-head { display: none; } .lad-cov::before { content: attr(data-label); font-size: 13px; color: var(--muted); }
+  .page-head .your-level, .lead .your-level { float: none; width: fit-content; margin: 0 52px 10px 0; } .lvl-in { padding-left: 16px; }
   #pageStats .tiles { grid-template-columns: repeat(2, 1fr); }
-  .ladder li { grid-template-columns: 32px minmax(0, 1fr); } .lad-top, .lad-cov { grid-column: 2; } .rare .lad-cov { display: none; }
 }

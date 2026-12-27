@@ -9,6 +9,10 @@
 (function (g) {
   'use strict';
   const ENTRIES = [
+    { id: 'sub-levels', since: '0.59.0', langs: ['de', 'es'], text: {
+      en: 'My Words now suggests at most 10 words per video: the ones you hear most, near your level.',
+      de: 'Meine Wörter schlägt jetzt höchstens 10 Wörter pro Video vor: die, die du am häufigsten hörst.',
+      es: 'Mis palabras sugiere ahora como máximo 10 palabras por vídeo: las que más oyes, cercanas a tu nivel.' } },
     { id: 'two-modes', since: '0.58.0', langs: ['de', 'es'], text: {
       en: 'Standard mode is gone. For plain subtitles, switch all hunters off: click “Hunt mode” here.',
       de: 'Der Standardmodus ist weg. Für Untertitel ohne Markierungen: Klicke hier auf „Jagdmodus“ und schalte alles aus.',

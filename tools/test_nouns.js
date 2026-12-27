@@ -27,7 +27,7 @@ check('tokens: a line in capitals says nothing', t('ER HAT DIE TAT').every(x => 
 // Suggested words: the noun and the verb are two words
 const line = 'Er hat die Sucht und sucht Hilfe', sug = level => globalThis.LombSuggest.forVideos({ exps: [{ rec: 'exposure', exp_id: 'x', content_id: 'youtube:v', vid: 'v', lang: 'de', audio_lang: 'de', t_start: '2026-12-22T10:00:00Z', t_end: '2026-12-22T10:01:00Z', track_kind: 'asr', heard_rule: 2, plays: [[0, 9, 1]], ranges: [[0, 9]], mode: 'chill' }],
   tracks: { 'youtube:v': [{ rec: 'track', content_id: 'youtube:v', lang: 'de', kind: 'asr', cues: [[1, 5, line]] }] }, listFor: () => L, levelFor: () => level, saved: [], known: {}, later: {}, now: Date.parse('2026-12-22T12:00:00Z') });
-const words = sug('5').flatMap(v => v.words.map(w => w.word));
+const words = sug('5.1').flatMap(v => v.words.map(w => w.word));
 check('Suggested words: die Sucht, not suchen', words.includes('Sucht') && !words.includes('suchen'), words);
 console.log(`${ok} ok, ${bad} failed`);
 if (bad) Deno.exit(1);

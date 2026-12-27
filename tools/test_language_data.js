@@ -86,11 +86,11 @@ for (const invalid of [null, "", "*", "de-DE", "__proto__", "constructor"]) {
 }
 for (const lang of ["en", "de", "es"]) {
   LombI18n.setLang(lang);
-  const options = LombMyLevel.optionsHtml("de", true);
+  const options = LombMyLevel.optionsHtml("de");
   for (const n of LombMyLevel.LEVELS) {
     const label = LombI18n.t("freq." + n);
     assert.ok(
-      options.includes(n + " · " + LombI18n.t("tier." + n) + " — " + label),
+      options.includes(n + " " + label + " · " + LombI18n.t("tier." + n)),
     );
     assert.ok(
       LombLevels.badge({ group: n + ".1", band: n, source: "rank" }, null, true)

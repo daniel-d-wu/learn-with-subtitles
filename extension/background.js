@@ -368,7 +368,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
   // Hunt mode: the marks of some lines of a video (core/marks.js), [{ t: text, c: goes on in the next line }], and base words for ★.
   if (msg && msg.type === 'marks' && LEVEL_LANGS.has(msg.lang) && Array.isArray(msg.lines) && msg.lines.length <= 100) {
-    const line = l => l && typeof l.t === 'string' && l.t.length <= 2000 ? marks.line(msg.lang, l.t, l.c === true) : null;
+    const line = l => l && typeof l.t === 'string' && l.t.length <= 2000 ? marks.line(msg.lang, l.t, l.c === true, msg.verbs === true ? 'verbs' : undefined) : null;
     Promise.all(msg.lines.map(line)).then(lines => sendResponse({ lines })).catch(() => sendResponse({}));
     return true;
   }

@@ -39,7 +39,8 @@ export default async function wordOpens(
   ]);
   await pop.ev(`chrome.storage.local.set(${JSON.stringify(store)})`);
   await setSettings(pop, { nativeLang: "en", myLevel: { de: "1", es: "1" }, askLevel: false });
-  const before = await pop.ev("chrome.storage.local.get(null).then(x=>JSON.stringify(Object.entries(x).filter(([k])=>/^[stx]:/.test(k)).sort()))");
+  // Not meanings: when the user switches the language, the background adds the meaning in it to the saved words.
+  const before = await pop.ev("chrome.storage.local.get(null).then(x=>JSON.stringify(Object.entries(x).filter(([k])=>/^[stx]:/.test(k)).map(([k,{meanings,...v}])=>[k,v]).sort()))");
 
   const d = await tab(HOME);
   focus(d);
@@ -147,7 +148,7 @@ export default async function wordOpens(
   await c.send("Emulation.setDeviceMetricsOverride", { width: 375, height: 800, deviceScaleFactor: 1, mobile: true }, d.sessionId);
   await sleep(300);
   check("phone: the open word fits the screen", await d.ev("(()=>{const r=document.querySelector('.fam > td > div').getBoundingClientRect();return r.left>=0&&r.right<=376})()"));
-  const after = await pop.ev("chrome.storage.local.get(null).then(x=>JSON.stringify(Object.entries(x).filter(([k])=>/^[stx]:/.test(k)).sort()))");
+  const after = await pop.ev("chrome.storage.local.get(null).then(x=>JSON.stringify(Object.entries(x).filter(([k])=>/^[stx]:/.test(k)).map(([k,{meanings,...v}])=>[k,v]).sort()))");
   check("saved words, viewings and subtitles are untouched", before === after);
 
   const x = await tab(HOME + "?example");

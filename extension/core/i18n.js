@@ -79,6 +79,7 @@
     'pat.wait': ['Looking through your videos: {done} of {total}', 'Deine Videos werden durchsucht: {done} von {total}', 'Buscando en tus vídeos: {done} de {total}'],
     // My Words: a word opens (since v0.47.0)
     'open.show': ['Show all forms of “{text}”', 'Alle Formen von „{text}“ zeigen', 'Ver todas las formas de «{text}»'],
+    'open.failed': ['Lomb got no answer for this word.', 'Lomb hat für dieses Wort keine Antwort bekommen.', 'Lomb no recibió respuesta para esta palabra.'],
     'open.wait': ['Looking through your lines…', 'Deine Zeilen werden durchsucht …', 'Buscando en tus líneas…'],
     'open.none': ['Not heard yet in a video you watched.', 'Noch in keinem deiner Videos gehört.', 'Aún no la has oído en tus vídeos.'],
     'open.plural': ['Plural: {forms}', 'Plural: {forms}', 'Plural: {forms}'],

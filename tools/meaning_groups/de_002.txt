@@ -1,0 +1,100 @@
+ab:1#off, detached#
+tag:0#day|+daytime#planetary rotation period, jazz ending
+denn:1#then, so (in a question)|+unless (es sei denn)#thus, after that (northern Germany)
+etwas:1#a little, a bit, somewhat#
+etwas:3#something, thing|special quality, certain something#
+weit:0#far, distant|wide, spacious, vast|*loose (clothing)#
+wer:0#who|whoever, anyone who|+someone|which one#
+klein:0#small, little|young|minor, insignificant|+lowercase#
+mann:0#man|husband|+people (in a headcount)#
+seit:1#since (a starting point)|for (a length of time)#
+frau:0#woman|wife|Ms., Mrs.#
+wo:0#where|when#
+nehmen:0#to take, to grab, to hold|to take away from|+to choose, to use#
+nun:0#now|then, so|+well (starting a thought)|+soon#just recently
+mögen:0#to like|to want, would like (möchte)|+may, might|+may (expressing a wish)#
+denken:0#to think, to believe|to remember (with an)|(sich) to imagine#
+liegen:0#to lie, to be lying down|to be located|+to be due to (with an)|*to come naturally to someone#to lie down (Switzerland)
+tun:0#to do|to pretend (so tun als ob)|*to put|+(sich) to happen#
+kind:0#child, kid, offspring#young animal
+welcher:0#which, what#
+welcher:1#which one|some, any|who, which, that#
+bleiben:0#to stay, to remain|to keep doing, to continue|*to be left over#to die at a particular place
+alt:0#old, elderly, ancient|+former#
+hoch:0#high, tall|great, immense|important, high-ranking|+high-pitched#
+hoch:1#up, upward|+very, extremely|to the power of#northward
+gern:0#gladly, with pleasure, like to|a lot (with mögen)|often, easily#
+dürfen:0#to be allowed to, may|to be likely to (dürfte)#
+zwischen:0#between, among#
+gerade:1#right now|just now, a moment ago|only, barely|*exactly, precisely, of all things#
+gerade:2#straight line|straightaway|+straight punch#
+beide:0#both, the two#
+beide:1#both, the two of them#
+stellen:0#to put, to place, to position|to ask (a question), to make (a request)|to provide, to supply|+(sich) to face, to confront#
+dabei:0#with you, on hand|+there, taking part|while doing that, in the middle of|yet, even though#
+hören:0#to hear|to listen to|*to obey (with auf)#
+spielen:0#to play, to perform|*to be set (a story)#
+recht:0#right, right-hand|correct, proper|+acceptable, convenient|real, genuine#
+recht:2#right, entitlement, claim|law|+being right (Recht haben)#legal studies
+zeigen:0#to show, to display|to point at|+to demonstrate, to prove|+(sich) to become apparent, to turn out#revealing one's face online
+richtig:0#right, correct, accurate|suitable, appropriate|*real, genuine#
+erst:0#only|not until, not before|first, at first#
+halten:0#to hold, to support, to keep|to stop, to halt|+to last, to keep fresh|*to consider, to take for (with für)#
+weiter:0#on, onward (continuing)|farther, further|+also, in addition#
+weiter:1#go on!, keep going!|next!#
+stadt:0#city, town|downtown, city center#
+vielleicht:0#maybe, perhaps|+about, roughly|please (in a request)|really (expressing surprise)#
+land:0#country, nation|+countryside|state, province|land, property#
+wohl:0#probably, presumably|+well, comfortably|indeed, certainly#somewhat (northwestern Germany)
+wohl:1#well-being, welfare, good#wealth
+bringen:0#to bring, to take, to fetch|to lead, to escort|to cause, to bring about|+to get someone to do something#
+weg:0#away|gone, missing#from (Westphalia)
+weg:2#+gone, absent|unconscious, passed out|very drunk, wasted#
+weg:3#way, route, path|way, method|+distance traveled#trajectory in physics
+schön:0#beautiful, pretty, handsome|nice, pleasant, great#
+schön:1#nicely, beautifully, well|really, quite#
+bekommen:0#to get, to receive|to catch|to agree with, to sit well with (food)|+to get (as in “get paid”)#
+lang:0#long, lengthy|tall|many (as in “for years”)#
+dazu:0#to that, to it|in addition, besides|for that purpose|*about that#
+führen:0#to lead, to guide, to manage|to conduct, to hold (a discussion)|*to lead to, to result in|to carry, to sell#
+bitte:1#+please|you're welcome|here you go|pardon?, what was that?#
+gleich:0#same, equal, alike|*all the same (it doesn't matter)#
+gleich:1#in a moment, soon|+right away, immediately|at the same time, all at once|in the same way, alike#
+fragen:0#to ask, to ask about, to ask for|(sich) to wonder#
+brauchen:0#to need, to require|to need to, to have to|+to use#
+sowie:0#as well as, and|as soon as#
+haus:0#house, building, home#theater
+dafür:0#for that, for it|+in favor of it|in return, instead, to make up for it#
+während:0#while, during the time that|whereas, in contrast#
+uhr:0#o'clock|clock, watch#meter or gauge in compounds
+kurz:0#short, brief, concise#
+kurz:1#briefly, for a moment|just, shortly (before or after)|in short#
+teil:0#part, portion, share#
+teil:1#part, piece, component|thing, object|item of clothing#
+ende:0#end, finish, conclusion#
+natürlich:1#of course, obviously|naturally, by nature#
+nie:0#never, not once#
+wegen:0#because of, due to|about, regarding#
+schreiben:0#to write|to spell|+to write to, to text#writing data to storage
+heißen:0#to be called, to be named|to mean, to signify|to be said, to read (as in “the notice reads”)|+to be necessary (jetzt heißt es …)#to hoist a flag or sail
+einmal:0#once, one time|once, formerly|sometime, one day|*even (nicht einmal means “not even”)#
+schnell:1#quickly, fast|again (when trying to remember)#
+seite:0#side, face, surface|page, web page|*side (in a disagreement)#
+freund:0#friend|boyfriend#
+arbeiten:0#to work, to be employed|to work, to run, to function#to ferment
+gar:0#cooked, done#refined metal, used up (regional)
+gar:1#at all (with a negative)|even#all too (gar zu)
+klar:0#clear, obvious, easy to understand|clear, transparent, bright|+ready#
+klar:2#sure!, of course!, okay!|yeah, right! (sarcastic)#
+sprechen:0#to speak, to talk, to give a speech|to say, to pronounce|+to indicate, to suggest#
+eigentlich:0#actually, really|technically, strictly speaking|by the way (in a question)#
+stark:0#strong, powerful, intense|great, impressive, skilled|+thick, sturdy#
+bild:0#picture, photo, screenshot|+painting, sketch|+mental image, impression|+reflection#metaphor
+woche:0#week|workweek, weekdays#time after childbirth
+etwa:0#about, approximately|for example|by any chance, possibly#
+sicher:0#sure, certain|safe, secure|+confident#
+sicher:1#surely, certainly|safely, securely#
+spiel:0#game, match|play, gameplay|+performance, playing music#mechanical slack, secret dealings
+fall:0#+case, situation|fall, drop|downfall, capture#loss of innocence
+verstehen:0#to understand, to make sense of|to hear clearly, to make out|to interpret, to take to mean|+(sich) to get along#
+treffen:0#to meet, to run into|to hit, to strike|to affect, to hurt|*to make (a decision or arrangement)#

@@ -1,0 +1,100 @@
+serie:0#series, TV show|series, sequence#mathematical series, batch of securities
+rico:0#delicious, tasty|rich, wealthy|+rich in, abundant|luxurious, lavish#
+alcanzar:0#to reach, to catch up with|to achieve|to be enough|*to have time to (alcanzar a)#
+militar:1#soldier, service member#
+atención:0#attention, focus|+care, service|courtesy, favor#
+actual:0#current, present, up-to-date|+fashionable, modern#factual, actual in philosophy
+cultura:0#culture|knowledge, learning#refinement in manners
+corazón:0#heart|core (of fruit)|+center, heart of the matter|*sweetheart#hearts in cards, large breastplate
+significar:0#to mean, to stand for|+to matter, to be important#
+común:0#common, usual, ordinary|shared, joint#coarse, unrefined
+común:1#common people, community|*something in common (en común)#toilet (dated)
+voz:0#voice|word, term#sound of a natural phenomenon
+paz:0#peace, calm, quiet|+peace agreement#
+muerto:0#dead|exhausted, worn out|inactive, out of order#dull color
+muerto:1#dead person, body#dummy in bridge, mooring block, speed bump (policía muerto)
+aceptar:0#to accept, to agree to|to come to terms with#
+salud:1#cheers!|bless you!#greetings (dated)
+capital:0#key, crucial, major|capital (punishable by death)#relating to the head
+investigación:0#research, study|investigation, inquiry#
+olvidar:0#to forget, to leave behind|+to overlook, to disregard|+to get over (someone)#to make someone forget (obsolete)
+cargo:0#position, post, job|responsibility, burden|+charge (on a bill)|+accusation, criminal charge#high-ranking official
+fuente:0#source, origin|fountain, spring|serving dish, platter|*font (typeface)#
+producto:0#product, item, goods|+result, outcome|produce#product of multiplication, chemical product
+formar:0#to form, to create|to make up, to constitute|to train, to educate|*(se) to develop, to take shape#to embroider an outline
+compartir:0#to share, to split|to pool (resources)|+to have in common#
+duda:0#doubt, uncertainty, hesitation|question#
+modo:0#way, manner|+mode, setting#grammatical mood, musical mode
+condición:0#condition, requirement|state, condition|potential, aptitude|*status, standing#logical proposition
+bastante:0#enough, sufficient|quite a few, quite a bit of#
+bastante:1#quite, fairly, pretty|quite a bit, a lot|enough#
+segunda:0#second gear|+second class, second division|hidden meaning (con segundas)#
+objetivo:1#goal, aim, objective|target|+camera lens#
+consejo:0#advice, tip|council, board#
+próximo:0#next, upcoming|near, close#fellow human being
+mensaje:0#message|speech, address|+underlying idea, lesson#official communication between branches of government
+julio:0#July#joule
+responder:0#to answer, to reply|to react, to respond|to talk back|*to be responsible for (with de or por)#to echo
+anterior:0#previous, earlier, former|front, forward#
+experiencia:0#experience, expertise|experience (something lived through)#
+control:0#control, command, self-control|*check, inspection|*remote control#experimental control
+suerte:0#luck, fortune|fate|kind, sort#
+espacio:0#space, room, gap|outer space|+space (between words)|*time slot, segment#
+vos:0#you (informal)#archaic formal address
+papel:0#paper, sheet of paper|role, part|*documents, papers (papeles)#
+siglo:0#century|age, era|ages, a very long time#secular world
+traer:0#to bring|to cause, to bring about|+to carry, to have on hand|*to wear#to expect a baby, to attract like a magnet
+ciudadano:0#civic, relating to citizens|urban, relating to a city#
+ciudadano:1#citizen|city resident#
+jefe:0#boss, supervisor, manager|chief, head, leader#military field officer, heraldic chief
+libertad:0#freedom, liberty|leeway, room to choose#
+resto:0#rest, remainder|*remains, leftovers (restos)#restaurant (regional), remainder in division
+menor:0#+smaller, lesser, smallest|+younger, youngest|underage#
+menor:1#minor, underage person#kid (regional)
+arte:0#art|skill, talent#fishing gear
+edad:0#age|+stage of life|+historical period, era#geological age
+tercero:1#+third person, third one|third party|mediator#unit of angle, tithe collector, matchmaker
+apoyar:0#to support, to back|to hold up, to prop up|to rest something on|*(se) to lean on#to nurse (baby)
+representar:0#to represent, to stand for|to make up, to account for|+to play a role, to perform|+to depict, to portray#
+área:0#area, region|field, subject|+surface area#are (100 square meters)
+fondo:0#bottom|back, background|fund, funding|+core, heart of the matter#large cooking pot
+director:0#director, manager, head|+film director|principal (school)|conductor (music)#surgical probe
+técnico:1#technician, specialist|+coach, team manager#heroic wrestler, police officer (regional)
+suponer:0#to suppose, to assume, to guess|+to mean, to involve|to pose (a risk)|+to matter, to mean a lot#
+mira:0#sight (on a gun)|aim, purpose|target#shield notch, lookout in a fort
+continuar:0#to continue, to carry on|+to remain, to stay#to pick up from a previous point
+dado:0#die, dice|*cube (of food)#wrench socket, machine support, flag marking, column base
+mayo:0#May#maypole, traditional bouquet, Mayo language
+puerta:0#door, doorway|gate|+goal (sports)#
+evitar:0#to avoid, to steer clear of|to prevent, to stop|to be unable to help it (no poder evitarlo)#
+dormir:0#to sleep|*(se) to fall asleep|to put to sleep|+to spend the night#to die (euphemism), to trick someone
+dirección:0#direction, way|address|management, leadership|*directing (a film)#
+profesor:0#teacher, instructor|professor#
+causa:0#cause, reason|*cause (a goal people support)|lawsuit, court case#Peruvian potato dish, friend (Peru)
+cerrar:0#to close, to shut|to shut down|to turn off (a faucet)|*to finalize (a deal)#
+chile:0#chili pepper#regional slang for penis or lie
+peso:0#weight|*peso (currency)|*importance, influence|weight class#calibration weight
+autor:0#author, creator|perpetrator#
+rápido:2#rapids (in a river)|express train#
+popular:0#popular, well-liked|+of the people, folk|+affordable, accessible#Spanish People's Party, lower-income
+viaje:0#trip, journey, voyage|trip (from drugs)#load carried in one trip
+resultar:0#to turn out, to prove to be|to work out|to seem|to result from#
+antiguo:0#old, ancient, antique|former, previous|+old-fashioned, outdated#
+negocio:0#business, company, store|deal, transaction#
+color:1#character, distinctive quality|+flush (poker)|+political leaning#rouge, pretext, pigment
+feliz:0#happy, glad, joyful|+fortunate, lucky#apt choice of words
+natural:0#natural, plain|native, originally from|*normal, to be expected#
+natural:1#native, local|nature, temperament#bullfighting pass
+voto:0#vote, ballot|vow, promise#religious plea
+loco:0#crazy, out of one's mind|reckless, rash|intense, wild|+crazy about (someone)#
+loco:1#crazy person, madman|dude, guy#Chilean sea snail, keep-away game and its central player
+justicia:0#justice, fairness|the law, justice system#
+tampoco:0#neither, nor, not either#
+demostrar:0#to show, to demonstrate|to prove#
+echar:0#to throw, to toss|to pour, to add, to put in|+to kick out, to fire|*to miss (echar de menos)#
+diario:1#diary, journal|daily newspaper#
+elegir:0#to choose, to pick|to elect#
+diferencia:0#difference, distinction|+disagreement#result of subtraction
+pena:0#pity, shame (qué pena)|+sadness, sorrow|punishment, sentence|*worth the effort (vale la pena)#large feather
+fecha:0#date (calendar)#
+correr:0#to run, to jog|to flow|to chase away|*to run (a risk)#

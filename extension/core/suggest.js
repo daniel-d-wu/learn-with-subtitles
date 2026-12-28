@@ -66,7 +66,7 @@
     };
     const wordsIn = text => {
       let w = lines.get(text);
-      if (!w) { w = []; for (const { word, noun } of g.LombHeard.tokens(text)) { const f = lookUp(word, noun); if (f) w.push({ form: word, level: f.level, key: f.key }); } lines.set(text, w); }
+      if (!w) { w = []; for (const { word, noun, sound } of g.LombHeard.tokens(text)) { const f = !sound && lookUp(word, noun); if (f) w.push({ form: word, level: f.level, key: f.key }); } lines.set(text, w); }
       return w;
     };
     const times = new Map(), videos = new Map(), days = g.LombHeard.perDay(all, tracks);

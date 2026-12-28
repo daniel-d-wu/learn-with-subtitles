@@ -528,11 +528,13 @@
     const shownOnly = new Map(), heardLines = new Map();          // heardLines: language -> every line heard, once a day
     for (const { day, lang, last: x, track, lines } of LombHeard.perDay(exps, tracks)) {
       const at = x.t_end || x.t_start || day;                                  // to put the latest viewing first
+      const old = LombHeard.countsLabels(x);
       for (const { cue: [s, , text], i, heard, rule } of lines) {
         const t = String(text || ''), ref = heard ? { text: t, s, at, x, track, i } : null;       // one object for each line and day
         if (ref) (heardLines.get(lang) || heardLines.set(lang, []).get(lang)).push(ref);
-        if (!heard) { for (const [raw] of t.matchAll(WORD)) { const key = lang + '|' + LombHeard.wordKey(raw); shownOnly.set(key, (shownOnly.get(key) || 0) + 1); } continue; }
-        for (const hit of t.matchAll(WORD)) {
+        const label = LombHeard.labels(t), said = [...t.matchAll(WORD)].filter(m => old || !label(m.index));      // not "[Musik]"
+        if (!heard) { for (const [raw] of said) { const key = lang + '|' + LombHeard.wordKey(raw); shownOnly.set(key, (shownOnly.get(key) || 0) + 1); } continue; }
+        for (const hit of said) {
           const raw = hit[0];
           const key = lang + '|' + LombHeard.wordKey(raw);
           let w = words.get(key);
@@ -671,7 +673,7 @@
       const tokens = steps ? LombHeard.tokens(line) : null;
       [...line.matchAll(LombHeard.WORD_RE)].forEach((w, i) => {
         const x = tokens && tokens[i], c = [];
-        if (x && atLevel(levelOf(x.word, x.noun))) c.push('mk-lv');
+        if (x && !x.sound && atLevel(levelOf(x.word, x.noun))) c.push('mk-lv');
         if (m && isOn('gender') && /^[mfnx]$/.test(m.g.get(i))) c.push('lomb-g-' + m.g.get(i));
         if (c.length) cuts.push([w.index, w.index + w[0].length, c.join(' ')]);
       });

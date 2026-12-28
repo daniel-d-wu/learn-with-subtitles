@@ -32,8 +32,9 @@
   function collect({ lang, base, noun = null, refs, baseOf, marksOf }) {
     const want = lc(base), forms = new Map(), others = new Map(), splits = new Map(), read = new Map();
     // What each line has of it is worked out once per text: the same line comes back on other days.
-    const inLine = text => {
-      if (read.has(text)) return read.get(text);
+    const inLine = ref => {
+      const text = ref.text, old = !ref.x || g.LombHeard.countsLabels(ref.x), key = (old ? '-' : '+') + text;       // old: words in a sound label still count
+      if (read.has(key)) return read.get(key);
       const words = g.LombHeard.tokens(text), pairs = marksOf(text) || [], out = [], taken = new Set();
       for (const p of pairs) {
         for (const i of p.at) taken.add(i);
@@ -44,13 +45,14 @@
         if (b === want && lang === 'de' && pieces.length > 1 && v.startsWith(last)) { const s = lc(pieces.find(x => !/^(mich|mir|dich|dir|sich|uns|euch)$/i.test(x))) + ' … ' + last; out[out.length - 1].split = s; }
       }
       words.forEach((w, i) => {
+        if (w.sound && !old) return;
         if (taken.has(i) || lang === 'de' && noun !== null && w.noun !== null && w.noun !== noun) return;
         if (baseOf(g.LombHeard.wordKey(w.word), lang === 'de' ? w.noun : null) === want) out.push({ text: lang === 'de' && (noun === true || w.noun) ? w.word : lc(w.word), at: [i] });
       });
-      read.set(text, out);
+      read.set(key, out);
       return out;
     };
-    for (const ref of new Set(refs)) for (const x of inLine(ref.text)) {
+    for (const ref of new Set(refs)) for (const x of inLine(ref)) {
       if (x.other) { others.set(x.other, (others.get(x.other) || 0) + 1); continue; }
       if (x.split) splits.set(x.split, (splits.get(x.split) || 0) + 1);
       const k = lc(x.text), f = forms.get(k) || forms.set(k, { text: x.text, n: 0, byText: new Map() }).get(k);

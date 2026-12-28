@@ -72,5 +72,10 @@ check('two days', [twice.forms.find(f => f.text === 'warte').n, twice.forms.find
 const list = await levels('de'), isVerb = v => { const l = v.length > 3 && list.find(v, { noun: false }); return !!l && l.source === 'rank' && l.base === v && F.isVerbName('de', v); };
 for (const [v, want] of [['anrufen', 'rufen … an'], ['zurückkommen', 'kommen … zurück'], ['sich ausruhen', 'ruhen … aus'], ['mitbringen', 'bringen … mit'], ['übersetzen', ''], ['wiederholen', ''], ['unterhalten', ''], ['antworten', ''], ['warten', ''], ['einigen', ''], ['beantragen', ''], ['herrschen', '']]) check('separable ' + v, F.separable(v, isVerb), want);
 check('plurals', [F.plurals('küche', ['küchen']), F.plurals('haus', ['häuser']), F.plurals('mano', ['manitos', 'manos']), F.plurals('canción', ['canciones'])], [['küchen'], ['häuser'], ['manos'], ['canciones']]);
+// A sound label counts only in viewings from before v0.60.3.
+{
+  const text = '[Musik] Ich mag Musik.', n = ext_ver => F.collect({ lang: 'de', base: 'musik', noun: true, refs: [{ text, at: '2026-12-28', x: { ext_ver } }], baseOf: w => w, marksOf: () => [] }).forms.reduce((s, f) => s + f.n, 0);
+  check('sound label, new and old', [n('0.60.3'), n('0.60.2')], [1, 2]);
+}
 console.log(`${ok} ok, ${bad} failed`);
 if (bad) Deno.exit(1);

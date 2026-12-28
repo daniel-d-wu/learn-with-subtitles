@@ -198,7 +198,9 @@
     }
     // What kind of verb in several pieces: r = with its own pronoun, s = split, both for "ziehe mich um".
     const isSelf = (lang, base) => lang === 'es' ? /[aeií]rse$/.test(base) : base.startsWith('sich ');
-    const isSplit = (lang, base, last) => lang === 'de' && base.replace(/^sich /, '').startsWith(last) && last.length < base.length;
+    // Split = two pieces or more without the pronoun. "sich freuen" in "Er will sich freuen" is one.
+    const PRONOUN = /^(mich|dich|sich|uns|euch|mir|dir)$/, pieces = (t, at) => at.filter(i => !PRONOUN.test(lc(t[i].word)));
+    const isSplit = (lang, t, at) => lang === 'de' && pieces(t, at).length > 1;
     // only = 'verbs': just p, for an opened word on My Words, which needs it for thousands of lines (since v0.57.3).
     async function line(lang, text, continues, only) {
       if (only === 'verbs') return { g: [], v: [], p: (await dict.pairsOf(lang, text, continues)).map(p => ({ base: p.base, at: p.at })) };
@@ -212,7 +214,7 @@
       for (const p of marked) {
         const base = lc(p.base), self = isSelf(lang, base);
         if (self) k.r.push(...p.at);
-        if (!self || isSplit(lang, base, lc(t[p.at[p.at.length - 1]].word))) k.s.push(...(self ? p.at.filter(i => !/^(mich|dich|sich|uns|euch|mir|dir)$/.test(lc(t[i].word))) : p.at));
+        if (!self || isSplit(lang, t, p.at)) k.s.push(...(self ? pieces(t, p.at) : p.at));
       }
       return { g: genders, v: v.filter((a, i) => !v.some((b, j) => j !== i && b.length > a.length && a.every(x => b.includes(x)))), k, p: pairs.map(p => ({ base: p.base, at: p.at })) };
     }
@@ -221,8 +223,8 @@
       const t = g.LombHeard.tokens(text), at = [...text.matchAll(g.LombHeard.WORD_RE)], near = i => /^\s+$/.test(text.slice(at[i].index + at[i][0].length, at[i + 1].index));
       const pairs = await dict.pairsOf(lang, text, continues), out = [];
       for (const p of pairs) {
-        const base = lc(p.base), self = isSelf(lang, base), last = lc(t[p.at[p.at.length - 1]].word);
-        const kinds = (self ? 'r' : '') + (isSplit(lang, base, last) ? 's' : '');
+        const base = lc(p.base), self = isSelf(lang, base);
+        const kinds = (self ? 'r' : '') + (isSplit(lang, t, p.at) ? 's' : '');
         if (kinds) out.push([kinds, base, p.at]);
       }
       for (const p of await preps(lang, text, continues, pairs)) out.push(['p', p.base + ' ' + p.prep, p.at]);
@@ -252,5 +254,5 @@
     return { line, bases, verbs, patterns, preps };
   }
   // The patterns of a whole video, kept as p:<video, language, kind of its track> (background.js). PATTERNS: raise it when the rules change.
-  g.LombMarks = { create, PATTERNS: 5 };
+  g.LombMarks = { create, PATTERNS: 6 };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

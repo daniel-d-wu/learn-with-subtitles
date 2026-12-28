@@ -100,6 +100,12 @@ for (const [w, line, want, most] of CASES) {
   pass ? ok++ : bad++;
   console.log(`${pass ? 'ok  ' : 'FAIL'} ${w.padEnd(14)} ${ms.padStart(6)} ms  ${show(r)}`);
 }
+// A compound whose last word is two words gives both, the likelier first (heads_de.json, tools/build_heads_de.js); one if the known ones agree.
+for (const [word, want] of [['Fachbereichsleiter', 'm faculty + leader, f faculty + ladder'], ['Fachbereichsleitern', 'm faculty + leader, f faculty + ladder'], ['Krämerbrücke', 'f shopkeeper + bridge'], ['Vergnügungssteuer', /^f [^,]+$/]]) {
+  const got = (await D.lookup('de', word, '', false, 5)).uses.map(u => u.gender + ' ' + u.gloss).join(', '), pass = want instanceof RegExp ? want.test(got) : got === want;
+  pass ? ok++ : bad++;
+  if (!pass) console.log('FAIL', word, 'got', got);
+}
 // A compound's last part decides what it is: a lowercase word cannot end in a noun.
 for (const [w, want] of [['vestehen', ''], ['gabungen', ''], ['tischlampe', ''], ['Tischlampe', 'noun'], ['giftgrün', 'adjective'], ['eiskalt', 'adjective'], ['hellblau', 'adjective'], ['knallrot', 'adjective'], ['zuckersüß', 'adjective']]) {
   const r = await D.lookup('de', w, ''), got = r.found ? r.uses[0].pos : '', pass = got === want;

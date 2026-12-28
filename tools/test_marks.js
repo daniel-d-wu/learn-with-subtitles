@@ -14,6 +14,11 @@ const named = async (lang, line, continues = false) => {
 const LINES = [
   ['de', 'Ich ziehe mich in der Küche um.', 'der:f Küche:f', 'ziehe mich um'],
   ['de', 'Sie ruft ihre Mutter an.', 'Mutter:f', 'ruft an'],
+  // A compound whose last word is two words (die Leiter, der Leiter; since v0.63.2): a clear article decides, else nothing.
+  ['de', 'Ich sehe den Fachbereichsleiter.', 'den:m Fachbereichsleiter:m', ''], ['de', 'Ein Fachbereichsleiter kommt.', 'Ein:m Fachbereichsleiter:m', ''], ['de', 'Der Fachbereichsleiter kommt.', '', ''],
+  ['de', 'Er steht auf der Klappleiter.', '', ''], ['de', 'Die Fachbereichsleiter kommen.', '', ''], ['de', 'Er isst einen Grießknödel.', 'einen:m Grießknödel:m', ''], ['de', 'Ich frage den Social-Media-Leiter.', 'den:m Social-Media-Leiter:m', ''],
+  // "-steuer" is die in 95 % of the known compounds, so also without an article; "das" says it is the other word.
+  ['de', 'Die Vergnügungssteuer steigt.', 'Die:f Vergnügungssteuer:f', ''], ['de', 'Das Schiffssteuer klemmt.', 'Das:n Schiffssteuer:n', ''],
   ['de', 'Ich beeile mich.', '', 'beeile mich'], ['de', 'Dann rege ich mich auf.', '', 'rege mich auf'],
   ['de', 'Du kannst dich auf mich verlassen.', '', 'dich verlassen'],
   ['de', 'Ich stelle mir das vor.', '', 'stelle mir vor'],

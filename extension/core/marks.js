@@ -59,7 +59,9 @@
       if (!r.found || !r.uses.length || r.uses[0].pos !== 'noun' || r.uses.some(u => u.pos === 'pronoun') || !sure && r.uses.some(u => u.pos !== 'noun')) return null;
       if (!sure && (raw || []).some(u => u[0] === lc(u[0]))) return null;
       const all = r.uses.filter(u => u.pos === 'noun' && u.gender).map(u => ({
-        base: lc(u.base && u.tag !== 'compound' ? u.base : u.word || word), genders: u.gender.split('|'), plural: u.nounForm === 'plural' || u.gender === 'pl', bent: u.nounForm === 'case', many: u.nounForm === 'case' && u.tag === 'plural', own: !u.base || u.tag === 'compound' }));
+        base: lc(u.base && u.tag !== 'compound' ? u.base : u.word || word), genders: u.gender.split('|').concat(u.others || []), plural: u.nounForm === 'plural' || u.gender === 'pl', bent: u.nounForm === 'case', many: u.nounForm === 'case' && u.tag === 'plural', own: !u.base || u.tag === 'compound' }));
+      // "Die Fachbereichsleiter": one ladder or several managers. Der and das words on -er, -el, -en are the same in the plural.
+      if (r.via === 'compound' && r.uses.length > 1) for (const c of all.filter(c => c.own && !c.plural && !c.bent && /e[rln]$/.test(word) && !c.genders.includes('f'))) all.push({ base: c.base, genders: c.genders, plural: true, bent: false, own: true, same: true });
       if (!all.length && main) all.push({ base: lc(word), genders: [main], plural: true, bent: false, own: true });
       // "das Schöne", "die Kranke", "Groß und Klein": made from an adjective, any gender.
       const adjective = (raw || []).some(u => u[1] === 'adjective' && u[0] === lc(u[0])), counted = list && list.find(word, { noun: true });
@@ -71,14 +73,17 @@
       }
       // Without an article a rare word is mostly a name or a caption error: "Verst", "Rossmann".
       const parts = r.via === 'compound' && r.uses[0].parts, rare = parts ? parts.some(p => p.word.length < 4 || p.word === 'Mann') : !!list && !list.rankOf(word) && !list.rankOf(r.uses[0].base || word);
-      return { all, main, rare, short: rare && word.length < 6 };
+      // A compound like "Pflanzenkunde": die, as the known ones on -kunde, unless a clear article says otherwise (core/dict.js lastWords).
+      return { all, main: main || r.uses[0].others && r.uses[0].gender || main, rare, short: rare && word.length < 6 };
     });
     // The one gender that is left, or null.
     function deGender(nouns, fits, one) {                         // one: after eine, einen, einer, so no plural
-      let left = nouns.all;
+      // "einen" is no plural, and after "den" the managers would be "den Leitern".
+      const from = nouns.all.filter(c => !c.same || fits && !one && !(fits === 'm pl' && /[rl]$/.test(c.base)));
+      let left = from;
       if (fits) {
         const ok = new Set(fits.split(' ')), cut = (c, all) => c.plural ? (ok.has('pl') ? c.genders : []) : all && ok.has('pl') ? c.genders : c.genders.filter(x => ok.has(x));
-        const by = all => nouns.all.map(c => Object.assign({}, c, { genders: cut(c, c.bent || all) })).filter(c => c.genders.length);
+        const by = all => from.map(c => Object.assign({}, c, { genders: cut(c, c.bent || all) })).filter(c => c.genders.length);
         left = by(false);
         if (!left.length) left = by(true);
       }
@@ -270,5 +275,5 @@
     };
   }
   // The patterns of a whole video, kept as p:<video, language, kind of its track> (background.js). PATTERNS: raise it when the rules change.
-  g.LombMarks = { create, PATTERNS: 8 };
+  g.LombMarks = { create, PATTERNS: 10 };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

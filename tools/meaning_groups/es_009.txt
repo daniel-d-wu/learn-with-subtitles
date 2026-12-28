@@ -1,0 +1,100 @@
+ambiente:0#atmosphere, mood|environment, surroundings|room#
+marco:0#frame|framework, context|+German mark#old Spanish unit of weight
+detener:0#+to stop, to halt|to arrest, to detain|to pull over (a driver)|*(se) to come to a stop#
+regla:0#rule, guideline|ruler (for measuring)|period (menstruation)#
+caminar:0#to walk, to stroll|to travel, to trek#to flow along a natural course
+prensa:0#press, news media|+reporters|press (machine)#weightlifting exercise
+comprender:0#to understand, to grasp|to include, to consist of#
+extraño:0#strange, weird, odd|foreign, unfamiliar|suspicious#
+independiente:0#independent, self-reliant|separate, unrelated#statistical independence
+hogar:0#home|+household, family|+hearth, fireplace|+care home#homeland, housekeeping
+reunir:0#to gather, to collect, to bring together|(se) to meet, to get together|to meet (requirements)#
+jamás:0#never|ever#
+memoria:0#memory, ability to remember|memory, recollection|+computer memory, storage|report, document#academic thesis
+acompañar:0#to go with, to keep someone company, to escort|+to go with, to complement (food)|*to accompany (on an instrument)#
+concepto:0#concept, idea|*opinion, impression|*reason for a payment#literary conceit
+básico:0#basic, simple|essential, fundamental#alkaline
+abandonar:0#to leave, to abandon|+to give up, to drop out of|to neglect#to surrender insured cargo
+declaración:0#statement, declaration|+testimony|tax return#
+caja:0#box, case|checkout, cash register|savings bank|+safe, cashbox#percussion instrument
+democracia:0#democracy, democratic government#
+describir:0#to describe|to trace, to follow (a path)#
+americano:0#American (from the US)|from the Americas#
+americano:1#American (US citizen)|person from the Americas|*Americano (coffee)#wealthy returning emigrant, cotton fabric
+don:0#Mr. (before a first name)|+talent, natural gift|gift, blessing#regional gentleman
+amplio:0#wide, spacious, roomy|extensive, broad, comprehensive|ample, plentiful#generous with time or money
+entregar:0#to deliver, to hand over|to submit, to turn in|*(se) to surrender|*(se) to devote oneself#to insert an edge or tip
+piedra:0#stone, rock|+stone (kidney or gallbladder)|flint (in a lighter)#hailstone, millstone
+lanzar:0#to throw, to toss, to pitch|to launch, to release|*(se) to jump, to dive|*(se) to go for it#regional vomiting
+saludo:0#greeting, hello|*regards (saludos)|*salute#
+cliente:0#customer, client#computer client, historical dependent of a patron
+temporada:0#season|a while, period of time|season (TV show)#
+aprovechar:0#to make use of, to make the most of|*(se) to take advantage of someone|to benefit, to be useful#to improve
+rechazar:0#to reject, to turn down, to refuse|to repel, to fight off#
+excelente:0#excellent, outstanding, great#
+detrás:0#behind, in back|after (in pursuit)|+behind someone's back#
+doble:0#double, twice as much|twofold, in two parts#extra thick
+resolver:0#to solve, to figure out|to settle, to resolve|to decide#to dissolve or destroy
+reino:0#kingdom|realm, world#taxonomic kingdom
+misión:0#mission, assignment, task|religious mission#missionary sermon or gathering
+creación:0#creation, invention#
+ocho:1#eight#figure-eight knot, regional vulgar term for anus, playing card, soccer position
+moderno:0#modern, present-day|*trendy, up-to-date#early modern period, new to a job
+grave:0#serious, severe, critical|low, deep (sound)|solemn#subject to gravity, penultimate stress
+gana:0#desire, urge (ganas de)|*enthusiasm, effort (con ganas)#
+debate:0#debate, discussion#violent confrontation
+creado:0#created, made, established|vested (interests)#appointed to a rank
+copa:0#wineglass, goblet|drink (alcoholic)|+cup, trophy|treetop, crown#
+listo:0#ready, prepared (estar listo)|smart, clever (ser listo)|alert#
+listo:1#all done!|+okay, agreed|get set!#
+reducir:0#to reduce, to cut, to lower|to narrow down|+to subdue, to overpower|*(se) to come down to#chemical reduction, making change
+solicitar:0#to request, to ask for|+to apply for#physical attraction, courtship, handling business
+selección:0#selection, choice|national team#selective breeding
+parque:0#park|+fleet (of vehicles)#regional parking lot, ammunition, military supply depot
+suyo:0#his, hers, its|theirs|yours (usted or ustedes)#
+suyo:1#his, her, its|their|your (usted or ustedes)#
+tienda:0#store, shop|tent#awning, sewing supply store
+saltar:0#to jump, to leap|to skip, to miss|+to pop off, to fly out|*to go off (alarm)#sautéing, card game move
+puro:0#pure, clean|sheer, nothing but|+innocent, chaste#verb classification
+puro:2#cigar#regional fine or punishment, cannabis
+discurso:0#speech, address|discourse, way of talking#faculty of reasoning
+azul:1#blue#regional police officer, Chilean passing grade, poetic sky, laundry bluing
+sección:0#section, part|department|+cross section#act of cutting
+confiar:0#to trust, to rely on|to feel confident, to be sure|+to entrust|+to confide, to share a secret#to reassure
+empleo:0#job, employment|use, application#
+latino:0#Latino, Latin American|+Latin (language or culture)#ancient Latium, Western church
+latino:1#Latino, Latin American man#member of an ancient Latin tribe
+plazo:0#period, time frame|deadline, time limit|installment, payment#dueling grounds
+venezolano:0#Venezuelan#obsolete currency
+secretario:0#secretary, administrative assistant|government secretary, department head|+union or party leader#secretary bird, private adviser
+comercio:0#trade, commerce|shop, store#dated intercourse, regional shopping district
+inversión:0#investment|reversal, inversion#
+interesar:0#to interest, to appeal to|*to matter to, to concern|*(se) to take an interest in#to profit from, to involve in a business deal
+pretender:0#to intend, to aim, to try|+to seek, to request|to claim, to purport|to court, to woo#
+directamente:0#directly, straight|firsthand|outright, bluntly#
+bello:0#beautiful, lovely|wonderful#
+triste:0#sad, unhappy|gloomy, depressing|*pathetic, pitiful#
+entero:0#whole, entire, complete|intact, unbroken|+composed, in control#
+diseño:0#design, layout|+drawing, sketch#historical land grant map, oral outline
+requerir:0#to need, to require|to request, to call for|to send for, to summon#official notification, inspection, courtship
+rato:0#a while, a bit, a short time#male rat, distance traveled
+árbol:0#tree|tree diagram, branching structure#shaft, mast, mathematical tree
+crítica:0#criticism, disapproval|+review, critique|+critics (as a group)#
+agente:0#police officer|agent, representative|*spy, secret agent#
+faltar:0#to be missing, to be lacking|to be left, to remain|+to be absent, to miss (class)|+to fail to keep (a promise)#to malfunction
+papa:0#pope#regional dad
+papa:1#potato|potato chips (papas)|baby food, mush#
+atacar:0#to attack, to go after|+to harm, to damage#chemical action
+cubrir:0#to cover, to protect, to hide|*to pay for, to cover (expenses)|*to report on|*to fill (a position)#animal mating, roofing
+cuidar:0#to take care of, to look after|to watch, to pay attention to|*(se) to take care of oneself#regional animal feeding, meditation
+sexual:0#sexual, related to sex#
+silencio:0#silence, quiet|+lack of response|rest (music)#omission in a text
+esposa:0#wife|handcuffs (esposas)#betrothed woman, bishop's ring
+cruz:0#cross|burden, suffering|*tails (coin toss)#heraldic cross, medal
+corto:1#short film|+short circuit#regional coffee drink, shot of liquor
+moral:0#moral, ethical|+emotional, psychological (support)#
+moral:1#morals, ethics|morale, spirits#mental faculties
+alemán:0#German#
+alemán:1#German (language)|German person#stereotyped appearance
+probar:0#to try, to test|to taste, to sample|to prove, to demonstrate|*(se) to try on (clothes)#
+frase:0#phrase, expression|sentence#

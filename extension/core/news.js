@@ -9,6 +9,10 @@
 (function (g) {
   'use strict';
   const ENTRIES = [
+    { id: 'what-marks-mean', since: '0.60.0', langs: ['de', 'es'], text: {
+      en: 'Wondering why a word is marked? In Hunt mode’s menu, click “What do the marks mean?”.',
+      de: 'Warum ist ein Wort markiert? Klicke im Menü vom Jagdmodus auf „Was bedeuten die Markierungen?“.',
+      es: '¿Por qué está marcada una palabra? En el menú del modo caza, haz clic en «¿Qué significan las marcas?».' } },
     { id: 'sub-levels', since: '0.59.0', langs: ['de', 'es'], text: {
       en: 'My Words now suggests at most 10 words per video: the ones you hear most, near your level.',
       de: 'Meine Wörter schlägt jetzt höchstens 10 Wörter pro Video vor: die, die du am häufigsten hörst.',

@@ -59,6 +59,8 @@
     <div class="set" id="syncRow" hidden><div><b data-i18n="sync.title"></b><p id="syncWhy"></p><p id="syncLine" role="status"></p><p id="syncCopy" hidden><span></span> <button type="button" class="linkbtn" data-sync="bringBack" data-i18n="sync.back"></button></p></div><div class="sync-btns" id="syncBtns"></div></div>
     <div class="set" id="csvRow" hidden><div><b data-i18n="d.setCsv"></b><p id="csvInfo"></p></div><button class="btn" id="csv" data-i18n="d.csv"></button></div>
     <div class="set" id="removeRow" hidden><div><b id="removeTitle"></b><p data-i18n="d.setRemove"></p></div><button type="button" class="btn" id="removeLang" hidden></button></div>
+    <!-- #marks: what Hunt mode marks (extension/core/hunters.js), for the language shown -->
+    <section id="marks" hidden aria-labelledby="marksTitle"><h2 id="marksTitle" tabindex="-1" data-i18n="about.title"></h2><p data-i18n="about.sub"></p><div id="marksList"></div></section>
   </div>
 
   <!-- Also there, but empty, on Settings: the extension only removes a language while #app is shown. -->
@@ -91,7 +93,7 @@
 <nav class="tabbar" id="tabbar"></nav>
 </div>
 
-<!-- i18n.js, lemma_es.js, saved.js, levels.js, heard.js, my_level.js, colors.js, suggest.js, reports.js, levels.css = extension/core/…, copied in by the publish workflow. Opened from the repo
+<!-- i18n.js, lemma_es.js, saved.js, levels.js, heard.js, my_level.js, colors.js, suggest.js, reports.js, preps.js, hunters.js, levels.css = extension/core/…, copied in by the publish workflow. Opened from the repo
      folder instead (no copy), it is loaded from the extension folder.
      ?v=dev: the publish workflow puts the commit here. Browsers keep files for 10 minutes; a new address per
      publish means this page never runs with an older copy of its scripts or data. -->
@@ -115,6 +117,8 @@
 <script>if (!window.LombReports) document.write('<script src="../extension/core/reports.js"><\/script>');</script>
 <script src="preps.js?v=dev"></script>
 <script>if (!window.LombPreps) document.write('<script src="../extension/core/preps.js"><\/script>');</script>
+<script src="hunters.js?v=dev"></script>
+<script>if (!window.LombHunters) document.write('<script src="../extension/core/hunters.js"><\/script>');</script>
 <script src="levels_page.js?v=dev"></script>
 <script src="family.js?v=dev"></script>
 <script src="example.js?v=dev"></script>
@@ -200,6 +204,18 @@
     const now = LombMyLevel.canLearn(V.lang) ? LombMyLevel.choiceFor(V.lang) : null;
     return `${esc(t('d.yourLevel'))} <b>${esc(!now ? t('my.choose') : now === 'estimate' ? t('my.estimating') : LombMyLevel.nameOf(now))}</b> <a href="#settings">${esc(t('d.change'))}</a>`;
   }
+  // ---------- what the marks mean (since v0.60.0) ----------
+  // In the looks the extension sends (settings.looks; missing: an older one, or none: the usual looks). marksLang: a link from a video asked for
+  // a language that has no words here yet.
+  let looks = {}, marksLang = null, noColors = theme === 'none', toMarks = false;
+  function showMarks() {
+    const lang = marksLang || (V && V.lang) || 'de';
+    $('marksList').innerHTML = LombHunters.aboutHtml({ looks }, lang, { level: LombMyLevel.myLevelFor(lang), colors: !noColors });
+    $('marks').hidden = !$('marksList').innerHTML;
+    if (toMarks && !$('pageSettings').hidden && !$('marks').hidden) { $('marks').scrollIntoView(); if (document.activeElement !== $('marksTitle')) $('marksTitle').focus({ preventScroll: true }); }
+  }
+  // The rows above it come with the user's words, a moment later: it stays in view until the user does something.
+  for (const what of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(what, () => { toMarks = false; }, { passive: true, capture: true });
   let levelShown = '';                 // redrawn only when something changed
   function showMyLevel() {
     const lang = V && V.lang, ok = LombMyLevel.canLearn(lang);
@@ -311,6 +327,7 @@
     showSync();
     $('csvRow').hidden = !D;
     $('removeRow').hidden = $('removeLang').hidden;
+    showMarks();
     if (!D) return;
     const on = V.tab !== 'suggested' && !patternOn() && Object.keys(V.filter).map(f => t(FILTERS[f].name) + ': ' + picked(f)), q = V.tab === 'suggested' ? '' : V.q.trim();
     $('csvInfo').textContent = V.tab === 'suggested' ? t('d.setCsvKnown') : t('d.setCsvList', { list: [t(NAV[V.tab][0]), ...(on || []), ...(q ? [t('d.setCsvSearch', { text: q })] : [])].join(' · ') });
@@ -1334,8 +1351,10 @@
   let wantLang = null;
   let langSet = false;               // the language shown was picked (now, by a link, or on an earlier visit), not just the one heard most
   function fromHash() {
-    const [, name, lang] = location.hash.match(/^#([a-z]+)(?::([a-z]{2}))?$/) || [], page = PAGES.includes(name), tab = TABS.includes(name) ? name : EXAMPLE ? 'saved' : 'words';
-    V.view = page ? name : 'words';
+    const [, name, lang] = location.hash.match(/^#([a-z]+)(?::([a-z]{2}))?$/) || [], marks = name === 'marks', page = marks || PAGES.includes(name), tab = TABS.includes(name) ? name : EXAMPLE ? 'saved' : 'words';
+    V.view = marks ? 'settings' : page ? name : 'words';
+    toMarks = marks; marksLang = null;
+    if (marks) wantLang = marksLang = lang || null;              // "What the marks mean" on Settings, #marks:es from a Spanish video
     if (page) return;
     if (tab !== V.tab) { V.tab = tab; V.shown = PAGE; V.sugVideos = SUG_PAGE; }
     if (tab === 'suggested') wantLang = lang || null;
@@ -1346,7 +1365,7 @@
     fromHash(); filterOpen = null;
     if (D && wantLang && D.langs.includes(wantLang)) { V.lang = wantLang; wantLang = null; langSet = true; showTexts(); }
     else { showView(); if (D && V.view === 'words') render(); }
-    if (here() !== from) scrollTo(0, 0);
+    if (here() !== from && !toMarks) scrollTo(0, 0);
   });
 
   // from: { key, vars } of the text that says where the data came from.
@@ -1423,7 +1442,7 @@
     undo = null; $('toast').hidden = true; clearTimeout(toastTimer);
   };
 
-  $('lang').onchange = e => { closeMenu(true); V.lang = e.target.value; langSet = true; keep('lomb-learning', V.lang); V.shown = PAGE; V.sugVideos = SUG_PAGE; showTexts(); };
+  $('lang').onchange = e => { closeMenu(true); V.lang = e.target.value; marksLang = null; toMarks = false; langSet = true; keep('lomb-learning', V.lang); V.shown = PAGE; V.sugVideos = SUG_PAGE; showTexts(); };
   $('q').oninput = e => { V.q = e.target.value; V.shown = PAGE; render(); };
   $('filterBtn').onclick = () => {
     if (filterOpen) { closeFilter(true); return; }
@@ -1510,6 +1529,7 @@
         setShows(SHOWS.filter(isOn));
         showTexts();
       }
+      looks = e.data.settings.looks || {}; noColors = (e.data.settings.colorTheme || theme) === 'none'; showMarks();
       const level = e.data.settings.myLevel;                                                                // missing: before v0.23
       if (e.data.__lomb === 'data') subLevels = !!e.data.subLevels;
       if (level && !(sameLevels(level) || JSON.stringify(LombMyLevel.clean(level)) === JSON.stringify(myLevel))) setMyLevel(level);

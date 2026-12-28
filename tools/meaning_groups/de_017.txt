@@ -1,0 +1,100 @@
+beschäftigen:0#(sich) to focus on, to deal with|to keep busy|to employ|+to be on someone's mind#
+übung:0#practice, training|exercise, drill|practice session (college)|+custom, usual practice#
+teufel:0#devil, Satan, demon|evil person#
+lohn:0#pay, wages|reward#
+krone:0#crown|+dental crown|*treetop|crown (currency)#heraldic crown, highest degree
+löwe:0#lion|Leo#heraldic lion
+bewerben:0#(sich) to apply|to advertise, to promote#courting someone, recruiting
+parkplatz:0#parking spot, parking space|parking lot#
+befehl:0#order, command|computer command#
+pilot:0#pilot|race car driver|+ship pilot#bobsled pilot, pilot fish
+schnee:0#snow|TV static|cocaine#beaten egg whites
+vermissen:0#to miss, to feel the absence of|to notice something is missing#
+breiten:0#to spread, to open wide|(sich) to spread out, to stretch#
+block:0#block, chunk|city block, apartment building|+notepad|bloc, alliance#
+aufgeben:0#to give up, to quit, to abandon|+to assign (work)|+to mail, to check (luggage)|*to place (an order or ad)#
+strecken:0#to stretch, to extend|(sich) to stretch out|+to dilute#
+glatt:0#smooth, even|straight (hair)|slippery, icy|smooth, trouble-free#
+hut:0#hat|mushroom cap#
+hauen:0#to hit, to beat, to smack|to chop, to cut#literary sword thrust
+fressen:0#to eat (of animals), to devour|to stuff oneself|to eat away at|*to use up (money or energy)#
+fressen:1#animal food, feed|feeding, gorging|grub#mechanical seizure
+franzose:0#Frenchman|French car|+French restaurant#adjustable wrench
+schicht:0#layer, coat|+work shift|social class#geological seam
+anhören:0#(sich) to listen to|+(sich) to sound|to hear out|to tell from someone's voice#
+gelöscht:0#deleted, erased|put out, extinguished|quenched (thirst)#adding liquid
+raten:0#to guess|to advise, to recommend#credit rating, scoring against a scale
+erledigt:0#done, finished, taken care of|exhausted|done for, ruined#
+schalten:0#to switch, to turn on or off|to shift gears|+to catch on, to react|*to run (an ad)#electrical wiring, wielding power
+umso:0#the (as in the more the better)|all the more, even more#
+kredit:0#loan, credit|credibility, creditworthiness#
+militär:1#military officer#any service member
+absolvieren:0#to complete, to pass, to finish#religious absolution
+abholen:0#to pick up, to collect|to connect with, to meet someone where they are|+to arrest#
+unterhaltung:0#conversation, chat|entertainment|+maintenance, upkeep#financial support
+eingang:0#entrance, way in|input (device)|+arrival, receipt|+beginning#anatomical opening
+sänger:0#singer#songbird
+behindert:0#disabled|stupid, messed up (insult)#
+kontrolliert:0#controlled, regulated|checked, monitored|+composed, self-controlled#
+beschränkt:0#limited, restricted|narrow-minded, dim-witted#mathematically bounded
+provinz:0#province|backwater, the sticks#
+wecken:0#oblong bread roll, loaf of wheat bread#both regional in southern Germany or Austria
+wesen:0#being, creature|personality, character|essence, nature#commotion
+kette:0#chain, shackles|necklace, bracelet|*series, sequence|*chain of stores#warp threads, flock of guinea fowl
+master:0#master's degree|person with a master's degree#English title for a boy
+gewöhnlich:0#usual, normal, ordinary#dated vulgar
+beratung:0#advice, counseling, consultation|discussion, deliberation|+advisory service#
+rechtfertigen:0#to justify, to defend|to warrant|(sich) to explain oneself, to defend oneself#legal justification
+chor:0#choir, chorus#church chancel, instrumental group, choir loft
+bestandteil:0#part, component, ingredient#
+benennen:0#to name, to name after|to identify, to specify|+to nominate, to appoint#
+flügel:0#wing (bird or airplane)|+wing (building or political group)|+grand piano|movable panel (door or window)#
+lauter:0#a lot of, many|+louder|honest, sincere#literary pure metal
+lauter:1#just, only, nothing but#formal with integrity
+nachfrage:0#demand|inquiry, request|+follow-up question#exit poll
+stärke:0#strength, power|*strong point|thickness|starch#
+wodurch:0#how, by what means|through which, as a result of which#
+zugeben:0#to admit, to confess, to concede|to add (an ingredient)#playing a card, granting permission
+portal:0#web portal|grand entrance, gateway|portal (to another world)#
+schild:0#sign, information board|label, tag#
+schild:1#shield|protection, protector|+force field#heraldic shield, gun shield, constellation
+burg:0#castle, fortress|sandcastle#beaver lodge
+versagen:0#to fail, to give out, to break down|to deny, to refuse#
+lebendig:0#alive, living|lively, vibrant#
+herrschaft:0#rule, control, reign|+rulers, people in power#feudal estate
+weichen:0#to move aside, to give way|to be replaced, to disappear|to fade, to subside|+to soak, to soften#
+sauer:0#sour, acidic|angry, annoyed|+spoiled (food)#unpleasant
+ausbau:0#expansion, development, upgrade|+removal (of a part)#
+beherrschen:0#to master, to be skilled at|to control, to dominate|(sich) to control oneself, to hold back#
+zucker:0#sugar|+blood sugar|diabetes#
+konkurrenz:0#competition, rivalry|competitors, rivals|+contest, event#
+erteilen:0#to give, to issue|to grant|+to teach (a class)#
+persönlichkeit:0#personality, character|public figure, notable person#
+herstellen:0#to make, to manufacture, to produce|to establish, to create (a connection)#
+vereinbaren:0#to agree on, to arrange|to reconcile, to make compatible#
+vorlage:0#template, model, original|submission, presentation (of a document)|+proposal, draft bill|*assist (sports)#advancing money
+mischung:0#mixture, blend, mix|shuffle (cards)#
+effektiv:0#effective|actual, real#
+träger:0#carrier, bearer, wearer|support, beam|shoulder strap|*provider, sponsoring organization#data storage medium, aircraft carrier
+ermittlung:0#investigation, inquiry|determination, calculation#
+dicke:1#more than enough, easily|absolutely, for sure#
+gegenwart:0#the present, the present day|presence|+present tense#
+wozu:0#what for, why|to what, for what purpose|for which, to which#
+einkaufen:0#to shop, to buy|+(sich) to buy into#hiring talent for a high fee
+übernahme:0#takeover, acquisition|taking on (a task or cost)|+adoption (of an idea)#
+kapitän:0#captain (ship or plane)|team captain|naval captain#
+umfang:0#scope, extent, scale|circumference, perimeter#
+berechnen:0#to calculate, to compute|to charge, to bill|+to plan ahead#
+erleichtern:0#to make easier, to simplify|to ease, to relieve|+to lighten (a load)|*(sich) to relieve oneself#taking someone's money
+reiten:0#to ride, to ride horseback#
+reiten:1#horseback riding#
+deuten:0#to interpret, to read|to point at|to indicate, to suggest#
+betreten:0#to enter, to go into|to step onto#catching someone in the act
+betreten:2#entry, access#
+überblick:0#overview, summary|broad view, big picture#
+beschließen:0#to decide, to resolve|*to pass (a law)|to end, to conclude#
+werben:0#to advertise, to promote|to recruit|to woo, to seek support#
+entlassen:0#to fire, to dismiss|to release, to discharge#
+widersprechen:0#to disagree, to object|to contradict, to conflict with|(sich) to contradict oneself#
+nachteil:0#disadvantage, drawback, downside#
+zusammenfassen:0#to summarize, to sum up|to combine, to group together#

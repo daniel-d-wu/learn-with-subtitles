@@ -1,0 +1,100 @@
+verlangen:0#desire, longing, craving|request, demand#
+besuch:0#visit|visitor, guests#
+stolz:0#proud|arrogant, stuck-up|+impressive, hefty (price)#
+ehe:1#before|rather than#
+angabe:0#information, details, statement|serve (sports)|+bragging#optional sentence element
+ordnung:0#order, arrangement, organization|tidiness|regulation, rule|*okay (in Ordnung)#biological order, mathematical relation
+sammeln:0#to collect, to gather|(sich) to gather, to meet|+(sich) to collect one's thoughts#
+anschließend:0#following, next|adjoining, neighboring#
+ruhig:0#quiet, peaceful|calm, relaxed|+still, motionless#
+ruhig:1#quietly|calmly|feel free to, go ahead and#
+wechseln:0#to change, to switch|to swap, to exchange|+to make change (money)#
+bloß:0#mere, only|bare, naked, uncovered#
+bloß:1#only, just|adds urgency or emphasis|on earth (in questions)#
+günstig:0#inexpensive, affordable|favorable, promising|convenient, well-timed#
+fahrzeug:0#vehicle, car#
+lauf:0#run, race|*course (of time or events)|+winning streak|barrel (of a gun)#animal leg, musical run
+betroffen:0#affected, involved|shocked, upset#
+fenster:0#window|+window (on a screen)|time frame#
+übrig:0#remaining, left over, spare#
+teuer:0#expensive, costly|dear, precious#
+baum:0#tree|+Christmas tree#sailboat boom
+rennen:0#to run, to sprint, to race|to knock someone over while running#
+rennen:1#race, contest|running#
+größe:0#size, height|greatness|+prominent figure#mathematical or physical quantity
+darunter:0#under it, below that|among them, including|+because of it (darunter leiden)#
+start:0#start, beginning|starting line|takeoff, liftoff#
+freiheit:0#freedom, liberty|+right#clearance
+leiden:0#to suffer, to suffer from|to endure, to bear|+to like (leiden können)#
+leiden:1#suffering, pain|illness, disease#
+scheiß:0#bullshit, nonsense|+crap, stupid stuff|shit (feces)#
+hintergrund:0#background, backdrop|context, underlying reason|+personal background, history#
+irgendetwas:0#something, anything#
+wissenschaftlich:0#scientific|academic, scholarly#
+retten:0#to save, to rescue|(sich) to escape to safety|+to make a save (sports)#
+gebären:0#to give birth to, to bear|+to give rise to#
+schiff:0#ship, large boat#church nave, oversized car, printer's tray
+national:0#national, nationwide#
+post:0#mail|postal service|post office#
+bau:0#construction|building, structure|construction site|+burrow, den#
+maßnahme:0#measure, step, action|sanction, penalty|program, plan#
+jedenfalls:0#anyway, in any case|definitely, for sure#
+ruhe:0#peace and quiet, silence|calm, composure|rest, relaxation#
+erfüllen:0#to fulfill, to meet (requirements)|to fill|(sich) to come true#
+speziell:0#special, unusual|specific, particular#
+oberer:0#upper, top|higher-ranking#
+anlage:0#facility, complex, grounds|+system, equipment|attachment, enclosure|*investment#inherited predisposition
+ausgabe:0#edition, issue, copy|expense, spending|+distribution, handing out|*output (computer)#
+haar:0#hair, a strand of hair#plant hairs
+gesund:0#healthy, well|good for you|+sound, sensible#
+vertreten:0#to represent|to fill in for, to replace|+to hold, to advocate (a view)|*(sich) to stretch one's legs (die Beine vertreten)#to twist one's ankle
+geschlossen:0#closed, shut, locked|private, off-limits|united, unanimous#
+sekunde:0#second, moment#angular second, musical interval
+gucken:0#to look, to watch|to have a certain look on one's face#
+kalt:0#cold, chilly|coldhearted, unfeeling|cool, composed|+cold (far from the answer)#
+praktisch:0#practical, hands-on, applied|handy, convenient#
+ursprünglich:0#original, initial|authentic, natural#
+gewalt:0#violence, force|power, control, authority#
+club:0#club, association|nightclub#
+daraus:0#out of it, from that|as a result#
+tisch:0#table, desk, workbench#meal, people seated together
+erde:0#Earth (planet)|soil, dirt|ground, land#
+reise:0#trip, journey, travel|drug trip#
+verwenden:0#to use, to apply#legal expenses, to intercede
+genießen:0#to enjoy, to savor|to eat, to drink|to have, to receive (respect or support)#
+zustand:0#condition, state#software design pattern, sudden physical symptoms
+anspruch:0#right, claim, entitlement|demand, expectation, standard|*use (in Anspruch nehmen)#procedural claim
+hinweis:0#hint, clue, tip|notice, note|advice, instructions#
+gerät:0#device, appliance, tool|equipment#furniture
+gestalten:0#to design, to shape, to create|to organize, to arrange|+(sich) to turn out, to unfold#
+einfluss:0#influence, impact#inflow, river mouth
+stein:0#stone, rock|brick, building block|pit (of a fruit)|*game piece#
+treiben:0#to drive, to push, to urge|+to do, to be up to|+to float, to drift|to sprout, to put out shoots#
+dorf:0#village|backwater|+villagers#
+szene:0#scene (movie or play)|scene, social circle|scene, public argument#
+irgendwann:0#sometime, at some point, someday#
+bildung:0#education, learning|formation, creation#
+zerstören:0#to destroy, to ruin, to demolish|to dispel#
+eh:1#anyway, in any case#formerly, regional concession or question emphasis
+wirtschaftlich:0#+economic, financial|economical, efficient|+profitable, cost-effective#
+zeichen:0#sign, indication|signal, gesture|symbol, mark|+character (in text)#zodiac sign
+informieren:0#to inform, to update|(sich) to find out, to read up on#
+entsprechen:0#to match, to correspond to|to meet, to satisfy (requirements)#
+schwester:0#sister|nurse|+nun#
+verkaufen:0#to sell|(sich) to sell (well or poorly)|+to pitch, to promote#to prostitute oneself
+see:1#sea, ocean|swell, waves#
+vollständig:0#complete, entire, whole#
+zuletzt:0#last, finally, in the end|most recently, lately#
+ausgehen:0#to go out (socially)|+to assume, to start from (von)|to run out, to be used up|to go out (light or fire)#to turn out (result), to originate from
+technik:0#technology|technique, skill|+equipment#
+eröffnen:0#to open, to start|to open up (opportunities)|+to reveal, to announce#
+versprechen:0#to promise|(sich) to hope for, to expect|+(sich) to misspeak#
+froh:0#glad, happy, cheerful|+relieved|merry, joyful#
+wild:0#wild, untamed|uncontrolled, rowdy|crazy, unbelievable|+furious#
+wild:1#game (wild animals)|game meat#
+verhältnis:0#relationship|ratio, proportion|affair|+circumstances, conditions (Verhältnisse)#
+erinnerung:0#memory, recollection|reminder|keepsake, souvenir#
+sichern:0#to secure, to protect|to ensure, to guarantee|+to save, to back up (data)|*(sich) to secure for oneself#to belay, to engage a gun's safety
+bestellen:0#to order|to reserve, to book|to summon, to call in|+to pass on (a message)#to cultivate land
+hoffnung:0#hope, expectation|source of hope#
+zweck:0#purpose, goal, point#branch, twig

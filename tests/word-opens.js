@@ -55,7 +55,8 @@ export default async function wordOpens(
   one("es", "soñé", "Ayer soñé contigo.", { base: "soñar" });
   one("es", "mano", "Dame la mano.", { gender: "f" });
   // Another form, saved later: the earlier save counts.
-  one("de", "Küchen", "Die Küchen sind klein.", { gender: "p", noun_base: "Küche", first_saved: "2026-12-03T10:00:00.000Z" });
+  one("de", "umziehen", "Wir ziehen morgen um.", { short_gloss: "move", first_saved: "2026-12-05T10:00:00.000Z" });
+  one("de", "Küchen", "Die Küchen sind klein.", { form_tag: "plural", gender: "p", noun_base: "Küche", first_saved: "2026-12-03T10:00:00.000Z" });
   await pop.ev(`chrome.storage.local.set(${JSON.stringify(store)})`);
   await setSettings(pop, { nativeLang: "en", myLevel: { de: "1", es: "1" }, askLevel: false });
   // Not meanings: when the user switches the language, the background adds the meaning in it to the saved words.
@@ -117,7 +118,7 @@ export default async function wordOpens(
   }
 
   await tabTo("saved");
-  await open("zieht sich um");
+  await open("sich umziehen");
   await is("saved from", FROM, "Er zieht sich schnell um.");
   await is("sich umziehen, heard twice", FORMS, "★ zieht sich um 2");
   await is("its sentence", HEARD, "Sie zieht sich um.");
@@ -130,7 +131,7 @@ export default async function wordOpens(
   await is("saved from, there", FROM, "Sie ist gestern umgezogen.");
   await is("its grammar, there", GRAM, "umziehen Separable: ziehen … um");
   await is("and back", ALSO, "sich umziehen");
-  await open("warte");
+  await open("warten");
   await is("warten: three forms, as often as in All words", FORMS, "warten 1, wartet 1, ★ warte 2");
   await is("the newest first, then the ones from before the save; not the one on top", HEARD, "Ich warte schon. Wir warten auf dich. Ihr wartet zu lange.");
   await is("each with its form", "[...document.querySelectorAll('.fam-heard li b')].map(b=>b.textContent.trim()).join()", "★ warte,warten,wartet");
@@ -140,14 +141,16 @@ export default async function wordOpens(
   check("number, form, sentence and day stand on one line", await d.ev("[...document.querySelectorAll('.fam-heard li')].every(l=>{const b=['.fam-no','b','.fam-ex > a','.fam-day'].map(s=>l.querySelector(s).getClientRects()[0].bottom);return Math.max(...b)-Math.min(...b)<5})"));
   await is("the word is bold, without a color behind it", "[...document.querySelectorAll('.fam-ex mark, td.ex mark')].map(m=>getComputedStyle(m)).filter(c=>+c.fontWeight<700||c.backgroundColor!=='rgba(0, 0, 0, 0)').length", 0);
   await is("no link to words that aren't saved", ALSO, "");
-  await open("ruft an");
+  await open("anrufen");
   await is("anrufen", FORMS, "rufen an 1, ★ ruft an 3");
   await is("anrufen, grammar", GRAM, "Separable: ruft … an");
   await open("Küche");
   await is("Küche", FORMS, "★ Küche 2, ★ Küchen 1");
   await is("Küche, plural", GRAM, "Plural: die Küchen");
-  await open("Küchen");
-  await is("Küchen, saved later: the earliest save counts", `(${FROM})+'|'+${FORMS}`, "In der Küche ist es warm.|★ Küche 2, ★ Küchen 1");
+  await is("Küche and Küchen are one row, each form with its sentence", "[...document.querySelectorAll('.fam-from li')].map(l=>l.querySelector('b').textContent.trim()+': '+l.querySelector('.fam-ex > a').textContent).sort().join(' | ')", "★ Küche: In der Küche ist es warm. | ★ Küchen: Die Küchen sind klein.");
+  await shot("two-forms");
+  await is("no row of its own for Küchen", `!!(${row("Küchen")})`, false);
+  await is("the rows are base words", "[...document.querySelectorAll('#tbl tr:not(.fam) td.w')].map(x=>x.firstChild.textContent.trim()).sort().join()", "anrufen,blau,der Wagen,die Bank,die Küche,sich umziehen,umziehen,warten,weil");
   await open("weil");
   await is("weil", GRAM, "The verb goes to the end");
   await is("five sentences", "document.querySelectorAll('.fam-heard li').length", 5);
@@ -165,14 +168,14 @@ export default async function wordOpens(
   await is("heard before it was saved: there right away", `(${FROM})+'|'+${HEARD}+'|'+(${FORMS})`, "Der Wagen ist rot.|Er zieht den Wagen.|★ Wagen 2");
   await open("blau");
   await is("heard only once", `(${FROM})+'|'+(document.querySelector('.fam-none')?.textContent||'')+'|'+(${FORMS})`, "Alles ist blau.|" + NOT_YET + "|★ blau 1");
-  await open("warte");
+  await open("warten");
   const again = async (key, first_saved) => {
     const rec = { ...store[key], first_saved, last_saved: first_saved, saved_on: first_saved.slice(0, 10), occurrences: store[key].occurrences.map((o) => ({ ...o, t: first_saved, vid: null, content_id: null })) };
     await pop.ev(`chrome.storage.local.remove('${key}')`);
-    await until(d, `!(${row(rec.text)})`);
+    await until(d, `!(${row(rec.base)})`);
     await pop.ev(`chrome.storage.local.set(${JSON.stringify({ [key]: rec })})`);
-    check(rec.text + " is back", await until(d, `!!(${row(rec.text)})`));
-    if (!(await d.ev("!!document.querySelector('.fam')"))) await open(rec.text);
+    check(rec.text + " is back", await until(d, `!!(${row(rec.base)})`));
+    if (!(await d.ev("!!document.querySelector('.fam')"))) await open(rec.base);
   };
   await again("s:de:warte", "2026-12-04T10:00:00.000Z");
   await is("saved again: everything shows", FORMS, "warten 1, wartet 1, ★ warte 2");
@@ -181,23 +184,37 @@ export default async function wordOpens(
 
   // Keyboard: the arrow is a button, and keeps the focus.
   await d.ev(`document.querySelector('tr.open [data-open]')?.click()`);
-  await until(d, `!!(${row("warte")})`);
-  await d.ev(`(${row("warte")}).querySelector('[data-open]').focus()`);
+  await until(d, `!!(${row("warten")})`);
+  await d.ev(`(${row("warten")}).querySelector('[data-open]').focus()`);
   await d.ev("document.activeElement.click()");
   check("keyboard: open, the focus stays", await until(d, "!!document.querySelector('.fam li')&&document.activeElement.matches('tr.open [data-open][aria-expanded=true]')"));
   // The flag and the level card are not the row.
   await d.ev(`(${row("weil")}).querySelector('.flag').click()`);
-  check("a click on the flag opens nothing", await d.ev("document.querySelectorAll('.fam').length===1&&document.querySelector('tr.open td.w').textContent.startsWith('warte')"));
+  check("a click on the flag opens nothing", await d.ev("document.querySelectorAll('.fam').length===1&&document.querySelector('tr.open td.w').textContent.startsWith('warten')"));
+  // ✕ takes a row with all its forms, Undo brings all of them back.
+  const keys = "chrome.storage.local.get(null).then(x=>Object.keys(x).filter(k=>/^s:de:(küche|umz|umg)/.test(k)).sort().join())";
+  await d.ev(`(${row("Küche")}).querySelector('.del').click()`);
+  check("the row is gone", await until(d, `!(${row("Küche")})`));
+  await is("both forms are deleted", "document.getElementById('toast-msg').textContent", "Deleted “Küche”");
+  check("and only they", (await pop.ev(keys)) === "s:de:umgezogen,s:de:umziehen");
+  await d.ev("document.getElementById('toast-undo').click()");
+  check("Undo brings the row back", await until(d, `!!(${row("Küche")})`));
+  await sleep(300);
+  check("with both forms", (await pop.ev(keys)) === "s:de:küche,s:de:küchen,s:de:umgezogen,s:de:umziehen");
+  // The search finds a row by any of its forms.
+  await d.ev("(()=>{const q=document.getElementById('q');q.value='umgez';q.dispatchEvent(new Event('input'))})()");
+  check("search by a form", await until(d, `document.querySelectorAll('#tbl tr.opens').length===1&&!!(${row("umziehen")})`));
+  await d.ev("(()=>{const q=document.getElementById('q');q.value='';q.dispatchEvent(new Event('input'))})()");
   await tabTo("phrases");
   check("phrases don't open", await d.ev("!document.querySelector('tr.opens, .opener')"));
 
   await tabTo("saved");
   await pick("lang", "es");
-  await open("me acuerdo");
+  await open("acordarse");
   await is("acordarse", FORMS, "nos acordamos 1, se acuerda 1, te acuerdas 1, ★ me acuerdo 1");
   await is("acordarse, saved from", FROM, "Me acuerdo de ti.");
   await is("acordarse, grammar", GRAM, "Needs: de · Reflexive: acordarse");
-  await open("soñé");
+  await open("soñar");
   await is("soñar", FORMS, "soñó 1, sueña 1, ★ soñé 1");
   await open("mano");
   await is("mano", FORMS, "manos 2, ★ mano 1");

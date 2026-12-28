@@ -67,6 +67,28 @@
     return { forms: list, others, split: split ? split[0] : '' };
   }
 
+  // ---------- one row per base word (since v0.61.0) ----------
+  // The base word a saved form is listed under on My Words, or null: then under itself. It is the one of the meaning it was saved
+  // with, so "fließend" (fluent) stays, and "aufgeladen" goes to aufladen. Nothing stored changes.
+  // Not: forms of pronouns and articles ("mir" means "to me", not "I"), words whose base is several words or isn't sure (zuhause, fui),
+  // small ones (perrito), and participles and plurals that are words of their own (betrunken, Schulden).
+  // noun: its noun fields; ownBase(text, isNoun): the base word in the list of levels, lower case.
+  const SMALL_WORDS = {
+    de: new Set('ich du er sie es wir ihr der die das dieser jener welcher wer was man sich ein eine kein mein dein sein unser euer jeder derselbe'.split(' ')),
+    es: new Set('yo tú él ella ello nosotros vosotros ellos ellas usted el la lo un uno una me te se mi tu su este ese aquel que quien cual'.split(' ')),
+  };
+  const OWN_WORDS = { de: new Set(['aufgeschlossen', 'unterlagen']), es: new Set() };             // the dictionary only knows them as forms
+  function rowBase(lang, s, noun, ownBase) {
+    if (s.phrase) return null;
+    if (s.verb) return s.base && !s.base.includes(' + ') ? s.base : s.verb;
+    if (noun && /^(diminutive|augmentative)$/.test(noun.noun_form || '')) return null;
+    const base = noun && noun.noun_base || s.base, form = lc(s.text);
+    if (!base || lc(base) === form || /\s/.test(base) || s.base_alt) return null;
+    if (SMALL_WORDS[lang] && SMALL_WORDS[lang].has(lc(base)) || OWN_WORDS[lang] && OWN_WORDS[lang].has(form)) return null;
+    if ((/participle|plural/.test(s.form_tag || '') || noun && noun.noun_form === 'plural') && ownBase(s.text, !!(noun && noun.gender)) === form) return null;
+    return base;
+  }
+
   function start(saves) {
     const at = s => String(s.first_saved || s.last_saved || ''), save = [...saves || []].filter(at).sort((a, b) => at(a).localeCompare(at(b)))[0] || null;
     return { save, line: save && (save.occurrences || [])[0] || null };
@@ -84,5 +106,5 @@
     const b = lc(base), v = plain(b);
     return [...others].filter(([o]) => o !== b && (plain(o) === v || PARTICLE.some(p => plain(o) === p + v))).sort((x, y) => y[1] - x[1]).map(([o]) => o);
   }
-  g.LombFamily = { stems, collect, start, separable, plurals, related, plain, isVerbName };
+  g.LombFamily = { rowBase, stems, collect, start, separable, plurals, related, plain, isVerbName };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

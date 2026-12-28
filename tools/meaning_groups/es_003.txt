@@ -1,0 +1,100 @@
+familia:0#family|group of related things#individual relative (Canary Islands), taxonomic family
+alto:0#high|tall|loud#deep water, swollen river
+alto:1#height|stop, halt|+hill, high point#military signal to halt
+alto:2#high, up high|loudly, out loud#
+señor:0#Mr., sir|man, gentleman|lord, master|*the Lord (God)#
+señor:1#huge, whopping|+important, major#free, gentlemanly
+mano:0#hand|*help (dar una mano)|hand, round (in a game)|*coat (of paint)#animal's front foot
+pueblo:0#town, village|people, population|common people#
+servicio:0#service|restroom|facility, amenity|+household staff#
+presidente:0#president, head|+chairperson#Roman provincial judge, deputy in a religious order
+ganar:0#to win|to earn|to gain#
+claro:0#clear, obvious|light, pale|bright, well-lit#
+claro:2#clearing, open space|sunny spell|bald spot#bridge clearance, bell tower opening
+fuera:0#outside, out#
+hacia:0#toward, in the direction of|around, about (a time)#
+sino:1#but rather, instead|except, apart from|only#
+equipo:0#team|equipment, gear|device, machine#
+lado:0#side, face|+place, area#
+perder:0#to lose|+to miss (a bus or opportunity)|to waste|*(se) to get lost#
+cambiar:0#to change, to alter|to switch, to swap, to exchange|*(se) to change clothes#
+política:0#politics|policy|+politician#
+recibir:0#to receive, to get|to welcome, to greet|+to admit, to accept#
+terminar:0#to finish, to end|to end up, to turn out|to break up (with con)#
+palabra:0#word, wording|promise, word of honor|+turn to speak|+ability to speak#
+nosotros:0#we, us|ourselves#
+tema:0#topic, subject, issue|theme, plot|+tune, theme song|unit (in a course)#known information in linguistics
+realizar:0#to do, to carry out, to perform|to achieve, to make happen|*(se) to feel fulfilled#
+español:0#Spanish#
+español:1#Spanish (language)|Spaniard#
+final:0#last, final|decisive, conclusive#
+cierto:0#true, certain|+a certain, some|+considerable#reliable hunting dog
+padre:0#father, dad|parent|Father (priest)|+founder#dominant soccer team, breeding male
+padre:1#cool, great (Mexico)|huge (Spain)#
+video:0#video#VCR, video rental store, television picture signal
+agua:0#water, body of water#rain (regional)
+empresa:0#company, business|undertaking, project, task#symbolic emblem
+cambio:0#change, shift|change (money)|+exchange, exchange rate|gear (in a car)#
+político:0#political|related by marriage, in-law#courteous, politely reserved
+partir:0#to leave, to depart|to split, to divide, to cut|*to start from (partir de)|+to divide up, to share#
+número:0#number, quantity|+issue (of a magazine)|act, musical number#grammatical number
+usted:0#you (polite)|you all (ustedes)#informal singular in some regions
+escribir:0#to write, to write to#
+unido:0#united, close-knit|joined, connected#
+argentino:0#Argentine, Argentinian#silvery (poetic)
+razón:0#reason, cause|reasoning, logic|being right (tener razón)#
+chico:1#boy, kid|guy, young man|*boyfriend#coati (Mexico), small glass of wine, old wine measure
+ahí:0#there, right there|that (as in de ahí)#
+dentro:0#inside, indoors|in, within (a period of time)#
+mostrar:0#to show, to display, to demonstrate|+(se) to appear, to come across as#
+seguro:0#sure, certain|safe, secure|reliable, dependable|firm, tightly fastened#
+seguro:1#insurance|safety catch, lock|+insurance company#place of safety
+seguro:2#surely, certainly, for sure#maybe (Philippines)
+centro:0#center, middle|*downtown, city center|*center, facility|political center#
+junto:0#together, united|close together, adjacent#
+junto:1#together|in all, altogether|+nearby#
+junto:2#next to, beside (junto a)|along with, together with (junto con)#
+aún:0#still, yet|even (in comparisons)#
+ejemplo:0#example, instance|+role model#
+entrar:0#to enter, to go in, to come in|to join, to start|*to fit inside|to break in#military invasion
+acabar:0#to finish, to end|to have just done something (with de)|to end up|+to put an end to, to destroy (with con)#
+artículo:0#article, entry|+item, product|+section (of a law)|article (like el or la)#
+igual:0#same, equal, identical|level, even|*all the same (dar igual)#
+igual:3#the same way, just like|anyway, regardless#maybe (Spain)
+jugar:0#to play|+to gamble|(se) to risk, to stake#to play an instrument (Louisiana)
+madre:0#mother, mom|source, origin|Mother (nun)#
+obra:0#work, creation|construction, construction site|*play (theater)|+deed, act#
+publicar:0#to publish, to release, to post#
+malo:0#bad, poor|evil, mean|*sick, unwell|*spoiled (food)#
+malo:1#bad guy, villain|devil#
+presentar:0#to present, to submit|to introduce|to show, to display|*(se) to show up, to appear#to give as a gift
+largo:0#long, lengthy|+a little over (an amount)#
+largo:1#length#climbing pitch, slow musical passage
+largo:2#get out!, scram!#
+mañana:0#tomorrow|soon, one day#
+siguiente:0#next, following#
+real:0#real, genuine|royal#
+real:1#real (Brazilian currency)#true friend (slang), former coins, military camp
+morir:0#to die, to fade away|to end, to empty into|+to stop working|+(se) to be dying for (with por)#to be killed (rare passive)
+mantener:0#to keep, to maintain, to preserve|+to support financially|*(se) to stay, to remain|*to insist, to maintain that#
+programa:0#program, plan, schedule|show (TV or radio)|computer program|+course of study#
+relación:0#relationship, connection|*sexual relations (plural)|*list, account#
+nivel:0#level, height|level, standard, degree|level (tool)#
+embargo:0#+however (sin embargo)|seizure of property|trade embargo#
+ante:0#before, in front of|*in the face of, given|against, compared with#
+ante:1#suede#elk, tapir (Mexico), poker ante, appetizer
+contar:0#to tell, to recount|to count, to tally|*to count on, to have (with con)|*to matter, to count#to be a certain age (formal)
+clase:0#class, lesson, lecture|+kind, type|class, group of students|*social class#taxonomic class
+sacar:0#to take out, to remove, to pull out|+to get, to obtain|*to take (a photo)|to release, to put out#
+paso:0#step, footstep|+pace, walking speed|+passage, crossing, pass|*passage of time#historic Spanish unit of length
+dinero:0#money, wealth#medieval Spanish coin
+cuanto:1#as much as, as many as|a few, several (unos cuantos)|the more … the more (in comparisons)#
+tierra:0#earth, ground, soil|land, territory|Earth (planet)|+homeland#
+fuerza:0#strength, power|force, violence|+forces (military or police)#force in physics
+muerte:0#death, demise|Death, the Grim Reaper#
+tarde:0#late#
+tarde:1#afternoon|evening#
+falta:0#lack, shortage|absence, day missed|+mistake, error|*foul (sports)#missed period
+conseguir:0#to get, to obtain, to secure|to achieve, to manage to, to succeed in#
+segundo:1#second, moment|+second one|assistant, second-in-command#second of arc
+comer:0#to eat, to have a meal|to have lunch|to eat away, to corrode|+to use up, to waste#

@@ -1,0 +1,100 @@
+el:0#the#
+de:1#of, belonging to|from|made of|+about#
+que:0#that|than|because|*so that#
+que:1#that, who, which#
+y:0#and, plus#
+en:0#in, on, at|+by (a means of travel)|+into#
+a:1#to, toward|at|+marks the person receiving the action|by#
+ser:0#to be (identity or quality)|to be (as in “was built”)|to take place, to happen|to exist#
+ser:1#being, living creature|nature, essence#worth
+no:1#no|right?, isn't it?#
+se:0#oneself, themselves, yourself|each other|marks an action without naming who does it|to him, to her, to them (as in se lo doy)#
+por:0#+because of|for (in exchange)|through, via|by#
+por:1#why?, why do you ask?#
+con:0#with|+using, by means of#
+para:0#for|to, in order to|by (a deadline)|+toward, headed for#
+haber:0#to exist (hay means “there is” or “there are”)|to have (as in “have eaten”)|+to have to (hay que)#to have to with de (formal)
+haber:1#assets, possessions|track record, achievements#credit side of an account, business expenditure
+estar:0#to be, to be located|*to be doing something (as in “is eating”)#
+tener:0#to have, to own|+to have to (with que)|to be (an age or condition)|to hold, to grasp#
+como:0#+like, the way|about, roughly|as (in a comparison)#
+como:1#as, just as|since, because|how, the way|+if#
+como:2#like, similar to|as (in a role)|such as, for example#
+todo:0#all, the whole|every, each#
+poder:1#power, control, authority|+ability|authorization, power of attorney#
+más:0#more|most#furthermore
+más:1#more, any more|most#
+si:0#if|whether|emphasizes something obvious#
+ir:0#to go, to head toward, to lead to|+to be going to (with a)|*(se) to leave, to go away|to match, to suit#
+pero:0#but, however|well! (showing surprise)#
+pero:1#objection, catch, but#apple variety and tree
+hacer:0#to do, to carry out|to make, to create, to build|+to be (weather)|+to be … ago (hace dos años means “two years ago”)#
+o:0#or, either … or#
+le:0#to him, for him|to her, for her|+to you, for you (usted)#singular them (new gender-neutral usage)
+decir:0#to say, to tell, to mention|to call, to name|to pronounce|to give an opinion#
+decir:1#saying, expression|idle talk#short poem
+ver:0#to see, to spot|to watch, to look at|to tell, to notice|*(se) to look, to appear#
+otro:2#another one, something else|someone else, another person#
+querer:0#to want, to wish for|to love, to care for|would you like to? (a request)#to be about to happen
+ya:0#already, by now|now, right away|no longer, anymore (ya no)#
+ya:1#whether … or|first … then, sometimes … sometimes#
+ya:2#okay, I see, I know|enough!, stop!|come on!, let's go!#
+año:0#year|year of age#
+mucho:0#a lot of, much, many#
+mucho:1#a lot, very much|far, way (in comparisons)|for a long time#
+mucho:2#a lot, much, many#
+dar:0#to give, to hand over|to hit, to strike|*to cause, to make someone feel|*to face, to overlook (with a)#
+tanto:0#so much, that much, as much|so many, that many, as many#
+tanto:3#point, goal (in a game)|+a certain amount#copy of a document, game token, blow
+bueno:0#good, useful, pleasant|+kind, good-hearted|good at, skilled|well, in good shape#
+bueno:1#well (starting a thought)|okay, fine#hello on the phone (Mexico)
+también:0#also, too, as well|so (as in “so do I”)#
+saber:0#to know, to understand|to know how to|to find out, to learn|*to taste like (with a)#to be shrewd
+deber:0#to have to, to need to|*should, ought to|to owe|must (a likely explanation)#
+deber:1#duty, obligation|+homework (deberes)|debt#the ideal of what ought to be
+sobre:0#about, concerning|on, over, above|*around, approximately (a time)|+in addition to#
+sobre:1#envelope|small packet#bed (Peru)
+pasar:0#to happen|to pass by, to go through, to get past|+to spend (time)|to pass, to hand over#
+día:0#day|+daytime, daylight#rotation period of a planet
+así:0#like this, that way|so, therefore#introducing a curse
+nuestro:1#our#royal our
+porque:0#because, since#so that (uncommon)
+alguno:0#some, any|several, a few#
+alguno:1#someone, anyone|one, any one|some, a few#
+nos:0#+us, to us, for us|ourselves|*each other#royal or archaic we
+mismo:0#same, identical|similar, alike|myself, yourself, himself (for emphasis)|+right, very (as in “right here”)#
+nuevo:0#new, brand-new, fresh#
+qué:0#what, which|what a, such a#
+qué:1#how (as in “how nice!”)#substitute for other question words in Spain
+bien:0#well, properly|fine, okay|+very, really#
+bien:1#wealthy, well-off|upscale, exclusive#
+bien:3#good, goodness|+well-being, welfare|+property, asset#
+primero:0#first one, former|*first course (of a meal)#card game bid
+primero:1#first|main, leading, chief|+first-rate, excellent#
+entre:0#between, among|divided by|*together (as in “between us”)#
+desde:0#from, starting at|since#
+hasta:0#until|up to, as far as, as much as#
+grande:0#big, large|great, important|old, grown-up#
+grande:1#adult, grown-up|+leading figure, star#grandee (noble title)
+creer:0#to think, to believe|to believe someone, to trust|*(se) to think of oneself as#
+solo:0#alone, by oneself|only, sole, single|lonely|+plain, unmixed#
+ahora:0#now, right now|just now, a moment ago|in a moment, soon#
+dejar:0#to leave, to leave behind, to put down|+to let, to allow|+to stop (with de)|+to abandon, to leave someone#
+vez:0#time, occasion, instance#place in line or turn (Spain)
+nada:1#nothingness, the void|nowhere#
+hace:0#ago|it has been … since (with que)#
+mejor:0#better, improved, better off|*best (as in “the best”)#
+estado:0#state, condition, status|state, province|country, nation#social rank or estate
+persona:0#person, individual#distinguished or wise person, grammatical person
+ni:1#not even, don't even#
+cosa:0#thing, object|+matter, issue|creature#
+tiempo:0#time, a while, period|+weather|tense (of a verb)#
+donde:1#+where, in the place where#because (Chile), if (regional)
+donde:2#at someone's place, to someone's place|near, by#
+hablar:0#to speak, to talk|+to discuss, to address a topic#
+parte:0#part, section, share|side|place, area|+party (in a dispute or agreement)#
+parte:1#report, notice, message|traffic ticket#royal messenger, gossip
+llegar:0#to arrive, to get to|to reach, to get as far as|*to end up, to come to (with a)|to be enough#
+seguir:0#to continue, to keep doing|to follow|*to still be#
+vida:0#life, lifespan|way of life, lifestyle|living, livelihood#
+poco:0#little, not much|few, not many#meaning “not” before adjectives (adverb use)

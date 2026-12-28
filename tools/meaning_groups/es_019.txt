@@ -1,0 +1,100 @@
+repente:0#sudden impulse, fit, outburst|+unexpected event#spontaneous witty remark
+juvenil:0#youthful, teenage, juvenile#
+renovar:0#to renew, to extend|to renovate, to restore|+to replace|+to revive, to resume#
+vaso:0#glass, cup, glassful|*blood vessel|vessel, container#
+visitante:1#visitor, tourist|*visiting player, visiting team#
+bloque:0#block, slab|city block|+apartment building|bloc, alliance#
+cinta:0#ribbon, strip|tape|*movie, film|*belt (conveyor or treadmill)#decorative molding, punched tape
+negociar:0#to negotiate, to bargain|to trade, to do business#turning a profit
+actualización:0#update, latest information|software update|+modernization#regional actualization
+cocinar:0#to cook|+to cook up (a secret plan)#internet slang for doing well, finishing a job
+republicano:0#Republican (U.S. party)|republican, supporting a republic#patrician
+saludar:0#to greet, to say hello|to wave, to salute#proclaiming a ruler, artillery salute, folk healing
+saco:0#sack, bag|suit jacket#coarse garment
+pacto:0#agreement, pact, deal#
+teniente:0#lieutenant|deputy#historical holder of office
+acoger:0#to welcome, to receive|to take in, to shelter|to host (an event)|*(se) to take advantage of (a right or benefit)#allowing livestock to graze
+sensible:0#sensitive, easily moved|responsive, sensitive to changes|+noticeable, significant#sentient
+rango:0#rank, status|range, span#statistical difference between extremes
+magia:0#magic, spells|+charm, appeal|wizardry, remarkable skill#
+colega:0#colleague, coworker#Spain slang for buddy
+profesión:0#profession, occupation, calling|+members of a profession#declaration of faith
+top:0#top spot, highest ranks|top (clothing)#timing signals
+top:1#top, best, excellent|+trendy, fashionable|+high-profile, famous#physically uppermost
+galería:0#gallery, exhibition space|+collection of images|passage, corridor, tunnel#
+práctico:0#practical, useful, convenient|hands-on|+experienced, skilled#
+modificación:0#change, modification|mod (video game)#nonhereditary biological change
+aparición:0#appearance, emergence|apparition, ghost#
+patio:0#yard, patio, courtyard|schoolyard#field margin, rail yard, state of affairs, theater seating
+suave:0#soft, smooth|gentle, mild, light|charming, polished#
+liberación:0#release, liberation|release (of gas or energy)#mortgage discharge, proof of debt repayment
+estrecho:0#narrow, tight|close (relationship)#meager, strict
+administrar:0#to manage, to run|to administer, to give (medicine)|+to budget, to manage resources#
+divino:0#divine, related to God|heavenly, wonderful#prophetic
+cubierta:0#cover, lid, casing|book cover, jacket|*deck (ship)|*tire#biological sheath, bedspread
+apagar:0#to turn off, to shut down|to put out (a fire)|to quench (thirst)|*(se) to go out, to shut off#
+aparentemente:0#apparently, seemingly#
+virus:0#virus|computer virus#
+confesar:0#to admit, to confess|+(se) to go to confession|to hear confession#
+programación:0#computer programming|schedule, program lineup|scheduling, planning#mathematical programming
+desafío:0#challenge, difficult task|defiance, provocation#rivalry, historical royal declaration
+derrota:0#defeat, loss#path, nautical course, grazing rights
+cabrón:0#+asshole, bastard|billy goat|+buddy, dude#coward, pimp
+cabrón:1#+nasty, mean|difficult, tough|skilled, clever#regional super cool, cheated on by a partner
+juzgado:0#court, courthouse#judgeship, jurisdiction, historical judicate
+oler:0#to smell, to sniff|+to give off a smell|+to suspect, to sense|to sniff out, to uncover#prying into someone's affairs
+vega:0#fertile plain, meadow, lowland#tobacco field
+beca:0#scholarship, grant, stipend#
+cerro:0#hill#Peruvian large amount, animal neck or back, combed flax
+proveer:0#to provide, to supply, to equip|to stock|*(se) to stock up#judicial ruling, appointing an official, processing a matter
+bravo:0#brave, courageous|angry, furious|+fierce, wild|+rough (sea)#skillful
+bravo:1#bravo!, well done!#
+suizo:1#Swiss man#sweet bun, milk chocolate, pawn, historical soldier, festival infantry
+incidente:0#incident, unexpected event|dispute, quarrel#ancillary court proceeding
+rebelde:0#rebellious, defiant|stubborn, hard to manage#legal default
+desierto:0#deserted, empty, uninhabited|+unawarded (prize or contract)#
+concepción:0#idea, view, understanding|conception (start of pregnancy)#
+canario:1#canary (bird)|Canary Islander|+Canarian Spanish#bird whistle, Mediterranean boat
+ácido:0#sour, tart, acidic|harsh, biting, sarcastic#
+ácido:1#acid|LSD#
+manual:0#manual, done by hand|hand-operated#easy to handle
+manual:1#manual, handbook, instruction guide|+textbook#religious ritual book, notebook
+defecto:0#flaw, fault, defect|default (setting)|+lack, absence#
+novedad:0#news, update|new product, new development|novelty, newness#
+cesar:0#to stop, to end|to step down, to quit|to dismiss, to fire#
+obligatorio:0#mandatory, required#
+bebida:0#drink, beverage|+alcohol, drinking#Chilean soda
+vela:0#candle|sail|wakefulness, sleeplessness#circus wire trick
+sólido:0#solid, firm|strong, reliable#
+sólido:1#solid (substance)|+three-dimensional shape#ancient gold coin
+contemplar:0#to consider, to contemplate|to gaze at, to admire|*to include, to provide for#
+nube:0#cloud|*cloud (online storage)|crowd, swarm#baby's breath, corneal opacity
+célula:0#cell (living unit)|cell (small organized group)#small room, devotional group
+colar:0#to strain, to filter|*(se) to sneak in, to cut in line|*to slip something past someone|*to be believed (an excuse)#regional coffee preparation, bleaching, conferring a church benefit, smelting
+genio:0#genius, exceptional talent|temper, personality|genie#
+experimentar:0#to experience, to feel, to undergo|to experiment, to test#
+desgracia:0#misfortune, bad luck|disaster, tragedy|disgrace, loss of favor#lack of grace
+espada:0#sword|spades, swords (cards)#fencing épée
+inscripción:0#registration, enrollment|inscription, engraving#
+formal:0#formal, official|+serious, well-behaved|reliable, responsible#relating to form
+dieta:0#diet, eating habits|restricted diet|+daily allowance, travel expenses#legislative assembly
+gozar:0#to enjoy, to have fun|+to benefit from, to have#sexual intercourse
+portada:0#cover (book or magazine)|front page, home page|+title page#ornamental doorway
+hombro:0#shoulder|road shoulder#stage wings, typography
+vera:0#side, edge|riverbank, shore#verawood tree
+empujar:0#to push, to shove|to urge, to drive to act#
+campesino:1#farmer, peasant#
+delincuente:0#criminal, delinquent#
+rumbo:0#direction, course, heading#ostentation, generosity, charted line
+kilo:0#kilogram, kilo#spelling alphabet K, million pesetas, thousand units
+culto:0#educated, cultured, well-read#learned vocabulary, cultivated land, literary movement
+culto:1#worship, devotion|religious service, ritual|cult|+intense admiration#cultivation
+sanitario:1#+healthcare worker, medic|toilet, restroom#sanitation worker
+brillar:0#to shine, to glow, to sparkle|+to excel, to stand out#
+agenda:0#planner, calendar|agenda, list of topics|+schedule#
+cumbre:0#summit, peak|summit meeting|high point#
+arquitectura:0#architecture, building design|+structure, system design#
+cometido:0#task, mission, purpose#
+recurrir:0#to turn to, to resort to|to appeal (a decision)#
+diablo:0#devil, demon|+rascal, troublemaker#Mexican crowbar, carding machine
+humo:0#smoke, fumes|steam|+empty promises, hype|+arrogance (humos)#

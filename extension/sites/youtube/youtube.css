@@ -374,7 +374,7 @@ html[dark] .lomb-panel .lomb-g-note { color: #aaa; }
 .lomb-hunts button:focus-visible, .lomb-mode:focus-visible { outline: 2px solid #1a73e8; outline-offset: 2px; }
 .lomb-hl-highlight { box-decoration-break: clone; -webkit-box-decoration-break: clone; background: rgba(255, 204, 0, 0.45); border-radius: 3px; padding: 0 3px; } html[dark] .lomb-hl-highlight { background: rgba(255, 204, 0, 0.32); }
 .lomb-hunts .lomb-hlv { display: inline-block; min-width: 14px; box-sizing: border-box; margin-left: 2px; padding: 0 4px; border-radius: 3px; background: rgba(127, 127, 127, 0.22); font-size: 10px; font-weight: 500; line-height: 15px; text-align: center; vertical-align: 1px; }
-.lomb-hstar { color: #f5b301; }
+.lomb-hstar { color: #f5b301; } .lomb-hunts .lomb-habout { padding-top: 6px; } .lomb-hunts .lomb-habout a { color: inherit; text-decoration: underline; } .lomb-hunts .lomb-habout a:hover { color: var(--yt-spec-text-primary, #0f0f0f); }
 .lomb-hl-underline { text-decoration: underline 2px; text-underline-offset: 3px; }
 .lomb-hunts .lomb-hn-m { color: #2563eb; } .lomb-hunts .lomb-hn-f { color: #dc2626; } .lomb-hunts .lomb-hn-n { color: #15803d; }
 

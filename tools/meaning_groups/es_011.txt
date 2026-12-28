@@ -1,0 +1,100 @@
+león:0#lion|+brave person#antlion, heraldic lion, regional puma
+accidente:0#accident, mishap, crash#musical accidental, landform, sudden illness, incidental property
+tren:0#train#extravagance, set of tools, streetcar
+novela:0#novel|soap opera#fabricated story
+obligar:0#to force, to make someone do something|to require, to obligate#to win favor through gifts
+cortar:0#to cut, to slice, to chop|to cut off, to interrupt|*to break up (with someone)|*(se) to cut oneself#taking a shortcut, collecting honey
+promover:0#to promote, to encourage, to support|+to promote (to a higher position)#
+propósito:0#purpose, goal, intention|resolution|*on purpose (a propósito)|*by the way (a propósito)#
+complejo:0#complex, complicated, intricate#
+complejo:1#complex, group of buildings, resort|complex, insecurity#complex number
+atender:0#to take care of, to treat|to pay attention to, to heed|*to serve (a customer)|*to answer (the phone)#
+tratamiento:0#treatment, medical care|handling, processing|form of address#
+gestión:0#management, administration|process, procedure|step, action#
+crítico:0#critical, judgmental|crucial, decisive|critical, life-threatening#
+genial:0#great, awesome, excellent|+brilliant, ingenious#literary pleasant or splendid
+velocidad:0#speed|gear (car or bike)#velocity as a vector
+torre:0#tower, high-rise|rook (chess)#
+menudo:0#what a, some (for emphasis)|small, slight|insignificant#
+menudo:1#+small change#regional tripe soup, tripe, Dominican currency unit
+playa:0#beach#regional parking lot, industrial yard
+negativo:1#photo negative|*negative result (test)#minus sign
+espíritu:0#spirit, soul, mind|+ghost, spirit|+essence|*attitude, team spirit#
+oscuro:0#dark, dim|unclear, obscure|+suspicious, shady|+little-known#
+disco:1#album, record|disc, disk|*spinal disc#rotary phone dial, geometric disk
+ruta:0#route, path|road, highway#computer file path
+actor:0#actor|+participant, key player#party to a lawsuit
+acordar:0#to agree on, to arrange, to decide|*(se) to remember (with de)#to level a surface, to reconcile positions
+previo:0#previous, prior|preliminary#
+firma:0#signature|+signing|company, firm|+distinctive mark#seal
+culo:0#ass, butt|anus|+bottom (of an object)#dregs, animal hindquarters
+anda:1#wow, wait a second|come on#
+asistir:0#to attend, to be present at|to help, to assist#
+conferencia:0#conference, meeting|lecture, talk#international phone call
+influencia:0#influence, clout|+effect, impact|+influential person#
+poseer:0#to own, to possess, to have|+to have mastered#literary sexual sense
+fotografía:0#photo, photograph|photography#
+apuntar:0#to point, to aim|to point out, to suggest|*to write down|+(se) to sign up, to join in#computer pointer, marking text
+reina:0#queen|queen (chess or cards)|+leading woman in a field#
+presentado:0#presented, introduced|submitted, filed#regional nosy, theological rank
+marcar:0#to mark, to indicate, to set|*to dial|to score|+to leave a lasting impression on#guarding an opponent, jotting down
+tradición:0#tradition, custom, lore#
+penal:1#penalty kick|prison#
+factor:0#factor, contributing cause#mathematical factor, internet slang for truth
+etapa:0#stage, phase|leg (of a trip or race)|stop along the way#
+moneda:0#coin|currency#
+chino:0#Chinese#regional curly hair, naked, little body hair, eye shape
+chino:1#Chinese person|Chinese (language)|+gibberish#coin guessing game, conical strainer, pebble
+imponer:0#to impose, to enforce|to impress, to intimidate|*(se) to prevail, to win#laying on hands, depositing money, paying taxes
+eh:0#hey!|uh, um|huh?|*right? (asking for agreement)#
+inteligente:0#smart, intelligent, clever|smart (device)#
+luna:0#moon|windshield#lunar month, archaic menstruation, thieves' slang for shirt
+plantear:0#to raise, to bring up, to pose|to suggest, to propose|(se) to consider#to establish an institution
+aeropuerto:0#airport#Peruvian fried rice dish
+gas:0#gas|gas (fuel)|+gas (digestive)|*carbonation (con gas)#
+perfil:0#profile, side view, outline|online profile|*background, qualifications#thin stroke of a letter
+presentación:0#presentation, slideshow|+introduction|submission|*packaging, appearance#
+alimento:0#food, nourishment|child support, alimony (alimentos)#
+preparado:0#ready, prepared|qualified, trained#
+prestar:0#to lend|to pay (attention)|+to provide, to give (help or services)|*(se) to lend itself to#taking an oath, stretching
+ganado:0#earned, gained|won (a game or battle), beaten (an opponent)#
+ganado:1#livestock, cattle, herd#swarm of bees, religious followers, draft animal
+dividir:0#to divide, to split, to separate|+to share out|+to divide (in math)#
+caballo:0#horse|knight (chess)#heroin slang, Spanish playing card
+admitir:0#to admit, to acknowledge|to let in, to accept|to allow, to permit|+to hold (capacity)#
+dedo:0#finger|toe|finger's width#thimble, finger-shaped food
+hallar:0#to find, to discover|*(se) to be, to be located|to strike (a balance)#
+ordenar:0#to organize, to arrange, to sort|+to tidy up|to command, to give orders|to order (food or goods)#
+emitir:0#to issue (a document)|to emit, to give off|to broadcast|+to express (an opinion)#
+puente:0#bridge|long weekend, extra day off|+dental bridge#electrical connection
+regular:0#to regulate, to control|to adjust#
+regular:1#regular, steady, even|average, so-so|ordinary, usual#member of a religious order
+cruzar:0#to cross, to go across|to cross (legs), to fold (arms)|to exchange (words)|*(se) to run into someone#crossbreeding, plowing across furrows
+sede:0#headquarters, main office|venue, host city#bishop's see or seat
+agarrar:0#to grab, to take hold of|to catch (an illness)|+to catch by surprise|*(se) to hold on#regional kissing, Peruvian emphatic use
+bolsa:0#bag, sack|purse, coin purse|+stock market, stock exchange#
+plataforma:0#platform, raised stage|online platform, software platform|forum, outlet for ideas#tower roof, flatcar, standing area on transit
+plano:0#flat, level|*flat, dull (performance)#
+plano:1#*map, floor plan, blueprint|level, plane|shot (camera)|+foreground (primer plano), background (segundo plano)#geometric plane
+integrar:0#to integrate, to include|to make up, to form|*(se) to fit in, to join#educational mainstreaming
+frío:0#cold, chilly|cold, distant, unfeeling|+calm, composed|cool (color)#
+principalmente:0#mainly, primarily, mostly#
+fundación:0#foundation, charity|founding, establishment#
+foro:0#forum, discussion group|online message board#Roman square, court, legal profession, back of a stage
+guardia:0#guard, security officer|guardsman, soldier|warden#
+guardia:1#guard duty, watch|guard unit|+on-call shift|custody#
+arreglar:0#to fix, to repair|to settle, to sort out|to tidy up, to straighten up|*(se) to get ready, to dress up#musical arrangement
+deuda:0#debt, money owed|obligation#
+enlace:0#link, connection, bond|+web link|marriage, wedding|*liaison, contact person#chemical bond
+masa:0#dough, batter|mass (physical quantity)|+crowd, masses|large amount, mass#
+guardar:0#to keep, to put away, to store|to save (a file)|+to guard, to protect|+to observe, to follow (a rule)#
+junta:0#meeting|board, council, committee|joint, seal, gasket#consultation among specialists
+lenguaje:0#language, speech|way of speaking, wording|+nonverbal communication#
+búsqueda:0#search, quest#
+adecuado:0#appropriate, suitable, right|adequate, sufficient#philosophical adequacy
+división:0#division, separation, split|department, branch|*division (math)|*division (sports league)#boundary mark
+agradecer:0#to thank|to appreciate, to be grateful for#to thrive with care
+afuera:0#outside, out#peripheral
+oferta:0#offer, proposal, bid|*special deal, sale|supply (of goods or services)#
+tasa:0#rate|fee, tax#price regulation
+recoger:0#to pick up, to collect, to gather|to pick someone up|to clean up, to tidy up|+to take in, to shelter#

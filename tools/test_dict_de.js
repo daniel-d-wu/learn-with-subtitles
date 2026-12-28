@@ -76,7 +76,7 @@ const NOUNS = [
   ['Lämpchen', '', 'n', 'das Lämpchen'],
   ['Lehrerin', '', 'f', 'die Lehrerin'],
   ['Krämerbrücke', '', 'f', 'die Krämerbrücke'],         // compound: gender of the last part
-  ['Urlaubsfotos', '', 'n/plural', 'die Urlaubsfotos (pl. of das Urlaubsfoto)'],
+  ['Urlaubsfotos', '', 'n/plural m/plural', 'die Urlaubsfotos (pl. of das Urlaubsfoto)'],
   ['Erste-Hilfe-Kurs', '', 'm', 'der Erste-Hilfe-Kurs'],
   ['Essen', 'Das Essen ist fertig.', 'n', 'das Essen'],
   ['essen', 'Wir wollen essen.', '', 'essen'],           // the verb

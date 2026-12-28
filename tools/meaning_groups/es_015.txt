@@ -1,0 +1,100 @@
+tabla:0#board, plank, slab|table, chart|*draw, tie (in games)#dress panel, flat body surface
+cuello:0#neck|collar|+neck of a bottle#
+aclarar:0#to clarify, to explain|+to clear up (weather)|+to lighten (a color)|*to rinse#diluting, thinning trees
+virgen:0#virgin|+untouched, pristine|blank, unused#
+tardar:0#to take time|to be late, to take too long#
+impresión:0#impression, feeling|printing, print|shock#
+avance:0#progress, breakthrough|advance, forward movement|+preview, trailer|advance payment#
+despedir:0#to fire, to dismiss|+to see off, to say goodbye to|*to give off (a smell or heat)|+to send flying#
+rueda:0#wheel|circle of people|+cartwheel#peacock's tail, billiards game, Chilean dance
+arrancar:0#to pull out, to tear off, to snatch|*to start, to start up|+to take off running|+to draw out (a reaction)#drawing a sword
+tropa:0#troops, soldiers|crowd, group#regional herd, military call
+amarillo:0#yellow, golden|+pale, yellowish (skin)#heraldic gold, cowardly, strikebreaking
+amarillo:1#yellow#regional drug reaction, silkworm sickness, plant names
+pilar:0#pillar, column|mainstay, foundation#rugby prop, basin, road signs
+afecto:0#+fond of, inclined toward|affected by, prone to (illness)#assigned to a post, subject to taxes
+sombra:0#shadow|shade|trace, hint|*eye shadow#radio signal blockage
+engañar:0#to deceive, to trick, to mislead|to cheat on|+to take the edge off (hunger)|*(se) to be mistaken#
+igualmente:0#equally|likewise, same to you|+also#
+nuevamente:0#again, once more|newly, recently#
+monte:0#mountain, hill|woods, wilderness#draw pile, card game
+arena:0#sand|arena, ring|+sandy shore#ground mineral
+paga:0#pay, salary|payment, reward|*allowance (for a child)#return favor, village woman
+mezcla:0#mix, blend, combination|mixing|medley (music)#technical audio mixing
+quemar:0#to burn, to scorch|+to be burning hot|*(se) to get burned, to get sunburned|*(se) to burn out#tanning, loss of reputation
+ánimo:0#mood, spirits|energy, drive|+courage|+intention, willingness#
+decidido:0#determined, decisive|decided, settled#
+fenómeno:0#phenomenon, unusual event|+prodigy, star|freak (insult)#philosophical object of perception
+promoción:0#promotion (job)|promotion, advertising, special offer|support, encouragement|+graduating class#
+bloquear:0#to block, to obstruct|to jam, to lock up|*(se) to freeze up, to draw a blank#
+ultimar:0#to finalize, to finish#regional to kill
+griego:0#Greek#
+griego:1#Greek (language)|Greek person#sexual slang
+torno:0#lathe|winch|+potter's wheel|*turnstile#dental drill
+diálogo:0#dialogue, conversation|+talks, negotiations#literary form
+mejora:0#improvement, upgrade, upturn#
+espectáculo:0#show, performance|spectacle, sight|+scene, public fuss#
+coincidir:0#to agree|to coincide, to happen at the same time|+to match, to line up|+to meet by chance#
+poesía:0#poetry|poem#
+repartir:0#to divide up, to hand out, to deal|to deliver|+to spread evenly|+to assign roles#
+tender:0#to tend to|to stretch out, to spread out, to lay|*to hang up (laundry)|+to hold out (a hand)#approaching a mathematical limit
+juzgar:0#to judge, to consider|to try (a case)#watching secretly
+impulsar:0#to push, to propel|to promote, to boost, to drive#
+significado:0#important, significant|well-known, prominent#
+significado:1#meaning, significance#
+evolución:0#development, progress|evolution (of species)#
+filosofía:0#philosophy|+outlook, way of thinking#type size, university department
+definitivamente:0#definitely, certainly|for good, once and for all#
+explotar:0#to explode, to blow up|+to burst out, to lose it|to exploit, to take advantage of|+to mine, to work (a resource)#
+conectar:0#to connect, to link|to plug in, to hook up|*to click with someone#
+limitar:0#to limit, to restrict|to border on|+(se) to do nothing more than#
+potencial:1#potential, possibilities#conditional tense, field potential
+criterio:0#criterion, standard|judgment, good sense|+opinion, point of view#
+guerrero:1#warrior, fighter#Dominican mango
+cartel:0#poster, sign, banner|lineup, billing|cartel (business or criminal group)|+reputation#anonymous satire, fishing net
+animar:0#to encourage, to cheer on|+to cheer up, to liven up|to animate|*(se) to work up the courage, to feel up to it#
+conservar:0#to keep, to maintain|to preserve, to protect#
+encargar:0#to order, to commission|to entrust, to assign|*(se) to take care of, to be in charge of#to urge
+parlamento:0#parliament|+parliament building|lines (in a play)#reasoning, parley
+patrón:0#+pattern, model|boss, employer|patron, patron saint, protector|*skipper, boat captain#
+solicitud:0#request, application|+attentiveness, care#survey
+cristo:0#image of Christ, crucifix|mess, hassle#
+circular:2#to circulate, to spread|to move around, to travel|to move along, to clear out#
+limpiar:0#to clean, to wash, to wipe|+to clear (land)#winning all someone's money, stealing
+pesado:0#heavy|annoying, pushy|tiring, exhausting|+boring, tedious#
+nacimiento:0#birth|beginning, origin|+source of a river|nativity scene#
+primo:0#cousin|sucker, gullible person#Spain slang for buddy
+primo:1#prime (number)|*raw (material)#archaic first
+letra:0#letter (of the alphabet)|handwriting|lyrics|*installment payment#speech sound, metal type
+carro:0#car|cart, wagon#regional bus or minivan, typewriter carriage
+proceder:0#to proceed, to go ahead|to come from, to originate|+to be appropriate, to be warranted#
+facilitar:0#to make easier, to enable|to provide, to supply#
+descansar:0#to rest, to relax, to take a break|+to sleep|to rest on, to rely on#relieving someone of work
+componer:0#to compose (music)|to make up, to form|to fix, to repair|*(se) to consist of#
+autónomo:0#independent, self-governing|self-employed, freelance|+self-operating, autonomous#
+columna:0#column, pillar|+column (text or data)|*spine, backbone|+column (of people or vehicles)#chess file, orchid structure
+estadio:0#stadium|stage, phase#ancient distance and footrace
+molestar:0#to bother, to annoy, to disturb|+to hurt, to cause discomfort|*(se) to get upset|*(se) to take the trouble#
+acudir:0#to go, to come, to attend|to turn to, to consult, to appeal to|+to come to someone's aid#to bear fruit
+gratuito:0#free, free of charge|unjustified, uncalled for#
+liberar:0#to free, to release, to let go|to free up|to relieve, to rid of#
+avisar:0#to tell, to let someone know, to notify|to warn|to call for (help)#to notice, to educate oneself
+símbolo:0#symbol, sign#creed
+ingresar:0#to enter, to go in|to join, to enroll|+to admit to a hospital|+to deposit (money)#
+ensayo:0#essay, paper|+rehearsal, practice|test, trial, experiment|attempt#rugby try, assay
+soportar:0#to stand, to put up with, to endure|to support (weight), to withstand#
+tráfico:0#traffic|trafficking, smuggling#
+advertir:0#to warn|to notice, to realize|+to point out#
+sueldo:0#salary, wages, pay#historical coins
+cariño:0#affection, fondness|darling, honey|caress, show of affection|+care, attention#
+romano:0#Roman#serif typeface
+romano:1#Roman, person from Rome#gray tabby cat
+interpretación:0#interpretation, explanation|oral translation|performance, portrayal, rendition#
+cansado:0#tired, weary, sleepy|+fed up, bored|tiring, tedious#
+bicicleta:0#bicycle, bike|stepover (soccer)#climbing move
+absolutamente:0#absolutely, completely|at all (in negatives)#
+dale:0#go ahead, go for it|OK, sure|+come on, hurry up#
+ingreso:0#income, earnings|entry, entrance|+admission|deposit#
+oriental:0#eastern|Asian#Uruguayan, eastern Venezuelan
+pendiente:0#pending, unfinished|attentive, keeping an eye on|hanging|+sloping#
+pendiente:1#earring, pendant|unfinished task, unresolved issue#regional worry

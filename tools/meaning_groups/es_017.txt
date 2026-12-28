@@ -1,0 +1,100 @@
+formato:0#format, layout, size#regional form to fill out
+fila:0#row, line|line (of people waiting)#chess rank, matrix row
+orgullo:0#pride, self-respect|arrogance|source of pride#
+disculpa:0#apology|excuse, pretext#
+negociación:0#negotiation, talks|bargain, deal#
+centrar:0#to focus, to concentrate|to center, to put in the middle|to cross the ball (soccer)|*(se) to focus on#
+regalar:0#to give as a gift, to give away|to delight, to entertain#to melt, to flatter
+margen:0#margin, edge|leeway, room|+profit margin|+difference, gap#
+tormenta:0#storm, thunderstorm|+turmoil, upheaval#misfortune, rage
+atravesar:0#to cross, to go through|to pierce|to experience, to go through (hard times)#placing side bets
+tensión:0#tension, stress, strain|*blood pressure|voltage#medieval poetic debate
+reto:0#challenge|dare#regional scolding or insult
+enamorado:0#in love, smitten|+passionate about#
+valorar:0#to value, to appreciate|to assess, to appraise|*to consider, to weigh#chemical analysis, increasing a price
+lección:0#lesson (in class)|lesson learned, warning#textual reading, religious reading
+lucir:0#to look, to appear|to wear, to show off|to shine|*(se) to shine, to impress#illuminating, showing a return on effort
+pendejo:0#idiot, fool|jerk, asshole#regional pubic hair, lower abdomen
+pendejo:1#stupid, dumb|+immature#regional mean, sly or cowardly
+fabricar:0#to manufacture, to make, to build|+to make up, to fabricate#
+fiel:0#loyal, faithful|+accurate, true to the original|+devout#fit for purpose
+gracioso:0#funny, amusing, playful|cute, charming#ironic unfunny
+gracioso:1#joker, wise guy|+comic actor#stock character in classical Spanish theater
+condenado:0#convicted, sentenced|doomed|+damn, annoying#Canary Islands fed up
+fruto:0#fruit, produce|+result, reward|profit#child as offspring
+preciso:0#precise, exact|necessary, essential|+clear, concise#
+editar:0#to edit|to publish#
+curioso:0#curious, inquisitive|interesting|strange, odd#
+convenir:0#to suit, to be in someone's interest|to agree, to agree on|to admit#to belong
+finalizar:0#to finish, to end, to complete#
+techo:0#roof|ceiling|+shelter, home|+upper limit, maximum#
+cómodo:0#comfortable|convenient, easy|lazy#
+amante:0#loving, fond of#beloved in letters
+amante:1#lover, romantic partner|enthusiast, fan#heavy rope
+lanzamiento:0#launch, release|throw, pitch#
+fracaso:0#failure, flop, disaster#noisy collapse, organ failure
+rama:0#branch (tree)|offshoot, subdivision, field#
+sierra:0#mountain range|saw#sawfish, regional fish names
+defensor:1#defender, advocate|+defense attorney|+defender (sports)#
+requisito:1#requirement, prerequisite, condition#
+esquina:0#corner, street corner|corner kick#climbing plant, stone projectile
+oración:0#sentence, clause|+prayer#formal speech
+cultivo:0#crop|cultivation, growing|culture (lab sample)#
+pez:0#fish#informal fool
+planear:0#to plan, to plot|to glide, to soar#
+armar:0#to assemble, to put together|to arm, to equip|*to cause (a scene or fuss)|*(se) to break out (a fight or uproar)#to suit someone, mineral content
+desconocido:0#unknown, unfamiliar, undiscovered|+unrecognizable#
+desconocido:1#stranger, unknown person|unidentified person#
+exclusivo:0#exclusive, reserved for one group|upscale, high-end#
+cura:0#cure, treatment|*wound care#regional drunkenness, dated Colombian avocado, guardianship
+leyenda:0#legend, traditional story|+legendary person|+inscription, caption|*key (on a map)#life of a saint, act of reading
+intercambio:0#exchange, swap|*student exchange#
+valiente:0#brave, courageous, gutsy|+strong, intense#boastful, strong-tasting
+postura:0#posture, pose, body position|stance, opinion#
+paseo:0#walk, stroll|outing, trip|promenade, walkway#
+feria:0#fair, carnival|street market|+trade show, exhibition#regional money, day off
+corona:0#crown|+monarchy|+wreath|*dental crown#heraldic crown, currency
+botella:0#bottle|tank, gas cylinder#laboratory vessels, basketball key
+lógica:0#logic, reasoning|+common sense#
+traje:0#suit|outfit, costume|dress, gown#
+besar:0#to kiss|(se) to kiss each other#
+sucio:0#dirty, filthy|+dishonest, unfair|obscene, vulgar#sinful
+olor:0#smell, scent, odor|hint, whiff#reputation
+pensión:0#pension|guesthouse, boarding house|*support payments (child or spousal)|*room and board#Mexican parking, scholarship, annual property charge
+chiste:0#joke, wisecrack|point, purpose#
+drama:0#drama, play|tragedy, crisis|*fuss, overreaction#theater studies
+ladrón:1#thief, robber, crook#Spanish plug adapter
+resistir:0#to endure, to put up with, to withstand|to resist, to fight off|to hold out, to survive|*(se) to be reluctant#
+aceite:0#oil, olive oil#paint drying mixture
+ampliar:0#to expand, to enlarge, to extend|to elaborate on, to give more details#
+camión:0#truck#Mexican bus, figurative large quantity
+ilusión:0#hope, dream|excitement, enthusiasm|illusion, false impression#
+guapo:1#handsome, pretty, good-looking|well-dressed, elegant#regional cool, brave, angry or cunning
+portal:0#entrance, lobby, porch|web portal|+portal (to another world)#covered arcade
+sabor:0#taste, flavor|+flavoring#Mexican seasoning, quark flavor
+luca:0#+a thousand units of currency#regional thousand pesos, Peruvian sol
+violación:0#rape, sexual assault|violation, breach#
+rayo:0#bolt of lightning|ray, beam|+spoke (wheel)#
+portugués:1#Portuguese (language)|person from Portugal#historical gold coin
+huevo:0#egg|testicle|*guts, courage (huevos)#spawn, egg-shaped object
+ciudadanía:0#citizenship|citizens, general public|+civic responsibility#
+antecedente:1#precedent, earlier event|background, history|*criminal record#grammatical antecedent
+oculto:0#hidden, secret|occult, supernatural#
+dispositivo:1#device, appliance|police deployment, security operation#institutional mechanisms
+frecuente:0#frequent, common, usual#
+aparato:0#device, appliance, equipment|+organ system|braces (teeth)|phone#gymnastics apparatus
+confundir:0#to confuse, to puzzle|+to mix up, to mistake for|*(se) to get confused, to be mistaken#defeating someone in an argument
+nervioso:0#nervous, anxious, on edge|relating to nerves#regional furious, energetic
+abandonado:0#abandoned, deserted|neglected, unkempt, sloppy#
+reemplazar:0#to replace, to take the place of, to fill in for#
+queso:0#cheese#regional foot, sexual desire, clumsy person, person blocking conversation
+oponer:0#+(se) to oppose, to object to|to pit against, to contrast|to put up (resistance)#attributing responsibility
+audio:0#audio, recorded sound|voice message#
+desnudo:0#naked, undressed|bare, plain#destitute
+impresionante:0#impressive, amazing, stunning#
+excusa:0#excuse, pretext, cop-out|+apology#
+escritura:0#writing, script|+handwriting|deed, legal document|scripture#
+toro:0#bull|+very strong man#torus, architectural molding, forklift
+recorrido:0#route, course|journey, tour|+distance covered#mechanical range of motion
+palma:0#palm of the hand|palm tree, palm leaf|*clapping, applause (palmas)|+victory, recognition#Roman victory palm
+hueso:0#bone|pit (fruit)#regional political appointment, senior job

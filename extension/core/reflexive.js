@@ -98,6 +98,21 @@
     return v === stem || v === stem + 'e' || !/(st|t|en)$/.test(v) && v.length >= 3;                 // nimm, sieh
   }
 
+  // "sich wohl zu fühlen", "Ich fühle mich hier wohl": wohlfühlen, which subtitles often write apart. "wohl" is no particle like "an": it
+  // mostly means probably ("Er fühlt sich wohl schlecht"). So it counts only right before fühlen, or after "fühle mich" at the end of the
+  // clause, before a word like hier or zuhause, or before a preposition when a word like sehr says that it means well ("wohl in Gefahr": probably). f: the index of fühlen, p: of the pronoun, helped: fühlen is an infinitive. -> the index of wohl, or -1
+  const AFTER_WELL = set('zuhause hier da dort damit dabei darin wenn'), THEN_WELL = set('in im an am auf bei beim mit zu unter ohne wie als'), VERY = set('sehr so ganz richtig echt total besonders wirklich unglaublich nicht');
+  function wellAt({ words, tokens, first, last }, p, f, helped, continues) {
+    for (let i = Math.max(first, p + 1); i <= last; i++) {
+      if (tokens[i][0] !== 'wohl') continue;
+      if (f === i + 1 || f === i + 2 && words[i + 1] === 'zu') return i;
+      if (helped || f > i) continue;
+      // "… fühlt sich wohl" at the end of a line that goes on: "schlecht" may come next.
+      if (i === last ? !(continues && last === words.length - 1 && i === Math.max(p, f) + 1) : AFTER_WELL.has(words[i + 1]) || THEN_WELL.has(words[i + 1]) && VERY.has(words[i - 1])) return i;
+    }
+    return -1;
+  }
+
   async function de(line, word, at, continues, D) {
     const w = word.toLowerCase(), all = [...line.matchAll(g.LombHeard?.WORD_RE || /[\p{L}\p{M}][\p{L}\p{M}'’-]*/gu)].map(m => m[0].toLowerCase());
     if (!Number.isInteger(at)) { at = all.indexOf(w); if (at !== all.lastIndexOf(w)) return null; }
@@ -138,7 +153,7 @@
         const split = end && f.i < last && (form === 'finite' || form === 'infinitive') && await D.exists(end + base);
         if (split && unsure && D.unclear(end)) return { f, stop: true };
         const b = split ? end + base : base, r = LIGHT.has(b) ? null : await D.reflexive(b), k = KIND[words[p]] || '';
-        if (r && form === 'finite' && !split && continues && last === words.length - 1) {
+        if (r && form === 'finite' && !split && continues && last === words.length - 1 && !(base === 'fühlen' && wellAt(c, p, f.i, false, continues) >= 0)) {
           for (const x of LATER) if (await D.reflexive(x + base)) return { f, stop: true };
         }
         const ok = r && (k === 'a' ? r[0] : k === 'd' ? r[1] : r[0] || r[1]);
@@ -160,8 +175,9 @@
     // The name of the form. "Wir wehren uns" is no infinitive: that needs a helper ("will mich wehren") or zu.
     const helped = zu(hit.f) || words.slice(first, last + 1).some(x => HELPERS.has(x) || /^(lass|lasst|lässt|lassen|lasse|ließ|ließen)$/.test(x));
     const tag = hit.tag === 'infinitive' && (hit.split || !helped) ? null : hit.tag || null;
-    const pair = [hit.f.i, p, ...(hit.split ? [last] : [])].sort((x, y) => x - y);
-    return pair.includes(at) ? { base: hit.base, pronoun: words[p], kind: KIND[words[p]] || '', tag, pair } : null;
+    const well = hit.base === 'fühlen' && KIND[words[p]] !== 'd' ? wellAt(c, p, hit.f.i, helped, continues) : -1;
+    const pair = [hit.f.i, p, ...(hit.split ? [last] : []), ...(well < 0 ? [] : [well])].sort((x, y) => x - y);
+    return pair.includes(at) ? { base: well < 0 ? hit.base : 'wohlfühlen', pronoun: words[p], kind: KIND[words[p]] || '', tag, pair } : null;
   }
 
   // ---------- Spanish ----------

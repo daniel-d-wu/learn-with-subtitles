@@ -15,6 +15,9 @@ const noteOf = f => LombSaved.formNote(f);
 // The line, the pieces (from each of them the same answer), the verb in the box, the second line of the saved row, a word of the meaning.
 const TABLE = [
   ['de', 'Ich ziehe mich schnell um.', 'ziehe mich um', 'sich umziehen', 'form of sich umziehen', 'change clothes'],
+  // wohlfühlen in pieces; "wohl" alone mostly means probably.
+  ['de', 'Es ist schön, sich hier wohl zu fühlen.', 'sich wohl fühlen', 'sich wohlfühlen', 'sich wohlfühlen', 'comfortable'],
+  ['de', 'Ich fühle mich hier wohl.', 'fühle mich wohl', 'sich wohlfühlen', 'form of sich wohlfühlen', 'comfortable'],
   ['de', 'Ich ziehe nächste Woche um.', 'ziehe um', 'umziehen', 'form of umziehen', 'move'],
   ['de', 'Ich ziehe dich um.', 'ziehe um', 'umziehen', 'form of umziehen', ''],
   ['de', 'Ich ziehe die Jacke an.', 'ziehe an', 'anziehen', 'form of anziehen', ''],

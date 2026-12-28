@@ -77,9 +77,22 @@ const kinds = async (lang, line) => { const w = LombHeard.words(line), k = (awai
 for (const [lang, line, want] of [
   ['de', 'Sie ruft ihre Mutter an.', 's:ruft an | r: | p:'], ['de', 'Er freut sich sehr.', 's: | r:freut sich | p:'],
   ['de', 'Ich ziehe mich in der Küche um.', 's:ziehe um | r:ziehe mich um | p:'], ['de', 'Wir warten auf den Bus.', 's: | r: | p:warten auf'],
+  // One piece and its pronoun is not split (until v0.60.1 it counted as split: "Er will sich freuen").
+  ['de', 'Er will sich freuen.', 's: | r:sich freuen | p:'], ['de', 'Ich muss mich beeilen.', 's: | r:mich beeilen | p:'], ['de', 'Es ist Zeit, sich umzuziehen.', 's: | r:sich umzuziehen | p:'],
+  // wohlfühlen written apart, not "wohl" = probably
+  ['de', 'Es ist schön, sich hier wohl zu fühlen.', 's:wohl fühlen | r:sich wohl fühlen | p:'], ['de', 'Ich fühle mich hier wohl.', 's:fühle wohl | r:fühle mich wohl | p:'],
+  ['de', 'Hast du dich wohl gefühlt?', 's:wohl gefühlt | r:dich wohl gefühlt | p:'], ['de', 'Wir fühlen uns sehr wohl in Berlin.', 's:fühlen wohl | r:fühlen uns wohl | p:'],
+  ['de', 'Er fühlt sich wohl in Gefahr.', 's: | r:fühlt sich | p:'], ['de', 'Sie fühlt sich wohl wie eine Fremde.', 's: | r:fühlt sich | p:'], ['de', 'Er fühlt sich wohl im Recht.', 's: | r:fühlt sich | p:'],
+  ['de', 'Sie fühlt sich hier nicht wohl in ihrer Haut.', 's:fühlt wohl | r:fühlt sich wohl | p:'], ['de', 'Er fühlt sich wohl hier.', 's:fühlt wohl | r:fühlt sich wohl | p:'],
+  ['de', 'Er fühlt sich wohl schlecht.', 's: | r:fühlt sich | p:'], ['de', 'Sie wird sich wohl schlecht fühlen.', 's: | r:sich fühlen | p:'], ['de', 'Er wird sich wohl freuen.', 's: | r:sich freuen | p:'], ['de', 'Das wird wohl stimmen.', 's: | r: | p:'],
   ['de', 'Ich freue mich auf den Sommer.', 's: | r:freue mich | p:freue mich auf'], ['de', 'Das Haus ist alt.', 's: | r: | p:'],
   ['es', 'Me acuerdo del agua.', 's: | r:Me acuerdo | p:Me acuerdo del'], ['es', 'Pienso en mi hermana.', 's: | r: | p:Pienso en'], ['es', 'La casa es vieja.', 's: | r: | p:'],
 ]) is(line, await kinds(lang, line), want);
+// A line that goes on in the next one, as in captions without punctuation: "schlecht" may follow after "fühlt sich wohl".
+is('wohl at the end of an open line', [(await marks.line('de', 'ich fühle mich hier wohl', true)).v, (await marks.line('de', 'er fühlt sich wohl', true)).v], [[[1, 2, 4]], []]);
+// The same for the filter Pattern on My Words.
+for (const [line, want] of [['Er will sich freuen.', 'r'], ['Ich ziehe mich um.', 'rs'], ['Sie ruft ihre Mutter an.', 's'], ['Es ist schön, sich hier wohl zu fühlen.', 'rs']])
+  is('pattern: ' + line, (await marks.patterns('de', line, false)).filter(x => /^[rs]+$/.test(x[0])).map(x => x[0]).join(), want);
 // "What the marks mean" (core/hunters.js, about): Lomb marks every example just as the page shows it, and what it is like has the same color.
 await import('../extension/core/hunters.js');
 for (const lang of ['de', 'es']) for (const { c, lines } of LombHunters.aboutOf(lang)) for (const [, , one, like] of lines) {

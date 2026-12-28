@@ -1,0 +1,100 @@
+imperio:0#empire|rule, authority#imperial title, reign
+cable:0#cable, wire, cord|help, a hand|*cable TV#telegram
+definitivo:0#final, conclusive|*permanent#
+broma:0#joke, prank|banter, teasing#shipworm, oat stew, rubble
+palo:0#stick, pole, stake|blow, hit|suit (cards)|*goalpost#plant stem, mast
+pelota:0#ball|ball game|balls (testicles)#regional fool
+renta:0#income, earnings|rent#protection money, government debt
+culpable:0#guilty, at fault|feeling guilty#
+logro:0#achievement, accomplishment, success#trading profit, usury
+fomentar:0#to encourage, to promote, to foster#to nourish, to supply, to apply a poultice
+sano:0#healthy, in good health|+good for you|wholesome, innocent|sound, in good condition#
+idiota:1#idiot, fool|jerk, asshole#
+diente:0#tooth|tooth (saw or gear), prong|clove of garlic#paper perforation
+horrible:0#awful, terrible|horrifying|+intense, severe#
+castellano:0#Castilian, from Castile|Spanish#Chilean color term
+castellano:1#+Spanish, Castilian Spanish|person from Castile#castle keeper, medieval dialect, gold weight, Chilean color term
+peña:0#group of friends, club|people, crowd|rock, cliff#
+dirigente:0#leading, ruling, managing#
+cargar:0#to load|+to carry|+to charge (a battery)|*to charge (money)#syllable stress, military charge
+cabello:0#hair, strand of hair#corn silk
+aviso:0#warning|notice, announcement, notification|+advice#
+localidad:0#town, village, locality|seat (at a show)#
+roto:0#broken, torn, out of order|+exhausted, worn out|*heartbroken#corrupt, regional low-class or poor
+roto:1#+tear, hole (in fabric)|*damage, setback|broken thing#Chilean stereotype, Mexican pretender, anus
+preocupación:0#worry, concern, anxiety|preoccupation#
+baile:0#dancing, dance|dance party, ball|+dance music|+dance hall#historical magistrate
+potencia:0#power, strength, capacity|+powerful country|+power (math)#powerlifting, inverse logarithm
+rol:0#role, function|role-playing games#roster, ship's crew list, roll
+justificar:0#to justify, to explain, to account for|+to prove, to document|*(se) to defend oneself#aligning text, proving innocence
+aventura:0#adventure, risky venture|affair, fling#
+puto:2#male prostitute|anti-gay slur|+coward (insult)#Philippine rice cake
+solar:0#building lot, plot of land#ancestral home, lineage, Cuban tenement, regional backyard
+solar:1#to pave, to lay flooring|to put soles on shoes#
+capa:0#layer, coat|cape, cloak#captain's bonus, sailing position
+índice:0#index, table of contents|+rate, indicator|index finger#dial pointer
+adolescente:1#teenager, adolescent#
+gigante:1#giant|powerhouse#
+recorrer:0#to travel through, to tour|to cover (a distance)|*to go over, to scan#
+relato:0#story, narrative|account, report#national myth
+patrimonio:0#assets, wealth, property|heritage|+inheritance#
+extensión:0#extent, size, length|expanse, stretch of land|extension, expansion|*phone extension#file extension, straightening a limb
+episodio:0#episode (of a series)|+incident, event|attack, episode (of illness)#poetic digression
+paquete:0#package, parcel, pack|+bundle, package deal|+bulge (in pants)#regional incompetent person
+convencer:0#to convince, to persuade|*to appeal to, to win over#
+primavera:0#spring (season)|year of age#Mexican robin, floral silk, primrose, early growth
+mata:0#bush, shrub, plant|sprig, clump|*thick head of hair#mastic tree, orchard
+locura:0#madness, craziness|crazy act, reckless decision|+intense passion#
+invertir:0#to invest, to put in (time or money)|to reverse, to turn upside down#
+abuso:0#abuse, mistreatment|misuse, overuse#
+asiento:0#seat, place|*entry (in a register)#sediment, historical treaty
+extra:0#extra, additional|exceptional, top-quality#
+caro:0#expensive, costly|dear, beloved#
+nave:0#ship, vessel|*spaceship|*warehouse, industrial building|nave (church)#regional car
+comprobar:0#to check, to test|to verify, to confirm, to find out#
+instrucción:0#instruction, direction, order|+education, training#criminal investigation
+infraestructura:0#infrastructure, basic facilities#building foundation, Marxist economic base
+apertura:0#opening, start|+opening ceremony|*openness, willingness to consider new ideas#optical aperture, chess opening, opening a will
+roca:0#rock, boulder#Peruvian nonsense, sexual slang
+olímpico:0#Olympic (sports)|Olympian (of Mount Olympus)|utter, total#ancient Olympia
+conductor:0#driver, motorist|+TV or radio host|conductor (of heat or electricity)#
+violar:0#to violate, to break (a rule)|to rape|+to break into|+to desecrate#
+temporal:0#temporary|relating to time#relating to the temples of the head
+brillante:0#bright, shiny, sparkling|brilliant, outstanding|+highly intelligent#
+vincular:0#to link, to connect, to associate|to bind, to obligate#making an office permanent, tying up assets
+fase:0#phase, stage, period|+phase of the moon#chemical phase, phase angle, alternating current
+beber:0#+to drink|to drink alcohol|to draw inspiration from|+to drink a toast to#
+alcohol:0#alcohol|+alcoholic drinks#galena, kohl, stibnite
+queja:0#complaint, grievance|+cry of pain#legal complaint, resentment
+silla:0#chair|saddle|+child seat#bishop's throne
+ocupado:0#busy|occupied, in use, taken|+occupied (by force)#
+torneo:0#tournament, competition#medieval jousting, dance
+dama:0#lady, woman|queen (chess)|*checkers (damas)|*queen (cards)#quinceañera attendant, fallow deer
+intenso:0#intense, strong, vivid|intensive#
+docente:1#teacher, lecturer, professor#
+petición:0#request|+petition, application#network request
+ciclo:0#cycle|series|period, stage#bicycle
+turno:0#turn, chance to go|work shift#regional appointment
+batería:0#battery|drum kit, drums|set, series#artillery battery
+pollo:0#chicken, chick|fuss, scene#spit
+norteamericano:0#American (U.S.)|North American#
+norteamericano:1#American (from the U.S.)|North American#
+entorno:0#surroundings, environment, setting|inner circle, entourage#mathematical neighborhood, computing environment, hem
+incendio:0#fire, blaze|outburst, turmoil#
+ejecución:0#implementation, carrying out a plan|execution (death penalty)|+musical performance|+running a program#
+soñar:0#to dream (while asleep)|+to dream of, to hope for|+to fantasize#Ecuadorian to knock out, fear of revenge
+fresco:0#fresh, recent|cool (temperature)|cheeky, shameless#
+fresco:1#+cool air, coolness|strong breeze|fresco (painting)|*shameless person#regional soft drink, fruit shake
+metal:0#metal|metal (music)#heraldic metal, brass, vocal tone
+juntar:0#to put together, to join|to gather, to collect, to save up|*(se) to get together, to hang out#partly closing a door
+ausencia:0#absence|+lack#absence seizure, legal status of missing persons
+granada:0#grenade|pomegranate#artillery shell
+residencia:0#home, residence|residency, stay|+group housing, dorm, nursing home|+medical residency#
+armada:0#navy, fleet#lasso loop, rigged hand of cards, line of hunters
+acusado:0#accused|marked, pronounced, noticeable#
+actualizar:0#to update, to bring up to date|to refresh, to reload#to make real
+estadística:0#statistic, figure|statistics (field of study)|+collection of data#
+fallar:0#to fail, to break down|+to make a mistake, to miss|to let down, to disappoint|+to rule (in court)#obsolete to find
+concentración:0#concentration, focus|concentration, buildup|gathering, protest rally|*training camp (sports)#
+riqueza:0#wealth, riches|richness, abundance#
+consciente:0#aware, mindful|conscious, awake|*deliberate, intentional#

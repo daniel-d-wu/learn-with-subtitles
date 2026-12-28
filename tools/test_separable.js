@@ -18,7 +18,8 @@ const YES = [
   ['Das Handy ging gestern kaputt.', 'ging kaputt', 'kaputtgehen'], ['Mach das bitte fertig!', 'Mach fertig', 'fertigmachen'],
   ['Ich komme damit gut klar.', 'komme klar', 'klarkommen'], ['Er kommt klar und wir auch.', 'kommt klar', 'klarkommen'], ['Wir sehen abends fern.', 'sehen fern', 'fernsehen'],
   ['Das geht bestimmt schief.', 'geht schief', 'schiefgehen'], ['Haltet bitte still!', 'Haltet still', 'stillhalten'],
-  ['Er setzt das eine mit dem anderen gleich.', 'setzt gleich', 'gleichsetzen'], ['Ich habe morgen frei.', 'habe frei', 'freihaben'], ['Er nimmt die Hälfte frei.', 'nimmt frei', 'freinehmen'],
+  ['Er setzt das eine mit dem anderen gleich.', 'setzt gleich', 'gleichsetzen'], ['Ich habe morgen frei.', 'habe frei', 'freihaben'], ['Er hat zwei Tage frei.', 'hat frei', 'freihaben'], ['Am Montag haben wir alle frei.', 'haben frei', 'freihaben'],
+  ['Wir fangen von vorne an.', 'fangen an', 'anfangen'], ['Sie ruft von unterwegs an.', 'ruft an', 'anrufen'], ['Er nimmt die Hälfte frei.', 'nimmt frei', 'freinehmen'],
   // von and vom before the last noun
   ['Das hängt vom Wetter ab.', 'hängt ab', 'abhängen'], ['Es hängt von dir ab.', 'hängt ab', 'abhängen'], ['Er holt mich vom Bahnhof ab.', 'holt ab', 'abholen'],
   ['Er kommt vom Arzt zurück.', 'kommt zurück', 'zurückkommen'], ['Sie steht vom Stuhl auf.', 'steht auf', 'aufstehen'], ['Ich gehe vom Gegenteil aus.', 'gehe aus', 'ausgehen'],
@@ -37,7 +38,7 @@ for (const [line, pieces, base] of YES) {
 
 // The same words where they are no piece of a verb. "+": the line goes on in the next one.
 const NO = ['Das ist klar.', 'Er sitzt unter dem Baum.', 'Ich komme gleich.', 'Ich mache das gleich.', 'Ich setze mich mit dir gleich.', 'Ich habe an dich gedacht.', '+Ich habe an',
-  'Er ist seit gestern fertig.', 'Der Platz ist noch frei.', 'Er hat ein Zimmer frei.', 'Er spricht sehr frei.', 'Es macht das Leben frei und schön.', 'Er schläft tief und fest.',
+  'Er ist seit gestern fertig.', 'Der Platz ist noch frei.', 'Er hat ein Zimmer frei.', 'Er hat zwei Zimmer frei.', 'Wir haben viele Plätze frei.', 'Sie hat den Kopf frei.', 'Sie läuft von heute an.', 'Er spricht sehr frei.', 'Es macht das Leben frei und schön.', 'Er schläft tief und fest.',
   'Ich glaube fest daran.', 'Er steht fest auf dem Boden.', 'Wir bleiben still.', 'Er sagt das ganz klar.', 'Er geht statt mir.', 'Ich finde das gut, statt nur zu reden.',
   'Wir kennen sie.', 'Ich möchte ihn kennen.', 'Er macht immer einen Teil.', 'Er legt sich unter das Auto.', '+Das Messer liegt unter', '+Er stellt das Glas unter',
   'Von mir aus.', 'Ich mag das von Anfang an.', 'Er sieht von oben aus.', 'Er macht das von klein auf.', 'Er kommt vom Geschmack her.', 'Ich gehe von hier aus.', 'Das hängt von heute ab.',

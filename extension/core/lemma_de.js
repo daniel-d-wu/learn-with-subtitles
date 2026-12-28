@@ -45,11 +45,13 @@
   // Can this word end a clause as the second piece of a verb, and of this verb? words: of the clause.
   const endsClause = word => PARTICLES.has(word) || word in ONLY_WITH;
   const some = (words, list) => words.some(w => list.split(' ').includes(w));
+  // "Ich habe morgen frei", "Er hat zwei Tage frei": time off. Only words like these between the pieces, so not "hat zwei Zimmer frei".
+  const TIME_OFF = /^(ich|du|er|sie|es|wir|ihr|man|alle|beide|heute|morgen|gestern|übermorgen|früh|jetzt|dann|da|immer|nie|oft|manchmal|selten|endlich|auch|nur|schon|wieder|mal|ja|doch|halt|eigentlich|leider|nicht|sogar|erst|am|an|im|in|bis|ab|seit|um|zu|über|der|den|dem|ein|eine|einen|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|\d+|paar|diese[nrsm]?|nächste[nrsm]?|letzte[nrsm]?|jede[nrsm]?|ganze[nr]?|halbe[nr]?|tage?n?|\p{L}*tags?|mittwochs?|sonnabends?|wochen?|wochenenden?|monate?n?|jahre?n?|stunden?|abends?|uhr|weihnachten|ostern|silvester|januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember|sommer|winter|herbst|frühling)$/u;
   function goesWith(particle, base, words) {
     if (PARTICLES.has(particle)) return true;
     if (!ONLY_WITH[particle]?.has(base)) return false;
     if (particle === 'gleich') return words.includes('mit') && !some(words, 'mich dich sich uns euch');      // equal, not soon
-    if (particle === 'frei' && base === 'haben') return !some(words, 'ein eine einen kein keine keinen den die das noch');      // time off, not "hat ein Zimmer frei"
+    if (particle === 'frei' && base === 'haben') return words.slice(words.findIndex(w => /^(hab|has?t|hatt|hätt)/.test(w)) + 1).every(w => TIME_OFF.test(w));
     return true;
   }
 

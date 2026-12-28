@@ -49,6 +49,16 @@ check('Español', seen('es'), ['pasado de gehen', 'pl. de das Haus', 'forma de a
   'Conversacional', '1234', '12.346', '19/12/2026', 'Alemán', 'Idioma desconocido', '1 vez', '1200 veces', 'sustantivo', 'suffix']);
 check('a noun is colored the same in every language', nounHtml('Haus', { gender: 'n' }), '<span class="lomb-g lomb-g-n">das Haus</span>');
 
+// The hover box says what "pl." means at a noun that is only a plural; the lists, and normal plurals, stay as they were.
+for (const [lang, want] of [['en', 'only plural, no der/die/das'], ['de', 'nur Plural, kein der/die/das'], ['es', 'solo plural, sin der/die/das']]) {
+  I.setLang(lang);
+  const text = (...x) => nounHtml(...x).replace(/<[^>]+>/g, '');
+  for (const w of ['Leute', 'Eltern', 'Ferien']) check(`${w} in the box, ${lang}`, text(w, { gender: 'pl' }, true, true), `die ${w} ${want}`);
+  check('Kinder in the box, ' + lang, text('Kinder', { gender: 'n', noun_form: 'plural', noun_base: 'Kind' }, true, true), 'die Kinder');
+  check('in a list, ' + lang, text('Leute', { gender: 'pl' }, true), 'die Leute ' + t('form.pl'));
+}
+I.setLang('en');
+
 // The user's language from stored settings and the browser.
 for (const [name, s, browser, want] of [['chosen', { nativeLang: 'es' }, 'de', 'es'], ['old second line', { secondLang: 'en' }, 'de', 'en'], ['old second line, dropped language', { secondLang: 'fr' }, 'es-MX', 'es'],
   ['nothing stored', undefined, 'de-AT', 'de'], ['browser language we do not have', {}, 'fr', 'en']]) check(`your language: ${name}`, I.nativeOf(s, browser), want);

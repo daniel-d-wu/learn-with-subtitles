@@ -250,7 +250,8 @@
       if (!/^(von|vom)$/.test(von)) return false;
       if (particle === 'ab') return /^(hier|da|dort|jetzt|nun|heute|morgen|gestern|anfang|\p{L}+tag|mittwoch|\d+)$/u.test(x);
       if (particle === 'auf') return /^(klein|jung|grund|kind|kindheit)$/.test(x);
-      return particle === 'aus' ? !(von === 'vom' && base === 'gehen') : /^(her|an)$/.test(particle);
+      if (particle === 'an') return /^(anfang|beginn|vornherein|nun|jetzt|heute|morgen|gestern|da|dort|hier|klein|jung|kind|kindheit|jugend|geburt|\p{L}+tag|mittwoch|\d+)$/u.test(x);      // not "Wir fangen von vorne an"
+      return particle === 'aus' ? !(von === 'vom' && base === 'gehen') : particle === 'her';
     }
     const AMBIGUOUS_END = new Set('aus um mit auf an zu vor nach ein bei ab durch über unter'.split(' '));
     async function separated(lang, word, line, index, continues) {

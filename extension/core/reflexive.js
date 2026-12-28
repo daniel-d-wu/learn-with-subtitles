@@ -145,12 +145,13 @@
     if (!owners.length) return null;
 
     // Each verb with the particle at the end of the clause, and whether it can be reflexive.
-    const end = g.LombLemmaDe.PARTICLES.has(words[last]) && last !== p && (tokens[last][0] === words[last] || line === line.toUpperCase()) ? words[last] : null, unsure = end && continues && last === words.length - 1;
+    const L = g.LombLemmaDe, end = L.endsClause(words[last]) && last !== p && (tokens[last][0] === words[last] || line === line.toUpperCase()) ? words[last] : null, unsure = end && continues && last === words.length - 1;
     const read = async f => {
       for (const { base, form, tag } of f.verbs) {
         // "Meld dich bitte an im Büro": a particle before the end. One that is also a preposition ("stellt sich vor den Spiegel"): not clear.
-        if (form === 'finite' && !end) for (let i = f.i + 1; i <= last; i++) if (g.LombLemmaDe.PARTICLES.has(words[i]) && await D.exists(words[i] + base)) return { f, stop: true };
-        const split = end && f.i < last && (form === 'finite' || form === 'infinitive') && await D.exists(end + base);
+        const fits = !!end && L.goesWith(end, base, words.slice(first, last));
+        if (form === 'finite' && (!end || !fits && !L.PARTICLES.has(end))) for (let i = f.i + 1; i <= last; i++) if (g.LombLemmaDe.PARTICLES.has(words[i]) && await D.exists(words[i] + base)) return { f, stop: true };
+        const split = fits && f.i < last && (form === 'finite' || form === 'infinitive') && await D.exists(end + base);
         if (split && unsure && D.unclear(end)) return { f, stop: true };
         const b = split ? end + base : base, r = LIGHT.has(b) ? null : await D.reflexive(b), k = KIND[words[p]] || '';
         if (r && form === 'finite' && !split && continues && last === words.length - 1 && !(base === 'fühlen' && wellAt(c, p, f.i, false, continues) >= 0)) {

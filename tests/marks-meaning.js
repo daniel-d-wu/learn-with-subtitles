@@ -48,7 +48,9 @@ export default async function marksMeaning({ c, tab, check, until, setSettings, 
       await c.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }] }, d.sessionId);
     };
     await size(1100);
-    await is("Settings", "[...document.querySelectorAll('#nav [aria-current=page]')].map(x=>x.dataset.view).join()", "settings");
+    await is("Modes", "[...document.querySelectorAll('#nav [aria-current=page]')].map(x=>x.dataset.view).join()", "modes");
+    await is("guide outside Settings", "!!document.querySelector('#pageModes #marks') && document.getElementById('pageSettings').hidden", true);
+    await is("video language", "document.querySelector('#modeLangs [aria-pressed=true]').dataset.study", lang);
     await is("the lines", names, lang === "de" ? "Words at my level|Separable verbs|Reflexive verbs|Verb + preposition|der, die, das|Plurals|Other forms of the article|Gray|★ Saved words"
       : "Words at my level|Reflexive verbs|Verb + preposition|el, la|Plurals|Feminine with el|★ Saved words");
     await is("my level", "document.querySelector('#marks .lomb-hlv').textContent", lang === "de" ? "3" : "2");
@@ -79,6 +81,6 @@ export default async function marksMeaning({ c, tab, check, until, setSettings, 
     }
     // Any other page of My Words is as before.
     await d.ev("location.hash='saved'");
-    await is("on to Saved words", "document.getElementById('pageSettings').hidden", true);
+    await is("on to Saved words", "document.getElementById('pageModes').hidden", true);
   }
 }

@@ -1,0 +1,100 @@
+studium:0#college studies, degree program|studying, close examination#
+technisch:0#technical, technological, engineering#
+zusätzlich:0#extra, additional#
+hängen:0#to hang, to be suspended|+to hang something up|to be attached to, to be fond of|to depend on#
+kunst:0#art, artwork|skill, craft#
+dauern:0#to last, to continue|to take time#to arouse pity (dated)
+tief:0#deep, profound|low|+low-pitched|+dark, rich (color)#
+tief:1#low point, slump|low-pressure system#
+programm:0#program, schedule, agenda|show, TV program|TV channel|+computer program#
+nämlich:1#you see, because|namely, specifically#
+bahn:0#railroad, rail travel|+train, streetcar|path, track, route|+orbit#roofing membrane
+links:0#on the left, to the left|inside out#
+leistung:0#performance, achievement|service|+power output|+payment, benefit#contractual performance
+bad:0#bathroom|bath|pool, public baths#
+gleichen:0#to resemble, to be like|(sich) to be alike#
+situation:0#situation, circumstances|setting, surroundings#
+markt:0#market, marketplace|large store#market town
+falls:0#if, in case#
+rechts:0#on the right, to the right#
+werfen:0#to throw, to toss|to cast (a shadow)|+to give birth to a litter#throwing a programming exception, warping of wood
+schlimm:0#bad, terrible, serious|sore, infected#
+aussehen:1#to look, to seem, to look like#
+feiern:0#to celebrate, to party|to love, to be a big fan of#
+zahl:0#number, figure, quantity|tails (on a coin)#
+vergleich:0#comparison|settlement (of a dispute)|+simile#competition
+verbindung:0#connection, link|+contact, communication|+transit connection|compound (chemistry)#legal accession
+sex:0#sex, sexual activity|sexuality|sex appeal#biological sex in technical usage
+hund:0#dog|scoundrel#furniture dolly, mine cart
+modern:1#modern, up-to-date|+fashionable#
+kunde:0#customer, client|guy (often insulting)#
+kunde:1#news, word|+study of a subject (in compounds)#customer base (dated)
+derselbe:0#the same one#the aforementioned (formal)
+derselbe:1#the same, the very same#
+starten:0#to start, to launch|to take off (aircraft)#
+wahr:0#true, real, genuine#
+satz:0#sentence|set (matching items)|+set (sports)|+leap, jump#mathematical theorem, musical movement
+wachsen:0#to grow, to increase|+to wax (skis)#
+fuß:0#foot|base, support|+foot (unit of length)#whole leg (regional), architectural pedestal
+schüler:0#student, schoolboy|disciple, follower#
+schlafen:0#to sleep|to sleep on it|to sleep with, to have sex with|+to stop paying attention#
+öffnen:0#to open|+(sich) to open up#
+bank:0#+bank (financial institution)|bench, pew|workbench|sandbank#
+sicherheit:0#safety, security|certainty|+collateral (for a loan)#
+erfolgen:0#to happen, to take place|to follow, to result|+to be carried out#
+gebiet:0#area, region, territory|+field, subject#mathematical domain
+tor:0#+goal (sports)|gate, large door, archway|gateway#
+französisch:0#French#oral sex (slang)
+hallo:0#hello!, hi!|hey! (getting attention)#
+licht:0#light, lamp|candle#
+licht:1#sparse, thin|bright, full of light#inside dimensions
+quelle:0#source, origin|spring (water)|well (oil or gas)#
+stimmen:0#to be right, to be true|to vote|to tune (an instrument)#
+runde:0#+round (of a game)|lap, circuit|group, circle|round of drinks#
+ansehen:0#to look at, to watch|to regard as, to consider|+to tell by looking#
+ansehen:1#reputation, prestige, respect|+looking at, viewing|+appearance#
+körper:0#body#physical body, geometric solid
+stecken:1#to put in, to insert, to pin|to be stuck|to be hiding, to be behind something|+to tip someone off#
+boden:0#ground, soil|+floor|bottom#
+weiterhin:0#still, as before|+going forward|also, in addition#farther (spatial)
+überall:0#everywhere, anywhere#regional use with prepositions
+melden:0#to report, to notify|*(sich) to get in touch|+(sich) to raise one's hand|+(sich) to sign up#announcing a play in cards
+flüchtling:0#refugee#fugitive, flighty person (dated)
+mannschaft:0#team|crew#military ranks
+vertrag:0#contract, agreement|treaty#
+tür:0#door, doorway#
+plan:1#plan, project|blueprint, diagram|+map|*schedule#open grassy area
+fertig:0#ready|done, finished, over|+exhausted, worn out#
+schließen:0#to close, to shut down|to lock|to conclude, to end|+to deduce, to infer#
+linie:0#line, stripe|+route (public transit)|*approach, policy#chess file, equator at sea
+bürger:0#citizen, resident|middle-class person#medieval burgher
+dienen:0#to serve, to work for|+to be used for, to serve as#
+begriff:0#term, word|concept, idea, understanding|*about to (im Begriff sein)#
+volk:0#people, nation, population|common people#colony of insects
+nett:0#nice, friendly, kind|pleasant, decent#
+lachen:0#to laugh#to smile upon (poetic)
+entfernt:0#distant, away#
+erleben:0#to experience, to go through|to witness, to live to see#
+schützen:0#to protect, to guard, to shelter|(sich) to protect oneself#
+anfangen:0#to start, to begin|*to make use of (etwas damit anfangen)#
+lösen:0#+to solve, to resolve|to loosen, to undo, to detach|+to dissolve|+to buy (a ticket)#
+trinken:0#to drink|to drink alcohol|to toast, to drink to#
+trinken:1#drinking|drink, beverage|heavy drinking#
+geschehen:0#to happen, to occur|to serve someone right (recht geschehen)#
+geschehen:1#events, what's happening#
+glücklich:0#happy, glad|lucky, fortunate#
+erneut:0#renewed, repeated, another#
+opfer:0#victim|sacrifice, offering|loser, wimp (insult)#chess sacrifice
+besuchen:0#to visit, to see|to attend (school or an event)#
+erklären:0#to explain, to make clear|to declare, to announce#
+jeweils:0#each, in each case|+respectively|+each time#
+nähe:0#vicinity, nearby area|closeness, proximity|+emotional closeness#shallow ferry
+luft:0#air, atmosphere|breath|breeze|*room to spare#
+heutig:0#today's|present-day, current#
+darstellen:0#to depict, to represent|to play (a character)|to pose (a problem)|+to constitute, to amount to#
+leisten:0#to accomplish, to perform|to provide (help or a service)|(sich) to afford|+(sich) to treat oneself to#
+besitzen:0#to own, to possess, to have#to control a person
+wesentlich:0#essential, crucial, main|+considerable, substantial#
+versuch:0#attempt, try|experiment, test, trial#rugby try, essay
+kritik:0#criticism, disapproval|review, critique#philosophical critique
+fliegen:0#to fly, to travel by air|to pilot|to rush, to speed by|+to get fired, to get kicked out#

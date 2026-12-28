@@ -1,0 +1,100 @@
+steuer:1#steering wheel|helm, rudder#
+hammer:0#hammer, mallet|gavel|something amazing, a shocker#piano hammer, ear bone, throwing hammer
+heilige:0#female saint|virtuous woman#
+messe:0#trade show, fair|Mass (church service)#patron saint festival, musical setting of the Mass
+äußere:0#outer, external, outside#utter
+abgelehnt:0#rejected, turned down|opposed#
+schneider:0#tailor|cutter#regional long-legged insects and spiders, fish
+kapital:0#huge, major, enormous|magnificent, impressive#
+kapital:1#capital, funds|capitalists as a group#
+einkommen:1#+to come in, to be received|to finish (in a race)|+to submit a formal request#dated to earn, to come to mind
+cup:0#cup, trophy|+cup competition|bra cup#
+virus:0#virus|computer virus#
+befassen:0#(sich) to deal with, to look into, to focus on#assigning an official task, regional touching
+werten:0#to evaluate, to rate, to score|+to interpret as, to count as#
+schwein:0#pig|+pork|pig (insult)|luck#
+müll:0#garbage, trash, junk|nonsense#
+entfernung:0#distance|removal#surgical suffix
+regisseur:0#director (film or theater)|coach#
+aufstehen:0#to get up, to stand up|to be open (door or window)|+to rise up, to rebel#to rest on a surface
+mittelpunkt:0#center, midpoint|focus, center of attention#typographic middle dot
+gültig:0#valid, in effect#available
+stock:0#floor, story|stick, cane, staff#plant shoot, inventory, card pile
+zustimmen:0#to agree, to approve, to consent#
+anerkennung:0#appreciation, praise|official recognition, acceptance#
+ausländer:0#foreigner, foreign national#
+zugänglich:0#accessible, open|approachable, receptive|+easy to understand#
+innenstadt:0#downtown, city center#
+bedingt:0#conditional, provisional|caused by, due to|+limited, restricted#regional suspended sentence, inheritance liability
+aufstieg:0#climb, ascent|+rise, advancement|promotion to a higher league#Austrian advancement to next round
+kasse:0#checkout, ticket counter, box office|cash register, cash box|+funds, cash on hand|health insurer#
+füllen:0#to fill, to stuff|+(sich) to fill up#
+heft:0#notebook, exercise book|+booklet, magazine issue#knife or sword handle
+beschwerde:0#complaint, grievance|symptoms, discomfort#
+hinterher:0#afterward, later|behind, after someone|+in hindsight#
+atmosphäre:0#atmosphere (around a planet)|mood, atmosphere#pressure unit, gas in a closed system
+date:0#date (romantic meeting)|date (person)#nonromantic appointment
+kindergarten:0#preschool, day care center|childish behavior, petty squabbling#
+türke:0#Turkish man, Turk|+Turkish restaurant#Ottoman, speaker of a Turkic language
+zoll:0#customs duty, tariff|customs (agency)|+inch|toll, price paid#
+vorschrift:0#rule, regulation, instruction#
+umgesetzt:0#implemented, put into practice|converted, transformed|+moved, relocated#transplanted
+stamm:0#tree trunk|tribe|word stem|*strain (of a virus or bacteria)#taxonomic phylum
+trick:0#trick, stunt|ruse, gimmick|*tip, clever technique#card trick in bridge, juggling throw
+widerspruch:0#objection, protest|contradiction|+formal appeal#
+nass:0#+water|moisture#surname or nickname
+nass:1#wet, soaked|wet (sexually aroused)#
+meisterschaft:0#championship|mastery#
+jahrelang:0#lasting for years, longstanding#
+ausschuss:0#committee, board|rejects, scrap#exit wound
+frucht:0#fruit|crop, produce|result, reward#fetus
+genial:0#brilliant, ingenious|awesome, excellent#
+jagen:0#to hunt|to chase|+to race, to rush|to drive through, to thrust#
+einnahme:0#income, revenue|taking medicine|capture (of a place)#
+kommentieren:0#to comment on|+to give commentary on#
+rasen:0#lawn, grass, turf#audio or video safety zone
+rasen:1#to race, to speed|to rage#
+kohle:0#coal, charcoal|money, cash#motor brushes
+kugel:0#ball, sphere|bullet, round|*scoop (of ice cream)#
+wurzel:0#root (plant)|origin, source|+root (math)#root node
+fügen:0#to join, to put together, to add|+(sich) to give in, to obey|+(sich) to fall into place, to work out#fate ordaining events
+rechtzeitig:1#in time, on time#
+inhaltlich:0#related to the content, substantive#
+reihen:0#to arrange, to line up|(sich) to follow one after another#basting fabric, following a duck
+annahme:0#assumption, hypothesis|acceptance, approval|receipt, receiving#economic forecast input
+kongress:0#conference, convention|Congress (legislature)#
+nachher:0#later, in a little while|afterward|+possibly, for all we know#
+haufen:0#pile, heap|crowd, bunch|*a lot, a ton|poop, turd#military unit
+moderator:0#host, presenter|moderator, discussion leader|forum moderator#neutron moderator
+seminar:0#seminar, workshop|academic department|seminary#
+aufwand:0#effort, work involved|expense, cost|+fuss, trouble#
+unterliegen:0#to be subject to, to be affected by|to lose to, to be defeated by#lying underneath
+entfernen:0#to remove, to take away|(sich) to move away, to retreat|(sich) to stray, to deviate#
+entfernen:1#removal, detachment|Delete key#
+franken:0#franc (Swiss currency)#former Belgian franc
+küssen:0#to kiss|(sich) to kiss each other, to make out#
+begegnung:0#meeting, encounter|match, game#
+anruf:0#phone call#dated shout
+aufenthalt:0#stay, residence|stop, layover|place of residence#delay
+gebrauch:0#use, application|custom, common practice#
+mittelalter:0#+Middle Ages|dark ages#middle age, middle-aged people
+werkstatt:0#workshop|repair shop, garage#
+angekündigt:0#announced, advertised|forecast, predicted#
+realisieren:0#to realize, to become aware of|to carry out, to make happen#turning assets into cash
+cent:0#cent#musical interval unit
+kumpel:0#buddy, friend, pal|+coworker|miner#
+schmal:0#narrow, slim|meager, scarce#animal in its second year
+boy:0#boy|bellhop, page#
+umsetzen:0#to implement, to put into practice|to convert, to transform|+to move, to relocate|*to generate (sales)#transplanting
+logisch:1#of course, absolutely|logically#
+vorsicht:0#caution, care|+watch out!, be careful!#dated foresight
+gewöhnen:0#(sich) to get used to|to get someone used to#
+sprecher:0#spokesperson, representative|speaker|announcer, news anchor|narrator, voice actor#
+einfallen:0#to come to mind, to occur to someone|to invade|+to collapse, to cave in|+to become sunken (cheeks)#
+weiße:0#white woman|+whiteness#regional wheat beer
+weber:0#weaver#animal names in compounds
+umsatz:0#sales, revenue#chemical conversion, change in quantity
+buchstabe:0#letter (of the alphabet)#lettered legal subsection
+priester:0#priest#all believers in Protestant theology
+gemein:0#mean, nasty|+shared, in common#dated ordinary or vulgar, species names, intense
+sack:0#sack, large bag|jerk, bastard|scrotum, balls|+sack (football)#

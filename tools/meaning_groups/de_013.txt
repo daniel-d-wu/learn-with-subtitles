@@ -1,0 +1,100 @@
+meistens:0#usually, most of the time, mostly#
+runter:0#down, downstairs#
+sodass:0#so, so that, with the result that#
+woher:0#where from|how (as in “how do you know?”)#
+pass:0#+passport|+pass (sports)|mountain pass#animal gait
+sämtlich:0#all, every single#
+umgehen:0#+to deal with, to handle (mit)|+to treat someone (mit)|to avoid, to go around, to bypass|+to go around (a rumor or illness)#
+probieren:0#to try, to test|to taste, to sample|+to try on (clothes)#to rehearse a play
+erwerben:0#to acquire, to gain, to earn|to buy, to purchase#
+ernsthaft:0#serious, severe|sincere, genuine#
+forum:0#forum, discussion board#legal venue, town square
+förderung:0#support, encouragement|+funding, financial aid|extraction (oil or minerals)#industrial transport
+durchsetzen:0#to enforce, to push through|(sich) to prevail, to get one's way|(sich) to catch on, to become established#to intersperse
+geschlecht:0#sex, gender|grammatical gender|genitals#family line
+gewicht:0#weight|importance, influence|+weight (for lifting or weighing)#
+haushalt:0#household|budget|housework#
+momentan:0#current, present#
+momentan:1#right now, currently, for now#
+umwelt:0#environment, surroundings|+people around you#
+rock:0#skirt|+rock music#regional jacket or dress, mythical bird
+anlass:0#reason, cause|occasion#Swiss event or gathering
+umgang:0#+handling, use|dealings, contact|company, acquaintances#church procession, walkway around a building
+einwohner:0#resident, inhabitant#historical resident without full citizenship
+übersetzung:0#translation#gear ratio
+bereiten:0#to cause, to give (joy or trouble)|to prepare, to make#riding for inspection, training a horse
+betreiben:0#to run, to operate|to do, to practice (a sport)|to pursue (a goal or policy)#legal debt collection
+überleben:0#to survive|to outlive|(sich) to become outdated#
+rad:0#bike, bicycle|wheel|cartwheel#peacock's spread tail
+decken:0#to cover, to protect|to cover (costs), to meet (demand)|+to set (the table)|*(sich) to match, to coincide#animal mating
+getrennt:0#separate, apart|+separated (couple)#
+loch:0#hole, pit|gap, bare spot|+dump (a bad place to live)#prison slang, golf hole
+angehen:0#to concern, to have to do with|to tackle, to start working on|to turn on, to light up|*to confront (someone)#
+flasche:0#bottle|loser, incompetent person#pulley block, regional slap
+demonstration:0#protest, rally, march|demonstration, showing how something works#military show of force, logical proof
+verständnis:0#understanding, comprehension|sympathy, empathy|+interpretation, view#
+realität:0#reality, fact#philosophical existence, real estate
+stufe:0#level, stage, degree|step, stair|grade (in school)#
+held:0#hero|main character#
+investieren:0#to invest (money or time)#ceremonial appointment
+mächtig:0#powerful, influential|huge, impressive|intense|having command of (a language)#
+begeistert:0#thrilled, delighted, enthusiastic#
+schlag:0#blow, hit, stroke|beat, heartbeat|kind, type|+electric shock#
+vermögen:0#to be able to#to compel
+vermögen:1#wealth, fortune, assets|ability, capacity#
+trauen:0#(sich) to dare, to be brave enough|to trust|to perform a wedding#
+bunt:0#colorful, multicolored|mixed, varied|+eventful, lively#
+statistik:0#statistics, figures|statistics (field of study)#
+vorgehen:0#+to proceed, to take action|+to happen, to be going on|to go ahead, to go first|to take priority#clock running fast
+vorgehen:1#approach, procedure, course of action#
+mitnehmen:0#to take along, to bring|to pick up, to take away|+to take a toll on, to upset|*to learn from, to take away from#
+verlauf:0#course, progress, development|path, route|history, log (on a device)#
+bedienen:0#to serve (a customer)|to operate, to use|+(sich) to help oneself|+(sich) to make use of#following suit in cards
+trend:0#trend, direction|fashion, fad#
+ruf:0#reputation|call, shout, cry|+call for action#academic job offer
+truppe:0#+team, crew|troops, military unit|troupe, company of performers#
+amerikaner:0#American (from the US)|person from the Americas|+round iced cookie#
+kreuz:0#cross|*lower back|clubs (cards)|*X mark#heraldic cross
+argument:0#argument, reason, point#function argument, linguistic argument
+motiv:0#motive, reason|motif, recurring theme|+subject (of a picture)#
+west:0#west|+the Western world#west wind
+nackt:0#naked, bare, uncovered|+plain, undisguised (truth)#
+weshalb:0#why|which is why#
+handlung:0#action, act, deed|plot, storyline#shop in older usage
+zeitschrift:0#magazine, journal, periodical#
+schweigen:0#to stay silent, to keep quiet|to stop talking|+to keep a secret#
+rang:0#rank, position, place|prestige, standing|+balcony (theater)#
+aufbau:0#construction, assembly, setup|+structure, layout|buildup, development#superstructure
+webseite:0#web page, website#
+verhandlung:0#negotiation, talks|hearing, trial#
+fluss:0#river|flow#energy transfer rate
+vergeben:1#taken, unavailable|in a relationship|+forgiven|+missed (opportunity)#
+verteilt:0#distributed, allocated|+spread out, scattered#
+leise:0#quiet, soft, low|slight, faint#
+leise:1#quietly, softly|slightly, faintly#
+besitz:0#possession, ownership|property, belongings#
+trocken:0#dry|dry (wine)|sober (after quitting alcohol)|+matter-of-fact, dull#
+mauer:0#wall|+Berlin Wall|defensive wall (soccer)#
+ansatz:0#+approach, starting point|+first sign, hint|*roots (of dyed hair)|attachment, extension#mathematical trial solution, wind instrument technique
+keller:0#basement, cellar#computer stack
+zufällig:0#random, accidental, coincidental#stochastic in mathematics
+zufällig:1#by chance, accidentally|by any chance (in questions)#
+pflegen:0#to care for, to nurse|to maintain, to tend to|+to usually do, to be in the habit of#
+manager:0#manager, executive|agent (sports or entertainment)#management software
+wechsel:0#change, switch, exchange|+alternation#bill of exchange, regional menopause
+desto:0#the (as in “the more … the better”)#nonstandard replacement for je
+mission:0#mission, assignment|delegation, diplomatic mission|missionary work#
+selbstständig:0#independent, self-reliant|self-employed#
+selbstständig:1#independently, on one's own|+as a self-employed person#
+fürchten:0#to fear, to dread|(sich) to be afraid of|+to worry that#to revere
+rauchen:0#to smoke (tobacco)|to give off smoke#
+eis:0#ice|ice cream#musical note E sharp
+faktor:0#factor, contributing element|factor (in multiplication)#trading post manager, print shop foreman
+vereinen:0#to unite, to combine, to bring together|+(sich) to join forces#
+errichten:0#to build, to put up|to establish, to set up#
+endgültig:0#final, definitive, permanent#
+schwanz:0#tail|dick, penis|prick (insult)#pointed end, wine finish
+philosophie:0#philosophy (field of study)|outlook, way of thinking#school alternative to religious instruction
+süden:0#south, southern region#
+stand:0#status, current state, score (sports)|*stand, booth, stall|+stance, footing|social class#historical estate
+gegenseitig:0#mutual, reciprocal#opposite (rare)

@@ -1,0 +1,100 @@
+gegenseitig:1#each other, one another, mutually#
+hinweisen:0#to point out, to draw attention to|to indicate, to suggest#
+schieben:0#to push, to shove|to slide, to slip|+to blame on#to walk slowly
+laufend:0#current, ongoing|constant#
+stürzen:0#to fall, to plunge|to rush|+to knock down, to topple|+to overthrow#
+ausdruck:0#expression, term|way of speaking|expression, outward sign|+printout#syntax
+evangelisch:0#Protestant, Lutheran|relating to the Gospel#
+schweren:0#to be difficult, to make difficult#both uses obsolete
+versehen:0#+to equip with, to provide with|to mark with|to perform a duty, to hold office|+(sich) to be mistaken#to be prepared for
+erfassen:0#+to understand, to grasp|+to record, to capture data|to hit, to sweep away|+to overwhelm (of emotions)#to seize by hand
+heiraten:0#to get married, to marry#to move away upon marriage
+ideal:1#ideal, perfect standard#mathematical ideal
+erstellt:0#created, prepared, produced#
+trennen:0#to separate, to divide|to disconnect, to detach|+(sich) to break up, to part ways|+to tell apart#
+schwierigkeit:0#difficulty, problem, trouble#
+regelung:0#rule, regulation, arrangement|control, regulation of a process#feedback control
+niveau:0#level, standard|sophistication, class|height, elevation#
+griff:0#handle, grip|grip, hold|reach, grab|+control#surface traction
+übel:0#bad, nasty, awful|nauseous, sick#
+übel:1#evil, problem, misfortune|+ailment#negative-price good
+locker:0#loose, slack|relaxed, casual#morally lax
+locker:1#loosely|casually|easily#
+schlaf:0#sleep|crust in the corners of the eyes#
+schatz:0#sweetheart, honey|treasure, riches#
+spenden:0#to donate, to give|to provide (shade or comfort)#
+widmen:0#to dedicate, to devote|(sich) to turn one's attention to#
+schuss:0#shot (gun or ball)|+splash, dash (of liquid)|rounds of ammunition|touch of craziness#film shot
+schwimmen:1#to swim|+to float|+to be flooded#
+verletzung:0#injury, wound|violation, breach#
+unterhalten:0#(sich) to talk, to chat|to entertain|to maintain, to support|+to hold underneath#
+blume:0#flower, blossom|houseplant|+foam on a beer#rabbit's tail, wine aroma
+initiative:0#initiative, first step|ability to act independently|+action group#ballot initiative
+ergänzen:0#to add, to supplement|to complete, to fill in|to complement#
+fisch:0#fish|+Pisces#
+software:0#software, program#
+geistig:0#mental, intellectual|spiritual#alcoholic
+dauer:0#duration, length of time|permanence#
+demnach:0#so, therefore|according to that account#
+äußerst:0#extremely, very#as a last resort
+stadion:0#stadium#ancient Greek unit of length
+stärken:0#to strengthen, to boost|(sich) to have something to eat or drink|to starch (clothes)#
+magazin:0#magazine|+magazine (for ammunition)|storeroom, warehouse|*TV or radio magazine show#camera film holder
+schicksal:0#fate, destiny|life story#
+geschmack:0#taste, flavor|+personal preference, sense of style#Swiss smell
+landschaft:0#landscape, scenery|landscape painting|+scene (as in politics)#
+aufmerksam:0#attentive, alert|thoughtful, considerate|+aware#
+anmelden:0#to register, to sign up|(sich) to log in|to announce, to declare|+to file a claim#
+sender:0#station, channel, broadcaster|sender|transmitter#
+unternehmer:0#entrepreneur, business owner#statutory trader, Roman contractor
+vorwurf:0#accusation, reproach#rugby knock-on
+hell:0#bright, light|+high-pitched, clear (sound)|clever, quick|sheer, intense#
+botschaft:0#message, news|embassy#
+sturm:0#storm, gale|assault, charge|+forwards (soccer)#partly fermented grape juice
+abnehmen:0#+to lose weight, to decrease|to take off, to remove|+to take away, to take over|*to believe someone#amputation, shaving off a beard, formal acceptance inspection
+kleid:0#dress, gown|clothes#animal coat or plumage, foliage
+perspektive:0#perspective, point of view|prospects, outlook|+perspective (in art)#
+mut:0#courage, bravery|+confidence#general mood
+medizin:0#medicine (field)|medicine, medication#
+kern:0#core, center, nucleus|kernel, seed|+fruit pit#mathematical kernel
+anzeige:0#ad, announcement|police report, complaint|display, indicator#
+zeug:0#stuff, gear, material|clothes#rigging, fabric
+umfangreich:0#extensive, comprehensive, large#
+zahn:0#tooth, fang, tusk|+tooth (of a saw or gear)|+speed (in expressions)#shark skin scales
+strategie:0#strategy, plan#software design pattern
+malen:0#to paint, to draw|+to describe vividly#ornamental handwriting
+gegenstand:0#object, item, thing|subject, topic#civil law rights, regional school subject
+verbrechen:0#crime, serious offense|+outrage#statutory felony definition
+parallel:0#parallel, side by side|+simultaneous|similar in purpose#
+konto:0#account (bank or online)#bookkeeping structure
+profi:0#professional, pro|expert|professional athlete#
+lecker:0#delicious, tasty#regional attractive, curious, eager
+schwul:0#gay|effeminate (insult)|+lame (insult)#
+verweisen:0#to refer to, to point to|+to direct someone to|to expel, to eject|to relegate#to reprimand
+fern:0#far away, distant, remote#
+definitiv:0#final, conclusive|definite, certain#permanent civil service status
+direktor:0#director, manager|school principal#civil service rank
+brust:0#chest|breast|+breaststroke#seat of feelings
+papst:0#pope|expert, leading authority (in compounds)#
+ausbilden:0#to train, to teach|to develop, to form#
+kenntnis:0#knowledge, awareness|skills#
+krass:0#extreme, stark|incredible, wild|awesome, cool#
+stellung:0#position, posture|job, post|status, standing|+military position#
+verraten:0#to reveal, to give away|to betray, to turn someone in#
+verfügbar:0#available, at one's disposal#
+begehen:0#to commit (a crime), to make (a mistake)|to walk on|to inspect|+to celebrate, to observe#
+aufbauen:0#to build, to rebuild, to set up|+to establish, to develop|+to encourage, to cheer up|*to build on#
+nord:0#north|north wind#bridge player, opposing side
+brand:0#fire, blaze|brandy, distilled liquor|+intense thirst#hell, gangrene, pottery firing, distillation process
+ost:0#east|east wind#
+bundesland:0#state (in Germany or Austria)#
+bemühen:0#(sich) to try, to make an effort|+to ask for help, to consult|to invoke, to cite|+(sich) to seek, to pursue#to court
+bemühen:1#effort, attempt#
+spätestens:0#at the latest, no later than#
+tja:0#well, hmm|oh well, that's too bad#
+auflösung:0#resolution (image quality)|dissolution, breakup, disbanding|*solution, answer (to a mystery)|*dissolving (in liquid)#measurement precision
+berühren:0#to touch|+to move emotionally|+to touch on a topic#geometric tangency, sexual relations, bordering
+ehre:0#honor, dignity|recognition, credit#chastity
+auslösen:0#to trigger, to set off, to cause#to ransom
+hassen:0#to hate, to despise#animal mobbing
+festhalten:0#to hold tight, to hold on to|to detain, to restrain|+to record, to note|*to stick to, to insist on#

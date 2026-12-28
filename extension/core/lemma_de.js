@@ -40,6 +40,7 @@
     fest: 'halten stellen legen stehen nehmen machen setzen sitzen stecken binden kleben hängen nageln schrauben klammern frieren',
     frei: 'haben geben lassen nehmen halten machen kommen', fertig: 'machen bringen stellen kriegen', klar: 'machen stellen kommen',
     fern: 'sehen halten bleiben', schief: 'gehen laufen', still: 'halten stehen sitzen legen', gleich: 'setzen stellen',
+    schwer: 'fallen', leicht: 'fallen', bereit: 'stellen', bekannt: 'geben', übrig: 'bleiben', heim: 'gehen',
   };
   for (const p in ONLY_WITH) ONLY_WITH[p] = new Set(ONLY_WITH[p].split(' '));
   // Can this word end a clause as the second piece of a verb, and of this verb? words: of the clause.
@@ -50,6 +51,8 @@
   function goesWith(particle, base, words) {
     if (PARTICLES.has(particle)) return true;
     if (!ONLY_WITH[particle]?.has(base)) return false;
+    // "Das fällt mir schwer", "Es fällt leicht": hard, easy for someone. Not "Der Schnee fällt leicht", which comes down.
+    if (base === 'fallen') { const v = words.findIndex(w => /^(fall|fäll|fiel)/.test(w)); return some(words, 'mir dir ihm ihnen uns euch es') || words[v + 1] === 'ihr' || words[v - 1] === 'das' || words[v + 1] === 'das' && v + 2 >= words.length; }
     if (particle === 'gleich') return words.includes('mit') && !some(words, 'mich dich sich uns euch');      // equal, not soon
     if (particle === 'frei' && base === 'haben') return words.slice(words.findIndex(w => /^(hab|has?t|hatt|hätt)/.test(w)) + 1).every(w => TIME_OFF.test(w));
     return true;

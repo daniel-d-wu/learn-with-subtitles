@@ -270,5 +270,5 @@
     };
   }
   // The patterns of a whole video, kept as p:<video, language, kind of its track> (background.js). PATTERNS: raise it when the rules change.
-  g.LombMarks = { create, PATTERNS: 8 };
+  g.LombMarks = { create, PATTERNS: 9 };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

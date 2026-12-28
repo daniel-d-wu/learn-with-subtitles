@@ -1,0 +1,100 @@
+ergeben:0#to yield, to add up to, to result in|to make sense (Sinn ergeben)|+(sich) to arise, to come about|(sich) to surrender#
+drehen:0#to turn, to spin, to twist|(sich) to turn around, to rotate|*to film, to shoot|*(sich) to be about (with um)#machining on a lathe, twisting threads together
+fußball:0#soccer|soccer ball#
+stimme:0#voice, call|vote|+part (in music)#
+reihe:0#row, line|series, sequence|*turn (an der Reihe)#chess rank, mathematical series
+gewählt:0#chosen, elected|refined, elegant|+dialed (number)#
+weiß:1#white|+egg white#face powder, cocaine, white clothing
+produkt:0#product, item|*result, outcome#product in math or chemistry
+informationen:0#information, details, news#information desks
+nochmal:0#again, one more time|+another, an additional#sometime in the future
+unten:0#down, below, at the bottom|*downstairs|later in a text|+lower in rank#south
+wirtschaft:0#economy, business|economics#inn or pub (southern Germany), housekeeping, farm
+sport:0#sports, exercise|gym class, PE#
+regelmäßig:0#regular, recurring|even, uniform#
+bett:0#bed|riverbed, lake bed#nail bed, roadbed
+schaden:0#to harm, to hurt, to damage#
+schaden:1#damage, harm|+defect, malfunction|being crazy (einen Schaden haben)#
+schicken:0#to send|(sich) to be appropriate, to be proper#to hurry (southern Germany), to happen
+druck:0#pressure, stress|+printing, print|+press, push#drug injection
+regeln:0#to handle, to take care of|to regulate, to control|to adjust#
+empfehlen:0#to recommend, to suggest|+(sich) to be advisable|(sich) to prove oneself#to take one's leave (formal)
+kontakt:0#contact, connection|+electrical contact#photographic contact print
+beziehung:0#relationship, connection|romantic relationship#
+lustig:0#funny, amusing|fun, enjoyable|+cheerful#
+verhalten:1#(sich) to behave|(sich) to relate to, to compare with|+(sich) to be the case#to stifle, to state a legal position
+teilweise:0#partly, to some extent|sometimes, in some cases#
+total:1#totally, completely, absolutely#in total (Switzerland)
+brechen:0#to break, to snap|+to break (a rule or promise)|to throw up, to vomit#to refract light
+knapp:0#scarce, tight|+narrow, close (a result)|just under|+brief, short#
+knapp:1#just, barely, narrowly|almost, just under|+briefly#
+erwarten:0#to expect, to anticipate|to wait for, to await|+to require, to demand#
+geil:0#awesome, cool|horny|eager for, really into (with auf)#overgrown plants, overfertilized soil
+wagen:0#car, vehicle|train car|wagon, cart#constellation
+wagen:1#to dare, to risk|(sich) to venture#
+bedeutung:0#meaning, sense|importance, significance#
+dame:0#woman, lady, ma'am|queen (chess or cards)|*checkers (game)#king in checkers
+blau:0#blue|drunk|bruised#fish preparation, bluish skin from low oxygen
+blau:1#blue, shade of blue#heraldic blue
+unbedingt:0#absolute, unconditional#prison sentence without probation (Austria and Switzerland)
+unbedingt:1#definitely, absolutely|unconditionally|*necessarily (nicht unbedingt)#
+dienst:0#service, assistance|duty, shift|+agency, organization#
+gericht:0#court (of law)|+dish, meal|judgment#
+regel:0#rule|norm, usual practice|period (menstruation)#
+kollege:0#coworker, colleague|buddy, friend#
+ständig:0#constant, continuous|permanent, standing#
+kriegen:0#to get, to receive|to catch, to come down with|to get something done, to manage to#to wage war (dated)
+hälfte:0#half, share|middle, halfway point#
+schwierig:0#difficult, hard, challenging|hard to deal with (a person)#
+liefern:0#to deliver, to supply, to provide|to produce, to yield#
+unterwegs:0#on the way, traveling|out, out and about#
+bewegung:0#movement, motion|*exercise, physical activity|movement (social or political)|strategic move#emotional agitation
+ehrlich:0#honest, truthful, sincere#honorable (dated)
+merken:0#to notice, to realize, to sense|(sich) to remember, to memorize#
+beziehen:0#(sich) to refer to, to relate to (auf)|+to get, to receive|+to move into|to cover, to upholster#to begin (rare)
+gefahr:0#danger, risk, threat#
+böse:0#evil, wicked, mean|+angry, mad|naughty, badly behaved|*nasty, severe#
+böse:2#evil, wickedness|anger#
+böse:3#villain, bad guy|the devil, the Evil One#
+aussage:0#statement, claim|+testimony|+message, main point#logical proposition
+betrieb:0#business, company, plant|operation, running|+activity, bustle#
+ahnung:0#idea, clue|hunch, feeling#
+beschäftigt:0#busy|employed#
+zuerst:0#first, first of all|at first, initially#
+bitten:0#to ask for, to request, to beg|to invite#
+fangen:0#to catch, to capture|(sich) to recover, to regain composure#to win someone over by trickery
+fangen:1#tag (game)|catching#
+verdient:0#deserved, well-earned|distinguished, accomplished#
+kommentar:0#comment, remark|commentary, analysis#code comment
+annehmen:0#to assume, to suppose|+to accept, to receive|to take on (a form or role)|(sich) to take care of#
+soweit:0#as far as, to the extent that|if, provided that#
+tat:0#act, deed|crime, offense|*indeed (in der Tat)#
+rest:0#rest, remainder, remnant|*leftovers (Reste)#chemical radical, remainder in division
+prozess:0#process, procedure|trial, lawsuit#computer process
+verfügung:0#disposal (zur Verfügung means “available”)|order, decree, injunction#transfer of legal rights
+rücken:0#back (body)|back pain|+spine (of a book)|+ridge#backstroke
+rücken:1#to move, to shift, to push|to move over#hauling felled trees
+unterstützung:0#support, help, backing|helper|+financial aid|support, brace (physical)#
+geschäft:0#store, shop|business, trade|+deal, transaction#
+amt:0#government office, agency|official position, post#Catholic Mass, guild
+dran:0#someone's turn (dran sein)|+on it, attached to it|in a situation (gut or schlecht dran)|some truth to it (da ist was dran)#
+durchaus:0#definitely, absolutely|+quite possibly, very well#
+inzwischen:0#by now, since then|meanwhile, in the meantime#
+verfahren:0#procedure, method, process|legal proceedings#
+verfahren:1#to proceed, to handle|(sich) to get lost while driving#to use up fuel
+wunsch:0#wish, desire|*request#
+cool:0#cool, great|calm, relaxed#
+eng:0#narrow, tight, cramped|close (relationship)|+tight, difficult (situation)#
+aktion:0#campaign, operation|sale, promotion|act, stunt#
+verantwortlich:0#responsible, accountable|in charge|+to blame#
+schluss:0#end, finish|conclusion, inference#short circuit, bread dough seam
+weisen:0#to show, to point out|+to direct, to guide#
+funktion:0#function, role, purpose|feature (software)#subroutine, mathematical function, linguistic function
+dunkel:0#dark|deep, low (sound)|vague, faint#
+zusammenhang:0#connection, link|context|coherence#specialized mathematical and statistical senses
+verbunden:0#connected, related|grateful, obliged|bandaged#
+verschwinden:0#to disappear, to vanish|to leave, to go away#
+natur:0#nature, the outdoors|nature, character, essence#
+richten:0#to direct, to aim, to address|to fix, to straighten|*(sich) to follow, to depend on (nach)|+to judge#
+modell:0#model, replica|theoretical model|model (person posing)|+design, pattern#
+schuld:0#fault, blame|guilt|debt (usually Schulden)#legal culpability, formal obligation

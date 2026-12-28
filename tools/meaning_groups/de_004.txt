@@ -1,0 +1,100 @@
+rot:0#red|left-wing, socialist#dated racial description
+rot:1#red|+red light|+red card#heraldic red, hearts in German cards
+sitzen:0#to sit, to be seated|to stay, to be in a place|to fit (clothes)|*to be in prison#
+staat:0#country, state|government, authorities#finery (dated)
+link:0#left, left-hand|+left-wing|shady, dishonest#
+link:1#link, web address|connection#
+überhaupt:0#at all|even, in the first place|in general, overall|+besides#
+toll:0#great, wonderful, terrific#crazy (dated)
+fehlen:0#to be missing, to be absent|to be lacking|to be missed (du fehlst mir means “I miss you”)#to err (dated)
+fehlen:1#absence, lack#default
+voll:0#full, filled|*complete, whole|drunk|+plump#resonant voice
+voll:1#really, very|fully, completely#
+kopf:0#head|top|+leader, head of a group|heading, title#
+bereich:0#area, region|field, area of expertise|range, scope#wine region, algebraic domain
+wasser:0#water, body of water#fruit brandy in compounds
+freuen:0#(sich) to be happy about (über)|(sich) to look forward to (auf)|to make someone happy, to please#
+nennen:0#to call, to name|to mention, to give (an example)#
+wert:0#worth, worthy of#dear (formal address)
+wert:1#value, worth|number, reading|value, principle#computer memory value
+bedeuten:0#to mean, to signify, to indicate|to matter to, to be important to#to signal someone to do something
+nummer:0#number, code|issue (of a magazine)|size (clothes or shoes)|*act, routine#
+anders:0#differently, in another way|else (as in “somewhere else”)#
+bieten:0#to offer, to provide|to bid|(sich) to arise (an opportunity)#
+entstehen:0#to arise, to develop, to come into being#
+hinter:0#behind, beyond|after (in pursuit)#
+passen:0#to fit|to suit, to work for, to be fine|+to pass (the ball)|+to pass, to sit out a turn#
+fühlen:0#to feel, to sense|(sich) to feel (a certain way)|to touch, to feel with one's hands#
+team:0#team, group, staff#
+musik:0#music, piece of music|music class#band of musicians
+eher:0#rather, more like|somewhat, fairly|sooner, preferably|+earlier#
+preis:0#price, cost|prize, award|+reward#
+falsch:0#wrong, incorrect, false|+fake, counterfeit|+dishonest, deceitful#
+bald:0#soon|almost, nearly|sometimes … sometimes (bald … bald)#
+nachdem:0#after|since, given that#
+gesellschaft:0#society, the public|company (being with others)|+company, association|group, gathering#
+warten:0#to wait, to wait for|to maintain, to service#
+warten:1#waiting, the wait#machine maintenance
+alter:0#age, old age#antiquity, epoch
+alter:1#dude, guy|old man|+dad (mein Alter)#
+partei:0#political party|party, side (in a dispute or contract)#
+danach:0#afterward, after that|accordingly|behind it|*for it (as in asking for it)#
+sorgen:0#to make sure, to bring about (für)|to take care of, to provide for (für)|(sich) to worry about (um)#
+ziel:0#goal, aim|*destination, finish line|target#
+zahlen:0#to pay, to pay out|to pay the price for#
+rund:0#round, circular, spherical|plump|+smooth, trouble-free#
+rund:1#about, roughly|around (rund um)#
+offen:0#open|honest, frank|+undecided, unresolved|*outstanding, unpaid#
+international:0#international|foreign#
+egal:0#all the same, it doesn't matter|*no matter (as in “no matter what”)#identical (dated), flush or level
+artikel:0#article (in a publication)|item, product|article, section (of a law)|+article (like der or die)#
+entscheiden:0#to decide|(sich) to choose, to opt for|to determine the outcome#
+laut:0#sound, noise|speech sound#
+wahl:0#choice, selection|election, vote|grade, quality level#
+ergebnis:0#result, outcome, finding|score|profit, earnings#
+los:0#going on (was ist los?)|off, away|rid of, free of#
+los:1#come on!, let's go!, go!#
+los:2#lottery ticket, raffle ticket|+lot (as in drawing lots)|fate, lot in life#production batch, construction contract section
+system:0#system#geological period
+gegenüber:0#across from, opposite|toward, in relation to|compared with#
+gegenüber:1#across from, opposite|toward, in relation to|compared with#
+gegenüber:3#person you're talking to, person across from you|counterpart|opponent#
+oben:0#up, above, at the top|upstairs|+higher up in rank#north on a map
+möglichkeit:0#possibility, chance|option, choice|+ability, means|*opportunity#
+vergessen:0#to forget, to leave behind#to lose one's temper (sich vergessen)
+sinn:0#meaning, sense|point, purpose|sense (like sight or hearing)|*mind (in den Sinn kommen)#
+erzählen:0#to tell, to recount|to talk about (with von)#
+regierung:0#government, administration|governing, rule#Bavarian regional authority
+ernst:1#seriousness, gravity|are you serious? (dein Ernst?)#
+her:0#here, this way, toward me|ago#along (regional)
+reichen:0#to be enough, to suffice|to reach, to extend|to pass, to hand#
+ändern:0#to change, to alter|(sich) to change, to become different#
+selber:0#myself, yourself, oneself|on one's own#
+hilfe:0#help, assistance|helper, aid#riding aids
+herz:0#heart|+center, core|sweetheart, darling|hearts (cards)#
+bisschen:0#a little, a bit|not at all (kein bisschen)#occasionally
+glück:0#luck, good fortune|happiness, joy#
+treten:0#to step, to walk|+to kick|+to pedal|to come into (view or effect)#
+entsprechend:0#corresponding, respective|appropriate, suitable#
+politik:0#politics|policy|politicians#
+folge:0#episode, installment|consequence, result|sequence, series#
+zunächst:0#first, initially|for now, for the time being#
+einzeln:0#single, individual, separate|+a few (einzelne)#
+einzeln:1#individually, one by one#
+darum:0#that's why, therefore|+about it (es geht darum)|around it|because! (as a reply)#
+wünschen:0#(sich) to wish for, to want|to wish someone something|to request (politely)#
+bauen:0#to build, to construct, to make|to rely on (with auf)#to roll a joint, to do repair work
+arm:0#poor, broke|unfortunate, pitiful|low in, lacking#
+arm:1#arm (body or machine)|sleeve#helper, higher power
+persönlich:0#personal, private|friendly, intimate#
+steigen:0#to rise, to climb, to increase|to get in, to board|+to get out, to get off#
+kirche:0#church|+church service#
+schließlich:0#finally, eventually|after all#
+klasse:1#class, grade (school)|social class|+category, group|+classroom#programming class
+entwicklung:0#development, growth, evolution|+creation, design#developing photographic film
+befinden:1#(sich) to be located, to be in|to consider, to find, to deem#
+mädchen:0#girl, young woman#maiden, maid, girlfriend (dated)
+spaß:0#fun, enjoyment|joke, prank|the whole thing (der ganze Spaß)#
+stück:0#piece, portion|item, unit|+play, stage production|*short distance (ein Stück)#head of livestock
+gehören:0#to belong to, to be owned by|to be part of|to be necessary for|+(sich) to be proper, to be good manners#
+erkennen:0#to recognize, to identify|to make out, to spot|to realize, to understand#

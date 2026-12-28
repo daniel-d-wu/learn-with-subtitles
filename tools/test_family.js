@@ -1,5 +1,5 @@
 // A word opens on My Words (dashboard/family.js, since v0.47.0), with the real dictionary and marks. Run: deno run --allow-read tools/test_family.js
-for (const f of ['i18n', 'heard', 'lemma_de', 'lemma_es', 'reflexive', 'dict', 'levels', 'reading', 'sentences', 'marks']) await import(`../extension/core/${f}.js`);
+for (const f of ['i18n', 'heard', 'lemma_de', 'lemma_es', 'reflexive', 'dict', 'levels', 'reading', 'sentences', 'marks', 'saved']) await import(`../extension/core/${f}.js`);
 await import('../dashboard/family.js');
 const { LombFamily: F, LombDict, LombMarks, LombLevels, LombHeard } = globalThis;
 const files = new Map(), load = async p => { if (!files.has(p)) files.set(p, JSON.parse(await Deno.readTextFile('extension/dict/' + p))); return files.get(p); };
@@ -68,6 +68,24 @@ check('el acuerdo is not acordarse', forms(open('es', 'acuerdo')), ['acuerdo 1']
 // The same line on another day counts again, but is one sentence.
 const twice = F.collect({ lang: 'de', base: 'warten', refs: [{ text: 'Ich warte.', at: '2026-01-01' }, { text: 'Ich warte.', at: '2026-01-02' }], baseOf: () => 'warten', marksOf: () => [] });
 check('two days', [twice.forms.find(f => f.text === 'warte').n, twice.forms.find(f => f.text === 'warte').lines.map(l => l.at)], [2, ['2026-01-02']]);
+// The base word a saved form is listed under (since v0.61.0), with what the dictionary gives for it in its sentence.
+{
+  const { LombDict: Di, LombReading: R, LombSaved: S } = globalThis, dict = Di.create(load, levels);
+  for (const [lang, word, line, want] of [
+    ['de', 'aufgeladen', 'Ich habe das Handy aufgeladen.', 'aufladen'], ['de', 'beantragt', 'Er hat ein Visum beantragt.', 'beantragen'], ['de', 'ging', 'Er ging nach Hause.', 'gehen'],
+    ['de', 'Küchen', 'Die Küchen sind klein.', 'Küche'], ['de', 'besser', 'Das ist besser.', 'gut'], ['de', 'aufladen', 'Ich muss es aufladen.', null],
+    ['de', 'fließend', 'Sie spricht fließend Deutsch.', null], ['de', 'aufgeschlossen', 'Sie ist sehr aufgeschlossen.', null], ['de', 'Unterlagen', 'Ich brauche die Unterlagen.', null],
+    ['de', 'betrunken', 'Er ist betrunken.', null], ['de', 'Leute', 'Neben mir stehen vier Leute.', null], ['de', 'mir', 'Gib mir das.', null], ['de', 'zuhause', 'Ich bin zuhause.', null], ['de', 'reingefahren', 'Er ist reingefahren.', null],
+    ['es', 'canciones', 'Me gustan las canciones.', 'canción'], ['es', 'dámelo', 'Dámelo ya.', 'dar'], ['es', 'bonita', 'Es bonita.', 'bonito'], ['es', 'soñé', 'Ayer soñé contigo.', 'soñar'],
+    ['es', 'gafas', 'Tengo gafas.', null], ['es', 'cansado', 'Estoy cansado.', null], ['es', 'fui', 'Yo fui al cine.', null], ['es', 'niña', 'La niña come.', null],
+  ]) {
+    const r = await dict.lookup(lang, word, line, false, 5), u = R.choose(r.uses, { lang, word, line, keep: 3 }).uses[0], own = await levels(lang);
+    const noun = u.gender ? { gender: u.gender, noun_form: u.nounForm, noun_base: u.nounBase } : null;
+    check('row of ' + word, F.rowBase(lang, { text: word, base: u.base, base_alt: u.orBase, form_tag: u.tag }, noun, (t, n) => { const l = own.find(t.toLowerCase(), { noun: n }); return l && l.source === 'rank' ? l.base.toLowerCase() : null; }), want);
+  }
+  check('row of a verb in pieces', F.rowBase('de', { text: 'zieht sich um', verb: 'umziehen', base: 'sich umziehen' }, null, () => null), 'sich umziehen');
+  check('a phrase has none', F.rowBase('de', { text: 'auf Wiedersehen', phrase: true, base: 'x' }, null, () => null), null);
+}
 // Grammar.
 const list = await levels('de'), isVerb = v => { const l = v.length > 3 && list.find(v, { noun: false }); return !!l && l.source === 'rank' && l.base === v && F.isVerbName('de', v); };
 for (const [v, want] of [['anrufen', 'rufen … an'], ['zurückkommen', 'kommen … zurück'], ['sich ausruhen', 'ruhen … aus'], ['mitbringen', 'bringen … mit'], ['übersetzen', ''], ['wiederholen', ''], ['unterhalten', ''], ['antworten', ''], ['warten', ''], ['einigen', ''], ['beantragen', ''], ['herrschen', '']]) check('separable ' + v, F.separable(v, isVerb), want);

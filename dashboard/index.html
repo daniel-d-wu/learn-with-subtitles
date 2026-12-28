@@ -294,7 +294,7 @@
   function showCounts() {
     const put = (tab, n) => { $('tab-' + tab).querySelector('small').textContent = n === null ? '' : fmt(n); };
     const lang = V.lang, put3 = () => put('suggested', LombMyLevel.canLearn(lang) && LombMyLevel.myLevelFor(lang) ? sugCount() : null);
-    put('words', D.list.filter(w => w.lang === lang).length); put('saved', savedOf('saved').length); put('phrases', savedOf('phrases').length);
+    put('words', D.list.filter(w => w.lang === lang).length); put('saved', savedRows().length); put('phrases', savedOf('phrases').length);
     clearTimeout(sugTimer);
     if (V.tab === 'suggested') put3(); else sugTimer = setTimeout(() => { if (D && V.lang === lang) put3(); }, 50);
   }
@@ -630,8 +630,37 @@
   const savedOf = tab => D.saved.filter(s => baseLang(s.lang) === V.lang && isPhrase(s) === (tab === 'phrases'));
   function rowsSaved(tab) {
     const q = V.q.trim().toLowerCase();
-    return sortRows(tab, savedOf(tab).filter(s => (!q || String(s.text).toLowerCase().includes(q)) && (tab === 'phrases' || fits(s))));
+    if (tab === 'phrases') return sortRows(tab, savedOf(tab).filter(s => !q || String(s.text).toLowerCase().includes(q)));
+    return sortRows(tab, savedRows().filter(r => (!q || [r, ...r.group].some(s => String(s.text).toLowerCase().includes(q))) && fits(r)));
   }
+  // Saved words, one row per base word (since v0.61.0): "aufgeladen" and "lädt … auf" are the row aufladen. The records stay as they are;
+  // group: the records of the row, the last saved one first (latest). Its sentence is the one in the table.
+  let rowsMemo = [];
+  function savedRows() {
+    const key = [D, V.lang, levels, genders[V.lang]];
+    if (rowsMemo[0] && key.every((x, i) => x === rowsMemo[0][i])) return rowsMemo[1];
+    const ownBase = (text, noun) => { const l = levelOf(text, noun); return l && l.source === 'rank' ? l.base.toLowerCase() : null; };
+    const groups = new Map();
+    for (const s of [...savedOf('saved')].sort((a, b) => String(b.last_saved).localeCompare(String(a.last_saved)))) {
+      const n = savedNoun(s), base = LombFamily.rowBase(V.lang, s, n, ownBase), k = LombSaved.savedForm(base || s.text) + (!s.verb && isNoun(n) ? '#n' : '');
+      if (!groups.has(k)) groups.set(k, { recs: [], base: null });
+      groups.get(k).recs.push(s); groups.get(k).base = groups.get(k).base || base;
+    }
+    const rows = [...groups].map(([id, { recs, base }]) => {
+      const latest = recs[0], own = recs.find(s => LombSaved.savedForm(s.text) === LombSaved.savedForm(base || s.text)), main = own || recs.find(s => LombSaved.savedMeaning(s)) || latest;
+      const r = Object.assign({}, main, { group: recs, latest, id, save_count: recs.reduce((n, s) => n + (s.save_count || 1), 0),
+        first_saved: recs.map(s => String(s.first_saved || '')).sort()[0], last_saved: latest.last_saved, saved_on: latest.saved_on, cue_text: latest.cue_text, title: latest.title });
+      if (!base || own && !own.verb) return r;
+      const n = savedNoun(main), noun = n && n.gender ? wordNoun({ lang: main.lang, lower: base.toLowerCase(), display: base, inside: true }) || { gender: n.gender } : {};
+      const verb = (recs.find(s => s.verb) || {}).verb;
+      return Object.assign(r, { text: base, base, verb, form_tag: null, base_alt: null, gender: noun.gender || null, noun_form: null, noun_base: null });
+    });
+    rowsMemo = [key, rows];
+    return rows;
+  }
+  const formOf = s => { const x = s.form_tag || (s.noun_form === 'plural' ? 'plural' : ''); return x ? LombSaved.formTag(x) : ''; };        // "past participle"
+  // The record a row's flag is about: a flagged one, or the last saved one.
+  const flagRec = r => !r.group ? r : r.group.find(s => LombReports.ofWord(reports, baseLang(s.lang), s.verb || s.text).length) || r.latest;
   // ---------- the marks of "Show" ----------
   // Genders and verbs in pieces come from the extension's dictionary (core/marks.js, through dashboard_bridge.js), for the lines on
   // the page; the example words bring theirs along. Without them (a file, an older extension) only the words themselves are colored.
@@ -695,6 +724,7 @@
     const words = [...line.matchAll(LombHeard.WORD_RE)];
     return at.length && at.map(i => words[i] && words[i][0]).join(' ') === s.text ? { at, hits: at.map(i => [words[i].index, words[i].index + words[i][0].length]) } : { at: [], hits: [] };
   }
+  const savedLine = s => s.verb ? highlightPieces(s) : highlight(s.cue_text, s.text);
   const highlightPieces = s => lineHtml(String(s.cue_text || ''), piecesAt(s).hits);
   const savedHtml = s => inLevel(savedLevel(s), LombSaved.nounHtml(s.text, savedNoun(s), true));
   // All words: "fängt … an", when the row's word is the verb (not its pronoun or the piece at the end).
@@ -786,7 +816,7 @@
     const n = savedNoun(r), base = r.verb ? r.base : (n && n.noun_base) || r.base;
     return { base: base ? String(base).toLowerCase() : null, form: LombSaved.savedForm(r.text), noun: r.verb ? false : isNoun(n) };
   }
-  const rowId = r => r.pat ? 'p|' + r.pat + '|' + r.key : LombSaved.keyOf(r);
+  const rowId = r => r.group ? 'b|' + r.id : r.pat ? 'p|' + r.pat + '|' + r.key : LombSaved.keyOf(r);
   const savedBase = s => String(s.verb ? s.base : (savedNoun(s) || {}).noun_base || s.base || baseIn(V.lang, LombSaved.savedForm(s.text), isNoun(savedNoun(s)))).toLowerCase();
   // Everything about the opened word, or null while its base words or marks are on their way.
   let famMemo = null;
@@ -812,10 +842,12 @@
       }
       return LombFamily.collect({ lang: V.lang, base, noun: own.noun, refs, baseOf: (w, n) => baseIn(V.lang, w, n), marksOf: l => linePairs.get(lineKey(V.lang, l)) || (lineMarks.get(lineKey(V.lang, l)) || {}).p });
     };
-    const base = V.open.base || first, mine = savesOf(base), got = of(base), { save, line } = LombFamily.start(mine);
+    const base = V.open.base || first, mine = r.group && base === first ? r.group : savesOf(base), got = of(base), { save } = LombFamily.start(mine);
     if (!got) return null;
     const isSaved = new Set(mine.map(s => LombSaved.savedForm(s.text))), forms = got.forms.map(f => Object.assign({}, f, { saved: isSaved.has(LombSaved.savedForm(f.text)) }));
-    const from1 = save && line && line.cue_text ? { text: save.text, line: { text: line.cue_text, at: line.t, s: line.vt, hits: line.at || null, vid: line.vid, x: { title: line.title, content_id: line.content_id } } } : null;
+    // Every sentence it was saved from, in all its forms, the newest first.
+    const from = mine.flatMap(s => (s.occurrences || []).filter(o => o.cue_text).map(o => ({ text: s.text, name: formOf(withNoun(s)), line: { text: o.cue_text, at: o.t, s: o.vt, hits: o.at || null, vid: o.vid, x: { title: o.title, content_id: o.content_id } } })))
+      .sort((a, b) => String(b.line.at).localeCompare(String(a.line.at)));
     // "zieht … um" as it was saved, until it is heard again.
     const parts = save && save.verb && V.lang === 'de' ? (save.words || []).map(w => w.toLowerCase()) : [], end = parts[parts.length - 1];
     const split = got.split || (parts.length > 1 && LombFamily.plain(base).startsWith(end) ? parts.find(w => !/^(mich|mir|dich|dir|sich|uns|euch)$/.test(w)) + ' … ' + end : '');
@@ -830,7 +862,7 @@
     if (own.noun !== true) for (const s of saved) if (isNoun(savedNoun(s)) !== true) { const b = savedBase(s); others.set(b, (others.get(b) || 0) + 1); }
     const also = own.noun === true ? [] : [...new Set([...LombFamily.related(base, others), ...can.flatMap(v => LombFamily.related(v, others))])].filter(b => b !== base);
     if (base !== first && !also.includes(first)) also.push(first);
-    const out = { base, first, noun: own.noun, from: from1, forms, split, meanings: meant.size > 1 ? [...meant.values()] : [], also: also.slice(0, 6) };
+    const out = { base, first, noun: own.noun, from, forms, split, meanings: meant.size > 1 ? [...meant.values()] : [], also: also.slice(0, 6) };
     famMemo = { key, out };
     return out;
   }
@@ -859,14 +891,14 @@
     const need = preps[V.lang] && Object.hasOwn(preps[V.lang], f.base) ? preps[V.lang][f.base] : null;
     return [need && LombPreps.text(need), split && t('open.separable', { form: split }), f.base !== LombFamily.plain(f.base) && t('open.reflexive', { form: f.base })].filter(Boolean);
   }
-  // A sentence with the form marked, linked to its moment in the video.
-  function famLine(line, text) {
+  // A sentence with the form marked, linked to its moment in the video. In an opened word its video stands on a line of its own.
+  function famLine(line, text, below) {
     const words = [...line.text.matchAll(LombHeard.WORD_RE)], hits = (line.hits || []).map(i => words[i] && [words[i].index, words[i].index + words[i][0].length]).filter(Boolean);
     const html = hits.length ? lineHtml(line.text, hits) : highlight(line.text, text);
     const vid = line.vid || (String(line.x && line.x.content_id || '').match(/^youtube:([\w-]{5,20})$/) || [])[1];
     const link = vid && /^[\w-]{5,20}$/.test(vid) && String(line.x && line.x.content_id || 'youtube:').startsWith('youtube:');
     return (link ? `<a href="https://www.youtube.com/watch?v=${esc(vid)}${Number.isFinite(line.s) ? '&amp;t=' + Math.max(0, Math.floor(line.s)) + 's' : ''}" target="_blank" rel="noopener" title="${esc(t('open.video'))}">${html}</a>` : html) +
-      (line.x && line.x.title ? ` <span class="tag">${esc(line.x.title)}</span>` : '');
+      (line.x && line.x.title ? ` <span class="${below ? 'fam-src' : 'tag'}">${esc(line.x.title)}${below && Number.isFinite(line.s) ? ' · ' + clock(line.s) : ''}</span>` : '');
   }
   function famHtml(r) {
     const f = family(r);
@@ -884,16 +916,23 @@
       if (ask.length) tell({ __lomb: 'meanings', lang: V.lang, words: ask });
     }
     const n = x => x.n ? ` <span class="fam-n">${esc(tn('d.times', x.n))}</span>` : '', star = `<span class="fam-star" role="img" aria-label="${esc(t('open.saved'))}" title="${esc(t('open.saved'))}">★</span> `;
-    // The sentence it was saved from stands on top, with how often its form was heard, and isn't listed again.
-    const flat = s => String(s || '').replace(/\s+/g, ' ').trim(), key = s => LombSaved.savedForm(s), top = f.from && f.forms.find(x => key(x.text) === key(f.from.text)), seen = new Set(top ? [top] : []);
-    if (f.from) out += `<h3>${esc(t('open.from'))}</h3><ul class="fam-from"><li><b>${star}${esc(f.from.text)}</b>${top ? n(top) : ''}<span class="fam-ex">${famLine(f.from.line, f.from.text)}</span></li></ul>`;
+    // The sentences it was saved from stand on top, with how often their form was heard and what form it is, and aren't listed again.
+    const flat = s => String(s || '').replace(/\s+/g, ' ').trim(), key = s => LombSaved.savedForm(s), seen = new Set(), named = new Set();
+    // One entry: its number, the form, the sentence with its video, the day.
+    const entry = (no, form, more, line, text, day) => `<li><span class="fam-no">${no}</span><b>${form}</b>${more}<span class="fam-ex">${line ? famLine(line, text, true) : ''}</span><span class="fam-day">${day ? esc(showDate(day)) : ''}</span></li>`;
+    const title = (key, many) => `<h3>${esc(t(key))}${many ? ` <span>· ${esc(t('open.newest'))}</span>` : ''}</h3>`;
+    if (f.from.length) out += title('open.from', f.from.length > 1) + '<ol class="fam-list fam-from">' + f.from.map((s, i) => {
+      const form = f.forms.find(x => key(x.text) === key(s.text)), first = !named.has(key(s.text)), about = first ? [form && form.n ? tn('d.times', form.n) : '', s.name].filter(Boolean).join(' · ') : '';
+      named.add(key(s.text)); if (form) seen.add(form);
+      return entry(f.from.length > 1 ? i + 1 : '', star + esc(s.text), about ? ` <span class="fam-n">${esc(about)}</span>` : '', s.line, s.text, s.line.at);
+    }).join('') + '</ol>';
+    const above = new Set(f.from.map(s => flat(s.line.text)));
     // Every sentence, the newest first, with its form; how often a form was heard stands at its first one.
     const newest = (a, b) => String(b.l.at).localeCompare(String(a.l.at)) || (b.l.s || 0) - (a.l.s || 0);
-    const rows = f.forms.flatMap(x => x.lines.filter(l => !f.from || flat(l.text) !== flat(f.from.line.text)).map(l => ({ f: x, l }))).sort(newest);
+    const rows = f.forms.flatMap(x => x.lines.filter(l => !above.has(flat(l.text))).map(l => ({ f: x, l }))).sort(newest);
     for (const r of rows) { r.first = !seen.has(r.f); seen.add(r.f); }
-    const several = new Set(rows.map(r => r.f)).size > 1;                                   // then each sentence has its form next to it
     const shown = rows.slice(0, V.open.more ? 200 : FAM_LINES);
-    out += rows.length ? `<h3>${esc(t('open.seen'))}</h3><ul class="fam-heard">` + shown.map(({ f, l, first }) => `<li>${first || several ? `<b>${f.saved ? star : ''}${esc(f.text)}</b>${first ? n(f) : ''}` : ''}<span class="fam-ex">${l ? famLine(l, f.text) : ''}</span></li>`).join('') + '</ul>'
+    out += rows.length ? title('open.seen', rows.length > 1) + `<ol class="fam-list fam-heard">` + shown.map(({ f, l, first }, i) => entry(i + 1, (f.saved ? star : '') + esc(f.text), first ? n(f) : '', l, f.text, l.at)).join('') + '</ol>'
       : `<p class="fam-none">${esc(t('open.none'))}</p>`;
     if (rows.length > shown.length && !V.open.more) out += `<button class="btn" data-fam-more>${esc(t('d.more'))}</button>`;
     if (f.also.length) out += `<p class="fam-also">${esc(t('open.seeAlso'))} ${f.also.map(b => `<button data-fam-base="${esc(b)}">${esc(b)}</button>`).join(' ')}</p>`;
@@ -1023,7 +1062,7 @@
     if (!filterOpen) { menu.innerHTML = filterDrawn = ''; return; }
     const html = fields.map(f => {
       const { name, values, of } = FILTERS[f], open = filterOpen.field === f, count = {};
-      if (open && of) for (const r of V.tab === 'words' ? D.list.filter(w => w.lang === V.lang) : savedOf('saved')) { const v = of(r); count[v] = (count[v] || 0) + 1; }
+      if (open && of) for (const r of V.tab === 'words' ? D.list.filter(w => w.lang === V.lang) : savedRows()) { const v = of(r); count[v] = (count[v] || 0) + 1; }
       return `<button type="button" class="f-field" data-field="${f}" aria-expanded="${open}"><span>${esc(t(name))}</span>${V.filter[f] ? `<small>${esc(picked(f))}</small>` : ''}</button>` + (open ? `<div class="f-values" role="group" aria-label="${esc(t(name))}">` +
         values().map(([v, label]) => `<label><input type="checkbox" data-value="${esc(v)}"${V.filter[f] && V.filter[f].has(v) ? ' checked' : ''}><span>${esc(label)}</span>${of ? `<small>${fmt(count[v] || 0)}</small>` : ''}</label>`).join('') + '</div>' : '');
     }).join('');
@@ -1058,7 +1097,7 @@
     $('t-total').textContent = fmt(heard.reduce((s, w) => s + w.heard, 0));
     $('t-min').textContent = fmt(st ? st.minutes : 0);
     $('t-vids').textContent = fmt(st ? st.vids.size : 0);
-    $('t-saved').textContent = fmt(savedOf('saved').length);
+    $('t-saved').textContent = fmt(savedRows().length);
     $('t-phrases').textContent = fmt(savedOf('phrases').length);
     showNav(); showCounts();
     const sugTab = V.tab === 'suggested';
@@ -1099,10 +1138,10 @@
       $('english').textContent = LombI18n.lang === V.lang ? t('box.onlyEnglish') + '.' : t('box.inEnglish') + (translator === 'missing' ? '. ' + t('box.getMt') + '.' : '');
       $('english').hidden = LombI18n.lang === 'en' || !r.some(s => LombSaved.savedMeaning(s) && !LombSaved.localMeaning(s));
       body.innerHTML = r.length ? r.map((s, i) => `<tr${rowAttrs(s)}>
-        <td class="w">${savedHtml(s)}${flagHtml(V.tab, i, baseLang(s.lang), s.verb || s.text)}${openBtn(s)}${s.not_found ? `<span class="tag miss">${esc(t('d.missing'))}</span>` : ''}${LombSaved.formNoteBold(withNoun(s))}</td>${lv ? levelCell(savedLevel(s), heardWord(s), s.verb || s.text) : ''}${ex ? examCell(savedExam(s)) : ''}
+        <td class="w">${savedHtml(s)}${flagHtml(V.tab, i, baseLang(s.lang), flagRec(s).verb || flagRec(s).text)}${openBtn(s)}${s.not_found ? `<span class="tag miss">${esc(t('d.missing'))}</span>` : ''}${LombSaved.formNoteBold(withNoun(s))}</td>${lv ? levelCell(savedLevel(s), heardWord(s) || s.latest && heardWord(s.latest), s.verb || s.text) : ''}${ex ? examCell(savedExam(s)) : ''}
         <td title="${esc(LombSaved.hoverText(s))}">${LombSaved.meaningHtml(s)}</td>
         <td class="date">${esc(showDate(s.saved_on))}</td>
-        <td class="ex">${s.verb ? highlightPieces(s) : highlight(s.cue_text, s.text)}${s.title ? `<br><span class="tag">${esc(s.title)}</span>` : ''}</td>` +
+        <td class="ex">${savedLine(s.latest || s)}${s.title ? `<br><span class="tag">${esc(s.title)}</span>` : ''}</td>` +
         (canEdit ? `<td class="act"><button class="del" data-del="${i}" title="${esc(t('deleteTip', { text: s.text }))}">✕</button></td>` : '') + `</tr>${openRow(s, 4 + (lv ? 1 : 0) + (ex ? 1 : 0) + (canEdit ? 1 : 0))}`).join('')
         : `<tr><td colspan="${COLS[V.tab].length + (canEdit ? 1 : 0)}" class="empty">${esc(t(V.tab === 'phrases' ? (V.q ? 'd.noPhrases' : 'd.emptyPhrases') : filterOn() || V.q ? 'd.noSaved' : 'd.emptySaved'))}</td></tr>`;
       $('more').hidden = true;
@@ -1242,7 +1281,7 @@
       return { lang: w.lang, word: w.display, where, line: w.example, at_word: wordAt(w.example, w.display), shown, title: w.exampleTitle, t: w.sec };
     }
     if (where !== 'saved' && where !== 'phrases') return null;
-    const s = rowsSaved(where)[Number(idx)];
+    const row = rowsSaved(where)[Number(idx)], s = row && flagRec(row);
     if (!s) return null;
     const l = savedLevel(s), occ = (s.occurrences || []).slice(-1)[0] || {};
     return { lang: baseLang(s.lang), word: s.verb || s.text, where, line: s.cue_text || occ.cue_text || '', at_word: wordAt(s.cue_text, s.text),
@@ -1414,7 +1453,10 @@
     const b = e.target.closest('[data-del]');
     if (!b || !canEdit) return;
     const s = rowsSaved(V.tab)[Number(b.dataset.del)];
-    if (s) tell({ __lomb: 'delete', lang: s.lang, text: s.text, pieces: !!s.verb && !s.phrase });
+    if (!s) return;
+    const recs = s.group || [s];                                                           // a row goes with all its forms, and Undo brings all back
+    deleting = recs.length > 1 ? { left: recs.length, text: s.text, entries: {} } : null;
+    for (const x of recs) tell({ __lomb: 'delete', lang: x.lang, text: x.text, pieces: !!x.verb && !x.phrase });
   });
   // A click anywhere on a row opens it, another one closes it; the arrow does the same for the keyboard.
   document.querySelector('#tbl tbody').addEventListener('click', e => {
@@ -1430,7 +1472,7 @@
     render();
     if (other) { const again = [...document.querySelectorAll('#tbl tr.opens')].find(x => x.dataset.id === row.dataset.id); if (again) again.querySelector('[data-open]').focus({ preventScroll: true }); }
   });
-  let undo = null, toastTimer = 0;               // undo: what the Undo button does
+  let deleting = null, undo = null, toastTimer = 0;               // undo: what the Undo button does
   function toast(msg, again) {
     undo = again || null;
     $('toast-msg').textContent = msg;
@@ -1483,7 +1525,7 @@
     else if (V.tab === 'phrases') rows = [['text', 'language', 'meaning', 'meaning_language', 'meaning_source', 'full_definition', 'times_saved', 'first_saved', 'last_saved', 'latest_line', 'latest_video'],
       ...rowsSaved('phrases').map(s => [s.text, s.lang, ...meaningCsv(s), s.gloss, s.save_count, s.first_saved, s.last_saved, s.cue_text, s.title])];
     else rows = [['text', 'article', 'gender', 'el_with_f', 'form', 'parts', 'level_group', 'level_band', 'level_source', 'base', 'base_rank', 'language', 'meaning', 'meaning_language', 'meaning_source', 'full_definition', 'times_saved', 'first_saved', 'last_saved', 'latest_line', 'latest_video'],
-      ...rowsSaved('saved').map(s => [s.text, ...nounCsv(savedNoun(s), s.text), LombSaved.formName(withNoun(s)), LombSaved.partsLine(s), ...savedCsv(s), s.lang, ...meaningCsv(s), s.gloss, s.save_count, s.first_saved, s.last_saved, s.cue_text, s.title])];
+      ...rowsSaved('saved').flatMap(r => r.group).map(s => [s.text, ...nounCsv(savedNoun(s), s.text), LombSaved.formName(withNoun(s)), LombSaved.partsLine(s), ...savedCsv(s), s.lang, ...meaningCsv(s), s.gloss, s.save_count, s.first_saved, s.last_saved, s.cue_text, s.title])];
     rows[0] = rows[0].map(name => t('csv.' + name));
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.map(cell).join(',')).join('\n')], { type: 'text/csv' }));
@@ -1557,7 +1599,13 @@
       return;
     }
     if (e.data.__lomb === 'deleted') {
-      const text = String(e.data.text || ''), entries = e.data.entries, has = entries && Object.keys(entries).length;
+      let text = String(e.data.text || ''), entries = e.data.entries;
+      if (deleting) {
+        Object.assign(deleting.entries, entries);
+        if (--deleting.left > 0) return;
+        ({ text, entries } = deleting); deleting = null;
+      }
+      const has = entries && Object.keys(entries).length;
       toast(t(has ? 'deleted' : 'd.gone', { text }), has ? () => tell({ __lomb: 'restore', entries }) : null);
       return;
     }

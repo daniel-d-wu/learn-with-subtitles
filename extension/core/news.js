@@ -9,6 +9,10 @@
 (function (g) {
   'use strict';
   const ENTRIES = [
+    { id: 'base-rows', since: '0.61.0', langs: ['de', 'es'], text: {
+      en: 'My Words now lists saved words by their basic form. Open one to see every form you saved.',
+      de: 'Meine Wörter zeigt gespeicherte Wörter jetzt in der Grundform. Klicke auf eins für alle Formen.',
+      es: 'Mis palabras muestra ahora la forma básica de lo que guardas. Abre una palabra para ver sus formas.' } },
     { id: 'what-marks-mean', since: '0.60.0', langs: ['de', 'es'], text: {
       en: 'Wondering why a word is marked? In Hunt mode’s menu, click “What do the marks mean?”.',
       de: 'Warum ist ein Wort markiert? Klicke im Menü vom Jagdmodus auf „Was bedeuten die Markierungen?“.',

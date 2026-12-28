@@ -1,0 +1,100 @@
+jurado:1#jury|juror|judge (in a contest)#historical municipal official
+álbum:0#album (music)|photo album, scrapbook#
+quejarse:0#(se) to complain, to grumble|(se) to moan, to groan|+(se) to file a complaint#
+ajeno:0#someone else's|unrelated, outside, foreign|+uninvolved, detached|+unaware#
+labio:0#lip|labium (genital fold)|+rim, edge#flower petal
+dimensión:0#size, scale, extent|aspect, dimension|dimension (length or width)#abstract mathematical spaces
+aliado:1#ally, supporter#Chilean sandwich
+ahorrar:0#to save, to set aside|to conserve, to use less|to avoid, to spare#
+mandato:0#term in office|mandate, order#computer command, agency contract
+ave:0#bird|poultry#regional use for chicken
+constar:0#to consist of|to be on record|to be clear, to be known for certain#
+escaso:0#scarce, limited, insufficient|small, slight, sparse|+barely, just under (an amount)#
+aprobación:0#approval, acceptance|validation#
+infancia:0#childhood|infancy, early stages|+children as a group#
+prioridad:0#priority, precedence|right of way#
+californio:0#californium (chemical element)#regional Californian
+ocultar:0#to hide, to conceal, to obscure|*(se) to go into hiding#
+servidor:0#server (computer)|+servant|yours truly, me#urinal, chamber pot
+cubierto:0#covered, sheltered|+overcast|+closely guarded (sports)#financial hedge, protected king in chess
+cubierto:1#utensil, silverware|place setting|*cover charge (restaurant)#covered serving tray, meal
+tremendo:0#tremendous, huge, impressive|+terrible, frightening|+mischievous, unruly#
+bolsillo:0#pocket|budget, personal finances#
+hierro:0#iron|branding iron, brand#bullfighting herd
+descargar:0#+to download|to unload|to discharge, to fire (a weapon)|+to vent, to take out (anger)#river flowing into another body of water
+tira:0#strip, ribbon|comic strip#regional daily TV or radio show
+ejecutar:0#to carry out, to implement|to run (a program)|to execute, to put to death|to perform (music or dance)#enforcing a court order
+vestir:0#to dress, to clothe|to wear|*(se) to get dressed|to decorate#paying for clothes, making someone look stylish
+atractivo:0#attractive, appealing, engaging#
+fruta:0#fruit#figurative result
+ferrocarril:0#railroad, rail transportation#dated train, Uruguayan cheat sheet
+protegido:0#protected, sheltered#
+exitoso:0#successful, thriving#
+polvo:0#dust|powder|sex, a fuck#orgasm, heroin
+entrenador:0#coach, trainer#
+parcial:0#partial, incomplete|biased, one-sided|midterm#
+pico:0#beak|peak, sharp point|pickaxe|*a little extra (y pico)#woodpecker, trillionth, regional sexual slang
+préstamo:0#loan, borrowing#loanword
+reducción:0#reduction, decrease, cut#colonial settlement, algebraic simplification, philosophical reduction
+citar:0#to quote, to cite, to mention|to summon|to schedule an appointment|*(se) to arrange to meet#bullfighting signal
+favorecer:0#to favor, to support|to benefit, to help|to suit, to flatter#
+placa:0#plate, panel|plaque, sign|badge|+license plate#
+dominicano:0#Dominican (Dominican Republic)|Dominican (religious order)#
+dominicano:1#man from the Dominican Republic|Dominican friar#
+ceder:0#to give in, to yield|to hand over, to give up|+to ease up, to subside|*to give way, to collapse#
+barra:0#bar, rod|bar counter|slash (punctuation)|*loaf (of bread)#gymnastics bars, fan group member
+falla:0#failure, breakdown, outage|flaw, defect|+fault (in the earth)#Valencian festival bonfire
+emisión:0#broadcast, show|emission, release|*issuing (money or bonds)#
+flor:0#flower, bloom, blossom|prime, best part|+compliment#
+cuota:0#quota, share|installment|+fee, membership dues#tax assessment
+coño:0#cunt, pussy (vulgar)#regional Spaniard, Spanish dialect, unspecified person
+mágico:0#magical, enchanting, wonderful#
+hacienda:0#ranch, large estate|+assets, property|livestock#government treasury under Hacienda
+introducción:0#introduction, opening|+insertion#
+virtual:0#virtual, online, simulated|as good as certain#potential, virtual friend
+ramón:0#breadnut tree, hackberry tree|+pruned branches#branches used as fodder
+apellido:0#last name, surname#nickname, defining trait
+inventar:0#to invent, to create|+to make up (a story or lie)|to fake, to pretend#
+compuesto:0#compound, made up of parts|+well dressed, neatly groomed#composite number, restrained, botanical family, compound tenses
+llave:0#key (lock)|+wrench|+faucet, valve|*hold (wrestling)#instrument key, heraldic key, connecting wedge
+inscribir:0#to register, to enroll|to inscribe, to engrave|*(se) to sign up#geometric inscription
+callar:0#to be quiet, to stop talking|+to silence, to hush|+to keep secret, to leave unsaid#to calm
+reloj:0#clock|watch#digital clock signal
+navarro:1#person from Navarre|local dialect of Navarre#
+comprometer:0#(se) to commit, to promise|(se) to get engaged|to compromise, to endanger|+to implicate, to involve#
+descanso:0#rest, break|relief|halftime, intermission|+landing (stairs)#
+asistente:0#assistant, aide|attendee, participant#ecclesiastical roles, historical official, military orderly
+denominado:0#called, named, so-called#
+fino:0#thin, slender|fine-grained|high-quality, fine|+refined, subtle#
+nieve:0#snow#Mexican ice cream, snowy season
+ronda:0#round (drinks or games)|patrol, rounds#serenading musicians, night watchman
+mono:0#monkey|jumpsuit, coveralls|*withdrawal, craving#rough sketch, regional cartoons
+mono:1#cute, pretty|+mono (sound)#Colombian blond, imitative
+lujo:0#luxury, extravagance|treat, indulgence#
+pintar:0#to paint, to draw|*to look, to seem|+to matter, to have a role|*(se) to put on makeup#fruit beginning to ripen
+paisaje:0#landscape, scenery|+landscape painting#
+rubio:1#blond man#gurnard, freshwater fish
+revisión:0#review, check, inspection|revision, rewrite#
+elevar:0#to lift, to raise|+to increase, to boost|+to promote (someone)#raising to a power
+limpio:0#clean, spotless|+pure, unmixed|+honest, fair|+net (after deductions)#broke, Chiloé folklore
+digno:0#worthy, deserving|dignified, honorable|*decent, adequate#
+borde:0#edge, border, rim|brink, verge#child born outside marriage, vine shoot
+borde:1#rude, unfriendly, short-tempered#born outside marriage, uncultivated tree
+abordar:0#to tackle, to address, to discuss|to approach (someone)|+to board, to get on#ramming, docking, boarding by force
+emperador:0#emperor|swordfish#
+alejar:0#to move away, to keep away|to alienate, to drive apart|*(se) to move farther away, to distance oneself#
+prima:0#+female cousin|bonus|insurance premium#highest string, ancient Roman time period
+anciano:0#elderly, old#ancient
+colgar:0#to hang, to hang up|to hang up the phone|to post, to upload|*(se) to freeze (computer)#depending on another's will
+enfoque:0#approach, perspective|focus#
+sincero:0#sincere, honest, genuine#pure substance
+arco:0#*arch, archway|bow (weapon)|arc, curve|bow (instrument)#electrical arc, regional soccer goal
+clasificación:0#classification, sorting|ranking, standings|*qualification (sports)|rating (movie or TV)#
+canto:0#singing, song|+birdsong|edge|*small rounded stone#
+hilo:0#thread, yarn, string|+discussion thread|*train of thought, storyline|*trickle, thin stream#linen, cutting edge, computing thread
+mantenimiento:0#maintenance, upkeep|support#
+temor:0#fear, dread, worry|awe#
+depósito:0#deposit (money)|warehouse, storage facility|tank, reservoir|+sediment, buildup#legal custody agreement
+chocolate:0#chocolate|hot chocolate#hashish, Chilean dance
+milagro:0#miracle, wonder#
+evaluación:0#evaluation, assessment|test, exam#

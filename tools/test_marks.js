@@ -80,6 +80,11 @@ for (const [lang, line, want] of [
   ['de', 'Ich freue mich auf den Sommer.', 's: | r:freue mich | p:freue mich auf'], ['de', 'Das Haus ist alt.', 's: | r: | p:'],
   ['es', 'Me acuerdo del agua.', 's: | r:Me acuerdo | p:Me acuerdo del'], ['es', 'Pienso en mi hermana.', 's: | r: | p:Pienso en'], ['es', 'La casa es vieja.', 's: | r: | p:'],
 ]) is(line, await kinds(lang, line), want);
+// Nothing in a sound label is marked (since v0.60.3), and the words around it keep their numbers.
+for (const [lang, line, want] of [['de', '[ruft laut an] Sie ruft ihre Mutter an.', [4, 7]], ['de', 'Sie ruft ihre Mutter [lacht laut] an.', [1, 6]], ['es', '[se acuerda] Me acuerdo del agua.', [2, 3]]]) {
+  const m = await marks.line(lang, line, false), first = want[0];
+  is('label: ' + line, [m.k[lang === 'de' ? 's' : 'r'], m.g.every(x => x[0] >= first), m.p.every(p => p.at[0] >= first), (await marks.patterns(lang, line, false)).every(x => x[2][0] >= first)], [want, true, true, true]);
+}
 // For a word that opens on My Words (since v0.57.3): only the verbs in pieces, the same ones; and base words of many words the dictionary
 // lacks (compounds, foreign words) without reading its files again and again.
 for (const [lang, line] of [['de', 'Ich ziehe mich in der Küche um.'], ['de', 'Sie ruft ihre Mutter an.'], ['de', 'Das Haus ist alt.'], ['es', 'Me acuerdo del agua.'], ['es', 'La casa es vieja.']])

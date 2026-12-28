@@ -93,13 +93,24 @@
   const wordKey = w => String(w).toLowerCase().replace(/\s+/g, '');      // "z. B." and "z.B." are one word
   // The same words with what their capital says in German: noun = true (a capital inside a sentence: "der Grad"), false (lower
   // case: "grad"), or null (a sentence start, or a line in capitals: it can be either).
+  // Sound labels: "[Musik]", "[risas]". Nobody says these words, so they are not marked, suggested or counted as heard (since v0.60.3). A label
+  // can begin in one line and end in the next. They stay words of the line, with a number like the others: only `sound` tells them apart.
+  const LABEL = /\[[^\[\]]*(?:\]|$)|^[^\[\]]*\]/g;
+  const unlabeled = text => String(text || '').replace(LABEL, ' ');
+  function labels(text) {                                       // -> is the character at this place inside a label?
+    const s = String(text || ''), all = /[[\]]/.test(s) ? [...s.matchAll(LABEL)].map(m => [m.index, m.index + m[0].length]) : [];
+    return at => all.some(([a, b]) => at >= a && at < b);
+  }
+  // What was counted before v0.60.3 stays counted. view: a viewing record.
+  const countsLabels = view => { const v = String((view && view.ext_ver) || '0').split('.').map(Number); return (v[0] - 0 || v[1] - 60 || (v[2] || 0) - 3) < 0; };
   const INSIDE = /[\p{L}\p{N},;]["“”»)]*\s+["„“»(]*$/u;       // the text before a word: not a sentence start
   function tokens(text) {
-    const s = String(text || ''), shout = s === s.toUpperCase();
+    const s = String(text || ''), shout = s === s.toUpperCase(), label = labels(s);
     return [...s.matchAll(WORD_RE)].map(m => {
       const word = m[0], first = word[0];
-      return { word, noun: first === first.toLowerCase() ? false : !shout && INSIDE.test(s.slice(0, m.index)) ? true : null };
+      const noun = first === first.toLowerCase() ? false : !shout && INSIDE.test(s.slice(0, m.index)) ? true : null;
+      return label(m.index) ? { word, noun, sound: true } : { word, noun };
     });
   }
-  g.LombHeard = { recorder, stored, perDay, trackOf, langOf, NEW_RULE, OLD_RULE, ABBR, WORD_RE, INSIDE, words, tokens, wordKey };
+  g.LombHeard = { recorder, stored, perDay, trackOf, langOf, NEW_RULE, OLD_RULE, ABBR, WORD_RE, INSIDE, words, tokens, wordKey, labels, unlabeled, countsLabels };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

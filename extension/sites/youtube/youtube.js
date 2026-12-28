@@ -615,7 +615,7 @@
     const fits = (kind, noun) => S.audio !== 'de' || !kind || noun === null || noun === undefined || (kind === 'n') === noun;
     low.forEach((w, x) => {
       const base = baseOf.get(baseKey(t[x].word, t[x].noun)) || w;
-      if (!used.has(x) && (s.forms.has(w) && fits(s.forms.get(w), t[x].noun) || s.bases.has(base) && fits(s.bases.get(base), t[x].noun))) out.add(x);
+      if (!used.has(x) && !t[x].sound && (s.forms.has(w) && fits(s.forms.get(w), t[x].noun) || s.bases.has(base) && fits(s.bases.get(base), t[x].noun))) out.add(x);
     });
     for (const p of s.phrases) { const words = LombHeard.words(p).map(x => x.toLowerCase()); for (let x = 0; words.length && x + words.length <= low.length; x++) if (words.every((w, y) => low[x + y] === w)) out.add(x); }
     if (m) starMemo.set(k, out);
@@ -629,7 +629,7 @@
   function markWord(w, i, on = looks()) {
     freshMarks();
     const wi = Number(w.dataset.wi), m = S.cues[i] ? marksOf.get(lineKey(i)) : null, want = new Set();
-    if (on.level && huntGroup(w.textContent, NOUN[w.dataset.n])) want.add(lookClass(on.level, 'word'));
+    if (on.level && !w.dataset.sound && huntGroup(w.textContent, NOUN[w.dataset.n])) want.add(lookClass(on.level, 'word'));
     if (on.gender && m && m.g.has(wi)) want.add('lomb-hg-' + m.g.get(wi));
     for (const [c, k] of VERBS) if (on[c] && m && m.k[k] && m.k[k].has(wi)) want.add(lookClass(on[c], 'verb'));
     if (on.saved && S.cues[i] && starsOf(i).has(wi)) want.add('lomb-hs');
@@ -748,6 +748,7 @@
       w.className = 'lomb-w';
       w.dataset.n = nounMark(noun);
       w.dataset.wi = wi;
+      if (tokens[wi] && tokens[wi].sound) w.dataset.sound = 1;
       w.textContent = m[0];
       markWord(w, cueIdx);
       host.append(w);
@@ -2309,7 +2310,8 @@
       (S.exprList && S.exprList.error
         ? `<div class="lomb-warn">⚠ ${esc(tr('side.exprFail'))} <button class="lomb-icon" data-act="retryexpr">${esc(tr('side.retry'))}</button></div>` : '') +
       `<div class="lomb-tabs"><button data-tab="transcript" class="${S.tab === 'saved' ? '' : 'on'}">${esc(tr('side.transcript'))}</button>` +
-      `<button data-tab="saved" class="${S.tab === 'saved' ? 'on' : ''}">${esc(tr('side.saved', { n: num(savedItems.length) }))}</button></div>`;
+      `<button data-tab="saved" class="${S.tab === 'saved' ? 'on' : ''}">${esc(tr('side.saved', { n: num(savedHere().length) }))}</button></div>`;
+    if (savedLang !== S.audio) renderSaved();      // another video
     const again = at && panelHead.querySelector(`[data-${at[0]}="${CSS.escape(at[1])}"]`);
     if (again) again.focus({ preventScroll: true });
   }
@@ -2613,6 +2615,9 @@
   // A row saved from several lines expands to list them all.
   let savedItems = [];                  // [{ key, rec }]  key = storage key(s) to delete
   const savedOpen = new Set();          // expanded rows
+  let savedLang = null;                 // the language the list was drawn for
+  // The tab shows the language of the video only, as My Words does (since v0.60.3).
+  const savedHere = () => S.audio ? savedItems.filter(({ rec: r }) => String(r.lang || '').split('-')[0] === S.audio) : savedItems;
   let gendersAsked = false, savedAsked = false;
   async function refreshSaved() {
     savedAsked = true;
@@ -2661,11 +2666,13 @@
     `<div class="lomb-saved-src" data-jump="${i}" title="${esc(tr('side.play'))}">▶ ${esc(o.title || o.vid)}${o.vt != null ? ' · ' + fmtTime(o.vt) : ''}</div>`;
   function renderSaved() {
     if (!panelSaved) return;
-    if (!savedItems.length) {
-      panelSaved.innerHTML = undoBar() + `<div class="lomb-saved-empty">${esc(tr('side.empty'))}</div>`;
+    savedLang = S.audio;
+    const items = savedHere();
+    if (!items.length) {
+      panelSaved.innerHTML = undoBar() + `<div class="lomb-saved-empty">${esc(savedItems.length ? tr('side.emptyIn', { lang: langName(S.audio) }) : tr('side.empty'))}</div>`;
       return;
     }
-    panelSaved.innerHTML = undoBar() + savedItems.map(({ key, rec: it }) => {
+    panelSaved.innerHTML = undoBar() + items.map(({ key, rec: it }) => {
       const note = LombSaved.formNote(it);
       const occs = it.occurrences, n = occs.length, open = savedOpen.has(key);
       const latest = occs[n - 1];
@@ -2778,6 +2785,7 @@
         w.className = 'lomb-sw';
         w.dataset.n = nounMark(noun);
         w.dataset.wi = wi;
+        if (tokens[wi] && tokens[wi].sound) w.dataset.sound = 1;
         w.textContent = m[0];
         markWord(w, i, huntOn);
         host.append(w);

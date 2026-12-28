@@ -1,0 +1,100 @@
+verpflichtung:0#obligation, responsibility, commitment|+signing (a player or artist)|+financial liability#swearing an oath
+backen:0#to bake|+to stick together#regional frying, firing pottery
+level:0#level, rank|level (in a game)#
+wandel:0#change, transformation#dated way of life, social circle
+bequem:0#comfortable|convenient, easy|lazy, unwilling to make an effort#
+gewaltig:0#huge, enormous, massive|mighty, powerful#
+aufpassen:0#to pay attention|to watch out, to be careful|to look after, to keep an eye on#
+heil:0#intact, unbroken|safe, unharmed|sheltered, ideal#
+heil:1#salvation|well-being, good fortune#
+pur:0#pure, sheer, nothing but|unmixed, straight#
+versorgung:0#supply, provision|care, treatment#
+existenz:0#existence|livelihood#
+legende:0#legend, traditional story|legendary person|key (map or chart), caption#
+erschrecken:0#to get scared, to be startled|to scare, to startle#
+beruhen:0#to be based on, to depend on#to consist of
+leidenschaft:0#passion, enthusiasm|desire, strong attraction#
+schlau:0#smart, clever|sly, cunning#
+abstimmen:0#to vote|to run something by someone|+to adjust, to match|(sich) to coordinate, to agree#
+flach:0#flat, level|shallow|gentle (slope)|+superficial, lame (joke)#
+abkommen:0#to stray, to go off course|to get sidetracked, to digress|+to give up (an idea)#dated to originate
+maus:0#mouse (animal)|computer mouse|sweetheart, honey|+money (Mäuse)#
+eröffnung:0#opening, start|+announcement, revelation#chess opening
+scheiden:0#to divorce, to dissolve a marriage|+to leave (a position)|*(sich) to differ (opinions)#literary separation, distinguishing, dying
+beantragen:0#to apply for, to request|to propose, to move for#
+vereinigung:0#+association, organization|union, unification, merger#trade union
+hinsicht:0#respect, regard, aspect#
+krebs:0#cancer (disease)|crab, crayfish, crustacean|Cancer (zodiac sign)#
+trennung:0#separation, division|breakup, parting#
+nahen:0#to approach, to draw near#
+ärger:0#trouble, hassle|anger, annoyance#
+wetten:0#to bet, to wager|to bet, to be sure#
+beziehungsweise:0#or, or alternatively|or rather, more precisely|respectively#
+kurzfristig:0#short-term, brief|last-minute, on short notice#
+opposition:0#opposition, opposing party|+opposing view, resistance#astronomical opposition
+fit:0#fit, in good shape|ready, up to the task#
+antreten:0#to compete, to run for office|to start, to take up (a job), to set out|to report for duty, to line up|to accept an inheritance#packing down soil
+hauptsache:0#main thing, top priority#principal legal issue
+hauptsache:1#as long as|at least, most importantly#
+vernichten:0#to destroy, to wipe out, to ruin#
+feier:0#celebration, party|ceremony#
+hinweg:0#away|over, across|+throughout, over a period of time#
+insofern:0#in that respect, to that extent|so, therefore|insofar as, in that#up to here
+olympisch:0#Olympic|Olympian (Mount Olympus)#ancient Olympia
+graben:0#to dig, to burrow|+to dig up#
+graben:1#ditch, trench|+divide, gap#geological graben
+konsequent:0#consistent, logical|firm, determined#
+stützen:0#to support, to prop up|(sich) to lean on, to rely on|to back up, to confirm#
+versetzt:0#offset, staggered, shifted|+transferred|*promoted (to the next grade)|*stood up (on a date)#pawned, put into a different state
+zeitlich:0#time-related|chronological#earthly as opposed to eternal
+unterrichten:0#to teach|to inform, to notify#
+salz:0#salt|+special touch#chemical salts, internet slang for resentment
+unterbringen:0#to house, to accommodate|+to fit in, to find room for|+to find a position for#
+schief:0#crooked, tilted, slanted|+off-key|+skewed, misleading#
+schief:1#at an angle, unevenly|sideways, suspiciously|+off-key|*wrong (as in go wrong)#
+schwanger:0#pregnant#poetic laden with
+jahrgang:0#year of birth, age group|class (school year)|vintage (wine)|+year's issues (publication)#
+bürgerlich:0#middle-class, bourgeois|civil, civic|nonaristocratic|*real, legal (name)#
+scheibe:0#slice|windowpane, glass|disk|+record, CD#
+markieren:0#to mark, to highlight|to tag (online)|+to pretend to be#opera rehearsal technique
+zulassen:0#to allow, to tolerate|to admit, to license, to register|to keep shut#
+spezifisch:0#specific, particular|characteristic, unique#per unit of mass or volume
+beschweren:0#(sich) to complain|to weigh down#
+verbreitung:0#spread, distribution, circulation|+prevalence#
+senior:0#senior citizen, older adult|the elder, father|+senior partner#sports age category
+opfern:0#to sacrifice, to give up|to offer as a sacrifice#
+decke:0#blanket, cover|ceiling|+layer, covering#animal hide
+einbringen:1#to contribute, to introduce (a proposal)|to earn, to yield|to bring in (a harvest)|*(sich) to get involved#making up losses, capturing a runaway
+begeben:0#(sich) to go, to make one's way|+(sich) to put oneself in a situation|(sich) to happen#issuing securities, starting an activity
+norm:0#norm, rule|standard, specification|minimum requirement#
+zins:0#interest (on money)#regional rent, feudal tribute
+ergreifen:0#to grab, to seize|to capture, to arrest|to take up, to take (action)|+to move emotionally, to overwhelm#
+erfreuen:0#to please, to delight|(sich) to enjoy, to take pleasure in#
+lenken:0#to steer, to drive|to direct, to guide, to control#
+gipfel:0#peak, summit|+summit meeting|+high point, climax#treetop
+hit:0#hit, big success|hit (online search)|dose of a drug#
+offizier:0#military officer#historical government official, chess piece
+abhalten:0#to stop, to prevent, to deter|to keep out, to block|to hold, to organize (an event)#holding a child to urinate
+gießen:0#to pour|to water (plants)|+to rain hard|to cast (in a mold)#
+fernseher:0#TV, television set#viewer
+unrecht:0#injustice, wrongdoing|*being wrong (im Unrecht)#
+zeichnung:0#drawing, sketch|+markings (on an animal)#stock subscription
+wiese:0#meadow, grassy field, lawn#
+unendlich:0#endless, infinite|immense, extraordinary#
+durchschnitt:0#average, mean|+the norm#intersection of sets, cutting through
+ersatz:0#replacement, substitute|compensation, reimbursement#
+set:0#+set, collection|+film set|place mat|musical set#regional sports set
+ausgesetzt:0#exposed|suspended, postponed|abandoned#criticized
+blasen:0#to blow|to play (a wind instrument)|to give a blowjob#glassblowing
+beliebig:0#any, whichever|random, arbitrary, generic#
+affäre:0#affair, fling|scandal|delicate matter#
+schuldig:0#guilty, at fault|owing, indebted#
+börse:0#stock market, stock exchange|+marketplace, exchange#dated wallet, boxing purse
+bombe:0#bomb|*something amazing#ice cream dessert, volcanic bomb, firework, keel weight
+einziehen:0#+to move in, to enter|to pull in, to retract|+to collect, to confiscate|*to draft (into military service)#threading elastic, installing a wall
+versammlung:0#meeting, gathering, assembly|+rally|legislative assembly#
+tauschen:0#to swap, to exchange, to trade|to switch places#
+pokal:0#trophy, cup|+cup competition|goblet#
+vielfältig:0#varied, diverse, wide-ranging#
+höhepunkt:0#highlight, high point, climax|orgasm#
+redaktion:0#editorial staff|newsroom, editorial office|editing#

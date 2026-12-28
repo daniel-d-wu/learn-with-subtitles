@@ -906,7 +906,7 @@
   // ---------- the filter Grammar (bring-together.md, part C, since v0.48.0) ----------
   // What each video has of a pattern is worked out once by the extension and kept there (p:<track>, core/marks.js patterns): the page gets
   // [line number, kinds, base, word indexes] per video and counts only the lines that were heard. The example words bring theirs along.
-  const PATTERNS = { de: ['r', 's', 'p', 'a', 'd'], es: ['r', 'p'] }, IN = { im: 'in', ins: 'in', am: 'an', ans: 'an', vom: 'von', beim: 'bei', zum: 'zu', zur: 'zu', aufs: 'auf', 'fürs': 'für', durchs: 'durch', ums: 'um', 'übers': 'über' };
+  const PATTERNS = { de: ['a', 'd', 'r', 's', 'p'], es: ['r', 'p'] }, IN = { im: 'in', ins: 'in', am: 'an', ans: 'an', vom: 'von', beim: 'bei', zum: 'zu', zur: 'zu', aufs: 'auf', 'fürs': 'für', durchs: 'durch', ums: 'um', 'übers': 'über' };
   const patHits = new Map(), exHits = new Map();                                          // "youtube:…:de:asr" -> line number -> hits; the example: text -> hits
   let patProgress = null, patAsked = null, patMemo = null;
   const patternOn = () => V.filter.grammar ? [...V.filter.grammar][0] : null;
@@ -991,7 +991,8 @@
     heard: { name: 'd.cHeard', there: () => V.tab === 'words', values: () => [['1', t('d.fOnce')], ['2', t('d.fFew')], ['5', t('d.fMany')]],
       of: r => r.heard < 2 ? '1' : r.heard < 5 ? '2' : '5' },
     looked: { name: 'd.fLooked', there: () => V.tab === 'words', values: () => [['yes', t('d.fLooked')], ['no', t('d.fNotLooked')]], of: r => r.looked > 0 ? 'yes' : 'no' },
-    grammar: { name: 'd.fGrammar', one: true, there: () => onWords() && canPattern(), values: () => PATTERNS[V.lang].map(p => [p, { r: t('pat.r'), s: t('pat.s'), p: t('pat.p'), a: t('pat.a'), d: t('pat.d') }[p]]) },
+    grammar: { name: 'd.fGrammar', one: true, there: () => onWords() && canPattern(), values: () => PATTERNS[V.lang].map(p => [p, { r: t('pat.r'), s: t('pat.s'), p: t('pat.p'), a: t('pat.a'), d: t('pat.d') }[p]]),
+      section: v => t(v === 'a' || v === 'd' ? 'pat.noun' : 'pat.verb') },
   };
   const examLevels = () => [...new Set([...examTags.values()].filter(Boolean).map(x => x.level))].sort();
   const fits = r => Object.entries(V.filter).every(([f, on]) => !FILTERS[f].of || !FILTERS[f].there() || on.has(FILTERS[f].of(r)));
@@ -1006,6 +1007,8 @@
   }
   let filterOpen = null, filterDrawn = '';                                                 // filterOpen: null = the menu is closed, else { field } (the open one, or null)
   const picked = f => FILTERS[f].values().filter(v => V.filter[f].has(v[0])).map(v => v[2] || v[1]).join(', ');
+  // Values with a heading above each section (since v0.61.1): Grammar has Noun and Verb. list: [heading or undefined, html], in order.
+  const inSections = list => [...new Set(list.map(x => x[0]))].map(s => { const html = list.filter(x => x[0] === s).map(x => x[1]).join(''); return s ? `<div class="f-section" role="group" aria-label="${esc(s)}"><h3>${esc(s)}</h3>${html}</div>` : html; }).join('');
   function drawFilter() {
     const fields = Object.keys(FILTERS).filter(f => FILTERS[f].there()), on = fields.filter(f => V.filter[f]);
     $('filter').hidden = !fields.length;
@@ -1020,10 +1023,10 @@
     menu.hidden = !filterOpen; menu.setAttribute('aria-label', t('d.filter'));
     if (!filterOpen) { menu.innerHTML = filterDrawn = ''; return; }
     const html = fields.map(f => {
-      const { name, values, of } = FILTERS[f], open = filterOpen.field === f, count = {};
+      const { name, values, of, section } = FILTERS[f], open = filterOpen.field === f, count = {};
       if (open && of) for (const r of V.tab === 'words' ? D.list.filter(w => w.lang === V.lang) : savedOf('saved')) { const v = of(r); count[v] = (count[v] || 0) + 1; }
       return `<button type="button" class="f-field" data-field="${f}" aria-expanded="${open}"><span>${esc(t(name))}</span>${V.filter[f] ? `<small>${esc(picked(f))}</small>` : ''}</button>` + (open ? `<div class="f-values" role="group" aria-label="${esc(t(name))}">` +
-        values().map(([v, label]) => `<label><input type="checkbox" data-value="${esc(v)}"${V.filter[f] && V.filter[f].has(v) ? ' checked' : ''}><span>${esc(label)}</span>${of ? `<small>${fmt(count[v] || 0)}</small>` : ''}</label>`).join('') + '</div>' : '');
+        inSections(values().map(([v, label]) => [section && section(v), `<label><input type="checkbox" data-value="${esc(v)}"${V.filter[f] && V.filter[f].has(v) ? ' checked' : ''}><span>${esc(label)}</span>${of ? `<small>${fmt(count[v] || 0)}</small>` : ''}</label>`])) + '</div>' : '');
     }).join('');
     if (html === filterDrawn) return;                                                      // new data every few seconds: nothing jumps, the focus stays
     const at = menu.contains(document.activeElement) && document.activeElement, key = at && (at.dataset.value !== undefined ? 'value' : at.dataset.field && 'field'), was = key && at.dataset[key];

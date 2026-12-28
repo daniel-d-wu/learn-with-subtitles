@@ -1,0 +1,100 @@
+aufgeführt:0#listed, specified|performed, staged#erected, misbehaving
+verhaften:0#to arrest, to take into custody#sticking, mental attachment
+voran:0#ahead, forward|in front, in the lead#
+werkzeug:0#tool, tools#
+entschuldigung:1#excuse me (to get attention)|sorry, pardon me#
+fassung:0#version, edition|composure, self-control|socket, holder, setting|*frame (glasses)#
+tafel:0#board, chalkboard, panel|slab, bar (of chocolate)|banquet table|+food bank#
+vermeintlich:0#supposed, alleged, presumed#
+apfel:0#apple#apple tree, poetic breasts, horse droppings
+blockieren:0#to block, to obstruct|to lock up (wheels)|+to freeze up mentally#
+auszeichnung:0#award, honor, distinction#price labeling
+sorte:0#kind, type, variety#foreign cash, cultivated variety
+gemüse:0#vegetables|vegetable dish#
+locken:0#to attract, to lure, to tempt|+to curl (hair)#cradling a child
+käse:0#cheese|nonsense#quark in compounds
+doof:0#stupid, dumb|boring, annoying, lame#
+klassiker:0#classic, longtime favorite|classic example, familiar joke#
+erobern:0#to conquer, to capture|to win over#
+bachelor:0#bachelor's degree|+bachelor's program|person with a bachelor's degree#
+absetzen:0#to put down, to drop off|to remove from office|+to deduct (from taxes)|*to discontinue, to stop taking (medicine)#selling goods, slipping away
+vergehen:0#to go by (of time)|to fade, to die away|(sich) to sexually abuse#
+edel:0#elegant, classy, high-quality|noble, honorable#
+gruß:0#greeting, salute|regards, best wishes#
+optimal:0#ideal, best possible#
+bonus:0#bonus, extra payment|advantage, perk|rebate#
+abstimmung:0#vote, ballot|coordination, agreement|+fine-tuning#
+anlegen:0#to create, to set up|to put on, to fasten|+to invest|(sich) to pick a fight#docking a boat, attaching
+verlegt:0#relocated, transferred|+rescheduled|misplaced|installed, laid#
+skandal:0#scandal, outrage#dated regional noise
+kabel:0#cable, wire|+cable TV#ship's rope, wire rope
+ausgerechnet:0#of all people, of all things, of all times|precisely, just#
+haft:0#custody, detention, imprisonment#dated captivity
+umsonst:0#for free, free of charge|in vain, for nothing|+for no reason#
+hütte:0#hut, cabin, shack|+mountain lodge|ironworks, metalworks#glassworks, ship's deck structure
+bevorzugt:0#preferred, favored|privileged#
+gebunden:0#bound, tied|obligated, committed|in a relationship|+bound (book)#legato
+erfunden:0#invented, devised|made up, fictional#
+erzählung:0#story, tale|narration, account#
+austausch:0#exchange, swap|replacement|conversation, discussion|*student exchange#
+biologisch:0#biological|organic (food)#
+bitter:0#bitter (taste)|painful, disappointing|resentful, bitter#
+bitter:1#bitterly|deeply, terribly#
+bitter:2#+bitter herbal liquor#archaic requester, beggar, recruiter
+pol:0#pole (North or South)|pole, terminal (electricity or magnetism)|opposite extreme|anchor, center of stability#
+oper:0#opera|opera house|+opera company#
+quatsch:0#nonsense, rubbish|joking around, silliness#regional chat
+turm:0#tower, steeple|rook (chess)|+turret (tank)#
+wolke:0#cloud, plume#nebula
+bewerbung:0#application, candidacy|promotion, advertising#
+gebot:0#commandment, rule|bid (auction)|+necessity#
+korrigieren:0#to correct, to fix|to grade (schoolwork)#
+beinhalten:0#to contain, to include|to involve, to imply#
+zweier:0#+grade of 2 (good)|two-euro or two-cent coin|two-person boat#regional digit two, lateral incisors
+mercedes:0#Mercedes-Benz car|the best of its kind#
+äußerung:0#statement, remark, comment|+expression, sign#
+ausstattung:0#equipment, features|furnishings, fixtures|sets and costumes#marriage settlement
+lagern:0#to store, to keep in storage|to be stored|to camp, to rest#
+fuchs:0#fox|clever person, sly fox#redhead, chestnut horse, fox fur
+zeile:0#line (of text)|row (of objects or data)#
+rühren:0#to stir, to mix|to move emotionally, to touch|(sich) to move, to stir#military stand at ease
+münze:0#coin|mint (where coins are made)#coinage system
+bedanken:0#(sich) to thank, to express thanks#dated passive use, dismissal from service
+gesang:0#singing, vocals|+song#canto of an epic
+umbringen:0#to kill, to murder|(sich) to kill oneself|+to drive someone crazy|+to wear someone out#
+binden:0#to tie, to fasten|to bind, to obligate|+to bind a book|*(sich) to commit to a relationship#legato
+vorgang:0#process, procedure|event, incident|+case file#
+verwirrt:0#confused, disoriented#
+datei:0#file (computer)|register, file of records#
+grafik:0#graphic, illustration|graph, chart, diagram|+graphic art#
+tunnel:0#tunnel|nutmeg (soccer)#stretched earlobe piercing
+fantasie:0#imagination, creativity|fantasy#musical fantasia
+stift:0#pen, pencil, stylus|pin, peg, small nail#dated apprentice, dental post
+stift:1#monastery, convent|+endowed institution#clerical governing body
+entstehung:0#origin, creation, development#
+klage:0#lawsuit, legal action|complaint|+lament, expression of grief#poetic lament
+belegen:0#to prove, to document|to cover, to top (food)|+to occupy, to take (a place)|*to enroll in (a course)#
+agieren:0#to act, to operate, to behave#
+entziehen:0#to take away, to revoke|to extract, to remove|+(sich) to evade, to avoid#
+unterlage:0#+document, paperwork|pad, mat, underlying layer#rootstock, wrestling position
+gras:0#grass|weed, marijuana#German card suit
+beobachtung:0#observation, finding|monitoring, surveillance|sighting#observance of rules
+sog:0#suction, pull|wake (of a boat)|*irresistible attraction#
+zielen:0#to aim at, to target|to aim to achieve#
+auffällig:0#noticeable, striking, eye-catching|unusual, abnormal#
+auffällig:1#noticeably, strikingly, conspicuously#
+verleihen:0#to award, to grant|to lend|+to rent out|+to give (a quality)#
+brille:0#glasses, eyeglasses|goggles|+toilet seat#nasal cannula
+arena:0#arena, stadium#ancient amphitheater floor
+optisch:0#visual, optical|outward, apparent#
+anliegen:0#concern, important matter|request, application#
+anliegen:1#to fit snugly, to touch|to border on|+to be coming up, to need attention#applied voltage, approaching someone
+gabe:0#+talent, gift|present, donation|dose, administration (medicine)#
+anschließen:0#to connect, to plug in|(sich) to join|+(sich) to agree|+(sich) to follow immediately#
+orientiert:0#+oriented toward, focused on|+well informed#news-oriented compound, message-oriented computing
+dreck:0#dirt, filth|+junk, crap#regional excrement
+fotografie:0#photography|photograph, photo#
+betreuen:0#to look after, to care for|to supervise, to guide|to manage, to be responsible for#
+einhalten:0#to keep (a promise or appointment)|to follow, to stick to, to comply with|+to pause, to stop#taking in fabric, holding on
+laune:0#mood, spirits|whim, impulse#quirk
+richtlinie:0#guideline, policy|directive, binding rule#

@@ -261,9 +261,11 @@
   function onTracks(d) {
     if (d.status === 'ok') {
       S.langStatus = 'ok';
+      if (d.from === 'said' && !(S.spoken && S.spoken.lang === d.spoken)) return;        // an answer from before the user changed it
+      if (d.from !== 'said') { S.spoken = null; ensureSpokenBox(); }
       S.audio = d.spoken;
       S.chosen = d.chosen;
-      if (S.exp) { S.exp.audio_lang = d.spoken; S.exp.audio_lang_source = 'asr'; }
+      if (S.exp) { S.exp.audio_lang = d.spoken; S.exp.audio_lang_source = d.from === 'said' ? S.spoken.state : 'asr'; }
       // Files that arrived before the language was known.
       const waiting = S.pending; S.pending = {};
       for (const k of Object.keys(waiting)) onTimedText(waiting[k].url, waiting[k].body);
@@ -273,8 +275,72 @@
       // the language treated as unknown (watch time still logged, audio_lang = null).
       if (S.langStatus !== 'ok') S.langStatus = d.status;
       S.lastTracks = d.tracks || [];
+      if (d.status === 'unknown_lang' && ++S.unknown === 2) findSpoken(d);       // twice: the list is complete now
     }
     renderPanelHeader();
+  }
+
+  // ---------- a video without automatic subtitles (core/spoken.js, since v0.63.4) ----------
+  // S.spoken: { state: 'title' | 'user' | 'ask' | 'off', lang, choices }, or null: YouTube says what is spoken, or there is nothing to choose.
+  async function findSpoken({ tracks, title, description }) {
+    const vid = S.vid, text = LombSpoken.textOf(title, description);
+    let said = null, found = null;
+    try { said = (((await chrome.storage.local.get('spoken')).spoken || {})[vid] || {}).lang || null; } catch (e) {}
+    try { if (text) found = await chrome.i18n.detectLanguage(text); } catch (e) {}
+    if (vid !== S.vid || S.audio) return;
+    S.spoken = LombSpoken.decide({ tracks: tracks.map(x => x.lang), said, found, learn: LombMyLevel.LEARN, native: settings.nativeLang });
+    if (S.spoken && S.spoken.lang) { S.enableTries = 0; S.nextEnable = 0; }
+    ensureSpokenBox();
+  }
+  // The user says what is spoken. What was kept with a wrong guess is put right: the viewings of this video, and its subtitles go.
+  async function chooseSpoken(lang) {
+    const vid = S.vid, was = S.spoken, now = lang === LombSpoken.OTHER ? null : lang;
+    if (!vid || !was) return;
+    const wrong = was.lang && was.lang !== now ? was.lang : null;
+    if (wrong && S.exp) Object.assign(S.exp, { audio_lang: now, audio_lang_source: 'user', text_source: 'none', track_lang: null, track_kind: null });
+    if (now && now === was.lang) { S.spoken = Object.assign({}, was, { state: 'user', open: false }); if (S.exp) S.exp.audio_lang_source = 'user'; }
+    else {
+      startVideo(vid);                          // from the beginning, with the right language
+      S.unknown = 2;
+      S.spoken = { state: now ? 'user' : 'off', lang: now, choices: was.choices };
+    }
+    ensureSpokenBox();
+    try {
+      const all = await chrome.storage.local.get(wrong ? null : 'spoken');
+      const set = { spoken: LombSpoken.remember(all.spoken, vid, lang, new Date().toISOString()) };
+      if (wrong) for (const [k, x] of Object.entries(all)) {
+        if (x && x.rec === 'exposure' && x.vid === vid && x.audio_lang === wrong && /^(title|user)$/.test(x.audio_lang_source || '')) {
+          set[k] = Object.assign({}, x, { audio_lang: now, audio_lang_source: 'user', text_source: 'none', track_lang: null, track_kind: null });
+        }
+      }
+      await chrome.storage.local.set(set);
+      if (wrong) await chrome.storage.local.remove(Object.keys(all).filter(k => /^[tp]:/.test(k) && all[k] && k.startsWith(k[0] + ':youtube:' + vid + ':' + wrong)));
+    } catch (e) {}
+  }
+  // A small box above the sidebar, in every mode: the question, or how Lomb knows the language, with a way to change it.
+  let spokenBox = null;
+  function ensureSpokenBox() {
+    const s = S.spoken, host = s && settings.enabled && wantsTrack() && currentVid() === S.vid && (dockHost() || document.body);
+    if (!host) { if (spokenBox) spokenBox.remove(); spokenBox = null; return; }
+    const ask = s.state === 'ask' || s.open, button = (attr, text, on) => `<button type="button" ${attr}${on === undefined ? '' : ` aria-pressed="${on}"`}>${esc(text)}</button>`;
+    const line = s.state === 'off' ? tr('spoken.off') : tr(s.state === 'title' ? 'spoken.title' : 'spoken.user', { lang: langName(s.lang || '') });
+    const html = ask
+      ? `<b>${esc(tr('spoken.ask'))}</b><p>${esc(tr('spoken.why'))}</p><div>${s.choices.map(l => button(`data-spoken="${l}"`, langName(l), s.lang === l)).join('')}${button(`data-spoken="${LombSpoken.OTHER}"`, tr('spoken.other'), s.state === 'off')}</div>`
+      : `<span>${esc(line)}</span>${button('data-spoken-open', tr('spoken.change'))}`;
+    if (!spokenBox) {
+      spokenBox = document.createElement('div');
+      spokenBox.addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (!b || !S.spoken) return;
+        if (b.dataset.spoken) chooseSpoken(b.dataset.spoken);
+        else { S.spoken.open = true; ensureSpokenBox(); const first = spokenBox && spokenBox.querySelector('button'); if (first) first.focus({ preventScroll: true }); }
+      });
+      // Enter and Space press the button and don't reach YouTube, where Space pauses the video.
+      for (const type of ['keydown', 'keyup', 'keypress']) spokenBox.addEventListener(type, e => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); });
+    }
+    if (spokenBox.dataset.text !== html) { spokenBox.innerHTML = html; spokenBox.dataset.text = html; }
+    spokenBox.className = 'lomb-spoken' + (ask ? ' lomb-asks' : '') + (host === document.body ? ' lomb-floating' : '');
+    if (spokenBox.parentElement !== host || spokenBox.previousElementSibling && host !== document.body) host.prepend(spokenBox);
   }
 
   function onTimedText(url, body) {
@@ -421,7 +487,7 @@
     S.exp = vid ? newExposure(vid) : null;
     S.rec = S.exp && LombHeard.recorder(S.exp.plays);
     S.cur = null; S.lastVt = null; S.lastWall = null;
-    S.audio = null; S.langStatus = ''; S.lastTracks = []; S.chosen = null; S.pending = {};
+    S.audio = null; S.langStatus = ''; S.spoken = null; S.unknown = 0; S.lastTracks = []; S.chosen = null; S.pending = {};
     S.track = null; S.trackUrl = null; S.raw = []; S.cues = []; S.joined = false; S.seen = new Set();
     S.sel = null; S.selEl = null; S.selRes = null; S.selSeq++; S.selPaused = false; S.expr = null; S.exprList = null;
     S.curIdx = -1; S.apArm = -1; S.apDone = -1; S.enableTries = 0; S.nextEnable = 0;
@@ -2832,6 +2898,7 @@
     if (!sbOn()) removePanel();
     else if (panel) placePanel();
     ensureChillBar();
+    ensureSpokenBox();
     renderPanelHeader();
   }
 
@@ -2876,7 +2943,7 @@
     window.__lombContent = false;
     try { dropPicks(false); } catch (e) {}
     try { setActive(false); } catch (e) {}
-    for (const el of document.querySelectorAll('.lomb-ov, .lomb-tip, .lomb-selbox')) el.remove();
+    for (const el of document.querySelectorAll('.lomb-ov, .lomb-tip, .lomb-selbox, .lomb-spoken')) el.remove();
     console.warn('[Lomb] Lomb was reloaded or updated: the old copy in this page stopped.');
   }
   document.addEventListener('lomb-new-copy', () => { if (!connected()) retire(); });
@@ -2885,20 +2952,21 @@
     if (!settings.enabled) return;
     const vid = currentVid();
     if (vid !== S.vid) startVideo(vid);
-    if (!vid) return;
+    if (!vid) { ensureSpokenBox(); return; }
 
     if (S.active && ovOn()) ensureOverlay();
     if (S.active && sbOn()) ensurePanel();
     ensureChillBar();
+    ensureSpokenBox();
     askNews();
 
     // Ask the player for the spoken-language track until it arrives.
-    if ((!S.track || !S.audio) && S.enableTries < MAX_ENABLE_TRIES && Date.now() >= S.nextEnable) {
+    if ((!S.track || !S.audio) && S.enableTries < MAX_ENABLE_TRIES && !(S.spoken && S.spoken.state === 'off') && Date.now() >= S.nextEnable) {
       S.enableTries++;
       S.nextEnable = Date.now() + 1500;
       // select = switch the player's captions to the spoken language. With overlay and
       // sidebar both off (logging only, not Chill), leave the player alone and just copy what it loads.
-      sendPage({ type: 'enable', vid, select: wantsTrack() });
+      sendPage({ type: 'enable', vid, select: wantsTrack(), said: S.spoken ? S.spoken.lang : null });
     }
 
     const v = getVideo();

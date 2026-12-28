@@ -84,7 +84,8 @@
   // Spoken language = language of YouTube's speech-recognition (asr) track,
   // which always follows the audio. Track to show and store: creator-uploaded
   // track in that language first, else the asr track. Never a translation.
-  function enableSpoken(vid, select) {
+  // Without a speech-recognition track, `said` is the language youtube.js found out or the user chose (core/spoken.js).
+  function enableSpoken(vid, select, said) {
     const p = player();
     if (!p) return post({ type: 'tracks', vid, status: 'no_player' });
     let playing = '';
@@ -93,15 +94,19 @@
 
     const tracks = captionTracks(p);
     const asr = tracks.filter(x => x.kind === 'asr');
-    if (!asr.length) {
+    const uploaded = asr.length || !said ? null : tracks.find(x => base(x.languageCode) === said);
+    if (!asr.length && !uploaded) {
+      let about = {};
+      try { about = p.getPlayerResponse().videoDetails || {}; } catch (e) {}
       return post({ type: 'tracks', vid, status: tracks.length ? 'unknown_lang' : 'no_tracks', spoken: null,
+        title: String(about.title || ''), description: String(about.shortDescription || '').slice(0, 3000),
         tracks: tracks.map(x => ({ lang: x.languageCode, kind: 'manual' })) });
     }
-    const spoken = base(asr[0].languageCode);
+    const spoken = uploaded ? said : base(asr[0].languageCode);
     const same = tracks.filter(x => base(x.languageCode) === spoken);
     const t = same.find(x => x.kind !== 'asr') || same.find(x => x.kind === 'asr');
     post({
-      type: 'tracks', vid, status: 'ok', spoken,
+      type: 'tracks', vid, status: 'ok', spoken, from: uploaded ? 'said' : 'asr',
       chosen: { lang: t.languageCode, kind: t.kind === 'asr' ? 'asr' : 'manual' },
     });
     asks = { vid, n: asks.vid === vid ? asks.n + 1 : 1 };
@@ -125,7 +130,7 @@
   window.addEventListener('message', async e => {
     if (e.source !== window || !e.data || !e.data.__lombReq) return;
     const d = e.data;
-    if (d.type === 'enable') enableSpoken(d.vid, d.select);
+    if (d.type === 'enable') enableSpoken(d.vid, d.select, d.said);
     if (d.type === 'fetch') {
       let body = '', status = 0;
       try {

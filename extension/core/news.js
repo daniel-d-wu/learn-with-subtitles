@@ -9,6 +9,10 @@
 (function (g) {
   'use strict';
   const ENTRIES = [
+    { id: 'spoken-guess', since: '0.63.4', langs: ['de', 'es'], text: {
+      en: 'Lomb now also works on videos without automatic subtitles. If it isn’t sure of the language, it asks you.',
+      de: 'Lomb geht jetzt auch bei Videos ohne automatische Untertitel. Ist die Sprache unklar, fragt es dich.',
+      es: 'Lomb funciona ahora también en vídeos sin subtítulos automáticos. Si duda del idioma, te pregunta.' } },
     { id: 'base-rows', since: '0.61.0', langs: ['de', 'es'], text: {
       en: 'My Words now lists saved words by their basic form. Open one to see every form you saved.',
       de: 'Meine Wörter zeigt gespeicherte Wörter jetzt in der Grundform. Klicke auf eins für alle Formen.',

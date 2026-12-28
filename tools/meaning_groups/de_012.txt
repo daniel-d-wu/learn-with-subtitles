@@ -1,0 +1,100 @@
+vorsitzender:0#chair, chairperson, president#
+medizinisch:0#medical|medicinal, medicated#
+bemerken:0#to notice, to realize|to remark, to mention#
+sinnvoll:0#sensible, useful, practical|meaningful#mentally alert
+sammlung:0#collection|fundraiser, collection of donations|gathering#religious contemplation
+service:0#service, customer support|+set of dishes|serve (tennis)#
+individuell:0#individual, personal|customized, personalized#
+intensiv:0#intense, strong|intensive, thorough|+vivid (color)#input-intensive production
+lügen:0#to lie, to tell a lie#to give false information unintentionally
+sitz:0#seat|headquarters, base|*fit (of clothing)|*seat (in parliament)#stately residence
+wunder:0#miracle, wonder#
+davor:0#before that, beforehand|in front of it|from it, against it|*of it (Angst davor)#
+extra:0#separate, additional|special, custom-made#regional hard to please
+extra:1#+extra, in addition|specifically, especially|on purpose|separately#
+gesundheit:0#health, well-being|soundness, stability#
+ha:0#ha! (laughter)|aha! (discovery or triumph)|oh! (surprise)#
+presse:0#press, news media|press (machine)#
+bühne:0#+stage, platform|public arena|theater|raised work platform#regional attic
+kanal:0#channel (TV or online)|canal, waterway|duct, passage|+strait#
+geraten:0#+to end up, to get into (trouble)|to turn out|to take after|to come across#
+geraten:1#advisable, recommended|guessed#credit rating
+stoff:0#+fabric, cloth|substance, material|subject matter, course material|+drugs#
+lager:0#camp|+warehouse, storage|*side, faction|+bearing (machine part)#sleeping place, animal lair, mineral deposit
+bestand:0#stock, inventory|+continued existence|population (animals or trees)|portfolio#
+falle:0#trap, snare#door latch, regional bed, water control gate
+einrichten:0#to set up, to establish, to configure|to furnish|to arrange, to make possible|+(sich) to prepare for, to adjust to#
+holz:0#wood, piece of wood#small forest, bowling pin, golf club
+fleisch:0#meat|flesh|fruit pulp#
+verurteilen:0#to convict, to sentence|to condemn, to judge harshly#
+senden:0#to send|to broadcast, to transmit#
+norden:0#north, northern region#
+voraussetzung:0#requirement, prerequisite|assumption, premise#
+vermuten:0#to suspect, to assume, to guess#
+erwachsen:0#to arise from, to result from|to grow, to develop#to accrue
+männlich:0#male|manly, masculine|masculine (grammar)#male connector
+variante:0#version, variation|+option, alternative#textual variant, board game variation
+seitdem:0#since, ever since#
+seitdem:1#since then, ever since#
+sowieso:1#of course, definitely|so-and-so (unspecified name)#
+ring:0#ring (jewelry)|ring, circle|+boxing ring|organized group, crime ring#algebraic ring
+eingehen:0#+to address, to respond to (auf)|to come in, to be received|+to enter into, to take on (a risk)|to shrink (in the wash)#to die or wither, to enter a place
+kochen:0#to cook|to boil|*to be furious#hot laundry cycle
+ansprechen:0#to speak to, to approach|to bring up, to mention|to appeal to|+to respond to (treatment)#
+sperren:0#to block, to close off|to lock, to block access to|+to suspend, to ban|*to lock someone in#spacing letters, stopping a check
+üben:0#to practice, to train|to exercise, to show (patience)|*to voice (criticism)#
+station:0#station, stop|+stage, step|*hospital ward|station (research facility)#
+anbieten:0#to offer, to provide|(sich) to be a good option, to lend itself to#
+divers:0#various, several|diverse, varied|+nonbinary (gender option)#
+tasche:0#bag, purse|pocket#
+alkohol:0#alcohol, liquor#chemical class of alcohols
+beweis:0#proof, evidence#formal mathematical proof
+bedenken:0#to consider, to keep in mind|to give a gift to, to remember in a will#
+entwickeln:0#to develop, to create|to build up, to gain|(sich) to develop, to evolve|+to develop (film)#
+billig:0#cheap, inexpensive|low-quality, tacky#fair or reasonable in older usage
+stimmung:0#mood, state of mind|atmosphere, vibe|+tuning (instrument)#
+verlaufen:0#+to go, to turn out|(sich) to get lost|to run, to extend|(sich) to disperse#
+einstellung:0#attitude, mindset|+setting (device or app)|hiring|discontinuation, shutdown#camera shot
+mio:0#million|millions, a fortune#
+ah:0#ah, I see|ah (satisfaction)#
+verband:0#association, federation|bandage, dressing|military unit#brickwork pattern
+religiös:0#religious|devout#
+abteilung:0#department, section, division|military unit#act of separating, botanical classification
+packen:0#to pack|to grab, to seize|to manage, to handle|+to captivate, to grip#
+zugang:0#access, admission|entrance, way in|+new addition, arrival|+understanding#
+ausreichend:0#enough, sufficient, adequate|barely passing (grade)#
+publikum:0#audience, viewers, listeners|general public#
+vermitteln:0#to convey, to teach|to mediate|to arrange, to broker, to find someone a job#
+widerstand:0#resistance, opposition|+resistance movement|electrical resistance|+resistor#
+anhänger:0#supporter, fan, follower|trailer|pendant|+luggage tag#
+flug:0#flight|airfare#
+klären:0#to clear up, to resolve|to purify (water)|to clear the ball (soccer)#
+konzentrieren:0#(sich) to focus, to concentrate|to concentrate (resources or a substance)#
+verteidigen:0#to defend, to protect|to justify|+to represent in court#
+staffel:0#season (TV)|relay race, relay team|squadron, unit#regional stairs
+streng:0#strict, demanding|severe, harsh|strong, unpleasant (smell or taste)#austere design
+bar:1#in cash|purely, simply#bare, without
+bar:3#bar, pub|bar counter|+liquor cabinet#biblical abbreviation
+phase:0#phase, stage, period|+phase (of the moon)#electrical conductor, wave phase
+ebene:0#*level (of discussion or authority)|floor, level|plain, flatland|plane (geometry)#vector space
+kaputt:0#broken, ruined|exhausted, worn out#
+fach:0#subject (school)|compartment, drawer|+field of expertise#space between structural beams
+verstärken:0#to strengthen, to reinforce|to amplify, to intensify|+(sich) to grow stronger#to penetrate
+nation:0#nation, country|people (of a nation)#
+belegt:0#taken, occupied, busy|documented, proven|covered, topped (with food)|+hoarse#
+objekt:0#object, thing|target, focus|property, building|+object (grammar)#celestial object
+auflage:0#edition, print run|condition, requirement|+cover, pad#coin mintage, decorative relief
+zeugen:0#+to show, to be a sign of (von)|to father (a child)|to testify#to produce an idea
+kennenlernen:0#to meet, to get to know|+to learn about#
+aktie:0#share, stock#dialectal legal claim
+streit:0#argument, fight, dispute#archaic battle
+vorliegen:0#to be available, to be on hand|to exist, to be the case#
+aufmerksamkeit:0#attention, focus|thoughtfulness, courtesy|small gift#
+eingestellt:0#hired, appointed|set, adjusted|discontinued, stopped|*inclined, disposed (toward something)#
+heiligen:0#to make holy, to consecrate|to regard as sacred|+to justify (the means)#
+fischer:0#fisherman, angler#bird and fishing boat names in compounds
+dach:0#roof|head (slang)#circumflex
+graf:0#count, earl#mathematical graph
+vorkommen:0#to happen, to occur|to seem, to appear|to be found, to feature in|+to come forward#
+breite:0#width, breadth|latitude#long-windedness
+länge:0#length|*duration|longitude#wordiness

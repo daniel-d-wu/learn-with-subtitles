@@ -1,0 +1,100 @@
+auseinandersetzung:0#argument, dispute, debate|+clash, confrontation|close examination, analysis#
+viertel:1#a quarter, one fourth#regional time expression for 45 minutes before the hour
+übersicht:0#overview, big picture|summary, outline#
+auffallen:0#to stand out, to attract attention|to catch someone's eye, to strike someone#to strike a surface
+liberal:0#open-minded, tolerant, permissive|liberal (politics)#
+erwischen:0#to catch, to catch in the act|to catch (a train), to reach in time|+to hit, to strike unexpectedly#
+einstellen:0#to adjust, to set|to hire|+to stop, to discontinue|(sich) to prepare for, to adapt to#
+nieder:0#low, low-ranking, menial|mean, base#
+wissenschaftler:0#scientist, researcher, scholar#
+verändern:0#to change, to alter|(sich) to change, to become different|(sich) to change jobs#
+akt:0#act, deed|act (in a show)|+ceremony|nude (art)#
+engagement:0#commitment, dedication, involvement|booking, gig#securities contract, invitation to dance
+kompliziert:0#complicated, complex, tricky#
+streichen:0#+to paint|to cancel, to cut, to cross out|to spread, to apply|to stroke, to run a hand over#
+wandern:0#to hike|to wander, to migrate|to move, to end up somewhere#
+behandeln:0#to treat, to handle|to treat medically|to cover, to discuss|+to treat a surface#
+klagen:0#to complain|to sue, to take legal action|to mourn, to lament#
+fraktion:0#parliamentary group, caucus|faction, group#chemical fraction, part of a whole
+ausdrücken:0#to express, to put into words|to squeeze out, to wring out|to put out (a cigarette)#
+städtisch:0#urban, city|municipal, city-run#
+aufheben:0#to pick up|to keep, to save for later|to lift, to repeal, to cancel|*to cancel out#
+dicht:0#dense, thick, close together|sealed, leakproof|closed, shut down|+drunk, high#
+probe:0#test, trial|+sample|rehearsal#regional school exam
+maß:0#measure, standard|measurement, size|degree, extent|*moderation#
+spannung:0#tension, strain|suspense, excitement|voltage#
+ausmachen:0#to turn off, to put out|to arrange, to agree on|+to make up, to account for, to define|*to bother, to matter#spotting something in the distance
+stress:0#stress, pressure|trouble, argument#geological stress, physiological response
+bestimmung:0#+rule, regulation|purpose, destiny|determination, identification|+destination#appointment to office
+tonne:0#+metric ton|trash can, bin|barrel, drum#ship tonnage, buoy
+heim:0#home|care home, children's home, residence#
+mitmachen:0#to join in, to participate|to go through, to endure|to work, to hold up|+to do as well#
+lady:0#lady|Lady (British title)#
+erkrankung:0#illness, disease|onset of illness#
+anhalten:0#to stop, to pull over|to continue, to last|+to urge, to instruct|*to hold (one's breath)#
+pflege:0#care, nursing|maintenance, upkeep|foster care#
+begründung:0#reason, explanation, justification|+founding, establishment#
+bearbeiten:0#to edit, to revise|to work on, to shape|to process, to handle|+to pressure, to talk into#beating someone with fists
+messen:0#to measure|to size up|(sich) to compete, to measure up against#
+auftauchen:0#to show up, to appear|to come up (in conversation)|to surface (from underwater)#
+versorgen:0#to supply, to provide for|to take care of|to treat (an injury)#regional to put away
+berufen:0#(sich) to cite, to rely on|to appoint, to call up|to jinx#regional legal appeal
+berufen:1#appointed|called, chosen|especially qualified, well suited#
+branche:0#industry, sector, line of work#dated general domain
+peinlich:0#embarrassing, awkward|meticulous, painstaking#painful, relating to torture
+kapitel:0#chapter|+stage of life#church governing body
+spontan:0#spontaneous, unplanned, on the spot#
+herausfinden:0#to find out, to figure out|+to pick out, to spot|+to find the way out#
+blicken:0#to look, to gaze|to get, to understand#
+ausfallen:0#to be canceled|to fail, to break down, to be out of action|+to turn out|+to fall out (hair or teeth)#military sortie
+absatz:0#paragraph|+sales|+heel (shoe)|landing (stairs)#ledge on a slope
+herkunft:0#origin, source|background, ancestry|word origin#
+waschen:1#washing#chemical scrubbing
+grab:0#grave, tomb#figurative point of destruction
+quasi:0#basically, so to speak|almost, practically#
+verlängern:0#to extend, to lengthen, to prolong|*to renew (a contract)|+to dilute#
+beraten:0#to advise, to counsel|to discuss, to deliberate#
+bord:0#shelf#heraldic border, Swiss slope
+genügend:0#enough, sufficient, satisfactory#Austrian school grade
+erweisen:0#(sich) to turn out, to prove to be|to do (a favor), to show (respect)|+to demonstrate, to prove#
+beruhigen:0#to calm, to reassure|(sich) to calm down, to settle down#
+verwandeln:0#to transform, to turn into|(sich) to turn into, to become|to convert (a scoring chance)#
+anforderung:0#requirement, demand|request#
+meldung:0#message, notification|report, news item|response, offer to help#
+etablieren:0#to establish|(sich) to become established, to catch on#opening a business, settling into a home
+hals:0#neck|throat#
+lebensmittel:0#food, groceries#
+eintritt:0#admission, entry|admission fee|joining, becoming a member|occurrence, onset#opening of a performance
+grob:0#rough, coarse|rude, crude|approximate, rough|+serious, gross (mistake)#
+spruch:0#saying, phrase, slogan|wisecrack, comeback|+spell, prophecy#legal ruling
+bock:0#+desire, interest (as in feeling like it)|buck, male goat, ram|stubborn person|+stand, sawhorse#lecherous man, longhorn beetle
+fick:0#fuck (sexual act)|fuck (sexual partner)#military harassment
+aufhalten:0#to stop, to delay, to hold up|(sich) to stay, to be located|to hold open#
+mangel:0#lack, shortage, deficiency|+defect, flaw#
+fliehen:0#to flee, to escape, to run away#to diverge, to avoid, to fly
+qualifizieren:0#(sich) to qualify, to become eligible|to qualify, to train#
+betrag:0#amount, sum of money#vector magnitude, absolute value
+betrug:0#fraud, scam|deception, cheating#
+verfassung:0#constitution (of a country)|condition, state#
+platte:0#slab, panel, plate|+record, album|platter, serving dish|+hard drive#tectonic plate
+bewertung:0#rating, review|assessment, evaluation#
+stuhl:0#chair|+stool (body waste)#professorship, bishop's seat, supporting frame
+verbrennen:0#to burn, to burn up, to incinerate|(sich) to burn oneself|*to burn (calories or fuel)#burning at the stake, military scorching
+arschloch:0#asshole (insult)|anus, asshole#
+ausführung:0#execution, implementation|version, model, design|explanation, remarks#
+drängen:0#to urge, to pressure|to push, to crowd|+to be pressing (time)#
+identität:0#identity, sense of self|sameness#mathematical identity
+berechtigt:0#entitled, authorized, eligible|justified, valid#
+erhöhen:0#to raise, to increase|+(sich) to rise, to go up#to exalt
+streifen:0#stripe, band|strip, narrow piece|+movie, film#
+streifen:1#to brush against, to graze|to wander, to roam|*to touch on (a topic)#
+mitbringen:0#to bring along, to bring as a gift|to accompany|to bring with one (skills or experience)#
+kleidung:0#clothes, clothing#
+riechen:0#to smell, to sniff|+to give off a smell|+to stink#
+aufklärung:0#education, public awareness|+sex education|clarification, solving a case|the Enlightenment#military reconnaissance
+störung:0#disturbance, interruption|+malfunction, outage|disorder, dysfunction#
+ausbauen:0#to expand, to develop|to remove (a part)|to convert, to remodel#
+lehre:0#apprenticeship|teaching, doctrine|+lesson learned|+teaching (as an activity)#measuring gauge
+menschheit:0#humanity, humankind|being human#
+anschlag:0#attack, assassination attempt|notice, poster|+keystroke|*limit, maximum (in expressions)#shooting stance
+betrachten:0#to look at, to examine|to regard as, to consider#

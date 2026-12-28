@@ -1,0 +1,100 @@
+vestido:0#dressed, clothed#regional dressed up
+biblioteca:0#library, book collection|bookcase#software library
+cometer:0#to commit (a crime), to make (a mistake)#delegating authority, using figures of speech
+argumento:0#argument, reasoning|plot, storyline#chapter summary, linguistic argument
+católico:0#Catholic#literary universal, regional in good shape
+ventana:0#window, window frame|window (on a screen)|*window of opportunity#
+montaña:0#mountain|huge pile, a lot#
+pantalla:0#screen, display|+partition, shield|+cover, front (for something hidden)|*lampshade#regional hand fan
+muchacho:0#boy, young man, kid|guys (muchachos)#cart support
+interesado:0#interested|self-serving, greedy, opportunistic#
+enfermo:0#sick, ill|twisted, perverted#
+enfermo:1#patient, sick person|pervert (insult)#
+debajo:0#underneath, below|+behind (a covering)#
+lluvia:0#rain, rainfall|+shower, barrage (of objects)#regional shower for bathing
+pleno:1#full, complete|*right in the middle of (en pleno)|fulfilling#plenary session
+taller:0#workshop, studio|repair shop, garage|+workshop (class)#print shop
+motor:1#engine, motor|driving force#regional motorcycle
+rodear:0#to surround, to encircle|to go around|to round up#
+conciencia:0#awareness|consciousness|conscience#
+vacío:1#emptiness, void|empty space, gap|vacuum#flank, beef cut
+exposición:0#exhibition, show|exposure|presentation, explanation#written petition
+devolver:0#to return, to give back|to refund, to repay|+to return (a favor)|*to throw up#to devolve
+permiso:0#permission, consent|permit, license|leave, time off|*excuse me (con permiso)#coin weight tolerance
+colocar:0#to put, to place, to position|+to invest|+to find someone a job|+to sell, to find a buyer for#
+discusión:0#argument, disagreement|discussion, debate#
+basta:0#enough, stop#Philippine expressions of dismissal, cavalry command
+pegar:0#*to hit, to strike|to stick, to glue, to paste|to match, to go with|*(se) to catch on, to stick in one's head#strong sunlight, emotional impact
+japonés:1#Japanese person|Japanese (language)#
+sonido:0#sound, noise|tone#
+volar:0#to fly|to blow up|*to fly by (time)|+to send flying#
+llenar:0#to fill, to fill up|to fill out (a form)|+to satisfy, to fulfill|+(se) to get full#regional to annoy
+reserva:0#reservation, booking|+reserve, supply|nature reserve, sanctuary|+reservation, hesitation, discretion#
+deportivo:0#sports, athletic, sporty|+sportsmanlike#yachting
+bailar:0#to dance|+to wobble, to be loose#dribbling past an opponent
+vuelo:0#flight, plane trip#
+casar:0#+(se) to get married|to perform a wedding|to marry off|*to fit, to match#overturning a court ruling
+concurso:0#contest, competition|game show#gathering, coincidence, assistance
+otorgar:0#to grant, to award#drafting a legal document
+agencia:0#agency|branch, local office#occupation of an agent
+compromiso:0#commitment, promise, obligation|appointment, prior engagement|+engagement to be married|+awkward situation#legal compromise
+afectar:0#to affect, to influence|+to upset, to move emotionally|to pretend, to put on an act#
+hoja:0#leaf, blade of grass|+sheet of paper, page|*blade (of a knife)|+thin sheet (of material)#petal
+basura:0#trash, garbage, waste|+trash can|nonsense, junk|*scum (insult)#
+rendir:0#*(se) to surrender, to give up|to yield, to produce|+to perform, to be productive|to pay (tribute), to give (an account)#to conquer, to exhaust, regional exam use
+amenaza:0#threat, danger, menace#
+existencia:0#existence, presence|+life|stock, inventory (existencias)#
+espalda:0#back (body)|+back (of clothing or an object)|backstroke#
+procedimiento:0#procedure, method|legal proceedings#experiment, manner of behaving
+sumar:0#to add, to add up|+to total, to amount to|*(se) to join, to get involved#to summarize
+escenario:0#stage (theater)|setting, scene|scenario, possible situation#
+denunciar:0#to report (a crime)|to denounce, to accuse publicly#
+tiro:0#shot, gunshot|throw|*shot (sports)|range (within reach)#chimney draft
+belleza:0#beauty|beautiful person or thing#
+concierto:0#concert|concerto#formal agreement, orderly arrangement
+caballero:0#gentleman, sir|knight|horseman#
+ay:0#ow! (pain)|oh! (surprise or sorrow)#derogatory taunt
+delante:0#in front, ahead|forward (hacia delante)|+in someone's presence#
+durar:0#to last, to take (time)#
+proporcionar:0#to provide, to supply#to adjust proportions
+instalación:0#installation, setup|facility, plant|+art installation#
+huir:0#to flee, to run away, to escape|to avoid#
+disponer:0#to have available (with de)|to arrange, to prepare|to order, to stipulate|*(se) to get ready to#disposing of property
+sujeto:0#+subject to, dependent on|held, attached, tied#
+sujeto:1#guy, person|subject (of a sentence)|subject, topic#
+obligado:0#obliged, required|forced|*unavoidable, essential#grateful (dated)
+palacio:0#palace, mansion|+grand public building#summer residence, historical reception hall
+reacción:0#reaction, response|+chemical reaction#recoil, reactionary political movement
+determinado:0#specific, particular, certain|+determined, resolute#
+ignorar:0#to be unaware of, to not know|to ignore, to disregard#
+individual:0#individual, personal, separate|one-on-one|case by case#singles in tennis
+liga:0#league, association, alliance|elastic band, garter#metal alloy, mistletoe
+valer:0#to be worth, to cost|to be valid, to count|to work, to be useful|+to earn someone (a reward)#to be healthy
+raíz:0#root (plant or tooth)|+cause, origin|word root|*square root (raíz cuadrada)#
+vacación:0#vacation, time off (vacaciones)#act of vacating
+femenino:0#female, women's|feminine|feminine (grammar)#
+entrega:0#delivery, handover|submission|installment, episode|*dedication, devotion#betrayal, embedded end of a beam
+leche:0#milk|semen (vulgar)#cosmetic lotion, regional luck
+audiencia:0#audience, viewers, listeners|+hearing (in court)|+formal meeting with an official#regional high court, judicial district
+disposición:0#at someone’s disposal (a disposición de)|*willingness, readiness|+arrangement, layout|+rule, provision#aptitude, inclination
+obstante:0#hindering, obstructing#
+felicidad:0#happiness, joy|source of happiness|*congratulations (felicidades)#
+terrible:0#terrible, awful, horrible|+terrifying|extreme, intense#
+cocina:0#kitchen|cooking, cuisine|stove, range#secret political negotiations
+reconocimiento:0#recognition, identification|acknowledgment, appreciation|+examination, checkup#military reconnaissance
+reconocido:0#well-known, renowned|recognized, acknowledged, accredited#grateful, legally acknowledged child
+actuación:0#performance, show|acting|action, conduct#
+placer:0#to please, to appeal to (formal)#
+placer:1#pleasure, enjoyment, delight#mineral deposit, offshore bank
+ventaja:0#advantage, edge, benefit|lead, head start#
+pedo:0#fart#regional drunkenness, party, problem
+resistencia:0#resistance, opposition|*endurance, stamina|+resistance movement|electrical resistance#resistor
+operar:0#to operate on, to perform surgery|+to function, to work|+to operate, to run (equipment)|to produce (an effect)#commodity trading
+organismo:0#organization, agency, body|organism, living thing|human body#
+testigo:0#witness, eyewitness#
+testigo:1#*warning light (dashboard)|relay baton#experimental control, archaic testicle
+cuesta:0#hill, slope, incline#geological ridge, collection of alms, rib
+contratar:0#to hire, to employ|+to sign up for (a service), to enter into a contract#
+voluntad:0#will, wish, desire|willpower|*willingness#
+practicar:0#to practice, to train|to play (a sport), to exercise|+to carry out, to perform (a procedure)#supervised professional training
+cifra:0#figure, number, amount|digit#coded writing

@@ -29,6 +29,9 @@ const base = { tracks, listFor: lang => lang === 'de' ? list : null, levelFor: (
 const run = o => S.forVideos(Object.assign({}, base, o));
 const words = v => v ? v.words.map(w => w.word).join(' ') : null;
 
+const house = run({ levelFor: () => '2.1', exps: ['a', 'b'].map(id => exp(id, '2026-12-20', [[0, 10, 1]])) }).flatMap(v => v.words).find(w => w.word === 'Haus');
+check('heard forms across videos', house?.forms.slice().sort().join() === 'Haus,Häuser', house);
+
 let r = run({ exps: [exp('a', '2026-12-20', [[0, 10, 1]])] });
 // Brücke is heard twice, Weg once. Just started (fewer than 10 words heard twice): the newest video shows both.
 check('most often heard first', words(r[0]) === 'Brücke Weg' && r[0].first === 2, r[0]);

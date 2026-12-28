@@ -72,7 +72,7 @@ export default async function subLevels({ c, tab, check, until, setSettings, pop
     await is(lang + ": … no new one moves up", CARDS, ten.slice(1).join());
     for (const [i, w] of ten.slice(1).entries()) {
       await until(d, `!!document.querySelector('.sug-card[data-word=${w}] [data-ans]')`);
-      await d.ev(`document.querySelector('.sug-card[data-word=${w}] [data-ans=${["save", "later", "known"][i % 3]}]').click()`);
+      await d.ev(`document.querySelector('.sug-card[data-word=${w}] [data-ans=${["save", "known"][i % 2]}]').click()`);
       await until(d, `!document.querySelector('.sug-card[data-word=${w}]:not(.gone)')`);
       await sleep(120);
     }

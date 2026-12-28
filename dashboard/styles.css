@@ -139,7 +139,11 @@ a { color: var(--accent); }
 .sug-top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; } .sug-word { font-size: 16px; font-weight: 600; }
 .sug-mean { min-height: 1.4em; } .sug-mean.wait { color: var(--muted); }
 .sug-line { color: var(--muted); font-size: 13px; } .sug-line mark { background: var(--accent-soft); color: var(--ink); border-radius: 3px; padding: 0 2px; }
-.sug-line a { white-space: nowrap; margin-left: 4px; }
+.sug-details summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.sug-mean { padding-top: 6px; overflow-wrap: anywhere; }
+.sug-forms { border-top: 1px solid var(--line); padding-top: 8px; overflow-wrap: anywhere; }
+.sug-forms small { color: var(--muted); }
+.sug-forms div { margin-top: 5px; }
 .sug-btns { display: flex; gap: 6px; margin-top: auto; } .sug-btns .btn { padding: 4px 10px; }
 .sug-btns .btn.save { border-color: var(--accent); color: var(--accent); }
 .sug-card.gone { display: none; }

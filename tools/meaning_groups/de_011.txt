@@ -1,0 +1,100 @@
+verbinden:0#to connect, to join, to combine|+to associate with|to bandage|to put through (phone)#
+umstand:0#circumstance, fact|trouble, fuss (Umstände)#
+springen:0#to jump, to leap|to bounce|to dive|to crack, to burst#
+verzichten:0#to give up, to go without|to refrain from#
+zwingen:0#to force, to make someone do something|to require, to make necessary#to master
+leiter:1#leader, director, manager|conductor (of electricity or heat)#
+standard:0#standard, norm|set play (soccer)#
+original:2#original, original version|eccentric person, real character#model for a painting
+stoßen:0#to push, to shove|to bump, to knock|+to come across, to run into (auf)|(sich) to take offense (an)#
+antrag:0#application, request|motion, proposal|marriage proposal#
+tätigkeit:0#activity, task|job, occupation|operation, functioning#
+überzeugt:0#convinced, sure|committed, staunch#
+handel:0#trade, commerce|deal, bargain#quarrel
+verdienen:0#to earn, to make money|to deserve#
+plus:0#plus, added to|positive, above zero|plus (after a grade)#positive electric charge
+plus:1#plus sign|+advantage, benefit|increase, surplus#positive pole
+auftreten:0#to arise, to occur|to perform, to appear onstage|+to act, to come across|+to put weight on one's foot#
+auftreten:1#demeanor, behavior|occurrence, onset|public appearance, performance#
+parlament:0#parliament, legislature|parliament building#
+unterscheiden:0#to distinguish, to tell apart|(sich) to differ#
+lohnen:0#(sich) to be worth it, to pay off#to reward
+gelegenheit:0#opportunity, chance|occasion#facilities, accommodation
+brücke:0#bridge|+dental bridge|+ship's bridge#brain structure, software pattern, small rug
+bauer:0#farmer, peasant|+pawn (chess)|bumpkin, boor#builder
+aufstellen:0#to put up, to set up|to establish, to propose|to field, to nominate|*to set (a record)#
+ordentlich:0#neat, tidy|decent, proper|considerable, substantial#
+fett:0#fat, grease#chemical lipid classification
+fett:1#fat, overweight|fatty, greasy|bold (print)|+huge, substantial#fertile, lucrative
+prüfung:0#exam, test|inspection, check, review|*ordeal, trial#
+standort:0#location, site, base|standpoint, position#
+heimat:0#home, hometown, homeland|place of origin#
+forderung:0#demand, call for action|financial claim, money owed#challenge to a duel
+ewig:0#eternal, endless|constant, repeated#
+innen:0#inside, on the inside#
+vorne:0#in front, at the front|ahead, in the lead|*at the beginning (von vorne)#
+strom:0#electricity, power|stream, flow, current|large river#
+rechtlich:0#legal, related to the law|lawful#honest, upright
+angeboten:0#offered, provided#
+ausnahme:0#exception#programming exception
+einladen:0#to invite|to treat, to pay for someone|+to load into a vehicle#
+zuständig:0#responsible, in charge|authorized, having jurisdiction#
+ausschließen:0#to exclude, to bar|to rule out|+to lock out|(sich) to lock oneself out#
+besucher:0#visitor, guest|attendee, patron#software design pattern
+katholisch:0#Catholic, Roman Catholic#universal in theology
+ungefähr:1#about, roughly, approximately#unexpectedly
+golden:0#gold, golden, gold-colored|+wonderful, glorious#
+kommende:0#district of a knightly order (historical)#church income granted without duties
+herzlich:0#warm, friendly, affectionate|heartfelt, sincere#
+sinken:0#to sink, to go down|to fall, to decline|to set (sun)#
+betreffen:0#to concern, to be about|to affect#to encounter, to catch in the act
+eindeutig:0#clear, definite, unambiguous|unique (identifier)#
+eindeutig:1#clearly, obviously|unambiguously#
+ohr:0#ear|ear for something, hearing|+attention#
+ball:0#ball|+formal dance, ball|pass (sports)#
+massiv:0#massive, severe|solid (material)#
+freundlich:0#friendly, kind, pleasant|+bright, sunny (weather)#
+vollkommen:0#perfect, flawless|complete, total#
+schmecken:0#to taste, to taste like|to taste good|to like the taste of|+to detect a flavor#regional sense of smelling
+papier:0#paper, sheet of paper|wrapper|+document, ID papers#
+herrschen:0#to rule, to reign|to prevail, to be present#
+darstellung:0#depiction, presentation|description, account|+portrayal (acting)#chemical preparation
+element:0#element, component|chemical element|forces of nature#classical elements, markup element
+rollen:0#to roll, to wheel|*to roll up (a rug)|*to rumble#rolling of a ship
+lieb:0#kind, sweet|dear, beloved|well-behaved#
+karriere:0#career|career advancement#horse's fastest gallop
+vogel:0#bird|odd character, fool#military slang for airplane
+unmöglich:0#impossible|unacceptable, ridiculous#
+unmöglich:1#can't possibly, no way|impossibly#
+verfolgt:0#pursued, chased|persecuted|tracked, traced|+pursued (a goal)#
+studieren:0#to study at a university, to major in|to study closely, to examine, to research#
+anzeigen:0#to display, to show, to indicate|+to report to the police|to announce, to advertise#
+blatt:0#leaf, petal|sheet of paper|+hand (of cards)|*newspaper#paddle blade
+täter:0#perpetrator, offender, culprit#doer in a neutral sense
+gelangen:0#to reach, to get to, to end up in|+to achieve, to attain#to be published
+rechnung:0#bill, check, invoice|calculation#
+überzeugen:0#to convince, to persuade|(sich) to make sure, to see for oneself|to impress, to win over#
+wolf:0#wolf|meat grinder#constellation Lupus, stone lifting device
+blöd:0#stupid, dumb|annoying, unfortunate|damn (expressing frustration)#
+unterer:0#lower, bottom|inferior#
+übertragen:0#to transfer, to pass on|to broadcast|+to assign, to delegate|to translate#to transcribe
+wenden:0#to turn, to flip over|+to turn around (a vehicle)|+(sich) to turn to, to contact|*(sich) to take a turn, to change#to avert, nautical tacking
+reißen:0#to tear, to rip|to break, to snap|to yank, to snatch|+to kill (prey)#
+achten:0#to pay attention to, to watch out for|to keep an eye on|to respect#
+christlich:0#Christian|reasonable, decent#
+küche:0#kitchen|cooking, cuisine|+kitchen fixtures and appliances#
+spanisch:0#Spanish|strange, suspicious (spanisch vorkommen)#sexual slang
+spanisch:1#+Spanish (language)|+Spanish class#Ruy Lopez chess opening, sexual slang
+ausgezeichnet:0#excellent, outstanding|honored, award-winning|+marked, labeled#
+selbstverständlich:0#obvious, self-evident|taken for granted, natural#
+pause:0#break, pause, recess|+rest (music)#tracing
+radio:0#radio (device)|radio programming|+radio station#
+bedarf:0#need, requirement, demand#
+schneiden:0#to cut, to slice, to trim|+(sich) to cut oneself|*to edit (video or audio)|to cut off (in traffic)#
+abends:0#in the evening, evenings|p.m. (evening hours)#
+hinzu:0#in addition, on top of that|on the way there#
+möglicherweise:0#possibly, maybe, perhaps#
+strecke:0#route, course|stretch, section|+distance#geometric line segment, mine tunnel, game killed on a hunt
+öffentlichkeit:0#the public|publicity, public attention|+public space#
+einsetzen:0#to use, to deploy|to insert, to put in|+(sich) to stand up for, to work toward|*to start, to set in#to appoint, to implant, to stock with animals
+weiblich:0#female|+feminine|feminine (grammar)#female connector

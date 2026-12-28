@@ -857,14 +857,14 @@
     const need = preps[V.lang] && Object.hasOwn(preps[V.lang], f.base) ? preps[V.lang][f.base] : null;
     return [need && LombPreps.text(need), split && t('open.separable', { form: split }), f.base !== LombFamily.plain(f.base) && t('open.reflexive', { form: f.base })].filter(Boolean);
   }
-  // A sentence with the form marked, linked to its moment in the video.
-  function famLine(line, text) {
+  // A sentence with the form marked, linked to its moment in the video. In an opened word its video stands on a line of its own.
+  function famLine(line, text, below) {
     const words = [...line.text.matchAll(LombHeard.WORD_RE)], hits = (line.hits || []).map(i => words[i] && [words[i].index, words[i].index + words[i][0].length]).filter(Boolean);
     const html = hits.length ? lineHtml(line.text, hits) : highlight(line.text, text);
     const vid = line.vid || (String(line.x && line.x.content_id || '').match(/^youtube:([\w-]{5,20})$/) || [])[1];
     const link = vid && /^[\w-]{5,20}$/.test(vid) && String(line.x && line.x.content_id || 'youtube:').startsWith('youtube:');
     return (link ? `<a href="https://www.youtube.com/watch?v=${esc(vid)}${Number.isFinite(line.s) ? '&amp;t=' + Math.max(0, Math.floor(line.s)) + 's' : ''}" target="_blank" rel="noopener" title="${esc(t('open.video'))}">${html}</a>` : html) +
-      (line.x && line.x.title ? ` <span class="tag">${esc(line.x.title)}</span>` : '');
+      (line.x && line.x.title ? ` <span class="${below ? 'fam-src' : 'tag'}">${esc(line.x.title)}${below && Number.isFinite(line.s) ? ' · ' + clock(line.s) : ''}</span>` : '');
   }
   function famHtml(r) {
     const f = family(r);
@@ -884,14 +884,15 @@
     const n = x => x.n ? ` <span class="fam-n">${esc(tn('d.times', x.n))}</span>` : '', star = `<span class="fam-star" role="img" aria-label="${esc(t('open.saved'))}" title="${esc(t('open.saved'))}">★</span> `;
     // The sentence it was saved from stands on top, with how often its form was heard, and isn't listed again.
     const flat = s => String(s || '').replace(/\s+/g, ' ').trim(), key = s => LombSaved.savedForm(s), top = f.from && f.forms.find(x => key(x.text) === key(f.from.text)), seen = new Set(top ? [top] : []);
-    if (f.from) out += `<h3>${esc(t('open.from'))}</h3><ul class="fam-from"><li><b>${star}${esc(f.from.text)}</b>${top ? n(top) : ''}<span class="fam-ex">${famLine(f.from.line, f.from.text)}</span></li></ul>`;
+    // One entry: its number, the form, the sentence with its video, the day.
+    const entry = (no, form, more, line, text, day) => `<li><span class="fam-no">${no}</span><b>${form}</b>${more}<span class="fam-ex">${line ? famLine(line, text, true) : ''}</span><span class="fam-day">${day ? esc(showDate(day)) : ''}</span></li>`;
+    if (f.from) out += `<h3>${esc(t('open.from'))}</h3><ul class="fam-list fam-from">${entry('', star + esc(f.from.text), top ? n(top) : '', f.from.line, f.from.text, f.from.line.at)}</ul>`;
     // Every sentence, the newest first, with its form; how often a form was heard stands at its first one.
     const newest = (a, b) => String(b.l.at).localeCompare(String(a.l.at)) || (b.l.s || 0) - (a.l.s || 0);
     const rows = f.forms.flatMap(x => x.lines.filter(l => !f.from || flat(l.text) !== flat(f.from.line.text)).map(l => ({ f: x, l }))).sort(newest);
     for (const r of rows) { r.first = !seen.has(r.f); seen.add(r.f); }
-    const several = new Set(rows.map(r => r.f)).size > 1;                                   // then each sentence has its form next to it
     const shown = rows.slice(0, V.open.more ? 200 : FAM_LINES);
-    out += rows.length ? `<h3>${esc(t('open.seen'))}</h3><ul class="fam-heard">` + shown.map(({ f, l, first }) => `<li>${first || several ? `<b>${f.saved ? star : ''}${esc(f.text)}</b>${first ? n(f) : ''}` : ''}<span class="fam-ex">${l ? famLine(l, f.text) : ''}</span></li>`).join('') + '</ul>'
+    out += rows.length ? `<h3>${esc(t('open.seen'))}${rows.length > 1 ? ` <span>· ${esc(t('open.newest'))}</span>` : ''}</h3><ol class="fam-list fam-heard">` + shown.map(({ f, l, first }, i) => entry(i + 1, (f.saved ? star : '') + esc(f.text), first ? n(f) : '', l, f.text, l.at)).join('') + '</ol>'
       : `<p class="fam-none">${esc(t('open.none'))}</p>`;
     if (rows.length > shown.length && !V.open.more) out += `<button class="btn" data-fam-more>${esc(t('d.more'))}</button>`;
     if (f.also.length) out += `<p class="fam-also">${esc(t('open.seeAlso'))} ${f.also.map(b => `<button data-fam-base="${esc(b)}">${esc(b)}</button>`).join(' ')}</p>`;

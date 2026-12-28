@@ -69,6 +69,7 @@ export default async function wordOpens(
   const row = (word) => `[...document.querySelectorAll('#tbl tbody tr:not(.fam)')].find(r=>r.querySelector('td.w')?.firstChild.textContent.replace(/^((der|die|das|el|la|los|las)\\/?)+ /,'')==='${word}')`;
   const more = "document.getElementById('more-btn').click()", tabTo = (name) => d.ev(`document.getElementById('tab-${name}').click()`);
   // What the open row says: "form n" for each heard form (the saved one stands at the sentence on top), and the lines around it.
+  const shot = async name => { const dir = Deno.env.get("LOMB_SHOTS"); if (dir) await Deno.writeFile(`${dir}/${name}.png`, Uint8Array.fromBase64((await c.send("Page.captureScreenshot", {}, d.sessionId)).result.data)); };
   const FORMS = "[...document.querySelectorAll('.fam-from li, .fam-heard li')].filter(l=>l.querySelector('.fam-n')).map(l=>l.querySelector('b').textContent.trim()+' '+parseInt(l.querySelector('.fam-n').textContent)).sort().join(', ')";
   const FROM = "document.querySelector('.fam-from .fam-ex > a')?.textContent||''", HEARD = "[...document.querySelectorAll('.fam-heard .fam-ex > a')].map(a=>a.textContent).join(' ')";
   const GRAM = "document.querySelector('.fam-gram')?.textContent.trim()||''", FAM = "document.querySelector('.fam')?.textContent||''";
@@ -133,6 +134,11 @@ export default async function wordOpens(
   await is("warten: three forms, as often as in All words", FORMS, "warten 1, wartet 1, ★ warte 2");
   await is("the newest first, then the ones from before the save; not the one on top", HEARD, "Ich warte schon. Wir warten auf dich. Ihr wartet zu lange.");
   await is("each with its form", "[...document.querySelectorAll('.fam-heard li b')].map(b=>b.textContent.trim()).join()", "★ warte,warten,wartet");
+  await shot("opened");
+  await is("the entries are numbered", "[...document.querySelectorAll('.fam-heard .fam-no')].map(x=>x.textContent).join()", "1,2,3");
+  check("each with its day and the moment in the video", await d.ev("[...document.querySelectorAll('.fam-heard li')].every(l=>l.querySelector('.fam-day').textContent&&/ · \\d+:\\d\\d$/.test(l.querySelector('.fam-src').textContent))"));
+  check("number, form, sentence and day stand on one line", await d.ev("[...document.querySelectorAll('.fam-heard li')].every(l=>{const b=['.fam-no','b','.fam-ex > a','.fam-day'].map(s=>l.querySelector(s).getClientRects()[0].bottom);return Math.max(...b)-Math.min(...b)<5})"));
+  await is("the word is bold, without a color behind it", "[...document.querySelectorAll('.fam-ex mark, td.ex mark')].map(m=>getComputedStyle(m)).filter(c=>+c.fontWeight<700||c.backgroundColor!=='rgba(0, 0, 0, 0)').length", 0);
   await is("no link to words that aren't saved", ALSO, "");
   await open("ruft an");
   await is("anrufen", FORMS, "rufen an 1, ★ ruft an 3");
@@ -197,13 +203,14 @@ export default async function wordOpens(
   await is("mano", FORMS, "manos 2, ★ mano 1");
   await is("mano, plural", GRAM, "Plural: las manos");
 
-  for (const [lang, text] of [["de", "Plural: las manos|Gespeichert aus|Was du davon gehört hast"], ["es", "Plural: las manos|Guardada de|Lo que has oído"]]) {
+  for (const [lang, text] of [["de", "Plural: las manos|Gespeichert aus|Wo du es gehört hast · neueste zuerst"], ["es", "Plural: las manos|Guardada de|Dónde lo has oído · más reciente primero"]]) {
     await setSettings(pop, { nativeLang: lang });
     await is("in " + lang, `(${GRAM})+'|'+[...document.querySelectorAll('.fam h3')].map(h=>h.textContent).join('|')`, text);
   }
   await c.send("Emulation.setDeviceMetricsOverride", { width: 375, height: 800, deviceScaleFactor: 1, mobile: true }, d.sessionId);
   await sleep(300);
   check("phone: the open word fits the screen", await d.ev("(()=>{const r=document.querySelector('.fam > td > div').getBoundingClientRect();return r.left>=0&&r.right<=376})()"));
+  await d.ev("document.querySelector('tr.open').scrollIntoView()"); await shot("opened-phone");
   const after = await pop.ev("chrome.storage.local.get(null).then(x=>JSON.stringify(Object.entries(x).filter(([k])=>/^[stx]:/.test(k)).map(([k,{meanings,...v}])=>[k,v]).sort()))");
   check("saved words, viewings and subtitles are untouched", before === after);
 

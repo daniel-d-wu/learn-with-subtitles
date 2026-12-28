@@ -237,6 +237,11 @@
       for (const key of words) {
         const w = key.replace(/#[nl]$/, ''), l = list && list.find(w, { noun: /#n$/.test(key) ? true : /#l$/.test(key) ? false : undefined });
         let base = l && l.source === 'rank' ? l.base : null;
+        // "meint" is only a form of the verb meinen, though the list counts it for mein (my), which has the form "meinen" too.
+        if (base && lang === 'de' && lc(base) !== w) {
+          const raw = (await dict.probe(lang, w)) || [], is = raw.length && raw.every(u => u[1] === 'verb' && u[4]) ? raw.map(u => lc(u[4])) : null;
+          if (is && !is.includes(lc(base)) && is.some(b => (list.find(b) || {}).base === base) && !((await dict.probe(lang, lc(base))) || []).some(u => u[1] === 'verb' && !u[4])) base = is[0];
+        }
         if (!base) { const r = await dict.lookup(lang, w, '', 'base'); base = r.found ? r.uses[0].base || r.uses[0].word : null; }
         if (base && lc(base) !== w) out[key] = lc(base);
       }

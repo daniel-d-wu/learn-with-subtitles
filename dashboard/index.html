@@ -832,7 +832,10 @@
     const of = base => {
       const isVerb = own.noun !== true && (LombFamily.isVerbName(V.lang, base) || base === first && can.length > 0), want = new Set(isVerb ? LombFamily.stems(V.lang, base) : [base]);
       const ends = V.lang === 'de' ? [null, true, false] : [null];
-      const forms = D.list.filter(w => w.lang === V.lang && (ends.some(n => want.has(baseIn(V.lang, w.lower, n))) || isVerb && (verbMap.get(w.key) || []).some(b => want.has(b))));
+      // "sein" opened by itself is the verb, as in the dictionary.
+      const verb = isVerb || base === first && own.form === base && D.list.some(w => w.lang === V.lang && (verbMap.get(w.key) || []).includes(base));
+      const kind = w => LombFamily.sameKind(V.lang, base, verb, w, verbMap.get(V.lang + '|' + w));
+      const forms = D.list.filter(w => w.lang === V.lang && kind(w.lower) && (ends.some(n => want.has(baseIn(V.lang, w.lower, n))) || isVerb && (verbMap.get(w.key) || []).some(b => want.has(b))));
       const refs = [...new Set(forms.flatMap(w => w.refs))].sort((a, b) => String(b.at).localeCompare(String(a.at)));
       if (isVerb && canAsk()) {
         const need = [...new Set(refs.map(x => x.text))].slice(0, FAM_MARKS).filter(l => l.length <= 600 && !linePairs.has(lineKey(V.lang, l)) && !lineMarks.has(lineKey(V.lang, l)));
@@ -840,7 +843,7 @@
         if (ask.length) { asks(ask.map(l => 'v|' + lineKey(V.lang, l))); tell({ __lomb: 'marks', verbs: true, lang: V.lang, lines: ask.map(l => ({ t: l, c: goesOn(l) })) }); }
         if (need.length) return null;
       }
-      return LombFamily.collect({ lang: V.lang, base, noun: own.noun, refs, baseOf: (w, n) => baseIn(V.lang, w, n), marksOf: l => linePairs.get(lineKey(V.lang, l)) || (lineMarks.get(lineKey(V.lang, l)) || {}).p });
+      return LombFamily.collect({ lang: V.lang, base, noun: own.noun, refs, baseOf: (w, n) => kind(w) ? baseIn(V.lang, w, n) : null, marksOf: l => linePairs.get(lineKey(V.lang, l)) || (lineMarks.get(lineKey(V.lang, l)) || {}).p });
     };
     const base = V.open.base || first, mine = r.group && base === first ? r.group : savesOf(base), got = of(base), { save } = LombFamily.start(mine);
     if (!got) return null;

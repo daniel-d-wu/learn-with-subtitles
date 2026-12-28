@@ -1,0 +1,100 @@
+setzen:0#to set, to put, to place|(sich) to sit down|*to bet on, to count on (with auf)|(sich) to settle (dust)#
+lange:0#for a long time, in a long time#
+paar:1#pair|couple (two people)#
+art:0#kind, type, sort|+way, manner|species|nature, character#
+fahren:0#to go by vehicle, to ride|+to drive (a vehicle)|to run, to travel (a vehicle)|to leave, to depart#
+suchen:0#to look for, to search for#to strive to (formal)
+name:0#name#
+zurück:1#stand back!, get back!#
+arbeit:0#work, job, employment|task, assignment|effort|+piece of work#
+frage:0#question|issue, matter|doubt#
+lesen:0#to read|(sich) to read (as in “it reads well”)#to harvest grapes, to give a university lecture, to celebrate Mass
+laufen:0#to run, to jog|to walk|to be running, to be in progress, to be on|to flow, to leak#to release a prisoner (laufen lassen)
+person:0#person, individual#dated insult, legal entity, grammatical person, dramatic character
+zusammen:1#together, in the same place|dating, in a relationship#
+ziehen:0#to pull, to drag, to pull out|+to move (to a new home)|to draw (a conclusion)|+to draw (a line)#to take a puff
+stunde:0#hour|class, lesson#moment (dated)
+erhalten:0#to get, to receive|+to preserve, to maintain#to support someone financially
+versuchen:0#to try, to attempt|to try, to taste|to tempt#
+möglich:0#possible, potential|all kinds of (with alle or alles)#truth value in logic
+echt:0#real, genuine, authentic|+sincere|+typical#proper in mathematics
+schaffen:0#+to manage, to succeed, to finish|to create, to produce|*to wear someone out#to work (regional)
+platz:0#space, room|+place, spot, seat|square, plaza|*rank, position#circular plaza
+darauf:0#on it, on top of it|after that, afterward|*for it (as in waiting for it)#
+zwar:0#admittedly, it's true that|namely, specifically (und zwar)|and I mean it (in a demand)#
+wort:0#word|remark, statement|turn to speak|*promise (giving your word)#formal string of symbols
+bestehen:0#to exist|to consist of (with aus)|to pass (a test)|*to insist on (with auf)#
+geschichte:0#story, tale|history|+matter, affair#
+glauben:0#+to think, to suppose|to believe, to trust|to believe in (with an)#
+gelten:0#to apply, to be valid, to be in effect|+to be considered (with als)|to be worth|*to be meant for#
+allerdings:0#however, but|indeed, absolutely#
+grund:0#reason, cause, motive|ground, land|bottom (of a lake or container)#
+thema:0#topic, subject, theme#musical theme
+monat:0#month#lunar month
+herr:0#Mr., sir|man, gentleman|master, lord|+the Lord (God)#
+familie:0#family#taxonomic family
+allein:1#alone, on one's own|only, solely#but (literary)
+essen:0#to eat, to have a meal#
+essen:1#food, meal|eating#
+folgen:0#to follow, to come next|to follow along, to understand|to result from (with aus)|+to obey#
+verschieden:0#different|various, several#deceased (dated)
+bestimmt:0#certain, specific, particular|firm, determined|+intended for#definite in grammar
+darüber:0#about it, about that|above it, over it|*more than that#meanwhile (uncommon)
+liebe:0#love, affection|love affair, relationship|+care (as in “made with love”)#
+sache:0#thing, object|matter, issue, case|+cause#property in law
+hand:0#hand#handwriting (dated)
+neben:0#next to, beside|in addition to, besides|compared with#
+schule:0#school|+classes, lessons|+school of thought#school of fish, pod of whales
+tragen:0#to carry|+to wear|to bear, to take responsibility for|to cover (costs)#
+schwer:0#+hard, difficult|heavy, hard to digest|serious, severe#full-bodied wine
+fallen:0#to fall, to drop|to collapse, to be overthrown|to die in battle|*to fall on (a date)#
+unternehmen:0#company, business|undertaking, project#military operation
+direkt:0#direct, straight|frank, straightforward|+immediate#
+direkt:1#directly, straight|+right away|really, downright#
+besonders:0#especially, particularly|very, exceptionally#separately (formal)
+leicht:0#easy|light, lightweight|+slight, mild|light, low-calorie#
+leicht:1#slightly, a little|easily#really or perhaps in regional questions
+hin:1#gone|broken, dead|exhausted, worn out#
+einzig:0#only, sole|unique, one of a kind#
+ding:0#thing, object|+matter, issue#disrespectful term for a young person, Germanic assembly
+ort:0#place, spot, location|town, village|people of a town#geometric locus, weapon tip, historic Swiss canton
+beginnen:0#to begin, to start#
+morgen:0#morning#historic land measure, east (poetic)
+morgen:1#tomorrow|the future#
+sonst:0#otherwise, if not|usually, normally|else, besides#
+gewinnen:0#to win|to gain, to obtain|to win over, to persuade#
+erreichen:0#to reach, to get to|to contact, to get through to|+to achieve, to accomplish#
+frei:0#free, unrestricted|clear, unblocked|*available, vacant, off work|+free of charge#
+buch:0#book|books (financial records)#
+lernen:0#to learn|to study|to train for a job#
+bzw.:0#or|or rather, more precisely|respectively#
+weniger:0#less|minus#
+eben:1#just, simply (that's how it is)|just now, a moment ago|quickly, real quick|+exactly, precisely#
+schlecht:0#bad, poor, unskilled|unwell, sick|*spoiled (food)#
+schlecht:1#badly, poorly|with difficulty, hardly#
+kaufen:0#to buy, to purchase|+to bribe#to put pressure on someone
+auge:0#eye|eye, bud (on a potato)|dot (on dice)|+eye of a storm#
+je:0#ever|each, per|the (as in “the more … the better”)#
+glaube:0#belief, faith|religion, creed#
+scheinen:0#to seem, to appear|to shine, to gleam#
+nacht:0#night, darkness#
+schauen:0#to look, to watch|+to check, to see if|+to look after|+to look (facial expression)#
+reden:0#to talk, to speak, to say|to reveal a secret, to spill the beans#
+nutzen:1#to use, to take advantage of|to help, to be useful#
+deutlich:0#clear, distinct, easy to understand|considerable, significant#
+junge:0#boy, young man#jack in cards, apprentice (dated)
+schwarz:0#black|illegal, under the table|*pessimistic (schwarz sehen)#
+schwarz:1#black|+player with the black pieces#sable in heraldry
+straße:0#street, road, roadway|the streets, public space|+strait (waterway)#
+legen:0#to lay, to put down, to place|(sich) to lie down|+to lay eggs|*(sich) to die down, to subside#to castrate
+punkt:0#point, issue|dot, period|+point (score)|*spot, location#
+film:0#movie, film|photographic film|thin layer, coating|+cinema, film industry#
+aktuell:0#current, recent, up-to-date|live (broadcast)#
+halt:2#+stop, halt|grip, foothold|support, stability#
+daher:0#therefore, that's why|from there|along (with movement)#
+kaum:0#barely, hardly, scarcely|almost no, hardly any|+no sooner … than#
+grün:0#green|unripe|inexperienced|*environmentally friendly#
+daran:0#on it, at it|*about it, of it (with denken)|*due to that (with liegen)#
+sterben:0#to die#
+fest:0#firm, hard, solid|fixed, secure, stable|steadfast, determined|*permanent, regular#
+handeln:0#to act, to take action|+(sich) to be about|to trade, to deal|to bargain, to haggle#

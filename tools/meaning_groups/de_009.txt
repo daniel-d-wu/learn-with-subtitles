@@ -1,0 +1,100 @@
+frisch:0#fresh|recent, new|+cool, brisk|+clean#
+frisch:1#freshly, newly, just#
+auswahl:0#choice, selection|range, assortment|+selected team#
+kaffee:0#coffee|+coffee beans#afternoon coffee and cake (regional), coffee plant
+derzeit:0#currently, right now#back then (dated)
+grundlage:0#basis, foundation, groundwork|+base ingredient#heavy meal before drinking
+leiten:0#to lead, to manage|+to guide, to direct|to conduct, to channel#
+konzept:0#plan, outline, draft|concept, idea#
+institut:0#institute, research center|department (university)#legal institution
+sparen:0#to save up, to set aside|to save, to conserve|(sich) to spare oneself, to skip#
+sonne:1#sun|sunshine, sunlight#chimney sweep's tool
+vorteil:0#advantage, benefit, perk|profit, gain#advantage in tennis or team sports
+leid:1#suffering, grief, sorrow|harm, injury, wrong#
+himmel:0#sky|heaven|canopy (over a bed)#cosmos
+einrichtung:0#facility, institution|setup, installation, establishment|furniture, furnishings#
+fremd:0#unfamiliar, strange|foreign|+someone else's#
+schwach:0#weak, faint|+poor, unimpressive|+dilute#weak grammatical forms
+sicht:0#view, visibility|+perspective, point of view|+term (auf lange Sicht)#database view
+beenden:0#to finish, to end, to stop|to quit, to exit (a program)#
+schutz:0#protection, shelter|guard, shield#
+drücken:0#to press, to push, to squeeze|+to hug|+(sich) to get out of, to dodge|+to drive down (prices)#
+urlaub:0#vacation, time off#
+derjenige:0#the one, the person who#
+bier:0#beer|business (nicht mein Bier)#
+meister:0#champion|master craftsman|expert, master#owner of a serf
+lust:0#desire, urge, inclination|pleasure, enjoyment|+lust, sexual desire#
+rat:0#advice|council|council member#civil service title
+präsentieren:0#to present, to show, to showcase|(sich) to introduce oneself#to present arms
+erstmal:0#first, first of all|for now, for the time being|+once, as soon as#
+immerhin:0#at least, if nothing else|after all|+still, nevertheless|as many as, no less than#
+solange:1#as long as, while|provided that#
+wand:0#wall, partition|cliff face, sheer face#wall of storm clouds
+stern:0#star (in the sky)|star shape, star symbol|+asterisk#
+ankommen:0#to arrive|to depend on, to matter (with auf)|*to go over, to be received|+to stand a chance against (gegen)#
+bund:0#+federal government|alliance, federation, league|*waistband|covenant, bond#guitar fret
+information:0#information, details|information desk#
+grundsätzlich:1#generally, as a rule, in principle|categorically, without exception#
+warm:0#warm|+warmhearted, affectionate|including heating and other fees (rent)#dated derogatory term for gay
+fassen:0#to grab, to catch, to capture|+to grasp, to comprehend|*to hold, to fit (capacity)|*to make (a decision)#to encase, to overcome emotionally, to regain composure
+geist:0#ghost, spirit|+mind, intellect|spirit, essence|Holy Spirit#distilled liquor
+fördern:0#to support, to encourage, to promote|to fund, to subsidize|to extract, to mine#
+alternative:0#alternative, option, choice#alternative political group, unconventional woman, logical disjunction
+bewusst:0#aware, conscious|deliberate, intentional#previously mentioned
+staatlich:0#government, public, state-run#
+kontrolle:0#control, command|check, inspection#
+außerhalb:0#outside of, beyond#
+außerhalb:1#outside, beyond|out of town#
+negativ:0#negative, unfavorable|dismissive, pessimistic|below zero|+negative (test result)#
+schweizer:0#Swiss man, Swiss person#Swiss Guard, sacristan, dairy worker
+werbung:0#advertising, promotion|ad, commercial|recruitment#courtship
+konkret:0#specific, definite|concrete, tangible#
+konkret:1#specifically, in concrete terms|in practice#
+mark:1#marrow|pith, pulp|puree, paste#
+netz:0#network, grid|*internet|net, web, mesh|signal, cell service#
+verbessern:0#to improve, to make better|(sich) to get better|to correct#
+auftrag:0#assignment, job, mission|order, instructions|order, contract (business)#unpaid legal mandate
+feststellen:0#to find out, to determine|to notice, to realize|to state, to declare|+to lock in place#
+spitze:0#tip, point|peak, summit|top, lead|+lace (fabric)#
+krank:0#sick, ill|disturbed, twisted|crazy, incredible#wounded by a hunter
+trainer:0#coach, trainer|animal trainer#tracksuit in Austria and Switzerland
+vorstellung:0#idea, mental picture|*expectation, preference|introduction, presentation|*show, performance#
+nazi:0#Nazi, neo-Nazi|authoritarian or far-right person (insult)#
+fein:0#fine, thin, delicate|excellent, high-quality|refined, fancy|+sensitive, perceptive#
+garten:0#garden, yard|orchard#potted trees outside an inn, military training area
+naja:0#well, let's see|if you say so#
+abschluss:0#end, completion|graduation|+degree, diploma|*closing (a deal)#seal, isolation, closing the books
+prüfen:0#to check, to examine, to verify|to test, to give an exam|to put to the test#
+aufgenommen:0#recorded|+admitted, welcomed|absorbed, incorporated|+picked up#
+ei:0#oh, hey|there there (soothing someone)#
+ei:1#egg|egg-shaped object|balls, testicles (Eier)#oval sports ball
+betragen:0#to amount to, to total, to be#dated reflexive use meaning to behave
+betragen:1#behavior, conduct#Austrian school conduct grade
+fällen:0#to cut down (a tree)|to make (a decision), to deliver (a verdict)#chemical precipitation
+spannend:0#exciting, suspenseful, gripping|interesting, intriguing#
+vergangen:0#past, bygone|last, previous#
+menschlich:0#human|humane, kind#
+kümmern:0#(sich) to take care of, to look after|to concern, to bother#to languish
+greifen:0#to grab, to grip, to seize|to reach for|+to take effect, to work|*to resort to (with zu)#
+regen:0#to move slightly|(sich) to stir, to move|(sich) to get busy|+(sich) to arise, to emerge#
+komisch:0#weird, strange, odd|funny, amusing|comedic#
+erzielen:0#to achieve, to obtain|to score (a goal or points)#
+draußen:0#outside, outdoors, out there|+out (released or eliminated)#
+jugend:0#youth, early years|young people#
+möglichst:0#as much as possible, as … as possible|preferably, if possible#
+tausend:0#thousand|thousands, a great many#
+feld:0#field, farmland|playing field|*field, area of study|*field, box (on a form)#battlefield, square on a game board
+lokal:1#restaurant, bar, pub|meeting place, venue#
+spur:0#trace, track, trail|clue, lead|+lane (traffic)|hint, tiny amount#
+maschine:0#machine|engine|airplane|+motorcycle#
+gelb:0#yellow#German party affiliation
+gelb:1#yellow|egg yolk|+yellow traffic light|+yellow card (sports)#
+landkreis:0#district, county#
+basis:0#basis, foundation|base (of operations)|grassroots members#column base, vector space basis
+reaktion:0#reaction, response|+chemical reaction#reactionary political forces
+kurs:0#course, class|course, direction|exchange rate, market price#
+büro:0#office|agency, bureau|office staff#
+real:0#real, actual|realistic#practical as opposed to theoretical (dated)
+stets:0#always, constantly, every time#
+begleiten:0#to accompany, to escort|+to play along with (music)|+to occur alongside#
+vorschlag:0#suggestion, proposal#grace note, muzzleloader wad

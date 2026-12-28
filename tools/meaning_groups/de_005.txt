@@ -1,0 +1,100 @@
+stelle:0#place, spot, location|+job, position|passage, part (of a book or movie)|+office, authority#
+bilden:0#to form, to create|+to make up, to constitute|to educate, to train|(sich) to educate oneself#to set aside reserves in accounting
+werk:0#work, creation, achievement|factory, plant|+mechanism (inside a machine)#
+raum:0#room|space, capacity|+area, region|+outer space#
+raum:1#wide open (sea)#wind from behind at an angle
+erinnern:0#(sich) to remember, to recall|to remind#to commemorate (without sich)
+schlagen:0#to hit, to strike, to punch|to beat, to defeat|to beat, to pound (heart)|+to whip (cream)#
+ziemlich:0#pretty, quite, fairly#decently (dated)
+form:0#shape, form|way, format|+mold, baking pan|*physical condition (in Form)#
+wirken:0#to seem, to look|to work, to have an effect|+to work as, to be active as#to knit fabric
+häufig:0#frequent, common#
+häufig:1#often, frequently#together, all at once (archaic)
+wohnen:0#to live, to reside|to stay (temporarily)#
+text:0#text, passage|lyrics, lines#
+gefühl:0#feeling, emotion, sensation|instinct, sense, hunch#
+hart:0#hard, solid|+tough, difficult|harsh, severe|cold, cruel#
+hart:1#hard, forcefully|harshly, sharply|close to (hart an)#
+wohnung:0#apartment, home#
+raus:0#out, outside#
+band:0#ribbon, tape, band|ligament|+conveyor belt|*bond, tie#
+band:1#volume (of a book series)#
+lage:0#situation, circumstances|location, position|layer|*ability (in der Lage sein means “to be able to”)#
+bruder:0#brother|+friar, religious brother|+ally, comrade#
+blick:0#look, glance|view, sight|+perspective|+expression in someone's eyes#
+job:0#job, work, position|task, assignment#
+grenze:0#border, boundary|limit#
+unterstützen:0#to help, to support|to back, to endorse|+to hold up, to prop up|+to be compatible with#
+englisch:0#English|rare (steak)#British (imprecise usage)
+zug:0#train|*turn, move (in a game)|pull, tug|+draft (of air)#military platoon, characteristic line
+beitrag:0#contribution|article, post, report|fee, dues#
+dadurch:0#as a result, therefore|+by doing that, that way|through it#
+wann:0#when|sometime#
+gemeinde:0#municipality, town|+community|parish, congregation#
+gründen:0#to found, to establish|(sich) to form, to be founded|to be based on#to lay a building's foundation
+einsatz:0#use, deployment|+mission, operation|+effort, commitment|*stake, bet#insert or inlay, musical entrance
+teilen:0#to share|to divide, to split#
+übernehmen:0#to take over, to take on|+to adopt, to copy|*to cover (costs)|(sich) to take on too much#
+aufgabe:0#task, duty, assignment|exercise, problem|+giving up, abandonment|+checking in baggage#statutory responsibility
+firma:0#company, business, firm#registered business name, extended family
+innerhalb:0#within, inside#
+innerhalb:1#within, inside#
+rolle:0#+role, part|+function, importance|roll, reel, spool|roller, small wheel#
+macht:0#power, authority, strength|+powerful country or group#
+früh:1#early|in the morning (morgen früh)#
+verlassen:0#to leave, to abandon|to break up with|+(sich) to rely on (auf)|to pass away (uns verlassen)#
+verlassen:1#abandoned, deserted|lonely, alone#
+irgendwie:0#somehow|for some reason|*kind of, sort of#
+lieben:0#to love|(sich) to love each other#to make love (poetic)
+kreis:0#circle|+group, social circle|district|range, scope#
+mitarbeiter:0#employee, staff member|collaborator, coworker|assistant#
+sprache:0#language|speech, way of speaking#
+ach:0#oh!, ah!|oh, come on!#alas (literary)
+außer:0#except, apart from|outside of, out of|beside oneself (außer sich)#
+außer:1#except that|+unless#
+na:0#well, so|+hey!, how's it going?|huh?, hmm#regional question marker
+reich:0#rich, wealthy|rich in, abundant|+lavish, splendid#
+reich:1#empire, kingdom|realm, world#historic German state, biological kingdom
+verlieren:0#to lose|to shed (hair or leaves)|(sich) to fade away|*(sich) to get lost in something#
+funktionieren:0#to work, to function, to work out#
+fordern:0#to demand, to call for|to require|+to challenge|*to claim (lives)#
+gesetz:0#law, rule|law of nature#
+erfahren:0#to find out, to learn|to experience, to go through#
+tier:0#animal|beast (a person)#female red deer in hunting
+ebenso:0#just as much, equally|likewise, in the same way#
+wobei:0#while doing so, in the process|with what?, about what?|although, then again#
+aktiv:0#active, involved|+in operation#active in grammar, radioactive
+aktiv:1#active voice#active verb
+langsam:1#slowly, gradually|by now, at this point#
+tochter:0#daughter|subsidiary company#
+lösung:0#solution, answer|solution (liquid mixture)|cancellation, termination#
+wählen:0#to choose, to select|to vote, to elect|to dial#
+mittel:0#means, method, tool|medicine, remedy|+funds, resources|+average#
+mittel:1#average, so-so|+middle, medium#mid vowel
+zählen:0#to count, to tally|+to be among (with zu), to count as|*to matter, to count|*to count on (with auf)#
+kraft:0#strength, power, force|+worker, employee|forces, troops#
+menge:0#amount, quantity|a lot, plenty|crowd#mathematical set
+gedanke:0#thought, idea, concept|plan, intention#
+berichten:0#to report, to tell, to describe#
+verloren:0#lost, missing|+lost (a game)|doomed, hopeless#
+erscheinen:0#to appear, to show up|to seem|to come out, to be published#
+vorstellen:0#(sich) to imagine, to picture|to introduce, to present|(sich) to introduce oneself|*to set ahead (a clock)#
+tot:0#dead, lifeless|dead, out of order#bad or embarrassing (youth slang)
+laden:0#to load|+to charge (a battery)|+to download|+to invite, to summon#
+laden:1#store, shop|place, bar, restaurant|business, organization|+window shutter#
+mitte:0#middle, center|+halfway point|+political center#
+scheiße:0#shit, crap|garbage, nonsense|+trouble, mess|nothing, jack shit#
+scheiße:1#shitty, awful, terrible#
+selten:0#rare, uncommon, scarce|unusual, odd#
+selten:1#rarely, seldom|unusually, extremely#
+gesicht:0#face|look, expression|appearance, outward image#
+rufen:0#to call out, to shout|to call for, to summon|+to call by a name#
+datum:0#date|data, information (Daten)#
+weise:0#way, manner, method|tune, melody#grammatical mood
+angebot:0#offer, proposal|deal, special offer|quote, estimate|+selection, supply#
+enthalten:0#to contain, to include|(sich) to abstain, to refrain#
+per:0#by, via, by means of#by a deadline in business, per item (dated)
+schritt:0#step, footstep|*step, stage (in a process)|crotch#horse's walking gait, pace as a unit of length
+klingen:0#to sound, to sound like|to ring, to clink#
+karte:0#card, playing card, postcard|map|+ticket|*menu#
+bezahlen:0#to pay, to pay for, to settle a bill#

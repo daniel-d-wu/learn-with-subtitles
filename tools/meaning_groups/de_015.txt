@@ -1,0 +1,100 @@
+begegnen:0#to meet, to run into, to encounter|to face, to respond to, to counter|*to treat (someone a certain way)#
+box:0#box, container|speaker|stall, compartment|+pit (auto racing)#
+rose:0#rose#heraldic rose, skin infection, church window, watering can nozzle, bare patch on a bird
+absicht:0#intention, intent, purpose#specific criminal intent
+mitteilen:0#to tell, to inform, to announce|to share, to communicate|*(sich) to express oneself#
+stoppen:0#to stop, to halt|to time (with a stopwatch)#
+note:0#grade, score|musical note|*hint, distinctive touch#diplomatic note, banknote
+geprägt:0#shaped, characterized, influenced|stamped, embossed, coined#
+story:0#story, plot|+news story, report|tall tale|*story (social media)#
+gehalt:1#salary, pay#pension, annuity
+beachten:0#to notice, to pay attention to|to follow, to heed#
+bezeichnen:0#to call, to describe as|to denote, to mean|+to mark, to label|(sich) to identify as#
+schnitt:0#cut, incision|*average|+cut, style (of clothing)|*editing (film or video)#mathematical intersection, architectural section, sewing pattern
+reduziert:0#reduced, shortened|*discounted, on sale#normalization, thickening by cooking
+bezeichnung:0#name, term, label|symbol, representation#
+korrekt:0#correct, accurate|proper, decent, fair|+cool, nice#
+einst:0#once, long ago, formerly#one day in the future
+womit:0#with what, how|with which, by which#
+müde:0#tired, sleepy, worn out|tired of, sick of#
+vorbild:0#role model, example|+model, template#
+schulden:0#debt, debts#faults
+schulden:1#to owe|to be due to#
+gefängnis:0#prison, jail|prison sentence#
+klicken:0#to click (a link or button)|to make a clicking sound#hacker slang for buying or reserving
+eingeführt:0#introduced, established|imported|+inserted#
+ausgeben:0#to spend|to hand out, to issue|+(sich) to pose as, to pretend to be|+to treat someone, to buy a round#
+umfasst:0#included, covered|surrounded, enclosed#changing one's grip
+hochzeit:0#wedding|+heyday, peak#Doppelkopf hand, vehicle assembly, duplicated word
+schenken:0#to give as a gift|+to give (time or attention)|to spare someone|+(sich) to skip, to save oneself the trouble#to pour a drink
+oma:0#grandma, granny|elderly woman#
+lehnen:0#to lean, to prop against#
+paket:0#package, parcel|bundle, package deal#network packet
+format:0#format, size|stature, caliber#
+zelle:0#cell (living unit)|cell (small room)|+cell (organized group)#airframe, vehicle body
+räumen:0#to clear, to remove|to evacuate, to vacate|+to move, to put away#
+brot:0#bread, loaf of bread|slice of bread, sandwich|*livelihood#
+trainieren:0#to train, to practice, to work out|to coach, to train someone#
+verfolgen:0#to follow, to chase|to persecute|+to pursue (a goal)|+to watch, to keep track of#
+rand:0#edge, rim, brink|margin|+rand (South African currency)#skin on a liquid
+entwurf:0#draft, proposal|design, sketch, model#
+professionell:0#professional, skilled|paid, professional#
+weh:2#sorrow, misery|pain#
+kombination:0#combination, mix|outfit|+sequence of moves|+deduction#
+hinterlassen:0#to leave, to leave behind|to leave as an inheritance|*to make (an impression)#
+begrenzt:0#limited, restricted, narrow#
+angesichts:0#given, in light of, in the face of|at the sight of#
+ohnehin:0#anyway, in any case|already, as it is#
+profitieren:0#to benefit, to profit#
+anziehen:0#to put on (clothes), to dress|+to attract, to draw in|+to tighten|*to rise, to pick up (speed)#
+haltung:0#attitude, stance|posture|+composure|*keeping, care (of animals)#military attention
+messer:1#meter, gauge|surveyor, person who measures#
+tauchen:0#to dive, to go underwater|to dip, to immerse#
+verbesserung:0#improvement|correction#
+schwerpunkt:0#focus, emphasis, main point|center of gravity#
+entschuldigen:0#to excuse, to forgive|(sich) to apologize|to explain an absence|+(sich) to excuse oneself#
+enorm:0#enormous, huge, tremendous#
+hervorragend:0#excellent, outstanding, distinguished#
+löschen:0#to delete, to erase|to put out (a fire)|to quench (thirst)|+to turn off (a light)#slaking lime, adding liquid, unloading cargo
+gespannt:0#curious, eager to find out|tense, strained|*taut, stretched tight#tense vowel
+versicherung:0#insurance, insurance policy|insurance company|assurance, promise#
+arbeitsplatz:0#job, position|workplace, workstation#
+geheimnis:0#secret|mystery#
+sorge:0#worry, concern|care, responsibility#
+empfangen:0#to receive, to pick up (a signal)|to welcome, to greet|to conceive (a child)#
+zukünftig:0#future, upcoming, prospective#
+still:0#quiet, silent|+still, motionless|still, noncarbonated|+private, secret#
+sitzung:0#meeting, session|+court hearing|+appointment, sitting#
+status:0#status, current state|standing, rank|status update#
+silber:0#silver (metal)|+silver medal|+silver (color)|+silverware#heraldic argent
+wundern:0#(sich) to be surprised, to wonder|to surprise, to puzzle#
+übergeben:0#to hand over, to pass on|(sich) to throw up, to vomit#to cover, to strike
+stehlen:0#to steal|(sich) to sneak away#
+behaupten:0#to claim, to assert|(sich) to hold one's own|+to defend, to hold on to#
+achtung:0#attention, caution, watch out!|respect, esteem#
+lehren:0#to teach, to instruct#regional to learn
+anbieter:0#provider, supplier, vendor#
+steigern:0#to increase, to raise, to boost|to improve|+(sich) to work oneself up#grammatical comparison, auction bidding
+wahrnehmen:0#to notice, to perceive|to keep an appointment|to take advantage of (an opportunity)|+to look after, to carry out (duties)#
+dünn:0#thin, slim, slender|weak, watery|flimsy, insufficient|+faint (sound)#
+veröffentlichung:0#release, publication|published work#
+gelände:0#terrain, land|grounds, site, campus#
+stabil:0#stable, steady, sturdy|awesome, cool#
+überlassen:0#to hand over, to entrust|to leave up to someone|+to leave some for someone#
+wahren:0#to preserve, to maintain, to protect#
+rezept:0#recipe|prescription|formula, solution#
+interessieren:0#to interest|(sich) to be interested in#
+wiederholen:0#to repeat, to do again|to review, to recap|+(sich) to happen again|+to get back, to bring back#
+versichern:0#+to assure, to promise|to insure, to take out insurance|+(sich) to make sure#
+freundschaft:0#friendship#relatives, group of friends
+mist:0#crap, nonsense|manure#Austrian garbage
+tabelle:0#table, chart|standings (sports)#database table
+führer:0#leader|tour guide|guidebook|+driver, operator#
+bergen:0#to recover, to rescue, to salvage|to contain, to hold, to conceal#to take in a sail
+erheben:0#to raise, to lift, to bring up|+(sich) to rise, to stand up|to charge, to levy|to collect (data)#
+zustimmung:0#agreement, approval, consent#
+partie:0#game, match|part, area|+role (in a performance)|+potential spouse, match#
+milch:0#milk|milky liquid, sap#fish milt
+einnehmen:0#to take up, to occupy, to assume|to take (medicine), to have (a meal)|*to take in, to earn|to capture, to conquer#to win someone over
+strafe:0#punishment, penalty|fine#
+via:0#via, by way of|by, by means of#

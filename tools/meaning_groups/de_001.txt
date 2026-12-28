@@ -1,0 +1,100 @@
+sein:0#to be|used to form the past tense#
+sein:1#his|its#roughly (before a number)
+und:0#and#
+in:0#in, inside, within|+into|in, during, by (a certain time)#
+ein:0#one|the same#
+ich:1#self, ego#
+zu:0#to, toward|+at (an event)|+for (a purpose)|about, regarding#along with
+zu:1#to|in a group of#
+zu:2#too, excessively|toward#very (slang)
+zu:3#closed, shut|fastened, buttoned up#
+haben:0#to have, to own, to hold|used to form the past tense|*to have to (with zu)#
+von:0#from|of, belonging to|by|+about#
+werden:0#+to become, to get|will, going to|would|to be (as in “to be seen”)#
+mit:0#with|by, using#
+mit:1#along, with it|also, too|among#
+es:0#it|they|he|she#
+auf:0#on, onto|+to (a place)|*for (as in waiting for)|*in (a language)#
+auf:2#up, awake|+upward|gone, all eaten#
+auf:3#come on!, go ahead!#
+an:0#on, at, against|by, near, next to|+to (a person)|on, at, in (a time period)#
+für:0#for|because of#
+sie:0#she, her|+they, them|it#he (strict grammatical agreement)
+er:0#he|it#she (strict grammatical agreement), old form of address
+sich:0#himself, herself, itself|themselves, oneself|each other#
+auch:0#also, too, as well|+even|really, indeed|asks for reassurance#
+können:0#to be able to, to know how to|+to be possible#
+bei:0#at, with (someone)|near, by|at, for (an employer)|+during, while#
+als:0#when, while|than|+as (in a role)#as after an equal comparison
+ihr:1#her|+their|its#
+dieser:0#this, this one|that, that one#
+so:0#so, that much|like this, that way|as (in a comparison)|+about, roughly#
+so:2#like (introducing a quote)|in general (in a question)#
+dass:0#that|so that#
+wie:1#like, as|+such as|*how#than (regional)
+aber:1#really, quite|however, still#again (obsolete)
+aus:0#out|+off|+over, finished#ago (Austria)
+aus:1#off|over, finished#sold out (Austria)
+aus:2#from, out of|made of|*out of (a motive)#
+aus:3#end, cancellation|out of bounds|elimination from play#
+nach:0#after, past, behind|to, toward|+according to|*for (as in looking for)#
+noch:0#still, yet|another, more, else|eventually, sometime#
+all:0#all|every (at intervals)#
+nur:0#only, just|ever, at all|but, though#
+wenn:0#if|when, whenever#
+gut:0#good, useful|fortunate, lucky#German school grade of 2
+gut:1#well|a little over|easily, quite possibly#
+gut:3#property, possession|commodity, product|estate, large farm#ship's rigging
+was:0#what|+something, anything|which, that#
+was:2#a little, somewhat|why, what for#
+um:0#at (a time)|around|about, concerning|*by (an amount)#
+um:3#around, about|turned over, reversed|*up (time is up)#
+müssen:0#to have to, to need to|+must (a strong conclusion)|to need to use the bathroom#
+über:0#about, concerning|over, above, across|+more than|via, through#
+machen:0#to do, to carry out|to make, to create, to prepare|+to make (someone feel a certain way)|*to add up to#
+da:0#there|+here|then, at that moment|with that, about that#
+da:1#because, since, as#when (dated)
+geben:0#to give, to hand, to pass|to exist (es gibt means “there is”)|*to put (into something)#
+dann:0#then, after that|in that case#
+schon:0#already, yet|before, previously|*surely (for reassurance)|*admittedly (before a contrast)#
+gehen:0#to go, to walk, to leave|+to work, to be possible|*to be doing (as in “How are you?”)|*to be about (es geht um)#
+jahr:0#year#
+ja:0#of course, as you know|definitely, at all costs|had better (in a warning)#
+mehr:1#more|anymore (after a negative)#
+mehr:2#increase, extra amount#majority of votes (Swiss usage)
+sollen:0#to be supposed to, to be expected to|should, ought to|to be meant to|+to be said to#
+kommen:0#to come, to arrive|to get there, to make it|+to happen, to arise|+to have an orgasm#
+wollen:1#to want, to wish for|+to intend to|to claim to#
+vor:0#before|in front of, ahead of|ago|+because of, out of (an emotion)#
+mal:0#just (softens a request)|+once, sometime|times (multiplication)|well, by the way#
+mal:1#time, occasion|+mark, sign#Malachi (abbreviation)
+durch:0#through, throughout|by, by means of|+because of#
+durch:1#through, throughout|+done, finished|past (the hour)#frazzled, soaked, cooked through (adjective uses)
+hier:0#here, in this case|right there#
+bis:0#until|to (in a range)#
+bis:1#until, through|by (a deadline)|to, as far as|*up to (an amount)#
+sehen:0#to see, to watch|*to understand|*to view, to regard#
+doch:2#after all|yet, nevertheless|really, just|why don't you, why don't we#
+jetzt:0#now, right now|+nowadays|then, in that case#
+sagen:0#to say, to tell|+(sich) to tell oneself, to think#to tell on someone (childish)
+immer:0#always, constantly, every time|*increasingly (with a comparison)|*ever (as in “whoever”)#
+neu:0#new, recent, latest|+unfamiliar#
+ganz:0#whole, entire, all|intact, unbroken#
+ganz:1#completely, entirely|quite, fairly|very#
+wieder:0#again|back#on the other hand
+groß:0#big, large|tall|great, important|+grown up#
+finden:0#to find, to discover|to think, to consider|to find one's way#
+sehr:0#very, a lot, very much#
+unter:0#under, below|among, between|+less than#
+lassen:0#to let, to allow|to have something done, to make someone do something|+to leave alone, to leave as is|*(sich) to be possible (can be done)#
+wissen:0#to know, to be aware of|to remember (with noch)#to be assured of
+stehen:0#to stand, to be located|to be written, to read (on a sign)|*to suit, to look good on|*to be into (with auf)#
+deutsch:0#German#
+zeit:0#time, time of day|period, era#
+gegen:0#against|toward|+around, about (a time)#
+einfach:0#easy, straightforward|simple, plain, ordinary|single|one-way#
+einfach:1#just, simply|easily#
+leben:0#to live, to be alive, to reside#
+leben:1#life, living things#
+also:1#so, therefore|that is, in other words#in this way (dated)
+also:2#so, well|all right, okay|anyway (resuming a thought)#

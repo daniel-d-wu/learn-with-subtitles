@@ -251,8 +251,24 @@
       }
       return out;
     }
-    return { line, bases, verbs, patterns, preps };
+    // Sound labels ("[lacht laut]", core/heard.js) are left out before anything is looked for, so that they neither get a mark nor stand
+    // between the pieces of a verb. Then every word gets the number back that it has in the whole line.
+    const without = find => async (lang, text, ...more) => {
+      const all = g.LombHeard.tokens(text), said = [...all.keys()].filter(i => !all[i].sound);
+      if (said.length === all.length) return find(x => x, lang, text, ...more);
+      const plain = g.LombHeard.unlabeled(text);
+      return find(i => said[i], lang, g.LombHeard.words(plain).length === said.length ? plain : '', ...more);
+    };
+    return {
+      bases, verbs,
+      line: without(async (no, ...args) => {
+        const m = await line(...args), at = list => list.map(no), pairs = m.p.map(p => ({ base: p.base, at: at(p.at) }));
+        return Object.assign({ g: m.g.map(([i, x]) => [no(i), x]), v: m.v.map(at), p: pairs }, m.k ? { k: Object.fromEntries(Object.entries(m.k).map(([c, l]) => [c, at(l)])) } : {});
+      }),
+      patterns: without(async (no, ...args) => (await patterns(...args)).map(([kind, name, l]) => [kind, name, l.map(no)])),
+      preps: without(async (no, ...args) => (await preps(...args)).map(p => Object.assign({}, p, { at: p.at.map(no), i: no(p.i) }))),
+    };
   }
   // The patterns of a whole video, kept as p:<video, language, kind of its track> (background.js). PATTERNS: raise it when the rules change.
-  g.LombMarks = { create, PATTERNS: 7 };
+  g.LombMarks = { create, PATTERNS: 8 };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

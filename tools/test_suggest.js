@@ -142,5 +142,11 @@ check('known: other language', !L.isKnownForHunt('brücke', 'es'), null);
 L.setKnown(null);
 check('known: cleared', !L.isKnownForHunt('brücke', 'de'), null);
 
+// "[Brücke]" is a sound label: not suggested, and not heard a second time (since v0.60.3).
+{
+  const t = { 'youtube:s': [track('s', [[0, 2, '[Brücke] Weg'], [2, 4, '[Ufer] und ein Weg']])] };
+  const r = run({ exps: [exp('s', '2026-12-20', [[0, 4, 1]], 'chill')], tracks: t });
+  check('sound labels are not suggested', words(r[0]) === 'Weg', r[0]);
+}
 console.log(`${ok} passed, ${bad} failed`);
 if (bad) Deno.exit(1);

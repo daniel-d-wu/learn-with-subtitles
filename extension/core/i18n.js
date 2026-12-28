@@ -400,6 +400,7 @@
     'side.play': ['Play this moment', 'Diese Stelle abspielen', 'Reproducir este momento'],
     'side.latestOnly': ['Show latest only', 'Nur die letzte zeigen', 'Mostrar solo la última'],
     'side.allLines': ['All {n} lines ▾', 'Alle {n} Zeilen ▾', 'Las {n} líneas ▾'],
+    'side.emptyIn': ['Nothing saved yet in this language ({lang}).', 'In dieser Sprache noch nichts gespeichert ({lang}).', 'Aún no hay nada guardado en este idioma ({lang}).'],
     'side.empty': ['Nothing saved yet. Click words in the transcript (shift-click several for a phrase), or hover a word in the subtitles, then press ☆ Save.',
       'Noch nichts gespeichert. Klicke auf Wörter im Transkript (für eine Wendung mehrere mit Umschalt+Klick) oder zeige in den Untertiteln auf ein Wort und drücke dann ☆ Speichern.',
       'Todavía no has guardado nada. Haz clic en palabras de la transcripción (Mayús+clic en varias para una frase) o pasa el ratón por una palabra de los subtítulos y pulsa ☆ Guardar.'],

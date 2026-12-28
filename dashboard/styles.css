@@ -3,12 +3,12 @@
 :root {
   --bg: #f7f7f5; --card: #fff; --ink: #1d1d1b; --muted: #6b6b66; --line: #e4e4df;
   --accent: #e8590c; --accent-text: #b4430a; --accent-soft: #fff1e6; --star: #f59f00;
-  --g-m: #2563eb; --g-f: #dc2626; --g-n: #15803d; --g-x: #6b7280;   /* der, die, das, plural-only (two genders: the first one's color) */
+  --g-m: #2563eb; --g-f: #dc2626; --g-n: #15803d; --g-x: #6b7280; --hc-word: #a34700; --hc-verb: #7c3aed;   /* der, die, das, plural-only (two genders: the first one's color) */
 }
 @media (prefers-color-scheme: dark) {
   :root { --bg: #161615; --card: #1f1f1d; --ink: #ecece8; --muted: #9a9a93; --line: #33332f;
           --accent: #ff8a3d; --accent-text: #ff8a3d; --accent-soft: #3a2616; --star: #ffc94d;
-          --g-m: #7ab0ff; --g-f: #ff8a80; --g-n: #5fd38a; --g-x: #a8adb5; }
+          --g-m: #7ab0ff; --g-f: #ff8a80; --g-n: #5fd38a; --g-x: #a8adb5; --hc-word: #ffb74d; --hc-verb: #c9adff; }
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -44,6 +44,12 @@ body { margin: 0; background: var(--bg); color: var(--ink);
 #pageSettings { max-width: 760px; } .sync-btns { display: flex; flex-wrap: wrap; gap: 8px; } .set > .sync-btns { flex: 0 1 auto; } .linkbtn { font: inherit; padding: 0; border: 0; background: none; color: inherit; text-decoration: underline; cursor: pointer; } .linkbtn:hover { color: var(--ink); } .sync-btns .main { border-color: var(--accent); color: var(--accent-text); } .set { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding: 18px 0; border-top: 1px solid var(--line); } .set:last-child { border-bottom: 1px solid var(--line); }
 .set > div { flex: 1 1 300px; } .set label, .set b { font-weight: 600; } .set p { margin: 2px 0 0; color: var(--muted); } .set select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
 /* "Show": the looks of Hunt mode, in the words and in the sentences */
+/* What the marks mean: the same looks as on YouTube (core/hunters.js) */
+#marks { padding: 24px 0; border-top: 1px solid var(--line); scroll-margin-top: 16px; } #marks h2 { margin: 0; font-size: 18px; outline: none; } #marks > p { margin: 2px 0 0; color: var(--muted); }
+#marks h3 { margin: 20px 0 4px; font-size: 13px; color: var(--muted); } #marks ul { list-style: none; margin: 0; padding: 0; } #marks li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; padding: 10px 0; border-top: 1px solid var(--line); } #marks li > div { flex: 1 1 300px; } #marks li p { margin: 2px 0 0; } #marks li div p { color: var(--muted); }
+#marks .about-ex { flex: 0 1 280px; font-size: 16px; } #marks i { font-style: normal; } .lomb-hlv { display: inline-block; min-width: 16px; margin-left: 6px; padding: 0 4px; border-radius: 3px; background: var(--line); font-size: 11px; font-weight: 500; text-align: center; }
+.lomb-hl-highlight { background: rgba(255, 204, 0, .38); border-radius: 3px; padding: 0 3px; } .lomb-hl-underline { text-decoration: underline 2px; text-underline-offset: 3px; } .lomb-hstar { color: #f5b301; }
+.lomb-hc-word { color: var(--hc-word); } .lomb-hc-verb { color: var(--hc-verb); } .lomb-hn-m { color: var(--g-m); } .lomb-hn-f { color: var(--g-f); } .lomb-hn-n { color: var(--g-n); } .lomb-hn-x { color: var(--g-x); }
 .mk-lv { background: rgba(255, 204, 0, .38); border-radius: 3px; padding: 0 2px; margin: 0 -2px; }
 .lomb-c-m { color: var(--g-m); } .lomb-c-f { color: var(--g-f); } .lomb-c-n { color: var(--g-n); }
 h1 { margin: 0; font-size: 26px; line-height: 1.25; letter-spacing: -0.01em; }

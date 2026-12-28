@@ -77,6 +77,14 @@ const kinds = async (lang, line) => { const w = LombHeard.words(line), k = (awai
 for (const [lang, line, want] of [
   ['de', 'Sie ruft ihre Mutter an.', 's:ruft an | r: | p:'], ['de', 'Er freut sich sehr.', 's: | r:freut sich | p:'],
   ['de', 'Ich ziehe mich in der Küche um.', 's:ziehe um | r:ziehe mich um | p:'], ['de', 'Wir warten auf den Bus.', 's: | r: | p:warten auf'],
+  // One piece and its pronoun is not split (until v0.60.1 it counted as split: "Er will sich freuen").
+  ['de', 'Er will sich freuen.', 's: | r:sich freuen | p:'], ['de', 'Ich muss mich beeilen.', 's: | r:mich beeilen | p:'], ['de', 'Es ist Zeit, sich umzuziehen.', 's: | r:sich umzuziehen | p:'],
+  // wohlfühlen written apart, not "wohl" = probably
+  ['de', 'Es ist schön, sich hier wohl zu fühlen.', 's:wohl fühlen | r:sich wohl fühlen | p:'], ['de', 'Ich fühle mich hier wohl.', 's:fühle wohl | r:fühle mich wohl | p:'],
+  ['de', 'Hast du dich wohl gefühlt?', 's:wohl gefühlt | r:dich wohl gefühlt | p:'], ['de', 'Wir fühlen uns sehr wohl in Berlin.', 's:fühlen wohl | r:fühlen uns wohl | p:'],
+  ['de', 'Er fühlt sich wohl in Gefahr.', 's: | r:fühlt sich | p:'], ['de', 'Sie fühlt sich wohl wie eine Fremde.', 's: | r:fühlt sich | p:'], ['de', 'Er fühlt sich wohl im Recht.', 's: | r:fühlt sich | p:'],
+  ['de', 'Sie fühlt sich hier nicht wohl in ihrer Haut.', 's:fühlt wohl | r:fühlt sich wohl | p:'], ['de', 'Er fühlt sich wohl hier.', 's:fühlt wohl | r:fühlt sich wohl | p:'],
+  ['de', 'Er fühlt sich wohl schlecht.', 's: | r:fühlt sich | p:'], ['de', 'Sie wird sich wohl schlecht fühlen.', 's: | r:sich fühlen | p:'], ['de', 'Er wird sich wohl freuen.', 's: | r:sich freuen | p:'], ['de', 'Das wird wohl stimmen.', 's: | r: | p:'],
   ['de', 'Ich freue mich auf den Sommer.', 's: | r:freue mich | p:freue mich auf'], ['de', 'Das Haus ist alt.', 's: | r: | p:'],
   ['es', 'Me acuerdo del agua.', 's: | r:Me acuerdo | p:Me acuerdo del'], ['es', 'Pienso en mi hermana.', 's: | r: | p:Pienso en'], ['es', 'La casa es vieja.', 's: | r: | p:'],
 ]) is(line, await kinds(lang, line), want);
@@ -84,6 +92,22 @@ for (const [lang, line, want] of [
 for (const [lang, line, want] of [['de', '[ruft laut an] Sie ruft ihre Mutter an.', [4, 7]], ['de', 'Sie ruft ihre Mutter [lacht laut] an.', [1, 6]], ['es', '[se acuerda] Me acuerdo del agua.', [2, 3]]]) {
   const m = await marks.line(lang, line, false), first = want[0];
   is('label: ' + line, [m.k[lang === 'de' ? 's' : 'r'], m.g.every(x => x[0] >= first), m.p.every(p => p.at[0] >= first), (await marks.patterns(lang, line, false)).every(x => x[2][0] >= first)], [want, true, true, true]);
+// A line that goes on in the next one, as in captions without punctuation: "schlecht" may follow after "fühlt sich wohl".
+is('wohl at the end of an open line', [(await marks.line('de', 'ich fühle mich hier wohl', true)).v, (await marks.line('de', 'er fühlt sich wohl', true)).v], [[[1, 2, 4]], []]);
+// The same for the filter Pattern on My Words.
+for (const [line, want] of [['Er will sich freuen.', 'r'], ['Ich ziehe mich um.', 'rs'], ['Sie ruft ihre Mutter an.', 's'], ['Es ist schön, sich hier wohl zu fühlen.', 'rs']])
+  is('pattern: ' + line, (await marks.patterns('de', line, false)).filter(x => /^[rs]+$/.test(x[0])).map(x => x[0]).join(), want);
+// "What the marks mean" (core/hunters.js, about): Lomb marks every example just as the page shows it, and what it is like has the same color.
+await import('../extension/core/hunters.js');
+for (const lang of ['de', 'es']) for (const { c, lines } of LombHunters.aboutOf(lang)) for (const [, , one, like] of lines) {
+  if (!c || c.id === 'level') continue;
+  for (const text of [one, like].filter(Boolean).flatMap(x => x.split(' · '))) {
+    const line = text.replace(/\{\w:(.+?)\}/g, '$1').replace(/[[\]]/g, ''), m = await marks.line(lang, line, false), w = LombHeard.words(line);
+    if (c.id === 'gender') {
+      const [, g, words] = text.match(/\{(\w):(.+?)\}/);
+      is('example ' + line, m.g.slice().sort((a, b) => a[0] - b[0]).map(([i, x]) => w[i] + ':' + x), words.split(' ').map(x => x + ':' + g));
+    } else is('example ' + line, [...new Set(m.k[{ sep: 's', refl: 'r', prep: 'p' }[c.id]])].sort((a, b) => a - b).map(i => w[i]), [...text.matchAll(/\[(.+?)\]/g)].flatMap(x => x[1].split(' ')));
+  }
 }
 // For a word that opens on My Words (since v0.57.3): only the verbs in pieces, the same ones; and base words of many words the dictionary
 // lacks (compounds, foreign words) without reading its files again and again.

@@ -26,6 +26,7 @@ import { both, ending } from "./sync.js";
 import { withGoogle } from "./google.js";
 import clearSuggestions from "./clear-suggestions.js";
 import flagFirstClick from "./flag-first-click.js";
+import marksMeaning from "./marks-meaning.js";
 import flags, { withInbox } from "./flag-inbox.js";
 const areas = { reports, modes, dashboard, languages };
 try {
@@ -60,6 +61,7 @@ areas.sync = both;
 areas.syncend = ending;
 areas.clear = clearSuggestions;
 areas.firstclick = flagFirstClick;
+areas.marks = marksMeaning;
 const failures = [];
 if (Deno.args.length && !Object.hasOwn(areas, Deno.args[0])) {
   throw Error("Choose " + Object.keys(areas).join(", "));

@@ -1418,7 +1418,7 @@
   const needsHtml = res => !res.needs ? '' : `<div class="lomb-needs">${esc(LombPreps.text(res.needs.list))}</div>`;
   const headWord = (word, res) => {
     const pair = res.uses?.[0]?.pair ? res.uses[0] : null;
-    return `<div class="lomb-tip-word">${LombSaved.nounHtml(pair ? pairName(pair) : word, res.uses && nounOf(res.uses[0]), true)}${LombLevels.badge(huntMark(word, res.level), undefined, true)}${LombLevels.examBadge(res.level)}</div>` + hereHtml(res) +
+    return `<div class="lomb-tip-word">${LombSaved.nounHtml(pair ? pairName(pair) : word, res.uses && nounOf(res.uses[0]), true, true)}${LombLevels.badge(huntMark(word, res.level), undefined, true)}${LombLevels.examBadge(res.level)}</div>` + hereHtml(res) +
     (pair ? '' : LombSaved.formNoteHtml(sharedNote(res))) + needsHtml(res);
   };
   const stopCards = LombLevels.hoverCards(document, () => document.documentElement.hasAttribute('dark'));            // the card shown when hovering over a level badge

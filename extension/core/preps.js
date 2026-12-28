@@ -92,14 +92,14 @@
         if (low[j] === 'danke') { verbs.push({ base: 'danken', at: [j] }); continue; }
         // One word can be a form of two verbs; an adjective ("bekannt") is none.
         const forms = (await D.dict.verbForms(words[j])).filter(v => !v.adj || j === last || j === first || me);
-        const end = last > j && last !== i && (g.LombLemmaDe.PARTICLES.has(low[last]) || low[last] === 'teil') && words[last] === low[last] && forms.some(v => v.form !== 'participle') ? low[last] : null;
+        const end = last > j && last !== i && g.LombLemmaDe.endsClause(low[last]) && words[last] === low[last] && forms.some(v => v.form !== 'participle') ? low[last] : null;
         if (end && j !== last) {
           // "hängt … ab", "nimmt … teil": the verb with its other piece.
           const whole = [];
-          for (const v of forms) if (((await D.dict.probe('de', end + v.base)) || []).some(u => u[1] === 'verb')) whole.push(end + v.base);
+          for (const v of forms) if (g.LombLemmaDe.goesWith(end, v.base, low.slice(first, last)) && ((await D.dict.probe('de', end + v.base)) || []).some(u => u[1] === 'verb')) whole.push(end + v.base);
           if (whole.length) { for (const base of new Set(whole)) verbs.push({ base, at: [j, last] }); continue; }
         }
-        if (j === last && low[j] === 'teil') continue;
+        if (j === last && (low[j] === 'teil' || verbs.some(v => v.at.length > 1 && v.at.includes(j) && low[v.at[0]] !== low[j] && low[j] === 'kennen'))) continue;
         for (const base of new Set(forms.map(v => v.base))) if (!HELPER.test(base)) verbs.push({ base, at: [j] });
       }
       const hits = [];

@@ -97,5 +97,24 @@ is('what a number says', /title="Level 2 Everyday"/.test(H.menuHtml(H.fresh(), '
 is('no level yet', H.menuHtml(H.fresh(), 'de', { level: null, open: new Set(), note: '' }).includes('Pick your level'), true);
 is('everything off', H.menuHtml(start([]), 'de', { level: '3', open: new Set(), note: '' }).includes('Everything is off: plain subtitles.'), true);
 is('the popup: four rows', H.rows(H.fresh(), 'de', '3').map(r => [r.name, r.on]), [['Level Hunter', true], ['Verb Hunter', true], ['Noun Hunter', false], ['★ Saved words', true]]);
+// "What the marks mean": a line for every concept, language learned and language of the interface.
+for (const lang of ['de', 'es']) {
+  for (const c of H.CONCEPTS) is(`${lang}: ${c.id} is explained`, !!(c.about[lang] || []).length, Object.hasOwn(c.levels, lang));
+  const all = H.aboutOf(lang).flatMap(x => x.lines);
+  is(lang + ': ★ is explained', all.some(l => l[1] === 'about.saved'), true);
+  for (const [name, says, one, like] of all) {
+    const texts = [name, says].filter(Boolean).map(k => ['en', 'de', 'es'].map(l => { I.setLang(l); return I.t(k); }));
+    is(`${lang}: ${says} in three languages`, texts.every(x => x.every(y => y && !/^(about|concept|hunt)\./.test(y))) && new Set(texts.at(-1)).size, 3);
+    is(`${lang}: ${says} has an example`, [one, like].filter(Boolean).every(x => /\[.+\]|\{[mfnx]:.+\}|★/.test(x)), true);
+  }
+  I.setLang('en');
+  const html = (s, more) => H.aboutHtml(s, lang, { level: '3', ...more });
+  is(lang + ': separable and gray only in German', [/Separable verbs/, /Gray/, /Feminine with el/].map(x => x.test(html({}))), [lang === 'de', lang === 'de', lang === 'es']);
+  is(lang + ': the usual looks', ['lomb-hl-highlight', 'lomb-hl-underline', 'lomb-hn-f', 'lomb-hc-verb'].map(x => html({}).includes(x)), [true, true, true, false]);
+  is(lang + ': the looks the user chose', ['lomb-hc-word', 'lomb-hc-verb', 'lomb-hl-underline'].map(x => html({ looks: { [lang]: { level: 'color', sep: 'color', refl: 'color', prep: null } } }).includes(x)), [true, true, true]);
+  is(lang + ': No colors', /lomb-hn-/.test(html({}, { colors: false })), false);
+  is(lang + ': the menu links to it', H.menuHtml({}, lang, { open: new Set() }).includes(`#marks:${lang}"`), true);
+}
+is('no word levels, no list', H.aboutHtml({}, 'fr'), '');
 console.log(ok + ' passed, ' + bad + ' failed');
 if (bad) Deno.exit(1);

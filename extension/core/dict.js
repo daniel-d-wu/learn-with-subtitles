@@ -243,6 +243,16 @@
       if (words[v - 1] === 'es') return true;
       return !(words[v - 1] === 'sie' || words[v + 1] === 'sie' || v > 1 && /^(der|dieser|jeder)$/.test(words[0]));
     }
+    // "von oben aus", "vom Geschmack her", "von Anfang an", "von klein auf", "von heute ab": the last word belongs to von, not to the verb.
+    // It does belong to the verb in "Das hängt vom Wetter ab", "Er steht vom Stuhl auf", "Ich gehe vom Gegenteil aus".
+    function ownedByVon(words, last, base) {
+      const von = words[last - 2], x = words[last - 1], particle = words[last];
+      if (!/^(von|vom)$/.test(von)) return false;
+      if (particle === 'ab') return /^(hier|da|dort|jetzt|nun|heute|morgen|gestern|anfang|\p{L}+tag|mittwoch|\d+)$/u.test(x);
+      if (particle === 'auf') return /^(klein|jung|grund|kind|kindheit)$/.test(x);
+      if (particle === 'an') return /^(anfang|beginn|vornherein|nun|jetzt|heute|morgen|gestern|da|dort|hier|klein|jung|kind|kindheit|jugend|geburt|\p{L}+tag|mittwoch|\d+)$/u.test(x);      // not "Wir fangen von vorne an"
+      return particle === 'aus' ? !(von === 'vom' && base === 'gehen') : particle === 'her';
+    }
     const AMBIGUOUS_END = new Set('aus um mit auf an zu vor nach ein bei ab durch über unter'.split(' '));
     async function separated(lang, word, line, index, continues) {
       const L = g.LombLemmaDe;
@@ -252,12 +262,12 @@
       const { at, first, last, words, tokens } = clause;
       const particle = words[last];
       if (tokens[last][0] !== particle && line !== line.toUpperCase()) return null;                      // "auf den Weg": the noun
-      // "von oben aus", "vom Geschmack her", "auf und ab", "hin und her": the word belongs there, not to the verb.
-      if (/^(von|vom)$/.test(words[last - 2]) && last - 2 > first || words[last + 1] === 'und' && /^(her|ab|zu|wieder)$/.test(words[last + 2]) && /^(hin|auf|ab)$/.test(particle)) return null;
+      // "quer durch", "auf und ab", "hin und her": the word belongs there, not to the verb.
+      if (particle === 'durch' && words[last - 1] === 'quer' || words[last + 1] === 'und' && /^(her|ab|zu|wieder)$/.test(words[last + 2]) && /^(hin|auf|ab)$/.test(particle)) return null;
       if (continues && last === words.length - 1 && AMBIGUOUS_END.has(particle)) return null;
       // Resolve both directions identically. Skip a
       // capitalized mid-clause noun. Avoid guessing when two verbs could fit.
-      let match = null;
+      const found = [];
       for (let i = first; i < last; i++) {
         if (i > first && /^\p{Lu}/u.test(tokens[i][0])) continue;
         if (/^(ich|du|er|sie|es|wir|ihr|das|der|die|und|oder|aber|nicht|auch|den|dem|ein|eine)$/.test(words[i])) continue;
@@ -273,16 +283,23 @@
           if (base === 'langen' && /^(her|hin)$/.test(particle) && /^lange?$/.test(words[i])) continue;      // "lange her": the adverb
           if (base === 'gehen' && particle === 'um' && words.slice(first, last).includes('es')) continue;
           if (base === 'geben' && particle === 'wieder' && thereIs(words.slice(first, last), i - first)) continue;
+          if (!L.goesWith(particle, base, words.slice(first, last)) || last - 2 > first && ownedByVon(words, last, base)) continue;
           const m = await meaningOf(lang, particle + base, 'verb');
           if (!m || m.pos !== 'verb' || m.word !== particle + base) continue;
-          if (match) return null;
           // The form on screen ("zog … an": past); the present has no name.
           const form = ((await probe(lang, words[i])) || []).find(u => !own(u) && u[1] === 'verb' && u[4] === base);
-          match = { word, pos: 'verb', gloss: m.gloss, senses: m.senses, base: m.word, tag: (form && form[5]) || null, pair: [i, last] };
+          found.push({ word, pos: 'verb', gloss: m.gloss, senses: m.senses, base: m.word, tag: (form && form[5]) || null, pair: [i, last], verb: base });
           break;
         }
       }
-      return match && match.pair.includes(at) ? match : null;
+      // "Wir sprechen das laut aus": laut is mostly no form of lauten, so only sprechen is left. A noun (stelle: Stelle) says nothing here.
+      if (found.length > 1) {
+        const list = await levels(lang), main = f => list && list.baseOf && list.baseOf(words[f.pair[0]]);
+        for (const f of found.slice()) if (main(f) && main(f) === main(f).toLowerCase() && main(f) !== f.verb) found.splice(found.indexOf(f), 1);
+      }
+      if (found.length !== 1 || !found[0].pair.includes(at)) return null;
+      const { verb, ...match } = found[0];
+      return match;
     }
 
     // Forms that the level list counts for another kind of word ("meine") are not taken for verbs; adj: for an adjective.
@@ -582,11 +599,11 @@
         if (lang === 'es' && /^(me|te|se|nos|os)$/.test(x)) { const u = await linked(lang, w, line, i); add(u, !!u && u.needsSelf); }
         if (lang === 'de' && /^(mich|dich|sich|uns|euch|mir|dir)$/.test(x)) { const u = await reflexive(lang, w, line, i, continues); add(u, !!u && u.needsSelf); }
       }
-      if (lang === 'de') for (const [i, w] of words.entries()) if (i && g.LombLemmaDe.PARTICLES.has(w.toLowerCase())) {
+      if (lang === 'de') for (const [i, w] of words.entries()) if (i && g.LombLemmaDe.endsClause(w.toLowerCase())) {
         const u = await separated(lang, w, line, i, continues);
-        // "Sie möchte sofort weg" is no verb in two pieces; "habe … vor" and "habe … dabei" are.
+        // "Sie möchte sofort weg" is no verb in two pieces; "habe … vor", "habe … dabei" and "habe eine Jacke an" are.
         const base = u && u.base.slice(w.length);
-        if (!u || /^(wollen|können|müssen|sollen|dürfen|mögen|werden)$/.test(base) || base === 'haben' && !/^(vor|dabei)$/.test(w.toLowerCase())) continue;
+        if (!u || /^(wollen|können|müssen|sollen|dürfen|mögen|werden)$/.test(base) || base === 'haben' && (!/^(vor|dabei|an|frei|teil)$/.test(w.toLowerCase()) || w === 'an' && u.pair[0] === i - 1)) continue;      // "was ich getan habe an …"
         if ( !out.some(p => p.mark && u.pair.every(j => p.at.includes(j)))) add(u, true);        // "ziehe mich um" already has both
       }
       return out;

@@ -92,6 +92,7 @@ for (const [lang, line, want] of [
 for (const [lang, line, want] of [['de', '[ruft laut an] Sie ruft ihre Mutter an.', [4, 7]], ['de', 'Sie ruft ihre Mutter [lacht laut] an.', [1, 6]], ['es', '[se acuerda] Me acuerdo del agua.', [2, 3]]]) {
   const m = await marks.line(lang, line, false), first = want[0];
   is('label: ' + line, [m.k[lang === 'de' ? 's' : 'r'], m.g.every(x => x[0] >= first), m.p.every(p => p.at[0] >= first), (await marks.patterns(lang, line, false)).every(x => x[2][0] >= first)], [want, true, true, true]);
+}
 // A line that goes on in the next one, as in captions without punctuation: "schlecht" may follow after "fühlt sich wohl".
 is('wohl at the end of an open line', [(await marks.line('de', 'ich fühle mich hier wohl', true)).v, (await marks.line('de', 'er fühlt sich wohl', true)).v], [[[1, 2, 4]], []]);
 // The same for the filter Pattern on My Words.

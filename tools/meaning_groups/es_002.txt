@@ -1,0 +1,100 @@
+poco:2#a little, a small amount|a little while#large amount (ironic)
+después:0#later, afterward, next|after (with de)#
+salir:0#to leave, to go out, to come out|*to turn out|*to date (with con)|*to cost (with a or por)#
+poner:0#to put, to place|+to turn on|to write, to type, to send|*(se) to become, to get#
+siempre:0#always|still, at least#in the end (regional)
+país:0#country, land, region#
+llevar:0#to take, to carry|+to wear|+to have been doing something for a while|(se) to get along#
+parecer:0#to seem, to look like, to strike someone as|*(se) to resemble#
+encontrar:0#to find, to come across|to meet, to run into|to think, to consider|*(se) to be, to feel#
+volver:0#to return, to go back|to do again (with a)|+to turn around|+(se) to become#
+gente:0#people|everyone, guys (addressing a group)#
+pensar:0#to think, to consider|to believe, to think that|to intend, to plan#to feed livestock
+mundo:0#world, earth, planet|+everyone (todo el mundo)#map of the world
+usar:0#to use, to consume|to wear#
+sentir:0#to feel, to sense|to be sorry, to regret|to hear#
+sentir:1#feeling, mood|opinion#
+quedar:0#to be left, to remain, to stay|to end up, to turn out|to be located|+to arrange to meet#
+tomar:0#to take, to grab|+to drink, to eat|to draw from, to derive#
+mas:0#but, however#
+hecho:0#done, finished|made|+ripe, mature#
+hecho:1#+fact|act, deed|+event, incident#hatching a plan
+trabajo:0#work, job|assignment, paper|+workplace|*effort, trouble#work in physics
+quien:0#who, whom|whoever, anyone who#
+forma:0#way, method, manner|shape, form, figure|*fitness (en forma)#mold, Platonic form
+cuenta:0#+account|bill, check|count, tally|calculation#
+menos:0#less|least#
+menos:1#less, fewer|least, fewest#
+menos:2#except, besides|minus|*to (as in “ten to five”)#
+nunca:0#never|ever (in comparisons)#
+caso:0#case, situation, instance|*attention (hacer caso)#grammatical case
+esperar:0#to wait, to wait for|to hope|to expect#
+mujer:0#woman|wife#
+antes:0#before, earlier, previously|sooner (as in “as soon as possible”)#
+hombre:0#man|human being, humankind#
+hombre:1#man!, hey!|oh, come on!#
+venir:0#to come, to arrive|to come from, to originate|to happen#
+durante:0#during, over|for (a length of time)#
+gustar:0#to like, to enjoy|to be attracted to|+to taste, to sample#
+contra:2#counterattack, counterpunch|*opposite (la contra)#antidote
+aunque:0#although, even though|even if#
+momento:0#moment, instant|timing, right time#momentum in physics
+medio:0#half|middle|+average#central speech sound
+medio:1#half, partly|kind of, somewhat#
+medio:2#*middle, center|+means, way, tool|half|+media outlet, medium#old dry measure and container, middle finger, biological environment
+he:0#here is, here are#behold (literary)
+amigo:0#friend#regional slang for penis, mining crossbar, sexual partner
+problema:0#problem, issue, difficulty|trouble|question, puzzle#
+él:0#he, him|it#
+último:0#last, final|latest, most recent#
+derecho:0#right, right-hand|straight, upright#
+derecho:1#right, entitlement|law|+fee, duty#
+derecho:2#straight ahead, directly#
+hora:0#hour|time, time of day|high time (ya es hora)#
+nacional:0#national, nationwide|domestic, native#Spanish Nationalist
+tratar:0#+to try (with de)|to treat, to deal with|+to be about, to discuss (with de)|to treat medically#chemical treatment
+ella:0#she, her|it#
+sí:0#yes, yeah|really do (for emphasis)#
+sí:3#himself, herself, itself|themselves|yourself, yourselves#
+partido:0#broken, split#heraldic division, departed
+partido:1#game, match|political party#part in hair (regional)
+vivir:0#to live, to reside|to make a living, to live on|*to experience, to live through#
+conocer:0#to know, to be familiar with|to meet, to get to know#
+alguien:0#someone, anyone#
+grupo:0#group, team, crew|*band (music)#lie or trick (regional)
+tipo:0#type, kind, sort|+guy, man|rate, interest rate#Ecuadorian herb, printing type
+mayor:0#+larger, greater, biggest|+older, oldest|adult, grown-up#
+mayor:1#+adult, grown-up|*older person, elder|major (military rank)#boss, ancestors
+buscar:0#to look for, to search for, to look up|to pick up, to fetch|+to aim to, to try to|+to provoke#
+historia:0#history, past|+story, tale#
+público:1#public|audience#
+llamar:0#to call, to phone|to call out to, to summon|+to call, to name|to knock (on a door)#
+ley:0#law, rule#
+verdad:0#truth, fact#
+luego:0#then, afterward, later#soon (regional)
+pedir:0#to ask for, to request|to order (food or goods)|+to beg for money#
+ninguno:1#none, neither, not one|no one, nobody#
+nombre:0#name|noun#
+nombre:1#wow!, yikes!|no way!, nope!#regional contraction of no hombre
+pues:0#so, then, in that case|because, since#
+entender:0#to understand, to grasp|to hear, to make out|*(se) to get along#to be gay (slang)
+punto:0#point, spot, location|point (score)|period, dot|*point, issue (in a discussion)#
+punto:1#period!, end of story!, that's it!#
+mientras:1#while, as|as long as|the more … the more (in comparisons)#
+trabajar:0#to work, to work on#
+propio:0#own|typical, characteristic|proper, appropriate#
+hijo:0#son, child#often-defeated team, son-in-law
+bajo:0#low, poor|short (height)|+quiet, soft|+deep (voice)#
+bajo:1#low, down low|quietly, softly#
+bajo:2#bass (sound or instrument)|+bass singer|+bass player#ground floor (Spain), shoal, deep spot
+entonces:0#then, at that time, next|so, in that case#
+único:0#only, sole, single|unique, one of a kind#
+empezar:0#to start, to begin#
+sistema:0#system, method, plan|the establishment#
+noche:0#night, evening#
+acuerdo:0#agreement, deal, compromise#
+según:0#according to|depending on|as, just as#
+además:0#also, besides, in addition#
+mal:0#badly, poorly|wrong, incorrectly|*unwell (sentirse mal)|hard (as in “have a hard time”)#
+mal:1#evil, harm|illness, disease#worse as a noun
+fin:0#end, finish|purpose, goal, aim#

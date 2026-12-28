@@ -91,7 +91,7 @@
     // The word before, as written, when it is not the first of its sentence (where every word is capitalized).
     const prevAsWritten = prev !== null && !(i - 1 === 0 || SENTENCE.test(i > 1 ? gap(toks[i - 2].e, toks[i - 1].s) : '')) ? toks[i - 1].w : null;
     return {
-      tok, prev, next, prevAsWritten, clause: toks.slice(c, i).map(t => lc(t.w)), first: c === i,
+      tok, prev, next, prevAsWritten, colon: /^\s*:/.test(String(line).slice(toks[i].e)), clause: toks.slice(c, i).map(t => lc(t.w)), first: c === i,
       start: i === 0 || SENTENCE.test(before) || (c === i && /["„“«]/.test(before)),
       alone: prev === null && next === null,
       ahead: ahead.map(t => t.w),                            // the words after it, up to the next punctuation
@@ -159,11 +159,21 @@
     const keep = ctx.keep || uses.length;
     if (!uses || uses.length < 2) return { uses: (uses || []).slice(0, keep), why: (uses || []).map(() => []) };
     const lang = ctx.lang, x = ctx.line ? around(ctx.line, ctx.word || uses[0].word, ctx.at) : null;
+    // "Sprich!" is a command. In "viel Geld, sprich: tausend Euro" it introduces a clarification.
+    const sprich = lang === 'de' && lc(ctx.word || uses[0].word) === 'sprich';
+    const command = sprich && (!x || !x.colon && (x.start || /^(bitte|und|oder|dann|jetzt)$/.test(x.prev) ||
+      /^(bitte|mal|mit|über|lauter|langsamer|deutlich|nicht|doch)$/i.test(x.next)));
+    if (sprich) uses = uses.map(u => {
+      if (u.pos === 'particle') return { ...u, gloss: 'in other words; that is' };
+      if (u.pos === 'verb' && u.base === 'sprechen') return { ...u, tag: 'imperative', gloss: 'speak! / talk! (imperative of sprechen)' };
+      return u;
+    });
     const gr = x ? grammar(lang, x) : { pts: {}, why: [] };
     const expr = lc(ctx.expr);
     const scored = uses.map((u, i) => {
       const why = [];
       let pts = -W.order * i;
+      if (sprich && (command ? u.base === 'sprechen' : u.pos === 'particle')) { pts += 10; why.push('sprich'); }
       const k = gr.pts[kind(u)];
       if (k) { pts += k; why.push(...gr.why); }
       if (lang === 'es' && x) { const gp = esGender(x, u); if (gp) { pts += gp; why.push('gender'); } }

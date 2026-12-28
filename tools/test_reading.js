@@ -27,6 +27,11 @@ const show = u => u ? `${u.pos}${u.gender ? ' ' + u.gender : ''} ${u.base ? u.ba
 
 // [lang, word, line, ctx, the first reading shown must contain this]
 const CASES = [
+  ['de', 'sprich', 'Sprich bitte langsam!', {}, 'imperative of sprechen'],
+  ['de', 'sprich', 'Bitte sprich mit mir.', {}, 'speak!'],
+  ['de', 'sprich', 'Sprich!', {}, 'talk!'],
+  ['de', 'sprich', 'Es ist teuer, sprich: unbezahlbar.', {}, 'in other words'],
+  ['de', 'sprich', 'Sprich: zehn Euro.', {}, 'in other words'],
   // Dan, 2026-12-21: "buchen" in "keinen Flug buchen" is the verb (book), not the adjective (beech).
   ['de', 'buchen', 'keinen Flug buchen, keinen Hotel buchen', {}, 'book'],
   ['de', 'buchen', 'Wir mussten keinen Flug buchen und kein Hotel buchen.', {}, 'book'],

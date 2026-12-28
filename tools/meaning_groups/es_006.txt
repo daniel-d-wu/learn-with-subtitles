@@ -1,0 +1,100 @@
+rojo:1#red|+red light#Costa Rican banknote, regional political insult
+cantidad:0#amount, quantity, number|+a lot, a large number#
+norte:1#north|guide, sense of direction|north wind#magnetic pole
+médico:0#doctor, physician#
+necesidad:0#need, necessity|hardship, poverty#
+cumplir:0#to fulfill, to meet, to keep (a promise)|to carry out, to complete|to turn (an age)|*(se) to come true#
+pobre:0#poor, needy|unfortunate, pitiful|+meager, limited#
+plaza:0#square, plaza|seat, spot|*job opening, position#fortified town
+suceder:0#to happen, to occur|to follow, to come after|to succeed, to take over from#to inherit, to triumph (US)
+sector:0#sector, branch (of an industry)|area, zone|section, group#power grid section
+mexicano:0#Mexican#relating to Nahuatl
+mexicano:1#Mexican person#Nahuatl, Mexican Spanish
+comentario:0#comment, remark|commentary, explanation|+gossip#code comment
+estudiar:0#to study|to examine, to look into#
+completo:0#complete, full, whole|finished, completed#morally upright, Chilean hot dog toppings
+media:0#half|+average, mean|stocking|+sock#historical dry measure
+verdadero:0#true, real, genuine|honest, sincere#
+comida:0#food|+meal|lunch, dinner#
+producción:0#production, manufacturing|output, product#
+carrera:0#*career|*degree program, college major|race, run|run (baseball)#regional street name, path of a moving object
+campaña:0#campaign|countryside#base of a coat of arms
+trabajador:1#worker, employee#Chilean rushbird
+abril:0#April#years of age or youth (poetic), charming person
+recurso:0#+resource, means|option, recourse|appeal (in court)#writ
+referir:0#*(se) to refer to, to mean|to report, to relate|+to direct, to refer someone#checking weights and measures
+central:1#headquarters, central office|power plant|*switchboard#
+central:2#center back (soccer)#sugar mill (regional)
+economía:0#economy|economics|+savings, thrift#
+recuerdo:0#memory, recollection|souvenir, keepsake|+regards (recuerdos)#
+pie:0#foot|foot (unit of length)|*base, bottom|*caption (pie de foto)#pie, down payment (regional), plant stem
+modelo:0#model, example to follow|model, representation|+model, version (of a product)#
+cámara:0#camera|room, chamber|+legislative chamber#
+asunto:0#matter, issue, business|+subject (of an email)|love affair#
+carta:0#letter|+playing card|menu|map, chart#letter-size paper
+banco:0#bank|bench, pew|+stool|+school of fish#workbench
+meter:0#to put in, to insert|to score|*(se) to get into, to go inside|*(se) to mess with (con)#smuggling, stirring up gossip, making noise
+quitar:0#to remove, to take off, to take away|to get rid of|+to subtract|*(se) to move out of the way#
+término:0#+term, word|end, conclusion|period, time limit|+boundary, limit#boundary marker
+oficina:0#office#workshop, pharmacy laboratory
+perro:0#dog|jerk, bastard#clothespin (Chile), hot dog, battery clamp
+perro:1#awful, miserable|mean, cruel|doglike#lazy or unskilled (regional)
+corte:0#cut, wound|+interruption, outage|*haircut|*style, cut (clothing)#
+duro:0#hard, firm, solid|difficult, tough|+harsh, unfeeling#
+duro:1#+expert, powerful person|tough stance (playing hardball)#five-peseta coin, frozen treat
+levantar:0#to lift, to raise|*(se) to get up, to stand up|to build, to put up|+to lift (a restriction)#
+asegurar:0#to assure, to reassure|to claim, to state firmly|to secure, to fasten|*to insure#
+presente:0#present, here|+current|this (formal)#
+presente:1#the present, now|gift, present|present tense|+person present#
+defender:0#to defend, to protect|to stand up for, to uphold|*(se) to defend oneself|*(se) to get by#
+vale:1#okay!, all right!#goodbye (dated)
+cabo:0#end, tip|+cape (land)|+rope, line|stub, butt#
+cabo:1#corporal|sergeant (police)#
+aun:0#even|+even so (aun así)#still or yet (normally aún)
+fiesta:0#party, celebration|festival, feast day|+holiday#
+compañero:0#companion, friend|coworker, classmate, teammate|+partner (in a relationship)|comrade#matching object
+título:0#title, heading|*degree, diploma|title of honor|*championship#level
+encantar:0#to delight (me encanta means “I love it”)|to charm, to enchant|to cast a spell on#to auction
+acto:0#act, deed|event, ceremony|act (of a play)|+sexual act#
+lucha:0#fight, struggle, battle|wrestling#
+mar:0#sea, ocean|seaside#lunar plain, large salt lake
+francés:1#French (language)|Frenchman|blowjob (slang)#regional bread
+auto:0#car, automobile|+court order#public ceremony, short religious play
+desear:0#to want, to wish for, to hope for|to look forward to|+to desire someone#
+superior:0#higher, upper|better, superior#
+pronto:0#quick, prompt|ready#
+éxito:0#success|hit (a popular work)#conclusion (dated)
+ciencia:0#science|knowledge, learning#
+fútbol:0#soccer#American football (regional)
+cuestión:0#issue, matter, question#direct question (nonstandard), thing (Chile), quarrel, judicial torture
+contenido:0#content, subject matter|contents (of a container)#
+premio:0#prize, award, reward|bonus#financial premium
+unidad:0#unit, single item|unity, togetherness|team, organized group#invertible ring element, ones digit
+departamento:0#department, division|apartment|+district, region#
+calidad:0#quality, standard|+trait, characteristic|+capacity, role (en calidad de)#kind (Louisiana)
+serio:0#serious, solemn, earnest|grave, severe|*reliable, trustworthy#
+interior:1#inside, interior|+inland region#men's underwear (Venezuela), car passenger compartment
+justo:0#exactly, just, right|tightly#
+justo:1#fair, just|+exact, just right|+snug, tight|+barely enough#
+autoridad:0#authority, power|official, person in charge|expert, authority on a subject#
+santo:1#saint|name day|+image of a saint#
+diverso:0#different, varied, diverse|several#
+sufrir:0#to suffer, to experience|to endure, to withstand#to restrain oneself
+función:0#function, purpose, role|performance, showing|+job, position#computer function, mathematical function, local festival
+isla:0#island#city block (regional)
+cuarto:1#+room, bedroom|+quarter, fourth part|quarter of an hour|fourth one#night watch, old Spanish coin, family line
+par:1#pair, couple|+match, counterpart|*peer, equal#couple of forces in physics, team of draft animals
+época:0#time, period, era|season#
+reconocer:0#to recognize, to identify|to admit, to acknowledge|+to examine, to inspect|+to give credit to#
+histórico:0#historical, relating to history|historic, momentous#
+estilo:0#style, manner|elegance, flair|+technique (sports)#part of a flower
+puerto:0#port, harbor|port (computer)|+mountain pass#mountain range
+celebrar:0#to celebrate|to hold, to organize|to welcome, to be glad about|+to enter into (a contract)#
+texto:0#text, passage|text message#14-point type
+sol:0#sun, sunlight|+sol (Peruvian currency)|+sol (musical note)#colloidal suspension
+bajar:0#to go down, to fall|to lower, to turn down|+to get off, to get out of|+to download#to travel south
+maestro:0#teacher, instructor|master, expert|craftsman, handyman|contractor, construction worker#
+maestro:1#expert, masterful|+main, key#trained animal
+vía:0#way, means|road, route|+railroad track#
+romper:0#to break, to tear|to break up, to end a relationship|to burst into, to start (with a)|+to ruin, to damage#
+metro:0#meter (unit of length)|subway, metro|tape measure#

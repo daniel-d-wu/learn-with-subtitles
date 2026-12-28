@@ -1,0 +1,100 @@
+labor:0#work, effort|job, task, chore#needlework, artistic production
+molesto:0#annoyed, upset|annoying, bothersome|uncomfortable#
+ojalá:0#I hope, hopefully|I wish, if only#
+avanzar:0#to move forward, to advance|+to make progress|to move up (a date)#
+tonto:0#stupid, silly, foolish#socially awkward
+individuo:0#individual#indivisible (rare)
+acceder:0#to access, to enter|to agree to, to grant (a request)|+to reach (a higher level)#
+trato:0#deal, agreement|treatment, way of treating someone|*dealings, contact#courtesy title
+académico:0#academic, scholarly#Platonic
+onda:0#wave, ripple|*vibe, mood#regional fashion or style
+seguidor:0#follower, supporter, fan#stage spotlight, obsolete adjective use
+judío:0#Jewish#historical Judean, bird name
+judío:1#Jewish person#regional smooth-billed ani
+sorpresa:0#surprise|upset (unexpected win)#figurine in a holiday cake
+nacido:0#born|natural, inborn#
+nacido:1#human being|*newborn (recién nacido)#boil, growth
+sentencia:0#sentence, ruling, verdict|+saying, maxim|+sentence (grammar)#
+salario:0#salary, wages, pay#
+dominio:0#control, power|+mastery, command|domain, territory|*internet domain#legal ownership
+jardín:0#garden, yard#figurative rabbit hole, emerald flaw, latrine, fair booth
+empresario:0#business owner, entrepreneur|+employer|contractor#
+sensación:0#sensation, physical feeling|+impression, hunch|+stir, sensation (public excitement)#
+típico:0#typical, characteristic|traditional#
+italiano:0#Italian#Chilean sandwich topping
+italiano:1#Italian person|Italian (language)#Chilean hot dog
+impacto:0#impact, collision, hit|effect, influence|+shock (emotional)#
+físico:1#physique, build, appearance|physicist#
+bomba:0#bomb|pump|*bombshell (news)#brass instrument tuning slide
+gordo:0#fat, overweight|+fatty, rich (food)|+thick, bulky|*big, serious (problem)#coarse manners
+gordo:1#fat man|jackpot, grand prize|honey (term of affection)#
+implicar:0#to mean, to entail|to implicate, to involve|*(se) to get involved#to contradict
+ubicado:0#located, situated#regional sensible or appropriate
+liberal:0#liberal (politics)|*open-minded, tolerant|+generous#regional libertarian
+liberal:1#liberal (politics)#regional libertarian
+conexión:0#connection, link|rapport, bond|*connection (between flights)#
+cuadro:0#painting, picture|+chart, table|square, rectangle|+frame#set of symptoms, organizational staff
+frecuencia:0#frequency, repetition|*often (con frecuencia)#
+extender:0#to extend, to stretch out|to spread, to expand|(se) to go into detail|*to issue (a document)#
+madera:0#wood, lumber, board|natural talent, potential#hoof material, wood color
+afectado:0#affected, impacted|*upset, shaken|unnatural, forced#
+socio:0#partner, shareholder|member|+friend, buddy#
+apreciar:0#to appreciate, to value|to notice, to detect|+to estimate, to appraise#
+superficie:0#surface|area, land#
+lavar:0#to wash, to clean|to clear (one's name)|*to launder (money)#
+jueves:0#Thursday#letter J in spelling alphabet
+lectura:0#reading|+reading material|+interpretation#lecture slang, historical type size, computer memory access
+caliente:0#hot, warm|+heated, angry|horny|close (in a guessing game)#
+ama:0#homemaker (ama de casa), lady of the house|owner, landlady|+head housekeeper|+nanny#wet nurse
+concreto:0#specific, definite|concrete, tangible#formed by particles accumulating
+dificultad:0#difficulty, trouble, challenge|hardship, distress#objection to an argument
+instrumento:0#+musical instrument|tool, device|means, way to achieve something#vulgar term for penis
+aportar:0#to contribute, to provide, to bring#arriving in port or unexpectedly
+ayuntamiento:0#city council, town council|city hall, town hall#joining together, sexual intercourse
+alternativa:0#alternative, option|alternation#bullfighting initiation, dilemma
+pelea:0#fight, brawl|argument, quarrel|+bout (sports)#plant genus
+infantil:0#children's, for kids|childish, immature|childlike, innocent#
+pelear:0#to fight, to brawl|to argue, to quarrel|to fight for, to struggle#
+escucha:0#listening|monitoring, wiretapping|+listening device#
+novio:0#boyfriend|fiancé|groom#first-time successful hunter
+licencia:0#license, permit|permission|leave from work#
+anuncio:0#ad, commercial|announcement, notice#prediction
+pista:0#+clue, lead|track, trail|runway|track (song)#dance floor, sports court
+aguantar:0#to put up with, to endure|to hold back, to hold in|to hang on, to hold out|+to support (weight)#bullfighting stance
+adquirir:0#to acquire, to gain|to buy#
+oído:0#hearing|ear (organ)|+ear for music#
+show:0#show, performance|scene, public outburst#
+invitar:0#to invite|to treat, to pay for someone|+to encourage, to prompt#
+actualidad:0#the present, today|current events, news#
+socialista:0#socialist#specific reference to Spain's Socialist Party
+socialista:1#socialist#member of Spain's Socialist Party
+introducir:0#to put in, to insert|to introduce, to bring in|*to enter (data)|*(se) to get into, to slip in#
+concluir:0#to finish, to end|+to conclude, to infer#to overwhelm, to silence
+detenido:0#arrested, detained|stopped, still|thorough, careful#
+detenido:1#detainee, prisoner#
+fijo:0#fixed, firmly attached|permanent, steady|*certain, definite|*landline (as in teléfono fijo)#tangible
+ámbito:0#field, area, scope#musical range
+jornada:0#day, workday|*round of games|journey, day's travel#military expedition
+perspectiva:0#perspective, point of view|prospect, outlook|+perspective (depth in a picture)#
+medir:0#to measure, to gauge|+to be (a certain height or length)|+to weigh (one's words)|*(se) to face off against#
+separar:0#to separate, to detach|to break up (a group or couple)|*(se) to split up, to separate|*to set aside#
+escala:0#scale (of measurement)|+scale, size, scope|layover, stopover|*musical scale#ladder
+gastar:0#+to spend (money)|to use up, to consume|+to wear out|to play (a prank)#to wear or sport
+cola:0#line (of people)|tail|+glue|*ponytail#kola nut
+abuela:0#grandmother, grandma|old woman#
+bola:0#ball, sphere|scoop (ice cream)|testicle (slang)|+lie, rumor#ball in baseball, throwing contest
+juventud:0#youth, early years|+young people|young person#youth wing of an organization
+maduro:0#mature, grown-up|ripe|middle-aged, older#infected wound
+inferior:0#lower, below|lower-ranking|inferior, worse#
+situado:0#located, situated|set (story)#earmarked funds
+raza:0#race, ethnicity|breed, strain, lineage#fissure, discolored stripe in fabric
+cerebro:0#brain|+mastermind, brains behind something|brainiac, nerd#computer processor
+montón:0#a lot, tons, a bunch|pile, heap#batch of mortar
+probable:0#likely, probable#provable
+precioso:0#beautiful, gorgeous, cute|precious, valuable#
+moda:0#fashion, style|trend, fad#statistical mode
+acaso:0#perhaps, maybe|+by chance|even, really (in questions)|*just in case (por si acaso)#
+comunista:0#communist#loose label for left-wing views
+volumen:0#volume (sound)|volume (space occupied)|+amount, quantity|volume, book#
+príncipe:0#prince|ruler, sovereign#
+moreno:0#dark-haired|dark-skinned, tan|dark, brown#regional ancestry terms

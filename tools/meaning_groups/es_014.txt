@@ -1,0 +1,100 @@
+moreno:1#dark-haired man|dark-skinned or tan man#veterinary charcoal paste
+pecho:0#chest|breast#feudal tax
+pintura:0#painting (art or picture)|paint|paintwork#
+encuesta:0#survey, poll|+questionnaire#judicial inquiry
+aparte:0#separate|special, unique#
+aparte:1#separately, apart|aside|apart from, besides#
+avenida:0#avenue, boulevard|flood#approach road
+tío:0#uncle#Spain: guy or buddy, extended family titles
+gobernar:0#to govern, to rule|to steer, to guide#ship responding to helm, to feed
+manifestar:0#to express, to state|to show, to reveal|*(se) to protest, to demonstrate#
+brindar:0#to offer, to provide|to make a toast, to drink to|to yield, to produce#
+caída:0#fall, tumble|+drop, decline|downfall, collapse|crash, outage (of a system)#drape of fabric, insult
+protesta:0#protest, demonstration|objection#
+punta:0#tip, point, end|pinch, bit|+point of land#card game format, marijuana cigarette stub
+salón:0#living room|hall, large room|+classroom#regional hair salon, salted meat or fish
+lima:0#lime (fruit)|file (tool)#regional sweet lime, specific lime varieties
+humor:0#mood|humor#bodily fluid
+interpretar:0#to interpret, to explain|to translate orally|to play a role|+to perform music#
+carajo:0#hell (in curses)|a damn, a thing (in negatives)#penis, unnamed person, lookout
+carajo:1#damn it!, fuck!|the hell, the fuck (for emphasis)#
+permanente:1#perm (hairstyle)|permanent marker#
+encargado:0#in charge, responsible|ordered, commissioned#
+encargado:1#person in charge, manager|representative, agent|+caseworker#
+asesino:1#murderer, killer|assassin#traitor
+letras:0#lyrics|humanities|+literature#
+órgano:0#organ (body part)|organ (instrument)|*governing body, agency|official publication, bulletin#
+dibujo:0#drawing, sketch|+design, pattern|tire tread|*cartoons (on TV)#proportions in drawing
+grabar:0#to record, to film|to engrave|+to imprint on the memory#
+alegría:0#joy, happiness|+source of joy#amaranth, Mexican candy, flamenco style
+muro:0#wall, barrier|wall (social media)#
+risa:0#laughter, laugh|+something funny#
+toque:0#touch, tap|*hint, dash, special touch|ring, chime, signal|strum#
+convocar:0#to call, to convene|to summon, to call up#
+casado:1#married man#Costa Rican meal
+lector:0#reading, fond of reading|reading aloud|+able to read data#
+lector:1#reader (person)|reader (device)|+language instructor#church lector
+emplear:0#to use, to apply|to hire, to employ|to spend (time or money)#civil service appointment
+complicado:0#complicated, difficult, tricky|messy, awkward#
+conclusión:0#conclusion, finding|end, completion#
+consulta:0#question, inquiry|consultation, doctor's visit|doctor's office|*public vote, referendum#
+correspondiente:0#corresponding, respective|+appropriate, due#corresponding member
+alianza:0#alliance, coalition, pact|wedding ring#kinship by marriage
+costumbre:0#habit|custom, tradition#relationship sustained by inertia
+copia:0#copy, duplicate|+copying#abundance
+variedad:0#variety, diversity|kind, breed|+variety show#mathematical manifold
+viento:0#wind, breeze|wind section (music)|+gas (intestinal)#guy rope, compass direction, sense of smell
+asistencia:0#help, assistance|attendance|audience, crowd|*assist (sports)#attendance fee
+manifestación:0#demonstration, protest|expression, sign, manifestation#
+contento:0#happy, glad, satisfied#restrained, resigned
+catalán:1#Catalan (language)|man from Catalonia#
+quinto:1#one fifth#coming-of-age participant, small beer bottle, fifth of a liter
+fumar:0#to smoke (tobacco or other substances)|to give off smoke#to finish a task
+resumen:0#summary, recap, abstract#regional résumé
+adoptar:0#to adopt (a child)|to adopt, to take up|to take (action or a position)|+to take on a form#
+maldito:0#damn, freaking, fucking|cursed, damned|+evil, wicked#not a single
+fijar:0#*(se) to notice, to pay attention|to set, to determine|to fasten, to pin|+to focus (one's gaze or attention)#
+exponer:0#+to present, to explain|to exhibit, to display|to expose, to put at risk#abandoning a newborn
+feo:0#ugly|in bad shape|bad, nasty, unpleasant#poor playing card
+abuelo:0#grandfather, grandpa|old man|*grandparents (in the plural)#loose hair at the neck, number ninety
+opinar:0#to think, to believe|to give an opinion#
+plato:0#plate, dish|dish (food), plateful|course (of a meal)#turntable platter
+romo:0#blunt, dull|+snub (nose)|+slow-witted#geometric snub
+acusar:0#to accuse, to charge|+to tell on, to report|+to show signs of|+to acknowledge receipt#declaring cards
+suma:0#sum, total, amount|addition#essence
+temer:0#to fear, to dread|+to suspect, to be afraid that#
+trasladar:0#to move, to transport|to transfer|+to reschedule|*to pass on (a message)#geometric translation, translating a text
+reclamar:0#to demand, to claim|to reclaim, to get back|+to complain, to object#hunting lure, repeated calls, echoing
+horario:0#hourly|related to time|*clockwise (direction)#
+horario:1#schedule, timetable|hours, opening times|time, time slot#hour hand, clock
+continuo:0#continuous, uninterrupted|constant, repeated|adjacent, connected#persevering person, mathematical continuity
+continuo:1#continuum, continuous whole#royal retainer, bodyguard, basso continuo
+propietario:0#owning|proprietary (software)#permanent officeholder, religious poverty violation
+propietario:1#owner, proprietor|landlord#
+marchar:0#to go, to travel|+to leave|to march|to work, to run#evicting a guest
+vergüenza:0#shame, embarrassment|+shyness|+disgrace#sense of personal honor
+obvio:0#obvious, clear#
+emergencia:0#emergency|emergence#
+emoción:0#emotion, feeling|excitement, thrill#
+sabio:0#wise, sensible|learned, knowledgeable#trained animal
+sabio:1#wise man, sage|scholar#
+bar:0#bar, pub, café#unit of pressure
+orgulloso:0#proud|arrogant, conceited#
+incorporar:0#to add, to incorporate|to fold in (an ingredient)|(se) to sit up, to get up|+(se) to join, to start or return to work#
+costar:0#to cost|to be difficult, to take effort#
+guía:1#guidebook, manual|directory#transport permit
+renunciar:0#to give up, to renounce, to do without|to resign, to quit#
+definición:0#definition, meaning|perfect example|sharpness, image clarity|+specification, clarification#
+conceder:0#to grant, to award|to admit, to concede|+to attach (importance), to attribute#
+colonia:0#colony|+community of foreign residents|cologne, perfume#Mexican neighborhood
+ruido:0#noise, sound, racket|interference, static|fuss, uproar#
+desastre:0#disaster, catastrophe|failure, flop|mess, wreck#
+firme:0#firm, solid, steady|determined, unwavering|+final, binding|+at attention#
+gracia:0#humor, comic appeal|grace, charm|mercy, grace|+favor#
+obligación:0#obligation, duty, responsibility#financial bond, debt of gratitude
+destacado:0#outstanding, prominent, notable|highlighted, featured#detached military unit
+franco:1#frank, honest, direct|free, unobstructed|+clear, obvious#generous, Frankish, French
+pasión:0#passion, intense desire|enthusiasm, strong interest|+Passion (suffering of Jesus)#inertia
+vencer:0#to win, to defeat, to beat|+to overcome|to expire, to come due#
+ala:0#wing (animal or airplane)|brim (hat)|+wing (building)|+wing, faction (politics)#
+turismo:0#tourism, sightseeing|+tourists|passenger car#

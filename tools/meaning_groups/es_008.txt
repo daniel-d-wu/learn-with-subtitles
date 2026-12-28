@@ -1,0 +1,100 @@
+indicar:0#to indicate, to show, to signal|+to tell someone how to do something|to prescribe#
+pareja:0#couple, pair|partner#pair of joined stamps
+ciento:1#hundred|+percent (por ciento)#card game
+atrás:0#back, behind|ago, back in time#
+sonar:0#to sound, to ring|to sound like, to seem|*to ring a bell, to sound familiar|+(se) to blow one's nose#to play an instrument, phonetic value of a letter
+marca:0#brand, make|mark, trace|*record (sports)#cattle brand, branding tool
+artista:0#artist|performer, entertainer|+master of a craft#
+conmigo:0#with me|with myself#
+máximo:0#maximum, greatest, highest#
+conjunto:1#group, set, collection|team, squad|outfit|+ensemble, band#mathematical set
+crisis:0#crisis, turning point|attack, fit#critical change in an illness, judgment after examination
+televisión:0#television, TV programming|TV set|+TV station#
+activo:0#active, energetic|up and running, operational#sexual role in slang
+pago:0#payment, pay#agricultural estate, rural settlement
+juez:0#judge|referee, umpire#
+aspecto:0#aspect, side, feature|appearance, look#grammatical aspect
+imposible:0#impossible, out of the question|+unmanageable (a child)#
+violencia:0#violence, force|+intensity#
+sala:0#room, hall|+living room|hospital ward|+courtroom#panel of appellate judges
+china:0#+Chinese woman|pebble, small stone|+porcelain#regional slingshot, orange, maid, nanny, Chilean dance partner
+alma:0#soul, spirit|+heart, core#web of a beam, silk thread
+juicio:0#+trial, court case|judgment, common sense|opinion, assessment|+sanity#
+asociación:0#association, organization|partnership|+connection, link#
+cielo:0#sky|heaven|*sweetheart#
+privado:0#private, personal|deprived of (with de)|unlisted (phone number)#
+aplicar:0#to use, to apply|to put on, to spread on|to apply for (a job)|+to apply to (a particular case)#
+retirar:0#to remove, to take away|to withdraw, to take back|*(se) to leave, to withdraw|*(se) to retire#to resemble, to print on the reverse side
+exterior:1#outside, exterior|abroad, foreign countries|+outward appearance#
+edición:0#edition, issue|editing|+publication, printing#
+victoria:0#victory, win, triumph#horse-drawn carriage, water lily genus
+controlar:0#to control, to manage, to restrain|to check, to monitor, to supervise|*(se) to control oneself#
+cantar:0#to sing|+to confess, to spill the beans|+to be obvious|to stink#repetitive mechanical noise
+luchar:0#to fight, to battle|to struggle, to strive|to wrestle#
+detalle:0#detail, small point|thoughtful gesture|small gift|+detailed breakdown#
+formación:0#training, education|formation, creation|lineup, formation (of people)#geological formation
+lindo:0#pretty, cute, lovely|+sweet, kind#
+marcha:0#march, protest march|departure|gear (in a vehicle)|*progress, operation (en marcha)#racewalking, regional bonfire
+preferir:0#to prefer, to like better#to surpass
+género:0#+gender|genre|kind, type|*goods, merchandise#biological genus
+revolución:0#revolution, radical change|rotation, full turn#
+cine:0#movie theater|movies, film, filmmaking#internet praise for a film
+revista:0#magazine, journal|+review, inspection#stage revue
+declarar:0#to declare, to announce, to state|+to testify|+to declare (goods or income)|*(se) to confess one's love#
+instituto:0#institute, research center|high school, secondary school#rules of a religious order
+mesa:0#table|+presiding panel, board|*polling station (mesa electoral)#flat-topped hill
+verde:0#green|unripe, immature|environmentally friendly|*dirty, risqué (joke)#
+verde:1#green (color)|+green light|+greenery#regional dollar, fresh fodder
+observar:0#to watch, to observe|+to notice|to follow, to obey|*to remark, to point out#
+re:1#very, really, super (Argentina)|a lot|+absolutely, of course#
+ángel:0#angel|kindhearted person#angelic rank, naval projectile
+grado:0#degree, level, extent|degree (temperature or angle)|grade (school year)|college degree#kinship distance, willingness
+objeto:0#object, thing|purpose, goal|+subject, focus#
+responsabilidad:0#responsibility, duty|accountability, liability#
+barrio:0#neighborhood, district#regional slum, historic quarter, dependent hamlet
+fiscal:0#tax-related, fiscal|prosecuting#
+análisis:0#analysis, examination|+lab test#mathematical analysis
+bonito:0#pretty, cute, lovely|nice, sweet#unusually large
+bonito:1#bonito, tuna, skipjack#other local fish names
+abajo:0#down, downward|below, underneath|downstairs#
+siete:1#seven#regional vulgar term for anus, tear in clothing, soccer position, playing card
+compra:0#purchase, buying|*shopping, groceries#
+doctor:0#doctor, physician|person with a doctorate#teacher, Doctor of the Church
+contener:0#to contain, to hold|to restrain, to hold back|*(se) to control oneself#
+régimen:0#regime, government|system, plan|+diet|regimen, treatment plan#
+suelo:0#floor, ground|soil, dirt|+land, building lot#bottom of a container
+odio:0#hatred, hate, loathing#
+izquierda:0#left, left side|+left hand|political left#
+causar:0#to cause, to bring about, to inflict#
+interno:1#inmate, prisoner|hospital patient|*medical intern#regional phone extension, internal tree node
+robar:0#to steal, to rob|to draw (a card)#kidnapping, erosion
+mínimo:0#minimum, smallest, least#
+mínimo:1#minimum, lowest amount#banana in Honduras
+destacar:0#to highlight, to point out, to emphasize|+to stand out, to excel#to detach troops
+presencia:0#presence|appearance, bearing#
+superar:0#to overcome, to get over|to exceed, to surpass, to beat#
+impuesto:0#tax, levy#
+contacto:0#contact, communication|+physical contact, touch|+contact person, connection|ignition (car)#
+repetir:0#to repeat, to say again, to do again|to have seconds|to rerun, to rebroadcast|*to repeat a grade#acid reflux
+cuidado:0#watch out, be careful#sarcastic warning
+cuidado:1#care, caution, attention|care, treatment|upkeep, maintenance#
+tribunal:0#court, tribunal|+courthouse|+panel of judges#
+apenas:0#barely, hardly, only|just, recently|as soon as#
+materia:0#subject, topic, school subject|matter, material#philosophical substance
+estrella:0#star (in the sky)|star shape|star, celebrity#
+salvar:0#to save, to rescue, to salvage|+to save (a file)|+to overcome, to clear (an obstacle)|*(se) to escape harm#
+abierto:0#open, unlocked, accessible|open for business|open-minded, receptive, frank#
+registro:0#record, entry|register, log|registration|*search, inspection#vantage point, watch regulator
+llorar:0#to cry, to weep|to mourn, to grieve for|+to water (eyes)#
+falso:0#false, untrue|fake, counterfeit|+dishonest, two-faced#
+enfrentar:0#to face, to confront|(se) to face off against|to pit against#
+tirar:0#to throw, to drop, to toss|to throw away, to dump|+to pull (with de)|*to shoot#chimney draft, attraction, rolling dice, demolition
+estación:0#station, stop|season|+broadcasting station#
+figura:0#shape, form, figure|+physique, build|+illustration, diagram|*prominent person, public figure#heraldic design, theatrical role
+beneficio:0#benefit, advantage|profit, earnings#
+correcto:0#correct, right|proper, polite#
+registrar:0#to register, to record|to search, to inspect|*(se) to sign up, to check in#
+destino:0#destination|fate, destiny|purpose, intended use|+job assignment, posting#
+esperanza:0#hope|expectation, expectancy|+source of hope#theological virtue
+exigir:0#to demand, to insist on|to require, to call for|to hold accountable (exigir responsabilidades)#to collect money by authority
+secreto:1#secret|secrecy, confidentiality#

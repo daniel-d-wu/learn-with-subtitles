@@ -18,7 +18,7 @@ const YES = [
   ['Das Handy ging gestern kaputt.', 'ging kaputt', 'kaputtgehen'], ['Mach das bitte fertig!', 'Mach fertig', 'fertigmachen'],
   ['Ich komme damit gut klar.', 'komme klar', 'klarkommen'], ['Er kommt klar und wir auch.', 'kommt klar', 'klarkommen'], ['Wir sehen abends fern.', 'sehen fern', 'fernsehen'],
   ['Das geht bestimmt schief.', 'geht schief', 'schiefgehen'], ['Haltet bitte still!', 'Haltet still', 'stillhalten'],
-  ['Er setzt das eine mit dem anderen gleich.', 'setzt gleich', 'gleichsetzen'], ['Ich habe morgen frei.', 'habe frei', 'freihaben'], ['Er hat zwei Tage frei.', 'hat frei', 'freihaben'], ['Am Montag haben wir alle frei.', 'haben frei', 'freihaben'],
+  ['Er setzt das eine mit dem anderen gleich.', 'setzt gleich', 'gleichsetzen'], ['Ich habe morgen frei.', 'habe frei', 'freihaben'], ['Er hat zwei Tage frei.', 'hat frei', 'freihaben'],  ['Er hat heute Überstunden frei.', 'hat frei', 'freihaben'], ['Am Montag haben wir alle frei.', 'haben frei', 'freihaben'],
   ['Wir fangen von vorne an.', 'fangen an', 'anfangen'], ['Sie ruft von unterwegs an.', 'ruft an', 'anrufen'], ['Er nimmt die Hälfte frei.', 'nimmt frei', 'freinehmen'],
   // von and vom before the last noun
   ['Das hängt vom Wetter ab.', 'hängt ab', 'abhängen'], ['Es hängt von dir ab.', 'hängt ab', 'abhängen'], ['Er holt mich vom Bahnhof ab.', 'holt ab', 'abholen'],

@@ -1,0 +1,100 @@
+considerado:0#considerate, thoughtful|+well-regarded, respected|*considered, regarded as#
+alcalde:0#mayor#historical judge or administrator, card game, lead dancer
+asumir:0#to take on, to take over|to assume, to suppose|*to accept, to come to terms with#to take on a form
+colectivo:1#group, association, collective#regional bus, Venezuelan paramilitary group, helicopter control
+pelo:0#hair, strand of hair|fur#plant hairs
+ruso:1#Russian person|+Russian (language)#dated term for a Jewish person, Colombian construction worker, heavy coat
+surgir:0#to arise, to come up, to appear|to come from, to stem from#water gushing up
+ejercicio:0#exercise, workout|practice exercise, drill|+exercise (of a right or profession)|fiscal year#role
+frontera:0#border, boundary, frontier#facade, basket reinforcement, formwork panel
+inicio:0#start, beginning|home (website or app)#
+amo:0#owner, master|boss#
+brazo:0#arm|branch, limb|+division, arm (of an organization)#chandelier arm
+demanda:0#demand, request|lawsuit, legal complaint|demand (for goods or services)#question, search
+sostener:0#to hold, to support|to keep up, to maintain|to argue, to claim|+to provide for#
+coche:0#car|train car|horse-drawn carriage#
+facultad:0#college, school, department|authority, right|ability, talent#branch of knowledge
+baño:0#bathroom, restroom|bath, dip|+bathtub#chemical bath
+café:1#coffee|café, coffee shop|brown#
+carácter:0#personality, temperament|strength of character|+nature, distinctive quality|character, symbol#
+provocar:0#to cause, to trigger|to provoke, to annoy|to arouse, to tease sexually#
+categoría:0#category, class|rank, status|*quality (de categoría)#
+piso:0#floor, ground|floor, story (of a building)#apartment in Spain, act of stepping
+gasto:0#expense, cost, spending#
+cita:0#appointment, meeting|date (romantic)|quotation|+citation, reference#footnote
+correo:0#mail, postal service|email|post office|+courier#mail vehicle
+cadena:0#chain (metal links)|necklace|network (TV or radio)|+chain, series (of events)#
+costo:0#cost, price#Spanish slang for hashish, medicinal plant and root, worker upkeep
+extremo:1#end, tip|extreme, limit|winger (sports)#exceptional care
+digital:0#digital, electronic|related to fingers (huella digital)#discrete mathematical values
+corrupción:0#corruption, dishonesty|decay, rot|*data corruption#
+clave:0#key, solution|password, access code|code, cipher|*clef (music)#keystone
+sábado:0#Saturday|Sabbath#spelling alphabet letter S
+cristiano:1#Christian|person, guy#
+sencillo:0#simple, easy, straightforward|plain, modest|*single, one-way (ticket)#
+sencillo:1#single (song)|small change#baseball single
+funcionario:0#public official, government employee#
+titular:2#holder, owner|starter (sports)#
+titular:3#to title, to name|+(se) to earn a degree|*(se) to be called (a book or film)#chemical titration
+archivo:0#file (computer)|archive, records|filing cabinet#
+competencia:0#competition, rivalry|skill, expertise|authority, jurisdiction#
+amar:0#to love, to care deeply for#to wish
+discutir:0#to argue, to fight|to discuss, to debate|*to dispute, to challenge#
+altura:0#height, altitude|*level, standard (a la altura)|*stage, point (a estas alturas)#heavens, astronomical angle
+avión:0#airplane, plane#regional hopscotch, martin or swallow
+móvil:1#cell phone|motive|mobile (hanging decoration)#moving body in physics
+perdón:0#sorry, excuse me|could you repeat that?#
+perdón:1#forgiveness, pardon, mercy#
+cagar:0#to shit|+to screw up, to ruin|+to screw someone over|*(se) to be scared shitless (de miedo)#telling someone off
+desaparecer:0#to disappear, to vanish|to fade, to wear off|to make disappear|+to abduct and hide someone#to die
+añadir:0#to add, to include, to append|to increase, to expand#
+carne:0#meat|flesh|fruit pulp#
+coger:0#to take, to grab, to pick up|to catch, to get|to pick, to harvest#regional vulgar term for sex, to fish
+tendencia:0#trend, fad|tendency, inclination|+faction, school of thought#
+oposición:0#opposition, resistance|+political opposition#Spanish civil service exam, astronomical opposition
+profundo:0#deep|profound, insightful|*intense, heartfelt|*low (voice)#
+matrimonio:0#marriage|wedding|+married couple#Puerto Rican rice and beans
+presupuesto:1#budget|estimate, quote|+assumption, premise#reason, motive
+visión:0#vision, eyesight|view, perspective|+vision, hallucination|*vision for the future#
+pieza:0#piece, part, item|+work of art, musical piece|+game piece#regional room, heraldic figure
+efectivo:0#effective, successful|real, actual#permanent job status
+efectivo:1#cash|troops, personnel (efectivos)#
+agregar:0#to add, to include|to combine, to bring together#
+señal:0#sign, indication|signal, cue|+mark, trace|*deposit (advance payment)#landmark
+teatro:0#theater (building)|theater, drama, acting|*show, fuss (hacer teatro)#theater of war
+mina:0#mine (for minerals)|land mine|+gold mine, rich source|*pencil lead#regional slang for woman, ancient weight and currency
+escapar:0#to escape, to get away|*(se) to slip out (a remark)|*(se) to slip one's mind#Canary Islands use for getting by, urging a horse on
+período:0#period, span of time|+period (menstruation)#geological period, repeating decimal
+rosa:0#rose|pink#heraldic rose
+terreno:0#earthly, worldly|of the Earth#
+terreno:1#land, ground, terrain|+plot of land|playing field|+field, area of expertise#
+actitud:0#attitude, outlook|posture, stance#
+corresponder:0#to match, to correspond to|+to belong to, to be due to|+to be someone's responsibility|to return (love or a favor)#
+clásico:0#classic, timeless|classical (art or music)|ancient Greek or Roman|*typical, usual#
+clásico:1#classic (work of lasting value)|rivalry game#
+recién:0#just, recently, freshly|only, just now#
+gato:0#cat, tomcat|+car jack#Argentine slang for sex worker, regional tic-tac-toe
+joder:0#to bother, to annoy|+to fuck up, to ruin|+to fuck|*(se) to be screwed#to beat up, to tell annoying jokes
+joder:1#fuck, damn#
+droga:0#drug, narcotic|+medication#debt in Mexico
+parir:0#to give birth|to come up with, to create#to reveal, to explain
+dulce:0#sweet (taste)|sweet, gentle, kind|fresh (water)#
+dulce:1#candy, sweet treat|dessert, pastry#thick jelly, fudge, unrefined sugar
+pan:0#bread, roll, bun|+livelihood, daily bread#pastry dough, slang for money
+dueño:0#owner, landlord|master#guardian of a pupil
+cobrar:0#to charge|to collect, to get paid|to gain, to gather (strength)|*to claim (lives)#to recover something, to take a beating
+pérdida:0#loss|leak#
+revisar:0#to check, to review, to inspect|to revise, to update#
+habitación:0#room, bedroom#act of inhabiting, dwelling
+cerrado:0#closed, shut|reserved, closed off|*narrow-minded|*tight, sharp (turn)#
+dispuesto:0#willing, ready|*arranged, laid out|+capable#handsome
+revelar:0#to reveal, to disclose|to develop (film)#
+cuento:0#story, short story, tale|lie, tall tale#cane tip, support post
+crimen:0#crime, violent crime|+murder|+criminal activity#
+piel:0#skin|+peel (fruit)|fur, pelt|+leather#
+corriente:0#ordinary, common, usual|current, present|running, flowing|*cheap, tacky#
+corriente:1#current, flow|+electricity, electric current|trend, movement#
+aprobar:0#to approve, to allow|to pass (an exam or class)|+to give a passing grade#
+asesinato:0#murder, assassination#deceit, betrayal
+villa:0#small town|villa, country house#regional shantytown, historical municipal status
+urbano:0#urban, city|polite, courteous#

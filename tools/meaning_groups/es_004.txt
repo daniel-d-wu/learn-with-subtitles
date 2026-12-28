@@ -1,0 +1,100 @@
+estudio:0#study, research|studying, schoolwork|studio|*home office, study#historic grammar school and its judge
+principal:0#main, primary, leading|essential#first printed edition, main clause
+sociedad:0#society, community|+company, partnership|+association|high society#social insect colony
+mierda:0#shit, crap|piece of junk, garbage|+filth, grime#drunkenness (slang)
+humano:0#human|humane, compassionate#
+realidad:0#reality|*actually, in fact (en realidad)#commodity
+resultado:0#result, outcome, finding|score#
+recordar:0#to remember, to recall|to remind|+to resemble#
+tras:0#after, following|behind, beyond|+in pursuit of|+on top of (something else)#
+cuerpo:0#body, torso|dead body, corpse|+organized group, corps#algebraic field
+amor:0#love, affection|+sweetheart, darling|love affair|+lovemaking (hacer el amor)#
+situación:0#situation, circumstances, condition|+location, position#
+mirar:0#to look at, to watch|to watch over, to look after|+to face toward (of a building)#to have as one's aim
+calle:0#street|lane (pool or track)|+the public#freedom to come and go
+frente:1#front, front side|front line|*weather front|*united front, alliance#bastion wall
+dicho:2#saying, expression, proverb|remark, comment#marriage declaration, insult
+importar:0#to matter, to be important|to care, to mind|to import#
+incluso:1#even|including#
+puesto:0#job, position|place, spot|rank, placing|+stand, stall, booth#
+quién:0#who, whom|whose (de quién)|if only, I wish#one … another
+proceso:0#process, procedure|lawsuit, trial#case file
+todavía:0#still, yet|even (in comparisons)#
+acción:0#action, act, deed|+share of stock|+effect, influence|action, excitement#
+económico:0#economic|economical, inexpensive#greedy
+pagar:0#to pay, to pay for|+to pay the price, to suffer the consequences|to pay off, to be worthwhile#to incur customs duties
+ojo:0#eye|caution, watch out!|+eye for something, good judgment|keyhole#eye of a needle
+comprar:0#to buy, to purchase|to buy out|+to bribe|+to buy into, to accept#to observe or listen
+escuchar:0#to listen to, to hear out|to hear|+to heed, to follow advice#
+considerar:0#to consider, to think about|to regard as, to see as|+to take into account|+to respect, to value#
+viejo:0#old, elderly|former, previous|+worn out#
+viejo:1#old man|dad (mi viejo)|+husband, partner#guy (Mexico)
+cabeza:0#head|mind, judgment|+leader|+front, top#
+película:0#movie, film|thin layer, coating|made-up story, excuse#
+personal:1#staff, employees|people, crowd#
+escuela:0#school|school of thought#climbing area
+orden:0#order, command, directive|order (for goods or food)|+religious order#
+orden:1#order, sequence, arrangement|orderliness, tidiness|public order, good behavior#taxonomic order
+policía:0#police, police force|+police officer#civility, public order, cleanliness (dated)
+especial:0#special, unusual, particular|+especially suitable#
+oficial:1#officer|official, civil servant|clerk, office worker|skilled tradesperson#
+precio:0#price, cost, worth#
+línea:0#line, stripe|line of dialogue|power line|*route, transit line#linesman, chain of command
+base:0#base, foundation, basis|+military base|+point guard (basketball)#basis in linear algebra
+sitio:0#place, spot, site|+website|siege#taxi stand (Mexico)
+cerca:0#near, nearby, close|about, nearly (an amount or time)#
+cerca:1#fence, boundary wall#
+negro:0#black (color)|Black person#regional term of affection, ghostwriter, regional class insult
+negro:1#black, dark|Black (people or culture)|dirty, grimy|*illegal, off the books#
+blanco:0#white|+pale, light#silver in heraldry
+blanco:1#white (color)|target, bull's-eye|white person|+blank space#
+ayuda:0#help, assistance, guidance|+financial aid#shepherds' water carrier, riding aid
+caer:0#to fall, to drop|to fall for, to get caught in|to fall into (a state)|*to make a good or bad impression (bien or mal)#to fall at someone's feet
+elección:0#election|choice, selection#
+seguridad:0#safety, security|confidence, self-assurance|*certainty#
+ofrecer:0#to offer, to provide|*(se) to volunteer#
+actividad:0#activity, task#drug activity
+fuerte:0#strong, powerful, intense|loud#regional intensifier (Canary Islands)
+fuerte:2#strong point, strength|fort, stronghold#liquor (Chile and Ecuador)
+principio:0#beginning, start|principle, basic rule|origin, cause#
+vivo:0#alive, living|lively, energetic|vivid, intense|*live (en vivo)#
+noticia:0#news, news story|message, notice|+knowledge, awareness#
+minuto:0#minute|+moment#minute of arc
+servir:0#to be useful, to be good for|+to work, to function|to serve, to work for|+to serve food or drinks#
+red:0#+network, internet|net, mesh|web, spiderweb#
+subir:0#to go up, to climb, to rise|to raise, to turn up|+to upload|+to get on, to board#
+libre:0#free, unrestricted|+available, vacant|free, off duty#
+pesar:0#to weigh|to weigh options, to consider|*to weigh on, to burden#
+camino:0#path, road, route|+course of action, way forward#
+lista:0#list, roster|+roll call|stripe#list data structure
+miembro:0#member|limb#side of an equation
+abrir:0#+to open, to uncover|to unlock|to turn on (a faucet)|to start, to open a business#
+aprender:0#to learn|+to memorize#to teach, to grab (rare)
+difícil:0#hard, difficult, challenging|unlikely|awkward#
+educación:0#education, schooling|upbringing|manners, etiquette#
+rey:0#king|darling, buddy#king in chess or cards
+aire:0#air|+resemblance, appearance|*breeze|*air conditioning (short for aire acondicionado)#solenodon, alchemical element
+matar:0#to kill, to slaughter|to put out (a flame)|+to destroy|*to kill time#
+plan:0#plan, intention, scheme#
+éste:0#this one#placeholder for a forgotten name (Spain)
+cara:0#face, facial expression|side, front, surface|+heads (on a coin)|*nerve, audacity#
+lograr:0#to achieve, to manage to, to pull off|to get, to obtain#to enjoy
+valor:0#value, worth|+courage, bravery|value, principle|security (investment)#
+fácil:0#easy, simple, easy to use|+likely#sexually available (insult), docile
+conocido:0#known, familiar|well-known, famous#
+conocido:1#acquaintance, someone you know#friend (loose usage)
+luz:0#light, lamp|+electricity, power|intelligence, insight#anatomical lumen, prominent person
+prueba:0#proof, evidence|test, exam, quiz|trial, ordeal|audition#printer's proof
+mandar:0#to send|to order, to tell someone to do something|to be in charge, to command|+to assign, to entrust#
+interés:0#interest, curiosity|interest (on money)|stake, personal interest|+importance#
+local:1#business premises, venue, space#store in a mall (Mexico)
+demasiado:1#too, too much, excessively|really, a lot#
+población:0#population, inhabitants|town, village#settling an area, low-income neighborhood (Chile)
+hermano:0#brother, sibling|bro, dude|+fellow believer#
+campo:0#countryside, country|field, farmland|playing field|+field of study, subject#
+futuro:1#future|future tense#fiancé (dated)
+inglés:1#English (language)|Englishman, English person#historic fabric
+web:0#website, webpage|the web, internet#
+tocar:0#to touch|to play (an instrument)|+to be someone's turn|*to have to (me toca means “I have to”)#to style hair
+decidir:0#to decide, to choose|to rule, to settle#
+movimiento:0#movement, motion|movement, trend|transaction (banking)#

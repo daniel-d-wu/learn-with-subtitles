@@ -451,5 +451,5 @@
       res.found && res.uses ? partFields(res.uses[0]) : {});   // compounds: parts, and the meaning made of them
   }
 
-  g.LombSaved = { occId, infoOf, rowOf, keyOf, pairName, plainVerb, piecesOf, fromOffline, fieldsOf, localMeaning, needsMeaning, withMeaning, hoverText, isLiteral, partsLine, partsFull, partFields, partsUpdate, meaningHtml, needsParts, fillParts, recheckCompounds, needsFill, nounFields, nounParts, nounHtml, articleOf, elWithF, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formName, formNoteHtml, formNoteBold };
+  g.LombSaved = { occId, infoOf, rowOf, keyOf, pairName, plainVerb, piecesOf, fromOffline, fieldsOf, localMeaning, needsMeaning, withMeaning, hoverText, isLiteral, partsLine, partsFull, partFields, partsUpdate, meaningHtml, needsParts, fillParts, recheckCompounds, needsFill, nounFields, nounParts, nounHtml, articleOf, elWithF, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formTag: tag, formName, formNoteHtml, formNoteBold };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

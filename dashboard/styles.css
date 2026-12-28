@@ -97,12 +97,15 @@ tr.opens { cursor: pointer; } tr.opens:hover td { background: var(--hover, rgba(
 .opener { margin-left: 4px; padding: 4px; border: 0; background: none; color: var(--muted); cursor: pointer; line-height: 1; border-radius: 4px; vertical-align: middle; }
 .opener::before { content: ''; display: block; width: 6px; height: 6px; margin: 1px 3px 1px 1px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); } .open .opener::before { transform: rotate(45deg); }
 tr.fam > td { padding: 0 12px 14px; } tr.fam > td > div { border-left: 3px solid var(--accent-soft); padding: 2px 0 2px 14px; max-width: 900px; }
-.fam h3 { margin: 10px 0 4px; font-size: 12px; font-weight: 600; color: var(--muted); } .fam p { margin: 4px 0; } .fam ul { list-style: none; margin: 0; padding: 0; }
+.fam h3 { margin: 10px 0 4px; font-size: 12px; font-weight: 600; color: var(--muted); } .fam p { margin: 4px 0; } .fam :is(ul, ol) { list-style: none; margin: 0; padding: 0; }
 .fam li { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; gap: 2px 14px; padding: 4px 0; } .fam li > b { grid-column: 1; } .fam-n { grid-column: 1; grid-row: 2; font-size: 12px; color: var(--muted); }
 .fam-ex { grid-column: 2; grid-row: 1 / span 2; color: var(--muted); } .fam-ex a { color: inherit; text-decoration: none; } .fam-ex a:hover, .fam-ex a:focus-visible { text-decoration: underline; }
-.fam-ex mark { background: var(--accent-soft); color: inherit; border-radius: 3px; padding: 0 2px; } .fam-star { color: var(--star); }
+.fam-ex mark, td.ex mark { background: none; color: var(--ink); font-weight: 700; } .fam-star { color: var(--star); }
 .fam-also button { border: 0; background: none; padding: 2px 4px; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
-td.ex mark { background: var(--accent-soft); color: inherit; border-radius: 3px; padding: 0 2px; }
+/* the entries of an opened word: number, form, sentence, day, all on one line; how often and the video below */
+.fam h3 span { font-weight: 400; } .fam .fam-list li { grid-template-columns: 22px minmax(110px, 170px) 1fr auto; gap: 1px 12px; align-items: baseline; padding: 7px 0; } .fam .fam-list li + li { border-top: 1px solid var(--line); }
+.fam-list .fam-no { grid-column: 1; grid-row: 1; text-align: right; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; } .fam-list li > b { grid-column: 2; grid-row: 1; } .fam-list .fam-n { grid-column: 2; grid-row: 2; }
+.fam-list .fam-ex { grid-column: 3; grid-row: 1 / span 2; } .fam-list .fam-day { grid-column: 4; grid-row: 1; font-size: 12px; color: var(--muted); white-space: nowrap; } .fam-src { display: block; margin-top: 1px; font-size: 12px; }
 td.date { white-space: nowrap; }
 .tag.exam { color: inherit; } .tag.exam.est { border: 1px dashed var(--muted); background: none; }      /* Exam word column; dashed = estimated */
 .lomb-g-m { color: var(--g-m); } .lomb-g-f { color: var(--g-f); }
@@ -212,7 +215,7 @@ th.act, td.act { width: 1%; padding-left: 4px; padding-right: 8px; text-align: c
   .tabbar a { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 52px; border-radius: 10px; color: var(--ink); font-size: 12px; text-decoration: none; } .tabbar a[aria-current] { background: var(--accent-soft); font-weight: 600; }
   .toast { bottom: 84px; width: max-content; max-width: calc(100vw - 32px); } #show .btn, .set .btn, .set select, #reset { min-height: 44px; }
   .example-bar p { padding: 10px 16px; } .example-bar a { margin: 0 12px 0 0; }
-  th, td { padding: 8px; } td.ex { min-width: 260px; } td.w { padding-left: 12px; } .fam li { grid-template-columns: 1fr; } .fam-n, .fam-ex { grid-column: 1; grid-row: auto; } tr.fam > td > div { width: calc(100vw - 72px); }      /* else the line, off to the right, makes every row tall */
+  th, td { padding: 8px; } td.ex { min-width: 260px; } td.w { padding-left: 12px; } .fam li { grid-template-columns: 1fr; } .fam-n, .fam-ex { grid-column: 1; grid-row: auto; } .fam .fam-list li { grid-template-columns: 22px 1fr auto; } .fam-list .fam-ex { grid-column: 2 / -1; grid-row: 3; } .fam-list .fam-day { grid-column: 3; } tr.fam > td > div { width: calc(100vw - 72px); }      /* else the line, off to the right, makes every row tall */
   .panel { padding: 16px; }
   .page-head .your-level, .lead .your-level { float: none; width: fit-content; margin: 0 52px 10px 0; } .lvl-in { padding-left: 16px; }
   #pageStats .tiles { grid-template-columns: repeat(2, 1fr); }

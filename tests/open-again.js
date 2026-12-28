@@ -47,8 +47,8 @@ export default async function openAgain({ tab, check, until, setSettings, pop, f
   };
   const close = (d) => c.send("Target.closeTarget", { targetId: d.targetId });
   const W = {
-    de: { noun: "Tisch", nouns: "Tisch,Tische", verb: "rufst", verbs: "rufst" },
-    es: { noun: "mesa", nouns: "mesa,mesas", verb: "acuerdo", verbs: "acuerdo,me acuerdo,te acuerdas" },
+    de: { noun: "Tisch", nouns: "Tisch,Tische", row: "rufen", verbs: "rufst" },
+    es: { noun: "mesa", nouns: "mesa,mesas", row: "acordarse", verbs: "acuerdo,me acuerdo,te acuerdas" },
   };
   for (const lang of ["de", "es"]) {
     const w = W[lang];
@@ -57,7 +57,7 @@ export default async function openAgain({ tab, check, until, setSettings, pop, f
     check(lang + ": asked before a word is opened", await until(d, "asked.includes('bases')"));
     await click(d, w.noun);
     await is(d, lang + ": the noun, in a list with an overlong word", FORMS, w.nouns);
-    await click(d, w.verb);
+    await click(d, w.row);
     await is(d, lang + ": the verb", FORMS, w.verbs);
     await click(d, LONG);
     await is(d, lang + ": the overlong word itself opens", FORMS, LONG);
@@ -68,7 +68,7 @@ export default async function openAgain({ tab, check, until, setSettings, pop, f
     await close(d);
 
     // No answer: one more try by itself, then a line with a button.
-    for (const [kind, word, want] of [["bases", w.noun, w.nouns], ["verbs", w.verb, w.verbs]]) {
+    for (const [kind, word, want] of [["bases", w.noun, w.nouns], ["verbs", w.row, w.verbs]]) {
       d = await page(lang, [kind]);
       await click(d, word);
       await is(d, `${lang}, ${kind} lost: says so`, FAM, "Lomb got no answer for this word. Try again", 6000);
@@ -83,7 +83,7 @@ export default async function openAgain({ tab, check, until, setSettings, pop, f
 
     // Lomb restarts while the page waits: the new copy answers, without a reload of the page.
     d = await page(lang, ["bases", "verbs"]);
-    await click(d, w.verb);
+    await click(d, w.row);
     await d.ev("lost.length=0");
     await c.send("Extensions.loadUnpacked", { path: Deno.realPathSync("extension") });
     await is(d, lang + ": after a restart in the middle", FORMS, w.verbs, 9000);

@@ -68,5 +68,13 @@ check('dubbed: two languages', perDay([view([full]), { ...view([full]), audio_la
 const steps = []; for (let i = 0; i < 900; i++) { const a = i * 3 + 0.123, b = a + 3; steps.push([a, b, i % 15 === 7 ? 0 : 1], 'pause'); if (i % 3 === 0) steps.push([a, b], 'pause', [a, b], 'pause'); }
 const heavy = view(steps), size = r => new TextEncoder().encode(JSON.stringify(r)).length, before = { ...heavy, ranges: [[0.123, 2700.123]] }; delete before.plays;
 console.log(`info a heavy hour: ${heavy.plays.length} stretches, ${size(before)} bytes before, ${size({ ...before, plays: heavy.plays })} bytes now`);
+// Sound labels (since v0.60.3): words of the line like the others, but told apart; also a label that goes on in the next line.
+{
+  const H = globalThis.LombHeard, said = t => H.tokens(t).filter(x => !x.sound).map(x => x.word).join(' ');
+  const same = (what, got, want) => { if (got === want) ok++; else { bad++; console.log('FAIL', what, got, want); } };
+  for (const [line, want] of [['[Musik]', ''], ['[risas] Hola a todos.', 'Hola a todos'], ['Das [lacht laut] geht.', 'Das geht'], ['Gut. [leise', 'Gut'], ['Musik] Gut.', 'Gut'], ['Er (leise) sagt es.', 'Er leise sagt es'], ['[ __ ] nein', 'nein']]) same(line, said(line), want);
+  same('every word keeps its number', H.tokens('Das [lacht laut] geht.').length, H.words('Das [lacht laut] geht.').length);
+  for (const [v, want] of [['0.9.0', true], ['0.60.2', true], ['0.60.3', false], ['0.61.0', false], ['1.0.0', false], [undefined, true]]) same('counted before: ' + v, H.countsLabels({ ext_ver: v }), want);
+}
 console.log(`${ok} ok, ${bad} failed`);
 if (bad) Deno.exit(1);

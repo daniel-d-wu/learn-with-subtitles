@@ -198,7 +198,7 @@ export default async function reflexive(
   }
   await saveOnVideo(e, 0, 0, "Me");
 
-  // My Words: under Saved words, with the second line in the user's language, a level and the pieces marked in the line.
+  // My Words: under Saved words, under its base word (since v0.61.0), with a level and the pieces marked in the line. Opened: the form, with its name in the user's language.
   const rows =
     `[...document.querySelectorAll('tbody tr')].map(r=>({word:r.querySelector('.w')?.firstChild?.textContent,note:r.querySelector('.lomb-form-note')?.textContent,level:!!r.querySelector('.lomb-lv'),marks:[...r.querySelectorAll('mark')].map(m=>m.textContent).join(' ')}))`;
   const NOTES = {
@@ -222,11 +222,12 @@ export default async function reflexive(
         `{const l=document.querySelector('#lang');l.value='${lang}';l.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('#tab-saved').click()}`,
       );
       for (const [word, note] of want) {
+        const base = note.replace(/^.+ (de|von|of) /, "");
         check(
           `My Words in ${native}: ${word}, ${note}`,
           await until(
             d,
-            `${rows}.some(r=>r.word==='${word}'&&r.note==='${note}'&&r.level&&r.marks==='${word}')`,
+            `${rows}.some(r=>r.word==='${base}'&&!r.note&&r.level&&r.marks==='${word}')`,
           ),
         );
       }
@@ -259,9 +260,9 @@ export default async function reflexive(
   check("the old phrase is under Saved phrases", await until(d, `${rows}.some(r=>r.word==='ziehe mich um')`));
   await d.ev("document.querySelector('#tab-saved').click()");
   await d.ev(
-    "[...document.querySelectorAll('#tbl tbody tr')].find(r=>r.querySelector('.w').firstChild.textContent==='ziehe mich um').querySelector('[data-del]').click()",
+    "[...document.querySelectorAll('#tbl tbody tr')].find(r=>r.querySelector('.w').firstChild.textContent==='sich umziehen').querySelector('[data-del]').click()",
   );
-  check("deleting the verb removes its row", await until(d, `!${rows}.some(r=>r.word==='ziehe mich um')`));
+  check("deleting the verb removes its row", await until(d, `!${rows}.some(r=>r.word==='sich umziehen')`));
   check(
     "and only that one",
     !(await store(pop, "s:de:ziehe mich um|verb")) && !!(await store(pop, "s:de:ziehe mich um")),

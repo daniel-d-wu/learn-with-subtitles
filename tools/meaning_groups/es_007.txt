@@ -1,0 +1,100 @@
+posibilidad:0#possibility, chance, opportunity|means, resources#
+descubrir:0#to discover, to find out|to reveal|+to uncover, to take the cover off#to invent
+acá:0#here, over here|up to now#this earthly world
+encima:0#on top, above|on you, with you|+on top of that, to make matters worse#
+sueño:0#dream (while asleep)|sleep|sleepiness|+dream, ambition#
+extranjero:1#foreigner|abroad, other countries#
+directo:0#direct, straight|straightforward, blunt|live (broadcast)#
+canal:0#channel (TV or communication)|canal, waterway|channel, strait|+duct, passage#
+entrada:0#entrance, admission, entryway|+ticket|+entry (in a dictionary or blog)|+appetizer#matrix entry
+jugador:0#player|gambler#
+estudiante:0#student#
+soler:0#to tend to, to be in the habit of|to have a past habit (used to)#
+comisión:0#committee, commission|fee, commission|+assignment, task|act of committing a crime#
+escrito:0#written#marked with letter-like scratches
+escrito:1#piece of writing, text, document#legal writ
+baja:0#drop, decrease|casualty, loss|sick leave|*cancellation, removal from a list#tax form, old dance
+nota:0#note, memo, comment|grade, score|musical note|*news story#
+ah:0#oh!, ah!|+huh?#
+ayer:1#yesterday|the past#
+especialmente:0#especially, particularly|specially#
+operación:0#operation, surgery|operation, planned action|+transaction, deal|calculation#computer operation
+nacer:0#to be born, to hatch|to sprout|to arise, to originate|to rise (sun)#
+banda:0#band (music)|+gang, group|strip, sash|*band (of frequencies)#heraldic stripe, flock
+capacidad:0#ability, skill|capacity, maximum amount#
+establecer:0#to establish, to set up|to set, to lay down|*(se) to settle down#
+propiedad:0#property, belongings, real estate|ownership|+quality, characteristic|*accuracy (con propiedad)#chant terminology
+versión:0#version, edition|+account of events|cover (song)|+translation#
+defensa:0#defense, protection|*immune defenses (defensas)#retaining wall, regional car bumper
+personaje:0#+character (in a story)|public figure, celebrity|eccentric person#church office
+colegio:0#school|+professional association#
+mover:0#to move, to shift|to shake, to wiggle|+(se) to move around|+to motivate, to drive#regional sexual senses, to master an activity
+maría:0#+marijuana, weed|Marie cookie#magpie, old Spanish coin, Holy Week candle
+mejorar:0#to improve, to make better|+to get better, to recover#to raise a bid, to favor an heir
+enseñar:0#to teach|to show#
+oro:0#gold|+gold medal#heraldic gold, coins suit in cards
+conocimiento:0#knowledge, understanding|awareness|consciousness#
+ataque:0#attack, assault|offense (sports)|attack, fit (sudden illness)#
+costa:0#coast, shore|expense, cost (a costa de)#legal costs, shoemaker's tool, side of the body
+plata:1#silver|money, cash|*silver medal#heraldic silver
+vecino:0#neighbor|local resident#historical freeman
+documento:0#document, paper, record|*ID, identification#
+oír:0#to hear|to listen to#
+adelante:0#forward, ahead|from now on (de ahora en adelante)#
+adelante:1#come in!|go ahead!|+keep going!#
+arriba:0#up, above, on top|upstairs|uphill, upstream#
+arriba:1#come on!|+get up!|hooray for!#
+actuar:0#to act, to take action|to behave|to perform, to act onstage|+to work, to take effect#to activate a mechanism
+acceso:0#access, permission to enter|entrance, passage|*fit, burst (of coughing or anger)#sexual intercourse
+merecer:0#to deserve, to earn|+to be worth#dated Argentine sexual slang
+radio:2#radius, range#forearm bone, radium
+curso:0#course, class|grade, school year|course, direction, path|*progress, course of events#
+contigo:0#with you|with yourself#
+administración:0#management, administration|government, administration|+administrative office|giving (medicine)#
+generar:0#to generate, to create, to produce|to cause, to bring about#
+visita:0#visit|visitor, guest|view (online)#church and prison inspection authorities
+anunciar:0#to announce, to make public|to advertise|to signal, to foreshadow#
+venta:0#sale, selling|sales, sales volume#roadside inn
+normal:0#normal, usual, average|expected, understandable#
+boca:0#mouth|opening, entrance|river mouth#
+dolor:0#pain, ache|grief, sorrow, hurt#
+puta:0#prostitute, whore|bitch, slut (insult)#
+especie:0#kind, type, sort|species#piece of news, matter
+legal:0#legal, related to the law|lawful, allowed by law#cool or decent (Spain)
+encuentro:0#meeting, encounter|game, match|clash, dispute#animal headbutting
+informe:1#shapeless, misshapen#zoological classification
+familiar:0#family, related to family|familiar, well-known|close, informal|*family-size#
+familiar:1#relative, family member|station wagon#servant, bishop's attendant
+proponer:0#to suggest, to propose|to nominate|+(se) to set out to, to resolve to#to make a legal motion
+niña:0#girl, young girl|pupil (of the eye)#regional maiden
+raro:0#strange, weird, odd|rare, uncommon#disappointing
+papá:0#dad, daddy|parents (papás)#soccer slang for a dominant team
+siquiera:0#even (ni siquiera means “not even”)|at least#
+lengua:0#language|tongue|Spanish (school subject)#
+dirigir:0#to run, to lead, to direct|to guide, to steer|*(se) to head toward|*(se) to address someone#
+planta:0#plant|floor, story|factory, plant|+sole of the foot#company staff
+simple:0#simple, easy|mere, ordinary|single#bland food
+aplicación:0#+app, computer program|use, application|application (of a cream or medicine)|implementation#
+expresar:0#to express, to communicate|to specify|*(se) to express oneself#
+diputado:0#legislator, elected representative#
+unión:0#union, alliance|unity, togetherness|joint, connection#set union
+andar:0#to walk, to go, to ride|+to work, to run (machine)|*to be, to feel|+to keep doing, to go around doing#
+andar:1#way of walking, gait, pace|behavior, manner#pavement
+código:0#code, system of symbols|+set of rules, code of law#cheat sheet (Philippines)
+gusto:0#taste, flavor|taste, preference|*pleasure, enjoyment#
+práctica:0#practice, training|+experience, skill|+practical use|internship#
+contrario:0#opposite, contrary|against, opposed to#
+teléfono:0#phone, telephone|+phone number#blows to both ears
+particular:0#specific, particular|private, personal|unusual, peculiar#
+reunión:0#meeting, gathering, get-together|collection (of data or funds)#set union
+indio:0#Indian (from India)|Indigenous American (can be offensive)#uncouth, indigo
+indio:1#person from India|Indigenous American (can be offensive)#indium
+construir:0#to build, to construct, to create#
+parar:0#to stop, to halt|(se) to stand up|*to end up (ir a parar)|+to go on strike#
+sentar:0#to seat|*(se) to sit down|+to suit, to agree with|to establish, to lay down#to assert
+mamá:0#mom, mommy#regional term of affection
+culpa:0#fault, blame|guilt, remorse#legal negligence
+industria:0#industry, business sector|manufacturing#diligence, factory premises
+señalar:0#to point at, to indicate|to point out, to mention|+to mark|to signal#to scar, to sign
+depender:0#to depend on, to hinge on|to rely on|to be up to|+to report to, to be under#grammatical dependence
+elemento:0#element, part, component|+member, individual|+chemical element#classical elements

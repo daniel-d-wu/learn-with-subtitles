@@ -1,0 +1,100 @@
+irgendwo:0#somewhere, anywhere|*in a way#
+konzert:0#concert|concerto#
+schätzen:0#to estimate, to guess|to value, to appreciate|to appraise, to assess#
+baby:0#baby, infant|baby (term of affection)#sexist address to a woman
+behalten:0#to keep, to hold on to|to remember|to keep to oneself (für sich)#
+süß:0#sweet|cute, adorable#
+schmerz:0#pain, ache|sorrow, heartache#
+methode:0#method, approach, technique#programming method
+dahin:0#there, in that direction|+until then (bis dahin)|gone, over#
+nachricht:0#message, notification|news, news report#
+beschreiben:0#to describe|to write on#to trace a geometric figure
+figur:0#+figure, body shape|character (in a story)|figurine|game piece#
+verbringen:0#to spend (time)#to transport (formal)
+entschieden:0#determined, firm|decided, settled|+clear, definite#
+pferd:0#horse|knight (chess)#pommel horse
+wissenschaft:0#science, academic discipline|academia, scholarship#
+haut:0#skin, hide|thin layer, film|person (arme Haut)#
+heiß:0#hot|+exciting, intense|+sexy, attractive|horny, in heat#
+gewinn:0#profit, earnings|winnings, prize|+benefit, advantage#
+angeben:0#to state, to give (details)|+to show off, to brag|to indicate, to show#to inform on someone
+masse:0#+large amount|+crowd, masses|mass (physical quantity)|+mixture, paste#electrical ground
+landen:0#to land|to end up|*to score (a hit)#
+zentrum:0#center, middle|*downtown, city center|focus, core|+center, facility#central chess squares, political center
+gegensatz:0#contrast, difference|opposite|conflict, contradiction#poetic form
+hinten:0#in the back, behind|way over there#
+vergangenheit:0#past|+personal history|past tense#
+unbekannt:0#unknown, unfamiliar#
+tour:0#trip, tour|concert tour|*trick, tactic (auf die Tour)|+revs (Touren)#multi-stage race, ballet move
+fort:0#away, gone|on, onward#
+aufnahme:0#recording, photo, shot|reception, welcome|+start, beginning|*admission, acceptance#reception room
+schade:0#a shame, a pity, unfortunate|too good for (zu schade für)#
+dick:0#thick|fat, heavy|swollen#
+termin:0#+appointment, meeting|scheduled date, delivery date|deadline#
+literatur:0#literature, written works|references, sources#musical score
+digital:0#digital#medical use involving fingers
+mund:1#legal guardianship (historical)#hand (obsolete)
+urteil:0#verdict, ruling, sentence|judgment, opinion#
+seele:0#soul, spirit|mind, inner life|person, human being#core of a cable
+beweisen:0#to prove|to show, to demonstrate|+(sich) to prove oneself#to make hay
+passieren:0#to happen, to occur|to pass, to go through#to strain food
+leitung:0#management, leadership|line, cable, wire|pipe, conduit#
+park:0#park, grounds#vehicle fleet
+miteinander:0#together|with each other#
+beruf:0#job, profession, occupation|calling, vocation#
+feuer:0#fire, flames|gunfire|+passion, enthusiasm#
+drohen:0#to threaten|to loom, to be imminent|to be in danger of#
+ecke:0#corner|*area, neighborhood|piece, wedge|+corner kick#
+scheitern:0#to fail, to fall through#
+scheitern:1#failure, collapse, breakdown#
+geeignet:0#suitable, appropriate, well-suited#
+heben:0#to lift, to raise|+to increase, to boost|(sich) to rise#regional uses for holding or lasting
+offensichtlich:0#obvious, clear, apparent#
+breit:0#wide, broad|widespread, extensive|drunk, stoned#
+steuern:0#to steer, to pilot|to control, to direct|+to head toward#to pay taxes, to counteract
+hof:0#yard, courtyard, farmyard|+farm|royal court#
+general:0#general (military)#head of a religious order
+anschluss:0#connection, hookup|+connection (train or bus)|+social connection|*afterward (im Anschluss)#territorial annexation, Nazi annexation of Austria
+wetter:0#weather#storm, mine air
+fahrt:0#ride, drive, trip|+speed, momentum|+excitement (in Fahrt)#
+praxis:0#practice, real-world experience|doctor's office, medical practice|+usual procedure, custom|+law office#office hours
+beliebt:0#popular, well-liked#
+theater:0#theater, playhouse|theater, drama|theater company|*fuss, scene#
+witz:0#joke|wit, humor|something ridiculous|*point (der Witz daran)#
+verpassen:0#to miss, to miss out on|to miss a target|to give someone (a haircut or a slap)#
+zuhause:1#at home|at ease, comfortable#
+abgeben:0#to hand in, to drop off|to give away, to give up|+to give off, to emit|+(sich) to deal with, to associate with#passing a ball, losing a set
+osten:0#east, the East|eastern Germany, former East Germany#former Eastern Bloc
+katze:0#cat, female cat#female lynx or marmot
+bezug:0#reference, connection|cover (for a cushion)|+receipt (of benefits or goods)|salary, pay (Bezüge)#
+abgeschlossen:0#completed, finished|*locked|self-contained, enclosed|secluded, isolated#
+armee:0#army, armed forces|+huge crowd, swarm#specific military formation
+schießen:0#to shoot, to fire|to kick, to shoot (a ball)|to take a photo|*to shoot up, to dart#
+vorbereiten:0#to prepare|(sich) to get ready#
+westen:0#west|+Western world|western Germany, former West Germany#American Midwest
+krankheit:0#illness, disease, sickness#
+aufnehmen:0#*to record, to film|to take in, to admit, to welcome|to pick up, to absorb|*to start, to take up#inserting into a holder
+scharf:0#sharp, keen|+spicy, hot|*in focus, clear|*sexy, hot#harsh criticism, tight turn, eager for
+sendung:0#show, broadcast|shipment, package#inner calling
+wirkung:0#effect, impact|impression, appeal#physical action, mathematical group action
+wiederum:0#in turn|on the other hand, then again#once more (literary)
+finale:0#final, championship game|finale, ending#
+erklärung:0#explanation|declaration, statement#
+fläche:0#surface|+area, size|flat land#mathematical manifold, stonemason's ax
+single:0#+single person|single (song or record)|+singles match#
+führung:0#leadership, management, command|lead (in a race or game)|+guided tour#
+auftritt:0#performance, gig|public appearance, demeanor|entrance (onstage)#scene division, stair tread
+hingegen:0#on the other hand, however, in contrast#
+ansicht:0#opinion, point of view|view, image|screen view|+inspection (zur Ansicht)#
+charakter:0#personality, character|nature, distinctive quality|+character (in a story)#written symbol
+aufhören:0#to stop, to quit, to end|to drop the subject#
+braun:0#brown|tan, tanned|Nazi, far-right#
+gang:0#+hallway, aisle, passage|+gear (vehicle)|+course (meal)|movement, walk, gait#course of events
+bus:0#bus#computer bus, place name
+einheit:0#unit, component|unit of measurement|+unity, whole|*session (training)#strategy game unit
+bedingung:0#condition, requirement, term|+circumstances, conditions#program branch, legal validity requirement
+klappen:0#to work out, to succeed|to fold, to flip open or shut|to make a clicking sound#
+spiegel:0#mirror|level (of water or a substance)|surface (of water)#animal markings, speculum
+brennen:0#to burn, to be on fire|+to sting|*to be on (a light)|to be passionate about#
+zuschauer:0#viewer, spectator|audience#
+mehrheit:0#majority, most|plurality (relative Mehrheit)#

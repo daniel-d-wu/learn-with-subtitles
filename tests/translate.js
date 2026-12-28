@@ -1,5 +1,6 @@
 // The translate button in the sidebar (since v0.42.0), with a stand-in for our server on this computer.
 import { sleep } from "./chrome.js";
+const TEST_DAY = "2026-12-24";
 export async function withTranslator(temp) {
   const state = { asked: [], mode: "ok", wait: 0 };
   const cors = {
@@ -43,6 +44,16 @@ export async function withTranslator(temp) {
   );
   if (next === text) throw Error("translate_one.js: address not found");
   await Deno.writeTextFile(file, next);
+  // Keep all four videos on one quota day, even if CI crosses midnight.
+  // Only override the translator's clock in the temporary extension.
+  const background = folder + "/background.js";
+  const source = await Deno.readTextFile(background);
+  const fixed = source.replace(
+    /^  today: \(\) => \{ const d = new Date\(\), .*$/m,
+    `  today: () => "${TEST_DAY}",`,
+  );
+  if (fixed === source) throw Error("background.js: translator clock not found");
+  await Deno.writeTextFile(background, fixed);
   return Object.assign(state, { folder, stop: () => server.shutdown() });
 }
 
@@ -234,7 +245,7 @@ export default async function translate(
   }
   focus(pop);
   const count = await store(pop, "translateCount");
-  check("20 counted today: " + JSON.stringify(count), count.n === 20);
+  check("20 counted today: " + JSON.stringify(count), count.day === TEST_DAY && count.n === 20);
   await setSettings(pop, { nativeLang: "de" });
   const own = await tab("https://www.youtube.com/watch?v=delongown");
   await until(own, "document.querySelectorAll('.lomb-row').length>5");

@@ -1,0 +1,7 @@
+lagerung:0#storage, warehousing|+positioning (of a patient)#arrangement of rock layers
+modernisieren:0#to modernize, to update, to upgrade#
+kennzeichnung:0#labeling, marking#definite description in logic
+eule:0#owl|night owl (person)#noctuid moth
+plündern:0#to loot, to plunder|to raid, to clean out#
+ausweitung:0#expansion, extension, increase#
+verbuchen:0#to record, to enter in the books|*to chalk up (a win or success)#

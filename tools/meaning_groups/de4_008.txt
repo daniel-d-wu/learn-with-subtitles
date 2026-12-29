@@ -1,0 +1,100 @@
+frisur:0#hairstyle, haircut#
+auszahlen:0#to pay out, to pay someone|(sich) to pay off, to be worth it|+to buy someone out#
+kratzen:0#to scratch, to scrape off|to itch, to feel scratchy|to make a scratching sound|*to bother (someone)#work with a scraper
+begründen:0#to justify, to explain why|to establish, to found#
+landstraße:0#country road, rural highway#state road classification
+schleifen:0#to sand, to grind, to sharpen|+to drag|*to scrape, to rub against|to train hard, to drill#demolish
+bundesstraße:0#federal highway, major highway#
+umweltschutz:0#environmental protection, conservation#
+besatzung:0#crew|military occupation|occupying forces#
+automat:0#vending machine, ticket machine|ATM|automatic machine#emotionless person, abstract computing model
+register:0#registry, official list|+index (book)|vocal range, register#print alignment
+quartier:0#lodging, quarters|neighborhood, district#
+gegenzug:0#in return (im Gegenzug)|countermove, response|oncoming train#
+übersetzen:0#to translate, to interpret|+to ferry across, to cross by ferry#compile code, overcrowd
+rind:0#cow, head of cattle|beef#age category of cattle
+angetan:0#impressed, taken with|suitable, likely (dazu angetan)#
+ansässig:0#based in, living in, local#non-nomadic
+kur:0#course of treatment, health retreat#imperial election
+progressiv:0#progressive, forward-thinking|gradually increasing, worsening#
+abweichend:0#different, divergent, contrary#dissonant
+hintereinander:0#in a row, consecutively|+one behind the other#
+klappe:0#mouth (slang)|+flap, hatch, lid|+clapperboard (film)#animal restraint, public restroom slang, bed
+zueinander:0#to each other, toward one another|together#
+paper:0#research paper, academic article#rolling paper
+laie:0#nonexpert, amateur|layperson (religion)#lay judge
+hetzen:0#+to rush, to hurry someone along|to stir up hatred|to chase, to pursue|to set dogs on someone#
+roh:0#raw, uncooked|unprocessed, crude|rough, brutal#
+einordnen:0#to classify, to categorize|to put in context, to assess|+(sich) to get into a lane|+(sich) to fit in, to fall in line#
+leber:0#liver#figurative inner self
+krachen:0#to crash, to collide|to bang, to crack|(sich) to fight, to quarrel|*to let loose (es krachen lassen)#
+besetzen:0#to occupy, to take (a seat)|to cast (a role)|*to fill (a position)|+to trim, to decorate#
+zuweisen:0#to assign, to allocate|+to attribute#programming assignment
+menü:0#set meal, combo meal|menu (food)|+menu (on a screen)#
+unterdrückt:0#oppressed|suppressed, held back#
+umkreis:0#surrounding area, vicinity|radius (distance)#circumcircle
+ersticken:0#to suffocate, to choke|to smother|+to put out (a fire)|*to stifle, to suppress#
+unverständlich:0#incomprehensible, hard to understand|+unintelligible, hard to hear#
+leuchtend:0#bright, glowing|vivid, vibrant (color)#
+köstlich:0#delicious|+hilarious, delightful#precious, costly
+untertitel:0#subtitles (on screen)|subheading, secondary title|picture caption#
+troll:0#internet troll|troll (folklore)#insult about looks or behavior
+deckung:0#cover, shelter|coverage (insurance or costs)|+defense, guard (sports)|+alignment, overlap#
+araber:0#Arab person|Arabian horse#
+veraltet:0#outdated, obsolete, old-fashioned#corny
+durchbrechen:0#to break through|to break in two, to snap|*to break (a pattern or cycle)#
+anleihe:0#bond (investment)|loan#
+unterwerfen:0#to conquer, to subdue|(sich) to submit, to surrender|+to put someone through a test#
+blenden:0#to blind, to dazzle (with light)|to show off|+to mislead with appearances#historical blinding as punishment
+abgeleitet:0#derived, based on|+diverted, drained away#calculus, electrical grounding
+auswerten:0#to analyze, to evaluate, to assess#appreciate
+button:0#button (on a screen)|pin, badge#
+versaut:0#*ruined, messed up|+dirty, obscene|kinky|filthy, soiled#
+aufdecken:0#to expose, to uncover (a secret)|to remove a cover|to turn over (a card)|+to set the table#
+heiter:0#cheerful, lighthearted|fair, mostly sunny#
+hirsch:0#deer, stag#bicycle or motorcycle, regional expert, cheated husband
+kissen:0#pillow, cushion#bedding as a whole
+pfosten:0#post, pole, pillar|goalpost#window frame, timber framing
+würdig:0#worthy, deserving|dignified, honorable#
+gürtel:0#belt|strip, zone#
+anschreiben:0#to write to, to message|to write up (on a board)|to put on a tab#campaign in writing against
+rechtsprechung:0#case law, court rulings|administration of justice#
+gruselig:0#creepy, spooky, scary|terrible, awful#
+durchlaufen:0#to go through, to complete (a process)|to walk through, to run through|*to run continuously#wear out shoes
+esel:0#donkey|fool, idiot|stubborn person#class dunce, bicycle
+kreuzen:0#to cross, to go across|to cross (arms or legs)|+(sich) to intersect, to cross paths|+to crossbreed#
+bube:0#jack (playing card)#regional boy, rogue
+flashen:0#to blow someone's mind, to thrill#write to flash memory
+buche:0#beech tree, beech wood#
+eilen:0#to hurry, to rush|to be urgent#regional reflexive use
+spekulation:0#speculation, guesswork|risky investment#
+zugehen:0#to approach, to walk toward|to close, to shut|*to go on, to happen|to be delivered (mail)#walk faster
+verhängen:0#to impose (a penalty or ban)|to cover, to drape#
+auskommen:0#to get along with|to get by, to manage#regional convenience, slip away
+schale:0#shell, peel, husk|+bowl, shallow dish#hoof
+verpacken:0#packing, wrapping#
+salon:0#salon, lounge|*hair salon|+showroom|+cultural gathering#Austrian living room, saloon
+platt:0#flat, flattened|+exhausted, worn out|+stunned, amazed|banal, corny#
+platt:1#Low German#regional term for dialect
+feige:0#fig|+fig tree#rare vulgar slang
+liebling:0#darling, sweetheart|favorite#
+beibehalten:0#to keep, to maintain, to retain#
+trip:0#trip, short vacation|drug trip|+phase, craze#
+titeln:0#to run a headline, to headline#give a title or nickname
+anfahren:0#to start moving, to pull away|+to hit with a vehicle|to drive up, to approach|+to snap at, to yell at#drive against wind, stop at a destination
+konstruiert:0#built, designed|artificial, contrived#geometric drawing, sentence construction
+bursche:0#boy, young man, guy#fraternity member, servant, military orderly
+niedlich:0#cute, adorable, charming|tiny#
+emission:0#emission, discharge|issue (stocks or bonds)#stamp issue, electromagnetic radiation
+laufzeit:0#+term (loan or contract), duration|running time|operating life#signal delay, travel time
+gleichnamig:0#with the same name#same sign or denominator
+suite:0#hotel suite, connected rooms|musical suite|+software suite#entourage
+landsmann:0#fellow countryman, compatriot|native of a country or region#
+blank:0#bare, exposed|sheer, pure|shiny, polished|+broke (out of money)#
+geheimnisvoll:0#mysterious, puzzling|secretive#
+schrauben:0#to screw in or out|+to tinker with, to adjust|*to raise (prices or expectations)|(sich) to spiral#
+besichtigen:0#to visit, to tour|to view, to inspect (a property)#
+anregen:0#to encourage, to inspire|+to stimulate|+to suggest, to propose#excite particles
+verpackung:0#packaging, wrapper|packing, wrapping#
+erneuerung:0#renewal|replacement|renovation|innovation, reform#
+run:0#rush, surge in demand|run (sports or gaming)|run scored (baseball)#drug dependence

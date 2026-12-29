@@ -26,6 +26,7 @@ export default async function wordOpens(
     "Er kommt, weil er will.", "Wir essen, weil es schmeckt.", "Er lacht, weil es lustig ist.", "Er zieht den Wagen.", "Alles ist blau.",
   ]);
   video("deLaterAA01", "de", "2026-12-03", ["Wir warten auf dich.", "Sie zieht sich um.", "Bald ziehen wir um.", "Sie ruft ihre Mutter an.", "Sie rufen uns an.", "Ich warte schon."]);
+  video("deSeinnAA01", "de", "2026-11-21", ["Hier bin ich gewesen.", "Das war gut.", "Er sucht seinen Hund.", "Seine Katze schläft.", "Was meint er?"]);
   video("esOldddAA01", "es", "2026-11-20", ["No se acuerda de nada.", "Ella soñó contigo.", "Sus manos tiemblan."]);
   video("esTestAAA01", "es", "2026-12-01", ["Me acuerdo de ti.", "Ayer soñé contigo.", "Dame la mano.", "Tiene las manos frías."]);
   video("esLaterAA01", "es", "2026-12-03", ["Nos acordamos de ella.", "Siempre sueña con el mar.", "Te acuerdas de mí."]);
@@ -51,6 +52,8 @@ export default async function wordOpens(
   one("de", "weil", "Ich bleibe hier, weil es regnet.");
   one("de", "blau", "Alles ist blau.");
   one("de", "Wagen", "Der Wagen ist rot.", { gender: "m", first_saved: "2026-12-02T10:00:00.000Z" });
+  one("de", "gewesen", "Hier bin ich gewesen.", { base: "sein" });
+  one("de", "seinen", "Er sucht seinen Hund.", { base: "sein" });
   one("es", "acuerdo", "Me acuerdo de ti.", { base: "acordarse", verb: "acordarse", words: ["me", "acuerdo"], text: "me acuerdo" });
   one("es", "soñé", "Ayer soñé contigo.", { base: "soñar" });
   one("es", "mano", "Dame la mano.", { gender: "f" });
@@ -150,7 +153,7 @@ export default async function wordOpens(
   await is("Küche and Küchen are one row, each form with its sentence", "[...document.querySelectorAll('.fam-from li')].map(l=>l.querySelector('b').textContent.trim()+': '+l.querySelector('.fam-ex > a').textContent).sort().join(' | ')", "★ Küche: In der Küche ist es warm. | ★ Küchen: Die Küchen sind klein.");
   await shot("two-forms");
   await is("no row of its own for Küchen", `!!(${row("Küchen")})`, false);
-  await is("the rows are base words", "[...document.querySelectorAll('#tbl tr:not(.fam) td.w')].map(x=>x.firstChild.textContent.trim()).sort().join()", "anrufen,blau,der Wagen,die Bank,die Küche,sich umziehen,umziehen,warten,weil");
+  await is("the rows are base words", "[...document.querySelectorAll('#tbl tr:not(.fam) td.w')].map(x=>x.firstChild.textContent.trim()).sort().join()", "anrufen,blau,der Wagen,die Bank,die Küche,gewesen,seinen,sich umziehen,umziehen,warten,weil");
   await open("weil");
   await is("weil", GRAM, "The verb goes to the end");
   await is("five sentences", "document.querySelectorAll('.fam-heard li').length", 5);
@@ -158,6 +161,14 @@ export default async function wordOpens(
   await is("then all", "document.querySelectorAll('.fam-heard li').length", 7);
   await is("the number counts everything", FORMS, "★ weil 8");
   await d.ev(`(${row("weil")}).querySelector('td.date').click()`);
+  // sein (to be) and sein (his) are two words (since v0.63.3).
+  const texts = "[...document.querySelectorAll('.fam-from li, .fam-heard li')].map(l=>l.textContent).join(' ')";
+  await open("gewesen");
+  await d.ev("document.querySelector('[data-fam-more]')?.click()");
+  check("gewesen: with bin and war, not seinen", await until(d, `/Das war gut/.test(${texts})&&!/Hund|Katze/.test(${texts})`));
+  await open("seinen");
+  check("seinen: with Seine, not war", await until(d, `/Katze/.test(${texts})&&!/war gut|gewesen/.test(${texts})`));
+  await d.ev("document.querySelector('tr.open td.date').click()");
   check("a second click closes it", await until(d, "!document.querySelector('.fam')"));
   await open("Bank");
   await is("two meanings, each with its line", "[...document.querySelectorAll('.fam ul')][0].innerText.replace(/\\s+/g,' ').trim()", "bench Wir sitzen auf der Bank. bank Das Geld ist auf der Bank.");

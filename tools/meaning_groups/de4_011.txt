@@ -1,0 +1,100 @@
+pest:0#plague, bubonic plague|scourge, widespread disaster#animal epidemics, tin pest
+rauschen:0#rustling, rushing sound|static, background noise#
+rauschen:1#to rustle, to roar, to hiss|to rush, to race by|to give off static#animal in heat
+führungskraft:0#manager, executive|+leadership ability#
+beiseite:0#aside, out of the way|aside (in private)#
+order:0#order, command|purchase order#
+uff:0#phew!, whew!, oof!#
+nachholen:0#to catch up on, to make up (a missed class), to do later|to fetch later, to bring over later#
+dichtung:0#seal, gasket|poetry, literature|+fiction, made-up story#
+lexikon:0#encyclopedia, reference book, dictionary|vocabulary#
+kreislauf:0#blood circulation|cycle, loop|electrical circuit#
+einlegen:0#to insert, to put in|+to take (a break)|+to file (an appeal or objection)|+to pickle, to preserve#decorative inlay
+abweichen:0#to differ, to vary|to stray, to deviate#
+ami:0#American, Yank#US soldier, friend, unpleasant person
+import:0#import, imported goods|*data import#
+referat:0#presentation, oral report|written report, summary|department, administrative division#
+zucken:0#to twitch, to jerk, to flinch|to shrug|to flash, to flicker#
+prämie:0#bonus, reward|insurance premium#
+aufbringen:0#to raise (money), to come up with|to muster (courage or patience)|to anger, to upset|+to apply (to a surface)#to spread a new idea, to seize a ship
+latte:0#wooden slat, narrow board|+crossbar, high jump bar|+standard (the bar to clear)|erection, boner#tall thin person
+aufrufen:0#to call on, to urge|to open, to pull up (a page)|*to call out someone's name#to call a function
+lebewesen:0#living thing, creature, organism#
+kleinstadt:0#small town#township
+tönen:0#to sound, to ring out|+to tint, to dye lightly|to brag, to boast#
+aufbewahrt:0#+stored, kept safe|preserved, treasured#
+gliederung:0#structure, organization|outline|classification, division into groups#Nazi organizational unit
+ungeheuer:0#enormous, tremendous|+eerie, unsettling#
+ungeheuer:2#monster, beast|monstrosity, eyesore#
+bote:0#messenger, courier|mail carrier|+early sign, forerunner#biblical apostle
+bescheren:0#to bring, to give|to give Christmas presents to#to trim by shearing
+manuskript:0#manuscript, original text|handwritten document|+speaker's notes#
+bekleiden:0#to hold (a position)|to dress, to clothe#
+weiterleiten:0#to forward, to pass along|to redirect#
+aal:0#eel#crease, torpedo, young sweet flag plant, novice
+unbegrenzt:0#unlimited, limitless|indefinite (in time)#
+schalter:0#switch|service counter, ticket window#
+revier:0#territory, turf|+police station, precinct|district, hunting grounds#mining region, Ruhr area
+eintragen:0#to enter, to record, to register|(sich) to sign up|+to bring in, to yield#to endorse, to carry into a burrow
+drang:0#urge, impulse, longing#pressure, stress
+hure:0#prostitute, whore|slut (insult)#
+pommes:0#fries, French fries, a single fry#
+spaltung:0#split, division|nuclear fission#psychological splitting
+bann:0#+spell, fascination|ban, exclusion|excommunication#jurisdiction, district, Nazi organizational unit
+hinausgehen:0#to go outside, to go out|to go beyond, to exceed|to face, to look out on#
+abstellen:0#to put down, to put away|to park|+to switch off, to shut off|+to put a stop to#to assign staff, to base something on
+dorn:0#thorn|+source of irritation#metal pin, punch tool, thorny thicket
+andenken:1#souvenir, keepsake|memory, remembrance#
+freundeskreis:0#circle of friends, group of friends#
+fahrbahn:0#roadway, road surface|traffic lane#runway, bumper car floor
+thriller:0#thriller (movie or book)|nail-biter, exciting event#
+bastard:0#+bastard (insult), jerk|child born to unmarried parents|crossbreed, mutt#slur for mixed ancestry
+delegation:0#delegation, group of representatives|assignment of responsibilities#
+pfanne:0#frying pan, skillet|+roof tile#socket, metal ladle, gunpowder pan
+zauber:0#magic, spell|charm, appeal#nonsense
+verhältnismäßig:0#proportionate, reasonable|relative, comparative#
+betreuer:0#caregiver, caretaker|legal guardian|*supervisor, advisor|*camp counselor, group leader#
+fortführen:0#to continue, to carry on|to lead away#
+markant:0#distinctive, striking, prominent#
+gehör:0#hearing|attention, a chance to be heard#auditory system
+schüssel:0#bowl, basin|+satellite dish|old car, clunker#
+scheren:0#to shear, to clip, to trim|+(sich) to care about|*to matter to, to concern|+(sich) to get lost, to go away#
+aluminium:0#aluminum|goalpost or crossbar (in soccer)#
+röhre:0#tube, pipe|oven|TV#vacuum tube, storage tube
+ableiten:0#to derive, to infer|+to divert, to drain away|to dissipate#to differentiate a function, to ground an electrical current
+vernachlässigt:0#neglected, overlooked|run-down, unkempt#
+ostdeutsch:0#from eastern Germany|East German (former country)#
+zurückhalten:0#to hold back, to restrain|+to withhold, to keep secret|(sich) to hold back, to show restraint#
+züchten:0#to breed, to raise|to grow, to cultivate#to mate, to bring about
+konzeption:0#concept, plan, design|conception (pregnancy)#doctrine
+erstere:0#former, first mentioned#
+fertigstellung:0#completion, finishing#
+ziffer:0#digit, numeral|+figure, number#numbered legal provision
+verbauen:0#to block, to obstruct|+to ruin (someone's chances)|to use in construction, to build in|to build badly, to overdevelop#
+reformation:0#the Reformation|reform, renewal#
+unterdrückung:0#oppression|suppression, repression#
+aufladen:0#to charge, to recharge, to top up|to load up|to burden, to impose on|+to fill with emotion#
+hegen:0#to harbor, to hold (a feeling)|to cherish, to nurture#
+verwirrung:0#confusion, bewilderment|disorder, disarray#
+defizit:0#deficit, shortfall|weakness, deficiency#
+einklang:0#harmony, agreement|compliance (with rules)#musical unison
+abriss:0#demolition|summary, outline|+ticket stub#wiki stub, rip-off
+bäckerei:0#bakery#small pastries
+vorzug:0#preference, priority|advantage, strong point|+privilege#extra train
+auftraggeber:0#client, customer, employer#legal principal
+erstellung:0#creation, preparation|construction#
+hetze:0#hate speech, incitement|rush, hurry#hunting chase, large group
+hülle:0#cover, case, sleeve|wrapping, outer layer#clothing
+neuerdings:0#lately, recently, these days#regional again
+vornehmlich:0#mainly, especially, above all#
+birne:0#pear|light bulb|head, noggin|+pear tree#
+ordner:0#binder, folder|folder (on a computer)|+usher, event security guard#
+anstoß:0#impetus, push, trigger|kickoff (soccer)|offense, objection#
+laufbahn:0#career, career path|running track#civil service ranks
+besprechung:0#meeting, discussion|review (of a book or show)#
+verrat:0#betrayal, treason|disclosure of a secret#
+kloppen:0#(sich) to fight, to get into a fistfight|to hit, to pound#
+schöpfen:0#to draw (strength), to gain|to scoop up, to draw water|to take a breath|+to create#
+versetzen:0#to move, to transfer|+to put someone in a state|*to stand someone up|to promote to the next grade#to pawn, to mix in, to deliver a blow, to imagine oneself in another situation
+versetzen:1#movement, relocation|mixing, addition#
+verzeichnen:0#to record, to list|+to see, to experience (a change)|+to misrepresent#to draw incorrectly

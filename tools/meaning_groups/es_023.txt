@@ -1,0 +1,100 @@
+comedia:0#comedy|+act, pretense#soap opera, dramatic work, happy ending
+agresión:0#aggression, hostility|+attack, assault#
+prender:0#*to turn on|+to light, to catch fire|to arrest, to capture|+to pin on#grab, pick up, take root
+calderón:0#+large cauldron|pilot whale#fermata, paragraph symbol
+forzado:0#forced, compulsory|+unnatural, strained|far-fetched#forced move in chess
+paraíso:0#paradise, heaven|+Garden of Eden#upper gallery in a theater
+tontería:0#nonsense, silly remark|stupid mistake|trivial thing#
+palestino:1#Palestinian|checkered headscarf#Cuban slur for a migrant
+minoría:0#minority|being underage#
+suspensión:0#suspension, interruption|+suspension (vehicle)|hanging#strangulation, historical medical treatment
+tela:0#fabric, cloth|+web (spider)|+canvas, painting#membrane, difficult task, cash
+longitud:0#length|longitude#
+fanático:1#fan, enthusiast|fanatic, zealot#
+ordenador:0#computer#ordaining cleric, travel organizer, payments official
+transportar:0#to transport, to carry#transpose music
+arriesgar:0#to risk, to put at risk, to stake|*(se) to take a chance#
+hábito:0#habit, custom|religious robe#military rank or insignia, occupational dress
+reforzar:0#to strengthen, to reinforce, to tighten|+to encourage, to support#increase image contrast
+estancia:0#stay, time spent somewhere|room#regional ranch
+filipino:1#Filipino person|Filipino language#
+aficionado:0#fond of, interested in|amateur#
+aficionado:1#fan, supporter|amateur, hobbyist#
+delicioso:0#delicious, tasty|delightful#
+esquema:0#outline, summary|+diagram, sketch|plan, framework|scheme, plot#
+pasear:0#to take a walk, to stroll|to go for a ride|+to take for a walk#show something around
+convocatoria:0#call, announcement|round (of exams or voting)|+team selection (sports)#
+importación:0#importing|imports, imported goods#
+comerciante:0#merchant, trader|shopkeeper#
+bloqueo:0#blockage, obstruction|blockade|lock, lockout|*mental block#volleyball block
+portar:0#to carry|to wear|*(se) to behave#retrieve game, sails filling with wind
+panorama:0#overview, outlook|panoramic view, scenery#cylindrical painting
+consideración:0#consideration, thought|thoughtfulness, respect#
+utilidad:0#usefulness, benefit|profits#
+grasa:0#fat, cooking grease|+body fat|+grease (lubricant)#
+laguna:0#small lake, pond, lagoon|gap, blank (in memory)#
+documentación:0#documentation|+ID, official papers#airport check-in
+orilla:0#shore, riverbank|edge, border#light breeze, weather, fabric selvage
+criatura:0#creature, living thing|baby, small child#fetus, appointee
+resaltar:0#to highlight, to emphasize|*to stand out#bounce, chip off
+nariz:0#nose|sense of smell|+tip (of an object)#
+correa:0#strap, belt|leash#
+milla:0#mile#nautical mile, historical Spanish and Roman miles
+realista:0#realistic, practical#royalist, artistic realism
+realista:1#realist#royalist
+boliviano:1#Bolivian person|boliviano (currency)#
+desesperado:0#desperate, hopeless|+impatient, frantic#
+alarma:0#alarm, warning|+fear, panic#military call to arms
+filtro:0#filter#love potion, groove above the upper lip
+lateral:0#side, lateral#lateral speech sound
+lateral:1#+side|fullback (soccer)|throw-in#lateral consonant
+disputa:0#argument, dispute, fight|contest, competition#
+finanza:0#finance|finances, funds#treasury, bail, ransom
+combinar:0#to combine, to mix|to match, to go well with#
+carbón:0#coal|charcoal#plant carbon
+misterioso:0#mysterious, puzzling|eerie, spooky|+secretive#
+estrenar:0#to use for the first time, to wear for the first time|to premiere, to release|*(se) to make one's debut#
+delicado:0#delicate, fragile|+sensitive, tricky|fine, refined|+soft, gentle#tasty
+censura:0#censorship|condemnation, criticism#psychoanalytic censorship
+costado:0#side, flank#army wing, family lineage
+ficha:0#token, chip, game piece|index card, fact sheet|+record, personal file|+tab (on screen)#
+pescado:0#fish (as food)#live fish
+verso:1#verse, line of poetry|poem#back of a page, historical artillery
+esencia:0#essence, core, main idea|+extract, flavoring#
+divertir:0#*(se) to have fun|to entertain, to amuse#distract, divert
+caos:0#chaos, confusion, mess#primordial chaos, mathematical chaos
+asalto:0#robbery, mugging|attack, assault|round (boxing)#
+proporción:0#proportion, share, ratio|+balance, harmony#favorable opportunity
+desconocer:0#to be unaware of, to be unfamiliar with|to fail to recognize|to disregard, to ignore|+to disown, to deny#
+concesión:0#concession, compromise|+grant of rights, permit|dealership#
+persecución:0#chase, pursuit|persecution, harassment#persecution complex
+borracho:0#drunk|soaked in alcohol (food)#overcome by passion
+biblia:0#definitive guide, bible|wall of text#
+residir:0#to live, to reside|to lie in, to be based in#official residence requirement
+cañón:0#cannon|gun barrel, tube|canyon#
+pirata:0#pirate (at sea)|pirate (illegal copying)#British person, unfaithful partner, party crasher, highway robber
+justa:0#tournament, competition|joust#
+terapia:0#therapy, counseling|medical treatment#
+guiar:0#to guide, to lead, to show the way|+to steer|*(se) to go by, to rely on#plant shoot growth
+debilidad:0#weakness, lack of strength|*soft spot, fondness#
+animado:0#+lively, cheerful|+encouraged, motivated|*animated (cartoon)#living
+espacial:0#space (outer space)|spatial (position or distance)#
+romero:1#rosemary#pilgrim to Rome, fish
+monstruo:0#monster, beast|cruel person|+something enormous|*incredibly talented person#ugly person
+patente:0#obvious, clear, blatant#
+patente:1#patent#regional license plate or number, official privilege
+apostar:0#to bet, to wager|*to back, to put one's faith in|to station, to post|+(se) to take up position#compete, dress up
+gallego:1#Galician person|Galician language#regional term for a Spaniard
+urgencia:0#urgency, pressing need|emergency|*emergency room (urgencias)#
+arrastrar:0#to drag, to pull, to tow|to incite, to sweep along|*(se) to crawl, to grovel|*to carry around (a problem)#
+horno:0#oven|furnace, kiln|very hot place#traditional firing mound
+frenar:0#to brake, to slow down|to curb, to hold back#
+miseria:0#poverty, destitution|misery, suffering|+a pittance, next to nothing#greed, moral poverty, lice infestation
+whatsapp:0#WhatsApp message|WhatsApp account#
+naranja:0#orange#Spanish political party
+ajustar:0#to adjust, to set, to fine-tune|to fit, to make fit|*to tighten|*(se) to adapt, to conform#negotiate an agreement, have sex
+maya:2#Mayan languages|Yucatec Maya#
+maya:3#sparrow (Philippines)#chestnut munia, festival girl, daisy, maypole, traditional song
+redondo:0#round, circular|round (number)|perfect, successful|+clear-cut, definite#shared ancestry
+reparación:0#repair, fix|compensation, amends#comeback
+imbécil:1#idiot, moron|jerk, asshole#

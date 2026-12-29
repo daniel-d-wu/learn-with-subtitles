@@ -2,7 +2,7 @@
 //
 // A word can be read several ways: "Wiedersehen" is a reunion (noun) or goodbye (interjection), "Morgen" is morning or
 // "good morning", der See is a lake and die See the sea. The dictionary (core/dict.js) lists the readings in its own order;
-// choose() puts them in order for the line, with general signals (never rules for single words):
+// choose() puts them in order for the line, with general signals (except for the German command and particle sprich):
 //
 //   expression  the word is part of an expression found in the line ("Auf Wiedersehen"): a reading that is short for it
 //   grammar     the words around it: an article before it = a noun, "ich" before it = a verb, a word standing alone
@@ -91,7 +91,8 @@
     // The word before, as written, when it is not the first of its sentence (where every word is capitalized).
     const prevAsWritten = prev !== null && !(i - 1 === 0 || SENTENCE.test(i > 1 ? gap(toks[i - 2].e, toks[i - 1].s) : '')) ? toks[i - 1].w : null;
     return {
-      tok, prev, next, prevAsWritten, colon: /^\s*:/.test(String(line).slice(toks[i].e)), clause: toks.slice(c, i).map(t => lc(t.w)), first: c === i,
+      tok, prev, next, prevAsWritten, clarification: want === 'sprich' && (/^\s*[:,]/.test(after) ||
+        /,\s*$/.test(before) && /^\s+(?:nicht\s+nur\b|mit\s+[^,.!?]+,)/i.test(String(line).slice(toks[i].e))), clause: toks.slice(c, i).map(t => lc(t.w)), first: c === i,
       start: i === 0 || SENTENCE.test(before) || (c === i && /["„“«]/.test(before)),
       alone: prev === null && next === null,
       ahead: ahead.map(t => t.w),                            // the words after it, up to the next punctuation
@@ -161,7 +162,7 @@
     const lang = ctx.lang, x = ctx.line ? around(ctx.line, ctx.word || uses[0].word, ctx.at) : null;
     // "Sprich!" is a command. In "viel Geld, sprich: tausend Euro" it introduces a clarification.
     const sprich = lang === 'de' && lc(ctx.word || uses[0].word) === 'sprich';
-    const command = sprich && (!x || !x.colon && (x.start || /^(bitte|und|oder|dann|jetzt)$/.test(x.prev) ||
+    const command = sprich && (!x || !x.clarification && (x.start || /^(bitte|und|oder|dann|jetzt)$/.test(x.prev) ||
       /^(bitte|mal|mit|über|lauter|langsamer|deutlich|nicht|doch)$/i.test(x.next)));
     if (sprich) uses = uses.map(u => {
       if (u.pos === 'particle') return { ...u, gloss: 'in other words; that is' };

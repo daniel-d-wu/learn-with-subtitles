@@ -1,0 +1,100 @@
+feucht:0#damp, moist, humid|wet (sexually aroused)#
+wirksam:0#effective|in effect, valid#
+konstant:0#constant, steady, consistent#mathematical constant
+entwerfen:0#to design, to draft, to sketch#
+vorfall:0#incident#prolapse
+irgend:0#some, any|at all#
+sprich:0#in other words, meaning|pronounced#
+modus:0#mode, setting|+way, method#musical mode, grammatical mood
+toilette:0#toilet|restroom, bathroom#grooming, dressing table, formal attire
+muster:0#pattern|example, model, template|+sample#
+betreffend:0#in question, concerned, relevant#
+metall:0#metal#heraldic metal
+unsicher:0#unsure, uncertain|unsafe|insecure, unconfident|+unreliable#
+zunge:0#tongue#instrument reed, scale pointer
+flüchten:0#to flee, to escape|(sich) to take refuge#
+empfang:0#+reception (signal)|front desk|welcome, reception (event)|receipt (of something)#
+treffer:0#hit|search result, match|*goal (in sports)|+lottery win#
+übergang:0#transition, changeover|crossing|+temporary solution#
+erstellen:0#to create, to draw up, to build#
+sprung:0#jump, leap|crack#
+pirat:0#pirate#Pirate Party member, copyright infringer, dinghy, glider
+auskunft:0#information, answer|information desk|+directory assistance#way out
+sicherstellen:0#to make sure, to ensure|to seize, to confiscate#
+knochen:0#bone#bike wrench, backbreaking in compounds
+wiegen:0#to weigh|+to rock gently, to sway#mince herbs
+beseitigen:0#to remove, to get rid of|to kill#
+vereinbarung:0#agreement, arrangement|booking, scheduling#
+lücke:0#gap, opening, hole#hatch
+favorit:0#favorite|favorite to win#
+ausführen:0#+to carry out, to run (a program)|to walk (a dog)|to export|*to explain in detail#take someone on a date
+verhandeln:0#to negotiate, to bargain|to discuss, to debate|to hear (a court case)#
+neutral:0#neutral, impartial|neutral, unremarkable#electrical charge, pH, mechanical load
+höhle:0#cave|+den, burrow|cavity#
+wahnsinnig:0#crazy, insane|incredible, unbelievable#
+schlacht:0#battle#breed, breakwater
+vielfalt:0#variety, diversity#
+heilig:0#holy, sacred|+untouchable#extreme
+klick:0#click|*view (online)#speech click, kilometer
+zurückziehen:0#to pull back, to withdraw|+to take back (a statement)|(sich) to retreat|+(sich) to isolate oneself#
+produzieren:0#to produce, to make|(sich) to show off#
+urkunde:0#certificate, official document#
+stechen:0#to stab, to prick|to sting, to bite|+to hurt sharply|*to beat (a card)#stick out
+gemischt:0#mixed, assorted, blended#
+schmeißen:0#to throw, to fling|to run, to organize|*to quit, to drop out of|+to treat someone, to buy a round#drop accidentally, defecate
+anpassen:0#to adjust, to adapt|(sich) to fit in, to adapt#
+ärgern:0#to annoy, to upset|+to tease|(sich) to get annoyed, to get angry#
+ablegen:0#to take off (clothes)|+to put down, to file away|+to take (a test), to give (testimony)|*to set sail, to leave the dock#discard a card
+organ:0#organ (body part)|official body, agency|*voice#official publication, sensitivity
+ufer:0#shore, riverbank#
+mies:0#lousy, awful|mean, nasty|+sick, unwell#
+matt:0#dull, matte|weak, worn out#checkmated
+anmeldung:0#registration, application, booking|login|+front desk|+registration form#announcement
+berechnung:0#calculation|+deliberate planning#
+maler:0#painter (artist)|house painter#
+schlampe:0#slut|slob#
+reichlich:1#abundantly, generously|rather, a bit too#more than
+solo:0#alone, solo|single (not dating)#
+übertragung:0#broadcast, transmission|transfer|+spread (of disease)|translation#
+erarbeiten:0#to develop, to work out|to earn through hard work|+(sich) to master through study#
+irre:0#wrong direction (in die Irre)|crazy woman#
+irre:1#crazy, insane|incredible, amazing|+confused#
+überwachen:0#to monitor, to watch, to supervise#
+eignen:0#(sich) to be suitable, to be a good fit#be characteristic of
+abwarten:0#to wait for, to wait out|to wait and see#
+gewährleisten:0#to ensure, to guarantee#
+dokumentation:0#documentary|documentation, records#sign or indication
+durchführung:0#implementation, execution, carrying out#electrical bushing, musical development
+kurve:0#curve, bend|curves (body shape)|+end section of a stadium#
+vergnügen:1#(sich) to have fun, to enjoy oneself|to amuse, to please#
+umzug:0#move, relocation|parade, procession#
+kanton:0#canton (Swiss state)#heraldic canton, Prussian military district, other administrative subdivisions
+entnehmen:0#to take out, to extract|to gather, to infer#
+ansetzen:0#+to start, to get ready to|to position (a tool)|to schedule, to set|to prepare (a mixture)#
+erhöhung:0#increase, rise|raised area, small hill#promotion in rank
+bestens:0#very well, perfectly|warmly, sincerely#
+einig:1#in agreement|united#
+wonach:0#*what ... for (as in looking for)|after what, after which|+according to which|*what ... like (smell or taste)#
+wut:0#anger, rage, fury#frenzy
+protokoll:0#minutes, written record, log|protocol, rules#document opening or closing, communication protocol
+ökonomisch:0#economic|economical, efficient#
+fleißig:0#hardworking, diligent, studious#
+fleißig:1#diligently, hard#
+umstritten:0#controversial, disputed#
+kühl:0#cool, chilly|calm, composed|distant, cold#sexually unresponsive
+heilen:0#to heal, to cure|to get better, to heal up#
+ausgang:0#exit, way out|outcome, result|output|+permission to go out#
+vorläufig:0#temporary, provisional, preliminary#
+einmalig:0#one-time|unique, one of a kind|+exceptional, amazing#
+vornehmen:0#to carry out, to undertake|(sich) to plan, to resolve|+(sich) to tackle|+to scold#hunch shoulders
+maske:0#mask|makeup room|on-screen form#animal markings
+eingriff:0#operation, medical procedure|intervention, interference|+infringement (of rights)#underwear fly
+schlange:0#snake|line (of people)|+backstabbing woman#penis
+überzeugung:0#conviction, belief|persuasion#
+bellen:0#to bark|to shout, to bark orders#cough loudly
+kartoffel:0#potato|German person (mocking)#bulbous nose
+auslegen:0#to interpret|to lay out, to display, to lay down (carpet)|to pay up front for someone|*to design for#
+schokolade:0#chocolate|hot chocolate#
+derart:0#so, to such an extent|in such a way#
+einverstanden:0#in agreement, willing#
+nebenbei:0#on the side, at the same time|by the way, in passing|in addition#

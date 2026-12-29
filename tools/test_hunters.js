@@ -151,5 +151,23 @@ for (const lang of ['de', 'es']) {
   is(lang + ': the menu links to it', H.menuHtml({}, lang, { open: new Set() }).includes(`#marks:${lang}"`), true);
 }
 is('no word levels, no list', H.aboutHtml({}, 'fr'), '');
+// The page Modes on My Words (since v0.64.0): "Off" is a button of its own, the rest are the rules of the menu.
+for (const lang of ['de', 'es']) {
+  const s = H.fresh(), go = (s, x, own = '3.1') => { const r = H.choose(s, lang, x, own); return { ...s, ...r.patch, moved: r.moved }; }, verbs = H.conceptsOf('verb', lang).map(c => c.id);
+  is(lang + ': the chosen look again changes nothing', H.active(go(s, { id: 'refl', look: 'underline' }), lang), H.active(s, lang));
+  let x = go(s, { id: 'refl', look: null });
+  is(lang + ': Off', [H.active(x, lang).refl, H.active(go(x, { id: 'refl', look: null }), lang).refl, H.huntsOf(x, lang).includes('verb')], [undefined, undefined, true]);
+  for (const id of verbs) x = go(x, { id, look: null });
+  is(lang + ': the last one off switches the hunter off, and Off again leaves it off', [H.huntsOf(x, lang).includes('verb'), H.huntsOf(go(x, { id: 'prep', look: null }), lang).includes('verb')], [false, false]);
+  is(lang + ': a choice switches it on', H.active(go(x, { id: 'refl', look: 'color' }), lang).refl, 'color');
+  is(lang + ': the other hunter moves', go(s, { id: 'level', look: 'underline' }).moved, [{ hunter: 'verb', look: 'color' }]);
+  is(lang + ': a level more, and back', [H.levelsOf(x = go(s, { level: '5.1' }), lang, '3.1'), H.levelsOf(go(x, { mine: true }), lang, '3.1')], [['3.1', '3.2', '5.1'], ['3.1', '3.2']]);
+  is(lang + ': nonsense changes nothing', [{ id: 'nope', look: 'color' }, { level: '9' }, {}, { id: 'refl', look: 'blink' }].map(y => H.active(go(s, y), lang)), Array(4).fill(H.active(s, lang)));
+  const html = (s, more) => H.chooseHtml(s, lang, { level: '3.1', ...more }), pressed = h => [...h.matchAll(/data-(?:look|pick)="([^"]*)" aria-pressed="true"/g)].map(m => m[1]);
+  is(lang + ': what looks chosen', pressed(html(s)), ['3.1', '3.2', 'level:highlight', ...verbs.map(v => v + ':underline')]);
+  is(lang + ': in a hunter that is off, nothing', pressed(html({ ...s, hunts: { [lang]: [] } })), verbs.map(v => v + ':'));
+  is(lang + ': without a level, the way to it', [html(s, { level: null }), html(s)].map(h => h.includes('href="#settings:' + lang + '"')), [true, false]);
+}
+is('no word levels, nothing to choose', [H.chooseHtml({}, 'fr'), H.choose(H.fresh(), 'fr', { level: '1' }, null).patch], ['', {}]);
 console.log(ok + ' passed, ' + bad + ' failed');
 if (bad) Deno.exit(1);

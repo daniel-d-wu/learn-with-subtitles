@@ -350,6 +350,14 @@ async function sync(
 
     await click(A, a, "[data-sync=signIn]");
     await wait(A, "a=>a.sync.on&&a.sync.last&&!a.sync.busy");
+    // From Settings on My Words (since v0.64.0): the same.
+    const clear = click(A, a, "#clearViews");
+    check("Clear on My Words asks first", await yes(A, a));
+    await clear;
+    check("Clear on My Words: signs out, only here", await wait(A, "a=>!a.sync.on&&!Object.keys(a).some(k=>k.startsWith('x:'))"));
+    check("the copy keeps the videos", JSON.stringify(await g.data()).includes("x:"));
+    await click(A, a, "[data-sync=signIn]");
+    await wait(A, "a=>a.sync.on&&a.sync.last&&!a.sync.busy");
     await A.pop.ev("window.confirm=t=>{window.__q=t;return true};document.getElementById('clear').click()");
     check("Clear: signs out, only here", await wait(A, "a=>!a.sync.on&&!Object.keys(a).some(k=>k.startsWith('x:'))"));
     check("Clear says so", (await A.pop.ev("window.__q")).includes("Only on this computer"));

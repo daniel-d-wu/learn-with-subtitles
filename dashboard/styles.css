@@ -228,6 +228,21 @@ th.act, td.act { width: 1%; padding-left: 4px; padding-right: 8px; text-align: c
 .study-langs { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 24px; }
 .study-langs button { min-height:44px; font:inherit; cursor:pointer; border:1px solid var(--line); background:transparent; color:inherit; border-radius:20px; padding:7px 16px; }
 .study-langs button[aria-pressed=true] { background:var(--accent-soft); border-color:var(--accent); color:var(--accent-text); }
+.page-head .study-langs { float:right; margin:0 0 8px 16px; }
+/* Choosing levels and looks (since v0.64.0): one card per hunter */
+.choose + .mode-cards, #marks.choose { max-width:760px; } #marks.choose { padding:0; border:0; margin-bottom:16px; } #marksList:has(.hunt-card), .hunt-two { display:grid; gap:16px; } .hunt-two { grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); }
+.hunt-card > p { margin:4px 0 0; } .hunt-card p.about-ex { flex:none !important; margin:0; font-size:16px; color:var(--ink); } .hunt-card > p.about-ex { margin-top:10px; }
+.hunt-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 24px; padding:12px 0; } .hunt-row + .hunt-row { border-top:1px solid var(--line); } .hunt-row:last-child { padding-bottom:0; }
+.seg { display:flex; gap:2px; padding:3px; border-radius:10px; background:var(--line); } .seg button { min-height:36px; padding:4px 14px; border:0; border-radius:8px; background:none; color:var(--ink); font:inherit; font-size:13px; cursor:pointer; }
+.seg button[aria-pressed=true] { background:var(--card); font-weight:600; box-shadow:0 0 0 1px var(--muted); }
+.lomb-hlevels { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); gap:8px; margin-top:14px; } .lomb-hlevels button { min-height:40px; padding:0; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); font:inherit; font-weight:600; cursor:pointer; }
+.lomb-hlevels button[aria-pressed=true] { background:var(--accent-text); border-color:var(--accent-text); color:var(--card); } .lomb-hlevels .own { box-shadow:0 0 0 2px var(--card), 0 0 0 4px var(--ink); }
+.panel .lomb-hmany { margin-top:12px; } .lomb-hmany button { font:inherit; padding:0; border:0; background:none; color:var(--accent-text); text-decoration:underline; cursor:pointer; }
+.hunt-need a { color:var(--accent-text); font-weight:600; } .panel .hunt-off { margin-top:8px; color:var(--ink); }
+.hunt-card details { margin-top:12px; } .hunt-card summary { cursor:pointer; color:var(--muted); } .hunt-card details > div { margin-top:12px; }
+input.toggle { appearance:none; flex:none; width:44px; height:26px; margin:0; border-radius:13px; background:var(--muted); position:relative; cursor:pointer; } input.toggle::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:left .15s; }
+input.toggle:checked { background:var(--accent-text); } input.toggle:checked::after { left:21px; }
 .mode-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:16px; }
 .mode-cards h2 { margin:0; font-size:18px; }
 .mode-cards p { margin:6px 0 0; color:var(--muted); }
+@media (max-width: 760px) { .page-head .study-langs { float:none; margin:0 52px 10px 0; } .lomb-hlevels { grid-template-columns:repeat(5,minmax(0,1fr)); } .lomb-hlevels button, .seg button { min-height:44px; } }

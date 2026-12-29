@@ -9,6 +9,10 @@
 (function (g) {
   'use strict';
   const ENTRIES = [
+    { id: 'choose-marks', since: '0.64.0', langs: ['de', 'es'], text: {
+      en: 'You can now choose levels and looks on My Words too: open “Modes” there.',
+      de: 'Stufen und Aussehen kannst du jetzt auch auf Meine Wörter wählen: öffne dort „Modi“.',
+      es: 'Ahora también puedes elegir niveles y aspecto en Mis palabras: abre allí «Modos».' } },
     { id: 'spoken-guess', since: '0.63.4', langs: ['de', 'es'], text: {
       en: 'Lomb now also works on videos without automatic subtitles. If it isn’t sure of the language, it asks you.',
       de: 'Lomb geht jetzt auch bei Videos ohne automatische Untertitel. Ist die Sprache unklar, fragt es dich.',

@@ -205,15 +205,12 @@ power.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefa
 
 // ---------- data ----------
 async function load() {
-  const all = await chrome.storage.local.get(null);
-  const exps = [], tracks = {}, lookups = [], saved = [];
-  for (const [k, v] of Object.entries(all)) {
+  const exps = [], tracks = {};
+  for (const [k, v] of Object.entries(await chrome.storage.local.get(null))) {
     if (k.startsWith('x:')) exps.push(v);
-    else if (k.startsWith('l:')) lookups.push(v);
-    else if (k.startsWith('s:')) saved.push(v);
     else if (k.startsWith('t:')) (tracks[v.content_id] = tracks[v.content_id] || []).push(v);
   }
-  return { exps, tracks, lookups, saved };
+  return { exps, tracks };
 }
 
 // The language watched most (minutes), for the level row when no video is open. Stats themselves are on the dashboard.
@@ -231,33 +228,19 @@ async function render() {
 document.getElementById('dash').onclick = () => chrome.tabs.create({ url: 'https://daniel-d-wu.github.io/learn-with-subtitles/' });
 
 document.getElementById('export').onclick = async () => {
-  const { exps, tracks, lookups, saved } = await load();
-  const reports = LombReports.lines((await chrome.storage.local.get('reports')).reports);           // flagged words, for tools/read_reports.js
-  if (!exps.length && !saved.length && !reports.length) { document.getElementById('note').textContent = t('pop.nothingExport'); return; }
-  const ids = new Set(exps.map(x => x.content_id));
-  const trackRecs = Object.entries(tracks).filter(([id]) => ids.has(id)).flatMap(([, v]) => v);
-  // Suggested words (since v0.28.0): one line per "I know it" and "Not now" word, and one with the counts per level group.
-  const sug = await chrome.storage.local.get(['known', 'later', 'suggestStats', 'suggestOthers']), stats = LombSuggest.withOthers(sug.suggestStats, sug.suggestOthers);
-  const answers = [...Object.values(sug.known || {}).map(k => Object.assign({ rec: 'known' }, k)),
-    ...Object.entries(sug.later || {}).map(([key, v]) => Object.assign({ rec: 'later', lang: key.split('|')[0], word: key.slice(key.indexOf('|') + 1) }, v)),
-    ...(stats ? [{ rec: 'suggest_stats', counts: LombSuggest.counts(stats) }] : [])];
-  const lines = [...exps, ...trackRecs, ...lookups, ...saved, ...answers, ...reports].map(r => JSON.stringify(r)).join('\n') + '\n';
-  const dates = [...exps.map(x => x.watched_on), ...saved.map(x => x.saved_on), ...(exps.length || saved.length ? [] : reports.map(r => r.at.slice(0, 10)))].sort();
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([lines], { type: 'application/x-ndjson' }));
-  a.download = `lomb_input_${dates[0]}_${dates[dates.length - 1]}.jsonl`;
-  a.click();
-  if (reports.length) chrome.runtime.sendMessage({ type: 'report', op: 'sent', ids: reports.map(r => r.id) }, () => void chrome.runtime.lastError);
-  document.getElementById('note').textContent = t('pop.exported', { views: num(exps.length), tracks: num(trackRecs.length), lookups: num(lookups.length), saved: num(saved.length) });
+  const file = LombMyData.file(await chrome.storage.local.get(null));
+  if (!file) { document.getElementById('note').textContent = t('pop.nothingExport'); return; }
+  LombMyData.download(file);
+  if (file.reports.length) chrome.runtime.sendMessage({ type: 'report', op: 'sent', ids: file.reports }, () => void chrome.runtime.lastError);
+  document.getElementById('note').textContent = t('pop.exported', Object.fromEntries(Object.entries(file.counts).map(([k, n]) => [k, num(n)])));
 };
 
 document.getElementById('clear').onclick = async () => {
   // Only on this computer: it signs out first, or the other computers would lose everything too.
   const { sync } = await chrome.storage.local.get('sync');
-  if (!confirm(t('pop.clearAsk') + (sync && sync.on ? '\n\n' + t('sync.clearToo') : ''))) return;
+  if (!confirm(LombMyData.clearAsk(sync))) return;
   if (sync && sync.on && !((await chrome.runtime.sendMessage({ type: 'sync', op: 'signOut' })) || {}).ok) return;
-  const all = await chrome.storage.local.get(null);
-  await chrome.storage.local.remove(Object.keys(all).filter(k => k.startsWith('x:') || k.startsWith('l:')));
+  await chrome.storage.local.remove(LombMyData.viewings(await chrome.storage.local.get(null)));
   render();
 };
 

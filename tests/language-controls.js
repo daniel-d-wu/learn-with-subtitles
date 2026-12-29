@@ -129,7 +129,7 @@ export default async function languages(
   assert.deepEqual(await read(), original);
   async function click(accept, during) {
     const pos = await ev(
-      "(()=>{const b=document.querySelector('#removeLang');const r=b.getBoundingClientRect();return {x:r.left+10,y:r.top+10}})()",
+      "(()=>{const b=document.querySelector('#removeLang');b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return {x:r.left+10,y:r.top+10}})()",
     );
     await send("Input.dispatchMouseEvent", {
       type: "mousePressed",

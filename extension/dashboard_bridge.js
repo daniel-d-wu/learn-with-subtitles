@@ -36,13 +36,32 @@
   }
   // Chrome's translator for the user's language: "missing" = not downloaded yet (the popup does that).
   const translatorOf = (mt, native) => mt && (mt.none || mt[native]) ? 'ready' : 'missing';
-  // The settings the page shows.
-  const shared = settings => ({ nativeLang: LombI18n.nativeOf(settings, navigator.language), colorTheme: LombColors.themeOf(settings), myLevel: LombMyLevel.clean(settings && settings.myLevel), looks: settings && settings.looks || {} });
+  // The settings the page shows. canChoose (since v0.64.0): the levels and looks can be chosen there, see choose().
+  const huntsOf = settings => { const { hunts = {}, looks = {}, huntLevels = {} } = LombHunters.upgrade(settings); return { hunts, looks, huntLevels }; };
+  const shared = settings => Object.assign(huntsOf(settings), { canChoose: true, nativeLang: LombI18n.nativeOf(settings, navigator.language), colorTheme: LombColors.themeOf(settings), myLevel: LombMyLevel.clean(settings && settings.myLevel) });
   async function setLevel(lang, level) {
     if (!LombMyLevel.canLearn(lang) || !(level === null || LombMyLevel.isChoice(level))) return;
     const settings = (await chrome.storage.local.get('settings')).settings || {};
     await chrome.storage.local.set({ settings: Object.assign({ enabled: true }, settings, { myLevel: LombMyLevel.withChoice(settings.myLevel, lang, level), askLevel: false }) });
   }
+  // The page Modes: a level or a look was chosen. x: { mine } · { level } · { id, look }, see core/hunters.js; the rules are applied to what is stored now.
+  const choose = (lang, x) => serial(async () => {
+    if (!x || typeof x !== 'object') return;
+    const settings = LombHunters.upgrade((await chrome.storage.local.get('settings')).settings);
+    LombMyLevel.set(settings.myLevel);
+    const { patch } = LombHunters.choose(settings, lang, x, LombMyLevel.myLevelFor(lang));
+    if (Object.keys(patch).length) await chrome.storage.local.set({ settings: Object.assign({ enabled: true }, settings, patch) });
+  });
+  // The other settings that the page can change (since v0.64.0): { hover, flags }. flags null: this Lomb has no inbox. No answer: an older Lomb,
+  // and the page shows none of it.
+  async function sendPrefs() {
+    const { settings, flagInbox } = await chrome.storage.local.get(['settings', 'flagInbox']);
+    post({ __lomb: 'prefs', prefs: { hover: !settings || settings.hoverDict !== false, flags: LombFlags.URL ? LombFlags.stateOf(flagInbox).on === true : null } });
+  }
+  const setHover = on => serial(async () => {
+    const settings = LombHunters.upgrade((await chrome.storage.local.get('settings')).settings);
+    await chrome.storage.local.set({ settings: Object.assign({ enabled: true }, settings, { hoverDict: on }) });
+  });
   async function setLang(lang) {
     if (!LombI18n.isLang(lang)) return;
     const settings = (await chrome.storage.local.get('settings')).settings || {};
@@ -113,6 +132,32 @@
       } finally {
         button.disabled = false;
         await send();
+      }
+    });
+  });
+
+  // Export and "Clear viewings" (since v0.64.0), as in the popup (core/my_data.js). Only a real click on the page's own buttons.
+  document.addEventListener('click', e => {
+    const button = e.isTrusted && connected() && window === window.top && e.target.closest && e.target.closest('#exportData, #clearViews');
+    if (!button || button.disabled) return;
+    button.disabled = true;
+    serial(async () => {
+      try {
+        const all = await chrome.storage.local.get(null), sync = all.sync;
+        if (button.id === 'exportData') {
+          const file = LombMyData.file(all);
+          if (file) LombMyData.download(file);
+          if (file && file.reports.length) ask({ type: 'report', op: 'sent', ids: file.reports });
+          post({ __lomb: 'exported', counts: file && file.counts });
+          return;
+        }
+        LombI18n.setLang(LombI18n.nativeOf(all.settings, navigator.language));
+        if (!confirm(LombMyData.clearAsk(sync))) return;
+        const out = sync && sync.on ? await ask({ type: 'sync', op: 'signOut' }, 60e3) : { ok: true };
+        if (out && out.ok) await chrome.storage.local.remove(LombMyData.viewings(await chrome.storage.local.get(null)));
+        post({ __lomb: 'viewsCleared', ok: !!(out && out.ok) });
+      } finally {
+        button.disabled = false;
       }
     });
   });
@@ -355,6 +400,8 @@
     else if (m.__lomb === 'delete') del(m.lang, m.text, m.pieces);
     else if (m.__lomb === 'restore') restore(m.entries);
     else if (m.__lomb === 'setLang') setLang(m.lang);
+    else if (m.__lomb === 'choose') choose(m.lang, m.x);
+    else if (m.__lomb === 'setHover' && typeof m.on === 'boolean') setHover(m.on);
     else if (m.__lomb === 'marks') marks(m.lang, m.lines, m.verbs === true);
     else if (m.__lomb === 'bases' && !m.bases) bases(m.lang, m.words);        // with bases it is our own answer: until v0.57.3 it was answered again, without end
     else if (m.__lomb === 'patterns') patterns(m.lang, m.tracks);
@@ -370,12 +417,14 @@
   let t = 0;
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && changes.sync) sendSync();
+    if (area === 'local' && (changes.settings || changes.flagInbox)) sendPrefs();
     if (area === 'local' && changes.settings) post({ __lomb: 'settings', settings: shared(changes.settings.newValue) });
     if (area !== 'local' || !Object.keys(changes).some(k => (k.startsWith('x:') && !changes[k].newValue) || k.startsWith('s:') || ['mt', 'known', 'later', 'sugCleared', 'reports'].includes(k))) return;
     clearTimeout(t);
     t = setTimeout(send, 150);
   });
   send();
+  sendPrefs();
   ask({ type: 'sync', op: 'open' }, 5000);          // signed in: the page is about to show the words, so look for changes now
   sendSync();
 })();

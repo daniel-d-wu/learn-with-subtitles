@@ -63,5 +63,5 @@
     const name = langs.length < 2 ? esc(inText(langName(lang))) : `<select class="${cls}" aria-label="${esc(langName(lang))}">${langs.map(l => `<option value="${l}"${l === lang ? ' selected' : ''}>${esc(inText(langName(l)))}</option>`).join('')}</select>`;
     return esc(t('my.in')).replace('{lang}', () => name);
   }
-  g.LombMyLevel = { LEVELS, SUBS, STEPS, levelOf, stepName, nameOf, sayStep, chooserHtml, set, clean, isChoice, canLearn, choiceFor, withChoice, estimateLevel, myLevelFor, languages, optionsHtml, infoText, buttonsHtml, titleHtml };
+  g.LombMyLevel = { LEVELS, LEARN, SUBS, STEPS, levelOf, stepName, nameOf, sayStep, chooserHtml, set, clean, isChoice, canLearn, choiceFor, withChoice, estimateLevel, myLevelFor, languages, optionsHtml, infoText, buttonsHtml, titleHtml };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

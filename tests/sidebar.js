@@ -105,6 +105,13 @@ export default async function sidebar(
   await is("five languages", "document.getElementById('lang').options.length", 5);
   check("a menu now", await d.ev("!!document.getElementById('lang').offsetParent"));
 
+  await click("#nav [data-view=stats]");
+  await click("#statsLangs [data-study=es]");
+  await is("Spanish saved", "document.getElementById('t-saved').textContent", "1");
+  await is("no German plays in Spanish", "document.getElementById('t-vids').textContent", "0");
+  await click("#statsLangs [data-study=de]");
+  await is("back to German", "document.getElementById('lang').value", "de");
+
   // A suggestion that is saved leaves the number.
   await click("#nav [data-view=suggested]");
   await until(d, "!!document.querySelector('.sug-card [data-ans=save]')");
@@ -163,7 +170,7 @@ export default async function sidebar(
   await is("a list from the bar", NAME, "Saved words");
   await is("marked in the bar", "document.querySelector('#tabbar [aria-current]').dataset.view", "saved");
   await click("#menuBtn");
-  await is("the menu", "[...document.querySelectorAll('#side select,#nav a')].filter(x=>x.offsetWidth).map(x=>x.dataset.view||x.id).join()", "lang,stats,levels,settings");
+  await is("the menu", "[...document.querySelectorAll('#side select,#nav a')].filter(x=>x.offsetWidth).map(x=>x.dataset.view||x.id).join()", "lang,stats,levels,modes,settings");
   await is("the focus is in it", "document.activeElement.id", "lang");
   check("it fits, big enough", await d.ev("(()=>{const r=document.getElementById('side').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&[...document.querySelectorAll('#nav a')].filter(x=>x.offsetWidth).every(x=>x.offsetHeight>=44)})()"));
   await key("Escape");

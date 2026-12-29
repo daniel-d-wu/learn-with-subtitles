@@ -1,0 +1,100 @@
+cariñoso:0#affectionate, loving, warm#
+violeta:2#violet (flower)#fruit of the violet, regional slang for rapist
+acuñar:0#to coin (a word)|to mint (coins)#to wedge
+mosquito:0#mosquito, gnat#fruit fly, locust larva, Mexican term for a trimmer
+zorro:0#fox|*sly person#opossum, skunk, traffic officer
+rendición:0#surrender|*accountability (in rendición de cuentas)#rendering, performance
+destrozado:0#devastated, heartbroken|wrecked, smashed, torn apart|*exhausted#
+jaquear:0#to put in check (chess)|+to threaten, to put under pressure|to hack (a computer)#to bother
+malestar:0#discomfort, feeling sick|unease, discontent#
+habilitar:0#to enable, to activate|+to authorize, to qualify|+to set up, to make usable#to finance, to make an employee a partner
+diamante:0#diamond (gem)|diamond (playing card)|+baseball diamond#small type size, miner's lamp
+trazado:0#layout, design|+route, course|tracing#
+determinante:0#*deciding factor|determiner (grammar)#mathematical determinant
+armadura:0#armor|frame, framework#skeleton
+estelar:0#outstanding, stellar|*leading, starring|related to stars#
+escolta:0#escort, security detail|shooting guard (basketball)#military escort vessel
+torpe:0#clumsy, awkward|inept, unskilled|+slow to understand#dishonest
+pescar:0#to fish, to catch fish|+to catch someone in the act|+to catch an illness|to get, to catch on#regional to pay attention
+restar:0#to subtract, to deduct|to reduce, to take away from|to remain, to be left#to return a serve
+martillo:0#hammer#middle ear bone, auction house, repeated borrowing, track and field weight
+heroína:0#heroine, female hero|heroin (drug)#
+ansia:0#craving, longing, eagerness|anxiety, distress#torture
+escupir:0#to spit, to spit out|to cough up (money)|+to shoot out, to spray#
+huy:0#oops!|ouch!, yikes!|+wow!|+ew!#
+caracol:0#snail|+snail shell, seashell|*spiral (as in a staircase)#cochlea, curl of hair
+recital:0#concert, recital#
+valía:0#worth, merit, ability#faction, privilege
+zapata:0#brake shoe|+footing, base (in construction)#washer, old boot, door hinge pad
+nuez:0#walnut, nut|+Adam's apple#regional pecan
+relajado:0#relaxed, laid-back|lax, loose#dissolute, released from a vow
+desechar:0#to throw away, to discard|to reject, to dismiss#
+suspiro:0#sigh|instant, brief moment#sweet pastry, Nolana plant
+suscitar:0#to spark, to stir up, to raise#
+infarto:0#heart attack#infarction of other tissue, organ swelling
+galés:0#Welsh#
+galés:1#Welsh (language)|Welshman#
+chispa:0#spark|*wit, liveliness|chip (as in chocolate chip)#tiny drop, small diamond
+chispa:1#funny, witty#smart in El Salvador
+prieto:0#dark, dark-skinned|+tight, packed together#regional black
+unitario:1#Unitarian#Argentine political party member, regional TV series, Unitarian Universalist
+monta:0#*importance (in de poca monta)|horseback riding|mounting#animal mating, breeding season or site, sum total
+pesquero:0#fishing, related to fishing#goal-hanging in soccer
+colocación:0#placement, positioning, installation|+job, employment#linguistic collocation
+perverso:0#wicked, cruel|perverse, twisted#
+traba:0#obstacle, hurdle, snag|+fastener, latch#horse shackles
+armamento:0#weapons, arms, military equipment|arming#outfitting a ship
+chaco:0#farm (Paraguay)|sweet potato (Venezuela)#gourd percussion instrument
+contrabando:0#smuggling, bootlegging|contraband, smuggled goods#
+fortalecimiento:0#strengthening, reinforcement#fortified enclosure
+impotencia:0#helplessness, powerlessness|impotence, erectile dysfunction#infertility, disability
+maternidad:0#motherhood, maternity|+maternity hospital, maternity ward#
+acompañante:1#companion, escort, attendant|+passenger (in a car)|accompanist (music)#astronomical clock, esquire
+topar:0#to come across, to run into|to bump against, to hit|*to cap (a price)#to finish a video game
+equipaje:0#luggage, baggage#crew, work clothes and equipment
+debutar:0#to make a debut, to appear for the first time|to have sex for the first time#
+busto:0#bust (sculpture)|chest, breasts#ancient cremation site
+indefinido:0#indefinite, open-ended|undefined, vague|*permanent (job)#undefined mathematical value, logical proposition
+complicidad:0#complicity, involvement in wrongdoing|*shared understanding, rapport#
+insinuar:0#to hint, to imply, to suggest|*(se) to make a pass at someone#
+fiable:0#reliable, trustworthy, credible#
+atrasado:0#late, delayed, overdue|behind, backward|+slow (clock)#
+farsa:0#sham, charade|ridiculous situation|farce (comedy)#comic opera
+cera:0#wax|+earwax#crayon in Spain, fleshy part of a bird's beak
+guatemalteco:0#Guatemalan#from Guatemala City specifically
+guatemalteco:1#Guatemalan#from Guatemala City specifically
+legalizar:0#to legalize|*to certify (a document)#to register a vehicle
+mamada:0#blowjob|breastfeeding session#regional easy task, drunkenness, Mexican slang for nonsense
+periférico:1#computer accessory, peripheral#regional beltway
+box:0#boxing|+booth, cubicle|pit (auto racing)#sports box
+polar:0#polar|fleecy, made of fleece#
+asesoría:0#advice, consulting|consulting firm, advisor's office#
+botín:0#loot, stolen goods|ankle boot|+cleat (sports shoe)#
+dimisión:0#resignation|letter of resignation#giving up ownership
+banquero:0#banker|casino dealer#
+chivo:0#male goat, young goat#pimp, informer, oil waste pit
+asimilar:0#to take in, to understand, to process|to absorb, to digest|+to equate, to compare|(se) to assimilate, to fit in#
+apretado:0#tight, snug|cramped, crowded|short of money|+close (a race or vote)#stingy, stuck-up
+propiciar:0#to encourage, to make possible, to bring about#to appease, to win favor
+amigable:0#friendly, amicable|+user-friendly#
+incierto:0#uncertain, unclear, unknown|false, untrue#
+conveniencia:0#convenience|suitability|benefit, personal advantage#agreement, domestic job
+tregua:0#truce, ceasefire|break, rest, relief#
+violín:0#violin, fiddle#regional slang for rapist, organ stop, violin playing
+caño:0#pipe, tube|spout, gutter|+channel, stream|*pass between an opponent's legs (soccer)#marijuana cigarette
+erupción:0#eruption|skin rash#
+asentar:0#to set firmly, to lay|to establish, to found|(se) to settle, to put down roots|+to record, to enter in a register#to smooth, to agree on terms
+atlas:0#atlas, book of maps#top vertebra, collection of illustrations
+calentamiento:0#warming, heating|warm-up (exercise)#
+decadencia:0#decline, decay, deterioration|decadence, moral decline#
+lienzo:0#canvas|painting|linen, cloth#
+pipa:0#smoking pipe|sunflower seed, fruit seed|barrel, cask#instrument mouthpiece, Chinese lute
+rocío:0#dew|sprinkle, drizzle|+fine spray#gulp
+boleta:0#ticket, admission pass|traffic ticket|receipt, bill|*ballot#death in Argentine slang
+ingenio:0#ingenuity, cleverness|wit, humor|*device, invention|*sugar mill#
+recortar:0#to trim, to crop|to cut back, to reduce|+to cut out (a shape)|+(se) to stand out in silhouette#to cut back in soccer
+exquisito:0#delicious|exquisite, refined|+picky, demanding#
+comunión:0#Communion (Christian rite)|close bond, unity#group sharing a belief
+procedencia:0#origin, source, place of departure|appropriateness#legal grounds for a claim
+desencadenar:0#to trigger, to set off, to unleash|to unchain, to release|*(se) to break out#to sever a connection
+madurar:0#to mature, to grow up|to ripen|to think over, to mull over#to drain pus

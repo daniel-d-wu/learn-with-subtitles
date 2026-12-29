@@ -1,0 +1,13 @@
+polaco:1#Polish person, Pole|Polish language#slur for a Catalan, traveling clothing seller
+lamento:0#lament, cry of sorrow|wail, moan#Venetian gondola song
+cuero:0#leather|hide, animal skin#soccer ball, fruit peel, Mapuche creature
+regir:0#to govern, to rule|+to be in effect (a law)|*(se) to follow, to be guided by#grammatical government, organ function
+escritorio:0#desk|desktop (computer)|study, office#writing supplies
+chat:0#online chat|chat room#
+cinturón:0#belt|*seat belt|belt, surrounding area|+rank (martial arts)#religious sash
+apretar:0#to squeeze, to grip|to tighten|to press, to push|+to pressure, to urge#make out, threaten
+auxiliar:0#auxiliary, supporting, backup#subsidiary account
+humedad:0#humidity|moisture, dampness|+damp spot (on a wall)#
+atlético:0#athletic, muscular|related to sports#
+natal:0#native, home|related to birth#
+paco:1#cop (regional insult)|cocaine paste|+alpaca#Rif War sniper, tamale, fake money bundle

@@ -1,0 +1,100 @@
+contraste:0#contrast, difference|+verification, cross-check|+contrast dye#assay, hallmark, weights inspector
+alquilar:0#to rent|to rent out#
+relatar:0#to tell, to recount, to report#grumble, summarize legal proceedings
+bote:0#small boat, dinghy|can, jar, container|bounce|*jackpot#tobacco leaf
+jugo:0#juice|+benefit, value|essence, substance#
+sabiduría:0#wisdom|knowledge, learning#
+alterar:0#to change, to alter|+to disrupt, to disturb|to upset|*(se) to get worked up#
+agregado:0#addition, add-on|attaché (diplomat)#soil aggregate
+arder:0#to burn, to be on fire|to sting, to burn|to seethe, to burn with emotion#
+caña:0#cane, reed|*fishing rod|small glass of draft beer#biblical length unit
+poblado:0#populated, inhabited|*thick, bushy#populated database
+colina:0#hill#choline
+presumir:0#to brag, to show off|to assume, to presume#
+mediterráneo:0#Mediterranean#inland
+serbio:1#Serb, Serbian person|Serbian language#
+taza:0#cup, mug, cupful|toilet bowl#
+respaldo:0#support, backing|backrest|backup, spare#
+educado:0#polite, well-mannered|educated#
+referéndum:0#referendum, public vote#diplomatic referral
+centavo:1#cent, centavo|hundredth#
+sopa:0#soup#noodles, soaked bread
+atracción:0#attraction, appeal|pull (physical force)|draw, attraction (place)|amusement park ride#grammatical attraction
+recorte:0#cut, cutback|clipping, scrap#
+valenciano:1#person from Valencia|Valencian (language)#
+párrafo:0#paragraph#chat
+inmueble:0#property, real estate, building#
+pluma:0#feather|pen, fountain pen#quill
+polo:0#pole (geographic or electric)|polo (sport)|*polo shirt|*hub, center#forced labor, mathematical pole, Andalusian song, regional ice pop
+talla:0#size (of clothes)|height|+carving, sculpture|*stature, caliber#clay vessel, tall tale
+encerrado:0#locked up, cooped up, trapped|enclosed, sealed#
+vapor:0#steam, vapor#steamboat, anger, faintness
+entretenimiento:0#entertainment, amusement|+pastime#maintenance
+po:0#well|adds emphasis#
+picar:0#to itch, to sting, to burn (spicy food)|+to bite, to peck|to chop, to mince|+to snack#prick
+miss:0#beauty queen#regional female teacher
+cazador:1#hunter|+predator#light infantry or cavalry soldier, schemer
+cobarde:0#cowardly, gutless#
+cobarde:1#coward, chicken, wimp#
+pene:0#penis#regional penny
+bendición:0#blessing#regional slang for baby
+asignado:0#assigned, allocated#
+bruja:0#witch, sorceress|hag#Wiccan, slang for wife or mother-in-law
+estimar:0#to estimate|to think, to believe|to value, to respect#
+bárbaro:0#brutal, savage|+huge, tremendous|reckless#historical barbarian, regional fantastic
+tierno:0#sweet, affectionate, adorable|soft, tender|young, immature#
+atrapado:0#trapped, stuck, caught|caught up in#
+túnel:0#tunnel|nutmeg (soccer)#network tunnel
+advertencia:0#warning, caution|advice#
+gama:0#range, variety, product line|color palette#musical scale, antler
+harina:0#flour#cocaine, starchy foods
+dominante:0#dominant, prevailing|domineering, controlling#astrological influence
+tributario:0#tax-related, fiscal#tributary
+uña:0#fingernail, toenail|claw, hoof#nail puller, mollusk, scorpion stinger
+pata:0#paw, leg, foot|leg (furniture)|*female duck#tie, regional friend
+derribar:0#to knock down, to demolish|to shoot down|to overthrow#
+miserable:0#miserable, wretched|poor, destitute|+despicable, mean|+measly, tiny#stingy
+pedazo:0#piece, chunk, scrap|patch|+huge amount#penis
+localizar:0#to find, to locate|to adapt for a local audience#mark boundaries, scout filming locations
+balón:0#ball (sports)|balloon#gas cylinder, soccer
+vertical:0#vertical, upright|portrait (screen orientation)#
+burla:0#mockery, ridicule, taunt|prank, trick#
+suicidar:0#+(se) to take one's own life|to make a killing look like suicide#joking threat to kill
+mentiroso:0#dishonest, untruthful|false, full of lies#
+boletín:0#bulletin, newsletter|*report card#payment order, admission ticket, military lodging slip
+sigla:0#acronym, abbreviation|initial#
+sensibilidad:0#sensitivity|tenderness, soreness|+compassion, empathy#
+vencido:0#defeated, beaten|expired|*overdue (payment)#
+pasivo:0#passive, inactive|sexually receptive#
+pasivo:1#liability, debt|bottom (sexual partner)#person who avoids personal issues, nonproductive purchase
+pastilla:0#pill, tablet|bar (soap or chocolate)|*brake pad#
+justamente:0#exactly, precisely, just|fairly, justly#tightly
+franquicia:0#franchise, chain|series (movies or games)|deductible (insurance)#payment exemption, diplomatic immunity
+parto:0#childbirth, labor, delivery#offspring, Parthian, creative work
+circo:0#circus|*spectacle, chaotic scene#Roman arena, audience seating
+mago:1#magician, wizard|wise man (biblical)#regional farmer, rural insult
+hacerse:0#(se) to become, to get|(se) to pretend, to play the part of|+(se) to get used to|*(se) to take control of (with con)#involuntary bowel movement
+guion:0#script (film or theater)|hyphen, dash|+outline, guide#computer script, royal banner
+posta:0#stopping place, way station#relay horses, distance between stations
+posta:2#+real, genuine|+reliable, loyal|excellent#
+posta:4#really?|for real!#
+abundante:0#plentiful, abundant#wealthy
+campana:0#bell|range hood|bell-shaped cover#flower decoration, lookout
+cosecha:0#harvest, crop|vintage (wine)|+results, rewards#
+originario:0#native to, originally from|original, first#
+coraje:0#courage, bravery|anger, rage#
+acento:0#accent (way of speaking)|accent mark|+stress, emphasis#
+decente:0#decent, respectable|good enough, acceptable|clean, presentable#
+bolso:0#bag, purse, handbag#pocket, sail fold
+encargo:0#errand, assignment, task|order, commission#job position
+aduana:0#customs, customs office|+customs duties#
+nulo:0#invalid, void|+nonexistent, zero|useless, incompetent#
+recompensa:0#reward, bounty|compensation#
+pastel:0#cake, pie, pastry|pastel (art)|*pastel color#placeholder text
+décimo:1#one tenth#Spanish lottery share, historical coin, tithe
+cima:0#top, peak, summit#flower cluster, vegetable stalk
+herir:0#to wound, to injure|to hurt, to offend#strike objects together
+traductor:1#translator|interpreter|translation software#
+íntimo:0#intimate, close|private, personal|cozy|+innermost#
+gemelo:1#twin|calf muscle|cufflink#Roman legion
+polaco:0#Polish#historical Spanish party, Slavic ancestry, slang for Catalan

@@ -27,6 +27,8 @@ import { withGoogle } from "./google.js";
 import clearSuggestions from "./clear-suggestions.js";
 import flagFirstClick from "./flag-first-click.js";
 import marksMeaning from "./marks-meaning.js";
+import spokenLanguage from "./spoken-language.js";
+import pickLevels from "./pick-levels.js";
 import flags, { withInbox } from "./flag-inbox.js";
 const areas = { reports, modes, dashboard, languages };
 try {
@@ -62,9 +64,34 @@ areas.syncend = ending;
 areas.clear = clearSuggestions;
 areas.firstclick = flagFirstClick;
 areas.marks = marksMeaning;
+areas.spoken = spokenLanguage;
+areas.levels = pickLevels;
 const failures = [];
 if (Deno.args.length && !Object.hasOwn(areas, Deno.args[0])) {
   throw Error("Choose " + Object.keys(areas).join(", "));
+}
+// Without a name: all areas, three at a time, each in a process and a Chrome of its own. One after the other they no longer
+// fit into the 15 minutes on GitHub. An area's output is printed when it is done; one that fails makes the whole run fail.
+if (!Deno.args.length) {
+  const waiting = Object.keys(areas), failed = [];
+  const next = async () => {
+    for (let name; (name = waiting.shift());) {
+      const { code, stdout, stderr } = await new Deno.Command(Deno.execPath(), {
+        args: ["run", "-A", Deno.mainModule, name],
+        stdout: "piped",
+        stderr: "piped",
+      }).output();
+      const text = new TextDecoder();
+      console.log(text.decode(stdout).trim());
+      if (code) {
+        failed.push(name);
+        console.error(text.decode(stderr).trim());
+      }
+    }
+  };
+  await Promise.all([next(), next(), next()]);
+  console.log(failed.length ? "FAILED: " + failed.join(", ") : "all areas passed");
+  Deno.exit(failed.length ? 1 : 0);
 }
 for (const [name, test] of Object.entries(areas)) {
   if (Deno.args.length && Deno.args[0] !== name) continue;

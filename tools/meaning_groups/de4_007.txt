@@ -1,0 +1,100 @@
+hardcore:0#hardcore music|hardcore pornography|extreme form of something#
+indes:0#however, nevertheless|meanwhile, at the same time#
+indes:1#while|+whereas|and yet#
+sonntags:0#on Sundays, every Sunday#regional last or next Sunday
+worüber:0#about what, what about|over what|+about which#
+schreiber:0#writer, author|clerk, scribe|pen#recording or transmission device
+aussetzen:0#+to pause, to suspend, to skip a turn|to expose to|to abandon, to leave behind|+to find fault with#release an animal
+ausbreiten:0#to spread out, to lay out|to stretch out (arms or wings)|+(sich) to spread, to expand#
+abbrechen:0#to stop, to cancel, to cut short|to break off, to snap off|+to cut out, to fall silent|*to drop out (of school)#
+punk:0#punk rock|punk movement|punk (person)#
+schrei:0#scream, shout, cry|cry for something, plea|latest craze (letzter Schrei)#
+abrufen:0#to retrieve, to access|+to draw on (skills or knowledge)|to call away#
+fesseln:0#to tie up, to restrain|to captivate, to hold someone's attention#
+dulden:0#to tolerate, to put up with|to allow, to condone#
+pauschal:0#general, sweeping|flat-rate, all-inclusive#
+bucht:0#bay, cove, inlet|recess, alcove#valley basin, animal pen, rope loop
+formation:0#formation, arrangement|+development, formation over time#first battery charge, vegetation type
+strahlend:0#bright, shining, radiant|+beaming, overjoyed#
+korb:0#basket|basketball hoop|+rejection (einen Korb bekommen)#wickerwork, flower head
+vorlegen:0#to present, to submit, to show|*to set the pace|+to set up a shot (sports)|*to front the money#serve food, fasten a bolt
+rauben:0#to rob, to steal|to deprive of, to take away#
+beugen:0#to bend|(sich) to bend over, to bow|(sich) to give in, to yield|+to bend (the law)#wave diffraction
+materie:0#matter, physical substance|subject matter, topic#philosophical matter, pus
+engagieren:0#(sich) to get involved, to support a cause|to hire, to book#
+fundament:0#foundation, base|basis, groundwork#
+verarbeitung:0#processing|workmanship, finish|*coming to terms with something#
+betrügen:0#to deceive, to trick|to scam, to defraud|to cheat on (a partner)|+(sich) to fool oneself#
+packung:0#pack, package, packet|mask, wrap (beauty treatment)|crushing defeat#military gear
+damm:0#embankment, levee, dam#perineum
+erregt:0#agitated, upset|sexually aroused|excited, thrilled#
+erregt:1#excitedly|heatedly, angrily#
+tritt:0#kick|step, footstep|+rung, step (stairs)|+footprint#
+linear:0#straight, linear|step-by-step, sequential#uniform across groups, drawn in lines
+präsenz:0#presence, attendance|+charisma, stage presence#in-person in compounds
+ausgedehnt:0#extensive, widespread|lengthy, prolonged#
+klatschen:0#to clap, to applaud|to gossip|+to slap|+to smack against, to splat#beat up
+überdenken:0#to rethink, to reconsider|to think over#
+aufhebung:0#lifting (a ban), repeal, cancellation|annulment (marriage)#religious legal doctrine
+zuschlagen:0#to hit, to strike|to slam shut|to seize the chance, to snap up a deal|+to add on (a charge)#
+aufforderung:0#request, demand, call to act|+invitation#
+nu:0#yeah (Saxony)|well (Saxony)#regional now
+gläubig:0#religious, devout|trusting#
+pi:0#pi (approximately 3.14)|pi (Greek letter)#pioneer
+stumpf:1#dull, blunt|+rough (surface)|*numb, unfeeling|*mindless, monotonous#obtuse angle
+nadel:0#needle|pin|pointer (on a gauge)|+pine needle#record player stylus
+wurm:0#worm, grub|+pathetic creature|+computer worm#mythical dragon
+kult:0#cult status, cult following|worship, ritual|+excessive admiration#
+periode:0#period, menstruation|period of time, era#long sentence, repeating digits, periodic table row
+schauspiel:0#play, drama|spectacle, sight|*act, pretense#local theater building
+unterziehen:0#(sich) to undergo|to subject someone to|to fold in (cooking)|+to wear underneath#
+glänzen:0#to shine, to sparkle|to excel, to stand out#
+begeistern:0#to thrill, to inspire|(sich) to get excited about, to be passionate about#
+abkürzung:0#abbreviation, short form|shortcut#
+etappe:0#stage, phase, leg of a trip#military rear area
+gleichgewicht:0#balance, equilibrium|inner calm, composure#
+verwunden:0#to wound, to injure|to hurt emotionally#
+mütze:0#hat, cap, beanie#ruminant stomach compartment
+abspielen:0#to play, to play back|(sich) to happen, to unfold|to pass (the ball)#play from sheet music
+vögeln:0#+to fuck, to have sex (vulgar)#catch birds, wander, predict from bird flight
+umdrehen:0#to turn over, to flip|(sich) to turn around, to look back|to turn inside out|*to reverse, to turn around (a situation)#
+andeuten:0#to hint at, to imply|+to sketch out, to suggest with a gesture|*(sich) to start to show, to become apparent#
+schach:0#chess|check (threat to the king)#
+rahmenbedingung:0#basic condition, external constraint#mathematical boundary condition
+stange:0#pole, rod, bar|carton (cigarettes)|*stalk (vegetable)|*large amount (eine Stange Geld)#regional beer glass, antler beam
+sektion:0#section, division|autopsy#dissection
+haustier:0#pet|domesticated animal, livestock#
+dynamik:0#momentum, driving force|*dynamics (within a group)#physics, musical volume
+impfung:0#vaccination, shot#agricultural and microbial inoculation
+entlasten:0#to relieve, to ease the burden on|to clear of blame, to exonerate#formal discharge
+anhang:0#attachment (email)|appendix, supplement|+entourage, followers#
+anfühlen:0#(sich) to feel, to feel like|to touch, to feel by hand#
+verbindlich:0#binding, mandatory|friendly, accommodating#
+erholung:0#rest, relaxation|recovery, improvement#recovery of metals
+konsole:0#+game console|control panel#command terminal, architectural support, shelf bracket
+farm:0#farm#
+fachbereich:0#department (university)|field of expertise#
+gewehr:0#rifle, long gun#boar tusks, historical general term for weapon
+weswegen:0#why, for what reason|which is why#
+erschöpft:0#exhausted, worn out|+used up, depleted#
+bergisch:0#from the Bergisches Land region#local dialect classification
+lautsprecher:0#speaker, loudspeaker|PA system|megaphone#
+zuschauen:0#to watch, to look on#
+reinigung:0#cleaning, cleansing|dry cleaner's|purification#
+abgerissen:0#demolished, torn down|ragged, shabby|+disjointed, broken (speech)#
+übergriff:0#assault, attack|violation, abuse#intervention, spreading
+comeback:0#comeback, return to popularity#witty reply
+absturz:0#crash, fall|downfall, sharp decline|computer crash#steep slope
+einigung:0#agreement, settlement|unification#
+ausleihen:0#(sich) to borrow|to lend#
+ausschluss:0#exclusion, expulsion|*ruling out (a possibility)#legal time limit, sports penalty
+unterirdisch:0#underground|terrible, awful#
+durchgehen:0#+to go over, to review|to go through, to pass through|*to be accepted, to pass as|to bolt (horse)#extend all the way
+abgebaut:0#dismantled, taken down|+reduced, cut|mined, extracted|broken down, decomposed#physical or mental decline
+abschieben:0#to deport|to shift (blame or responsibility)|+to push aside, to get rid of#go away
+gestrig:0#yesterday's|outdated, old-fashioned#
+aufzeichnen:0#to record, to write down|to draw, to chart#
+streitkraft:0#armed forces, military#single service branch, military strength
+weihen:0#to consecrate, to bless|to ordain|to dedicate#
+ausverkaufen:0#to sell out|to sell off#
+zurückgreifen:0#to draw on, to resort to|to go back to (an earlier event)|+to reach behind oneself#

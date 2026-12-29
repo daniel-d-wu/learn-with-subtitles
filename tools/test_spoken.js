@@ -1,0 +1,28 @@
+// Which language is spoken in a video without automatic subtitles (core/spoken.js). Run: deno run tools/test_spoken.js
+import '../extension/core/spoken.js';
+const S = globalThis.LombSpoken;
+let ok = 0, bad = 0;
+const is = (name, got, want) => { const a = JSON.stringify(got), b = JSON.stringify(want); a === b ? ok++ : (bad++, console.log(`FAIL ${name}\n  got  ${a}\n  want ${b}`)); };
+const found = (language, percentage = 95, isReliable = true) => ({ isReliable, languages: [{ language, percentage }] });
+const learn = ['de', 'es'], many = ['ar', 'en', 'de-DE', 'es', 'fr'], decide = o => { const r = S.decide({ tracks: many, learn, native: 'en', ...o }); return r && [r.state, r.lang, r.choices.join()]; };
+is('a German title, German subtitles', decide({ found: found('de') }), ['title', 'de', 'de,es']);
+is('a Spanish title', decide({ found: found('es') }), ['title', 'es', 'de,es']);
+is('an English title: a lesson can still be in German, so ask', decide({ found: found('en') }), ['ask', null, 'de,es']);
+is('Chrome is not sure', decide({ found: found('de', 95, false) }), ['ask', null, 'de,es']);
+is('two languages in one title', decide({ found: { isReliable: true, languages: [{ language: 'en', percentage: 45 }, { language: 'de', percentage: 55 }] } }), ['ask', null, 'de,es']);
+is('no title', decide({ found: null }), ['ask', null, 'de,es']);
+is('a German title, but no German subtitles', decide({ tracks: ['en', 'es'], found: found('de') }), ['ask', null, 'es']);
+is('no subtitles in a language Lomb has', decide({ tracks: ['en', 'fr'], found: found('en') }), null);
+is('no subtitles', decide({ tracks: [], found: found('de') }), null);
+is('the own language is not asked about', decide({ native: 'es', found: found('en') }), ['ask', null, 'de']);
+is('only the own language: no question', decide({ native: 'es', tracks: ['es', 'en'], found: found('en') }), null);
+is('but it is used if the title is in it', decide({ native: 'de', found: found('de') }), ['title', 'de', 'de,es']);
+is('the user said Spanish', decide({ said: 'es', found: found('de') }), ['user', 'es', 'de,es']);
+is('the user said another language', decide({ said: '-', found: found('de') }), ['off', null, 'de,es']);
+is('said, but these subtitles are gone', decide({ said: 'es', tracks: ['de', 'en'], found: found('de') }), ['title', 'de', 'de']);
+is('text without links and times', S.textOf('Ein Tag am See', 'Mehr: https://example.org/abc\n0:00 Anfang\n#deutsch wir@example.org Viel Spaß'), 'Ein Tag am See\nMehr: \n Anfang\n Viel Spaß');
+const full = Object.fromEntries(Array.from({ length: 500 }, (_, i) => ['v' + i, { lang: 'de', at: '2026-01-01T00:00:' + String(i).padStart(3, '0') }])), next = S.remember(full, 'new', 'es', '2026-02-01');
+is('500 answers are kept, the oldest goes', [Object.keys(next).length, !!next.new, !!next.v0, !!next.v1], [500, true, false, true]);
+is('a new answer replaces the old one', S.remember({ a: { lang: 'de', at: '1' } }, 'a', '-', '2'), { a: { lang: '-', at: '2' } });
+console.log(`${ok} ok, ${bad} failed`);
+if (bad) Deno.exit(1);

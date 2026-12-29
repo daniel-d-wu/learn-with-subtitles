@@ -355,6 +355,13 @@
     'box.english': ['English: {text}', 'Englisch: {text}', 'Inglés: {text}'],
 
     // ---------- sidebar ----------
+    'spoken.ask': ['Which language is spoken in this video?', 'Welche Sprache wird in diesem Video gesprochen?', '¿Qué idioma se habla en este vídeo?'],
+    'spoken.why': ['YouTube doesn’t say. Lomb needs it to pick the right subtitles.', 'YouTube verrät es nicht. Lomb braucht es für die richtigen Untertitel.', 'YouTube no lo dice. Lomb lo necesita para elegir los subtítulos correctos.'],
+    'spoken.other': ['Another language', 'Eine andere Sprache', 'Otro idioma'],
+    'spoken.title': ['Spoken: {lang} (guessed from the title)', 'Gesprochen: {lang} (nach dem Titel geschätzt)', 'Se habla: {lang} (deducido del título)'],
+    'spoken.user': ['Spoken: {lang} (your choice)', 'Gesprochen: {lang} (deine Wahl)', 'Se habla: {lang} (tu elección)'],
+    'spoken.off': ['Lomb is off here: another language is spoken.', 'Lomb ist hier aus: Es wird eine andere Sprache gesprochen.', 'Lomb está apagado aquí: se habla otro idioma.'],
+    'spoken.change': ['Change', 'Ändern', 'Cambiar'],
     'side.loading': ['Loading…', 'Wird geladen …', 'Cargando…'],
     'side.auto': ['auto', 'automatisch', 'automáticos'],
     'side.sentences': ['sentences', 'Sätze', 'frases'],

@@ -1,0 +1,100 @@
+obig:0#above, mentioned above, preceding#
+mahnen:0#to urge, to press|to warn, to caution|*to remind someone to pay#to plead, deer call
+geschick:0#+skill, dexterity|fate, destiny|fortunes (of a country or group)#
+roden:0#to clear land, to clear a forest#to harvest root crops, to dig up a vineyard
+allemal:0#definitely, in any case|easily, by far#always, every time
+mehrzahl:0#majority, most|plural#
+rauf:0#up, upstairs, up there#
+spalte:0#column (text or table)|crack, crevice, fissure#Austrian fruit slice, buttock cleft
+zylinder:0#cylinder|top hat|+lock cylinder#
+visier:0#visor (helmet)|sight (on a gun)#building outline markers
+landesweit:0#nationwide|statewide#
+zäh:0#tough, persistent|chewy, tough to eat|thick, slow-flowing|+slow and difficult, drawn-out#
+sumpf:0#swamp, marsh|*mess, web of corruption#sump
+anschaffung:0#purchase, acquisition, item bought#bargain
+zuwachs:0#growth, increase|new addition to the family#timber growth
+sitte:0#custom, tradition|manners, decency|+vice squad#
+hölzern:0#wooden, made of wood|stiff, awkward#
+teilung:0#division, split, partition|sharing|division (math)#
+sinnlich:0#sensual, passionate|sensory, related to the senses#
+nachsehen:0#to check, to look into|to look up information|to watch someone leave|+to forgive, to overlook#
+aufsteiger:0#rising star, social climber|newly promoted team or player#fast-learning student, volleyball attack
+absehen:0#to foresee, to predict|to refrain from, to decide against|to disregard, to set aside|to be after (es auf ... abgesehen haben)#to learn by watching
+neuauflage:0#new edition, reprint|repeat, revival, remake#
+insasse:0#+inmate, prisoner|vehicle occupant, passenger|resident (of an institution)#hospital patient
+mangeln:0#to be lacking, to be in short supply#to press laundry
+überlieferung:0#tradition, account passed down|+passing down knowledge#deliverance, hadith
+vorbeikommen:0#to come over, to stop by|to pass by, to get past#
+anlauf:0#attempt, try|running start, run-up#tarnish, architectural joint, port call
+umschlag:0#envelope|book cover, dust jacket, wrapper|compress (for an injury)|+sudden change#cargo handling
+animieren:0#to encourage, to inspire|to animate (images)#
+eingehend:0#thorough, detailed|incoming#
+bedienung:0#service|server, waiter, waitress|operation (of a device)#
+schweiß:0#sweat, perspiration#blood of a hunted animal
+fruchtbar:0#fertile|productive, fruitful#
+absteigen:0#to go down, to descend|to get off, to dismount|*to drop to a lower league|to stay at a hotel#
+dazugehörig:0#associated, matching, accompanying#proper
+beerdigung:0#funeral, burial#
+löffel:0#spoon|+spoonful#rabbit's ear, mechanical scoop
+schlussfolgerung:0#conclusion, inference#logical implication
+abgelöst:0#replaced, relieved of duty|detached, peeled off#
+stammtisch:0#regulars' table|group of regulars|+regular get-together#
+pin:0#pin, lapel pin, badge|+pushpin|+bowling pin#electrical connector pin
+mitschüler:0#classmate, schoolmate#
+blech:0#sheet metal, metal sheet|+baking sheet|+brass instruments|*nonsense#Sabbath stove cover
+ruder:0#oar|rudder|control, command#waterbird feet
+aufsehen:1#to look up|to look up to, to admire#
+poesie:0#poetry, verse|poetic atmosphere, charm#
+parade:0#parade, march|+save (by a goalkeeper)|parry, block#riding signal
+wiederaufbau:0#rebuilding, reconstruction#
+verschlechtern:0#to make worse|+(sich) to get worse, to deteriorate#
+verlegung:0#relocation, transfer|rescheduling, postponement|laying, installation#
+beständig:0#steady, constant, lasting|resistant#
+chirurgie:0#surgery (medical field)|surgical department#
+rächen:0#(sich) to take revenge, to get even|to avenge|+(sich) to backfire, to come back to haunt someone#
+kalorie:0#calorie (food), kilocalorie#small calorie in physics
+ausweiten:0#to expand, to extend, to widen|(sich) to spread, to escalate|+to stretch out (clothing)#
+geschoss:0#floor, story (of a building)|projectile, bullet, shell#
+selbstständigkeit:0#independence, self-reliance, autonomy|self-employment#
+streuen:0#to sprinkle, to scatter|to spread (rumors)|*to salt or sand roads#scattering radiation
+hymne:0#anthem|hymn#ode
+karre:0#car, old clunker|cart, wheelbarrow#
+alias:1#alias, assumed name, pseudonym#computing shortcut
+gefälligst:0#you'd better, kindly (in a sharp command)#old polite request
+lyrik:0#poetry, verse#song lyrics
+schiene:0#rail, track, guide rail|splint, brace|*dental guard|*approach, strategy#mechanical rack, electrical conductor
+tagesschau:0#German TV news program#generic daily newscast
+viermal:0#four times#
+patron:0#patron, sponsor|patron saint|+business owner, boss#unpleasant fellow
+ausgelassen:0#carefree, lively, exuberant#
+schnittstelle:0#interface, connection|point of contact, intersection#
+ausruhen:0#(sich) to rest, to relax|to rest (one's eyes)#
+sessel:0#armchair, easy chair#any chair in Austria
+konstellation:0#+combination of circumstances, situation|constellation, alignment of stars#psychological constellation
+lauschen:0#to listen closely, to listen for|to eavesdrop#
+schilling:0#Austrian schilling|shilling#medieval coin
+verschließen:0#to close, to seal, to lock|to lock away|*(sich) to shut oneself off, to refuse to consider#
+reflexion:0#reflection, careful thought|reflection (of light or sound)#reflection in programming
+stempel:0#stamp, rubber stamp|imprint, postmark, mark#mine support, flower pistil, punching tool, piston
+evangelium:0#Gospel (book of the Bible)|gospel, Christian message#liturgical reading
+palme:0#palm tree#palm branch
+gewand:0#robe, garment, outfit|*guise, outward form#
+aufgesetzt:0#forced, fake, insincere|*attached on top, added on#contact gunshot
+matratze:0#mattress#air mattress, mattress pad, sexual insult
+hanse:0#Hanseatic League, trading alliance#merchant guild
+zuziehen:0#to pull shut, to draw closed|(sich) to suffer an injury, to catch an illness|to move to the area|+to cloud over#
+kamin:0#fireplace|chimney#narrow climbing passage
+dastehen:0#to stand there|to look, to come across as|+to be in a particular situation#
+residenz:0#residence, official home|capital city#residency
+beutel:0#bag, pouch|pouch (of a kangaroo)#money pouch
+nachlassen:0#to ease up, to subside, to weaken|to lower the price, to give a discount#to waive a claim
+zurücklassen:0#to leave behind|to let someone go back#
+streiken:0#to go on strike|to refuse to cooperate|to stop working (machine)#
+einmischen:0#(sich) to interfere, to get involved#to mix in
+crash:0#crash, collision|+financial collapse|computer crash#
+kummer:0#sorrow, heartache|worry, trouble#
+vorsehen:0#to plan, to schedule|to set aside, to earmark|+(sich) to watch out, to be careful#to peek out
+kahl:0#bald, hairless|bare, barren, leafless|stark, empty#
+ungläubig:0#skeptical, disbelieving|nonreligious, lacking faith#of a different religion
+inland:0#home country, domestic territory#interior away from the coast
+quartett:0#quartet, group of four|piece for four musicians|*card game with sets of four#four-line stanza

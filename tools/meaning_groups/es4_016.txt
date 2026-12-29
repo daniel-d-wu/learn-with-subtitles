@@ -1,0 +1,100 @@
+encarar:0#to face, to confront, to tackle|to aim|*(se) to stand up to someone#
+ordenamiento:0#organization, arrangement|legal system, body of laws#
+gorro:0#hat, cap, beanie#condom
+marica:0#slur for a gay man|wimp, coward|insult for an effeminate man#regional form of address, online insult for an overreaction
+tinte:0#dye, hair color|dyeing|+tinge, undertone#
+boliche:0#bowling#bowling alley, nightclub, small shop, jack in bocce, fishing net, small fish
+arrebatar:0#to snatch, to take away by force|to captivate|to take someone's life#
+diminuto:0#tiny, very small#insufficient
+comprensible:0#understandable, easy to understand#
+chicle:0#chewing gum#natural gum resin, clingy person
+aleta:0#fin, flipper|+car fender|+side of a nostril#hinge leaf
+talón:0#heel (foot or shoe)|check (payment)|*ticket stub#inn, part of a hoof
+lecho:0#bed|riverbed|+layer#garden bed
+acercarse:0#(se) to approach, to get closer|+(se) to stop by|(se) to grow close#
+turbio:0#cloudy, muddy|unclear, confusing|+shady, suspicious|messy, troubled#
+cauce:0#riverbed, channel|+way, means#current
+gancho:0#hook, peg|clothes hanger|*appeal, selling point|+hook (punch)#difficult situation, broken branch stub, walking stick
+pinza:0#+clip, clothespin|tweezers, pliers, tongs|claw, pincer#dart in clothing
+miniatura:0#miniature, small model|thumbnail image#
+asesorar:0#to advise, to guide|(se) to seek advice#
+edificar:0#to build, to construct|+to lay the foundation for|to set a good example, to inspire#
+galán:0#gallant, charming#carefree, enviable
+galán:1#handsome man, heartthrob|suitor, boyfriend|leading man#
+galán:2#in large amounts|without a care#
+lama:0#slime, mud#fine sand, moss
+desalojar:0#to clear out, to evacuate|to evict, to force out#
+templado:0#mild, lukewarm|+calm, self-controlled|tempered (glass or metal)#restrained literary style
+penoso:0#painful, sad|difficult, exhausting|pitiful, awful|+embarrassing#vain, shy
+padrón:0#official register, census#indulgent father, stallion, model
+transitorio:0#temporary, fleeting#transient physical state
+plasmar:0#to capture, to express, to put into words|to mold, to shape#
+trucha:0#trout#fish in general, street stall, hoist, face or mouth
+trucha:1#alert, sharp, clever#anti-gay slur, fake or shoddy as feminine of trucho
+estallido:0#explosion, bang|outbreak, outburst#
+perito:0#skilled, experienced#
+manchado:0#stained, spotted|tainted, tarnished#
+ambiguo:0#ambiguous, unclear#noun taking either gender
+tenor:0#tenor (voice or singer)|meaning, wording|*according to (a tenor de)#fixed order
+interceptar:0#to intercept, to cut off|to block, to interrupt#
+rebaño:0#flock, herd|congregation|crowd of followers#
+amplitud:0#breadth, scope|+spaciousness|amplitude#statistical range, capacity for understanding
+hormigón:0#concrete#road
+superación:0#overcoming obstacles|self-improvement#difference in planetary motion
+profecía:0#prophecy, prediction|+gift of seeing the future#
+blindado:1#armored vehicle#armored warship
+sentarse:0#(se) to sit down, to take a seat|(se) to settle down#to leave a mark on skin, to run aground
+indiscutible:0#undeniable, undisputed#
+arrojado:0#bold, fearless|reckless, rash#
+cresta:0#crest, comb (on a bird)|mountain ridge|+crest of a wave|*mohawk (hairstyle)#
+apagón:0#power outage, blackout|shutdown, service outage|media blackout#
+salto:0#jump, leap|skip, gap|+waterfall#precipice
+tinto:1#red wine#black coffee
+acentuar:0#to emphasize, to highlight|to stress a syllable|to add an accent mark|*(se) to become more pronounced#
+derramar:0#to spill, to pour out|to shed (tears or blood)|to pour out (emotions)#to apportion taxes, to spread news, to go astray
+peludo:0#hairy, furry|+tricky, difficult#hairball-like
+peludo:1#*furry friend, pet#hairy armadillo, drunkenness
+intendencia:0#local administration, local government|administrative district|post of local administrator|+local government office#
+anticipación:0#anticipation|advance notice, lead time#anticipating an objection in rhetoric
+despreciable:0#despicable, contemptible|negligible, insignificant#
+silenciar:0#to silence, to quiet someone|to mute|to cover up, to keep quiet about#
+rumano:0#Romanian#
+rumano:1#Romanian man|Romanian language#
+querella:0#criminal complaint, lawsuit|+quarrel, dispute#lament, challenge to a will
+rima:0#rhyme|poems, poetry#crack, pile
+manteca:0#lard, cooking fat, shortening#butter, body fat
+royal:0#member of the British royal family#baking powder
+anhelar:0#to long for, to yearn for, to crave#to pant, to breathe out
+tenedor:0#fork|holder, bearer#restaurant rating symbol
+dureza:0#hardness, toughness|harshness, severity|difficulty, hardship|*callus#
+tapia:0#boundary wall, earthen wall#unit of area
+eludir:0#to avoid, to dodge, to get around#
+propicio:0#favorable, well suited, conducive#
+preciado:0#prized, precious, valuable#boastful
+chequear:0#to check, to examine|+(se) to get a checkup#
+lego:1#layman, nonexpert|Lego brick#
+atentamente:0#attentively, carefully|politely|sincerely (in a letter)#
+colon:0#colon (part of the large intestine)#colon as punctuation
+crianza:0#upbringing, parenting|+animal breeding, raising animals|+manners|*aging (wine)#nursing period
+degradación:0#deterioration, breakdown|humiliation|demotion#
+magacín:0#magazine|+variety show#gun magazine
+sonda:0#probe, space probe|catheter, medical tube#deep drill, depth gauge
+tornillo:0#screw, bolt|+vise#spiral pasta, screwbean mesquite
+causante:1#deceased person leaving an estate#taxpayer
+acompañamiento:0#company, support|musical backing|side dish#decorative accessory
+hondo:0#deep, profound#
+musa:0#muse, source of inspiration|Muse (Greek goddess)#poetic talent, poetry
+estadía:0#stay, time spent somewhere#shipping delay fee, model's sitting
+tutela:0#guardianship, custody|+protection, supervision#title
+sellar:0#to seal shut|to stamp, to put a seal on|+to finalize, to seal a deal|+to sear (meat)#
+desastroso:0#disastrous, terrible#unfortunate
+implacable:0#relentless, unstoppable|merciless, unforgiving#
+abonar:0#+to pay|to credit an account|+to fertilize|(se) to subscribe#to vouch for, to clear up (weather)
+reponer:0#to replace, to restock|to restore, to reinstate|*(se) to recover|+to reply, to retort#to compensate
+aeronave:0#aircraft#airship specifically
+engañoso:0#misleading, deceptive#
+curado:0#healed, cured|aged, cured (food)|+toughened, hardened#drunk
+hacha:0#ax, hatchet|ace, expert#torch, large candle, battle-ax
+acre:0#pungent, bitter, acrid|harsh, cutting#
+casamiento:0#wedding, marriage#dowry, matching bet, correspondence between objects
+consecuente:0#consistent, principled|resulting, subsequent#

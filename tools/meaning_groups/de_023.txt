@@ -1,0 +1,100 @@
+versammeln:0#to gather, to bring together|(sich) to gather, to meet#
+pech:0#bad luck, misfortune|pitch (sticky tar)#tree resin
+obst:0#fruit#cocaine
+lateinisch:0#Latin (language or alphabet)#Swiss Romance languages, pedantic
+vorgeben:0#to pretend, to claim|to specify, to dictate|+to give a head start#pass forward
+landwirtschaftlich:0#agricultural, farming#
+verbreiten:0#to spread, to circulate|(sich) to spread, to go around#speak at length
+schrank:0#cabinet, cupboard|wardrobe, closet|+big muscular man#bookcase, animal track width
+einführen:0#to introduce, to put into effect|to insert|to import|+to introduce someone to a subject#
+besetzung:0#+cast, lineup|occupation (territory or building)|appointment, filling a position#
+winkel:0#angle|corner, nook#drafting square, metal template, top corner of a goal
+ausgleich:0#+balance, counterweight|compensation|tying goal, tying point#inheritance accounting, mediation
+bestreiten:0#to deny, to dispute|to cover (costs), to pay for|+to play (a match), to take part in#
+diesel:0#+diesel fuel|diesel vehicle|+diesel engine#beer and cola
+erbe:0#inheritance, estate|heritage, legacy#
+berufung:0#calling, vocation|appeal (in court)|appointment (to a position)|+reference to a source#
+nähern:0#(sich) to approach, to get closer|+to bring closer#approximate
+verschieben:0#to postpone, to reschedule|to move, to shift#sell on the black market
+zugriff:0#access|grip, grasp|police raid, arrest#
+bestellung:0#order, purchase#cultivation of land
+angreifen:0#to attack|+to challenge (an idea)|+to damage, to weaken#Austrian touch
+ausscheiden:0#to be eliminated, to drop out|+to step down, to leave|*to be ruled out|to excrete, to secrete#separate out
+sympathisch:0#likable, friendly, pleasant#sympathetic nervous system, compassionate
+mythos:0#myth, legend|false belief#
+adler:0#eagle#heraldic eagle, constellation, magazine
+halbzeit:0#halftime|half (of a game)#
+stellungnahme:0#statement, comment|opinion, position#
+befördern:0#to promote (someone)|to transport, to carry#encourage development
+aufmachen:0#to open|to open for business|(sich) to set out, to get going#
+tante:0#aunt|woman, lady#distant cousin
+beleg:0#receipt, voucher|proof, evidence|reference, citation#
+apotheke:0#pharmacy, drugstore#medicine cabinet, overpriced store
+einsteigen:0#to get in, to get on|to join, to get involved|+to break in#start a mountain climb
+leib:0#body, torso|belly, stomach#
+behinderung:0#disability|obstacle, hindrance#
+vorherig:0#previous, earlier, prior#
+dementsprechend:0#corresponding, appropriate#
+haupt:0#head|leader, chief#heraldic chief
+queen:0#British queen|woman in the spotlight#gay slang
+erhalt:0#receipt (of something)|preservation, upkeep#
+ermitteln:0#to investigate|to determine, to find out, to calculate#
+unglück:0#accident, disaster|bad luck, misfortune|unhappiness, sorrow#
+rücktritt:0#resignation|withdrawal from a contract|+coaster brake (bike)#
+lampe:0#lamp, light|light bulb#hare in fables
+bearbeitung:0#editing, revision|+processing (a request)|+adaptation (of a work)#chemical processing, shaping wood or stone
+außerordentlich:0#extraordinary, exceptional|special, unscheduled#
+tropfen:1#to drip, to leak#
+bart:0#beard#key bit, casting seam, organ pipe parts
+nachträglich:0#belated, late|subsequent, additional#resentful
+nachträglich:1#afterward, after the fact|belatedly#resentfully
+zukommen:0#to approach, to come toward|+to contact, to reach out to|+to be in store for|+to go to, to fall to, to send (with lassen)#befit
+vermehrt:0#increased, additional|+more frequent#
+geruch:0#smell, odor|sense of smell#reputation, odor-producing substance
+missbrauch:0#abuse, mistreatment|misuse#
+strich:0#line, stroke, dash|grain (of hair or fabric)|*street prostitution#artist's technique, mineral streak
+beschissen:0#shitty, awful|damn, fucking#
+spektrum:0#range, spectrum#operator eigenvalues
+pfund:0#pound (usually 500 grams in Germany)|pound (currency)#powerful soccer shot, talent
+kader:0#squad, team roster|party leadership|+party official#military cadre
+vorgabe:0#requirement, guideline, target|default setting#sports handicap, blasting distance, pretense
+dose:0#can, tin|box, container|socket, outlet#slang for car or female genitals
+einseitig:0#one-sided, unilateral|biased, unbalanced#
+pressen:0#to press, to squeeze|to push, to strain#
+brav:0#well-behaved, obedient|conventional, plain#upright, brave
+prägen:0#to shape, to influence, to define|to mint (coins)|+to stamp, to emboss|*to coin (a term)#
+täuschen:0#to deceive, to mislead|(sich) to be mistaken#
+dazwischen:0#in between, between them#
+helm:0#helmet#tower roof, heraldic helmet, tool handle, tiller
+nötigen:0#to force, to pressure, to compel#
+maßstab:0#standard, benchmark|scale (map or model)|ruler, measuring stick#
+heulen:0#to cry, to sob|to howl, to wail#
+wöchentlich:1#weekly, every week#
+strahlen:0#to shine, to glow|to beam, to smile broadly|to emit radiation#
+reichweite:0#range, reach|reach (audience)|arm's reach#
+verfolgung:0#chase, pursuit, tracking|persecution|+pursuit of a goal#
+großzügig:0#generous|lenient, tolerant|+spacious#
+eigenständig:0#independent, self-contained, separate#
+zivil:0#civilian, nonmilitary|civil, public|+reasonable (prices)#
+agent:0#secret agent, spy|agent, representative#
+teppich:0#carpet, rug|tapestry|slick (oil)#sofa blanket
+ausziehen:0#to move out|to take off (clothes)|+(sich) to undress|*to extend (a table)#set out on a journey, extract
+bilanz:0#balance sheet|balance, difference|results, overall assessment#
+kippen:0#to tilt, to tip over|to pour, to dump|+to take a sudden turn for the worse|*to overturn (a decision)#
+hirn:0#brain|*brains, common sense#brains as food, forehead
+präsentation:0#presentation, slideshow#
+abbildung:0#image, illustration, figure#mathematical mapping
+workshop:0#workshop, hands-on class#academic conference
+gottesdienst:0#church service, worship service#
+fähig:0#able, capable|skilled, competent#
+bescheiden:0#modest, humble|+simple, plain|limited, disappointing|+lousy#
+bescheiden:1#to issue a decision on|(sich) to settle for, to be content with#summon, grant
+satt:0#full (after eating)|fed up, sick of|+rich, vivid (color)|substantial, ample#
+anweisung:0#order, directive|instructions, directions#payment order, allocation
+empfänger:0#recipient, addressee|receiver (device)#
+baustelle:0#construction site, roadwork|unfinished business, problem area#
+pilz:0#mushroom|fungus|+fungal infection#hallucinogenic mushrooms
+putzen:0#to clean, to brush, to polish|(sich) to groom oneself|*to blow (one's nose)#dress up, plaster a wall
+panzer:0#+tank (military vehicle)|armor, protective plating|shell (animal)#historical suit of armor
+gnade:0#mercy, clemency|grace (from God)|favor, blessing#
+aktualisieren:0#to update|to refresh, to reload#

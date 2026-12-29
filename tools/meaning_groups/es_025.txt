@@ -1,0 +1,100 @@
+clasificado:0#classified, confidential|+sorted, categorized|qualified (sports)#
+ordinario:0#ordinary, usual, standard|cheap, low-quality|vulgar, crude#daily expenses or meals
+metropolitano:1#+subway|big-city resident#metropolitan bishop
+cívico:0#civic, civil|patriotic#domestic
+considerable:0#considerable, substantial, significant#
+tercio:1#third (one of three equal parts)#beer bottle, bullfighting stage, military unit, bundle
+triple:0#triple, threefold|three-way#
+triple:1#three times as much|three-pointer (basketball)#
+burlar:0#+(se) to make fun of, to mock|to trick, to outsmart|to evade, to get around#
+adopción:0#adoption (of a child)|+acceptance, adoption (of a practice)#
+panel:0#panel, flat section|panel (group of people)#
+coro:0#choir|chorus (of a song)#church seating, biblical measure, ancient Greek chorus
+provocado:0#caused, triggered, induced|provoked, angered|*deliberately set (fire)#sexually aroused
+elegante:0#elegant, stylish, classy#
+crema:0#cream (dairy)|cream, lotion|+custard, creamy filling|*creamy soup#cream liqueur, dieresis
+lana:0#wool, yarn|money, cash#moss
+anime:0#anime, Japanese animation#resin, tropical tree, polystyrene foam
+península:0#peninsula|mainland Spain, Iberian Peninsula#
+morar:0#to live, to reside, to dwell#stay temporarily
+adelantar:0#to move forward, to move up|+to pass (a vehicle)|to pay in advance|*to give a preview, to reveal in advance#
+activar:0#to activate, to turn on|to stimulate#chemical activation
+sospechar:0#to suspect, to have a hunch|to be suspicious of, to be onto#
+tomate:0#tomato#tomatillo
+casero:0#homemade|domestic, household|*fond of staying home#informal gathering, biased toward the home team
+casero:1#landlord|caretaker, property manager#regular customer, tenant
+calentar:0#to heat, to warm up|to warm up (before exercise)|to turn on sexually|+to get someone worked up#
+madrugada:0#early morning, hours before dawn#
+ascenso:0#promotion|rise, climb#
+margarita:0#daisy#pearl, printer wheel, yellow chamomile
+garganta:0#throat|gorge, ravine#narrow neck, ankle
+jurar:0#to swear, to take an oath|to curse#
+ampliamente:0#widely, extensively|by a wide margin, amply#
+tenis:0#tennis|sneakers, tennis shoes#
+trama:0#plot, storyline|+scheme, conspiracy|weave, thread|grid, layout#
+protector:1#protector, guardian|guard, protective cover#
+choque:0#crash, collision|*clash, conflict|+emotional shock#regional medical shock, bird
+estética:0#aesthetics, visual style#philosophy of beauty, beauty salon
+pistola:0#pistol, handgun|gun (tool)#gold coin, hair dryer
+indicador:1#indicator, sign, gauge|turn signal#honeyguide bird, telegraph pointer
+cuartel:0#barracks, military quarters|military headquarters|+mercy (in battle)#heraldic quarter
+traidor:0#treacherous, disloyal|unpredictable, unreliable#
+traidor:1#traitor, backstabber#
+bestia:0#beast, animal|+pack animal#
+bombero:0#firefighter|gas station attendant (regional)#
+boleto:0#ticket#regional lie, porcini mushroom
+depositar:0#to deposit, to put down|to place (trust or hope)|+to entrust#contain, court-ordered protection
+renovación:0#renewal|renovation, makeover#
+alzar:0#to lift, to raise|*(se) to rise up in rebellion|*(se) to win (a prize)#steal, hide, found an institution
+reflejo:0#reflection|reflex|+glint, gleam#
+fingir:0#to pretend, to fake#
+preferido:0#favorite, preferred#
+plantar:0#to plant|to put, to set up|*to stand someone up|+(se) to stand one's ground#
+deshacer:0#to undo, to take apart|to unpack|+to dissolve|*(se) to get rid of#break off an agreement
+ordenado:0#neat, organized|ordered, commanded|ordained#
+soberano:0#sovereign, independent|absolute, total#unsurpassed
+andaluz:1#Andalusian person|Andalusian Spanish#
+sinceramente:0#honestly, sincerely#
+respaldar:0#to support, to back up|*to back up (data)#
+sancionar:0#to penalize, to punish|to approve, to pass (a law)#
+músculo:0#muscle|*strength, clout#fin whale
+test:0#test, exam, quiz#
+piscina:0#swimming pool#fishpond, church basin
+hierba:0#grass|herb|+weed, marijuana#
+sobra:0#excess, surplus|leftovers#trash, insult
+geografía:0#geography|territory, country#
+déficit:0#deficit, shortage#
+incómodo:0#uncomfortable, uneasy|awkward, embarrassing#
+golfo:0#gulf, bay|scoundrel, rascal#hinge
+golfo:1#dishonest, nasty|promiscuous#homeless
+almacén:0#warehouse, storeroom|store, grocery store#military supplies
+alegar:0#to claim, to allege|to cite as a reason, to argue|to complain#
+balance:0#assessment, review|balance, balance sheet|+rocking motion#hesitation, fencing movement
+cardenal:0#cardinal (church official)|cardinal (bird)|bruise#geranium
+adquirido:0#acquired, gained|purchased#
+lidiar:0#+to deal with, to cope with|to fight, to oppose#fight a bull
+demandar:0#to demand, to request|to sue|*to require, to call for#take charge
+seno:0#breast, chest|*midst, heart (of a group)|sine (math)#sinus, cavity
+doña:0#Mrs., ma'am#regional lady, jewel, wedding gift
+doña:1#Mrs., ma'am|lady of the house#jewel, wedding gift
+hincha:1#fan, devoted supporter|annoying person#
+concebir:0#to imagine, to come up with|to understand|to conceive, to get pregnant#begin to feel
+afiliado:0#member, affiliate#
+rollo:0#roll, coil, reel|+boring ordeal, drag|+empty talk, rambling speech|*fling, casual relationship#roll of fat
+ecológico:0#ecological, environmental|+eco-friendly|organic (food)#
+navegar:0#to sail, to navigate|to browse the web#
+hispano:0#Hispanic, Spanish-speaking|Spanish#ancient Hispania
+granja:0#farm#video game farm
+trastorno:0#disorder, illness|disruption, upheaval#
+aspirar:0#to aspire to, to aim for|to inhale, to breathe in|to vacuum|+to suck in#
+doctrina:0#doctrine, teachings, beliefs#
+traslado:0#move, relocation|transfer, transport#copy, legal notification
+inseguridad:0#insecurity, self-doubt|uncertainty|+lack of safety, crime#unreliability
+ése:0#that one|the former#regional slang for dude
+limón:0#lemon|lime#lemon tree
+librar:0#to save, to free, to spare|*(se) to get rid of, to escape|*to fight (a battle)|*to have a day off#place trust, give birth, issue a document
+automáticamente:0#automatically, mechanically#
+mixto:0#mixed, combined|*coed#
+mixto:1#+ham and cheese sandwich#regional matchstick, Puerto Rican rice dish
+pánico:0#overwhelming (fear), intense#relating to the god Pan
+pánico:1#panic, terror#

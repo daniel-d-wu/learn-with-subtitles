@@ -1,0 +1,100 @@
+retomar:0#to resume, to pick up again|to retake, to regain#
+suelto:0#loose, untied|free, on the loose|separate, individual|agile, fluent#
+águila:0#eagle|sharp person, whiz#heraldic symbol, Roman standard, golf score, coin, ray, constellation
+eficacia:0#effectiveness#
+plus:0#extra, added benefit|bonus, extra pay|+surcharge#
+ratón:0#mouse (animal)|computer mouse#Venezuelan hangover, cheapskate
+emocionado:0#excited, thrilled|moved, touched#
+corrección:0#correction, revision|correctness, accuracy|*proper behavior#punishment
+anular:2#to cancel, to call off|to invalidate, to annul|+to undermine, to neutralize#
+lema:0#motto, slogan|theme, subject#dictionary headword, epigraph, pseudonym
+veterano:1#military veteran|veteran, old hand#orange-cheeked waxbill
+navegación:0#navigation|sailing, voyage|+web browsing#
+encendido:0#on, switched on|lit, burning|heated, passionate#
+set:0#set, collection|*film set, TV studio|set (sports)#
+colorado:0#red, flushed|colored#horse coat, suntanned
+checo:0#Czech#Czechoslovakian
+checo:1#Czech person|Czech language#back slang for car
+relleno:0#stuffed, filled|+filled out (form)|chubby#
+relleno:1#filling, stuffing (food)|padding|+filler (unnecessary content)|+refilling#
+traicionar:0#to betray, to turn on|to give away, to reveal#
+absorber:0#to absorb, to soak up|to use up, to consume|+to take over (a company)|*to engross#
+custodia:0#custody (of a child)|custody, detention|safekeeping, protection|+guard, escort#monstrance, Franciscan district
+raya:0#line, stripe|limit, boundary|ray (fish)|*part (in hair)#punctuation dash, Morse code dash
+algodón:0#cotton|absorbent cotton#
+colgado:0#hanging, suspended|left hanging, stranded|crazy|*frozen (computer)#forgetful
+mochila:0#backpack, schoolbag, satchel#computer adapter, rooster bag
+patético:0#pathetic, pitiful|awful, terrible#
+armenio:1#Armenian person|Armenian language#
+holandés:0#Dutch, from Holland#
+holandés:1#Dutchman, Hollander|Dutch language#
+leve:0#slight, mild, minor|light, faint#
+mora:0#blackberry|mulberry|late payment, default#
+altar:0#altar#furnace divider
+liar:0#*to confuse, to mix up|*to make a mess (liarla)|to wrap up, to tie up, to roll (a cigarette)|*(se) to hook up with someone#trick into a commitment, form an alliance
+claridad:0#clarity|brightness, light#religious radiance, blunt remark
+envuelto:0#wrapped, covered, shrouded|involved, caught up#
+celoso:0#jealous|+protective, guarded|zealous, devoted#
+gallo:0#rooster|+voice crack#megrim fish, Chilean guy
+escaño:0#seat (in a legislature)|bench#
+intendente:0#manager, supervisor#regional mayor and janitor, colonial administrator, military quartermaster
+sucesión:0#series, sequence|succession (to a position)|inheritance#
+perjudicar:0#to harm, to hurt, to put at a disadvantage#regional defamation
+desagradable:0#unpleasant, disagreeable|rude, nasty#
+neta:0#truth (Mexico)#Salvadoran conclusion, the best
+apartar:0#to move aside, to separate|to set aside, to reserve|to avert (one's eyes)|*(se) to step aside, to move away#dissuade
+recogido:0#*tidy, picked up|*tied up (hair)|quiet, secluded|withdrawn#cloistered woman, short-bodied animal
+atado:0#tied, tied up|tied down, dependent#confused, timid
+atado:1#bundle, pack#Chilean predicament
+enano:0#tiny, miniature, dwarf#
+enano:1#person with dwarfism|dwarf (fantasy)|*little kid#pygmy
+espectro:0#spectrum, range|ghost, specter#
+divorcio:0#divorce|split, separation#
+contraseña:0#password, code word#military countersign, identifying mark
+procesado:0#processed|charged, accused#court records
+inconveniente:1#problem, obstacle, inconvenience|drawback, disadvantage#
+ceniza:0#ash|ashes (after cremation)#plant disease, canvas preparation
+táctica:0#tactic, strategy#
+exploración:0#exploration|scan|*medical examination#
+coreano:1#Korean person|Korean language#squash plant
+testamento:0#will (inheritance)|Testament (Bible)#jokingly long text
+fijarse:0#(se) to notice, to pay attention|*(se) to set oneself (a goal)#resolve, Cuban cheating on a test
+provisional:0#temporary, provisional|makeshift#
+quema:0#burning|fire, blaze#burn site, marbles move
+pasillo:0#hallway, corridor|aisle#music genre, church wing
+revelación:0#revelation, disclosure|insight|+breakout star#
+coco:0#coconut|+coconut palm|*head, brain|*boogeyman#testicle, weevil, bacterium, ibis, coconut fiber
+luchador:0#determined, feisty#
+luchador:1#fighter|wrestler|fighter (resilient person)#
+burgo:0#town, city#
+contador:0#+accountant|counter, meter|person who counts#
+taco:0#taco|peg, wall plug|+pool cue#regional swear word, traffic jam, gun wadding, ramrod
+residuo:0#residue, remainder|waste, scrap#arithmetic remainder
+magistrado:0#judge, magistrate#historical civil official
+fascista:0#fascist|authoritarian, oppressive#
+subterráneo:1#underground space#River Plate subway
+enseguida:0#right away, immediately|next, right after#
+holanda:0#fine linen#pastry paper, decorative paper, wine spirit
+orquesta:0#orchestra, band|+orchestra pit#ancient theater seating and chorus area
+desplazar:0#to move, to shift|to displace, to force out|*(se) to travel, to get around#fluid displacement
+informático:0#computer-related#
+quemado:0#burned, scorched|burned out, exhausted|annoyed, fed up|+overused, played out#decline with age, drug impairment
+diosa:0#goddess#two-carbon sugar
+torta:0#cake|+flatbread#regional sandwich, slap, pie, sexual slang
+inundación:0#flood, flooding|+deluge, overwhelming amount#
+sacrificar:0#to sacrifice, to give up|to put down (an animal)|+to slaughter|*(se) to make sacrifices#
+ruptura:0#breakup, split|break, rupture#
+camarada:0#friend, companion|comrade (politics)#battery, gathering
+animación:0#animation (film)|liveliness, excitement|+entertainment, activities|cheerleading#
+racional:0#rational, reasonable, logical#rational number
+primitivo:0#primitive, crude|original, earliest#underived word
+matanza:0#massacre, mass killing|slaughter (of animals)#dodgeball
+expulsar:0#to expel, to kick out|to eject, to release|to send off (sports)|to vote out, to eliminate#
+biografía:0#biography, life story|profile bio#
+baby:0#baby, infant#regional babe, sweetheart
+sumamente:0#extremely, highly#
+corporal:0#bodily, physical#systemic
+listado:0#list, listing#skipjack tuna
+listado:1#listed|striped#
+llano:0#flat, level|plain, simple|straightforward, direct|+down-to-earth, unassuming#agreeable
+librería:0#bookstore|bookcase, bookshelf#regional stationery store

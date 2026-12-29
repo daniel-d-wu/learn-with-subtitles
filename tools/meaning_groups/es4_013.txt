@@ -1,0 +1,100 @@
+sándwich:0#sandwich#sandwich specifically on sliced bread
+vestimenta:0#clothing, outfit, attire#priest's vestments
+pavo:0#turkey|buck (money)|+teenager, young guy#peacock in pavo real, fare dodger, dance game
+empeño:0#effort, determination|insistence|commitment|+pawning (in casa de empeño)#
+bastón:0#cane, walking stick, staff|baton|+ski pole#heraldic stripe, figurative support
+apuro:0#trouble, tight spot|hurry, rush|shortage, financial hardship|*embarrassment#
+venia:0#permission, approval|+bow, nod#military salute, forgiveness
+susceptible:0#sensitive, easily offended|prone to, susceptible to|capable of being#
+travesía:0#journey, crossing, voyage|side street, connecting street#fortification
+duplicar:0#+to double|to copy, to duplicate#legal rejoinder
+escuadra:0#squad, team|squadron|drawing triangle, carpenter's square|+right-angle bracket#upper corner of a soccer goal
+rebajar:0#to lower, to reduce|to dilute, to water down|+to lose weight|*(se) to stoop, to lower oneself#
+enganchar:0#to hook, to attach|+to snag, to catch|to get someone hooked, to captivate|*(se) to get hooked, to become addicted#regional deception, harnessing horses, soccer dribble
+desigual:0#unequal, unevenly matched|uneven, rough|inconsistent, changeable#
+parche:0#patch (for a hole), adhesive patch|eye patch|software patch|+temporary fix#drumhead
+hemisferio:0#hemisphere, half of a sphere#
+exigente:0#demanding, hard to please, picky|challenging, difficult#
+carpa:0#tent|carp (fish)#
+estirar:0#to stretch, to extend|+to smooth out|*to stretch out (time or money)#
+imitación:0#imitation, mimicry|impersonation, impression|knockoff, copy#
+callejón:0#alley, narrow street|dead end (in callejón sin salida)#bullring passage
+benéfico:0#beneficial, helpful|charitable, for charity#
+cosita:0#little thing, thingy|*slight uneasiness (in dar cosita)#
+cartucho:0#cartridge, round (ammunition)|ink cartridge|game cartridge#roll of coins, foxglove, snapdragon
+coherencia:0#consistency, coherence, logic#wave coherence
+diócesis:0#diocese (bishop's district)#ancient Roman district
+ea:0#come on!|all right then!, there we go!#soothing a baby, surprise
+consumido:0#used up, consumed|worn out, haggard#
+próspero:0#prosperous, successful, thriving#
+deficiente:0#inadequate, poor, lacking|+failing (grade)#
+adhesión:0#support, backing|+joining, signing on|adhesion, sticking#
+falto:0#lacking, short of#regional stupid, stingy
+vaquero:1#cowboy, cattle herder|jeans (in vaqueros)#squirrel cuckoo
+suscriptor:0#subscriber#legal executor
+corteza:0#bark (tree)|crust, rind, peel|Earth's crust|+cortex (brain)#
+anotación:0#note, annotation|entry, record|*score (in sports)#
+cóctel:0#cocktail, mixed drink|cocktail party|+mixture, combination#
+imán:0#magnet|attraction, charm|imam (Muslim religious leader)#
+maligno:0#evil, malicious|malignant (tumor)#
+conducto:0#duct, pipe, tube|+channel, means (of communication)#mediation
+acosar:0#to harass, to bully|to pursue, to hound|to plague, to beset#
+nevada:0#snowfall, snowstorm|+snow on the ground#
+enfriar:0#to cool, to chill|+to dampen (enthusiasm)|*(se) to cool down#Peruvian slang for killing
+zurdo:1#left-handed person, lefty#regional political insult, drum, heart
+rodaje:0#filming, movie shoot|+experience, practice|+break-in period (vehicle)#roadway, aircraft taxiing
+pendejada:0#bullshit, nonsense|stupid thing, dumb move|+trivial matter#group of idiots, cruel joke
+tentar:0#to tempt|to touch, to feel|+to try, to test#
+guaraní:2#Guaraní (language)|guaraní (Paraguayan currency)#
+pin:0#PIN, access code|lapel pin, badge#electrical connector pin
+huerto:0#vegetable garden|orchard#undesirable task
+inquieto:0#restless, fidgety|worried, uneasy|+curious, inquisitive|+mischievous#
+sujetar:0#to hold, to steady|to fasten, to secure|to bring under control|*(se) to abide by#
+recreo:0#recess, school break|recreation, leisure#schoolyard in Spain
+prólogo:0#prologue, introduction, preface|prelude#
+primordial:0#essential, most important|original, earliest#
+pantano:0#swamp, marsh|reservoir#moor, figurative obstacle
+altitud:0#altitude, elevation, height#atmospheric region, angular height
+delirio:0#delirium|delusion, wild idea|+frenzy, excitement#
+reactor:0#nuclear reactor|jet engine#jet plane, rocket engine
+lácteo:0#dairy product, dairy#
+lácteo:1#dairy, milk-based|milky#lactic
+adicionalmente:0#also, in addition, additionally#
+gallardo:0#dashing, elegant|brave, bold|strong, vigorous#
+ocio:0#free time, leisure|recreation#
+pera:0#pear#boxing speed bag, regional chin, squeeze bulb, enema
+gótico:0#+Gothic (architecture or art)|goth (subculture)|of the Goths#Gothic alphabet, prestigious
+gótico:1#+Gothic style|goth (person)|Gothic language#
+llamativo:0#eye-catching, striking, flashy|+noteworthy, remarkable#thirst-inducing food
+premiar:0#to reward, to give a prize to#to hurry
+conteo:0#count, tally#bill, calculus
+largar:0#*(se) to leave, to get out|to let go, to release|to kick out, to chase away|*to blurt out#to loosen gradually, to lose deliberately at cards
+pancho:0#relaxed, calm, unbothered|content, satisfied#
+pancho:1#hot dog|belly#young sea bream, Vienna sausage
+abdominal:1#abdominal muscle, ab|sit-up, crunch#
+decorar:0#to decorate, to garnish#to memorize, to recite, to confer an honor
+casita:0#little house, cozy home#in-law apartment
+adorable:0#adorable, lovable, cute#worthy of worship
+aparentar:0#to seem, to look|to pretend, to put on an act#
+patronal:0#+employer's, management's|of a patron saint#of a host, of a board of trustees
+patronal:1#employers, management|+employers' association#
+sótano:0#basement, cellar|+bottom of the standings#regional pit
+cuidarse:0#(se) to take care of oneself|(se) to be careful, to watch out for#
+dictamen:0#ruling, verdict|report, expert opinion#
+acústico:0#acoustic, related to sound or hearing|unamplified (music)#
+hueva:0#fish eggs, roe#regional laziness, testicle
+robusto:0#strong, sturdy, robust|stocky, solidly built#fault-tolerant design
+desbloquear:0#to unlock, to unblock|to clear, to unclog#
+volador:0#flying, able to fly|+very fast#
+volador:1#flier (something that flies)|rocket, firework|flying fish#
+traspasar:0#to cross, to go beyond|to pierce, to go through|to transfer, to hand over#
+historieta:0#comic strip, comic book|short story, anecdote|+made-up story#
+despejar:0#to clear, to remove obstacles, to clear the ball|*to clear up (doubts)|+to clear up (weather)|*(se) to clear one's head#isolating a variable
+dorsal:1#jersey number, race bib|ridge#competitor wearing a number
+cultivado:0#cultivated, grown|cultured, well-read#
+estrato:0#layer, stratum|social class, social level#stratus cloud
+remera:0#+T-shirt|flight feather#archery fletching, polo shirt
+apocalipsis:0#apocalypse, end of the world|catastrophe|*Book of Revelation#
+insumos:0#supplies, materials, consumables#
+meramente:0#merely, simply, only#
+protagonismo:0#leading role, leadership|prominence, importance, attention#

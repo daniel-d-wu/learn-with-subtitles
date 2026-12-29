@@ -1,0 +1,100 @@
+hinnehmen:0#to accept, to put up with, to take#take along
+aufsuchen:0#to visit, to go see|to go to#pick things up off the ground
+nudel:0#noodle, pasta#pastries in compounds, nickname, slang for penis, regional potato
+division:0#division (math)|military division|+league, division (sports)|+business unit#
+verzögern:0#to delay, to hold up|(sich) to be delayed#
+konventionell:0#conventional, traditional, standard#
+charakteristisch:0#typical, distinctive, characteristic#
+ablaufen:0#+to happen, to unfold|to expire, to run out|to drain, to run off|*to walk along (a route)#clock running down, start running
+vorab:0#in advance, beforehand|first, to start with#
+worum:0#what about, about what|around what#
+schublade:0#drawer|category, pigeonhole#
+wohlstand:0#prosperity, wealth#
+begleiter:0#companion, escort|accompanist (music)#romantic partner, grammatical article
+regiment:0#regiment (military)|rule, command#
+warte:0#lookout post, watchtower|perspective (aus meiner Warte)#
+taktik:0#tactic, strategy, approach#
+ausweichen:0#to dodge, to swerve|to avoid, to evade|to switch to, to fall back on#
+gleichmäßig:0#even, steady, uniform#
+einsicht:0#insight, understanding|+access to records, inspection|view (into a place)#
+stab:0#rod, stick, baton|staff, team#heraldic stripe
+ausgangspunkt:0#starting point, origin|basis#
+saugen:0#to suck, to suck up|+to vacuum#slang for downloading
+glanz:0#shine, sparkle, gloss|glory, splendor#
+portion:0#serving, helping|amount, share#
+stürmer:0#striker, forward#historical assault soldier
+erachten:0#to consider, to regard as#
+tüte:0#bag|+paper cone|joint (marijuana)#
+nachlesen:0#to look up, to check a source|+to reread#proofread, gather leftover grapes
+gefärbt:0#dyed, colored|*biased, slanted#
+gängig:0#common, standard|popular, easy to sell|in working order#
+patent:1#patent#Swiss license, certificate of qualification
+brötchen:0#bread roll, bun#Austrian open-faced sandwich
+lebensraum:0#habitat|living space#historical expansionist doctrine
+abwechslung:0#variety, change of pace|alternation#
+verbrauch:0#consumption, usage#waste
+abgehen:0#*to happen, to go on|to come off, to come loose|to leave, to depart|*to go wild#exit the stage, die
+verankern:0#to anchor, to secure|to enshrine (in law)|*to firmly establish#
+unsicherheit:0#uncertainty, doubt|insecurity, lack of confidence|+lack of safety#
+moderne:0#modern era, modernity|modernism#
+indianer:0#Native American, Indigenous person of the Americas#Indus constellation
+großmutter:0#grandmother, grandma|elderly woman#
+drucker:0#printer (device)|printer (person)#
+strömung:0#current, flow|movement, trend#
+bewirkt:0#caused, brought about#operated
+fränkisch:0#+Franconian (region)|Franconian (dialect)|Frankish#
+terrasse:0#patio, terrace|roof terrace|terrace (on a hillside)#
+haften:0#to be liable, to be responsible|to stick, to cling#
+zwilling:0#twin|+Gemini#
+anstecken:0#to infect|(sich) to catch an illness|+to pin on, to put on (a ring)|to light, to set on fire#
+gastronomie:0#restaurant industry, food service|art of cooking#
+gruppierung:0#group, faction|grouping, arrangement#
+wirt:0#innkeeper, bar owner|+landlord|host (of a parasite)#private host, transplant recipient
+starren:0#to stare, to gaze|to be covered in, to be full of#
+aufsichtsrat:0#supervisory board|supervisory board member#
+winken:0#to wave|to beckon, to signal|+to be in store (a reward)#
+reiben:0#to rub, to chafe|to grate (food)#
+auftakt:0#opening, kickoff, start#pickup in music, unstressed opening syllable
+bit:0#bit (unit of data)|+screwdriver bit#old coin value, language of Laos
+schwitzen:0#to sweat|to work hard, to sweat over#moisture forming on objects
+fell:0#fur, coat|hide, pelt#
+pistole:0#pistol, handgun|gun (tool)#sexual slang, historical gold coin
+variieren:0#to vary, to differ|to change, to modify#
+überschrift:0#heading, headline, title#
+entlassung:0#dismissal, firing|release (from prison)|discharge (from a hospital or military service)#
+strukturell:0#structural#textural
+strukturell:1#structurally#texturally
+asche:0#ash, ashes|cash, money#East German army slang
+kriminalität:0#crime, criminal activity#
+zuschreiben:0#to attribute to, to credit with#add a written note
+zwiebel:0#onion|bulb (plant)#slang for head, pocket watch
+umstellung:0#switch, changeover|+adjustment, adaptation|reorganization, rearrangement#
+betonen:0#to emphasize, to highlight|to stress (a syllable)#
+aufbrechen:0#to set off, to leave|to break open, to force open|to split open, to crack#
+zugehörig:0#belonging to, associated, related#
+stationär:0#inpatient, hospitalized|stationary, fixed|steady, unchanged#
+entsetzen:1#to horrify, to shock, to appall#lift a siege, be horrified
+erwerb:0#acquisition, purchase|+learning (a skill or language)|earnings, livelihood#
+kabinett:0#cabinet (government)#small side room, display room, ornate cabinet
+arbeitskraft:0#worker, employee|workforce, labor|+capacity to work#
+steuerung:0#control, steering|+control system|+management, direction#
+perle:0#pearl|bead|+gem (valued person or thing)#
+speicher:0#memory, storage (computer)|+storage unit, reservoir|storehouse, granary#regional attic
+verdrängt:0#suppressed, repressed|displaced, replaced#
+verbraucht:0#used up, depleted|worn out, exhausted#
+meiden:0#to avoid, to stay away from, to shun#
+rasieren:0#to shave#cut spending, raze
+schal:0#scarf, shawl#curtain panel
+schal:1#stale, flat, tasteless|dull, lifeless#
+aufzug:0#elevator|+outfit, getup|act (play)#winding a watch, approach
+schmetterling:0#butterfly|butterfly stroke#biological order including moths, sail position
+knallen:0#to bang, to pop|to slam into, to crash|to shoot|+to bang (have sex)#be crazy
+moor:0#bog, marsh, moor#therapeutic peat mud
+untergrund:0#+ground, surface|subsoil, underlying layer|underground (secret activity)#
+chronik:0#chronicle, historical record|timeline|*browsing history#
+zweig:0#branch, twig|branch, division (of an organization)#
+ente:0#duck|+false news report#Citroën 2CV
+zünden:0#to ignite, to light|*to set off (fireworks)|*to catch on, to work (a joke or idea)#
+ausgleichen:0#to balance, to even out|to offset, to make up for|+to settle (a bill)|*to tie the score#
+zulegen:0#+to increase, to grow|to gain weight|(sich) to get, to buy|*to pick up speed#add something extra
+installation:0#installation, setup|wiring|+art installation#induction into office

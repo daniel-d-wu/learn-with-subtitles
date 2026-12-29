@@ -1,0 +1,100 @@
+saftig:0#juicy, moist|hefty, steep|lush, vivid#
+break:0#*short pause|break of serve (tennis)|+musical break#snooker run, counterattack, boxing command
+anstehen:0#to be coming up, to be due|to wait in line#to befit
+appell:0#appeal, urgent request|roll call, muster#hunting dog obedience, function of language
+scheuen:0#to avoid, to shy away from|(sich) to be afraid of|to spook (of a horse)#
+hüten:0#to watch over, to look after, to tend|+to keep a secret|(sich) to beware, to watch out|+to stay in bed#
+zerschlagen:0#to smash, to shatter|to break up, to dismantle|to crush, to defeat|+(sich) to fall through#
+schocken:0#to shock, to startle|to give an electric shock#to be awesome
+brocken:1#to break into pieces#to pick fruit
+rausch:0#high, intoxication|rush, frenzy#great variety
+ablenkung:0#distraction, diversion|+deflection#
+überwältigen:0#to overwhelm, to amaze|to overpower, to subdue#
+manier:0#way, style|+manners, behavior|habit, mannerism#
+verknüpfung:0#connection, link|shortcut (on a computer)#mathematical operation
+anlehnung:0#borrowing from, inspiration from|reliance on, support#
+baustein:0#building block, component|brick, building stone#electronic device
+chili:0#chili pepper|chili powder|chili (stew)#hot sauce
+kick:0#thrill, rush|kick with the foot|soccer game#
+auskennen:0#(sich) to know one's way around|(sich) to know a lot about#
+zusammensetzen:0#to put together, to assemble|(sich) to be made up of|(sich) to sit down together#
+erlass:0#decree, official order|waiver, forgiveness of a debt#
+dezent:0#subtle, understated|discreet, tactful#
+ausm:0#from the, out of the|from a, out of a#
+wecker:0#alarm clock#person who wakes others, telephone ringer, railroad crossing bell
+administration:0#administration, management|government#church administration
+gleichwertig:0#equivalent, equal in value#
+rubrik:0#category, section|column (in a newspaper)#manuscript heading, liturgical instruction
+widerspiegeln:0#to reflect, to mirror|+(sich) to be reflected, to show#
+einfahren:0#to drive in, to pull into a station|to bring in a harvest|+to score a win, to earn|*to retract, to pull in#to break in a vehicle, to train a draft animal, to damage by driving into
+satan:0#Satan, the devil|evil person#
+atlas:0#atlas, book of maps|illustrated reference book#male statue supporting a building, satin
+hausarbeit:0#housework, chores|+term paper|homework#
+falke:0#falcon|hawk, hard-liner#small cannon
+einsparen:0#to save, to cut back on#
+lektion:0#lesson, unit|lesson learned#class period
+neger:1#offensive term for a Black person#cue card, wartime torpedo, beer mixed with cola, ghostwriter
+mitwirkung:0#participation, involvement|cooperation#
+schleife:0#bow (tied ribbon)|loop|+repeating sequence#
+traube:0#grape|bunch of grapes|crowd, cluster#flower cluster
+halter:0#owner, keeper|holder, mount, bracket|+handle#
+anzutreffen:0#found, present#
+eiche:0#oak tree, oak wood#
+parat:0#ready, on hand#made from
+unschuld:0#innocence|virginity#
+sperrung:0#closure, shutdown|block, suspension#technical locking, thought blocking
+brenner:0#burner (stove or heater)|+CD or DVD burner|distiller#signal amplifier
+schöpfer:0#creator, maker|God, the Creator#ladle
+aufschlagen:0#+to hit the ground, to land hard|+to open a book, to turn to a page|to serve a ball|to pitch a tent, to set up camp#to crack an egg, to add a surcharge, to whip cream
+stoß:0#push, shove, blow|stack, pile|*burst, gust#tail feathers, construction joint
+knall:0#bang, loud crack|*craziness (in einen Knall haben)#snap in physics
+cut:0#cut (in a film)|+cut (on the skin)|*clean break#qualifying score in golf, DJ transition
+erproben:0#to test, to try out#
+rar:0#rare, scarce#
+wickeln:0#to wrap, to wind around, to swaddle|to change a diaper#to eat greedily
+moos:0#moss|+cash, money#bog, bryophyte
+aufführen:0#to perform, to put on|to list, to cite|(sich) to behave, to act up#to erect a building
+herb:0#bitter, tart|harsh, severe|+rugged (features)#
+ausgestrahlt:0#broadcast, aired|radiated, emitted#
+schwager:0#brother-in-law#distant relative by marriage, stagecoach driver
+frühstücken:0#to eat breakfast, to have something for breakfast#
+kolumne:0#newspaper column|column of text#
+frieren:0#to feel cold|to freeze, to be below freezing#
+makler:0#real estate agent|broker, middleman#
+verbrennung:0#burn (injury)|burning, combustion|+cremation#
+berauben:0#to rob|to deprive someone of something#to remove loose rock
+herausfordern:0#to challenge, to test|to provoke, to defy#
+umlauf:0#circulation|orbit, revolution#nail infection
+eingabe:0#input, data entry|petition, formal complaint#giving medication
+zitrone:0#lemon|+lemon tree#lemonade
+orientalisch:0#Middle Eastern, Eastern#
+walten:0#to rule, to be in charge|to prevail|*to exercise (in Vorsicht walten lassen)#
+turbo:0#boost, burst of speed|*turbocharger#policy to speed up an administrative process
+inder:0#man from India|Indian restaurant#
+fliege:0#fly (insect)|bow tie#fishing lure, small patch of facial hair
+gleiten:0#to glide, to slide|to shift smoothly#
+wiederherstellung:0#restoration, recovery#
+wiedergeben:0#to reproduce, to convey, to recount|to play back|to give back#
+hinfahren:0#to drive there, to go there|to give someone a ride there#to drive away, to run a hand over
+wirbel:0#*fuss, commotion|+vertebra|swirl, vortex|cowlick, whorl of hair#tuning peg, drumroll
+handhaben:0#to handle, to deal with|to use, to operate#
+eingesperrt:0#locked up, trapped, imprisoned#
+bauherr:0#person commissioning a building, project owner#contractor
+einlage:0#insert, inlay|insole|+deposit, investment|*short performance#soup garnish
+auswärts:0#away from home, out of town|away (in sports)|out (as in eating out)|+outward#
+droge:0#drug (often illegal)|+something addictive#medicinal substance
+souveränität:0#sovereignty, independence|poise, self-confidence#
+vollbringen:0#to accomplish, to pull off|to complete#
+abrunden:0#to round out, to put the finishing touches on|to round down|to round off an edge#
+mobbing:0#bullying, harassment#animals attacking a predator
+pennen:0#to sleep, to crash|to zone out, to miss what's happening#
+anfallen:0#+to arise, to come up, to be incurred|to attack, to pounce on|to come over, to overwhelm#
+zuschlag:0#surcharge, extra fee|extra pay, bonus|award of a contract, acceptance of a bid#additive in a mixture
+zuführen:0#to supply, to feed into|+to bring to, to hand over to|to lead toward#
+überrest:0#remnant, leftover, relic|human remains#unintentional historical source
+leck:1#leak, hole|information leak#
+palette:0#+range, selection|pallet (for shipping)|color palette, artist's palette#
+weitergegeben:0#passed on, forwarded#
+gans:0#goose|silly woman#
+krug:0#pitcher, jug|mug, beer stein#country inn
+präsidium:0#executive board|police headquarters#

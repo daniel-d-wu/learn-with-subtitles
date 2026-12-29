@@ -1,0 +1,100 @@
+übertreiben:0#to exaggerate|to overdo it, to go overboard#
+stärkung:0#strengthening, reinforcement|+snack, refreshments#consonant strengthening
+nebenwirkung:0#side effect, unintended consequence#
+räuber:0#robber, thief|+predator|+little rascal#pirate, plant sucker
+hauptstraße:0#main street, major road#Swiss road with right of way
+gehörig:0#considerable, substantial|proper, appropriate|belonging to#
+drüben:0#over there, on the other side#
+derby:0#game between local rivals, rivalry game|horse race#
+abwenden:0#to prevent, to ward off|to turn aside, to avert one's eyes|(sich) to turn away, to distance oneself#
+pater:0#Father (title), Catholic priest#
+flüchtig:0#fleeting, brief|superficial, hasty|on the run|+quick to evaporate#volatile computer memory, intangible
+schließung:0#closing, shutdown|conclusion (of an agreement)#
+flyer:0#flyer, leaflet#spinning machine, machine part, machine operator
+ruinieren:0#to ruin, to wreck, to spoil|+to bankrupt#
+zwerg:0#dwarf (in stories), gnome|person with dwarfism#small animal species, dwarf star
+fies:0#mean, nasty|gross, disgusting#
+rocken:1#to rock, to be awesome|to play rock music, to rock out|to pull off, to nail#
+deckel:0#lid, cap, cover|cap, upper limit|*bar tab|+book cover#hat, official registration card
+übergabe:0#handover, transfer, delivery|surrender#
+psychiatrie:0#psychiatry|psychiatric hospital, psychiatric ward#
+taufen:0#to baptize|to name, to christen#
+betrieblich:0#company, workplace, business|operational#
+geordnet:0#orderly, organized#
+beschränken:0#to limit, to restrict|(sich) to limit oneself, to stick to|+(sich) to be limited to#
+überzogen:0#excessive, over the top|overdrawn (bank account)|*coated, covered#
+selbstbewusstsein:0#self-confidence, self-assurance|self-awareness#
+verurteilung:0#conviction, sentencing|condemnation#
+trocknen:0#to dry, to dry out#
+todesfall:0#death, fatality#
+nachlass:0#estate, legacy|discount, reduction#
+republikaner:0#Republican (US party)|supporter of a republic#Irish republican, member of the German Republikaner party
+grube:0#pit, hole|mine#grave, cesspit
+final:0#final, conclusive#expressing purpose in grammar
+kanzlei:0#law office, law firm|government office, chancellery#historical chancery
+abbruch:0#cancellation, termination, interruption|demolition, dismantling|+harm (in keinen Abbruch tun)#
+sammler:0#collector|gatherer#main sewer pipe
+gewebe:0#body tissue|fabric, cloth|mesh, web#
+jünger:0#disciple, devoted follower#
+eiskalt:0#ice-cold, freezing|coldhearted, ruthless#
+eingeben:0#to enter, to type in|+to give (medicine)|+to put an idea in someone's head#to persuade
+gesellschafter:0#business partner, shareholder|+companion#male escort
+beachtung:0#attention, notice|observance, compliance#
+mitarbeit:0#cooperation, help, collaboration|+class participation#
+vernehmen:0#to question, to interrogate|to hear#
+nächtlich:0#nighttime, nocturnal|nightly#
+gliedern:0#to organize, to divide into sections|(sich) to be divided into#
+umgebaut:0#remodeled, converted, rebuilt|+reorganized#surrounded by buildings
+stiften:0#to donate, to fund|to establish, to found|+to cause, to bring about#
+rückblick:0#look back, review|flashback#
+referenz:0#+reference (for a job), recommendation|+reference to something, citation|point of comparison, benchmark#reference in semantics
+verweis:0#reference, cross-reference|reprimand|+expulsion#
+anheben:0#to lift, to raise|to increase, to raise (prices)#to begin
+bug:0#+bug (computer error)|bow (of a ship)|nose (of a plane)#animal shoulder, roof brace
+revision:0#appeal (in court)|revision, change|audit, inspection#
+release:0#release, launch|software version#drug counseling center
+bohren:0#to drill, to bore|to pry, to keep asking|+to dig into, to poke into#
+abgang:0#departure, exit, resignation|+stairs down, way down|+miscarriage|*finish (of a wine)#sale, passing a kidney stone
+zensur:0#censorship|grade (in school)#censorship office
+scheißen:0#to shit|to not give a shit about#
+zurücklegen:0#+to cover (a distance), to travel|to put back|to set aside, to save|(sich) to lean back, to recline#to resign
+pervers:0#perverted, kinky|+absurd, twisted#
+antun:0#to do something to someone, to harm|to captivate, to charm#to put on clothes
+einbrechen:0#to break in|to cave in, to fall through (ice), to collapse|+to drop sharply, to plummet|*to set in (night or winter)#to break in a horse
+anmerken:0#+to remark, to point out|to notice, to tell from someone's behavior|to mark, to make a note of#
+abgrenzung:0#boundary, dividing line|distinction|+distancing oneself#
+abweisen:0#to reject, to dismiss|+to turn away|to repel, to ward off#
+arbeitsgruppe:0#working group, task force, work crew#
+ausschreibung:0#call for bids, bidding process|+job posting, call for applications#
+zuordnen:0#to match up, to assign|to classify, to categorize#
+anbauen:0#to grow, to cultivate|+to build an addition|to attach, to mount#to settle down
+befund:0#findings, test results|medical report, expert assessment#archaeological observation
+verbleiben:0#to stay, to remain, to be left|to agree on what to do next#
+ärgerlich:0#annoying, frustrating|annoyed, irritated#
+depot:0#storage facility, depot|+investment account|bus or streetcar garage#wine sediment
+gitter:0#bars, metal grate|grid, mesh, lattice#electrode, mathematical lattice
+eingebunden:0#involved, included|integrated, built in|+bound (book)|+bandaged#
+übereinstimmen:0#to agree, to be of the same opinion|to match, to correspond#
+wahlrecht:0#right to vote|electoral law|+right to run for office#
+verleihung:0#award ceremony, presentation of an award|lending#
+roller:0#motor scooter|kick scooter|roller#rolling shot in sports, Harz cheese, canary
+lesbisch:0#lesbian#from the island of Lesbos
+toben:0#to rage, to go wild|to run around, to play wildly|to roar, to make a lot of noise#
+letztens:0#recently, the other day#lastly in a list
+bekenntnis:0#confession, admission|+declaration of support, commitment|creed, religious faith#
+reiz:0#appeal, charm, attraction|stimulus#
+legitim:0#legitimate, justified, lawful#born in wedlock
+münden:0#to flow into|to lead into, to result in#
+einwandfrei:0#flawless, perfect#indisputable
+einwandfrei:1#perfectly, without a hitch|without a doubt#
+enthüllen:0#+to reveal, to expose|to unveil|(sich) to come to light#
+realschule:0#secondary school (through about 10th grade)#historical school focused on science and modern languages
+umfassen:0#to include, to consist of|+to put one's arms around, to encircle, to grasp#to change one's grip
+einfangen:0#to catch, to capture|(sich) to catch (an illness)|+to capture (a mood or moment)#
+belaufen:0#(sich) to amount to, to add up to#to walk over an area, to fog up
+beförderung:0#promotion (at work)|transportation#
+zusammenleben:1#to live together, to coexist|(sich) to adjust to each other#
+strang:0#strand, thread|cord, rope|+thread (of a story)#
+kopftuch:0#headscarf, hijab#
+pumpen:0#to pump|+to lend money|+(sich) to borrow money|to lift weights, to work out#to pant from exertion
+fräulein:0#Miss (old-fashioned title)|young lady, missy|shop assistant, waitress (old-fashioned)#unmarried noblewoman, female servant

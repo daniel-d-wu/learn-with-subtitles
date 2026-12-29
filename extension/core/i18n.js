@@ -94,6 +94,8 @@
     'show': ['Show', 'Anzeigen', 'Mostrar'],
     'show.level': ['My level', 'Meine Stufe', 'Mi nivel'],
     // My Words: the filter Grammar (since v0.48.0)
+    'pat.noun': ['Noun', 'Nomen', 'Sustantivo'],
+    'pat.verb': ['Verb', 'Verb', 'Verbo'],
     'pat.r': ['Reflexive verbs', 'Reflexive Verben', 'Verbos reflexivos'],
     'pat.s': ['Split verbs', 'Trennbare Verben', 'Verbos separables'],
     'pat.a': ['Accusative after a preposition', 'Akkusativ nach Präposition', 'Acusativo tras preposición'],

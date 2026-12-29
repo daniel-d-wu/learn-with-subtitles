@@ -1,0 +1,100 @@
+sosa:0#caustic soda, lye|soda ash#glasswort
+bate:0#bat (baseball)#regional slang for a joint or penis
+nefasto:0#+disastrous, terrible|disgraceful, vile|ominous#
+porte:0#*presence, bearing|size, stature|carrying, transport|shipping cost, postage#
+alambre:0#wire#Mexican meat dish
+sapo:0#+nosy|gossipy, quick to tell on others#ugly in Chile
+sapo:1#toad#regional snoop, voyeur, snitch, generic small animal
+peón:0#laborer, farmhand|+pawn (chess)|foot soldier#spinning top, bullfighter's assistant, poetic meter
+índole:0#kind, type, nature#
+abono:0#+fertilizer, compost|payment, installment|subscription, season ticket, pass|*credit to an account#guarantee
+desmentir:0#to deny, to refute|to contradict, to prove wrong#to act out of character
+mestizo:0#of mixed Indigenous and European ancestry|+mixed-breed|+culturally blended#historical Philippine usage
+mestizo:1#person of mixed Indigenous and European ancestry#historical Philippine usage
+acertar:0#to get right, to guess correctly|to hit the target|to hit upon, to find|*to manage to (acertar a)#
+aro:0#hoop, ring|+earring#arum lily, table frame
+escocés:0#Scottish#
+escocés:1#Scotsman|Scots (language)#
+infame:0#vile, disgraceful|awful, terrible|infamous, notorious#
+rodeo:0#detour, roundabout route|beating around the bush|rodeo (sport)#evasive turn
+aptitud:0#ability, talent, skill|suitability, qualifications|physical fitness#
+arriesgado:0#risky, dangerous|daring, bold#
+conferir:0#to grant, to award, to bestow|to discuss, to consult#to compare
+meditar:0#to meditate|to think over, to ponder#
+picado:0#*chopped, minced|annoyed, resentful|competitive, eager to win|sour, spoiled#perforated design, in heat, rough sea
+panza:0#belly, stomach, paunch|+bulge#ruminant stomach
+paraje:0#spot, place, stretch of countryside#campground, state of affairs
+pete:0#blowjob#regional pacifier, Argentine slang for unskilled player
+reiniciar:0#to restart, to reboot, to start over#
+normar:0#to set standards, to regulate, to standardize#
+cacique:0#Indigenous chief|local boss, powerful figure#bird, lazy person
+frasco:0#jar, small bottle, vial#
+frijol:0#bean, bean plant#bean pod, slang for cold
+pulsar:0#to press, to click, to tap|to pulse, to throb|*to pluck (a string)#to take a pulse
+envase:0#container, bottle, jar|packaging#
+orador:0#public speaker, orator#
+colapsar:0#to collapse, to cave in|to cause a collapse, to overwhelm|+to collapse (a menu)#to decrease
+soja:0#soy, soybean|soy sauce#
+rienda:0#rein (on a horse)|control, direction|+restraint#
+preparativo:0#preparatory, preliminary#
+búlgaro:0#Bulgarian#
+búlgaro:1#Bulgarian (person)|Bulgarian (language)#
+sermón:0#sermon|lecture, scolding#speech style
+convincente:0#convincing, persuasive#
+calzada:0#roadway, paved road|path, trail#individual lane
+anormal:0#abnormal, unusual|stupid (insult)#dated description of a disability
+directriz:0#guideline, directive#directrix in math
+compa:0#buddy, pal#Nicaraguan revolutionary
+acelerado:0#fast, sped up, accelerated|hyper, wound up, anxious#regional sexually eager or tipsy
+reliquia:0#relic, remnant|heirloom, treasured keepsake|sacred relic#lingering ailment
+concesionario:1#car dealership|dealer#concession holder
+discrepancia:0#disagreement, difference of opinion|discrepancy, mismatch#
+avergonzar:0#to embarrass, to shame|*(se) to feel ashamed#to outclass
+títere:0#puppet, marionette|+person controlled by others#fake online account
+hambriento:0#hungry, starving|+eager for, craving#stingy
+manada:0#herd, pack, group of animals#handful, Spanish slang for a group of rapists
+taquilla:0#box office, ticket booth|+locker|+ticket sales, box office revenue#filing cabinet
+concurrir:0#+to attend, to show up|to take part, to compete|to converge, to occur together|+to agree#
+faceta:0#aspect, side|flat face (of a gem)#compound eye facet
+aplastar:0#to crush, to squash, to flatten|+to defeat decisively|to put down by force#
+flauta:0#flute|+champagne flute#Mexican fried taco, regional baguette
+fraternidad:0#brotherhood, camaraderie|fraternity (organization)#
+grato:0#pleasant, enjoyable, welcome#grateful, free of charge
+inmediación:0#surrounding area, vicinity|proximity#immediacy
+anatomía:0#anatomy (study of the body)|body structure#
+recrear:0#to re-create, to reenact|to entertain, to delight|*(se) to take pleasure in#
+choco:0#blind (Central America)#bare-armed, missing a limb or eye, short-tailed, curly-haired, beloved
+choco:1#cuttlefish, squid#Chilean hairstyle, regional blind person, bottle gourd, dog, monkey
+cacao:0#cocoa, cocoa powder|cacao bean, cacao tree|+hot cocoa|confusion, mess#
+realismo:0#realism, practical outlook|+realism (art and literature)#philosophical realism, royalism
+eclipse:0#eclipse|disappearance, fading#
+adición:0#addition, extra item|addition (math)#acceptance of inheritance, alloy additive
+sanar:0#to heal, to cure|to recover, to get better#
+neutro:0#neutral, impartial|+plain, understated|neuter (grammar)#electrically neutral, sexless
+accionar:0#to activate, to operate, to set in motion#to gesture
+obsoleto:0#outdated, obsolete, no longer used#
+abogar:0#to advocate, to speak up for|to defend in court#
+arbitraje:0#arbitration, dispute resolution|refereeing#financial arbitrage
+despejado:0#clear, unobstructed|cloudless, sunny|*alert, clearheaded#
+ahogado:0#drowned man#chess stalemate, regional sauce
+llevarse:0#(se) to take away, to take along|+(se) to get along with|*(se) to win, to take home a prize|(se) to be in fashion#to wear
+chaleco:0#vest#regional sweater or cardigan, Salesian, folkloric cloak
+matrimonial:0#marital, related to marriage|*double (bed or room)#
+arancel:0#tariff, customs duty|fee, official charge#
+eliminatoria:0#qualifying round, qualifier|knockout round, playoff#
+circunscripción:0#electoral district, constituency|+administrative district#drawing boundaries
+evidenciar:0#to show, to reveal, to make clear#
+dorar:0#to brown, to toast lightly|to gild, to turn golden|+to sugarcoat#
+estero:0#+estuary, river mouth|lagoon, shallow pond#river delta, dry riverbed, laying mats
+esparcir:0#to scatter, to sprinkle|to spread, to circulate (news)#to entertain
+desactivar:0#to disable, to turn off|+to defuse (a bomb)#
+elenco:0#cast (actors)|team, lineup|list, directory#
+yerba:0#yerba mate, dried mate leaves|*herb, grass#tarantula
+escalada:0#climbing, rock climbing|escalation, surge#assault with ladders
+celestial:0#heavenly, celestial|divine, wonderful#
+esquí:0#skiing|ski#
+lozano:0#lush, green|healthy-looking, vigorous#proud
+retar:0#to challenge, to dare|to scold, to tell off#historical accusation before a king
+hospitalario:0#hospital-related|welcoming, hospitable#religious orders offering lodging
+completado:0#completed, finished#filled to capacity
+itinerario:0#itinerary, travel schedule|+route, path#route map, military advance party

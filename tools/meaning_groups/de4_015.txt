@@ -1,0 +1,100 @@
+getriebe:0#transmission, gearbox, gears|hustle and bustle#
+entgegenkommen:0#to come toward, to approach|to accommodate, to meet halfway#
+entgegenkommen:1#willingness to help, cooperation|concession#
+boah:0#wow!, whoa!|ugh!, geez!#
+montage:0#assembly, installation|work away from home (on site)|montage (film or art)#
+offenheit:0#openness, open-mindedness|honesty, frankness#
+titan:0#Titan (Greek god)|giant, towering figure#
+schleudern:0#to hurl, to fling|to skid, to spin out|to spin-dry#laboratory centrifugation
+herangezogen:0#used, taken into account|consulted, called in|+required to help#trained, pulled closer
+milieu:0#social environment, surroundings|criminal underworld#
+begrenzung:0#boundary, border|limit, restriction#
+bon:0#receipt|coupon, voucher#
+pfleger:0#+caregiver, nurse|legal guardian|*zookeeper, animal caretaker#historical governor or bailiff, Swiss school administrator
+entlastung:0#+relief, easing of a burden|exoneration, clearing of blame#formal approval of management's actions
+ablesen:0#to read (a meter or display)|+to read aloud from a text|+to tell from, to infer#to pick crops by hand
+sprint:0#sprint, short race#
+kragen:0#collar|neck (in fixed phrases)#bottle neck, markings on an animal's neck
+aue:0#floodplain, riverside meadow#regional stream, ewe
+oktoberfest:0#Oktoberfest (Munich beer festival), fall beer festival#
+mittelfeld:0#midfield|middle of the pack, midrange#middle field in grammar
+durchkommen:0#to get through, to get past|to pass (a test)|to get by, to survive|+to get through on the phone#
+schnecke:0#snail, slug|slowpoke|attractive woman (slang)|*spiral pastry#
+verabreden:0#(sich) to arrange to meet, to make plans|+to agree on#
+jawohl:0#yes!, absolutely!|yes sir!, yes ma'am!#
+eroberung:0#conquest, capture|*romantic conquest#
+zuwenden:0#(sich) to turn toward, to focus on|to turn (one's head or body)|to devote, to give#
+abbiegen:0#to turn, to turn off|to bend, to curve#to fold metal, to avert
+übersichtlich:0#clear, easy to follow, well organized|small, limited#
+imperium:0#empire#legal authority, governmental power
+fußballspiel:0#soccer game, soccer match|soccer (the sport)#
+aufarbeitung:0#+thorough examination, coming to terms with the past|restoration, reconditioning|reprocessing|+clearing a backlog#medical workup
+spender:0#donor|dispenser#
+schwärmen:0#+to rave about, to speak highly of|to adore, to have a crush on|to swarm, to flock#to indulge in romantic fantasies
+slogan:0#slogan, catchphrase, rallying cry#
+wertschätzung:0#appreciation, respect, high regard#monetary appraisal
+pony:1#bangs (hair over the forehead)#
+zeitnah:0#prompt, timely, in the near future#contemporary
+flöte:0#flute|+champagne flute#regional whistle, run of cards
+grundriss:0#floor plan, layout|outline, overview#geometric projection
+nonne:0#nun#nun moth, finch, curved roof tile
+verlieben:0#(sich) to fall in love#
+hüpfen:0#to hop, to skip, to jump|to bounce, to bob#
+dergleichen:0#something like that, the like, such things#
+hierdurch:0#through here, through this|as a result, by doing this|hereby#
+krause:0#ruff, ruffled collar|curliness, curls|*neck brace#
+montags:0#on Mondays, every Monday#one particular Monday
+samstags:0#on Saturdays, every Saturday#one particular Saturday
+schere:0#scissors, shears|claw, pincer|gap, disparity#
+unruhig:0#restless, uneasy, anxious|noisy, chaotic|+unsteady, choppy#
+benachteiligt:0#disadvantaged, underprivileged, treated unfairly#
+abrechnung:0#bill, statement, settlement|settling scores, revenge#
+ausstellen:0#to display, to exhibit|to issue (a document)|to turn off#
+wünschenswert:0#desirable, preferable#
+belehren:0#to inform, to instruct|to correct, to lecture#
+retter:0#rescuer, savior#
+erkundigen:0#(sich) to ask about, to inquire, to check on#
+seife:0#soap, bar of soap#mineral deposit, fatty acid salt
+hang:0#slope, hillside|tendency, inclination#
+schläger:0#thug, brawler|bat, racket, club|+batter#dueling sword
+eilig:0#in a hurry, rushed|urgent#
+automatisieren:0#to automate|+to make automatic through practice#
+limousine:0#sedan|limo, limousine#horse-drawn carriage, driver's cloak
+vorgeschichte:0#background, backstory, prior history|prehistory#
+ungewohnt:0#unfamiliar, unusual#
+aufteilung:0#division, layout, breakdown|distribution, allocation#
+rüstung:0#armor, suit of armor|armament, military buildup|arms industry#scaffolding, protection
+zurücknehmen:0#to take back, to retract|+to accept a return|+to turn down (heat or volume)|*(sich) to hold back#to redeem, to reverse a move, to move back
+ankündigen:0#to announce|to signal, to herald|*(sich) to show signs of coming#
+herausnehmen:0#to take out, to remove|(sich) to take the liberty of#
+kirsch:0#cherry brandy, shot of cherry brandy#cherry desserts
+kirsche:0#cherry|+cherry tree|+cherry wood#ball, bullet, girlfriend
+umwandlung:0#conversion, transformation, change#pawn promotion in chess
+muttersprache:0#native language, mother tongue#parent language, language learned specifically from one's mother
+verschiebung:0#postponement, delay|shift, displacement#sound shift, psychological displacement
+braten:0#to pan-fry|to roast, to grill|+to bake in the sun#
+indikator:0#indicator, sign, signal#chemical indicator, measuring device
+finster:0#dark, pitch-black|gloomy, grim|+sinister, evil#backward
+praktik:0#practice, method, procedure|habit, custom#
+stützpunkt:0#base, stronghold|+operations center#mechanical support point
+wischen:0#to wipe, to mop|+to swipe (on a screen)#Swiss to sweep, to slap
+inklusion:0#inclusion, participation#mineral inclusion, subset relation
+abschießen:0#to fire, to launch|to shoot down, to shoot off (a piece)|to oust|*(sich) to get wasted#
+aufbruch:0#departure, setting out|+fresh start, awakening#crack, breakup, mining shaft
+winterspiele:0#Winter Olympics, Winter Games#
+döner:0#doner kebab, kebab sandwich#meat alone
+erwidern:0#to reply, to retort|to return (a gesture), to reciprocate#
+ultimativ:0#ultimate, best possible|firm, nonnegotiable#
+ultimativ:1#insistently, in no uncertain terms#ultimately in the sense of finally
+läuten:0#to ring, to toll|to ring the doorbell#
+anfall:0#seizure, attack|fit, outburst#amount generated
+keim:0#germ, microbe|sprout, seed|+beginning, first sign#crystallization nucleus
+parole:0#slogan, rallying cry|password, code word#linguistic speech, inflammatory rumor
+angespannt:0#tense, on edge, strained|taut, tight#harnessed animals
+vorüber:0#over, gone|past, by (passing a place)#
+aggression:0#aggression, hostility|military attack#
+anstrengen:0#(sich) to make an effort, to try hard|to strain, to tire out|to put one's mind to work|+to file a lawsuit#
+bergbau:0#mining, mining industry#
+bereitgestellt:0#provided, made available|earmarked, set aside#
+besichtigung:0#tour, sightseeing visit|viewing (of a home)|inspection#
+herrin:0#mistress, woman in charge|lady (of noble rank)|+dominatrix#

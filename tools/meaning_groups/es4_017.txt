@@ -1,0 +1,100 @@
+rondar:0#to hang around, to circle|*to be around (an amount)|to patrol|*to be on someone's mind#
+devorar:0#to devour, to gobble up|+to consume, to destroy#to do something exceptionally well
+defraudar:0#to disappoint, to let down|to cheat, to defraud|to evade taxes#
+relevo:0#relief from duty, changeover|*replacement, successor|relay race#
+galardón:0#award, prize, reward#
+titán:0#titan, exceptionally gifted person|Titan (Greek god)#large crane, penis
+bombo:0#+dazed, stunned#reckless, lukewarm, flavorless
+bombo:2#bass drum|*hype, publicity|+lottery drum|bass drummer#barge, nuclear bomb
+llamamiento:0#appeal, call for action|+religious calling#designation of heirs, drawing bodily fluids
+suegra:0#mother-in-law#Salvadoran coin
+siervo:0#servant|serf|slave#
+aguardar:0#to wait for, to expect|to be in store for#to give a debtor more time, to keep
+tarado:0#stupid, dumb|defective, faulty#
+quilombo:0#big mess, chaos|+trouble, serious problem#brothel, remote place, community of escaped slaves
+chapa:0#+sheet metal, thin sheet, veneer|bottle cap|*badge, pin|*long boring talk#license plate, car body, door lock
+consciencia:0#awareness|consciousness#conscience
+culpabilidad:0#guilt, responsibility|feeling of guilt#
+desechos:0#+waste, trash, scraps|excrement#cargo thrown overboard, discarded person
+hincapié:0#emphasis#firm footing, stomp
+intolerancia:0#intolerance of others|sensitivity to food or medicine#
+mando:0#command, control|+commander, leadership|remote control|game controller#
+wa:0#WhatsApp message|WhatsApp account#
+vencimiento:0#expiration, expiration date|+due date#defeat, collapse
+semanario:1#weekly newspaper, weekly magazine#allowance, set of seven
+desembocar:0#to lead to, to result in|to flow into|+to open onto (a street)#
+cadete:0#cadet|trainee#errand runner
+regio:0#royal, regal|magnificent, excellent#from Monterrey
+plateado:0#silver-colored, silvery|silver-plated#
+abolir:0#to abolish, to repeal#
+bajón:0#sudden drop, slump|+downer, low mood#bassoon, bassoonist, late-night meal
+guarnición:0#side dish, garnish|garrison#decorative trim, harness, helmet straps, jewelry setting
+trueno:0#thunder, thunderclap|+loud boom#privet, troublemaker, hairnet
+reiterado:0#repeated, recurring#
+manso:0#tame, gentle, meek|+calm (water)#huge, spectacular
+manía:0#quirk, bad habit|obsession, craze|+strong dislike|mania#
+marginado:1#outcast, outsider#
+calabaza:0#pumpkin, squash, gourd#porcini mushroom, fool
+olvidarse:0#(se) to forget|(se) to leave behind|+(se) to disregard, to put aside#
+suburbio:0#suburb, outskirts#
+antojo:0#craving|whim, impulse#birthmark, hasty judgment, aversion
+rellenar:0#to fill, to refill, to stuff|to fill out a form#
+guay:2#cool, great#woe!
+equitativo:0#fair, evenhanded#
+traza:0#trace, tiny amount|design, layout|+appearance, look|+sign, clue#
+paisano:0#fellow countryman, someone from back home|country dweller|*civilian, plainclothes (de paisano)#fellow Jew
+cofradía:0#religious brotherhood|+guild, association#crowd, gang of thieves
+reo:0#*prisoner, inmate|defendant|offender#turn in a game, sea trout
+reo:1#accused|convicted, guilty#uncultured
+raja:0#crack, slit, gash|slice, strip|splinter#split firewood
+pelado:0#peeled, skinned, shelled|bare, treeless|bald, shaved|+broke#young, uncultured
+pelado:1#bald guy|kid|+guy#penis, peeling
+descuidar:0#to neglect, to overlook|+(se) to let one's guard down#to relieve of care
+engordar:0#to gain weight|to fatten up, to make someone gain weight#to get rich
+quemada:0#burn#burned mountainside, fraud
+lamer:0#to lick, to lap up#
+visualización:0#view (online)|visualization, display#
+precursor:1#pioneer, forerunner#chemical precursor
+raer:0#to scrape, to wear away|+(se) to wear out (clothing)#to remove completely
+cocodrilo:0#crocodile#alligator, soccer player lying behind a defensive wall
+acomodado:0#well-off, wealthy|settled in, comfortable|suitable|+well-connected#
+acomodado:1#someone who got a job through connections#
+canela:0#cinnamon|+light brown#something excellent
+linterna:0#flashlight|lantern#structure on a dome
+alternar:0#to alternate, to take turns|to socialize, to mingle#
+esponja:0#sponge|sea sponge#heavy drinker
+accidental:0#accidental, unintentional|incidental, nonessential#acting in a temporary role
+psicópata:0#psychopath#killer specifically
+mota:0#speck, tiny spot|lint, fuzz#marijuana
+pronunciación:0#pronunciation#formal pronouncement
+trinchera:0#trench, ditch|+trench coat#road cutting, cart fitting
+multimillonario:1#multimillionaire|billionaire#
+traspaso:0#transfer, handover|crossing#piercing
+consentir:0#to allow, to agree to|to pamper, to spoil|to put up with#to make a commitment, to make peace
+botar:0#to throw away, to toss|to bounce|to fire, to kick out|+to jump#
+cacho:0#piece, chunk|+short while#horn, chub, unsold item
+redondear:0#to round a number|to make round|to round out, to complete#to settle debts
+gaceta:0#newspaper, bulletin#cooking vessel, kiln box, news program, gossip
+ataúd:0#coffin, casket#outdoor roasting oven
+spot:0#commercial, ad|spotlight#
+notario:0#notary, lawyer who certifies documents#notary's office
+rematar:0#to finish, to top off|to kill, to finish off|*to shoot at goal|to auction off, to sell off#to buy at auction
+calumnia:0#slander, false accusation#
+sortear:0#to get around, to avoid|to raffle off, to draw lots#to sort
+erección:0#erection (of the penis)|construction (of a building)#
+sen:0#senna (plant)#hundredth of a yen
+chantaje:0#blackmail, extortion#
+boludez:0#nonsense, stupid thing|+something easy, no big deal#carelessness
+navaja:0#pocketknife, folding knife|razor#razor clam
+hoguera:0#bonfire, campfire|stake (for burning someone)#
+empanada:0#empanada, filled pastry|*mental fog#fraud, vagina, plantain dessert
+descuidado:0#careless, sloppy|neglected, unkempt#
+necio:0#foolish, ignorant|stubborn#
+contaminar:0#to pollute, to contaminate|+to infect|to corrupt#to profane
+liviano:0#light, lightweight|trivial, minor|easygoing#fickle, promiscuous
+extremidad:0#limb, hand or foot|end, tip#superiority
+vicioso:0#vicious (as in vicious cycle)|+addicted, hooked|depraved#defective, vigorous, abundant
+anulado:0#canceled, invalid|+stripped of power#
+señoría:0#+Your Honor|authority, control#honorary title for a government, senate, gentlemen
+narcotraficante:0#drug trafficker, drug dealer|drug lord#
+revolver:0#to stir, to mix|to mess up, to jumble|to rummage through|*to upset (the stomach)#to incite rebellion, to ponder

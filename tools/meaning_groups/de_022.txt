@@ -1,0 +1,100 @@
+power:1#energy, strength, power#statistical power
+boss:0#boss, person in charge|boss (video game enemy)#
+leuchten:1#glow, radiance#incandescence
+aufwendig:0#elaborate, labor-intensive, time-consuming|expensive, lavish#
+arbeitslos:0#unemployed, out of work#living on benefits, statutory unemployment definition
+analog:0#analog, nondigital|similar, comparable#
+bogen:0#+curve, arc|arch|bow (weapon or instrument)|+sheet of paper#
+aussprechen:0#to pronounce|+to say out loud, to express|*(sich) to speak out for or against|+(sich) to talk things out#formal verdict, finish speaking
+verteilen:0#to hand out, to distribute|to spread, to scatter|(sich) to spread out#
+interpretieren:0#to interpret, to make sense of|to perform (music)#interpret code
+schülerin:0#female student, schoolgirl|female disciple#
+blond:0#blond, fair-haired|light-colored (beer)#stupid or naive stereotype
+abschneiden:0#to cut off, to trim|+to block, to cut off access|+to isolate|*to do (well or poorly)#
+mischen:0#to mix, to blend|to shuffle (cards)|+(sich) to mingle|*(sich) to interfere#
+unglücklich:0#unhappy, miserable|unlucky, unfortunate#
+heimisch:0#local, native|+at home, familiar#
+ruhen:0#to rest, to sleep|to lie, to rest on|+to be on hold|to be buried#
+schwert:0#sword#chainsaw bar, whale fin, sailboat centerboard, fish bill
+welle:0#wave, ripple|+surge, wave (of events)#mechanical shaft
+wärme:0#warmth, heat|+affection, friendliness#
+erhebung:0#survey, data collection|rise, small hill|uprising, revolt|+collection (of taxes or fees)#
+verstecken:0#to hide, to conceal|(sich) to hide#
+verstecken:1#hide-and-seek|hiding#
+eintreffen:0#to arrive|to come true, to happen as predicted#
+maßgeblich:0#decisive, influential, significant|relevant, applicable#
+gedenken:0#to commemorate, to remember|to intend, to plan#
+bär:0#bear|big strong man#safe, constellation, heraldic bear, gay subculture term
+märchen:0#fairy tale|made-up story, lie#
+sächsisch:0#Saxon, from Saxony#ancient Saxons and their language
+erzeugen:0#to produce, to generate|to cause#
+vorwerfen:0#to accuse, to blame|to throw forward|to toss food to#
+ehrenamtlich:0#volunteer, unpaid|honorary#
+fortsetzung:0#continuation, resumption|sequel, next installment#
+indirekt:0#indirect|implied|secondhand#
+indirekt:1#indirectly|implicitly|secondhand#
+angeschlossen:0#connected, attached|affiliated|+locked to something#annexed territory
+opa:0#grandpa|old man#examination office abbreviation
+schmuck:1#jewelry|decoration, ornament#
+doktor:0#doctor, physician|doctorate, doctoral title#
+sparkasse:0#savings bank#
+aufruf:0#appeal, call to action|*view (online)|roll call#function call
+rasse:0#breed|race#class or flair
+erziehung:0#upbringing, parenting|training (a pet)#
+wende:0#turning point, turnaround|+fall of the East German regime|+turn (in swimming)#tacking
+wende:1#Wend, member of a West Slavic people#dated term for a Sorb
+aufgeregt:0#excited|+nervous, anxious|angry, worked up#
+zerstörung:0#destruction, ruin, demolition#overthrow
+beklagen:0#(sich) to complain|to lament, to mourn#pity
+unschuldig:0#innocent, blameless|+harmless#virginal
+maul:0#mouth (animal)|mouth, trap (rude)#jaw of a tool
+gattung:0#kind, type|+genre|genus#loose use for species
+substanz:0#substance, material|meaningful content, depth|reserves, assets#
+neigen:0#to tend to, to be prone to|to tilt, to lean, to lower#
+engen:0#to narrow, to restrict#
+horn:0#horn (animal)|horn (instrument)|*horn (warning signal)#cornet, headland, mountain peak, drinking horn
+anstrengend:0#tiring, demanding, strenuous#
+handwerk:0#trade, craft|manual work|handicraft#
+entgehen:0#+to escape, to avoid|to go unnoticed|+to be missed (opportunity)#
+verlängerung:0#extension, renewal|overtime (sports)|*extension cord#dilution
+faul:0#lazy|rotten, spoiled|+fishy, suspicious#
+befreien:0#to free, to release|(sich) to break free|*to exempt|+to rid of#
+flamme:0#flame|lover, romantic interest|+burner (stove)#
+einschalten:0#to turn on, to switch on|+to tune in|to call in, to involve|(sich) to intervene#insert a short announcement
+kommunal:0#local, municipal#
+primär:0#main, primary|original, direct#
+verfügen:0#to have, to have access to|to order, to decree#transfer funds, proceed somewhere
+entfallen:0#to be canceled, to be dropped|to slip someone's mind|+to account for, to be allocated to|to fall out of someone's hand#
+entfallen:1#canceled, omitted#
+abziehen:0#to subtract, to deduct|to withdraw, to leave|+to pull off, to peel off|*to rip someone off#flush a toilet
+reiter:0#rider, horseback rider|tab (screen or file)#cavalryman, balance weight
+mieter:0#tenant, renter#
+betreuung:0#care, supervision, support|caregiver#court-appointed guardianship
+nagel:0#fingernail, toenail|nail (metal fastener)#
+action:0#action, excitement|action (movie genre)#lawsuit
+chip:0#chip (electronic)|potato chip|token, poker chip#golf shot
+fahne:0#flag, banner|alcohol on someone's breath#ideal, military service
+quote:0#share, proportion, rate|quota|+TV ratings#inheritance share
+ökologisch:0#ecological, environmental|+eco-friendly#
+ökologisch:1#ecologically, environmentally|+in an eco-friendly way#
+schwören:0#to swear, to take an oath|to swear by, to trust#
+erreichbar:0#reachable, accessible|achievable, attainable|+available to talk#
+reduzieren:0#to reduce, to cut|(sich) to decrease, to weaken|+to cook down#simplify an equation, normalize
+beibringen:0#to teach|to break the news to|to inflict#supply evidence
+zurückführen:0#+to trace back to, to attribute to|to bring back, to return|to lead back#
+derzeitig:0#current, present#at the time
+faden:0#thread, yarn|*train of thought|stitch (in a wound)#fathom, heraldic stripe, vine tie
+radfahrer:0#cyclist, bike rider#person who flatters superiors and bullies subordinates
+sinnlos:0#pointless, meaningless, senseless#excessive
+psychologisch:0#psychological, mental#
+begreifen:0#to understand, to grasp|to see as, to consider#encompass, touch
+kombinieren:0#to combine, to mix and match|to deduce, to put two and two together#
+abschließen:0#to finish, to complete|to lock, to seal off|+to sign (a contract), to make a deal|*to move on from#
+affe:0#monkey, ape|*idiot, fool#drunkenness, young marmot, fur backpack
+messung:0#measurement, reading#
+aufkommen:0#to arise, to come up|to catch on, to come into use|+to pay for, to cover the cost of|+to land (after a jump)#
+aufkommen:1#+volume, amount|emergence, rise|revenue#
+spritzen:0#to spray, to squirt, to splash|to inject|to ejaculate#
+aktivieren:0#to activate, to enable|to stimulate, to mobilize#chemical activation, capitalize an asset
+fazit:0#conclusion, bottom line|summary#
+blüte:0#flower, blossom|bloom, flowering season|heyday, peak|+counterfeit bill#algal bloom, pustule

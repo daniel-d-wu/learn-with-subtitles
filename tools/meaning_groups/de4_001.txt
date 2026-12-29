@@ -1,0 +1,100 @@
+missbrauchen:0#to misuse, to exploit|to mistreat, to abuse|to sexually abuse#
+orden:0#medal, decoration|religious order|order of knights#
+engländer:0#Englishman, English person|+adjustable wrench#loose use for British or English-speaking person, Austrian dessert
+knopf:0#button|knob, stud#regional knot
+formulierung:0#wording, phrasing, formulation#drug formulation
+scherz:0#joke, prank#frolic, end of a loaf
+aufzeigen:0#to point out, to show, to demonstrate#regional raise a hand
+verliehen:0#awarded, granted|+lent out#distributed
+auszug:0#excerpt, extract|moving out, departure|+plant extract|*statement (bank account)#
+ergänzung:0#addition, supplement, complement#grammar complement, military recruitment
+ernähren:0#to feed, to nourish|(sich) to eat, to live on|to support, to provide for#
+taub:0#deaf|numb#empty nut
+aufregung:0#excitement|nervousness, agitation|+fuss, commotion#
+souverän:0#confident, in control|sovereign, independent#
+kapazität:0#capacity, maximum amount|ability, available time and energy|*leading expert#capacitance
+duell:0#duel, showdown|debate, verbal battle#
+sicherung:0#protection, safety measure|fuse, circuit breaker|+safety catch|*backup (data)#climbing belay
+akut:0#urgent, immediate|acute, sudden#
+aufrecht:0#upright, straight|+honest, honorable|resolute, unbowed|still standing#
+vorfeld:0#lead-up, time before an event|+area in front#airport apron, grammatical prefield
+zusammenfassung:0#summary, overview, recap#
+zunehmen:0#to increase, to grow|to gain weight|+to wax (moon)#
+moral:0#morality, values|moral (of a story)|morale#
+huhn:0#chicken, hen#other game birds
+salat:0#salad|lettuce, salad greens|+mess, mix-up#
+hindern:0#to prevent, to hinder, to hold back#
+beute:0#prey|loot, haul#beehive
+gestalt:0#shape, form, outline|figure, person|character (in a story)#
+rüber:0#over here, over there, across#
+schonmal:0#ever, before, already|sometimes, once in a while|used for emphasis#
+priorität:0#priority#
+vers:0#line (of poetry)|verse, short poem|+passage (in scripture)#
+ausschalten:0#to turn off, to disable|+to knock out, to neutralize|to kill#
+entführen:0#to kidnap, to abduct|to hijack|to transport (in imagination)#
+praktikum:0#internship, work placement|hands-on course#
+gesundheitlich:0#health-related#sanitary
+reizen:0#to provoke, to annoy, to tease|+to appeal to, to interest|to excite, to arouse|+to irritate (skin or eyes)#
+grausam:0#cruel, heartless|horrible, gruesome#
+tippen:0#to type|to tap|+to bet, to predict|*to guess#
+abschalten:0#to turn off, to shut down|to unwind, to relax|+to zone out#
+zwingend:0#mandatory, necessary|compelling, convincing#
+zwingend:1#necessarily, as a requirement#
+kassieren:0#to collect payment, to work the register|to earn, to cash in|to take (a hit or loss)|+to confiscate#put an end to
+asyl:0#asylum, refuge|+shelter (building)#
+italiener:0#Italian person|Italian restaurant|+Italian restaurant owner#chicken breed, car
+erscheinung:0#appearance, impression|phenomenon|apparition, vision#
+verkürzen:0#to shorten, to reduce|(sich) to get shorter#
+duo:0#duo, pair|duet#
+gleis:0#train track, track#
+passiv:0#passive, inactive|sexually receptive#accounting, grammatical voice
+passiv:2#passive voice#balance sheet liabilities
+einlassen:0#+(sich) to get involved with, to agree to|to let in|to let flow in, to run a bath|*to set into a surface#
+weltmeisterschaft:0#world championship, World Cup|+world title#
+grundgesetz:0#constitution, German Basic Law|fundamental law#
+duschen:0#to take a shower|to shower someone, to rinse off#rain heavily
+bewundern:0#to admire, to marvel at|(sich) to admire oneself#
+gedächtnis:0#memory, ability to remember|remembrance#church memorial service
+nachwuchs:0#offspring, children|+next generation, young talent#plant regrowth
+erfindung:0#invention|made-up story, fabrication#
+haken:0#hook|+catch, hidden problem|+check mark|hook punch#sharp turn in sports
+haken:1#to get stuck, to catch|to hook, to fasten|*to go wrong, to hit a snag#hockey foul, plow
+auswärtig:0#from out of town, nonlocal|foreign#
+smart:0#clever, savvy|stylish, well-dressed|+smart (technology)#
+glocke:0#bell, notification bell|+bell-shaped cover#
+kennzeichen:0#license plate, plate number|identifying mark, distinctive feature#
+journal:0#magazine, journal|news program#ship's log, accounting ledger
+auseinandersetzen:0#(sich) to deal with, to examine|*(sich) to argue with|+to seat apart#formal explanation, disassemble
+simpel:0#simple, easy|plain, basic|+simple-minded#
+zeugnis:0#report card, certificate|*job reference|testimony|+evidence, proof#religious conversion account
+nachbarschaft:0#neighborhood, neighbors|proximity#relations between neighbors, semantic similarity
+liebevoll:0#loving, affectionate|+carefully made#
+amtlich:0#official, confirmed|impressive, substantial#
+heide:0#heath, heathland|+heather#regional pine forest
+leihen:0#to lend|(sich) to borrow#grant
+intellektuell:0#intellectual, academic|highbrow#
+austragen:0#to deliver (mail or papers)|to hold (a competition), to fight out (a dispute)|+to carry a baby to term|to remove from a list#
+herausragend:0#outstanding, exceptional|sticking out#
+kasten:0#box, case|crate|+text box#regional cupboard, TV set
+anordnung:0#arrangement, layout|order, directive#
+nebel:0#fog, mist, haze#nebula
+herd:0#stove, cooktop|+source (of trouble or disease)#hearth
+begleitung:0#+companion, escort|accompaniment, support|+musical backing#community inclusion work
+toleranz:0#tolerance, acceptance|margin of error|tolerance (to a drug)#
+nervös:0#nervous, anxious, jumpy#caused by nerves
+biene:0#bee#dated slang for a young woman
+naiv:0#naive, too trusting|inexperienced#natural, unaffected
+meile:0#mile|+stretch of street#nautical mile, historical units
+wurst:0#sausage|+cold cuts#sausage-shaped object, penis
+einschließen:0#to lock in, to lock up|to include|+to surround#
+aufm:0#on the, at the|on a, at a#
+anregung:0#suggestion, idea|stimulus, inspiration#electron excitation
+standpunkt:0#point of view, stance|+physical position#
+rate:0#installment, payment|rate, percentage#
+untereinander:0#among themselves, with each other|one below another#
+vergleichsweise:0#relatively, comparatively#
+zocken:0#to play video games|to gamble#stock speculation, haggle
+ausgestellt:0#issued|on display|+switched off|*flared (clothing)#
+reifen:0#tire|hoop#barrel band
+spalten:0#to split, to chop|+to divide (a group)|(sich) to split up#
+review:0#review, evaluation|+look back, recap|report#

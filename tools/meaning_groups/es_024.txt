@@ -1,0 +1,100 @@
+argumentar:0#to argue, to make a case|to dispute#
+dañar:0#to damage, to harm, to hurt|*(se) to break down#curse, corrupt
+detención:0#arrest, detention|stop, halt#
+reservado:0#reserved, quiet, discreet|private, confidential|reserved (booked)#horse kept for racing
+seminario:0#seminar|seminary#
+agujero:0#hole, opening|financial shortfall, debt#pincushion, needle maker
+reclamo:0#complaint, protest|advertisement, sales pitch|draw, attraction#decoy bird, birdcall, hunting whistle
+limitación:0#limitation, restriction#geographic district
+severo:0#strict, stern|severe, serious#austere
+reflexionar:0#to think over, to reflect on#
+boludo:0#stupid, dumb#wealthy, lazy
+boludo:1#dude, buddy|idiot, moron#
+preferencia:0#preference, liking|bias|+priority, right of way#
+revés:0#back, reverse side|setback|+backhand#
+globo:0#balloon|globe, world|+sphere, ball#tennis lob
+crudo:0#raw, undercooked|crude, unprocessed|+harsh, brutal|+bitterly cold#
+crudo:1#crude oil#raw meat or fish dish, coarse cotton
+independientemente:0#regardless of|independently, separately#
+trayectoria:0#career, track record|path, course, trajectory#
+embarazo:0#pregnancy#obstacle, awkwardness, indigestion
+gota:0#drop, tiny amount|eye drops|gout#plant disease, architectural ornament
+retener:0#to keep, to hold back|+to detain|to withhold|to remember, to retain#
+atleta:0#athlete, physically fit person#
+originar:0#to cause, to start|(se) to originate, to arise#
+rutina:0#routine, habit|daily grind#rutin, programming routine
+lazo:0#*tie, bond|bow, ribbon|lasso#
+grueso:0#thick, wide|heavyset, fat|*coarse, rough#
+grueso:1#thickness, width|bulk, majority#large intestine, thick pen stroke
+castigar:0#to punish|to ground (a child)|+to take a toll on#correct a text
+dorado:1#*gold (color)|gold plating|dorado (fish)#El Dorado, golden furniture ornament
+rodar:0#to roll, to rotate|to film, to shoot|+to travel on wheels|+to tumble down#leave
+clasificar:0#to sort, to classify|to rank|to qualify (sports)|+to mark as confidential#
+reparar:0#to fix, to repair|to notice, to pay attention to|+to make amends for#stop
+atrapar:0#to catch, to capture|+to trap|*to captivate#
+ruina:0#ruin, downfall, financial collapse|ruins, wreckage#
+enojado:0#angry, mad, annoyed#
+bordo:0#side of a ship|+edge#sailing tack, ridge, pacing
+rabia:0#rage, anger|rabies#chickpea disease
+expediente:0#file, record, dossier|case, proceedings#
+hueco:0#hollow, empty|+deep and echoing#spongy, boastful, regional gay or clueless
+hueco:1#hole, gap, empty space|opening (in a schedule)#regional anti-gay slur
+eliminado:0#deleted, removed|+knocked out (of a competition)|+killed#
+detallado:0#detailed, thorough, intricate#decorated, meticulously cleaned, sold at retail
+excelencia:0#excellence|Excellency (title)#
+comprensión:0#understanding, comprehension|*sympathy, understanding for others#attributes of a concept
+cuadra:0#city block|stable#ward, dormitory, group of horses, messy room
+redactar:0#to write, to draft#
+encanto:0#charm, appeal|spell, enchantment|*sweetheart (a delightful person)#apparition
+foco:0#focus, center of attention|spotlight, floodlight|light bulb|*source (of an outbreak)#geometric focus
+foco:1#flashy, flamboyant (Ecuador)#Bolivian short haircut
+comprometido:0#committed, dedicated|engaged to be married|+implicated|*awkward, delicate#
+flaco:1#skinny guy|+weak spot#regional form of address, urination, young man
+fuga:0#escape, flight|leak#musical fugue
+himno:0#anthem|hymn#ancient praise poem
+antigüedad:0#antique|age|seniority, time in a job|ancient times#
+estima:0#respect, affection, esteem#dead reckoning
+forzar:0#to force, to compel|to force open|*to strain, to push too hard|to rape#storm a stronghold
+cuchillo:0#knife, blade#fabric insert, jurisdiction
+vago:0#lazy|vague, unclear#wandering
+vago:1#+slacker, lazy person|drifter, bum#vagus nerve, vacant land
+millonario:0#very rich|worth millions#River Plate supporter
+estallar:0#to explode, to burst|to break out, to erupt|+to burst out (with emotion)|to crack (a whip)#
+colocado:0#*placed, positioned|high, stoned|drunk|+employed#
+meme:0#meme#unit of cultural transmission
+esfera:0#sphere, ball|field, area, social circle|clock face#
+exigencia:0#demand, requirement#regional need or shortage
+monto:0#amount, sum, total#
+reseña:0#review|outline, brief account#identifying description, military inspection
+fragmento:0#piece, fragment|+excerpt, passage|*clip (video or audio)#ammunition clip
+tapa:0#lid, cap|+cover (book)|+tapa, small dish#shoe heel piece, Filipino cured meat
+señorita:0#Miss|young woman|+teacher (as addressed by children)#snob, historical household title
+estupidez:0#stupidity|stupid thing, foolish act|nonsense#
+cartera:0#wallet|purse, handbag|portfolio, cabinet post|*female mail carrier#folder, briefcase
+cementerio:0#cemetery, graveyard|junkyard#deserted place
+bando:0#side, faction, camp|+public proclamation#flock, drug house
+marino:0#marine, nautical|*navy blue (azul marino)#
+conveniente:0#suitable, advisable|convenient, handy#
+calificación:0#grade, score, rating|qualification#
+brutal:0#brutal, violent|+intense, enormous|awesome, amazing#
+presunto:0#alleged, presumed#
+duelo:0#grief, mourning|duel, showdown#
+pega:0#+drawback, snag, objection#regional job, magpie, gluing, pitch coating, prank
+comportar:0#+(se) to behave|to involve, to entail#tolerate, carry jointly
+traición:0#betrayal, treachery|treason#
+proyección:0#projection, screening|*forecast, estimate|+reach, impact|planning#slide, geometric projection
+fibra:0#fiber, strand|dietary fiber|*fiber-optic internet#fine root, strength
+ritual:1#ritual, ceremony#book of rites
+resuelto:0#determined, decisive|solved, settled#prompt
+bruto:0#stupid, ignorant|rough, clumsy|gross (before deductions)|+raw, unrefined#
+bruto:1#idiot, fool|brute, bully#animal, crude oil
+prestación:0#benefit, perk|service, provision|performance|*feature (of a product)#
+rasgo:0#trait, characteristic|+facial feature|stroke (in writing)|gesture, act#
+gravedad:0#seriousness, severity|gravity (force)#
+uso:0#use, usage|+purpose, function|custom, habit|wear and tear#legal right of use
+utilización:0#use#
+adaptación:0#adaptation, adjustment|*adaptation (book to film)#evolutionary trait
+flota:0#fleet#regional crowd
+formular:1#to formulate, to put into words|to ask (a question)|to make (a request)#prescribe medicine
+sombrero:0#hat#butterfly pea, noble privilege, pulpit canopy
+gestionar:0#to manage, to run|+to arrange, to handle paperwork|to negotiate#prosecute

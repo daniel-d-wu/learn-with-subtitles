@@ -1,0 +1,100 @@
+molestia:0#nuisance, inconvenience, trouble|discomfort, pain|+effort#fatigue
+barro:0#mud|clay|pimple#animal skin rash
+egipcio:1#Egyptian person|Egyptian language#
+ducha:0#shower#rain shower
+prenda:0#garment, item of clothing|collateral, pledge#household furnishings
+ligar:0#to flirt, to pick someone up|to link, to connect|to tie|+to blend#bind to an obligation
+goma:0#+rubber|+eraser|hair tie, elastic band|+glue, gum#rubber tree, teether, home plate
+arresto:0#arrest, detention|courage, guts#
+acoso:0#harassment, bullying, stalking#chasing cattle on horseback
+descenso:0#descent, drop|decline, decrease|+relegation (sports)#downhill skiing
+ente:0#entity, being|+agency, organization#eccentric person
+bailarín:1#dancer#white-tailed kite
+adjunto:0#attached, enclosed|assistant, deputy#
+ligeramente:0#slightly, a little|lightly#without serious thought
+mediodía:0#noon, midday#regional lunchtime, meridian, south
+descendiente:0#descendant, offspring#downhill slope
+morder:0#to bite, to gnaw|to grip#wear away gradually
+azar:0#chance, luck#misfortune, obstacle
+mafia:0#mafia, organized crime group#scam, card game
+estupendo:0#great, fantastic, wonderful#
+ampliación:0#expansion, extension, increase|enlargement (photo)#
+capilla:0#chapel#hood, clergy, church musicians
+esforzar:0#+(se) to make an effort, to try hard|to strain#encourage
+encajar:0#to fit, to fit in|to insert, to slot in|*to take (a blow or criticism)|*to concede (a goal)#
+guardián:0#guardian, guard, warden#Franciscan superior, boat cable
+contesta:0#answer, reply (Latin America and Canary Islands)#regional contest
+vocal:2#vocal, related to the voice#
+gallina:0#hen|coward, chicken#soccer fan nicknames
+finca:0#farm, country estate|property, plot of land#prison
+micro:0#+microphone|bus, minibus|*microwave#short radio segment, microprocessor
+tirado:0#lying down, lying around|*abandoned, stranded|very easy|dirt cheap#
+tirado:1#bum, drifter|lost cause#wire drawing, printing, print run
+narrativa:0#narrative, storyline|storytelling|+fiction (literature)#narratology
+diana:0#target, dartboard|bull's-eye#military wake-up call, festival music
+agudo:0#sharp, pointed|keen, witty|acute, severe (pain)|*high-pitched#
+bota:0#boot#wineskin
+galleta:0#cookie, cracker#regional slap, crusty roll, liquor jug, mate cup
+empeorar:0#to get worse, to deteriorate|to make worse#
+nene:0#baby, little kid|babe, sweetie#mischievous person
+salamanca:0#witches' cave (South American folklore)#magical lizard, sleight of hand
+temblar:0#to tremble, to shake, to shiver|+to be terrified#
+transacción:0#transaction, deal|settlement#
+cobra:0#cobra|dodging a kiss#ox strap, retrieving game, team of mares
+conejo:0#rabbit#regional detective, flexed biceps, evading a debt
+migrante:0#migrant, migrating#
+recinto:0#enclosure, compound|site, venue, grounds|pen (for animals)#perimeter wall
+oportuno:0#timely, well-timed|suitable, appropriate#
+suspendido:0#suspended, on hold|+hanging|failed (exam)#
+condado:0#county#earldom, rank of count
+matemática:0#math, mathematics|+female mathematician#
+materno:0#maternal, mother's|*native (language)#
+mamar:0#to nurse, to suck|+to absorb from childhood|to suck off#eat greedily, exaggerate
+comisario:0#police inspector|commissioner|*exhibition curator|motor racing steward#
+porción:0#portion, part, share|+serving (food)#
+obedecer:0#to obey, to follow|to be due to, to result from#respond to an external force
+camioneta:0#pickup truck|+van|+SUV#regional station wagon, bus
+celda:0#prison cell|+monk's room|*spreadsheet cell|+honeycomb cell#
+terrestre:0#of the Earth, earthly|+land-based, overland#
+mami:0#mommy, mom|+sweetheart, babe#regional attractive woman, brothel manager
+noruego:0#Norwegian#
+noruego:1#Norwegian person|Norwegian language#
+pino:0#pine tree, pine wood|handstand#Chilean meat filling, beef stew
+portero:0#goalkeeper|doorman, gatekeeper|bouncer|+building caretaker, janitor#door intercom
+chocar:0#to crash, to collide, to bump into|+to clash|to shock, to surprise|+to high-five#
+trágico:0#tragic, heartbreaking#relating to tragic drama
+afrontar:0#to face, to tackle, to deal with|to cover (a cost), to bear (a loss)#place opposite
+demostración:0#demonstration, display|proof|+show of emotion#
+fatal:0#terrible, awful|deadly, fatal|+inevitable#nonextendable deadline
+fusión:0#fusion, blend|melting|merger (companies)#
+furioso:0#furious, enraged|fierce, relentless#fit of madness
+determinación:0#determination, resolve|decision|identification, finding out#
+vicio:0#bad habit, vice|+addiction|flaw, defect#legal invalidity
+alba:0#dawn, daybreak#priest's robe, last night watch, sheet
+barba:0#beard|chin#plant filaments, rough edges
+piedad:0#mercy, pity, compassion|piety, devotion#
+implicado:0#involved, implicated#implied
+avanzada:0#advance post, outpost|+advance party|*cutting edge (de avanzada)#musical genre
+presentador:0#host, presenter, emcee#
+viuda:0#widow#dowager, flower, isolated line of text
+pesadilla:0#nightmare|ordeal, constant problem|+annoying person#breathing difficulty during sleep
+amoroso:0#loving, affectionate, tender|romantic#workable material, mild weather
+procurar:0#to try, to make an effort|to make sure|to obtain, to get|+to look after#act as a legal representative
+calmar:0#to calm, to soothe|to relieve, to ease|to defuse|*(se) to calm down#
+alcaldía:0#mayor's office, city hall|city government|+position of mayor|+municipal district#
+localización:0#location, position|finding, tracking down#software localization
+romance:1#romance, love affair|romance (genre)|+ballad#historical term for Spanish
+coincidencia:0#coincidence|agreement, match#
+freno:0#brake|restraint, limit#horse's bit
+patada:0#kick|+recoil (gun)#regional electric shock, drug dose, quick visit
+paloma:0#dove, pigeon|peace advocate#
+paloma:1#difficult, complicated (El Salvador)|skillful, clever (El Salvador)#
+farmacia:0#pharmacy, drugstore|pharmacy (field of study)#
+compensar:0#to make up for, to offset|to compensate, to pay|+to be worth it#
+lata:0#can, tin|sheet metal|*nuisance, pain in the neck#roofing strip, old car
+empate:0#tie, draw|standoff#
+hidalgo:0#noble, honorable|of noble birth#
+hidalgo:1#minor nobleman#chugging a drink, final year in office
+decisivo:0#decisive, crucial, defining#
+serpiente:0#snake, serpent|snake (treacherous person)#
+expulsado:0#expelled, kicked out|sent off (sports)|+ejected, forced out#

@@ -1,0 +1,100 @@
+muschi:0#pussy (genitals)#dated pet name for a cat
+süße:0#+sweetie, sweetheart|sweetness|sweetener#insincere sweetness
+vortragen:0#to present, to give a talk|to recite, to perform|+to bring up (a request)#carry forward a balance, carry to the front
+garage:0#garage, parking garage#regional repair shop, dealership
+frech:0#rude, disrespectful|sassy, mischievous|+bold, playful#
+statement:0#statement, declaration#programming command
+anstellen:0#+to get up to, to cause (trouble)|(sich) to line up|to hire, to employ|to turn on#lean against, make a fuss
+fieber:0#fever|excitement, craze#vigor, confidence
+erfinden:0#to invent|to make up, to fabricate#discover
+erstatten:0#to refund, to reimburse|+to file (a complaint), to make a report#formally grant
+antrieb:0#drive, motivation|drive system, propulsion#
+trikot:0#jersey, team uniform#
+filter:0#filter|photo filter|+search filter#signal filter
+kamerad:0#comrade, fellow soldier|buddy, companion|guy#
+rhythmus:0#rhythm, beat|pattern, cycle#
+farbig:0#colorful, in color#dated racial description, chromatic, engaging
+ausfall:0#breakdown, outage|*cancellation|*absence (of a player or worker)|loss, shortfall#military charge, default, verbal attack
+herkommen:0#to come here, to come over|to come from, to originate#
+verschlossen:0#locked, sealed|reserved, withdrawn#
+protestieren:0#to object, to protest|to demonstrate#
+verfallen:0#to expire, to lapse, to be forfeited|+to fall apart, to decay|+to fall under someone's spell, to get hooked on|*to fall into (a state)#
+verfallen:1#run-down, dilapidated|expired, lapsed|*hooked on, devoted to#
+dreier:0#threesome|+win worth three points|*three-pointer (basketball)#regional three, lottery match, skating turn
+jungfrau:0#virgin|Virgo#
+landesregierung:0#state government#Swiss federal government
+abzug:0#+withdrawal (of troops)|+deduction|trigger (gun)|range hood, exhaust vent#photographic print, proof
+abhängigkeit:0#dependence, reliance|addiction#grammatical dependency
+überfahren:0#to run over|to run a red light, to go past a stop sign|*to catch off guard, to steamroll#cross by boat
+vorgeschrieben:0#required, mandatory, prescribed#handwriting model
+fakultät:0#university department, school#factorial
+achse:0#axis|axle#plant stem
+losgehen:0#to start, to begin|to set off, to leave|to go off (alarm or gun)|+to go after, to attack#
+frischen:0#to give birth (wild boar)|to refine iron into steel#
+digitalisierung:0#digitization, conversion to digital form|shift to digital technology#
+ey:0#hey!|come on!|adds emphasis at the end#
+kürze:0#short time, soon (in Kürze)|brevity, conciseness|shortness (length)#
+nachfragen:0#to ask, to inquire, to follow up|to request (a product)#
+anspruchsvoll:0#challenging, demanding|hard to please, picky|sophisticated#
+zeitgenössisch:0#contemporary, modern|from the same time#
+erlassen:0#to issue, to enact|to waive, to forgive (a debt or penalty)#
+überfordern:0#to overwhelm, to ask too much of#overcharge
+süddeutsch:0#southern German#southern German dialect area
+checken:0#to check, to inspect|to get it, to understand#obtain, manage to do
+kommandant:0#commander, commanding officer#
+dreh:0#film shoot, filming|knack, trick|turn, twist#river bend, deceptive scheme
+auflösen:0#to break up, to disband|+to terminate, to cancel|to dissolve|to solve, to reveal the answer#
+auflösen:1#dissolving, breaking up|solving (a puzzle)#
+biegen:0#to bend, to curve|(sich) to bend, to flex|to turn, to round a corner#
+sanierung:0#renovation, redevelopment|+financial restructuring|cleanup, restoration#medical rehabilitation
+betrachtung:0#examination, viewing|reflection, consideration#
+genosse:0#comrade (politics)|companion, partner#East German official address
+grieche:0#Greek person|Greek restaurant#
+migration:0#migration (people or animals)#data transfer, geological and cellular movement
+knast:0#jail, prison|+prison sentence#regional hunger, tree knot or stump
+anrichten:0#to cause (damage), to wreak (havoc)|to prepare, to serve up (food)#
+vorsprung:0#+lead, head start, advantage|ledge, protrusion#military salient
+verwirklichen:0#to make a reality, to achieve|(sich) to come true|+(sich) to fulfill one's potential#
+busch:0#bush, shrub|brush, thicket|middle of nowhere|+tuft, clump#savanna
+austauschen:0#to exchange, to swap|to replace|+(sich) to share ideas, to talk things over#
+unruhe:0#unease, restlessness|commotion, disturbance|civil unrest, riots#watch balance wheel
+wohnhaus:0#residential building, house#
+operativ:0#operational, day-to-day|+surgical#military operations
+liebhaber:0#lover, sexual partner|enthusiast, fan#theatrical suitor role
+saft:0#juice|sap|+power, electricity|bodily fluid#
+schlucken:0#to swallow, to gulp|+to put up with, to accept|+to use up, to guzzle|to take over (a company)#accommodate
+mühle:0#mill, grinder|+windmill|nine men's morris (game)#
+einigermaßen:0#somewhat, fairly, reasonably#
+informatik:0#computer science, information technology#dated information science
+pension:0#guesthouse, boarding house|pension, retirement pay|retirement#temporary animal or plant lodging
+rucksack:0#backpack#
+auflegen:0#to hang up (phone)|to lay on, to put on|+to play records, to DJ|to publish, to issue#
+durchgehend:0#continuous, uninterrupted|*direct (train or bus)#
+bekennen:0#to admit, to confess|to declare, to profess|(sich) to commit to, to openly support|(sich) to claim responsibility for#
+einschätzen:0#to assess, to judge|to estimate#
+wanderung:0#hike, long walk|migration#
+stillen:0#to breastfeed, to nurse|to satisfy, to quench|to ease (pain)|+to stop (bleeding)#
+mönch:0#monk#blackcap bird, roof tile, water control device
+krimi:0#crime story, crime show, mystery|nail-biter#
+aktivist:0#activist#East German labor award
+korn:0#grain, kernel|grain (crop)|+speck, tiny amount#regional rye
+mahlzeit:0#meal#dated mealtime
+mahlzeit:1#enjoy your meal!|hi! (around lunchtime)#
+freigeben:0#to release, to make public|+to approve, to open for use|to set free|to give time off#
+instanz:0#authority, agency|level of court#software instance
+spaziergang:0#walk, stroll|walk in the park, easy task#
+aufregen:0#to upset, to annoy|(sich) to get worked up, to get upset|to excite#
+rohstoff:0#raw material, natural resource|commodity#
+überfall:0#robbery, holdup|surprise attack, raid#fallen fruit on neighboring land, weir gauge
+vollziehen:0#to carry out, to implement|(sich) to happen, to unfold|to consummate (a marriage)#
+vereinzelt:0#isolated, scattered|occasional, rare#
+empfindlich:0#sensitive, tender|+touchy, easily offended|severe, hefty#
+nervig:0#annoying, irritating#sinewy, veined leaves, high-strung
+unterstellt:0#+under someone's authority, subordinate|assumed|insinuated, alleged#placed underneath
+hervorgehen:0#to result from, to arise from|to follow, to be clear from|*to emerge (as the winner)#
+prinzipiell:0#fundamental, basic|principled#
+hexe:0#witch, sorceress|hag, nasty woman#seductress
+ampel:0#traffic light|+traffic light coalition (German politics)|hanging planter#hanging lamp
+befriedigen:0#to satisfy, to meet (a need)|to please, to gratify|(sich) to masturbate#
+schonen:0#to spare, to protect|(sich) to rest, to take it easy|+to conserve, to save#stay away from
+ausbrechen:0#to break out, to escape|+to erupt, to break out (war or fire)|to burst into (tears or laughter)#vomit

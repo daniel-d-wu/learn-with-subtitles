@@ -1,0 +1,100 @@
+nachvollziehbar:0#understandable, easy to follow|traceable#
+nüchtern:0#sober|matter-of-fact, objective|on an empty stomach#unseasoned
+zusammensetzung:0#composition, makeup|+assembly, putting together#compound word, word formation
+ansiedeln:0#(sich) to settle, to set up shop|to settle people, to establish a business|+to place, to set (a story in a time period)#
+feuern:0#to fire (someone)|to shoot, to fire a weapon|+to hurl, to throw|to stoke a fire#
+überarbeitet:0#revised, edited|overworked#
+samen:0#seed|semen, sperm#biblical descendants
+thüringer:0#person from Thuringia#ancient Germanic tribe
+vereinfachen:0#to simplify, to make easier|(sich) to become simpler#
+doku:0#documentary|documentation#
+abstieg:0#descent, climb down|+decline, loss of status|relegation (sports)#dismounting
+kicker:0#soccer player|+foosball table, foosball|kicker (football)#
+vertretung:0#representation|+substitute, stand-in|filling in for someone|agency, representative office#
+schädel:0#skull|head|headache (after drinking)#intellect
+tierisch:0#animal, animal-based|brutal, savage|*intense, tremendous#extremely
+vertragen:0#to tolerate, to handle|(sich) to get along, to be compatible|+(sich) to make up|to be able to use (a break or help)#
+einholen:0#to catch up with|*to obtain (permission or advice)|to make up (lost time)|to pull in, to reel in#regional shopping
+zwischendurch:0#in between, meanwhile|now and then#
+transfer:0#player transfer|transportation (airport to hotel)|money transfer|transfer of knowledge or information#
+scheidung:0#divorce|separation#settling a dispute, separating substances
+aufgreifen:0#to take up, to revisit (a topic)|to pick up, to apprehend#lift off the ground
+konsum:0#consumption, use, intake#
+schleppen:0#to drag, to tow|to carry, to lug|+(sich) to drag oneself along#
+takt:0#beat, rhythm|measure (music)|tact, sensitivity|+interval (between buses or trains)#
+bulle:0#*cop (derogatory)|bull|big burly man#papal bull, medieval seal
+verpflichten:0#to require, to oblige|+(sich) to commit, to pledge|*to sign, to hire (a player or artist)|+(sich) to enlist#swear someone in
+heizung:0#heating, heating system|heater, radiator#
+abgebildet:0#shown, pictured, depicted#mathematical mapping
+passage:0#passage, excerpt|stretch of a journey|+covered shopping arcade|*passageway#dressage gait, astronomical transit
+thread:0#discussion thread, message chain#software thread
+angucken:0#to look at, to watch|to examine, to check out#
+gebirge:0#mountains, mountain range#
+verschärfen:0#to tighten, to make stricter|to worsen, to aggravate|+(sich) to get worse, to intensify#
+offenbaren:0#to reveal, to disclose|(sich) to become clear|+(sich) to confide in someone#divine revelation
+pille:0#pill, tablet|+birth control pill#ball in sports
+stau:0#+traffic jam|buildup, blockage#weir, high water level
+rap:0#rap music|rap song, rap verse#
+anstalt:0#institution, public agency|psychiatric hospital|preparations, first steps (Anstalten)#
+enttäuschung:0#disappointment, letdown, disillusionment#literary anticlimax
+kardinal:0#cardinal (Catholic Church)|cardinal (bird)#butterfly
+erden:0#to bring someone back down to earth|to ground (electrical equipment)#
+wäsche:0#laundry, clothes|washing|underwear#money laundering
+marschieren:0#to march|to walk briskly#
+reflektieren:0#to reflect (light or sound)|to think about, to reflect on#aspire to
+zirkus:0#circus|fuss, commotion#ancient arena
+blase:0#bubble|+bladder|blister|bubble (social or financial)#
+durchbruch:0#breakthrough, major success|opening, hole|+breach (in a defense)#decorative cutout
+zimmermann:0#carpenter#Swiss term for a harvestman
+fachlich:0#technical, specialized, professional#
+läufer:0#runner|long narrow rug|bishop (chess)#messenger on foot
+zusagen:0#to accept (an invitation)|to promise, to agree to|to appeal to, to please#
+schwachsinn:0#nonsense, stupidity#dated term for intellectual disability
+ortschaft:0#village, small town, settlement#municipal subdivision
+bereitschaft:0#willingness|readiness|standby, on-call duty|+emergency response team#
+anführer:0#leader, chief, commander|+front-runner#instructor
+entfalten:0#to unfold, to spread out|(sich) to develop, to blossom|*to produce (an effect)#
+frequenz:0#frequency, rate|radio frequency#
+inszenieren:0#to stage, to direct|to orchestrate, to fake|*(sich) to put on an act#
+offensive:0#attack, offensive|+campaign, push#
+anzünden:0#to light, to strike (a match)|to set on fire#
+verabschieden:0#(sich) to say goodbye, to take leave|to see someone off|+to pass (a law), to adopt|(sich) to withdraw, to leave#formal retirement ceremony
+display:0#screen, display|display stand, showcase#
+lesung:0#public reading|reading (of a bill)|reading (in a religious service)#textual interpretation
+nachgehen:0#to investigate, to follow up on|+to pursue (a job or hobby)|to follow someone|to run slow (clock)#
+schmelzen:0#to melt|to shrink, to dwindle|+to soften emotionally#
+zurücktreten:0#to resign, to step down|to step back|to withdraw from (a contract)#
+verzeichnis:0#list, index, directory|folder (computer)#
+vorhang:0#curtain, drapes#
+ausrichten:0#to align, to orient|+to host, to organize|+to pass on (a message)|to accomplish, to achieve#text justification
+symbolisch:0#symbolic, figurative|*token (amount)#
+symbolisch:1#symbolically, figuratively#
+rheinisch:0#of the Rhine, from the Rhineland#
+durcheinander:0#mess, chaos, confusion#regional stew
+kante:0#edge, rim, ledge#graph edge, fabric trim, regional coast
+fällig:0#due, payable|due to happen, expected|in for it (punishment)#
+schätzung:0#estimate, guess|appraisal, valuation#esteem
+drohne:0#drone (aircraft)|male bee#dated insult for a freeloader
+weiterentwicklung:0#further development, improvement|+improved version#
+anstrengung:0#effort, exertion|strain#
+zugrunde:0#underlying (zugrunde liegen)|to go under (zugrunde gehen)|to ruin (zugrunde richten)#
+fusion:0#merger|fusion, blending#grammatical fusion
+feindlich:0#hostile, unfriendly|belonging to the enemy#
+nest:0#nest|+cozy home|tiny village#military position
+komposition:0#musical composition, piece of music|arrangement, composition (art)|+composing#math, formation of compound words
+aufklären:0#to solve, to clear up|to inform, to explain|+to teach about sex|*to clear up (weather)#military scouting
+inszenierung:0#production, staging|show, posturing#
+handschrift:0#handwriting|*distinctive style, signature|manuscript#signed debt certificate
+schwanken:0#to fluctuate, to vary|to hesitate, to be torn|to sway, to rock|to stagger#
+angrenzend:0#adjacent, neighboring, bordering#
+ergehen:0#to go (for someone), to fare|to be issued (a ruling)|(sich) to go on at length#stroll
+kraut:0#herb#regional cabbage, botanical nonwoody plant
+räumlich:0#spatial, physical|three-dimensional#
+lahm:0#slow, sluggish|lame, unable to move|weak, unconvincing|+boring, dull#
+speichern:0#to save (data)|to store, to retain|to memorize, to remember#
+fleck:0#stain, mark, spot|place, location#tripe
+narr:0#fool|jester|carnival reveler|+fanatic, enthusiast#
+wertung:0#score, rating|evaluation, judgment|*standings (sports)#competition entry
+unentschieden:0#tied, even|undecided, unsettled#
+saufen:0#to drink heavily, to booze|to drink (animals)|*to guzzle (fuel)#
+feststellung:0#statement, observation|finding, discovery|determination, verification#

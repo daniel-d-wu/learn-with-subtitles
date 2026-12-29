@@ -1,0 +1,100 @@
+vermittlung:0#mediation|+arranging, placement|+teaching, passing on knowledge|switchboard#agency
+vertreiben:0#to drive away, to force out|to pass (time)|to sell, to distribute#
+befehlen:0#to order, to command|to be in command#entrust, wish
+belasten:0#to burden, to put a strain on|to incriminate|to charge, to debit (an account)#
+kreuzung:0#intersection, crossing|crossbreeding|crossbreed, hybrid#
+überfallen:0#to attack, to assault|+to rob, to hold up|to invade|+to catch off guard#topple over
+besserung:0#improvement|recovery (health)#
+minus:0#minus, less|negative, below zero|minus (grade)#negative electric charge
+minus:1#+deficit, loss|drawback, disadvantage|minus sign|negative amount#
+vorfahren:0#to pull up (in a car)|to drive ahead, to move forward#
+ladung:0#load, cargo, batch|electric charge|+explosive charge|*summons (court)#
+anbau:0#cultivation, growing crops|addition, extension (building)#
+verteidiger:0#defender (sports)|defense attorney|defender, supporter#
+zerbrechen:0#to break, to shatter, to snap|to fall apart, to break up|+to break down emotionally#
+übertreffen:0#to surpass, to exceed, to outdo#
+abfall:0#trash, waste, garbage|drop, decline|+steep slope#renouncing a faith or allegiance
+übersetzer:0#translator|interpreter#compiler
+player:0#media player|major player, key participant|*player (dating)#
+anleger:0#investor|dock, pier#printing press feeder
+übergehen:0#+to move on, to switch to|+to turn into, to blend into|to skip, to ignore|*to pass to (a new owner)#
+klopfen:0#to knock, to tap|to pound, to beat (heart)|*to pat (someone's back)#
+vorurteil:0#prejudice, bias|stereotype#
+stellvertreter:0#deputy, second-in-command|representative, proxy|stand-in, substitute#
+alltäglich:0#everyday, day-to-day|ordinary, commonplace#
+untergehen:0#to set (sun or moon)|+to sink, to drown|to perish, to collapse|+to get lost, to be drowned out#
+marsch:0#march (on foot)|march (music)#
+kolonie:0#colony, overseas territory|immigrant community|+colony (animals or bacteria)#workers' housing
+beheben:0#to fix, to resolve, to correct#Austrian cash withdrawal and pickup
+rundfunk:0#broadcasting|radio#
+notiz:0#note, memo|+brief news item|*notice (Notiz nehmen)#stock quotation
+gänzlich:0#completely, entirely, totally#
+kulisse:0#backdrop, setting|stage set, scenery|*crowd (at a game)#
+feature:0#feature, function|documentary, feature story|*guest appearance (music)#
+haustür:0#front door|doorstep#
+kommissar:0#police inspector, detective|commissioner#
+überschreiten:0#to exceed, to go over|to cross|+to violate, to overstep#
+gefecht:0#battle, skirmish, combat#fencing match
+quälen:0#to torment, to torture|to bother, to trouble|*(sich) to struggle, to suffer#
+football:0#American football|football (the ball)#family of football sports
+ausschnitt:0#clip, excerpt, clipping|neckline, cleavage|detail, section|+field of view#arm or leg opening
+köpfen:0#to head (a ball)|to behead|*to pop open (a bottle)#
+befreiung:0#liberation, release|exemption|*relief#
+überschritten:0#exceeded, surpassed|+crossed (boundary)#
+knüpfen:0#to tie, to knot|+to link, to attach|*to make (contacts), to form (ties)#
+blitz:0#lightning, lightning bolt|flash (light or camera)#football blitz
+eisern:0#unwavering, ironclad|made of iron#
+referent:0#+speaker, presenter|advisor, consultant|+specialist, department officer#reference provider, linguistic referent
+beteiligen:0#(sich) to participate, to take part|to involve, to include|*to give someone a share#
+klamotte:0#clothes, item of clothing|piece of junk|silly movie or play#rock, revived old work
+umwandeln:0#to convert, to transform|to commute (a sentence)#promote a pawn, walk around
+abwehr:0#defense, protection|+defensive lineup|+rejection, resistance#counterintelligence
+hä:0#huh?, what?|are you kidding?#
+ross:0#horse, steed#regional insult, burly person
+aufhängen:0#to hang up, to put up|to hang up (phone)|to hang (by the neck)|*(sich) to freeze (computer)#saddle with a task
+düster:0#dark, dim|gloomy, bleak|+ominous, sinister#
+einleitung:0#introduction, preamble|+start, initiation#water inlet, channeling energy
+verlegen:0#to misplace|to reschedule|+to relocate, to transfer|to lay, to install (pipes or flooring)#publish
+verlegen:1#embarrassed, self-conscious|short of, lacking#creased
+schleichen:0#to sneak, to creep|to crawl along (traffic)#
+spanier:0#Spaniard|Spanish restaurant#
+repräsentativ:0#representative, typical|impressive, prestigious#linguistic assertion
+zulassung:0#approval, authorization|admission|registration, certification#
+landrat:0#district administrator#Swiss cantonal parliament, district council
+aufteilen:0#to split up, to divide|+to share out, to distribute#
+stirn:0#forehead, brow|+front face (of a structure)#insect anatomy
+zettel:0#slip of paper|note, message#poster, weaving warp
+mäßig:0#moderate, modest|mediocre, so-so|+scant, insufficient#
+festlegen:0#to set, to decide, to determine|(sich) to commit, to make up one's mind|+to pin someone down#tie up money
+einräumen:0#to admit, to concede|to grant, to allow|to put away, to load (a dishwasher)#
+sturz:0#fall, tumble|+sharp drop|+overthrow, ouster#lintel
+kirchengemeinde:0#parish, congregation#
+bindung:0#bond, attachment|commitment, obligation|*binding (book or ski)#chemical bond
+session:0#session, meeting|+jam session#Swiss parliamentary term, carnival season
+rückstand:0#+gap, deficit (in a race or game)|backlog|overdue payments, arrears|residue#
+voraussetzen:0#to assume, to take for granted|to require#
+knoten:0#knot|lump, swelling|+knot (speed)|+node, junction#regional freeway interchange, leaf joint, orbital crossing
+handball:0#team handball|ball used in handball#
+mitspielen:0#+to join in, to play with others|to play along, to cooperate|to act in, to appear in|+to play a role, to be a factor#treat badly
+abdecken:0#to cover, to put a cover on|+to include, to cover (an area)|to cover costs, to meet a need|to uncover, to remove a covering#
+fotze:0#cunt (insult)|cunt (genitals)#regional mouth or slap
+siedlung:0#settlement, community|+housing development|settling in a new place#Namibian administrative unit
+reichtum:0#wealth, riches|abundance#
+puppe:0#doll|+puppet|pupa (insect)|babe (woman)#
+fraglich:0#doubtful, questionable|in question, concerned#
+organisch:0#organic, from living things|relating to an organ|+natural, harmonious#synthetic resin, organic chemistry
+verzicht:0#going without, giving up|waiver, surrender of a right|sacrifice#
+wehen:0#to blow (wind)|to flutter, to wave#
+pfeil:0#arrow (weapon)|arrow (symbol)|mouse pointer#
+japaner:0#Japanese person|Japanese car|*Japanese restaurant#
+niederschlag:0#precipitation, rain or snow|+knockdown|+expression, reflection (Niederschlag finden)#chemical precipitate, fallout, condensation
+beat:0#beat, rhythm#1960s beat music
+abbau:0#+reduction, cuts|dismantling, demolition|mining, extraction|breakdown, decomposition#analysis
+dringen:0#to insist, to press for|to penetrate, to get through|to seep through#
+knacken:0#to crack, to creak|to crack open, to break into|to solve, to figure out|*to break (a record), to pass (a milestone)#sleep, persuade to reveal
+tool:0#software tool|+method, technique#physical utensil
+erschüttern:0#to shake, to rock|to shock, to upset|*to undermine (confidence)#
+weisheit:0#wisdom, insight|wise saying#
+erdbeben:0#earthquake, tremor#shudder
+spital:0#hospital#dated nursing home, poorhouse
+abheben:0#to take off, to lift off|+to withdraw (money)|to answer (the phone)|*(sich) to stand out, to contrast#lift something off, cut a deck of cards

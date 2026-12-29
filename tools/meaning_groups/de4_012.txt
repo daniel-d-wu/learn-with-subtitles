@@ -1,0 +1,100 @@
+streich:0#prank, practical joke|feat, coup|blow, stroke#
+unterlegen:1#inferior, outmatched|defeated#
+niederlassung:0#branch, local office|settlement|+setting up a business or practice#residence permit
+lästig:0#annoying, bothersome, tiresome#
+pissen:0#to piss|to pour (rain)#
+schulzeit:0#school years, school days|school hours#
+hinreichend:0#sufficient, adequate, enough#logical implication
+absagen:0#to cancel, to call off|to decline, to turn down#
+prügeln:0#to beat up, to hit repeatedly|(sich) to fight, to get into a fistfight#
+trauma:0#emotional trauma|serious physical injury#
+belangen:0#to hold accountable, to prosecute#to concern, regional longing
+schulung:0#training, training course#
+allerlei:0#all kinds of, various#
+halbwegs:0#somewhat, reasonably, fairly|halfway (in distance)#
+heuer:0#this year#nowadays
+promotion:0#doctorate, earning a PhD|+advertising, promotion#Austrian graduation ceremony, advancement in school or at work
+vorführen:0#to show, to demonstrate|to perform, to screen (a movie)|to embarrass, to humiliate|+to bring before a judge#
+absprache:0#agreement, arrangement|collusion, secret deal|*consultation (in Absprache mit)#
+ehrung:0#honor, recognition, tribute#
+haftung:0#liability, legal responsibility|grip, adhesion#
+insider:0#insider|inside joke#
+kanone:0#cannon|gun|+ace, expert#
+dschungel:0#jungle, rainforest|tangle, confusing mess#
+apparat:0#device, machine|+telephone|+camera|bureaucracy, administrative system#editorial notes, organ system
+nordisch:0#Nordic|Norse#
+spitz:0#pointed, sharp, spiky|+cutting, sarcastic|+horny, turned on|+acute (angle)#gaunt
+lektüre:0#reading|reading material, book#
+betrüger:0#scammer, con artist, cheat|impostor, fraud#
+getreide:0#grain, cereal crops#
+maschinenbau:0#mechanical engineering|machinery manufacturing#
+zufügen:0#to inflict, to cause (harm)|to add#to enclose
+anderweitig:0#other, alternative|elsewhere, with someone else#
+ausgiebig:0#extensive, plentiful|thorough#
+hohl:0#hollow, empty|cupped, curved inward|meaningless, insincere|*stupid, clueless#
+zyklus:0#cycle|+series (of related works)#circuit in graph theory
+lobby:0#lobby, reception area|interest group, political lobby#
+entspringen:0#to originate, to come from, to spring from#to escape
+hocken:0#to squat, to crouch|to sit|+to sit around, to stay put#
+ragen:0#to stick out, to jut out|to tower, to rise above#
+korrupt:0#corrupt, open to bribes, dishonest#faulty
+mehl:0#flour, meal|powder, dust#
+anhängen:0#+to attach, to add on|*to pin something on someone|to support, to be devoted to|to weigh on, to cling to#to hang on physically
+spam:0#spam, junk messages#
+einsamkeit:0#loneliness|solitude, seclusion#
+stasi:0#+East German secret police|snooper (insult)#insult for someone who suppresses free speech
+männchen:0#male animal|little man, little figure|sitting up on hind legs#male plant
+stopfen:0#to stuff, to cram|to plug, to fill a hole|to darn, to mend|+to cause constipation#to cease fire
+zutrauen:0#to believe someone can do it, to have confidence in|to suspect someone could do something bad#
+absage:0#rejection, refusal|cancellation#closing remarks
+ebenda:0#right there, in the same place#ibid. in citations
+menschlichkeit:0#compassion, kindness|humanity, human nature#individual human weakness
+käfer:0#beetle|Volkswagen Beetle#dated term for a girl
+kurzzeitig:0#brief, temporary, short-term#
+anvertrauen:0#to entrust, to leave in someone's care|to confide (a secret)|*(sich) to open up to someone#
+balken:0#beam, support beam|bar, stripe|+balance beam#musical beam, corpus callosum
+arrangieren:0#to organize, to arrange|+to position, to lay out|(sich) to reach an agreement|+(sich) to come to terms with#arranging music
+endspiel:0#final, championship game|endgame (chess)#Beckett play title
+anbindung:0#connection, access, transportation link#tethering animals
+orthodox:0#Orthodox (religion)|traditional, strictly following doctrine#
+aufschreiben:0#to write down, to jot down|to prescribe (medicine)#to mark out
+abbauen:0#to take apart, to dismantle|+to reduce, to cut back|to mine, to extract|to break down (a substance)#decline in physical or mental ability
+abliefern:0#to deliver, to drop off, to hand in|to come through, to perform well#
+angeregt:0#lively, animated|+stimulated, encouraged#excited energy state
+spucken:0#to spit, to spit out|to throw up|+to spew out#
+kapsel:0#capsule, pill|pod, shell|+space capsule#pottery container, bacterial coating
+bedenklich:0#worrying, serious|questionable, dubious#
+zügig:0#quick, brisk, prompt#attractive in Swiss usage
+überwiegen:0#to outweigh|to predominate, to be more common#to weigh too much
+strafrechtlich:0#criminal, under criminal law#
+stellenwert:0#importance, priority, status#mathematical place value
+beweglich:0#movable, mobile|agile, limber|adaptable, flexible#
+angeln:0#to fish|to fish for, to reach for|+(sich) to land (a partner)#
+übereinstimmung:0#agreement, consensus|+match, correspondence#
+schrumpfen:0#to shrink, to get smaller, to decrease#to shrivel
+linse:0#lens|lentil#
+entschluss:0#decision, resolution|determination, resolve#
+häuslich:0#domestic, household, at home|home-loving#domesticated
+mittelstand:0#+small and medium-sized businesses|middle class|independent business owners#historical third estate
+ökonomie:0#economy|economics|+efficient use of resources#farm
+auslöser:0#trigger, cause|shutter button (camera)|+detonator#
+namhaft:0#well-known, respected|considerable, substantial#
+anschaffen:0#to buy, to acquire|to work as a prostitute#regional to give orders
+ihrerseits:0#on her part, as for her|on their part, as for them#
+inwiefern:0#how, in what way, to what extent|whether#
+holländisch:0#Dutch, from Holland#
+flanke:0#side, flank|cross (in soccer)|+mountainside#
+landeshauptstadt:0#state capital|national capital#
+zugreifen:0#to grab, to seize|to help oneself, to take advantage of an offer|to access (data)|*to make an arrest#to put in physical effort
+fatal:0#disastrous, devastating, fatal#awkward, embarrassing
+sattel:0#saddle|+bike seat, motorcycle seat|+low point on a ridge#nut of a stringed instrument
+fokussieren:0#to focus on, to concentrate on|to bring into focus (a lens or image)#
+raub:0#robbery, heist|+loot, stolen goods#deprivation
+optik:0#look, appearance, style|optics (science of light)|+lens system|perspective, point of view#
+pulver:0#powder|+gunpowder|money, cash#
+meisterwerk:0#masterpiece, outstanding achievement#craft qualification piece
+vorsatz:0#resolution, goal|deliberate intent#front attachment, previous sentence
+fundieren:0#+to back up, to substantiate, to base on#to fund
+keramik:0#ceramic material|pottery, ceramic objects|pottery making#
+gefesselt:0#tied up, shackled|captivated, fascinated#
+durchhalten:0#to hang in there, to keep going|to last, to hold out#

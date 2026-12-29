@@ -170,7 +170,7 @@
     const sample = (lang === 'es' ? [['el', 'm'], ['la', 'f']] : [['der', 'm'], ['die', 'f'], ['das', 'n']]).map(([w, x]) => `<i class="lomb-c-${x}">${w}</i>`).join(' ');
     const name = { level: `<i class="mk-lv">${esc(t('show.level'))}</i>`, gender: sample };
     const at = document.activeElement && document.activeElement.dataset.show;
-    $('show').innerHTML = SHOWS.map(id => `<button type="button" class="btn" data-show="${id}" aria-pressed="${isOn(id) && !(id === 'level' && noLevel)}"${id === 'level' && noLevel ? ` disabled title="${esc(t('pop.huntNoLevel'))}"` : ''}>${name[id]}</button>`).join('');
+    $('show').innerHTML = SHOWS.map(id => `<button type="button" class="btn" data-show="${id}" aria-pressed="${isOn(id) && !(id === 'level' && noLevel)}"${id === 'level' && noLevel ? ` disabled title="${esc(t('hunt.noLevel'))}"` : ''}>${name[id]}</button>`).join('');
     if (at) { const b = $('show').querySelector(`[data-show="${at}"]`); if (b) b.focus({ preventScroll: true }); }       // drawn anew: keep the keyboard focus
   }
   $('show').onclick = e => {
@@ -192,7 +192,7 @@
   }
   let subLevels = true;                // false: the extension is older than v0.59.0 and knows only whole levels
   const listed = (list) => { const names = list.map(LombMyLevel.stepName); return typeof Intl.ListFormat === 'function' ? new Intl.ListFormat(LombI18n.lang, { type: 'conjunction' }).format(names) : names.join(', '); };
-  const levelDoes = step => t('d.levelDoes', { from: listed(LombSuggest.groupsFor(step)), marks: listed(LombLevels.huntGroups(step)) });
+  const levelDoes = step => t('d.levelDoes', { from: listed(LombSuggest.groupsFor(step)) });
   function pickLevel(level) {
     if (hasExtension) tell({ __lomb: 'setLevel', lang: V.lang, level: subLevels || level === 'estimate' ? level : LombMyLevel.levelOf(level) });
     setMyLevel(LombMyLevel.withChoice(myLevel, V.lang, level));
@@ -686,7 +686,7 @@
     for (const l of lines) marksAsked.add(lineKey(V.lang, l));
     tell({ __lomb: 'marks', lang: V.lang, lines: lines.map(l => ({ t: l, c: goesOn(l) })) });
   }
-  // At the user's level, as in Hunt mode: not the words answered "I know it". Suggested words are all near it, so nothing there.
+  // At the user's level (Settings; the levels picked for Hunt mode change nothing here): not the words answered "I know it". Suggested words are all near it, so nothing there.
   let steps = null;
   const atLevel = l => !!l && !!steps && steps.has(l.group) && !Object.hasOwn(answers().known, LombSuggest.wordKey(V.lang, l.base));
   function readSteps() {

@@ -39,11 +39,15 @@ export default async function patternFilter(
   await until(d, "!document.getElementById('app').hidden");
   const pick = (page, id, value) => page.ev(`{const x=document.getElementById('${id}');x.value='${value}';x.dispatchEvent(new Event('change',{bubbles:true}))}`);
   const is = async (what, js, want) => check(`${what}: "${want}", but: "${await d.ev(js)}"`, await until(d, `(${js})===${JSON.stringify(want)}`));
+  const SECTIONS = "[...document.querySelectorAll('#filterMenu .f-section')].map(s=>s.querySelector('h3').textContent+' '+s.querySelectorAll('label').length).join(' | ')";
+  const shot = async (name) => { const dir = Deno.env.get("LOMB_SHOTS"); if (dir) await Deno.writeFile(`${dir}/${name}.png`, Uint8Array.fromBase64((await c.send("Page.captureScreenshot", {}, d.sessionId)).result.data)); };
   const ROWS = "[...document.querySelectorAll('#tbl tbody tr:not(.fam)')].map(r=>r.matches('.part')?r.textContent.trim()+':':r.querySelector('td.n')?r.querySelector('td.w').firstChild.textContent+' '+(r.querySelector('td.n').textContent.trim()||'-'):r.textContent.trim()).join(' | ')";
   await pick(d, "lang", "de");
   const all = await d.ev("document.querySelectorAll('#tbl tbody tr').length");
   await tick(d, "grammar");
-  await is("the choices", fieldValues, "Reflexive verbs|Split verbs|Verbs with a preposition|Accusative after a preposition|Dative after a preposition");
+  await is("the choices", fieldValues, "Accusative after a preposition|Dative after a preposition|Reflexive verbs|Split verbs|Verbs with a preposition");
+  await is("in two sections", SECTIONS, "Noun 2 | Verb 3");
+  await shot("grammar");
 
   await tick(d, "grammar", "r");
   await is("reflexive verbs, heard on two days", ROWS, "Saved: | sich umziehen 2 | sich freuen -");
@@ -71,6 +75,7 @@ export default async function patternFilter(
   await pick(d, "lang", "es");
   await tick(d, "grammar");
   await is("Spanish: two patterns", fieldValues, "Reflexive verbs|Verbs with a preposition");
+  await is("Spanish: one section", SECTIONS, "Verb 2");
   await tick(d, "grammar", "p");
   await is("verbs with their preposition", ROWS, "Heard, not saved: | acordarse de 1 | soñar con 1");
   await tick(d, "grammar", "r");
@@ -98,10 +103,11 @@ export default async function patternFilter(
   await is("nothing found", ROWS, "No words match.");
   await d.ev("{const q=document.getElementById('q');q.value='';q.dispatchEvent(new Event('input',{bubbles:true}))}");
 
-  for (const [lang, text] of [["de", "Reflexive Verben|Verben mit Präposition"], ["es", "Verbos reflexivos|Verbos con preposición"]]) {
+  for (const [lang, text, section] of [["de", "Reflexive Verben|Verben mit Präposition", "Verb 2"], ["es", "Verbos reflexivos|Verbos con preposición", "Verbo 2"]]) {
     await setSettings(pop, { nativeLang: lang });
     await tick(d, "grammar");
     await is("in " + lang, fieldValues, text);
+    await is("its section", SECTIONS, section);
   }
   await c.send("Emulation.setDeviceMetricsOverride", { width: 375, height: 800, deviceScaleFactor: 1, mobile: true }, d.sessionId);
   await sleep(300);

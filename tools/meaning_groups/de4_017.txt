@@ -1,0 +1,100 @@
+panther:0#panther, black panther#Panthera genus, heraldic creature
+desktop:0#desktop computer|desktop (on a screen)#
+macher:0#maker, creator|person who gets things done#instigator
+tribut:0#+tribute, show of respect|toll, cost|tribute payment#
+zutritt:0#entry, access, admission#
+haltbar:0#+still good (food), safe to use|durable, long-lasting|defensible (argument)#savable shot
+lauern:0#to lurk, to lie in wait#
+schwabe:0#Swabian man#derogatory term for a German, cockroach
+involvieren:0#to involve, to get someone involved|+to include, to entail#
+ausrufen:0#to call out, to exclaim|to declare, to proclaim|*to page someone#
+mast:0#mast (on a ship)|pole, tower#
+mast:1#fattening livestock#nuts used as feed, wild boar food, livestock farm
+nachgeben:0#to give in, to yield|to give way, to collapse|+to drop in value|+to add more#
+rippe:0#rib#piece of a chocolate bar
+würfel:0#die (game piece), dice|cube#
+wichsen:0#to jerk off (vulgar)#to polish, to beat, to dress up
+mager:0#skinny, thin|lean, low-fat|meager, poor#
+besteigen:0#to climb|to board, to get on, to mount a horse|to mount (to mate)|+to ascend the throne#
+vorweisen:0#to show, to present|to show results#
+untergeordnet:0#secondary, less important|subordinate, lower-ranking#
+verweilen:0#to linger, to stay#
+unterdrücken:0#to suppress, to hold back|to oppress#
+überweisung:0#bank transfer|medical referral#assignment of a claim
+elementar:0#fundamental, essential|basic, simple|+powerful, intense#pure chemical element
+menschenleben:0#human life|lifetime#
+geschweige:0#let alone, much less#use after an affirmative statement
+leichtigkeit:0#ease|lightness in weight|+carefree attitude#
+einordnung:0#classification, ranking|*putting something in context#
+zurückzahlen:0#to pay back, to refund|to get even with#
+verflucht:0#damn, blasted|under a curse#
+bunker:0#bunker, bomb shelter|sand trap (golf)#storage bin, jail
+beilage:0#side dish|insert, supplement|+attachment, enclosure#
+schmieren:0#to spread, to smear, to butter|to grease, to oil|+to bribe|+to scribble#
+trumm:0#huge thing, big chunk|debris, rubble#fabric remnant, conveyor part, small passage
+pep:0#energy, pep|speed (amphetamine)#
+ausweisen:0#+(sich) to show ID|to deport, to expel|to designate, to identify as|+to show (in a report)#
+zauberhaft:0#charming, enchanting, lovely#
+boxer:0#boxer (athlete)|boxer (dog)#punch
+klärung:0#clarification, resolution|wastewater treatment#
+sekretär:0#secretary, assistant|official in an organization|+writing desk#secretary bird, East German party official
+miliz:0#militia|police force#
+speck:0#bacon, pork fat|body fat#hoop skirt, printing term
+cookie:0#browser cookie|cookie (baked treat)#
+verbund:0#+network, association|bond, combination, composite#
+verfall:0#decay, decline, deterioration|+loss of value|+expiration#
+vorziehen:0#to prefer|+to move up (a date)|to pull forward, to pull out#
+schinken:0#ham|buttocks|big old book|old painting#
+welpe:0#puppy, pup, cub#
+zusprechen:0#to award, to grant|to comfort, to encourage#to indulge in
+urlauber:0#vacationer, tourist#soldier on leave
+päckchen:0#small package, packet#postal size class, boats tied alongside each other
+abschreiben:0#to copy, to transcribe|to cheat by copying|to write off, to depreciate|*to give up on#
+masche:0#+trick, scheme, scam|stitch, loop|opening in a net#chain mail link
+zerlegt:0#taken apart, cut up|analyzed#
+abwickeln:0#+to handle, to carry out|to unwind, to unwrap|to shut down a business|+(sich) to take place#
+beschaffung:0#acquisition, purchase, procurement#nature or quality
+schütten:0#to pour, to dump out|to rain hard#
+meilenstein:0#milestone, landmark event#stone mile marker
+strophe:0#verse (in a song), stanza#
+gesichtspunkt:0#aspect, consideration|point of view#
+durchschauen:0#+to see through someone, to figure out|to look through something|to read over, to check#
+lüften:0#to air out, to ventilate|to reveal a secret|to lift a cover#
+unterlassen:0#to refrain from, to stop doing|to fail to do#
+zusammenhängend:0#connected, related|coherent|*continuous, uninterrupted#
+verheerend:0#devastating, disastrous|awful, scathing#
+oberschenkel:0#thigh|thighbone#
+ferienwohnung:0#vacation apartment, vacation rental#
+unerheblich:0#irrelevant|insignificant, negligible#futile
+erfrischend:0#refreshing, invigorating#
+abtreten:0#*to step down, to resign|+to hand over, to transfer|to wipe one's feet|+to die#to kick off, to wear out shoes
+häufen:0#to pile up, to accumulate|+(sich) to become more frequent#
+glied:0#limb, joint|penis|part, link, member#military rank in formation
+belebt:0#busy, lively|living, alive#grammatical animacy
+verziehen:0#to distort, to twist (one's face)|(sich) to warp|(sich) to go away, to clear up|+to spoil a child#
+hinziehen:0#to move there|to draw toward, to attract|(sich) to drag on|+to drag out#
+fink:0#finch#student outside a fraternity
+vagina:0#vagina|female genitals#
+lässig:0#casual, relaxed|cool, awesome|+careless, indifferent|+effortless#
+aufwärts:0#upward, uphill|upstream|*and up (after a number)#
+meinetwegen:0#fine by me, for all I care|because of me|for my sake|say, for example#
+phrase:0#phrase, group of words|empty saying, cliché#musical phrase
+subjekt:0#subject (of a sentence)|person (insulting)#subject in philosophy
+gutachter:0#assessor, appraiser|expert witness|surveyor|+reviewer, examiner#
+alm:0#mountain pasture, alpine meadow#
+gummi:0#rubber|rubber band|condom|+eraser#
+ungeklärt:0#unexplained, unresolved|+untreated (wastewater)#
+pärchen:0#couple|mating pair#
+schwimmer:0#swimmer|float#
+durchlesen:0#to read through, to read from start to finish#
+verwandtschaft:0#relatives, extended family|kinship, family relationship|similarity, affinity#
+republikanisch:0#Republican (US party)|related to a republic#German party Die Republikaner
+rallye:0#car rally|stock market surge#
+pflanzlich:0#plant-based, herbal|related to plants#
+errungenschaft:0#achievement, advance|new acquisition#
+auslieferung:0#delivery, distribution|extradition#
+befugnis:0#authority, permission#
+flott:0#fast, brisk, lively|+stylish|afloat|+able to move again#
+einteilung:0#division, classification|*allocation, scheduling#
+delta:0#river delta|delta (Greek letter)#hang glider
+freiburger:0#man from Freiburg (Germany)|man from Fribourg (Switzerland)#

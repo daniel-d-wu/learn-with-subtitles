@@ -1,0 +1,100 @@
+dulzura:0#sweetness|+gentleness, kindness|sweetheart#
+jara:0#rockrose (shrub)#throwing spear, tax, ounce of gold
+madame:0#madam, ma'am#mistress of a household
+poniente:0#setting (sun)|western#
+profesorado:0#teachers, teaching staff|teaching position|*teacher training program#
+abortar:0#to have an abortion, to end a pregnancy|to call off, to stop, to thwart|*to miscarry#to fail to develop, to produce a monstrosity
+mudanza:0#move, relocation|+change (of feelings or ideas)#musical note change, dance sequence
+desgaste:0#wear and tear, erosion|exhaustion, burnout|gradual weakening, attrition#
+denotar:0#to show, to indicate|to mean, to refer to#
+radicado:0#based, located|+rooted#assigned to a court
+cavar:0#to dig, to excavate|+to delve into#
+becario:0#intern, trainee|scholarship recipient, grant recipient#
+mantenerse:0#(se) to stay, to remain|(se) to stand firm, to stick to a position|+(se) to support oneself#
+duende:0#elf, goblin, imp|charm, charisma#
+agitación:0#restlessness, excitement|unrest, turmoil|+shaking, stirring#
+fijación:0#obsession, fixation|setting (a price or date)|+fastening, fastener#
+bachiller:0#+high school graduate|college graduate, bachelor's degree holder#
+desembarcar:0#to get off, to go ashore|to unload|+to enter a new market or field#stairs ending at a landing
+pizarra:0#chalkboard, whiteboard|slate (rock)#
+consultorio:0#doctor's office, clinic|*advice column#
+traficante:1#drug dealer|trafficker#
+inodoro:1#toilet, toilet bowl#
+reproductor:1#media player|*breeding animal#
+reverendo:0#reverend, venerable|utter, complete#overly formal, historic form of address
+fósforo:0#match, matchstick|phosphorus#Venus, Greek god
+suero:0#IV fluid, IV drip|serum|whey|*rehydration solution#fermented milk, buttermilk
+lancha:0#small boat, motorboat, speedboat#frost, plant disease, flat stone
+saliente:0#outgoing, departing|sticking out|prominent, main#
+saliente:1#ledge, protrusion#road shoulder, east
+atentar:0#to attack, to make an attempt on someone's life|*to violate, to undermine#to tempt
+insuficiencia:0#lack, shortage|organ failure#
+pontificio:0#papal, related to the pope#
+idóneo:0#ideal, suitable, qualified#
+lao:0#Lao, Laotian#
+lobby:0#lobby, reception area|lobbying group#
+atroz:0#horrible, appalling, cruel|+extreme, intense#
+nocivo:0#harmful, toxic#
+dictado:0#dictation, dictated text|order, command|impulse, whim#honorary title
+enérgico:0#forceful, firm|energetic#
+inofensivo:0#harmless|inoffensive#
+performance:0#artistic performance, performance art|performance, efficiency#
+tumbar:0#to knock down, to topple|*(se) to lie down|to take down (online)|to fall over#to daze
+envejecer:0#to grow old, to age|to make someone look older#
+recalcar:0#to emphasize, to stress, to drive home#to pack tightly, to hammer
+cuerno:0#horn (of an animal)|+horn (instrument)|infidelity, cheating#croissant, worthless thing
+saneamiento:0#sanitation, sewage disposal|cleanup|financial restructuring#compensation for damages
+soberbia:0#arrogance, excessive pride#
+catarata:0#waterfall|cataract (eye)|*flood, outpouring#
+puré:0#puree, mashed food|mashed potatoes#legume flour
+sondeo:0#poll, survey|probing, exploration#
+secuestrador:0#kidnapper|hijacker#
+comprensivo:0#understanding, sympathetic|comprehensive, inclusive#
+cambiante:0#changing, unpredictable#
+batido:0#+beaten, whipped, blended|well-trodden (path)#shimmering silk
+batido:1#milkshake, smoothie|batter#whipped cocktail, hair teasing
+baba:0#drool, saliva|slime#baby caiman, worthless thing
+fatiga:0#fatigue, exhaustion|+shortness of breath#nausea, hardship, material creep
+garzón:0#waiter#young man, jabiru, military aide, suitor
+atropellar:0#to run over, to hit with a vehicle|+to shove aside|to abuse, to bully#
+incomodar:0#to bother, to inconvenience|to make someone uncomfortable#
+astuto:0#clever, shrewd|sly, crafty#
+cuarentena:0#quarantine|forty days|one's forties|+about forty#delaying publication
+ración:0#portion, serving, ration#meal allowance
+encaje:0#lace (fabric)|fit, fitting|+slot, socket#bank reserves
+cepillo:0#brush, toothbrush|woodworking plane#donation box, bottlebrush plant, trowel
+concursante:1#contestant, competitor#
+evacuar:0#to evacuate|to have a bowel movement#military withdrawal
+rebote:0#bounce, rebound, ricochet|*by chance (de rebote)#
+entablar:0#to start, to strike up, to establish|to file a lawsuit#to board up, to set up game pieces, to tie a game
+sobrio:0#sober (not drunk)|restrained, understated#
+estanque:0#pond, pool|tank, small reservoir#kiosk
+mandarín:1#Mandarin Chinese#imperial official, influential intellectual
+apestar:0#to stink, to smell awful|*to suck, to be terrible|to disgust#to spread disease, to ostracize
+imponente:0#impressive, imposing, intimidating#
+malla:0#mesh, netting|leggings, tights#strap handle, chain mail, swimsuit
+diestro:0#right-handed|skillful, nimble|right (side)#heraldic right
+diestro:1#right-handed person|bullfighter#
+cota:0#elevation, altitude|*level, high point|chain mail#coat of arms, herald's garment, quota, mathematical bound
+cotizar:0#to quote a price|+to trade on the stock market|to contribute to social security|to value highly#to start a romance
+rústico:0#rustic, rural|rough, crude#hardy plant or animal
+bulto:0#lump, bulge|bundle, piece of luggage|indistinct shape|bulk, volume#
+impedimento:0#obstacle, barrier#legal bar to marriage
+puerco:0#pig|pork|+slob, rude person#police officer
+drástico:0#drastic, extreme, dramatic#potent medicine
+medicación:0#medication, medicine|giving medicine#
+blues:0#blues music, blues song#
+contención:0#containment, restraint|self-control|*emotional support#legal dispute, rivalry, effort
+yuri:0#Japanese fiction about love between women#
+espantar:0#to scare, to frighten|to scare away, to chase off#
+impositivo:0#tax-related|domineering, forceful#
+nicho:0#niche, specialized market|recess in a wall|burial niche#ecological niche
+desmontar:0#to take apart, to dismantle|*to debunk, to disprove|*to get off a horse|to clear land#to level terrain
+chingo:1#a ton, a hell of a lot#jet of liquid
+halcón:0#falcon|hawk, hard-liner#lookout for drug dealers
+tertulia:0#discussion group, social gathering|talk show, panel discussion#theater balcony, theater seat, cafe room
+perdurar:0#to last, to persist, to linger#
+devenir:0#to become, to turn into#to happen
+manufactura:0#manufacturing, production|manufactured goods#factory
+gentil:0#kind, courteous|non-Jewish#pagan
+norteño:0#northern, from the north#incestuous internet joke

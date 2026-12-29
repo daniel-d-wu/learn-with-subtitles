@@ -1,0 +1,100 @@
+armario:0#closet, wardrobe, cabinet|locker#big muscular man
+intimidad:0#privacy|intimacy, closeness#
+reja:0#bars, metal grille, grate#plowshare, pass with a plow
+orar:0#to pray#to give a speech, to plead
+celos:0#jealousy#animal mating season
+zorra:0#+fox, female fox|slut, prostitute|bitch|+sly woman#attractive woman, freight cart, railroad handcar, knot
+bautista:0#+Baptist|the Baptist (as in John the Baptist), person who baptizes#slang for an autistic person
+bautista:1#+Baptist|+performing baptisms#slang for autistic or stupid
+hebreo:1#Hebrew (language)|Hebrew (person)#merchant
+caramelo:0#candy|caramel#icicle
+inventario:0#inventory, stock|inventory list#
+computación:0#computing, computer science|calculation#
+billón:0#trillion (a million million)#nonstandard billion
+mercancía:0#merchandise, goods#trade
+ofendido:0#offended, insulted|wronged#
+bobo:0#silly, stupid|naive, gullible#flaccid
+disolver:0#to dissolve|to break up, to disband#
+manar:0#to flow out, to gush out#to abound
+procesión:0#procession, parade#derivation, theological procession
+compasión:0#compassion, sympathy#
+graduar:0#*(se) to graduate|to award a degree to|to adjust, to calibrate|*to test someone's vision#
+latir:0#to beat, to throb#to bark, to sound good in Mexico
+ganadería:0#livestock farming, ranching|livestock#
+acondicionado:0#conditioned (as in air conditioning)|*equipped, fitted out|in good condition#of a particular temperament
+reiterar:0#to repeat, to restate, to reaffirm#
+embarcación:0#boat, ship, vessel#boarding, measurement of a ship's width, sail rope
+carpeta:0#folder, binder|folder (on a computer)#doily, carpet, desk
+exagerar:0#to exaggerate, to overstate|to overdo it, to go overboard|to overreact#
+niebla:0#fog, mist|mental fog#
+aproximar:0#+to bring closer|(se) to approach, to come close|to approximate, to round#
+saquear:0#to loot, to plunder#
+intermediario:1#middleman, go-between#
+trauma:0#emotional trauma|physical injury#
+pokémon:0#Pokémon#ugly person in Argentina
+matiz:0#nuance, subtle difference|shade, hue#
+perpetua:0#*life sentence|globe amaranth#helichrysum
+correspondencia:0#mail, correspondence|match, agreement|connection, transfer (between trains)|+mutual feelings#
+cachorro:0#puppy|cub, pup#young successor, baby
+doblar:0#to fold, to bend|to turn (a corner)|to double|*to dub (a movie)#to toll a bell
+indignación:0#outrage, indignation, anger#
+jamón:0#ham#hind leg of another animal
+clausura:0#closing, shutdown|closing ceremony|+religious seclusion#cloistered convent
+gringo:0#American (from the US)|foreigner#specifically a light-skinned or English-speaking foreigner
+casta:0#caste|lineage, ancestry|breed|*grit, fighting spirit#colonial racial classification
+arsenal:0#arsenal, stockpile of weapons|supply, collection#naval dockyard
+demorar:0#to delay, to postpone|to take time, to take a while|to linger#
+casual:0#accidental, by chance|casual, informal#relating to grammatical case
+empatar:0#to tie, to even the score#to join ends, to tie a fishing hook
+borrado:1#deletion, erasure|delete key#
+iluminado:1#visionary, seer|lighting, illumination#member of a religious sect
+orlar:0#to trim, to add a border to#to frame a coat of arms
+inverso:0#opposite, reverse, inverse#disordered
+bautizar:0#to baptize, to christen|to name, to nickname#to splash someone
+frustrado:0#frustrated, disappointed|failed, unsuccessful, thwarted#
+liquidar:0#to pay off, to settle|to liquidate, to sell off|+to finish off, to put an end to|*to kill#to liquefy
+resistente:0#tough, durable|resistant#
+emocionar:0#to excite, to thrill|to move, to touch|*(se) to get emotional#
+güey:0#dude, guy, buddy|idiot, jerk#
+feriar:0#to trade at a fair|to sell cheaply#to take a public holiday off, regional change-making
+infeliz:0#unhappy, miserable|unlucky, unfortunate|+despicable#naive and timid
+salina:0#salt flat, salt pan|salt works, salt mine#
+retrasado:0#late, delayed, behind schedule|intellectually disabled (offensive term)|stupid (insult)#
+ceja:0#eyebrow#edge, fret, groove in a wall
+calibre:0#caliber, diameter|+stature, importance, quality#calipers, gauge, jig, watch movement
+agravar:0#to make worse, to aggravate|*(se) to get worse#to add weight, to tax excessively, to exaggerate, to provoke an enemy in a game
+posar:0#to pose|+to set down, to rest|(se) to land, to perch#to lodge
+villano:0#villainous, wicked|rude, ill-mannered#of peasant origin
+alterado:0#upset, agitated, angry|changed, altered#
+vencedor:0#winning, victorious#
+vencedor:1#winner, victor|conqueror#
+consigna:0#slogan, chant|order, instruction|luggage storage, luggage locker#password
+canon:0#standard, rule, ideal|fee, tax|canon (accepted works or story details)|round (in music)#religious law, prayer
+moro:0#Moor|Moroccan, Arab (often offensive in Spain)#
+moro:1#Moorish|Moroccan, Arab (often offensive in Spain)#ancient Mauretanian, non-Christian
+boom:0#boom, rapid growth, surge|loud bang#
+suplente:1#substitute, replacement, stand-in#
+vereda:0#path, trail|sidewalk#straight and narrow, rural district, cattle trail
+caravana:0#caravan, convoy|camper, travel trailer|traffic jam#military expedition
+comúnmente:0#usually, commonly, often#
+lío:0#mess, trouble, hassle|*fling, affair|lover|bundle#potato starch
+apagado:0#off, turned off|dim, muted, faint|*listless, subdued#
+muñeco:0#doll, toy figure|puppet#handsome man
+retención:0#retention|+withholding, deduction|traffic jam, delay|*detention#
+tornar:0#*(se) to become, to turn|to return, to go back|to give back, to put back|+to do again#
+anticipado:0#early, ahead of time|expected, anticipated#
+cerámica:0#ceramic material|pottery, ceramic objects|pottery making#archaeological study of ceramics
+patear:0#to kick|to stomp|+to cover on foot#gun recoil, to upset the stomach
+yacimiento:0#deposit, field (of oil or minerals)|archaeological site#
+trazar:0#to draw, to trace|to plot, to chart|+to plan, to map out#
+embarcar:0#to board, to set sail|to load, to ship|+(se) to take on, to embark on#to stand someone up, to kick a ball over a fence
+mozo:0#young man, boy|helper, servant, farmhand|+porter, loader|waiter#cat
+mozo:1#young, youthful#unmarried, promiscuous
+montero:0#hunter#game beater
+arribar:0#to arrive|to dock, to reach port#to recover
+lotería:0#lottery|+matter of luck#Mexican picture bingo, lottery ticket shop
+amazona:0#Amazon warrior|female horseback rider#riding outfit, sex position
+contradictorio:0#contradictory, conflicting|counterintuitive#
+indignado:0#outraged, indignant, furious#
+cédula:0#ID card|official document, certificate, license#financial warrant or option, slip of paper
+pana:0#corduroy, velour|car breakdown#liver as food, regional buddy

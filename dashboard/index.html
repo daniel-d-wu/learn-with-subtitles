@@ -9,7 +9,7 @@
 </head>
 <body>
 <!-- Texts: data-i18n keys, see extension/core/i18n.js; filled in by showTexts(). -->
-<!-- One page with a sidebar (since v0.52.0): the four lists (#words, #saved, #suggested, #phrases), #stats, #levels and #settings, see
+<!-- One page with a sidebar (since v0.52.0): the four lists (#words, #saved, #suggested, #phrases), #stats, #levels, #modes and #settings, see
      showView(). On a phone the lists are a bar at the bottom, and the sidebar opens with the menu button. -->
 <div class="shell" id="shell">
 <header class="side" id="side">
@@ -35,6 +35,7 @@
   </div>
 
   <div id="pageStats" hidden>
+    <div id="statsLangs" class="study-langs" role="group" aria-labelledby="pageTitle"></div>
     <h2 class="sect" data-i18n="d.statsHeard"></h2>
     <div class="tiles">
       <div class="tile"><b id="t-total">0</b><span data-i18n="d.tTotal"></span></div>
@@ -52,6 +53,14 @@
 
   <div id="pageLevels" hidden></div>
 
+  <div id="pageModes" hidden>
+    <div id="modeLangs" class="study-langs" role="group" aria-labelledby="pageTitle"></div>
+    <div class="mode-cards">
+      <section class="panel"><h2 data-i18n="d.modeHunt"></h2><p data-i18n="d.modeHuntLine"></p></section>
+      <section class="panel"><h2 data-i18n="d.modeChill"></h2><p data-i18n="d.modeChillLine"></p></section>
+    </div>
+    <section id="marks" hidden aria-labelledby="marksTitle"><h2 id="marksTitle" tabindex="-1" data-i18n="about.title"></h2><p data-i18n="about.sub"></p><div id="marksList"></div></section>
+  </div>
   <div id="pageSettings" hidden>
     <section class="levels" id="levelRow" aria-labelledby="levelTitle" hidden><h2 id="levelTitle"></h2><div id="myLevel" role="radiogroup" aria-labelledby="levelTitle"></div></section>
     <div class="set"><div><label for="native" data-i18n="d.interface"></label><p data-i18n="d.setLang"></p></div><select id="native"></select></div>
@@ -59,8 +68,7 @@
     <div class="set" id="syncRow" hidden><div><b data-i18n="sync.title"></b><p id="syncWhy"></p><p id="syncLine" role="status"></p><p id="syncCopy" hidden><span></span> <button type="button" class="linkbtn" data-sync="bringBack" data-i18n="sync.back"></button></p></div><div class="sync-btns" id="syncBtns"></div></div>
     <div class="set" id="csvRow" hidden><div><b data-i18n="d.setCsv"></b><p id="csvInfo"></p></div><button class="btn" id="csv" data-i18n="d.csv"></button></div>
     <div class="set" id="removeRow" hidden><div><b id="removeTitle"></b><p data-i18n="d.setRemove"></p></div><button type="button" class="btn" id="removeLang" hidden></button></div>
-    <!-- #marks: what Hunt mode marks (extension/core/hunters.js), for the language shown -->
-    <section id="marks" hidden aria-labelledby="marksTitle"><h2 id="marksTitle" tabindex="-1" data-i18n="about.title"></h2><p data-i18n="about.sub"></p><div id="marksList"></div></section>
+
   </div>
 
   <!-- Also there, but empty, on Settings: the extension only removes a language while #app is shown. -->
@@ -126,7 +134,7 @@
 (() => {
   'use strict';
   const PAGE = 300;
-  const TABS = ['words', 'saved', 'suggested', 'phrases'], PAGES = ['stats', 'levels', 'settings'];
+  const TABS = ['words', 'saved', 'suggested', 'phrases'], PAGES = ['stats', 'levels', 'modes', 'settings'];
   const { t, tn, num: fmt, date: showDate, langName } = LombI18n;
   const baseLang = c => String(c || '').split('-')[0].toLowerCase();      // "de-DE" and "de" are one language
   const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -208,11 +216,33 @@
   // In the looks the extension sends (settings.looks; missing: an older one, or none: the usual looks). marksLang: a link from a video asked for
   // a language that has no words here yet.
   let looks = {}, marksLang = null, noColors = theme === 'none', toMarks = false;
+  function languageButtons(id, langs, current) {
+    const box = $(id);
+    const html = langs.map(l => `<button type="button" data-study="${esc(l)}" aria-pressed="${l === current}">${esc(langName(l))}</button>`).join('');
+    if (box.innerHTML !== html) box.innerHTML = html;
+    box.onclick = e => {
+      const l = e.target.dataset.study;
+      if (!langs.includes(l)) return;
+      if (id === 'modeLangs') {
+        toMarks = false;
+        marksLang = l;
+        wantLang = null;
+        history.replaceState(null, '', '#modes:' + l);
+      }
+      if (D && D.langs.includes(l)) {
+        $('lang').value = l;
+        $('lang').dispatchEvent(new Event('change'));
+      } else showMarks();
+      [...box.children].find(b => b.dataset.study === l)?.focus({ preventScroll: true });
+    };
+  }
   function showMarks() {
-    const lang = marksLang || (V && V.lang) || 'de';
+    const lang = [marksLang, V.lang].find(l => l === 'de' || l === 'es') || 'de';
+    if (V.view === 'modes') languageButtons('modeLangs', ['de', 'es'], lang);
+    if (V.view === 'stats' && D) languageButtons('statsLangs', D.langs, V.lang);
     $('marksList').innerHTML = LombHunters.aboutHtml({ looks }, lang, { level: LombMyLevel.myLevelFor(lang), colors: !noColors });
     $('marks').hidden = !$('marksList').innerHTML;
-    if (toMarks && !$('pageSettings').hidden && !$('marks').hidden) { $('marks').scrollIntoView(); if (document.activeElement !== $('marksTitle')) $('marksTitle').focus({ preventScroll: true }); }
+    if (toMarks && !$('pageModes').hidden && !$('marks').hidden) { $('marks').scrollIntoView(); if (document.activeElement !== $('marksTitle')) $('marksTitle').focus({ preventScroll: true }); }
   }
   // The rows above it come with the user's words, a moment later: it stays in view until the user does something.
   for (const what of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(what, () => { toMarks = false; }, { passive: true, capture: true });
@@ -242,6 +272,7 @@
     phrases: ['d.tabPhrases', 'd.sPhrases', 'd.phrasesSub', 'M4 4h16v13H9l-5 4z'],
     stats: ['d.navStats', '', 'd.statsSub', 'M5 20v-8M12 20V4M19 20v-5'],
     levels: ['d.howLevels', '', '', 'M3 20h5v-5h5v-5h5V5h3'],
+    modes: ['d.modes', '', 'd.modesSub', 'M3 7h18M3 17h18M8 4v6M16 14v6'],
     settings: ['d.settings', '', 'd.settingsSub', 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4v6M8 14v6'],
   };
   const icon = path => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
@@ -280,11 +311,12 @@
     const v = V.view;
     showNav();
     $('pageHead').hidden = v === 'levels';
-    $('empty').hidden = !!D || v === 'levels' || v === 'settings' || EXAMPLE;
+    $('empty').hidden = !!D || v === 'levels' || v === 'modes' || v === 'settings' || EXAMPLE;
     $('app').hidden = !D || v !== 'words' && v !== 'settings';
     $('pageList').hidden = v !== 'words';
     $('pageStats').hidden = !D || v !== 'stats';
     $('pageLevels').hidden = v !== 'levels';
+    $('pageModes').hidden = v !== 'modes';
     $('pageSettings').hidden = v !== 'settings';
     if (v === 'levels') drawLevelsPage();
     showSettings();
@@ -1399,9 +1431,9 @@
   let langSet = false;               // the language shown was picked (now, by a link, or on an earlier visit), not just the one heard most
   function fromHash() {
     const [, name, lang] = location.hash.match(/^#([a-z]+)(?::([a-z]{2}))?$/) || [], marks = name === 'marks', page = marks || PAGES.includes(name), tab = TABS.includes(name) ? name : EXAMPLE ? 'saved' : 'words';
-    V.view = marks ? 'settings' : page ? name : 'words';
+    V.view = marks ? 'modes' : page ? name : 'words';
     toMarks = marks; marksLang = null;
-    if (marks) wantLang = marksLang = lang || null;              // "What the marks mean" on Settings, #marks:es from a Spanish video
+    if (marks || name === 'modes') wantLang = marksLang = lang || null;              // "What the marks mean" on Modes, #marks:es from a Spanish video
     if (page) return;
     if (tab !== V.tab) { V.tab = tab; V.shown = PAGE; V.sugVideos = SUG_PAGE; }
     if (tab === 'suggested') wantLang = lang || null;
@@ -1492,7 +1524,9 @@
     undo = null; $('toast').hidden = true; clearTimeout(toastTimer);
   };
 
-  $('lang').onchange = e => { closeMenu(true); V.lang = e.target.value; marksLang = null; toMarks = false; langSet = true; keep('lomb-learning', V.lang); V.shown = PAGE; V.sugVideos = SUG_PAGE; showTexts(); };
+  $('lang').onchange = e => { closeMenu(true);
+    if (V.view === 'modes') { wantLang = null; history.replaceState(null, '', '#modes'); }
+    V.lang = e.target.value; marksLang = null; toMarks = false; langSet = true; keep('lomb-learning', V.lang); V.shown = PAGE; V.sugVideos = SUG_PAGE; showTexts(); };
   $('q').oninput = e => { V.q = e.target.value; V.shown = PAGE; render(); };
   $('filterBtn').onclick = () => {
     if (filterOpen) { closeFilter(true); return; }

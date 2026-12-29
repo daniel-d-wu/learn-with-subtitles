@@ -1,0 +1,100 @@
+receptor:1#recipient|receiver (device)|catcher (baseball)#biological receptor
+encerrar:0#to lock up, to imprison|to enclose, to surround|*to contain, to hold within|*(se) to shut oneself in#
+tolerancia:0#tolerance, acceptance|ability to withstand, endurance#permitted measurement error
+urna:0#ballot box, polls|urn (for ashes)|+glass display case#ancient liquid measure
+variante:0#varying, changeable#
+movilizar:0#to mobilize, to rally|to put in motion|*(se) to take action, to demonstrate#
+apelación:0#appeal#vocation
+abusar:0#to abuse, to take advantage of|to misuse, to overuse|+to sexually assault#
+aparente:0#apparent, obvious|seeming, supposed#suitable
+competente:0#capable, qualified|+authorized, in charge#
+restauración:0#restoration, repair|return to power|restaurant business, food service#
+alimentario:0#food-related, dietary#
+pegado:0#stuck, glued, attached|+right next to|tight-fitting#
+constancia:0#+persistence, perseverance|proof, record|+certificate|certainty, knowledge#
+callejero:1#street map, street directory#wanderer, regional partygoer, delivery list
+chofer:0#driver, chauffeur#
+vano:0#useless, pointless, futile|empty, unfounded|vain, conceited#fruit rotten inside
+sinónimo:1#synonym|byword, symbol#
+contraer:0#to catch (a disease)|to take on (debt or obligations)|to enter into (an agreement or marriage)|+to contract, to tighten#pick up bad habits
+montado:0#*assembled, set up|+mounted, on horseback|whipped (cream)#regional wealthy, substitute soldier, saddled horse
+adicto:1#addict|enthusiast, fanatic#public office assistant
+cómico:0#funny, comical|related to comedy#
+comedor:0#dining room, dining hall|cafeteria, eatery|eater#teeth
+asignación:0#+assignment, allocation|allowance, pay|+homework assignment#
+montaje:0#assembly, installation|editing, montage|production, staging|*setup, hoax#
+configuración:0#settings, setup|shape, layout#
+casino:0#casino|+social club#Chilean cafeteria
+prestigio:0#prestige, good reputation|+influence, authority#magic trick, illusion
+papi:0#dad, daddy|babe, honey|dude, bro#
+remontar:0#to overcome|*to make a comeback|to rise, to climb|+(se) to date back#scare away game
+filtrar:0#to filter, to screen|to leak (information)|+to seep through#
+tragar:0#to swallow, to gulp down|to swallow up, to engulf|+(se) to fall for, to believe|*to put up with, to stand#
+cortina:0#curtain|+screen, cover#enclosed plot, royal canopy
+concejo:0#town council, city council#regional municipality, local subdivision, town hall, meeting
+consagrar:0#to dedicate, to devote|to consecrate, to bless|to establish, to confirm|*(se) to make a name for oneself#erect a monument, deify
+prever:0#to foresee, to anticipate|+to plan for, to allow for#preview
+extracción:0#extraction, removal|*cash withdrawal|background, ancestry#
+bro:0#bro, buddy, dude#
+nadar:0#to swim|+to float|to be swimming in (money)#
+singular:0#unique, one of a kind|odd, unusual|singular (one)#
+célebre:0#famous, well-known, celebrated#
+dormitorio:0#bedroom|dormitory#
+volante:0#flying|loose, free-floating|+roving, temporary#floating voltage
+volante:1#steering wheel|flyer, leaflet|+referral slip|shuttlecock#
+volante:2#+midfielder (soccer)|driver#regional winger
+analista:0#analyst|+lab analyst|+psychoanalyst#writer of historical records
+gala:0#gala, formal event|formal wear|*display (hacer gala de)#grace, finest example, coin award
+monitor:0#monitor, screen|instructor, group leader|*camp counselor#person who warns
+júnior:0#junior, beginner#
+datar:0#to determine the age of|to date back to|to put a date on#accounting entry
+bono:0#bonus|bond (finance)|voucher|+pass (for multiple uses)#
+ahogar:0#to drown|to suffocate, to choke|to stifle, to muffle|+to overwhelm#sauté, damage plants by overwatering
+capacitar:0#to train, to prepare|+to enable, to qualify#
+cortado:0#cut, chopped|choppy, interrupted|+shy, embarrassed|+speechless#proportioned
+irregular:0#irregular, uneven|inconsistent, erratic|+against the rules, improper#geometry
+gremio:0#guild, union, trade association|trade, profession#lap, priest and congregation
+compensación:0#compensation, payment|offset, counterbalance|trade-off#bank clearing, medical compensation
+pato:0#duck, drake#regional slur, sockpuppet account, bedpan
+conllevar:0#to involve, to entail, to bring about#share a burden, put up with, suffer
+falda:0#skirt|*lower slope, foot of a mountain|+beef flank#slang for woman, furniture skirt, loose garment ends
+remitir:0#to send, to forward|to refer|*to subside, to ease|to forgive, to waive#postpone a ruling
+araña:0#spider|chandelier#bird net
+franja:0#strip, stripe, band|*time slot|*range (age or income)#bangs, decorative trim
+perla:0#pearl, bead|+gem (person or thing)|+a real piece of work#type size, heraldic symbol
+plantilla:0#staff, workforce|template, stencil|team roster, squad|+insole#shoe construction, sock patch
+suelta:0#release, letting go#horse restraint, spare oxen, grazing site
+verdura:0#vegetable, greens#greenness, regional nonsense
+vanguardia:0#forefront, cutting edge|avant-garde|advance guard#
+relajar:0#to relax, to soothe|to loosen, to ease (restrictions)|*(se) to relax, to unwind#release from a vow
+rancho:0#ranch, farm|shed, barn|group meal#ship provisions, mess group
+potente:0#powerful, strong, potent#wealthy, sexually capable
+burro:0#donkey|idiot, fool#sexual slang, card game, ironing board, sawhorse
+burro:1#stupid, foolish|brutish, rough#sexual slang
+cazar:0#to hunt|+to catch, to nab#catch a soccer ball, charm, tighten a sail
+rehabilitación:0#rehabilitation, rehab|physical therapy|reinstatement|*renovation (building)#
+perseguido:0#*chased, pursued|*persecuted|paranoid|obsessed#
+igualar:0#to make equal, to even out|+to match, to equal|+to level, to smooth out|*to tie (a game)#call a bet
+superficial:0#shallow, superficial|on the surface, skin-deep#
+marrón:1#brown#regional unpleasant task, game stone, sledgehammer, covert professional athlete
+divisa:0#foreign currency|badge, emblem|motto#military ribbon, bullfighting ribbon
+pisar:0#to step on, to tread on|+to crush underfoot|+to set foot in#regional sexual slang, bird mating
+ladrillo:0#brick|brick red#regional foot, bulky old phone
+secuestrar:0#to kidnap, to abduct|to hijack#court-ordered seizure
+marcador:1#+score|scoreboard|+marker, highlighter|bookmark#genetic marker
+tapar:0#to cover, to put a lid on|to plug, to block|*to hide, to cover up|*(se) to cover up, to bundle up#
+valoración:0#assessment, evaluation|valuation, appraisal|+rating, review#chemical titration
+paraguayo:0#Paraguayan#
+paraguayo:1#Paraguayan person|flat peach#regional cannabis slang
+asombroso:0#amazing, astonishing, stunning|uncanny, eerie#
+jo:0#whoa! (to stop a horse)#Spanish exclamation of frustration
+vigencia:0#validity, being in effect|term, period of validity|*continued relevance#
+estacionamiento:0#parking|parking lot, parking space#military rest stop
+comodidad:0#comfort|convenience|+amenity#goods, apathy
+repercusión:0#impact, consequence|*public reaction, media attention#reflection of light
+frito:0#fried|in trouble, screwed|fed up|+fast asleep#
+exagerado:0#exaggerated, overstated|excessive, over the top|far-fetched#
+adelantado:0#advanced, ahead of one's time|early, ahead of schedule|+paid in advance|+fast (clock)#impudent
+maleta:0#suitcase#regional schoolbag, car trunk, incompetent or untrustworthy person
+postular:0#to nominate|*to apply for|*(se) to run for office|to propose, to put forward (a theory)#collect donations
+tiburón:0#shark|+ruthless person, predator#corporate raider

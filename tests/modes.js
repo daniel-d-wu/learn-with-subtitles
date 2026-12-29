@@ -14,14 +14,6 @@ export default async function modes(
     focus,
   },
 ) {
-  const popRadio = (p) =>
-    p.ev(
-      'JSON.stringify([...document.querySelectorAll("input[name=mode]")].map(r=>r.value+(r.checked?"*":"")+(r.disabled?"(off)":"")))',
-    );
-  check(
-    "Hunt by default, and no Standard: " + await popRadio(pop),
-    await popRadio(pop) === '["hunt*","chill"]',
-  );
   // The released extension has no core/google_id.js: the worker runs, and signing in is not offered.
   check(
     "No Google ID: no line about other computers",
@@ -39,7 +31,7 @@ export default async function modes(
     const id = lang + "chill";
     focus(pop);
     console.log(lang + " playback");
-    await pop.ev('document.getElementById("modeChill").click()');
+    await setSettings(pop, { mode: "chill" });
     await sleep(400);
     st = await store(pop, "settings");
     check(
@@ -57,7 +49,7 @@ export default async function modes(
         JSON.stringify({
           ov: [true, true, true],
           sb: [true, true],
-          note: "Off in Chill mode",
+          note: "Off in Chill mode. Change the mode next to the video.",
         }),
     );
 

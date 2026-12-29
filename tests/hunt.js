@@ -139,23 +139,15 @@ export default async function hunt(
     await de.ev(`document.querySelector('${VIDEO}[data-wi="1"]').textContent==='ziehe'`),
   );
 
-  // The switches in the popup and in the sidebar are the same.
-  const popup = () =>
-    `[...document.querySelectorAll('#hunts [data-hunt]')].filter(x=>x.checked).map(x=>x.dataset.hunt).join()`;
+  // The switches are only next to the video (since v0.63.0).
   const side = `[...document.querySelectorAll('.lomb-hunts [aria-checked=true]')].map(x=>x.dataset.hunt).join()`;
-  await pop.ev(
-    `document.querySelector('#hunts [data-hunt=saved]').click()`,
-  );
-  await shows(de, "switched off in the popup", VIDEO, { saved: "", verb: "ziehe mich um" });
+  check("the popup has no modes and no hunters", await pop.ev("!document.querySelector('[name=mode],[data-hunt],#huntRow')&&!/Hunt/.test(document.body.innerText)"));
   await de.ev("document.querySelector('.lomb-modes [data-mode=hunt]').click()");
-  check(
-    "a click on Hunt opens its switches, the same as in the popup",
-    await until(de, `${side}==='word,verb,gender'`) &&
-      await pop.ev(`${popup()}==='word,verb,gender'`),
-  );
+  check("a click on Hunt opens its switches", await until(de, `${side}==='word,verb,gender,saved'`));
+  await de.ev("document.querySelector('.lomb-hunts [data-hunt=saved]').click()");
+  await shows(de, "★ switched off", VIDEO, { saved: "", verb: "ziehe mich um" });
   await de.ev("document.querySelector('.lomb-hunts [data-hunt=verb]').click()");
-  await shows(de, "switched off in the sidebar", VIDEO, { verb: "", gender: "der Küche" });
-  check("the popup follows", await until(pop, `${popup()}==='word,gender'`));
+  await shows(de, "verbs switched off", VIDEO, { verb: "", gender: "der Küche" });
   await de.ev("document.querySelector('.lomb-modes [data-mode=hunt]').click()");
   check(
     "a second click closes them, Hunt stays on",
@@ -164,9 +156,9 @@ export default async function hunt(
       "!document.querySelector('.lomb-hunts')&&document.querySelector('.lomb-modes [data-mode=hunt]').classList.contains('on')",
     ),
   );
-  await pop.ev("document.getElementById('modeChill').click()");
-  check("no switches in Chill", await until(pop, "document.getElementById('hunts').hidden"));
-  await pop.ev("document.getElementById('modeHunt').click()");
+  await de.ev("document.querySelector('.lomb-modes [data-mode=chill]').click()");
+  check("no switches in Chill", await until(de, "!!document.querySelector('.lomb-chillbar')&&!document.querySelector('.lomb-hunts')"));
+  await de.ev("document.querySelector('.lomb-chillbar [data-mode=hunt]').click()");
   await shows(de, "back in Hunt: the same mix", VIDEO, { gender: "der Küche", verb: "" });
 
   // Without a level only Level Hunter waits.
@@ -174,7 +166,7 @@ export default async function hunt(
   await shows(de, "without a level", VIDEO, { word: "", gender: "der Küche" });
   check(
     "Level Hunter says what is missing",
-    await until(pop, "document.getElementById('hunts').textContent.includes('Pick your level')"),
+    await until(de, "document.querySelector('.lomb-hunts')?.textContent.includes('Pick your level')"),
   );
 
   // Spanish has a mix of its own.
@@ -264,8 +256,7 @@ export default async function hunt(
     await setSettings(pop, { ...base, mode: "hunt", nativeLang: lang });
     check(
       "the switches in " + lang,
-      await until(pop, `document.getElementById('hunts').textContent.includes('${name}')`) &&
-        await until(es, `document.querySelector('.lomb-hunts')?.textContent.includes('${name}')`),
+      await until(es, `document.querySelector('.lomb-hunts')?.textContent.includes('${name}')`),
     );
   }
 }

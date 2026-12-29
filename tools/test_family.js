@@ -57,6 +57,15 @@ check('acordarse', forms(r).sort(), ['me acuerdo 1', 'se acuerda 1'].sort());
 check('soñar', forms(open('es', 'soñar')).sort(), ['soñé 1', 'sueña 1'].sort());
 check('mano', forms(open('es', 'mano')).sort(), ['mano 1', 'manos 1']);
 check('el acuerdo is not acordarse', forms(open('es', 'acuerdo')), ['acuerdo 1']);
+// sein (to be) and sein (his), meinen and mein (since v0.63.3).
+{
+  const heard = 'gewesen bin ist war sein seine seinen seinem'.split(' '), v = await M.verbs('de', heard), of = verb => heard.filter(w => F.sameKind('de', 'sein', verb, w, v[w]));
+  check('forms of sein, to be', of(true), ['gewesen', 'bin', 'ist', 'war', 'sein']);
+  check('forms of sein, his', of(false), ['sein', 'seine', 'seinen', 'seinem']);
+  check('eine is still a form of ein', ['eine', 'einen'].every(w => F.sameKind('de', 'ein', false, w, ['einen'])), true);
+  const b = await M.bases('de', ['meint', 'meinst', 'meine', 'seinen', 'gewesen', 'ging', 'geht', 'hat']);
+  check('base words', [b.meint, b.meinst, b.meine, b.seinen, b.gewesen, b.ging, b.geht, b.hat], ['meinen', 'meinen', 'mein', 'sein', 'sein', 'gehen', 'gehen', 'haben']);
+}
 // The sentence a word was saved from: the one of the earliest save.
 {
   const save = (text, first_saved, line) => ({ text, first_saved, occurrences: [{ t: first_saved, cue_text: line }, { t: first_saved, cue_text: 'later' }] });

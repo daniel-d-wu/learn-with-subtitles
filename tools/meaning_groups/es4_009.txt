@@ -1,0 +1,100 @@
+cigarro:0#cigarette|cigar#
+porquería:0#junk, trash, crap|filth, dirt|nonsense|+dirty trick#
+secta:0#cult, sect#TikTok profile trend
+chiquito:0#tiny, little|+very young#sarcastic intensifier in the Canary Islands
+chiquito:1#little boy, little one#small wine glass, regional euphemism for anus
+secuela:0#aftereffect, lasting consequence|+sequel#course of a lawsuit
+adelanto:0#advance payment|*preview, sneak peek|progress, advance|move to an earlier date#
+enfadar:0#to annoy, to make angry|*(se) to get angry#
+vasto:0#vast, huge, immense#wild or intense in Melilla
+indiferencia:0#indifference, apathy, coldness#physical inertia, medical insensitivity
+influenciar:0#to influence, to sway#
+jerarquía:0#hierarchy, chain of command|rank, status#
+tenso:0#tense, strained|nervous, on edge|taut, stretched tight#
+sentenciar:0#to sentence, to pass judgment|to declare, to give a firm opinion|*to clinch a win#
+padrino:0#godfather|sponsor, patron|best man (at a wedding)#bullfighting sponsor, second in a duel
+caca:0#poop|filth, dirt|+junk, crap#warning to a child
+ucraniano:1#Ukrainian (person)|Ukrainian (language)#
+bachillerato:0#last years of high school|high school diploma#
+radar:0#radar|speed camera#
+césped:0#grass, lawn, turf#
+abundar:0#to be plentiful, to abound|*to go into more detail#to satisfy
+pack:0#pack, bundle, set|collection of explicit photos or videos#
+quieto:0#still, motionless|calm, quiet#
+oliva:0#olive|olive tree#olive green
+sangrar:0#to bleed|+to drain (fluid)|*to bleed someone dry#to indent text, to tap a tree, bloodletting
+tribuna:0#stands, spectator seating, gallery|speaker's platform, podium#oratory, political speakers
+grandeza:0#greatness, grandeur|+sheer size#rank of grandee
+piba:0#girl, young woman#girlfriend in the Canary Islands
+tango:0#tango (dance)|tango music#throwing game, pin used in the game
+simular:0#to pretend, to fake|to simulate, to model#
+garra:0#claw, talon|paw|clutches, grip|*grit, determination#leg, edge of a hide
+devolución:0#return (of an item)|refund#transfer of power
+gestor:0#manager, administrator|*agent who handles paperwork#legal counsel
+plancha:0#iron (for clothes), ironing|+griddle, flat grill|+sheet, flat plate|*plank (exercise)#ironed laundry
+neón:0#neon (gas)|neon light, fluorescent tube#
+permanencia:0#stay, time spent somewhere|permanence, stability|*minimum contract period|*staying in a sports division#permanent employment contract
+bigote:0#mustache|whiskers#typographic ornament, furnace drain
+complacer:0#to please, to satisfy, to indulge|to give sexual pleasure to|*(se) to take pleasure in#
+brote:0#outbreak, flare-up|sprout, shoot, bud#early development
+edificación:0#building, structure|construction process#
+faro:0#lighthouse, beacon|headlight#card game
+chaval:0#kid, boy, young man|buddy, guy#
+tutor:0#legal guardian|tutor, teacher, academic advisor#plant support
+recaer:0#to relapse|to fall on, to fall to (someone)|+to fall again#
+sabroso:0#delicious, tasty|pleasant, enjoyable#slightly salty, freeloading
+velar:0#to watch over, to look after|+to stay up, to keep vigil|*to hold a wake for|to veil, to obscure#
+contrastar:0#to compare, to contrast|+to stand out, to differ sharply|+to verify, to cross-check#to resist
+inclinación:0#tendency, preference|tilt, slope|+bow, nod#technical angle
+aferrar:0#+(se) to cling to, to hold on to|to grasp, to grip#to hook an anchor, to furl sails
+notorio:0#obvious, noticeable|well-known#
+urbanización:0#housing development, subdivision|urbanization#
+hostia:0#communion wafer|punch, slap, blow|the best (in la hostia)#sacrificial victim
+hostia:1#holy shit!, damn!, jeez!#
+precario:0#unstable, uncertain, risky|poor, inadequate#
+precisar:0#to need, to require|to specify, to clarify#to compel
+imprenta:0#print shop|printing press|printing#
+noticiero:0#newscast, news program|reporter#
+rito:0#ritual, ceremony, rite#coarse blanket
+prosperar:0#to thrive, to prosper|+to succeed, to be approved (a proposal)#to make prosperous
+ballena:0#whale#baleen, stiffener in clothing
+arrasar:0#to devastate, to wipe out|+to win big, to be a huge hit|to level, to flatten#sky clearing
+reivindicar:0#to demand, to claim one's rights|to defend, to stand up for|to claim responsibility for|+to reclaim, to get back#
+florecer:0#to bloom, to flower|to flourish, to thrive#
+fu:0#ugh!, yuck!|hiss! (like a cat)#
+renacimiento:0#rebirth, revival|+Renaissance#
+gusano:0#worm|grub, caterpillar, maggot|scumbag, creep#computer worm
+cafetería:0#coffee shop, café|cafeteria#Mexican diner
+ajo:0#garlic#swear word
+dialecto:0#dialect#regional term for an Indigenous language
+temblor:0#trembling, shaking|earthquake, tremor#
+adornar:0#to decorate, to garnish|to embellish (a story)#to praise someone's virtues, to cheat on a partner
+guiado:0#guided, directed#on a leash
+enfermería:0#nursing|nurse's office, infirmary, sick bay#patients as a group
+mudo:0#unable to speak, mute|silent, speechless#water sign, voiceless consonant, slow-witted
+caricatura:0#caricature, satirical drawing|animated cartoon#
+molar:1#molar (back teeth)#molar concentration, millstones
+sanguíneo:0#of the blood|related by blood (family)#heraldic color, hot-tempered, blood-red, rich in blood
+cuervo:0#raven, crow#cormorant, turkey vulture
+lucio:0#pike (fish)#slowworm
+lucio:1#shiny, glossy, bright#
+genuino:0#genuine, authentic, sincere#
+perrito:0#little dog, puppy|hot dog#snapdragon, South American shorebird
+acreditado:0#accredited, certified|reputable, respected|+proven, verified#
+sarcasmo:0#sarcasm, snark#
+afán:0#eagerness, strong desire|effort, hard work|+worry, anxiety#physical exhaustion
+réplica:0#replica, exact copy|reply, comeback, retort|+aftershock#
+ostentar:0#to hold (a title or position)|to show off, to flaunt#
+interminable:0#endless, never-ending#
+neto:0#net (after deductions)|pure, clear#
+madero:0#piece of wood, wooden beam#Spanish slang for a cop or a clumsy person, heartless person
+acumulación:0#buildup, accumulation#joining legal cases
+narrador:0#narrator, storyteller|sports commentator, sportscaster#
+abstracto:0#abstract, theoretical|abstract (art)#
+coral:0#coral|+coral pink|chorale, hymn#coral vine, turkey wattles
+coral:1#choral, for a choir|coral-colored#obsolete term for epilepsy in gota coral
+inmortal:0#immortal, unable to die|unforgettable, timeless#
+inmortal:1#immortal being#
+parodia:0#parody, spoof|mockery, travesty#
+articulación:0#joint (between bones)|articulation, pronunciation|+hinge, movable connection#individual speech sound
+duradero:0#long-lasting, durable|sustainable#

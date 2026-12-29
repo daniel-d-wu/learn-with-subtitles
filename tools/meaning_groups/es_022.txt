@@ -1,0 +1,100 @@
+sometido:0#+subjected to|submissive, subordinate|+submitted for review#
+tribu:0#tribe|+social group, subculture#taxonomic tribe
+asustar:0#to scare, to frighten, to startle|*(se) to get scared#cool boiling food with cold water
+núcleo:0#core, center|nucleus|+close-knit group#fruit pit
+alegre:0#happy, cheerful, lively#
+manzana:0#apple|city block|+Adam's apple#land measure
+cruel:0#cruel, mean|+harsh, painful#
+proyectar:0#to plan, to design|to project, to show on a screen|to launch, to shoot out|*to project (an image of oneself)#geometric projection
+suspender:0#to suspend, to put on hold, to call off|to fail (a test or class)|+to hang, to suspend in the air#
+integral:0#comprehensive, complete|whole-grain, brown (rice)|integral, essential#
+seguimiento:0#monitoring, tracking|*follow-up#
+impulso:0#impulse, urge|+push, boost, momentum#scientific impulse or pulse
+desplegar:0#to deploy|to unfold, to spread out|*to display, to show|*to expand (a menu)#
+cancha:0#field, court, course (sports)#toasted corn, popcorn, open ground
+arreglo:0#*repair, fix|arrangement, adjustment|agreement, compromise|grooming#thrift
+interrumpir:0#to interrupt, to cut in|to stop, to suspend#
+inmenso:0#huge, immense#
+someter:0#to subdue, to overpower|to subject to|+to submit for consideration|*(se) to submit, to give in#
+extraer:0#to extract, to take out|*to draw (a conclusion)#
+domicilio:0#home, residence, address#
+tragedia:0#tragedy, disaster|tragic play#sob story
+fantasma:0#ghost, phantom|+illusion|show-off#
+tanque:0#tank (military vehicle)|tank (container)|+tanker truck#large drinking glass, water supply ship
+cargado:0#loaded, full|charged (battery)|*strong (coffee)|*stuffy (air)#stressed syllable
+dinámica:0#dynamics, way things work|*group activity#contest, branch of mechanics
+oso:0#bear#large hairy man, bodyguard, embarrassing situation
+dragón:0#dragon#dragoon, heraldic dragon, snapdragon, lizard
+conquistar:0#to conquer, to capture|to win over, to charm|+to earn, to achieve#
+elaborar:0#to make, to produce|to develop, to devise, to draw up#
+alimentación:0#diet, nutrition|feeding|*power supply#
+averiguar:0#to find out, to figure out|to investigate#argue, protest
+quedarse:0#(se) to stay, to remain|(se) to become, to end up|(se) to keep, to take|*(se) to run out of (with sin)#wind dying down, billiards play
+refugio:0#shelter, refuge|safety, protection|+source of comfort#roadside shelter
+elaborado:0#elaborate, detailed|well prepared|*processed (food)#
+protestar:0#to protest, to object, to complain|to demonstrate#profess faith, declare intentions, assert emphatically
+barrera:0#barrier, obstacle|wall (in soccer)#clay pit, bullring fence, nitrate residue
+rogar:0#to beg, to plead|to ask, to request|to pray for#
+cueva:0#cave|cellar#illegal currency exchange, anus, luck
+retrato:0#portrait|portrayal, description|+spitting image#right to reverse a sale
+sonoro:0#audible, making sound|loud, resonant|*related to sound#voiced consonant
+encender:0#to turn on, to switch on|to light, to ignite|+to spark (a conflict)#
+tour:0#tour, guided visit|tour (music or sports)#regular sales route
+trampa:0#trap, snare|cheating, trickery|trapdoor#accomplice
+guitarra:0#guitar#guitarfish, guitar gathering, guitar maker
+dictar:0#to dictate (for someone to write)|to order, to issue (a ruling)|to give (a lecture), to teach (a class)#
+girar:0#to turn, to spin, to rotate|+to transfer money|+to revolve around (a topic)#
+invasión:0#invasion, intrusion, trespassing#sports violation
+cancelar:0#to cancel, to call off|+to pay off (a debt)|+to delete (a record)|to publicly shun#
+tubo:0#tube, pipe#phone receiver, surfing barrel, tall glass
+oficio:0#trade, occupation|+official letter|religious service|+role, duty#
+mascota:0#pet|mascot, good luck charm#soft hat
+delegado:0#delegate, representative, agent#
+pasta:0#pasta|paste, dough|cookie#regional slang for money
+enfrentamiento:0#clash, confrontation, conflict|matchup, showdown#
+fantasía:0#fantasy, imagination, make-believe|costume jewelry#hallucination, conceit
+efectivamente:0#indeed, that's right|effectively#
+totalidad:0#all, the whole, entirety#
+cuenca:0#river basin, watershed|valley, basin|eye socket#wooden bowl
+acero:0#steel#sword, weapons
+espectador:0#viewer, spectator, observer#
+delantero:0#front, forward#
+amanecer:0#to dawn, to get light|to wake up|+to find oneself somewhere in the morning#begin, appear unexpectedly
+extrañar:0#to miss (someone or something)|to surprise, to strike as odd|+(se) to be surprised#estrange, reprimand, banish
+adorar:0#to adore, to love|to worship#
+camisa:0#shirt#gas mantle, condom, wallpaper lining, wall coating
+redacción:0#writing, drafting|essay, composition|newsroom|+editorial staff#
+acostumbrar:0#+(se) to get used to|to usually do something|to get someone used to#
+polémica:0#controversy, heated debate#theological disputes
+tristeza:0#sadness, sorrow#plant disease
+probabilidad:0#chance, likelihood, probability#
+solitario:1#solitaire (card game)|*loner|+solitaire diamond#bird, peg solitaire, hermit crab
+sembrar:0#to plant, to sow|+to spread, to stir up#
+estreno:0#premiere, debut, release|first use#new holiday clothes
+terminal:0#final, last|terminal, fatal, terminally ill#
+terminal:1#terminal (airport or bus station)|computer terminal#networked computer
+vidrio:0#glass|windowpane#glass container, fragile object
+emprender:0#to start, to undertake, to launch|to set out on (a journey)#light a fire
+casco:0#helmet|+headphones (cascos)|+hoof|*hull (of a ship)#hat crown, disused ship, empty container, historic city center
+literalmente:0#literally, word for word|really, absolutely#
+apartado:0#remote, secluded|different, distinct|*set aside, reserved#shy, historical judge
+apartado:1#*section, paragraph|+P.O. box|back room, booth#cattle sorting, livestock council official
+desaparición:0#disappearance|death, demise#
+restricción:0#restriction, limit, constraint#rationing, function domain, DNA cleavage
+situar:0#to place, to position|to locate|+to put in context#invest money
+soporte:0#support, stand, bracket|+assistance, support|*storage medium#opening act, heraldic figure
+selva:0#jungle, rainforest|+maze, mess#
+circulación:0#traffic, movement|circulation (blood)|+distribution, spread#
+corredor:0#hallway, corridor, passageway|runner|+broker, agent#courtyard gallery
+corredor:1#running, fast#flightless bird
+coca:0#Coke (soft drink)|+cocaine, coke|coca plant, coca leaves#hairstyle, berry, sailing ship
+factura:0#bill, invoice|quality, workmanship#Argentine pastry, sausage
+mediano:0#medium-sized, average|mediocre|*middle (of three)#
+adoptado:0#adopted (child)|+accepted, put into practice#adoptive parent
+pariente:0#relative, family member#spouse
+curar:0#+to heal, to cure|+to treat, to dress (a wound)|+(se) to get better|*to cure (meat or cheese)#cleanse, take care of
+oscuridad:0#darkness|obscurity, lack of clarity#
+ajuste:0#adjustment, fine-tuning|setting (on a device)|fit|+austerity measures#
+pinche:0#fucking, damn|stingy, cheap|+lousy, contemptible#
+pinche:3#hairpin, hair clip#serving fork, Taushiro language, spike, casual partner
+pop:0#pop music|+pop art#popcorn

@@ -1,0 +1,100 @@
+erlösen:0#to free, to relieve of suffering|to save, to redeem|to bring in (money)#
+ausweg:0#way out, escape route|solution#
+creme:1#skin cream, lotion|custard, frosting, cream filling|cream color|+cream (for coffee)#elite group
+nachweisbar:0#detectable, measurable|provable, verifiable#
+hebel:0#lever, handle|*leverage, means of influence#joint lock, technical ratio
+ansprache:0#speech, address, toast|*conversation, social contact|*way of addressing someone#
+abschrecken:1#to deter, to scare off, to discourage|to cool quickly in cold water#quenching metal
+volleyball:0#volleyball (sport)|volleyball (ball)#ball hit before it bounces
+abstürzen:0#to crash, to fall from a height|to crash (computer)|+to go downhill, to hit rock bottom|+to get wasted#
+adlig:0#noble, aristocratic#noble in character
+ticken:0#to tick|+to think and act, to be wired (as a person)|to deal, to sell (drugs)#to tap with a fingertip
+kessel:0#kettle, cauldron|boiler|+valley surrounded by mountains, basin|encircled area#hunting enclosure, police kettling
+verkehrsmittel:0#means of transportation, vehicle#
+arbeitsgemeinschaft:0#working group, team|*school club|consortium#
+anbringen:0#to attach, to put up, to install|to bring up, to suggest|to bring along#to start a machine
+lebhaft:0#lively, animated, brisk|*vivid (memory or imagination)#musical tempo
+erschlagen:0#to beat to death, to kill with a blow|to overwhelm, to swamp#
+selig:0#blissful, overjoyed|peaceful, carefree|+blessed|*late, deceased#
+rasant:0#rapid, fast-paced, very fast#flat trajectory, stunningly beautiful
+entzünden:0#to light, to set on fire|(sich) to catch fire|(sich) to become inflamed|+to spark, to stir up#
+zurückhaltend:0#reserved, restrained|cautious, guarded#
+schlager:0#Schlager (catchy European pop music)|hit song|+bestseller, big hit#
+vernichtung:0#destruction, annihilation, extermination#
+prost:0#cheers!#joking response to a burp or sneeze
+fax:0#fax, fax message|fax machine#
+köhler:0#charcoal maker|Atlantic pollock#
+verachten:0#to despise, to look down on#to disregard a warning
+allenfalls:0#at most, at best#possibly in Switzerland
+aneinander:0#against each other, together, to one another#
+freitags:0#on Fridays, every Friday#one particular Friday
+härte:0#hardness, toughness|+severity, harshness|+hardship|+intensity#
+leine:0#leash|clothesline|rope, cord#
+nacheinander:0#one after another, in a row#
+hartnäckig:0#stubborn, persistent|hard to remove, lasting#
+traumhaft:0#fantastic, gorgeous|dreamlike, unreal#
+mangelhaft:0#poor, defective, inadequate|failing (grade)#
+prediger:0#preacher#Ecclesiastes
+stricken:0#to knit|to make up, to devise#to tie knots
+diskret:0#discreet, tactful|+confidential, private#discrete in mathematics
+wehr:0#low dam, weir#
+säure:0#acid|acidity, tartness#
+trauern:0#to mourn, to grieve|to feel sad#to wear mourning clothes
+folie:0#plastic wrap, plastic film|foil|presentation slide#basis for comparison
+abonnieren:0#to subscribe to|to follow (on social media)#
+lappen:0#rag, cleaning cloth|driver's license|*wimp (insult)|lobe (of an organ)#banknote
+trüben:0#to cloud, to blur|to spoil, to dampen|+(sich) to become cloudy#
+abwechselnd:0#alternating, rotating#
+auftragen:0#to apply, to spread on|to assign, to instruct|+to serve food|+to make someone look bigger#to wear hand-me-downs
+verlagern:0#to move, to relocate|to shift (weight or focus)|(sich) to shift position or focus#
+auszeichnen:0#to honor, to give an award to|to set apart, to distinguish|+(sich) to stand out, to excel|*to mark the price on#to favor someone
+hinstellen:0#to put down, to set up|to portray, to describe as|*(sich) to stand somewhere|to build#
+hörer:0#listener|phone receiver, handset|+lecture attendee#
+gesundheitswesen:0#healthcare, healthcare system#
+zeitgemäß:0#modern, up-to-date, suited to the times#
+einpacken:0#to pack, to wrap up|to bundle up, to dress warmly|*to call it quits#
+aufreißen:0#to tear open|to open wide, to fling open|to hit on, to pick someone up (flirting)#
+vieh:0#livestock, farm animals, cattle|+animal, critter|brute, beast (insult)#
+schlüpfen:0#to slip through, to slip into|to hatch|+to slip into or out of clothes#
+plädieren:0#to argue for, to advocate|to plead (in court)#
+wurf:0#throw, toss|litter (of puppies or kittens)|+achievement (in großer Wurf)#drape of fabric
+gemeinsamkeit:0#something in common, similarity, common ground|+togetherness#
+befahren:0#to drive on, to travel along|to sail on, to navigate#to travel to, to spread material while driving
+befahren:1#used by traffic, traveled#experienced sailor, occupied burrow
+ästhetik:0#look, visual style|aesthetics (study of beauty)|sense of beauty#
+anstand:0#decency, good manners#objection, hunter's lookout
+gurke:0#cucumber|*lemon (unreliable car)#long nose
+auspacken:0#to unpack, to unwrap|to spill the beans, to come clean#
+schott:0#bulkhead (ship's partition)|+watertight door, hatch|barrier, border#
+weltlich:0#secular, nonreligious|worldly, earthly#
+vergrößern:0#to enlarge, to increase|to magnify, to zoom in|(sich) to grow, to get bigger#
+registrieren:0#to register, to record|to notice, to pick up on|*(sich) to sign up#
+rüsten:0#to arm, to equip|+(sich) to prepare, to get ready#to set up machinery, Swiss food preparation
+pionier:0#pioneer, trailblazer|combat engineer|+Young Pioneer (youth group member)#
+kanon:0#canon (accepted works)|+round (song with staggered starts)#legal code, church law, Eucharistic prayer
+tanken:0#to fill up, to refuel|+to soak up, to recharge (energy)|to drink heavily|(sich) to force one's way through#
+zurückweisen:0#to reject, to deny (a claim)|+to turn someone away, to send back#to point behind
+novelle:0#novella, short novel|amendment to a law#
+himmlisch:0#heavenly, celestial|wonderful, divine#
+erhitzen:0#to heat, to warm up|(sich) to get hot|to stir up (emotions)|(sich) to get worked up#
+erwirtschaften:0#to earn, to generate (income or profit)#
+bezwingen:0#to defeat, to beat|to overcome, to conquer#
+waage:0#scale (for weighing)|Libra#
+flut:0#flood, flooding|rising tide, high tide|+surge, huge amount#
+aufsetzen:1#to put on (a hat or glasses), to put on (coffee or tea)|to draft, to write up|+(sich) to sit up|+to touch down, to land#to assume an expression, to set up software
+labern:0#to ramble, to talk nonsense|to chat#
+pfeffer:0#pepper (spice)|kick, intensity#game stew
+zusammenbruch:0#collapse, crash|physical or emotional breakdown#
+durchmachen:0#to go through, to endure|+to keep going without a break, to stay up all night#to complete
+schöpfung:0#creation of the world|creation, work of art#
+anzeiger:0#indicator, display|newspaper, gazette#
+gefäß:0#container, jar, pot|blood vessel#plant vessel, sword hilt
+zweifelhaft:0#doubtful, uncertain|questionable, suspicious#
+annäherung:0#approach, movement closer|+improvement in relations, coming to an agreement|+romantic advance|approximation#golf approach shot
+erfassung:0#data collection, recording, registration|+understanding, grasp#
+preiswert:0#inexpensive, affordable|good value for the money#
+gegebenheit:0#circumstance, condition|fact#
+kehle:0#throat#roof valley, back of a fortification, rounded inside corner
+prallen:0#to slam into, to collide with|to beat down (sun)#
+anmachen:0#to switch on, to light (a fire)|to hit on, to flirt with|to turn someone on|*to hassle, to pick a fight with#to dress a salad, to mix materials, to attach
+einbeziehen:0#to include, to involve|+to take into account#

@@ -1,0 +1,88 @@
+wüste:0#desert, wasteland#
+inhaber:0#owner, proprietor|holder (of a title or account)#
+basieren:0#to be based on, to base something on#
+christentum:0#Christianity#Christendom
+denkbar:0#possible, imaginable, conceivable#
+abseits:0#offside (sports)|sidelines, fringes#
+zurückgehen:0#to go back, to return|to decrease, to decline|+to date back to, to stem from#
+rohr:0#pipe, tube, duct|+gun barrel|reed, cane#blowpipe
+batterie:0#+battery (power source)|row, array#artillery unit, cages
+auffordern:0#to ask, to call on, to urge|to invite (to dance)#
+kalender:0#calendar, planner#ruminant stomach, dervish, religious brotherhood member
+unterschrift:0#signature|caption#
+feder:0#feather|spring (mechanical)|+pen, pen nib#quill
+kostüm:0#costume, disguise|skirt suit#historical dress, traditional clothing
+nachkommen:0#to follow later, to join later|to comply with, to fulfill|to keep up#
+aufstellung:0#+lineup (team)|list, breakdown|setup, installation, deployment|nomination#
+fake:1#fake, imitation|hoax, staged event#
+erledigen:0#to take care of, to finish|+(sich) to resolve itself, to become irrelevant|to ruin, to sideline|to kill#
+medium:0#medium (of communication)|medium (person who contacts spirits)#physical medium, storage medium
+kleben:0#to glue, to stick on|to stick to|to be sticky#
+anfragen:0#to ask, to inquire|to request#
+buße:0#penance, repentance|fine, penalty#
+güte:0#kindness, goodness|quality, grade#
+schrecken:0#fright, terror|+horror, source of fear#
+schrecken:1#to scare, to frighten|to deter, to intimidate|+to startle awake#deer bark
+partnerschaft:0#relationship (romantic)|partnership, collaboration#
+handwerker:0#tradesperson, craftsperson|contractor, repairman#
+einkauf:0#shopping, buying|purchase, goods bought#
+bildschirm:0#screen, monitor, display#
+verkäufer:0#seller, vendor|salesperson, store clerk#
+blühen:0#to bloom, to flower|to thrive, to flourish|+to be in store for (usually bad)#
+irgendjemand:0#someone, anyone, anybody at all#
+hochwertig:0#high-quality, premium, high-end#high valence
+verstoßen:0#to violate, to break (a rule)|to disown, to cast out#plug a hole
+down:0#down, depressed|offline, unavailable|defeated (in a game)#
+harmlos:0#harmless, safe, inoffensive#
+schein:0#appearance, outward impression|bill (paper money)|glow, light|+certificate, slip, receipt#
+aufgelöst:0#distraught, upset|dissolved|*disbanded#drained
+gemeinderat:0#local council|local council member#
+ofen:0#+oven|stove, furnace#cave, gorge, joint, vehicle
+schwingen:0#to swing, to sway|+to vibrate|+(sich) to swing onto, to hop onto#
+schwingen:1#swinging, vibration, oscillation#Swiss wrestling
+genuss:0#pleasure, enjoyment|consumption (food or drink)#
+arg:0#bad, terrible|intense, severe#wicked
+erstrecken:0#(sich) to stretch, to extend|(sich) to span (time)|(sich) to cover, to apply to#postpone
+rettung:0#rescue, salvation#Austrian ambulance or emergency service
+unheimlich:0#creepy, eerie, unsettling|incredible, enormous#
+kiste:0#box, crate, case|bed|+old car|+gadget, computer#
+kanzler:0#+chancellor (head of government)|head of university administration|head of embassy administration#historical chief secretary
+erschließen:0#to develop, to tap into|to infer, to figure out|*(sich) to become clear#
+spielzeug:0#toy, plaything#
+aufzeichnung:0#recording|written record, notes#
+streben:0#to strive, to aim for|+to head toward#
+akteur:0#participant, key player|actor#
+eintracht:0#harmony, unity|+short name for a sports club#
+ferien:0#school break, vacation#
+fresse:0#mouth, trap (rude)|face, mug (rude)#
+abgabe:0#submission, handoff|tax, fee, levy|delivery, distribution|+release (of heat or substances)#
+pleite:1#bankruptcy|failure, flop#
+platzen:0#to burst, to pop|to explode (with emotion)|to fall through|+to barge in#
+bruch:0#break, fracture|breach, split|fraction|+hernia#
+physisch:0#physical, bodily|material, tangible#
+berichterstattung:0#reporting, news coverage#
+chinese:0#Chinese person|Chinese restaurant#
+performance:0#performance, results|live performance, show#
+wall:0#embankment, levee|defensive wall, rampart#geographic ridge
+bewährt:0#proven, reliable, tried and tested#
+ausgeprägt:0#pronounced, distinct, well-developed#
+mitbekommen:0#to notice, to find out, to hear about|to understand|to be given something to take along#
+aushalten:0#to put up with, to endure|to withstand, to support (weight)|+to hold out#
+hase:0#hare, rabbit|+sweetheart#constellation, slang for a young woman
+aufsatz:0#essay, paper, article|attachment, add-on#
+impuls:0#impulse, urge|stimulus, push, incentive#momentum, electrical pulse
+miss:0#Miss (title)|beauty queen#
+ersparen:0#to spare, to save someone the trouble|to save up (money)#
+entspannen:0#to relax, to loosen|(sich) to unwind, to relax|+to ease tension (in a situation)#
+vermutung:0#guess, assumption, suspicion#
+zart:0#delicate, fragile|soft, gentle|tender (food)#
+besorgen:0#to get, to buy, to fetch|to take care of, to handle#fear, have sex
+sau:0#sow, pig|+wild boar|pig, scumbag#
+anleitung:0#instructions, manual, tutorial|guidance#
+befindlich:0#located, situated|in a particular state#
+säule:0#column, pillar|+mainstay, source of support|gas pump#
+testament:0#will (inheritance)|Testament (Bible)#
+doppel:0#doubles (sports)|+two-person team|duplicate, copy#
+hemd:0#shirt, dress shirt|+undershirt#
+einbruch:0#break-in, burglary|slump, sharp drop|+onset (of night or cold)|+collapse, cave-in#
+beißen:0#to bite|to sting, to burn|(sich) to clash, to conflict|+to itch#

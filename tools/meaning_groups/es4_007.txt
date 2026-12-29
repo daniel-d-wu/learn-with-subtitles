@@ -1,0 +1,100 @@
+conducción:0#driving|+leadership, direction|conduction (heat or electricity)|+pipeline#
+sacudir:0#to shake|to dust off, to shake off|+to shock, to shake up#
+justificado:0#justified, reasonable#aligned text
+ingenuo:0#naive, innocent, trusting#pretending to be naive
+tiroteo:0#shooting, shootout, gunfight#
+plantel:0#staff, personnel|school, campus#plant nursery, regional sports team
+atrevido:0#bold, daring|+rude, disrespectful|risqué, provocative#
+mango:0#mango (fruit or tree)|handle, grip#regional money, ancient grain
+codo:0#elbow#cubit, historical Spanish measure
+desafiar:0#to challenge (to compete)|to defy, to stand up to|to brave, to face#
+restablecer:0#to restore, to reestablish|to reset|*(se) to recover#return property
+sucursal:1#branch, branch office#slang for mistress
+caballería:0#cavalry|horse, mount|+knighthood, chivalry#individual cavalry soldier
+vientre:0#belly, abdomen|womb#internal organs, rounded bulge
+hoyo:0#hole, pit|hole (golf)|+grave#dimple
+auge:0#boom, rise, growth|peak, heyday#
+nasa:0#fish trap#weir, fish basket, storage jar
+hervir:0#to boil|to seethe (with anger)|to teem, to be full of#
+email:0#email, email message|email address#
+cabecera:0#headboard, head of the bed|+head (of a table)|+header, heading|*primary care doctor (médico de cabecera)#company head, regional seat of government, pillow
+rubro:0#+category, item|field, industry|heading, title#red
+optimista:0#optimistic, hopeful, upbeat#
+desgraciado:1#jerk, creep, bastard|poor guy, unfortunate person#
+repetición:0#repetition, repeat|replay|rep (exercise)#rhetorical device
+pulso:0#pulse, heartbeat|+steady hand|*power struggle|arm wrestling#regional aim, wrist, caution
+frágil:0#fragile, breakable|frail, weak#
+trío:0#trio, group of three|threesome (sex)#musical work, three of a kind
+aquél:0#that one (over there)|the former|anyone who (aquél que)#
+tráiler:0#+movie trailer, preview|semi-trailer, semi-truck#
+censurar:0#to censor, to cut out|to criticize, to condemn#
+revivir:0#to revive, to come back to life|to relive|to return, to reappear#
+huerta:0#vegetable garden|orchard, farmland#Murcia and Valencia farming region
+pare:0#stop, halt#regional stop sign, provocation, wager
+retratar:0#to portray, to depict|to photograph|to paint a portrait#
+honorario:1#professional fee, honorarium#honorary title
+manta:0#blanket|cloth, fabric|shawl, poncho|*manta ray#banner, fish trap
+dialogar:0#to talk, to discuss, to hold talks#write dialogue
+cordón:0#shoelace|cord, drawstring|+umbilical cord|*cordon, barrier#regional curb, horse marking
+podrido:0#rotten, spoiled|+corrupt|+foul-smelling#
+barril:0#barrel, keg|barrel (unit of volume)#earthenware jug, decorative knot
+caudal:0#flow, volume of water|wealth, funds|+abundance#
+pactar:0#to agree on, to make a deal#authority yielding
+misericordia:0#mercy, compassion#choir stall support, dagger
+ligado:0#+linking, joining#typographic ligature, musical legato
+cojones:2#balls, testicles|guts, courage|*what the hell (qué cojones)#
+acercamiento:0#+getting closer|approach (to a topic)|reconciliation, improved relations#
+ajustado:0#tight, snug|adjusted, adapted|*close (result)|+limited (budget)#fair and reasonable
+adversario:0#opponent, rival#miscellaneous notes
+profundizar:0#to deepen|to explore in depth, to delve into#
+quiebra:0#bankruptcy|crack, break#ravine, arrogance
+implantar:0#*to introduce, to put in place|to implant|to enact (a law)#
+recolección:0#collection, gathering|harvest, picking#
+dotado:0#gifted, talented|*equipped with|well-endowed#
+aliviar:0#to relieve, to ease|to lighten (a load)#
+simpatía:0#friendliness, warmth|+liking, fondness|sympathy, support#physiological connection
+borrador:0#draft, rough copy|eraser, board eraser#data wiping program
+aspirante:1#applicant, candidate|contender, hopeful|wannabe#
+buscador:1#search engine|seeker|prospector#telescope finder
+dudoso:0#unsure, uncertain|questionable, suspicious|+unclear, ambiguous#
+concretar:0#to specify, to be specific|to make a reality|*to finalize, to settle on|+to sum up#
+protestante:1#Protestant|protester#
+previsión:0#forecast, prediction|foresight, planning ahead|precaution#risk assessment
+pronóstico:1#forecast, prediction|prognosis (medical)#omen, annual calendar
+pillar:0#to grab, to get, to catch|+to catch in the act|*to understand, to get it|to steal#tag in games, relative location, rare spelling for urinate
+remate:0#*shot on goal, finishing shot|auction|ending, finishing touch|*punch line#mercy killing, architectural ornament
+cono:0#cone|pinecone#retinal cell
+decorado:1#set, scenery|decoration#recitation
+vacante:0#vacant, available, unoccupied#
+tambor:0#drum (instrument)|drum (machine part)|+barrel, drum#architectural support, infantry drummer, pelota shot
+sillón:0#armchair, recliner#
+nintendo:0#Nintendo game console#dated generic term for any game console
+nintendo:1#Nintendo game console#dated generic term for any game console
+tímido:0#shy, timid, bashful|+faint, tentative#
+subtítulo:0#subtitle, on-screen caption|subheading, secondary title#
+loro:0#parrot|chatterbox#insult about looks, nasal mucus, slang for stereo
+recto:0#straight, upright|honest, fair, honorable|literal|*right (angle)#
+recto:1#rectum#rectus muscle, right angle
+contenedor:1#container, shipping container|dumpster, trash bin#software container, data structure
+postear:0#to post online|to put up fence posts#basketball post play, travel by relay
+coherente:0#coherent, logical|consistent (with one's actions)#
+recopilación:0#+collection, compilation|summary, digest#
+admisión:0#admission, entry|acceptance, approval|acknowledgment, confession|+admission fee#legal admissibility, engine intake
+flojo:0#loose, slack|weak, poor|lazy|*quiet, low (volume)#
+diferir:0#to differ, to be different|+to disagree|to postpone, to defer#
+seda:0#silk, silk fabric#thin string
+bondad:0#kindness, goodness|good deed|*advantages, merits (bondades)#
+soplar:0#to blow|to snitch, to tell on|to whisper, to prompt#drug use
+pronunciado:0#noticeable, pronounced|steep, sharp|+pronounced (spoken)#
+erróneo:0#wrong, mistaken, incorrect#
+carné:0#ID card, membership card|driver's license#pocket notebook
+lunar:1#mole, birthmark, beauty mark|polka dot#animal marking, minor flaw
+cárdeno:0#purplish, violet, bruised-looking#bull coloring, opalescent water
+vara:0#stick, rod, pole|staff of office|*standard (vara de medir)#carriage shaft, Chilean dance
+tablero:0#board, panel|game board, chessboard|*dashboard, control panel|tabletop, counter#
+frontal:1#*front, front panel|headlamp (worn on the head)#frontal bone, forehead muscle, altar cloth, horse strap, vehicle design
+puntuación:0#score, rating|punctuation|+scoring system#
+recogida:0#pickup, collection|harvesting, picking#
+cabaña:0#cabin, hut, cottage#livestock, pack animals, billiards area
+planteamiento:0#approach, position|proposal, plan|*statement (of a problem)#
+sustentar:0#to support, to hold up|to provide for, to sustain|to back up (a claim)#

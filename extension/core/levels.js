@@ -181,7 +181,7 @@
     return () => { hide(); off = true; };        // stop showing cards
   }
 
-  // ---------- Hunt mode (ops/pm/specs/hunt-mode.md, since v0.27.0; by tier since v0.30.0, only the own tier since v0.31.0) ----------
+  // ---------- "My level" in the lists of My Words (since v0.27.0 for Hunt mode too; that has its own levels since v0.63.0: core/hunters.js) ----------
   // The steps whose words are highlighted while watching: those of the learner's tier. Tier 1: only its second step, since 1.1
   // (the 300 most frequent words) would light up almost every word. A step narrows it from there up ("3.1" -> 3.1, 3.2), so a
   // future estimate can use it as it is. Rare, names, numbers and words without a tier never.

@@ -13,6 +13,10 @@
       en: 'Lomb now also works on videos without automatic subtitles. If it isn’t sure of the language, it asks you.',
       de: 'Lomb geht jetzt auch bei Videos ohne automatische Untertitel. Ist die Sprache unklar, fragt es dich.',
       es: 'Lomb funciona ahora también en vídeos sin subtítulos automáticos. Si duda del idioma, te pregunta.' } },
+    { id: 'pick-levels', since: '0.63.0', langs: ['de', 'es'], text: {
+      en: 'Pick the levels you want to hunt, from 1 to 5.3.',
+      de: 'Wähle die Stufen, auf die du Jagd machst, von 1 bis 5.3.',
+      es: 'Elige los niveles que quieres cazar, del 1 al 5.3.' } },
     { id: 'base-rows', since: '0.61.0', langs: ['de', 'es'], text: {
       en: 'My Words now lists saved words by their basic form. Open one to see every form you saved.',
       de: 'Meine Wörter zeigt gespeicherte Wörter jetzt in der Grundform. Klicke auf eins für alle Formen.',

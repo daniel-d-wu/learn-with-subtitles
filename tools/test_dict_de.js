@@ -76,7 +76,7 @@ const NOUNS = [
   ['Lämpchen', '', 'n', 'das Lämpchen'],
   ['Lehrerin', '', 'f', 'die Lehrerin'],
   ['Krämerbrücke', '', 'f', 'die Krämerbrücke'],         // compound: gender of the last part
-  ['Urlaubsfotos', '', 'n/plural', 'die Urlaubsfotos (pl. of das Urlaubsfoto)'],
+  ['Urlaubsfotos', '', 'n/plural m/plural', 'die Urlaubsfotos (pl. of das Urlaubsfoto)'],
   ['Erste-Hilfe-Kurs', '', 'm', 'der Erste-Hilfe-Kurs'],
   ['Essen', 'Das Essen ist fertig.', 'n', 'das Essen'],
   ['essen', 'Wir wollen essen.', '', 'essen'],           // the verb
@@ -99,6 +99,12 @@ for (const [w, line, want, most] of CASES) {
   const pass = want === null ? !r.found : r.found && first.includes(want) && (!most || r.uses.length <= most);
   pass ? ok++ : bad++;
   console.log(`${pass ? 'ok  ' : 'FAIL'} ${w.padEnd(14)} ${ms.padStart(6)} ms  ${show(r)}`);
+}
+// A compound whose last word is two words gives both, the likelier first (heads_de.json, tools/build_heads_de.js); one if the known ones agree.
+for (const [word, want] of [['Fachbereichsleiter', 'm faculty + leader, f faculty + ladder'], ['Fachbereichsleitern', 'm faculty + leader, f faculty + ladder'], ['Krämerbrücke', 'f shopkeeper + bridge'], ['Vergnügungssteuer', /^f [^,]+$/]]) {
+  const got = (await D.lookup('de', word, '', false, 5)).uses.map(u => u.gender + ' ' + u.gloss).join(', '), pass = want instanceof RegExp ? want.test(got) : got === want;
+  pass ? ok++ : bad++;
+  if (!pass) console.log('FAIL', word, 'got', got);
 }
 // A compound's last part decides what it is: a lowercase word cannot end in a noun.
 for (const [w, want] of [['vestehen', ''], ['gabungen', ''], ['tischlampe', ''], ['Tischlampe', 'noun'], ['giftgrün', 'adjective'], ['eiskalt', 'adjective'], ['hellblau', 'adjective'], ['knallrot', 'adjective'], ['zuckersüß', 'adjective']]) {

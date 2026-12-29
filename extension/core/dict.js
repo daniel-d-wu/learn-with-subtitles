@@ -476,21 +476,40 @@
         (tail.length > SPLIT_RULES.shortTail || rank(h) <= SPLIT_RULES.shortTailHeadRank));
       const noun = word[0] !== word[0].toLowerCase();
       for (const { head, tail } of L.compoundSplits(word)) {
-        const ends = await expand(lang, (await probe(lang, tail)) || [], cap1(tail));
+        const raw = (await probe(lang, tail)) || [], ends = await expand(lang, raw, cap1(tail));
         const tl = ends.filter(u => CONTENT.has(u.pos) && (u.pos === 'noun') === noun && (tail.length > 3 || noun));
         if (!tl.length || (!noun && tl.every(u => u.pos === 'verb') && ends.some(u => u.pos === 'noun'))) continue;      // "tischlampe": not a form of "lampen"
         const hl = (await expand(lang, (await probe(lang, head)) || [], cap1(head))).filter(u => !FUNCTION.has(u.pos));
         if (!hl.length || !believable(hl[0], tl[0], tail)) continue;
-        const parts = [hl[0], tl[0]].map(u => part(u.base || u.word, u));
-        // A compound noun has the gender of its last part ("Krämerbrücke": die, like Brücke).
-        return [Object.assign({ word, pos: tl[0].pos, gloss: partsGloss(parts), senses: [], parts, tag: 'compound' },
-          tailGender(tl[0], b => word.slice(0, word.length - tail.length) + b.toLowerCase()))];
+        return (await lastWords(tl, raw)).map(u => {
+          const parts = [hl[0], u].map(x => part(x.base || x.word, x));
+          return Object.assign({ word, pos: u.pos, gloss: partsGloss(parts), senses: [], parts, tag: 'compound' },
+            tailGender(u, b => word.slice(0, word.length - tail.length) + b.toLowerCase()));
+        });
       }
       return null;
+    }
+    // A compound noun has the gender of its last word ("Krämerbrücke": die, like Brücke). Some last words are two words: die Leiter (ladder),
+    // der Leiter (manager). heads_de.json (tools/build_heads_de.js) knows which one the known compounds have: "-kunde" is die, for certain.
+    // "-leiter" is mostly der, not always: then both are given, the likelier first, and the article decides, or nothing (core/marks.js).
+    let heads = null;
+    // others: the genders a sure answer leaves out, for a clear article that says otherwise. raw: all entries of the last word.
+    async function lastWords(list, raw = []) {
+      // "-leitern": expand gives one word for a form, the ladders. The managers too.
+      if (list[0].pos === 'noun' && list[0].base) for (const u of raw) if (u[1] === 'noun' && !own(u) && u[4] === list[0].base && u[6] && !list.some(x => x.gender === u[6])) list = list.concat(await expand('de', [u], u[0]));
+      const nouns = list.filter(u => u.pos === 'noun' && u.gender && u.gender !== 'pl'), genders = new Set(nouns.flatMap(u => u.gender.split('|')));
+      if (list[0].pos !== 'noun' || !nouns.includes(list[0]) || genders.size < 2) return [list[0]];
+      const all = await (heads = heads || Promise.resolve(loadJson('heads_de.json')).catch(() => { heads = null; return null; }));
+      const key = String(nouns[0].nounBase || nouns[0].base || nouns[0].word).toLowerCase(), says = all && Object.hasOwn(all, key) ? all[key] : '', likely = says[0], sure = says.length === 1;
+      const has = u => u.gender.split('|').includes(likely), first = nouns.find(has);
+      if (sure && first) return [Object.assign({}, first, { gender: likely, others: [...genders].filter(x => x !== likely) })];
+      const seen = new Set();
+      return (first ? [first, ...nouns.filter(u => u !== first)] : nouns).filter(u => { const fresh = u.gender.split('|').some(x => !seen.has(x)); for (const x of u.gender.split('|')) seen.add(x); return fresh; });
     }
     function tailGender(u, whole) {
       if (u.pos !== 'noun' || !u.gender) return {};
       const out = { gender: u.gender };
+      if (u.others) out.others = u.others;
       if (u.nounForm) { out.nounForm = u.nounForm; out.nounBase = whole(u.nounBase || u.word); }
       return out;
     }
@@ -503,19 +522,21 @@
       const pieces = word.split('-').filter(Boolean);
       if (pieces.length < 2) return null;
       const parts = [];
-      let lastUse = null;
+      let lastUse = null, others = [];
       for (const [i, p] of pieces.entries()) {
         // Inner parts lowercase first ("Erste-Hilfe-Kurs": erste = first, not the noun Erste); nouns still match.
         let r = i < pieces.length - 1 ? await lookup(lang, p.toLowerCase(), '', true) : { found: false };
         if (!r.found) r = await lookup(lang, p, '', true);
-        const u = lastUse = r.found ? r.uses[0] : null;
+        const last = r.found && i === pieces.length - 1 ? await lastWords(r.uses) : null, u = lastUse = last ? last[0] : r.found ? r.uses[0] : null;
+        if (last) others = last.slice(1);
         if (!u) parts.push({ word: p, gloss: '', full: '' });
         else if (u.tag === 'compound') parts.push(...u.parts);               // a part that is a compound itself
         else parts.push(part(u.parts ? p : u.base || u.word, u));
       }
       if (!parts.some(p => p.gloss)) return null;
-      return [Object.assign({ word, pos: 'noun', gloss: partsGloss(parts), senses: [], parts, tag: 'compound' },
-        lastUse ? tailGender(lastUse, b => word.slice(0, word.lastIndexOf('-') + 1) + b) : {})];
+      const whole = (all, u) => Object.assign({ word, pos: 'noun', gloss: partsGloss(all), senses: [], parts: all, tag: 'compound' },
+        u ? tailGender(u, b => word.slice(0, word.lastIndexOf('-') + 1) + b) : {});
+      return [whole(parts, lastUse), ...others.map(u => whole([...parts.slice(0, -1), part(u.base || u.word, u)], u))];
     }
 
     // inner: a part of a hyphenated word (no hyphen rule again), or "base": only the base word is wanted, so a word is not split into its

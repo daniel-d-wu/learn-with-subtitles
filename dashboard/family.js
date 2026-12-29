@@ -10,6 +10,7 @@
 //     forms: the most often heard first; n = how often; lines = different sentences with it, the newest first
 //     others: verbs in several pieces that took the word with them ("ziehe … um" is no "ziehen")
 //     split: the pieces of a split verb as heard most, "ruft … an"
+//   sameKind(…)            is "seinen" a form of the opened sein (since v0.63.3)?
 //   start(saves)           -> { save, line }: the earliest save of a word and the sentence it was saved from (since v0.57.3)
 //   separable(base, isVerb)  "rufen … an" for a verb that is surely separable, else ''
 //   plurals(base, keys)      the ones that are the word's own plural (not "manitos" for "mano")
@@ -91,6 +92,10 @@
     return base;
   }
 
+  // sein (to be: bin, war, gewesen) and sein (his: seine, seinen) are one spelling, two words. Does a form belong to the opened one?
+  // isVerb: the opened one is the verb; verbs: the verbs the form can belong to. "sein" itself can be either.
+  const sameKind = (lang, base, isVerb, form, verbs) => !(SMALL_WORDS[lang] && SMALL_WORDS[lang].has(lc(base))) || lc(form) === lc(base) || (verbs || []).includes(lc(base)) === !!isVerb;
+
   function start(saves) {
     const at = s => String(s.first_saved || s.last_saved || ''), save = [...saves || []].filter(at).sort((a, b) => at(a).localeCompare(at(b)))[0] || null;
     return { save, line: save && (save.occurrences || [])[0] || null };
@@ -108,5 +113,5 @@
     const b = lc(base), v = plain(b);
     return [...others].filter(([o]) => o !== b && (plain(o) === v || PARTICLE.some(p => plain(o) === p + v))).sort((x, y) => y[1] - x[1]).map(([o]) => o);
   }
-  g.LombFamily = { rowBase, stems, collect, start, separable, plurals, related, plain, isVerbName };
+  g.LombFamily = { rowBase, sameKind, stems, collect, start, separable, plurals, related, plain, isVerbName };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

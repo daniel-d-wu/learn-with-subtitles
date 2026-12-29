@@ -58,6 +58,14 @@ export default async function spokenLanguage({ tab, check, until, setSettings, p
   // Chill mode and the sidebar switched off have the box too; with Lomb off there is none.
   await setSettings(pop, { mode: "chill" });
   await has(y, "Chill mode", `!document.querySelector('.lomb-panel')&&/^Spoken: German/.test(${box})`);
+  const apart = "(()=>{const a=document.querySelector('.lomb-spoken')?.getBoundingClientRect(),b=document.querySelector('.lomb-chillbar')?.getBoundingClientRect();return !!a&&!!b&&a.height>0&&b.height>0&&(a.bottom<=b.top||b.bottom<=a.top)})()";
+  await has(y, "Chill: the bar and the box don't cover each other", apart);
+  // A narrow window: YouTube doesn't show the right column, so both float.
+  await y.ev("(document.querySelector('#secondary')||document.querySelector('#secondary-inner')).style.display='none'");
+  await has(y, "narrow: the box floats, apart from the bar", `!!document.querySelector('.lomb-spoken.lomb-floating')&&${apart}`);
+  await shot(y, "spoken-narrow");
+  await y.ev("(document.querySelector('#secondary')||document.querySelector('#secondary-inner')).style.display=''");
+  await has(y, "wide again: back in the column", "!!document.querySelector('.lomb-spoken')&&!document.querySelector('.lomb-spoken.lomb-floating')");
   await setSettings(pop, { mode: "hunt", sidebar: false });
   await has(y, "without the sidebar", `!document.querySelector('.lomb-panel')&&/^Spoken: German/.test(${box})`);
   await setSettings(pop, { sidebar: true, enabled: false });

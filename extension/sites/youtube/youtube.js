@@ -104,8 +104,8 @@
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local' || !changes.settings) return;
     const wasOn = settings.enabled, wasLang = settings.nativeLang;
-    const huntNow = () => JSON.stringify([mode(), settings.myLevel || {}, settings.hunts || {}, settings.looks || {}]), wasHunt = huntNow();
-    Object.assign(settings, { looks: undefined }, LombHunters.upgrade(changes.settings.newValue), { autopause: settings.autopause });
+    const huntNow = () => JSON.stringify([mode(), settings.myLevel || {}, settings.hunts || {}, settings.looks || {}, settings.huntLevels || {}]), wasHunt = huntNow();
+    Object.assign(settings, { looks: undefined, huntLevels: undefined }, LombHunters.upgrade(changes.settings.newValue), { autopause: settings.autopause });
     LombMyLevel.set(settings.myLevel);
     if (huntNow() !== wasHunt) huntChanged();
     if (settings.nativeLang !== wasLang) changeLang();
@@ -318,9 +318,11 @@
     } catch (e) {}
   }
   // A small box above the sidebar, in every mode: the question, or how Lomb knows the language, with a way to change it.
+  // It floats when the page has no right column or doesn't show it (a narrow window), like the bar of Chill.
   let spokenBox = null;
   function ensureSpokenBox() {
-    const s = S.spoken, host = s && settings.enabled && wantsTrack() && currentVid() === S.vid && (dockHost() || document.body);
+    const s = S.spoken, dock = dockHost(), docked = dock && (dock.getClientRects().length > 0 || document.readyState !== 'complete');
+    const host = s && settings.enabled && wantsTrack() && currentVid() === S.vid && (docked ? dock : document.body);
     if (!host) { if (spokenBox) spokenBox.remove(); spokenBox = null; return; }
     const ask = s.state === 'ask' || s.open, button = (attr, text, on) => `<button type="button" ${attr}${on === undefined ? '' : ` aria-pressed="${on}"`}>${esc(text)}</button>`;
     const line = s.state === 'off' ? tr('spoken.off') : tr(s.state === 'title' ? 'spoken.title' : 'spoken.user', { lang: langName(s.lang || '') });
@@ -473,8 +475,9 @@
 
   // What a viewing counts as (since v0.28.0), noted while the video plays: 'hunt' once Level Hunter was on while it played (its words
   // were marked, so a word not looked up says little), else the last of the two it played in: 'chill', or 'standard' = Level Hunter off.
-  // Level Hunter without a level marks nothing: 'standard'. The three names are older than v0.58.0, so old and new viewings count the same.
-  const countsAs = () => chill() ? 'chill' : huntLevel() ? 'hunt' : 'standard';
+  // The user's own level has to be among the marked ones (since v0.63.0): at 3.1, hunting only 5.1 leaves their own words unmarked.
+  // Level Hunter without a level is 'standard' too. The three names are older than v0.58.0, so old and new viewings count the same.
+  const countsAs = () => chill() ? 'chill' : LombHunters.huntsOwn(hunting() ? settings : { hunts: { [S.audio]: [] } }, S.audio, LombMyLevel.myLevelFor(S.audio)) ? 'hunt' : 'standard';
   function noteMode() {
     if (!S.exp) return;
     S.exp.mode = S.exp.mode === 'hunt' ? 'hunt' : countsAs();
@@ -577,28 +580,26 @@
   // ---------- Hunt mode (ops/pm/specs/hunt-mode.md, since v0.27.0) ----------
   // Words at the learner's tier get a soft tint in the overlay and the sidebar (youtube.css .lomb-hunt).
   // The level group of every word of the video comes from the background worker in one message; which groups are hunted is
-  // LombLevels.huntGroups(the user's level), the same rule everywhere. Off by default; the popup and the sidebar switch it.
+  // LombHunters.stepsOf: the levels the user picked, or their own and the next one (since v0.63.0). The menu in the sidebar changes it.
   let lvOf = new Map(), lvVid = null;           // lower-case word -> step ("3.2") or null; for which video
   let lvBase = new Map();                       // lower-case word -> its base word ("ging" -> "gehen"), for the words known (core/suggest.js)
   // What Hunt marks is chosen per language (since v0.45.0), and in which look (since v0.58.0): core/hunters.js.
   const hunting = () => mode() === 'hunt' && !!S.audio && LombMyLevel.canLearn(S.audio);
   const hunts = id => hunting() && LombHunters.huntsOf(settings, S.audio).includes(id);
   const looks = () => hunting() ? LombHunters.active(settings, S.audio) : {};         // { level: 'highlight', sep: 'underline', saved: true }
-  const huntLevel = () => hunts('word') ? LombMyLevel.myLevelFor(S.audio) : null;
+  const huntSteps = () => hunting() ? LombHunters.stepsOf(settings, S.audio, LombMyLevel.myLevelFor(S.audio)) : [];      // ["3.1", "3.2"]
   // noun: true / false / null, see LombHeard.tokens ("die Tat" is not "tat").
   function huntGroup(word, noun) {
-    const level = huntLevel(); let w = String(word).toLowerCase();
+    const steps = huntSteps(); let w = String(word).toLowerCase();
     if (noun != null && lvOf.has(w + (noun ? '#n' : '#l'))) w += noun ? '#n' : '#l';
-    const group = level && lvOf.get(w);
-    return group && LombLevels.huntGroups(level).includes(group) && !LombLevels.isKnownForHunt(lvBase.get(w) || w, S.audio) ? group : null;
+    const group = steps.length && lvOf.get(w);
+    return group && steps.includes(group) && !LombLevels.isKnownForHunt(lvBase.get(w) || w, S.audio) ? group : null;
   }
-  // A level from a lookup (the word box), marked as a hunt word for its card: "Hunt word: at your tier".
-  const huntMark = (word, level) => {
-    const lv = huntLevel();
-    return level && lv && LombLevels.huntGroups(lv).includes(level.group) && !LombLevels.isKnownForHunt(level.base || word, S.audio) ? Object.assign({}, level, { hunt: true }) : level;
-  };
+  // A level from a lookup (the word box), marked as a hunt word for its card: "Hunt word: at a level you hunt".
+  const huntMark = (word, level) =>
+    level && huntSteps().includes(level.group) && !LombLevels.isKnownForHunt(level.base || word, S.audio) ? Object.assign({}, level, { hunt: true }) : level;
   function askLevels() {
-    if (!huntLevel() || !S.raw.length) return;
+    if (!huntSteps().length || !S.raw.length) return;
     // The subtitles of a video can be exchanged while it is open: only the words not asked yet, and from the start in another language.
     const vid = S.vid + '|' + S.audio, words = new Set(), now = () => S.vid + '|' + S.audio;
     if (lvVid !== vid) { lvVid = vid; lvOf = new Map(); lvBase = new Map(); }
@@ -2256,12 +2257,13 @@
       saveSettings(); applySettings();
     });
     panelHead.addEventListener('click', e => {
-      const { hunt, open, look, mode: to } = (e.target.closest('[data-hunt],[data-open],[data-look],[data-mode]') || { dataset: {} }).dataset;
+      const { hunt, open, look, mode: to, pick: level, mine } = (e.target.closest('[data-hunt],[data-open],[data-look],[data-mode],[data-pick],[data-mine]') || { dataset: {} }).dataset;
       if (to) { chooseMode(to); return; }
       if (open) { if (!huntersOpen.delete(open)) huntersOpen.add(open); renderPanelHeader(); return; }
-      if (!hunt && !look) return;
+      if (!hunt && !look && !level && !mine) return;
       const was = LombHunters.huntsOf(settings, S.audio);
-      const { patch, moved } = hunt ? LombHunters.toggle(settings, S.audio, hunt, !was.includes(hunt)) : LombHunters.pick(settings, S.audio, ...look.split(':'));
+      const { patch, moved } = hunt ? LombHunters.toggle(settings, S.audio, hunt, !was.includes(hunt)) : mine ? LombHunters.backToMine(settings, S.audio) :
+        level ? LombHunters.pickLevel(settings, S.audio, level, LombMyLevel.myLevelFor(S.audio)) : LombHunters.pick(settings, S.audio, ...look.split(':'));
       Object.assign(settings, patch);
       huntNote = LombHunters.movedText(moved);
       const now = LombHunters.huntsOf(settings, S.audio);         // switching on opens a hunter, switching off closes it
@@ -2401,13 +2403,15 @@
     tick();                                     // the sidebar or the bar at once, not half a second later
   }
 
-  // Chill: a small bar with the two modes where the sidebar was, so there is a way back (since v0.58.0). Not with the sidebar switched
-  // off, and not over a full-screen video (youtube.css).
+  // Chill: a small bar with the two modes where the sidebar was: the only way back (the popup has no modes since v0.63.0). So it is on
+  // every video page while Lomb is on: also without subtitles, with the sidebar switched off, and in every language. When the page has no
+  // right column, or doesn't show it, the bar floats. Only not over a full-screen video (youtube.css).
   let chillBar = null;
   function ensureChillBar() {
-    if (!chill() || !settings.sidebar || !S.active) { removeChillBar(); return; }
-    const f = settings.panelFloat, host = f ? document.body : dockHost();
-    if (!host) return;
+    if (!chill() || !settings.enabled || !currentVid()) { removeChillBar(); return; }
+    const dock = dockHost(), shown = !!dock && dock.getClientRects().length > 0;
+    if (!settings.panelFloat && !shown && document.readyState !== 'complete') return;       // the page is still being built
+    const f = settings.panelFloat || (shown ? null : { x: window.innerWidth - 284, y: 72 }), host = f ? document.body : dock;
     const html = `<b class="lomb-title">Lomb</b>${modeButtons()}<p>${esc(tr('side.chillLine'))}</p>`;
     if (!chillBar) {
       chillBar = document.createElement('div');

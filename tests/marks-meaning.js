@@ -49,8 +49,8 @@ export default async function marksMeaning({ c, tab, check, until, setSettings, 
     };
     await size(1100);
     await is("Settings", "[...document.querySelectorAll('#nav [aria-current=page]')].map(x=>x.dataset.view).join()", "settings");
-    await is("the lines", names, lang === "de" ? "Words at my level|Separable verbs|Reflexive verbs|Verb + preposition|der, die, das|Plurals|Other forms of the article|Gray|★ Saved words"
-      : "Words at my level|Reflexive verbs|Verb + preposition|el, la|Plurals|Feminine with el|★ Saved words");
+    await is("the lines", names, lang === "de" ? "Words at your levels|Separable verbs|Reflexive verbs|Verb + preposition|der, die, das|Plurals|Other forms of the article|Gray|★ Saved words"
+      : "Words at your levels|Reflexive verbs|Verb + preposition|el, la|Plurals|Feminine with el|★ Saved words");
     await is("my level", "document.querySelector('#marks .lomb-hlv').textContent", lang === "de" ? "3" : "2");
     check(lang + ": it is in view", await until(d, "(()=>{const r=document.getElementById('marks').getBoundingClientRect();return r.top<innerHeight*.75&&r.bottom>0})()"));
     await is("usual look of verbs", cls("lomb-hl-underline"), lang === "de" ? "ruft|an|freue mich|warten auf" : "Me levanto|Sueño con");

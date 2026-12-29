@@ -1,6 +1,6 @@
 // Hunt and Chill, the hunters and their looks (extension/core/hunters.js, since v0.58.0): what is marked, two hunters that want the same
 // look, and settings from before. Run: deno run --allow-read tools/test_hunters.js
-await import('../extension/core/i18n.js'); await import('../extension/core/hunters.js');
+await import('../extension/core/i18n.js'); await import('../extension/core/hunters.js'); await import('../extension/core/heard.js'); await import('../extension/core/levels.js'); await import('../extension/core/my_level.js'); await import('../extension/core/suggest.js');
 const H = globalThis.LombHunters, I = globalThis.LombI18n;
 let ok = 0, bad = 0;
 const is = (what, got, want) => { if (JSON.stringify(got) === JSON.stringify(want)) ok++; else { bad++; console.log('FAIL', what, '\n   got', JSON.stringify(got), '\nwanted', JSON.stringify(want)); } };
@@ -81,22 +81,57 @@ is('a new install', up(H.fresh()), ['hunt', ['word', 'verb', 'saved'], ['word', 
 // ---------- the menu ----------
 for (const native of ['en', 'de', 'es']) for (const lang of ['de', 'es']) {
   I.setLang(native);
-  const s = Object.assign(H.fresh(), { looks: {} }), html = H.menuHtml(s, lang, { level: '3', open: new Set(H.HUNTERS), note: '' });
+  const s = Object.assign(H.fresh(), { looks: {} }), html = H.menuHtml(s, lang, { level: '3.1', open: new Set(H.HUNTERS), note: '' });
   is(`${native}/${lang}: every text is there`, /hunt\.|look\.|concept\.|pop\./.test(html), false);
-  is(`${native}/${lang}: one circle for each look that fits`, html.match(/data-look="[^"]*"/g).length, lang === 'de' ? 10 : 8);
+  is(`${native}/${lang}: one circle for each look that fits`, html.match(/data-look="[^"]*"/g).length, lang === 'de' ? 9 : 7);
   is(`${native}/${lang}: four switches`, html.match(/role="switch"/g).length, 4);
 }
 I.setLang('en');
-// The small level numbers: which, where, and what they say.
-const nums = (lang, level, open) => [...H.menuHtml(start(['word', 'verb', 'saved'], null, lang), lang, { level, open: new Set(open), note: '' }).matchAll(/data-(hunt|look)="([a-z]+)|title="([^"]+)" aria-label="\3">(\d)</g)].reduce((o, m) => { if (m[1] === 'hunt') o.now = o.all[m[2]] = []; else if (m[4]) o.now.push(m[4] + (m[3].startsWith('Level ' + m[4] + ' ') ? '' : ' wrong')); return o; }, { all: {}, now: null }).all;
-is('numbers, folded', nums('de', '3', []), { word: ['3'], verb: ['1', '2'], gender: ['1'], saved: [] });
-is('numbers, open', nums('de', '3', H.HUNTERS), { word: ['3'], verb: ['1', '2', '2'], gender: ['1'], saved: [] });
-is('numbers, Spanish', [nums('es', '4', []), nums('es', '4', ['verb']).verb], [{ word: ['4'], verb: ['2'], gender: ['1'], saved: [] }, ['2', '2']]);
-is('numbers, no level chosen', [nums('de', null, []).word, nums('es', null, ['word']).word], [[], []]);
-is('what a number says', /title="Level 2 Everyday"/.test(H.menuHtml(H.fresh(), 'es', { level: '3', open: new Set(), note: '' })), true);
+// Headers instead of level numbers: above the concepts of a level, lowest first, only in an opened hunter.
+const menu = (s, lang, more) => H.menuHtml(s, lang, { level: '3.1', open: new Set(H.HUNTERS), note: '', ...more }), text = html => html.replace(/<[^>]+>/g, '|').replace(/\|+/g, '|');
+is('headers, German', text(menu(H.fresh(), 'de')).match(/Level \d|Separable verbs|Reflexive verbs|Verb \+ preposition/g), ['Level 1', 'Separable verbs', 'Level 2', 'Reflexive verbs', 'Verb + preposition']);
+is('headers, Spanish', text(menu(H.fresh(), 'es')).match(/Level \d|Separable verbs|Reflexive verbs|Verb \+ preposition/g), ['Level 2', 'Reflexive verbs', 'Verb + preposition']);
+for (const lang of ['de', 'es']) {
+  is(lang + ': folded, no number anywhere', /[1-5]/.test(text(menu(H.fresh(), lang, { open: new Set() }))), false);
+  // Noun Hunter: a switch, its words on the right, in color only when it is on.
+  const noun = on => menu(start(on ? ['gender'] : [], null, lang), lang).split('data-hunt="gender"')[1].split('data-hunt="saved"')[0];
+  is(lang + ': Noun Hunter has no menu', [/data-open|data-look|▾/.test(noun(true)), /data-open|data-look|▾/.test(noun(false))], [false, false]);
+  is(lang + ': its words', [text(noun(true)).includes(lang === 'de' ? '|der| |die| |das|' : '|el| |la|'), /lomb-hn-/.test(noun(true)), text(noun(false)).includes(lang === 'de' ? '|der die das|' : '|el la|'), /lomb-hn-/.test(noun(false))], [true, true, true, false]);
+  is(lang + ': off, nothing looks picked', /aria-pressed="true"/.test(menu(start([], null, lang), lang)), false);
+
+  // ---------- the levels of Level Hunter ----------
+  const on = (huntLevels, more) => ({ ...start(['word'], null, lang), ...(huntLevels ? { huntLevels: { [lang]: huntLevels } } : {}), ...more });
+  const steps = (s, level) => H.stepsOf(s, lang, level).join();
+  const USUAL = { 1: '1.2,2.1', 2.1: '2.1,2.2', 2.2: '2.2,3.1', 3.1: '3.1,3.2', 3.2: '3.2,4.1', 4.1: '4.1,4.2', 4.2: '4.2,5.1', 5.1: '5.1,5.2', 5.2: '5.2,5.3', 5.3: '5.3' };
+  for (const [level, want] of Object.entries(USUAL)) is(`${lang}: before a pick, at ${level}`, steps(on(), level), want);
+  is(lang + ': the same two as Suggested words', H.LEVELS.map(l => steps(on(), l)), H.LEVELS.map(l => LombSuggest.groupsFor(l).join()));
+  is(lang + ': the same levels as in Settings', H.LEVELS, LombMyLevel.STEPS);
+  is(lang + ': no level, nothing marked', steps(on(), null), '');
+  is(lang + ': hunter off, nothing marked', H.stepsOf({ ...on(['3.1']), hunts: { [lang]: [] } }, lang, '3.1'), []);
+  for (const x of H.LEVELS) is(`${lang}: only ${x}`, steps(on([x]), '3.1'), x === '1' ? '1.2' : x);
+  is(lang + ': nonsense stored', [steps(on(['9', 'x']), '3.1'), steps(on('3.1'), '4.1'), steps(on(['5.3', '1', 'x']), '3.1')], ['3.1,3.2', '4.1,4.2', '1.2,5.3']);
+  const press = (s, level, ...xs) => { for (const x of xs) s = Object.assign({}, s, (x === 'back' ? H.backToMine(s, lang) : x === 'switch' ? H.toggle(s, lang, 'word', !H.huntsOf(s, lang).includes('word')) : H.pickLevel(s, lang, x, level)).patch); return s; };
+  const more = press(on(), '3.1', '5.1');
+  is(lang + ': one more', steps(more, '3.1'), '3.1,3.2,5.1');
+  is(lang + ': a new level in Settings: before a pick it follows, after it stays', [steps(on(), '4.1'), steps(more, '4.1')], ['4.1,4.2', '3.1,3.2,5.1']);
+  is(lang + ': back to my level', [steps(press(more, '3.1', 'back'), '3.1'), steps(press(more, '3.1', 'back'), '4.2')], ['3.1,3.2', '4.2,5.1']);
+  const none = press(more, '3.1', '3.1', '3.2', '5.1');
+  is(lang + ': the last one out: off', [H.huntsOf(none, lang), steps(none, '3.1')], [[], '']);
+  is(lang + ': on again: my level and the next one', steps(press(none, '3.1', 'switch'), '3.1'), '3.1,3.2');
+  is(lang + ': off and on keeps the picks', steps(press(more, '3.1', 'switch', 'switch'), '3.1'), '3.1,3.2,5.1');
+  is(lang + ': a level in a hunter that is off: just this one, and on', steps(press(on(null, { hunts: { [lang]: [] } }), '3.1', '5.1'), '3.1'), '5.1');
+  is(lang + ': no level chosen: the first pick', [steps(press(on(), null, '2.2'), null), steps(press(on(null, { hunts: { [lang]: [] } }), null, '2.2'), null)], ['2.2', '2.2']);
+  is(lang + ': the other language stays', press({ ...more, huntLevels: { ...more.huntLevels, xx: ['1'] } }, '3.1', 'back').huntLevels, { xx: ['1'] });
+  is(lang + ': when a video counts as hunt', [H.huntsOwn(on(), lang, '3.1'), H.huntsOwn(on(['5.1']), lang, '3.1'), H.huntsOwn(on(['3.1', '5.1']), lang, '3.1'), H.huntsOwn(on(['3.2']), lang, '3.1'), H.huntsOwn(on(['5.1']), lang, null), H.huntsOwn({ ...on(), hunts: { [lang]: [] } }, lang, '3.1'), H.huntsOwn(on(['1']), lang, '1')],
+    [true, false, true, false, false, false, true]);
+  const buttons = html => [...html.matchAll(/data-pick="([\d.]+)" aria-pressed="(\w+)"( class="own")?/g)].map(m => m[1] + (m[2] === 'true' ? '*' : '') + (m[3] ? '!' : '')).join(' ');
+  is(lang + ': the ten buttons', buttons(menu(on(), lang)), '1 2.1 2.2 3.1*! 3.2* 4.1 4.2 5.1 5.2 5.3');
+  is(lang + ': the ten buttons, no level', buttons(menu(on(), lang, { level: null })), H.LEVELS.join(' '));
+  is(lang + ': the ten buttons, off', buttons(menu({ ...more, hunts: { [lang]: [] } }, lang)), '1 2.1 2.2 3.1! 3.2 4.1 4.2 5.1 5.2 5.3');
+  is(lang + ': the way back shows after a pick', [on(), more].map(s => menu(s, lang).includes('Back to my level')), [false, true]);
+}
 is('no level yet', H.menuHtml(H.fresh(), 'de', { level: null, open: new Set(), note: '' }).includes('Pick your level'), true);
 is('everything off', H.menuHtml(start([]), 'de', { level: '3', open: new Set(), note: '' }).includes('Everything is off: plain subtitles.'), true);
-is('the popup: four rows', H.rows(H.fresh(), 'de', '3').map(r => [r.name, r.on]), [['Level Hunter', true], ['Verb Hunter', true], ['Noun Hunter', false], ['★ Saved words', true]]);
 // "What the marks mean": a line for every concept, language learned and language of the interface.
 for (const lang of ['de', 'es']) {
   for (const c of H.CONCEPTS) is(`${lang}: ${c.id} is explained`, !!(c.about[lang] || []).length, Object.hasOwn(c.levels, lang));

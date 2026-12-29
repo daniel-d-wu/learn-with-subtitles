@@ -1,0 +1,100 @@
+voltear:0#to turn around, to turn one's head|to flip over, to turn over|to toss and turn#
+distribuidor:0#distributor, wholesaler|hallway, entry hall#electrical junction box
+adonde:0#where, to where#
+divulgación:0#spread of information, disclosure|+public outreach (science or culture)#
+medianoche:0#midnight#small meat pie, Cuban sandwich
+ortografía:0#spelling, spelling rules#architectural elevation
+umbral:0#doorstep, threshold|minimum level, threshold|+start, verge#runway threshold
+adjudicar:0#to award, to assign|+(se) to win, to claim|*(se) to take credit for#to adjudicate
+derrocar:0#to overthrow, to bring down#to demolish, to weaken, to fall
+fabuloso:0#fantastic, amazing|mythical, legendary#
+mercenario:1#mercenary, hired soldier|money-grubber#
+napoleón:0#bolt cutters#old French coin
+agitar:0#to shake, to stir|to wave, to wag|+to stir up, to upset|*(se) to get worked up#to debate
+cajero:0#cashier|bank teller|ATM#box maker
+colchón:0#mattress|cushion, buffer|financial cushion, savings#
+triángulo:0#triangle|triangle (instrument)#car suspension arm
+arquero:0#goalkeeper, goalie|archer#treasurer, barrel hoop maker
+replicar:0#to reply, to talk back|to copy, to replicate#formal legal reply
+acierto:0#correct answer, right guess|success, good call|hit (on target)#
+envolver:0#to wrap, to cover, to surround|to involve, to draw in|+to talk someone into something#
+costera:0#coast#slope
+inseguro:0#unsure, uncertain|insecure, lacking confidence|unsafe#
+riñón:0#kidney|a fortune (in costar un riñón)|+lower back#hematite, innermost part
+puñado:0#handful, fistful|+small number, few#a lot
+mojar:0#+to get something wet|to dip, to dunk|*(se) to get wet|+(se) to take a stand, to get involved#to celebrate with a drink, molecular wetting
+timbre:0#doorbell, bell|tone (of a voice or instrument)|+stamp, postage stamp#
+rígido:0#stiff, rigid|strict, inflexible#
+indirecta:0#hint, insinuation, indirect jab#
+intervalo:0#interval, gap, break#musical interval, mathematical range
+leña:0#firewood, kindling|+beating#
+tarta:0#cake|pie, tart#regional quiche
+decano:0#+dean|longest-serving member#decane, senior diplomat
+auditorio:0#auditorium, lecture hall|audience#
+volcar:0#to tip over, to overturn|to pour out, to dump|*(se) to devote oneself, to go all out|+to transfer (data)#to make dizzy
+riguroso:0#thorough, precise|strict, demanding|harsh, severe#
+flamenco:0#flamenco-style|Flemish|cheeky, cocky#
+flamenco:1#+flamenco (music or dance)|flamingo|Flemish (language)|Flemish person#type of knife
+danés:0#Danish#
+danés:1#Dane|Danish (language)#
+lola:0#breast, boob|teenage girl#prostitute, cookie
+eventual:0#possible, potential|temporary|occasional, sporadic#extra job benefits, contingency funds
+piola:0#string, twine#frayed wire ends, clever person
+piola:1#cool, nice|clever, street-smart|+quiet, low-key#preference for partners of another ethnicity
+inducir:0#to cause, to bring on|to lead someone to, to persuade#electrical induction, inductive reasoning
+cónsul:0#consul (diplomat)|Roman consul#other historical magistrates
+disolución:0#dissolution, breakup|solution (liquid mixture)#moral decline
+cantón:0#district, canton#flag section, heraldic square, corner, cotton fabric, military camp
+morro:0#snout, muzzle|*nerve, audacity|*front end (of a vehicle)|hill, rocky outcrop#Mexican slang for kid, small stone
+artefacto:0#device, gadget, contraption|artifact#
+extinguir:0#to put out, to extinguish|+(se) to die out, to become extinct|+to end, to terminate#to carry out a task
+hito:0#milestone, landmark|+trail marker, boundary marker#target, ring toss game, New Mexican variant of hijo
+ordenanza:0#messenger, office attendant|military orderly#
+ordenanza:1#ordinance, regulation, bylaw|order, command#collection
+colono:0#settler, colonist|tenant farmer#
+plátano:0#banana|plantain|plane tree, sycamore#sycamore maple
+respetable:0#respectable, worthy of respect|considerable, sizable#
+restringir:0#to restrict, to limit|+to prohibit#
+gorra:0#cap, baseball cap#Argentine slang for police officer
+certamen:0#contest, competition, pageant#literary debate, duel
+pito:0#whistle, catcall|*horn (of a car)|*penis#fife, flour, woodpecker, corn drink
+sirena:0#siren, alarm|mermaid, mythical siren#seductive woman
+fosa:0#grave, burial pit|pit, ditch, moat|cavity (in the body)|+trench (in the ocean)#
+trapo:0#rag, cleaning cloth, piece of cloth#flag as an insult, bullfighter's cloth
+clérigo:0#clergyman, cleric#medieval scholar, clerk
+delicia:0#delight, pleasure|*delicious treat#
+difícilmente:0#hardly, scarcely, almost certainly not|with difficulty#
+disimular:0#to hide, to conceal|to pretend, to act natural|+to turn a blind eye#
+crack:0#star, ace, expert|crack cocaine|+cracking sound#
+halar:0#to pull, to tug, to haul#vehicle traction, inhaling smoke
+avatar:0#avatar, online image|ups and downs, twists of fate#incarnation of Vishnu
+jaula:0#cage, crate#
+persistir:0#to persist, to linger|to keep trying, to persevere#
+aurora:0#dawn, daybreak|aurora (lights in the sky)|+beginning#rosy glow
+suplemento:0#supplement, addition|*extra charge|newspaper insert#supplementary angle or arc
+recuento:0#count, tally|recount (second count)|review, summary|retelling, account#
+cuidadoso:0#careful, cautious, thorough#
+exento:0#exempt|free of, without#freestanding building
+distante:0#distant, far away|aloof, detached#
+verónica:0#cape pass in bullfighting|speedwell (plant)#
+aumento:0#increase, rise|pay raise|*magnification#addition to a coat of arms
+fidelidad:0#loyalty, faithfulness|accuracy, fidelity to the original#
+gps:0#GPS, satellite navigation|GPS device#
+sinceridad:0#honesty, sincerity#
+vegetación:0#vegetation, plant life#adenoids, plant growth
+espinoso:0#thorny, spiny|tricky, sensitive, difficult#dangerous
+sustancial:0#substantial, significant|essential, fundamental#relating to a substance, nourishing
+mula:0#*mule (animal)|+drug courier#regional trash, traitor, manipulative person, drunkenness, backless shoe, embarrassment, lie
+fuero:0#+legal immunity, special privilege|+jurisdiction|charter, local law#historical legal code
+erigir:0#to build, to erect|to establish, to set up|+(se) to set oneself up as#
+proseguir:0#to continue, to carry on, to resume|to pursue (a goal)#
+espantoso:0#awful, horrible|terrifying, frightening|hideous, ugly|+enormous, tremendous#marvelous
+delfín:0#dolphin|+chosen successor#French royal heir, swimming stroke
+cotización:0#price quote, estimate|+market price, exchange rate|contribution, dues|appraisal, valuation#
+polémico:0#controversial, divisive|argumentative, polemical#siege warfare
+batir:0#to beat, to whisk, to whip|to defeat, to break a record|to pound, to strike repeatedly|*to flap (wings)#rapid heartbeat, to search an area
+reivindicación:0#demand, claim|*defense (of a cause)|*claim of responsibility#legal recovery of property
+asomar:0#to appear, to come into view|to stick out, to show|(se) to peek out, to lean out#to reach a higher level
+dejarse:0#(se) to let oneself, to allow someone to|(se) to let oneself go|(se) to stop, to cut it out|*(se) to leave behind, to forget#to be left to someone
+cargador:1#charger|magazine (of a gun)|porter, loader|front-end loader#shipper, hay fork
+insignificante:0#insignificant, trivial, unimportant|tiny, negligible#

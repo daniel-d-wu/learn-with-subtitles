@@ -1,0 +1,100 @@
+espléndido:0#wonderful, magnificent, gorgeous|+generous#giving off light
+aprendiz:0#apprentice, trainee#
+hechizo:1#magic spell, enchantment|+charm, allure#
+desconectar:0#to disconnect, to unplug|to turn off|to unwind, to switch off mentally#
+cesión:0#transfer, handover|+loan of a player#back pass, short pass
+obsesionado:0#obsessed, fixated#
+atletismo:0#track and field#
+auriculares:0#headphones, earbuds#telephone receivers, little fingers
+estrechamente:0#*closely|tightly, narrowly#punctually, miserably
+facto:0#fact (de facto means in practice)#online slang for an undeniable opinion, benefit
+aislar:0#to isolate, to separate, to quarantine|to insulate#chemical extraction
+resonancia:0#resonance, echo|impact, public attention|*MRI scan#chemical resonance
+combo:0#+combo, package deal|+small band|*combination of moves#mallet, punch
+hindú:0#Hindu|Indian (from India)#
+hindú:1#Hindu|person from India#
+chisme:0#gossip, rumor|gadget, thingamajig#
+sombrío:0#gloomy, grim, bleak|dark, shadowy#shaded area in painting
+alargar:0#to lengthen, to stretch out|to prolong, to drag out|+to hand over, to pass#to let out rope
+compadre:0#buddy, close friend|godfather of your child|father of your godchild#troublemaker
+aprovechamiento:0#use, making the most of something|progress, improvement#
+acarrear:0#to cause, to bring about|to haul, to carry#
+adán:0#slob, scruffy man#Islamic call to prayer
+ensayar:0#to rehearse, to practice|to try out, to test#to assay metals, to train
+caudillo:0#military leader, warlord|+political strongman#
+escombro:0#rubble, debris#mackerel, mine waste, low-grade raisins
+oyente:1#listener|hearing person|someone sitting in on a class#
+negligencia:0#negligence, carelessness|malpractice#
+indirecto:0#indirect, roundabout#indirect free kick
+cortada:0#+cut, wound|act of cutting|slice#dead-end street, mountain pass, shortcut
+descarado:0#shameless, brazen|cheeky, rude#
+repugnante:0#disgusting, revolting, gross#
+cronista:0#reporter|chronicler#
+asturiano:1#man from Asturias|Asturian language#
+garaje:0#garage, parking garage|auto repair shop#gas station
+paterno:0#paternal, on the father's side|parental#
+impecable:0#flawless, perfect|spotless#
+filtración:0#leak (of information)|*water leak, seepage|filtering, filtration#
+minar:0#to undermine, to wear down|to mine, to dig tunnels|to plant mines#to go to great lengths
+ambulante:0#traveling, mobile|street (as in street vendor)#related to an ambulance
+controlador:1#+air traffic controller|control freak|controller, person in charge|device driver#ticket inspector (regional)
+concertar:0#to arrange, to set up|to agree on, to negotiate#to put parts in order
+improvisado:0#impromptu, unplanned|makeshift#
+tina:0#+bathtub|tub, vat#earthenware jar, bucket
+fastidiar:0#to annoy, to bother|to ruin, to mess up|+(se) to get fed up#to cloy
+chulo:0#cool, cute, nice|cocky, arrogant#vulgar, low-quality, freeloading
+chulo:1#pimp|*show-off, cocky guy#freeloader, bullfighter's assistant, slaughterhouse worker, black vulture
+privar:0#to deprive, to take away|to forbid|(se) to do without, to refrain#to drink alcohol
+elegancia:0#elegance, style, refinement#
+estatura:0#height|stature, standing#
+heavy:0#intense, heavy|related to heavy metal#cool
+cimiento:0#foundation, basis, groundwork#
+palanca:0#lever|influence, connections|joystick#butcher's assistant
+tecla:0#key, button|sensitive subject, sore spot#breast
+vehicular:0#related to vehicles or traffic|used for communication (of a language)#
+reestructuración:0#restructuring, reorganization#
+destreza:0#skill, dexterity#
+deslizar:0#to slide, to glide|to swipe|to slip someone something|+to slip in a comment#
+atún:0#tuna#fool
+ticket:0#ticket, admission pass|receipt|+support ticket#check mark
+regar:0#to water, to irrigate|+to sprinkle, to spray|to scatter#
+derrame:0#spill, leak|stroke|buildup of fluid#beveled edge of an opening
+platillo:0#dish (of food)|saucer|*cymbal#scale pan, stew
+presencial:0#in-person, on-site|eyewitness (as in eyewitness testimony)#
+intuición:0#intuition, gut feeling, hunch#
+pestaña:0#eyelash|tab (on a screen)|*small flap, tab#flange
+irse:0#(se) to leave, to go away|(se) to leak out, to overflow|+(se) to pass away|*(se) to go out (lights or power)#to boil away, to go flat, to slip
+cronología:0#timeline, order of events#study of historical dates
+presto:0#ready, prepared|quick, prompt#
+presto:1#right away, promptly, soon#musical tempo
+médula:0#bone marrow|+spinal cord|+core, heart of the matter#medulla, plant pith
+incidir:0#to affect, to influence|+to emphasize, to stress|*to hit (light on a surface)#to commit an error, to make an incision
+banana:0#banana#banana plant, idiot, smart aleck
+inmune:0#immune, protected, unaffected|exempt|+related to the immune system#
+mara:0#street gang#group of friends, tropical tree, Patagonian rodent
+absolver:0#to acquit, to find not guilty|to absolve, to forgive#to dismiss from a job
+diligencia:0#diligence, care|errand|+legal proceeding|stagecoach#haste
+vertiente:0#aspect, side, point of view|slope, hillside#roof slope, spring
+asentado:0#settled, established, stable|+located, based#leveled, agreed on
+providencia:0#divine guidance, providence|+measure, precaution#court order, God
+estrellar:0#to smash, to shatter|+(se) to crash|(se) to fail, to come to nothing#to fry eggs, to contradict, to cover with stars
+banquete:0#banquet, feast#catering
+disgusto:0#distress, upset|annoyance, displeasure#
+feto:0#fetus#ugly person
+jefatura:0#leadership, position as head|headquarters, main office#
+audición:0#+audition, tryout|hearing|concert, recital#
+pelar:0#to peel, to shell|to skin|+to shave, to cut hair short|*(se) to peel (of skin)#to gossip, to take all someone's money, to whip
+astro:0#star, celestial body|celebrity, superstar#
+mitin:0#political rally|speech#
+gorila:0#gorilla|bouncer|bodyguard#anti-Peronist, military strongman
+patrimonial:0#related to property or assets|inherited|related to cultural heritage#inherited word in linguistics
+rebaja:0#discount, price cut|sale|reduction, cut#
+desvío:0#detour|diversion, redirection|deviation, departure#aloofness, indifference
+callao:0#pebble#pebble beach
+docencia:0#teaching, teaching profession#
+sancho:0#pig|male lover on the side#
+tacto:0#touch, sense of touch|tact, discretion#
+inquilino:0#tenant, renter#tenant farmer
+agitado:0#agitated, upset|hectic, busy|rough, choppy|*out of breath#
+llanta:0#tire|wheel rim|wheel#cabbage variety
+buda:0#Buddha#bulrush

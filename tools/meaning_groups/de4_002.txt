@@ -1,0 +1,100 @@
+ausfüllen:0#to fill out (a form)|to fill up, to take up|to fulfill (a role)#
+brett:0#board, plank#hard-hitting track
+basteln:0#to make crafts, to build by hand|to tinker with#
+schnappen:0#to grab, to catch|to snap at|to gasp for air|+to snap into place#
+kommunizieren:0#to communicate, to convey#receive communion
+möbel:0#furniture, piece of furniture#
+einschlafen:0#to fall asleep|to go numb|+to die down, to peter out|to pass away peacefully#
+stich:0#sting, prick|stab, sharp pain|stitch|trick (cards)#engraving
+wandeln:0#to transform, to change|+(sich) to change|to stroll#
+erziehen:0#to raise, to bring up, to educate|+to train (an animal)#train a plant
+verzeichnet:0#listed, recorded|scheduled#
+verderben:0#to ruin, to spoil|to go bad, to rot|to corrupt#
+würdigen:0#to recognize, to honor, to appreciate|to favor with (a glance)|+to assess#
+zusehen:0#to watch|to make sure, to see to it#
+einschlagen:0#to smash in|to strike, to hit|*to take (a path or direction)|*to shake hands on a deal#gouge, hammer in
+fix:0#+quick, speedy|fixed, set|*exhausted (fix und fertig)#
+anständig:0#decent, respectable, honest|proper, good#
+schmutzig:0#dirty, filthy|obscene, vulgar|+dishonest, underhanded#fatty food
+becken:0#basin, sink|pool, tank|+pelvis|*cymbal#geographic basin
+elend:1#miserable, wretched|*sick, queasy|+awful, extreme#
+seitlich:0#side, lateral|sideways#
+seitlich:1#sideways, edgewise|+at the side, from the side#
+schräg:0#slanted, diagonal, crooked|weird, odd|*off-key#
+verstärkung:0#backup, reinforcements|reinforcement, strengthening|amplification|+increase#
+eisen:0#iron|+horseshoe#miner's pick, golf club
+einstieg:0#start, introduction|entrance, way in|+boarding, getting in#
+ausnehmen:0#to exclude, to exempt|to rip off, to fleece|+to gut (an animal)#appear a certain way
+hacken:0#to chop, to hack|+to hack into (a computer)|+to peck|to run unevenly#pound on keys
+aufsteigen:0#to rise, to climb|to get on, to mount|to move up, to get promoted#
+sprengen:0#to blow up, to blast|+to break open, to burst|*to exceed (a limit or budget)|to water, to sprinkle#gallop
+einzug:0#moving in|entrance, arrival|advancement to the next round|*automatic debit#indentation
+kommando:0#order, command|authority, control|commando unit, squad#software command pattern
+freilich:0#of course, certainly|however, admittedly#
+geradezu:0#downright, absolutely|almost#frankly
+nirgends:0#nowhere, not anywhere#never
+trauer:0#grief, sorrow|mourning#
+zeitweise:0#at times, occasionally|temporarily, for a while#
+ablenken:0#to distract|to divert, to deflect#
+spinnen:0#+to be crazy|*to act up (a device)|to spin (thread or a web)|to make up, to weave (a story)#
+ausbruch:0#outbreak|escape, breakout|eruption|*outburst#
+jury:0#panel of judges|jury (trial)#
+tarif:0#rate, fare, fee|service plan|+negotiated pay rate#
+lecken:0#to lick|+to leak|to go down on#
+untergang:0#downfall, ruin, doom|sinking|setting (of the sun)#
+unwahrscheinlich:0#unlikely, improbable#incredible
+steigerung:0#increase, rise|*improvement#grammatical comparison
+verletzen:0#to injure, to hurt|to hurt someone's feelings|+to violate, to break (a rule)|(sich) to get hurt#
+blutig:0#bloody, bleeding|violent, bloody|rare (meat)|*complete, total (beginner)#
+speisen:0#to dine, to eat|to feed|+to supply, to power#
+einsehen:0#to understand, to realize, to admit|to inspect, to look through|to see into#
+bremer:0#man from Bremen#fish sandwich
+verschicken:0#to send, to mail, to ship|to send away#
+cover:0#cover (book or album)|cover version (song)#
+paradies:0#paradise, heaven|+Garden of Eden#church atrium
+eisenbahn:0#railroad, railway|train#
+umziehen:0#to move (to a new home)|(sich) to change clothes|*to change someone's clothes#parade, surround, cloud over
+anzug:0#suit, outfit|approach (im Anzug)#military advance, opening move
+öffnung:0#opening, hole, gap|opening up#
+überflüssig:0#unnecessary, redundant, extra#
+bass:2#bass, low tones|bass singer|bass guitar, double bass#
+beleuchten:0#to light up, to illuminate|to examine, to shed light on#
+durchziehen:0#*to follow through, to see through to the end|to pull through|to pass through, to run through|to soak, to steep#
+garantie:0#guarantee, assurance|warranty#
+transparent:0#transparent, see-through, translucent|open, clear#
+seriös:0#reputable, trustworthy, legitimate|respectable, professional-looking#
+herausstellen:0#+(sich) to turn out, to become clear|to highlight, to emphasize|to put outside#send away
+thron:0#throne|monarchy#child's potty
+begeisterung:0#enthusiasm, excitement|delight, joy#
+verwalten:0#to manage, to administer|+to hold office#
+anklage:0#charge, indictment|accusation|*prosecution#
+hinzufügen:0#to add, to put in|to add (a comment)#
+klang:0#sound, tone|melody, tune#reputation
+auswertung:0#analysis, evaluation, interpretation|score#
+aufgehen:0#to open, to come undone|to rise (sun or dough)|*to work out, to add up|*to be absorbed in#
+mantel:0#coat, overcoat|covering, outer layer, casing#mathematical surface
+loswerden:0#to get rid of|to get off one's chest|to manage to sell#
+ringen:0#to struggle, to grapple|to wrestle|to wring (hands)#
+ober:0#waiter, head waiter#playing card
+kaiserlich:0#imperial|grand, magnificent#
+stichwort:0#keyword, key point|+cue, prompt|headword (dictionary)#
+hingehen:0#to go there, to go over#time passing
+pfeifen:0#to whistle|to referee|to ignore, to not care about (auf)#give someone away
+fang:0#catch, haul, prey|capture#animal jaws or talons
+braut:0#bride, bride-to-be|girlfriend, chick#
+stürmen:0#to rush, to charge|+to storm, to take by force|to be stormy|to play forward#
+akzent:0#accent (pronunciation)|+stress, emphasis|accent mark#musical accent
+klimawandel:0#climate change#
+ausrichtung:0#alignment, orientation|focus, direction|*hosting, organizing (an event)#text justification
+abfahrt:0#departure|highway exit, off-ramp|downhill run, ski slope|+descent#
+leinwand:0#screen (movies or projection)|canvas (painting)|linen, cloth#
+flüssig:0#liquid, fluid|fluent, smooth|having cash on hand#
+glänzend:0#shiny, glossy, gleaming|+excellent, brilliant#
+aussteigen:0#to get out, to get off|to quit, to pull out|to drop out of society#eject from aircraft
+hürde:0#hurdle|obstacle, barrier#portable fence
+ausreichen:0#to be enough, to suffice|to last#disburse a loan
+errichtung:0#construction, building|establishment, founding#
+bundesstaat:0#state (part of a federation)|federation, federal state#
+bedauern:0#to regret, to be sorry about|to pity, to feel sorry for#
+nachvollziehen:0#to understand, to follow|to retrace, to reconstruct#
+label:0#record label|brand|label, sticker|seal of approval#

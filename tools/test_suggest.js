@@ -30,7 +30,10 @@ const run = o => S.forVideos(Object.assign({}, base, o));
 const words = v => v ? v.words.map(w => w.word).join(' ') : null;
 
 const house = run({ levelFor: () => '2.1', exps: ['a', 'b'].map(id => exp(id, '2026-12-20', [[0, 10, 1]])) }).flatMap(v => v.words).find(w => w.word === 'Haus');
-check('heard forms across videos', house?.forms.slice().sort().join() === 'Haus,Häuser', house);
+check('heard forms across videos', house?.forms.length === 1 && house.forms[0] !== house.form && house.forms[0] === 'Häuser', house);
+const verbs = run({ levelFor: () => '2.1', tracks: { 'youtube:a': [track('a', [[0, 2, 'Wir gehen'], [2, 4, 'Ging er?'], [4, 6, 'GING sie?']])] }, exps: [exp('a', '2026-12-20', [[0, 6, 1]])] });
+check('sentence-start verb and capitals normalize once', verbs[0]?.words[0]?.forms.join() === 'ging', verbs);
+check('only the highlighted form heard', run({ levelFor: () => '2.1', exps: [exp('a', '2026-12-20', [[0, 10, 1]])] })[0].words.find(w => w.word === 'gehen').forms.length === 0);
 
 let r = run({ exps: [exp('a', '2026-12-20', [[0, 10, 1]])] });
 // Brücke is heard twice, Weg once. Just started (fewer than 10 words heard twice): the newest video shows both.

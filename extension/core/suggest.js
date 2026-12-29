@@ -70,10 +70,12 @@
       return w;
     };
     const forms = new Map(), times = new Map(), videos = new Map(), days = g.LombHeard.perDay(all, tracks);
-    for (const { lines } of days) for (const { cue, heard } of lines) if (heard) for (const { key, form } of wordsIn(cue[2])) {
+    for (const { lines } of days) for (const { cue, heard } of lines) if (heard) for (const { key, form, level } of wordsIn(cue[2])) {
       times.set(key, (times.get(key) || 0) + 1);
       if (!forms.has(key)) forms.set(key, new Map());
-      forms.get(key).set(form.toLowerCase(), form);
+      const lower = form.toLowerCase();
+      const noun = lang === 'de' && /^\p{Lu}/u.test(level.base);
+      forms.get(key).set(lower, noun ? lower[0].toUpperCase() + lower.slice(1) : lower);
     }
     for (const { day, content_id, last: x, lines } of some.length === all.length ? days : g.LombHeard.perDay(some, tracks)) {
       const at = String(x.t_end || x.t_start || day);
@@ -105,7 +107,7 @@
         const at = answered.get(w.key);
         if (placed.has(w.key) || (at !== undefined && at < end)) continue;              // answered before this video: nothing to do with it
         placed.add(w.key);
-        mine.push(Object.assign(w, { times: times.get(w.key), forms: [...forms.get(w.key).values()], done: at !== undefined }));
+        mine.push(Object.assign(w, { times: times.get(w.key), forms: [...forms.get(w.key).values()].filter(f => f.toLowerCase() !== w.word.toLowerCase() && f.toLowerCase() !== w.form.toLowerCase()), done: at !== undefined }));
       }
       mine.sort((a, b) => b.times - a.times || steps.indexOf(a.level.group) - steps.indexOf(b.level.group) || a.level.sort - b.level.sort || a.level.rank - b.level.rank);
       const heardTwice = mine.filter(w => w.times >= TWICE).length, size = Math.min(SHOW, fill ? mine.length : heardTwice);

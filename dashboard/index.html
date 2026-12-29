@@ -1191,7 +1191,7 @@
   const sugMean = (w, lang) => { const k = meanKey(lang, w.word, w.line), f = sugMeaning.get(k); return !sugMeaning.has(k) ? '…' : f ? LombSaved.meaningHtml(Object.assign({ text: w.word, lang }, f)) || '–' : '–'; };
   function sugCard(v, w, vi, wi) {
     const noun = wordNoun({ lang: v.lang, lower: w.word.toLowerCase(), display: w.word, inside: true });
-    const extra = w.forms.filter(form => form.toLowerCase() !== w.word.toLowerCase());
+    const extra = w.forms;
     return `<div class="sug-card" data-word="${esc(w.word)}">
       <div class="sug-top"><span class="sug-word">${LombSaved.nounHtml(w.word, noun, true)}${flagHtml('suggested', vi + ':' + wi, v.lang, w.word)}</span>${LombLevels.badge(w.level, undefined, 'step')}${examLangs.has(v.lang) ? examTag(examAt(w.level)) : ''}</div>
       <div class="sug-line">${highlight(w.line, w.form)}</div>

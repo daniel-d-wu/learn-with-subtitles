@@ -1,0 +1,100 @@
+brigada:0#squad, team, crew|brigade (military)#naval work unit, military rank
+desplazamiento:0#movement, shift|*trip, travel|*forced displacement#offset, displacement in physics
+aislamiento:0#isolation, separation|insulation|solitary confinement#
+impartir:0#to teach, to give (a class)|to pass on (knowledge)|to issue (orders)|*to administer (justice)#give off a quality
+sueco:0#Swedish#
+sueco:1#Swede, Swedish person|Swedish language#
+invertido:0#upside down, reversed|*invested (money or time)#dated anti-gay slur
+invertido:1#gay man (derogatory)#front-wheel bike trick
+alfombra:0#rug, carpet, mat#rash
+anexo:0#attached, enclosed|+closely related#
+anexo:1#annex, appendix|building extension|+phone extension#Mexican rehab center
+alentar:0#to encourage, to cheer on#regional slow down, breathe
+chingar:0#to mess with, to bother (vulgar)|to fuck up, to ruin|to fuck (have sex)#dock an animal's tail
+confiable:0#reliable, trustworthy#
+crucero:0#cruise|cruise ship|cruiser (warship)#church crossing, transept, roadside cross
+infante:0#young child|prince (Spanish royalty)|foot soldier#
+sereno:1#damp night air|night watchman#regional municipal guard, serenade
+funda:0#case, cover, sleeve#regional shopping bag, underskirt
+tic:0#tic, twitch|tick (sound)#regional check mark, digital clock signal
+pasto:0#grass, lawn|pasture|+animal feed, forage#Pashto language, grazing
+decepción:0#disappointment, letdown, disillusionment#
+eventualmente:0#possibly, potentially|eventually (disputed usage), sooner or later#
+sordo:0#deaf, hard of hearing|dull, muffled|+silent, quiet#voiceless speech sound
+enriquecer:0#to enrich, to improve|to make rich|to prosper|*(se) to get rich#fortify food
+afición:0#hobby, pastime|fondness, passion|+fans, supporters#persistence
+ultra:0#extreme|far-right#
+levantamiento:0#uprising, revolt|lifting, raising|*lifting (a ban)|survey, census#
+fluido:0#fluid, flowing|+smooth, uninterrupted|fluent#
+fluido:1#fluid, liquid|electric current#IV fluids
+mosca:0#fly (insect)#flyweight, TV logo, fighter plane, soul patch, fishing lure
+culminar:0#+to finish, to complete|to peak, to reach a climax#
+densidad:0#density, thickness|+complexity (of a text)#
+vocación:0#calling, vocation#
+preliminar:0#preliminary, introductory, initial#
+jubilación:0#retirement|pension, retirement pay#
+respiración:0#breathing, breath#ventilation
+cajón:0#drawer|crate, large box|box drum#mountain valley, horse racing stall
+mariposa:0#butterfly|butterfly stroke#derogatory slang, wing nut, sprinkler
+centenario:0#a hundred years old|centennial#
+bañar:0#to bathe, to give a bath|*(se) to take a bath, to shower|*(se) to go for a swim|to soak, to dip in#
+vergonzoso:0#embarrassing, shameful|shy, bashful#
+desarrollador:0#software developer|product developer|*real estate developer#
+agradecimiento:0#gratitude, appreciation|thanks, acknowledgment#
+carril:0#lane (traffic)|track, rail|+rut, wheel track#plow furrow
+simpático:0#nice, friendly, likable#sympathetic nervous system, sympathetic vibration
+desorden:0#mess, clutter|disorder, chaos|*medical disorder#
+indicación:0#sign, indication|directions, instructions#
+ende:0#*therefore, as a result (por ende)#archaic there, from there, of this
+proporcionado:0#proportionate, well-balanced|suitable, appropriate|*provided, supplied#
+anfitrión:0#host#computer host
+bronca:0#argument, fight|scolding, telling-off|hassle, trouble|+anger#booing, jeering
+directorio:0#directory, listing|+folder (computer)|+board of directors#directive, guidebook
+cuñado:0#brother-in-law#regional know-it-all, friendly address, fellow in-law
+cobro:0#collection (of payment)|charge, fee|cashing (a check)#
+cátedra:0#professorship, academic chair|classroom, lecture hall|*course (university)#teacher's seat, bishop's chair
+tolerar:0#to tolerate, to put up with|to allow, to condone|+to tolerate (food or medicine)#
+pardo:0#brown, grayish brown|overcast, gloomy#hoarse voice, historical racial and class labels
+televisivo:0#television, TV-related|suited for TV#
+asado:0#roasted, grilled, broiled|+overheated, roasting#
+bicho:0#bug, insect|creature, critter|+nasty person#regional child
+alteración:0#change, modification|+disturbance, disruption|+agitation, nervousness#quarrel
+nido:0#nest|+childhood home|+den, hotbed#edible bird's nest, regional daycare
+confuso:0#confused, bewildered|confusing, unclear|+indistinct, blurry#
+criollo:0#+local, traditional (Latin American)|Creole|of European descent and born in the Americas#colonial racial distinctions
+criollo:1#Creole person|person of European descent born in the Americas|*creole language#regional biscuit
+desviar:0#to divert, to redirect|to distract, to sidetrack|to deflect|*(se) to stray, to take a detour#fencing move
+acertado:0#correct, accurate|appropriate, well chosen#
+festejar:0#to celebrate, to party#regional beating
+caber:0#to fit, to fit through|+to have room for|+to be possible#
+fluir:0#to flow, to run|+to come naturally, to go smoothly|to go with the flow#
+atar:0#to tie, to fasten|to restrict, to tie down|+to connect, to link#
+silencioso:0#quiet, silent#
+intérprete:0#interpreter (languages)|performer, musician|+actor, dancer#textual interpreter, software interpreter
+recaudación:0#revenue, proceeds, receipts|collection, fundraising#collection office
+veneno:0#poison|venom|*malice, spite#
+instinto:0#instinct, natural impulse|gut feeling, intuition#
+amparo:0#protection, shelter|aid, support#constitutional remedy
+rastrear:0#to track, to trace|to search thoroughly, to scour#trawl, rake, select robbery victims, sell meat wholesale
+maestría:0#master's degree|mastery, skill#
+refuerzo:0#reinforcement, strengthening|backup, reinforcements|*booster shot#Uruguayan sandwich
+loma:0#hill, rise#suburb
+impactar:0#to hit, to crash into|to affect, to have an impact on|+to shock, to impress#
+blando:0#soft, flexible|flabby|+lenient, softhearted|+weak, easily swayed#bland
+rastro:0#trace, sign|trail, scent|flea market#heavy rake
+horizontal:0#horizontal, level|landscape (orientation)#
+subrayar:0#to underline|to emphasize, to stress#
+huevón:0#+dude, guy (slang)|idiot, fool (vulgar)#Mexican loafer, large testicle
+huevón:1#stupid, foolish (vulgar)#Mexican lazy, regional brave
+emocionante:0#exciting, thrilling|touching, moving#
+roer:0#to gnaw, to nibble|to wear away|+to eat away at (conscience)#
+grita:0#uproar, shouting|shouting match#falconer's call
+pala:0#shovel, spade|blade (of an oar or tool)|+shovelful|*paddle (sports)#shoe upper
+energética:0#energy company#energetics
+invento:0#invention|+made-up story, lie|+crazy idea#surfboard leash
+consiguiente:0#resulting, consequent#consistent in one's conduct
+cohete:0#rocket|skyrocket, firework#regional drunkenness
+acomodar:0#+to arrange, to put in place|to seat, to accommodate|to suit, to fit|*(se) to settle in, to get comfortable#get someone a job through connections
+enmienda:0#amendment|correction#reward, compensation
+castigado:0#punished, grounded|+battered, hard-hit#corrected literary work
+inquietud:0#concern, unease, restlessness|curiosity, interest#

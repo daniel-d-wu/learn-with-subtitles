@@ -1,0 +1,74 @@
+grosso:0#great, excellent|big, large#
+patrono:0#+patron saint|employer|patron, supporter#host, trustee
+yeso:0#plaster|cast (for a broken bone)|gypsum#plaster sculpture, gesso
+traficar:0#to traffic in, to smuggle#
+tejer:0#to knit, to weave|to spin a web|+to put together a plan#
+inquisición:0#Inquisition (religious tribunal)|investigation, questioning#
+recordatorio:1#reminder|keepsake, souvenir#
+estafar:0#to scam, to rip off, to cheat#
+maricón:0#slur for a gay or effeminate man|coward, wimp#irresponsible father or husband, jerk
+fusilar:0#to execute by firing squad, to shoot dead|to plagiarize, to copy#to score a goal
+salchicha:0#sausage, hot dog#penis, bundle of sticks, explosive fuse, military airship
+escrutinio:0#vote count|scrutiny, close examination#
+curación:0#healing, recovery|treatment, cure|*curing (food)|*curation (content)#
+arrepentir:0#(se) to regret, to be sorry|(se) to repent#
+papeleta:0#ballot|slip of paper|+tricky situation#certificate, grade slip
+grada:0#stands, bleachers|step, stair#harrow, convent grille
+intersección:0#intersection, crossroads|+overlap, common elements#
+pronunciamiento:0#public statement, declaration|+court ruling|military uprising, coup#
+quebrado:0#broken, cracked|broke, bankrupt|rough, uneven|+weakened#having a hernia
+quebrado:1#fraction#short line of verse, hernia, bankrupt person
+encarnación:0#embodiment, personification|incarnation (taking human form)#flesh tone in painting
+trascendencia:0#importance, significance|+impact, consequences|transcendence#medieval philosophical category
+intimidar:0#to intimidate, to scare, to bully#
+manchar:0#to stain, to smudge|to tarnish (a reputation)#to deflower
+estancado:0#stuck, stalled, deadlocked|stagnant (water)#subject to a trade monopoly
+dique:0#dam, levee|dry dock|+barrier#lie, rock formation
+apoderado:0#authorized representative, agent|guardian|manager#
+camarón:0#shrimp#tip, odd job, sunburned person
+arce:0#maple tree#road shoulder
+volcánico:0#volcanic|fiery, passionate#
+fusionar:0#to merge, to combine, to fuse#
+entraña:0#guts, internal organs|heart, core|+skirt steak#
+indebido:0#improper, unauthorized|undue, unwarranted|not owed#
+soda:0#soda, soft drink|+club soda, sparkling water#caustic soda, baking soda, salt-rich plants
+sacrificado:0#+to have sacrificed|+to be sacrificed|+(se) to have made sacrifices|*to be put down (an animal)#self-sacrificing and demanding as adjectives
+maestre:0#master of a military order#ship's financial officer, academic title
+generalidad:0#general statement, generalization|majority, most people|vagueness, lack of detail#
+maza:0#club, mace|mallet#ceremonial staff, crossbowman, cue handle
+pintoresco:0#picturesque, quaint|+colorful, vivid|+eccentric, odd#
+compás:0#rhythm, beat|+measure (music)|compass (for drawing circles)#navigation compass, fencing move
+policíaco:0#police-related|crime, detective (as in detective fiction)#
+muela:0#molar, back tooth|millstone|+grinding wheel#
+dotación:0#resources, equipment|staff, crew#
+allanamiento:0#police search, raid|breaking and entering|leveling, flattening#acceptance of a legal claim
+atropello:0#being hit by a vehicle|*abuse of power, outrage#insult
+aguacate:0#avocado|avocado tree|avocado green#police officer, US dollar
+adjudicación:0#award of a contract, allocation|court decision#
+puntero:0#leading, in first place|cutting-edge, advanced#accurate with a weapon
+puntero:1#pointer, cursor|leader, front-runner|+pointing stick#chisel, racehorse, drug dealer
+férreo:0#firm, unyielding, strict|made of iron#
+vulnerar:0#to violate, to breach|to harm, to injure#
+tacón:0#heel of a shoe|high heel#printing frame, paper guides
+abasto:0#supply, provisions, groceries|abundance|*ability to keep up (dar abasto)#embroidery detail, small grocery store
+putear:0#+to curse at, to insult|to mess with, to screw over|to prostitute oneself#to visit prostitutes
+alineación:0#alignment|team lineup#military formation, street layout
+inmerso:0#absorbed, deeply involved|submerged#
+practicante:0#practitioner|intern, trainee#historical medical and pharmacy assistants
+encarnar:0#to embody, to personify|to play a character|to take human form|(se) to become ingrown#ink setting on paper
+dirigirse:0#(se) to head toward, to make one's way to|(se) to address, to speak to#
+remo:0#oar, paddle|rowing#limb
+acuario:0#aquarium, fish tank|Aquarius (person)#
+interrogante:1#+question|doubt, open question|question mark#interrogator
+paño:0#cloth, rag, wipe|+wool fabric#shawl, width of fabric, tapestry
+razonar:0#to reason, to think logically|to explain, to justify#
+pleito:0#lawsuit|fight, argument#armed conflict, court documents
+tostado:0#toasted, roasted|tanned|brown, dark#horse coat color
+tostado:1#toasting, roasting|suntan#toasted sandwich
+spoiler:0#plot spoiler|spoiler (on a car)#aircraft spoiler
+clavado:0#nailed down|identical, just alike|+exact, right on time|+fixed, stuck#speechless
+carrasco:0#Aleppo pine|+evergreen oak#scrubland
+cosmos:0#universe, outer space#cosmos flower, Cretan magistrates
+gratuitamente:0#for free, at no charge|for no reason, without justification#
+suspenso:1#suspense, cliffhanger|failing grade|*on hold (en suspenso)#
+arduo:0#difficult, demanding, strenuous#rugged terrain

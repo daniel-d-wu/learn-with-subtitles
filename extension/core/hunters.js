@@ -1,13 +1,16 @@
 // Hunt mode and Chill mode, and the hunters of Hunt mode (ops/pm/specs/three-looks.md, since v0.58.0): what each one marks, in which look,
-// and what happens when two want the same look. Shared by the YouTube script, the popup and the background worker.
+// and what happens when two want the same look. Shared by the YouTube script, the popup, the background worker and My Words.
 //
 // settings.mode   'hunt' | 'chill', one for all languages. Until v0.58.0 there was 'standard' too: now it is Hunt with everything off.
 // settings.hunts  { de: ["word", "verb", "saved"] }: the hunters switched on, per learning language.
 // settings.looks  { de: { sep: "color", refl: null } }: the look picked for a concept, null = not marked, missing = its usual look.
+// settings.huntLevels { de: ["3.1", "5.1"] }: the levels picked for Level Hunter (since v0.63.0), missing = the user's own and the next one.
 // settings.hunters 2: these settings know the hunters (upgrade() below has run).
 (function (g) {
   'use strict';
   const MODES = ['hunt', 'chill'], LANGS = ['de', 'es'], LOOKS = ['highlight', 'color', 'underline'];
+  // The levels to pick from, as in core/my_level.js. "1" is step 1.2: the 300 most common words are never marked.
+  const LEVELS = ['1', '2.1', '2.2', '3.1', '3.2', '4.1', '4.2', '5.1', '5.2', '5.3'];
   // One row per concept. A new one needs a line here, its texts in core/i18n.js and its words in core/marks.js; the menu follows by itself.
   // about: its lines in "What the marks mean" (Settings on My Words, since v0.60.0), per language: what, one sentence, an example, and what
   // the example is like. In the examples [ ] wears the look of the concept, {m: } the color of a gender (x: gray). Never leave it out:
@@ -33,7 +36,6 @@
   // word: Level Hunter · verb: Verb Hunter · gender: Noun Hunter · saved: ★, without concepts and without a look of its own to choose.
   const HUNTERS = ['word', 'verb', 'gender', 'saved'], NEW = ['word', 'verb', 'saved'];
   const NAMES = { word: 'hunt.word', verb: 'hunt.verb', gender: 'hunt.gender', saved: 'hunt.saved' };
-  const LINES = { word: 'hunt.wordLine', verb: 'hunt.verbLine', gender: 'hunt.genderLine', saved: 'hunt.savedLine' };
 
   const modeOf = s => s && s.mode === 'chill' ? 'chill' : 'hunt';
   // The settings a mode sets when it is chosen. Hunt is about seeing words, so it brings the subtitles and the sidebar back when
@@ -48,6 +50,18 @@
     return x === null || c.looks.includes(x) ? x : c.usual;
   }
   const looksOf = (s, lang, hunter) => { const l = conceptsOf(hunter, lang).map(c => lookOf(s, lang, c)); return LOOKS.filter(x => l.includes(x)); };
+  // ---------- the levels of Level Hunter (since v0.63.0) ----------
+  // level: the user's own in this language, or null. Before the user picks: their own and the next one, as for Suggested words.
+  const usualLevels = level => { const at = LEVELS.indexOf(String(level)); return at < 0 ? [] : LEVELS.slice(at, at + 2); };
+  function pickedLevels(s, lang) {
+    const l = s && s.huntLevels && Object.hasOwn(s.huntLevels, lang) ? s.huntLevels[lang] : null, ok = Array.isArray(l) ? LEVELS.filter(x => l.includes(x)) : [];
+    return ok.length ? ok : null;
+  }
+  const levelsOf = (s, lang, level) => pickedLevels(s, lang) || usualLevels(level);
+  // As the groups of the word list ("1.2", "3.1"), what is marked while Level Hunter is on.
+  const stepOf = level => level === '1' ? '1.2' : level;
+  const stepsOf = (s, lang, level) => huntsOf(s, lang).includes('word') && lookOf(s, lang, CONCEPTS[0]) ? levelsOf(s, lang, level).map(stepOf) : [];
+  const huntsOwn = (s, lang, level) => !!level && stepsOf(s, lang, level).includes(stepOf(level));
   // What is marked now: { level: "highlight", sep: "underline", saved: true }.
   function active(s, lang) {
     const on = huntsOf(s, lang), out = {};
@@ -98,6 +112,22 @@
     return toggle(Object.assign({}, settings, s), lang, c.hunter, true);
   }
 
+  // A button with a level: in or out. In a hunter that is off nothing looks picked, so the click picks just this one and switches it on.
+  // The last one out switches the hunter off, and the next time it starts again with the user's own level.
+  function pickLevel(settings, lang, x, level) {
+    if (!LEVELS.includes(x)) return { patch: {}, moved: [] };
+    const on = huntsOf(settings, lang).includes('word'), now = on ? levelsOf(settings, lang, level) : [];
+    const next = now.includes(x) ? now.filter(y => y !== x) : LEVELS.filter(y => y === x || now.includes(y));
+    if (!next.length) return backToMine(settings, lang, toggle(settings, lang, 'word', false));
+    const r = on ? { patch: {}, moved: [] } : toggle(settings, lang, 'word', true);
+    return { patch: Object.assign({}, r.patch, { huntLevels: Object.assign({}, settings.huntLevels, { [lang]: next }) }), moved: r.moved };
+  }
+  // "Back to my level": the picks of this language are gone.
+  function backToMine(settings, lang, r = { patch: {}, moved: [] }) {
+    const { [lang]: gone, ...rest } = settings.huntLevels || {};
+    return { patch: Object.assign({}, r.patch, { huntLevels: rest }), moved: r.moved };
+  }
+
   // ---------- settings from before v0.58.0 ----------
   // Nobody sees marks they didn't choose: Standard (or no mode chosen) = Hunt with everything off; Hunt keeps its hunters, which look
   // as before; Chill stays, with the hunters chosen for Hunt earlier, if any. A new install starts with fresh().
@@ -115,32 +145,41 @@
   // ---------- texts and the menu in the sidebar ----------
   const t = (key, vars) => g.LombI18n.t(key, vars), esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const nameOf = hunter => t(NAMES[hunter]), lookName = look => t('look.' + look);
-  // The switches of the popup. level: the user has one for this language (Level Hunter needs it).
-  const rows = (s, lang, level) => HUNTERS.map(id => ({ id, on: huntsOf(s, lang).includes(id), name: nameOf(id), line: t(id === 'word' && !level ? 'pop.huntNoLevel' : LINES[id]) }));
   const movedText = moved => moved.map(m => t(m.look ? 'hunt.moved' : 'hunt.movedOff', { hunter: nameOf(m.hunter), look: m.look && lookName(m.look) })).join(' ');
   const ARTICLES = { de: [['der', 'm'], ['die', 'f'], ['das', 'n']], es: [['el', 'm'], ['la', 'f']] };
   const wear = (look, hunter) => look === 'color' ? hunter === 'gender' ? 'lomb-hn-m' : 'lomb-hc-' + hunter : look ? 'lomb-hl-' + look : '';
-  function conceptName(c, lang, look) {
-    if (c.id === 'gender') return ARTICLES[lang].map(([w, x]) => look ? `<i class="lomb-hn-${x}">${w}</i>` : w).join(', ');
-    return `<i class="${wear(look, c.hunter)}">${esc(t('concept.' + c.id))}</i>`;
+  const articles = (lang, on) => ARTICLES[lang].map(([w, x]) => on ? `<i class="lomb-hn-${x}">${w}</i>` : w).join(' ');
+  // One concept and one look: just a switch, without a menu. With a second concept the menu comes back by itself.
+  const onlySwitch = concepts => concepts.length === 1 && concepts[0].looks.length === 1;
+  // The small gray number of a level, in "What the marks mean".
+  const numbers = (c, lang, level) => {
+    const n = c.levels[lang] || Math.floor(+level) || 0, says = n && esc(t('hunt.level', { n, name: t('freq.' + n) }));
+    return n ? ` <b class="lomb-hlv" role="img" title="${says}" aria-label="${says}">${n}</b>` : '';
+  };
+  // The ten levels, the user's own with a ring, and the way back after the first pick.
+  function levelsHtml(s, lang, level, is) {
+    const now = is ? levelsOf(s, lang, level) : [];
+    return `<div class="lomb-hlevels" role="group" aria-label="${esc(t('hunt.levels'))}">` + LEVELS.map(x => { const own = x === String(level), says = own && esc(t('hunt.own', { n: x }));
+      return `<button data-pick="${x}" aria-pressed="${now.includes(x)}"${own ? ` class="own" title="${says}" aria-label="${says}"` : ''}>${x}</button>`; }).join('') +
+      `</div><p class="lomb-hmany">${esc(t('hunt.many'))}${is && level && pickedLevels(s, lang) ? ` <button data-mine="1">${esc(t('hunt.mine'))}</button>` : ''}</p>`;
   }
-  // The small gray numbers: the level of a concept, or of all concepts of a folded hunter, each once.
-  const numbers = (concepts, lang, level) => [...new Set(concepts.map(c => c.levels[lang] || Math.floor(+level) || 0))].filter(Boolean).sort()
-    .map(n => { const says = esc(t('hunt.level', { n, name: t('freq.' + n) })); return ` <b class="lomb-hlv" role="img" title="${says}" aria-label="${says}">${n}</b>`; }).join('');
   // open: the hunters whose concepts are shown (a Set) · note: movedText of the last change.
   function menuHtml(s, lang, { level, open, note }) {
     const on = huntsOf(s, lang);
     const row = h => {
-      const is = on.includes(h), concepts = conceptsOf(h, lang), wide = concepts.length && open.has(h), name = esc(nameOf(h));
+      const is = on.includes(h), concepts = conceptsOf(h, lang).sort((a, b) => a.levels[lang] - b.levels[lang]), flat = !concepts.length || onlySwitch(concepts), wide = !flat && open.has(h), name = esc(nameOf(h));
       const looks = looksOf(s, lang, h).map(l => `<i class="${wear(l, h)}">${esc(lookName(l))}</i>`).join(' ');
-      const columns = LOOKS.filter(l => concepts.some(c => c.looks.includes(l)));
-      const dot = (c, l) => c.looks.includes(l) ? `<button class="lomb-hdot" data-look="${c.id}:${l}" aria-pressed="${lookOf(s, lang, c) === l}" aria-label="${esc(`${c.id === 'gender' ? ARTICLES[lang].map(a => a[0]).join(', ') : t('concept.' + c.id)}: ${lookName(l)}`)}"></button>` : '<span></span>';
+      const columns = LOOKS.filter(l => concepts.some(c => c.looks.includes(l))), look = c => is ? lookOf(s, lang, c) : null;
+      const called = c => t(c.id === 'level' ? 'hunt.these' : 'concept.' + c.id);
+      const dot = (c, l) => c.looks.includes(l) ? `<button class="lomb-hdot" data-look="${c.id}:${l}" aria-pressed="${look(c) === l}" aria-label="${esc(`${called(c)}: ${lookName(l)}`)}"></button>` : '<span></span>';
+      // A header above the concepts of each level, lowest first. Level Hunter has none: its levels are the buttons.
+      const header = (c, i) => c.levels[lang] && (!i || concepts[i - 1].levels[lang] !== c.levels[lang]) ? `<b class="lomb-hlevel">${esc(t('hunt.header', { n: c.levels[lang] }))}</b>` : '';
       return `<div class="lomb-hrow"><button class="lomb-hsw" role="switch" aria-checked="${is}" data-hunt="${h}" aria-label="${name}"></button>` +
-        (concepts.length ? `<button class="lomb-hname" data-open="${h}" aria-expanded="${!!wide}">${name}${wide ? '' : numbers(concepts, lang, level)} <span aria-hidden="true">${wide ? '▴' : '▾'}</span></button>` : `<span class="lomb-hname">${name.replace('★', '<i class="lomb-hstar">★</i>')}</span>`) +
-        (concepts.length && !wide ? `<span class="lomb-hlook">${is ? looks : esc(t('hunt.off'))}</span>` : '') + `</div>` +
-        (h === 'word' && !level ? `<small class="lomb-hneed">${esc(t('pop.huntNoLevel'))}</small>` : '') +
-        (wide ? `<div class="lomb-hbox${is ? '' : ' off'}" style="grid-template-columns:1fr${' auto'.repeat(columns.length)}"><span></span>${columns.map(l => `<i class="lomb-hcol ${wear(l, h)}">${esc(lookName(l))}</i>`).join('')}` +
-          concepts.map(c => `<span class="lomb-hcon">${conceptName(c, lang, lookOf(s, lang, c))}${numbers([c], lang, level)}</span>${columns.map(l => dot(c, l)).join('')}`).join('') + `</div>` : '');
+        (flat ? `<span class="lomb-hname">${name.replace('★', '<i class="lomb-hstar">★</i>')}</span>${concepts.length ? `<span class="lomb-hlook">${articles(lang, is)}</span>` : ''}`
+          : `<button class="lomb-hname" data-open="${h}" aria-expanded="${wide}">${name} <span aria-hidden="true">${wide ? '▴' : '▾'}</span></button>${wide ? '' : `<span class="lomb-hlook">${is ? looks : esc(t('hunt.off'))}</span>`}`) + `</div>` +
+        (h === 'word' && !level ? `<small class="lomb-hneed">${esc(t('hunt.noLevel'))}</small>` : '') +
+        (wide ? `<div class="lomb-hbox${is ? '' : ' off'}" style="grid-template-columns:minmax(0,1fr)${' auto'.repeat(columns.length)}">${h === 'word' ? levelsHtml(s, lang, level, is) : ''}<span></span>${columns.map(l => `<i class="lomb-hcol ${wear(l, h)}">${esc(lookName(l))}</i>`).join('')}` +
+          concepts.map((c, i) => `${header(c, i)}<span class="lomb-hcon"><i class="${wear(look(c), h)}">${esc(called(c))}</i></span>${columns.map(l => dot(c, l)).join('')}`).join('') + `</div>` : '');
     };
     const say = [note, on.length ? '' : t('hunt.none')].filter(Boolean).join(' ');
     return `<div class="lomb-hunts" role="group" aria-label="${esc(t('hunt.which'))}"><p class="lomb-hq">${esc(t('hunt.which'))}</p>${HUNTERS.map(row).join('')}` +
@@ -160,12 +199,12 @@
     return HUNTERS.map(h => {
       const lines = all.filter(x => x.hunter === h).flatMap(({ c, lines }) => lines.map(([name, says, one, like], i) => {
         const look = c && (lookOf(s, lang, c) || c.usual), show = x => `<span lang="${lang}">${example(x, look, h, colors)}</span>`;
-        return `<li><div><b>${name ? esc(t(name)) : ARTICLES[lang].map(a => a[0]).join(', ')}</b>${c && !i ? numbers([c], lang, level) : ''}<p>${esc(t(says))}</p></div>` +
+        return `<li><div><b>${name ? esc(t(name)) : ARTICLES[lang].map(a => a[0]).join(', ')}</b>${c && !i ? numbers(c, lang, level) : ''}<p>${esc(t(says))}</p></div>` +
           `<p class="about-ex">${like ? t('about.like', { a: show(one), b: show(like) }) : show(one)}</p></li>`;
       }));
       return (h === 'saved' ? '' : `<h3>${esc(nameOf(h))}</h3>`) + `<ul>${lines.join('')}</ul>`;
     }).join('');
   }
 
-  g.LombHunters = { MODES, LOOKS, CONCEPTS, HUNTERS, modeOf, modeSettings, huntsOf, conceptsOf, lookOf, looksOf, active, toggle, pick, upgrade, fresh, rows, movedText, menuHtml, aboutOf, aboutHtml };
+  g.LombHunters = { MODES, LOOKS, CONCEPTS, HUNTERS, modeOf, modeSettings, huntsOf, conceptsOf, lookOf, looksOf, active, toggle, pick, LEVELS, usualLevels, levelsOf, stepsOf, huntsOwn, pickLevel, backToMine, upgrade, fresh, movedText, menuHtml, aboutOf, aboutHtml };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

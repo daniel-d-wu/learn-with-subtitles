@@ -97,18 +97,30 @@ export default async function hunters({ c, tab, check, until, setSettings, store
       await p.ev("document.documentElement.removeAttribute('dark')");
     }
 
-    // The level numbers, folded and open; another level: the number follows.
-    const nums = (h) => `[...document.querySelector('[data-open=${h}]').closest('.lomb-hrow').querySelectorAll('.lomb-hlv')].map(x=>x.textContent).join()`;
-    const inside = "[...document.querySelectorAll('.lomb-hbox .lomb-hlv')].map(x=>x.textContent).join()";
+    // Level numbers only as headers in an opened hunter.
+    const heads = "[...document.querySelectorAll('.lomb-hlevel')].map(x=>x.textContent).join()";
     const fold = async (h, wide) => { if (await p.ev(`!!document.querySelector('[data-open=${h}][aria-expanded=true]')`) !== wide) await click(p, `[data-open=${h}]`); };
     await set({ hunts: { de: ["word", "verb"], es: ["word", "verb"] } });
-    for (const h of ["word", "verb", "gender"]) await fold(h, false);
-    await has(p, lang + ": numbers, folded", `[${["word", "verb", "gender"].map(nums).join()}].join(' ')`, lang === "de" ? "3 1,2 1" : "3 2 1");
-    await set({ myLevel: { de: "4", es: "4" }, hunts: { de: ["word", "verb"], es: ["word", "verb"] } });
-    await has(p, lang + ": the number of Level Hunter follows", nums("word"), "4");
+    for (const h of ["word", "verb"]) await fold(h, false);
+    await has(p, lang + ": folded, no numbers", "/[1-5]/.test(document.querySelector('.lomb-hunts').textContent)", false);
     await fold("verb", true);
-    await has(p, lang + ": numbers, open", `${nums("verb")}+'|'+${inside}`, lang === "de" ? "|1,2,2" : "|2,2");
-    check(lang + ": what a number says", await p.ev("document.querySelector('.lomb-hbox .lomb-hlv').title") === (lang === "de" ? "Level 1 Essential" : "Level 2 Everyday"));
+    await has(p, lang + ": the headers", heads, lang === "de" ? "Level 1,Level 2" : "Level 2");
+    // Noun Hunter: one click on, one click off, no menu.
+    const right = "document.querySelector('[data-hunt=gender]').closest('.lomb-hrow').querySelector('.lomb-hlook')";
+    await has(p, lang + ": Noun Hunter off: its words in gray, no menu", `${right}.textContent+'|'+${right}.querySelectorAll('i').length+'|'+!!document.querySelector('[data-open=gender],[data-look^=gender]')`, (lang === "de" ? "der die das" : "el la") + "|0|false");
+    await click(p, "[data-hunt=gender]");
+    await has(p, lang + ": one click on", `${on}+'|'+${right}.querySelectorAll('i').length`, "word,verb,gender|" + (lang === "de" ? 3 : 2));
+    await both(p, lang + ": one click on", ".lomb-hg-m,.lomb-hg-f,.lomb-hg-n", FIRST[lang].gender);
+    await click(p, "[data-hunt=gender]");
+    await has(p, lang + ": one click off", on, "word,verb");
+    await both(p, lang + ": one click off", ".lomb-hg-m,.lomb-hg-f,.lomb-hg-n", "");
+    // A hunter that is off shows no circle as chosen, and keeps its picks.
+    await click(p, "[data-look='refl:color']");
+    await click(p, "[data-hunt=verb]");
+    await fold("verb", true);
+    await has(p, lang + ": off, no circle looks chosen", dots, "");
+    await click(p, "[data-hunt=verb]");
+    await has(p, lang + ": on again, its picks are back", dots, (lang === "de" ? ["sep:underline"] : []).concat("refl:color", "prep:underline").join());
 
     // Chill and back.
     await set({ hunts: { de: ["verb"], es: ["verb"] } });
@@ -132,18 +144,46 @@ export default async function hunters({ c, tab, check, until, setSettings, store
     await click(p, ".lomb-chillbar [data-mode=hunt]");
     await has(p, lang + ": back in Hunt, with the menu", "!document.querySelector('.lomb-chillbar')&&!!document.querySelector('.lomb-panel .lomb-hunts')&&!!document.querySelector('.lomb-ov')", true);
     await both(p, lang + ": the same marks again", ".lomb-hv", lang === "de" ? "ziehe mich um" : "Me acuerdo del");
-    await set({ sidebar: false, mode: "chill" });
-    await has(p, lang + ": no bar for someone without the sidebar", "!document.querySelector('.lomb-chillbar')", true);
+    // The popup has no modes: the bar shows in every case.
+    const bar = "document.querySelectorAll('.lomb-chillbar [data-mode]').length", out = async (what) => {
+      await has(p, `${lang}: ${what}: the bar`, bar, 2);
+      check(`${lang}: ${what}: it can be seen`, await p.ev("(r=>r.width>100&&r.height>30&&r.left>=0&&r.top>=0&&r.right<=innerWidth)(document.querySelector('.lomb-chillbar').getBoundingClientRect())"));
+      await click(p, ".lomb-chillbar [data-mode=hunt]");
+      await has(p, `${lang}: ${what}: back in Hunt`, bar, 0);
+      const now = await store(pop, "settings");
+      check(`${lang}: ${what}: stored`, now.mode === "hunt" && now.sidebar && now.overlay);
+    };
+    await set({ sidebar: false, overlay: false, mode: "chill" });
+    await out("sidebar and subtitles switched off");
+    await set({ mode: "chill" });
+    await p.ev(`history.pushState({}, "", "/watch?v=${lang}nosubs1")`);
+    await sleep(1200);
+    await out("a video without subtitles");
+    await set({ mode: "chill" });
+    await p.ev(`history.pushState({}, "", "/watch?v=${lang}french1");setTimeout(()=>{window.postMessage({__lomb:true,type:"tracks",vid:"${lang}french1",status:"ok",spoken:"fr",chosen:{lang:"fr",kind:"asr"}},"*");
+      window.postMessage({__lomb:true,type:"timedtext",url:location.origin+"/api/timedtext?v=${lang}french1&lang=fr&kind=asr&fmt=json3",body:JSON.stringify({events:[{tStartMs:0,dDurationMs:9000,segs:[{utf8:"Bonjour."}]}]})},"*")},700)`);
+    await sleep(1500);
+    await out("a language without word levels");
+    await set({ mode: "chill" });
+    await p.go("https://www.youtube.com/watch?v=" + lang + "again1");
+    await out("after a reload");
+    for (const [what, js] of [["no right column", "document.querySelector('#secondary').remove()"], ["a hidden right column", "document.querySelector('#secondary').style.display='none'"]]) {
+      await p.go("https://www.youtube.com/watch?v=" + lang + "again2");
+      await p.ev(js);
+      await set({ mode: "chill" });
+      await out(what);
+    }
+    // Not on other pages of YouTube, and not with Lomb switched off.
+    await set({ mode: "chill" });
+    await has(p, lang + ": the bar is there", bar, 2);
+    await setSettings(pop, { enabled: false });
+    await has(p, lang + ": Lomb off, no bar", bar, 0);
+    await setSettings(pop, { enabled: true });
+    await has(p, lang + ": on again", bar, 2);
+    await p.ev('history.pushState({}, "", "/")');
+    await has(p, lang + ": no bar on the start page", bar, 0);
 
     // SHOT menu
-    // The popup: the same switches, and it says when something had to move.
-    focus(pop);
-    await set({ hunts: { de: ["verb"], es: ["verb"] }, looks: { de: { refl: "color" }, es: { refl: "color" } } });
-    await pop.ev(`(()=>{const s=document.querySelector('select.learn');if(s){s.value='${lang}';s.dispatchEvent(new Event('change',{bubbles:true}))}})()`);
-    await click(pop, "#hunts [data-hunt=gender]");
-    await has(pop, lang + ": the popup says it too", "document.getElementById('huntNote').hidden?'':document.getElementById('huntNote').textContent", "Verb Hunter moved to Underline, so each look means one thing.");
-    focus(p);
-
     // Settings from before v0.58.0, read by a page that is opened now.
     const old = async (what, settings, mode, hunts) => {
       await setSettings(pop, { ...base, mode: null, hunts: null, hunters: null, ...settings });

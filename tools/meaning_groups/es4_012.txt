@@ -1,0 +1,100 @@
+picante:0#spicy, hot|risqué, suggestive|+sharp, witty#tacky, ill-mannered
+picante:1#hot sauce, spicy seasoning|heat, spiciness#pepper, biting wit, spicy dish
+pretensión:0#aim, intention, ambition|claim, demand|+pretension, excessive ambition#
+navegador:1#web browser|navigator, seafarer|*GPS navigation device#
+mariscal:0#marshal|quarterback (in mariscal de campo)#seafood dish
+semáforo:0#traffic light#flag signals, maritime signals, computing semaphore
+molde:0#mold, cast|baking pan|+model, pattern#printing form
+escalón:0#step, rung|level, rank, stage#military formation
+peste:0#plague, epidemic|stench, stink|+scourge, nuisance#poor-quality item
+clip:0#*video clip, short recording|paper clip, clip|music video#
+parrilla:0#grill, grate|grill restaurant|*TV schedule|grid, starting grid#furnace grate, grilled meal
+radial:0#radial, extending from the center|radio, related to broadcasting#
+ficticio:0#fictional, imaginary|fake, made-up#
+infiel:1#cheater, unfaithful partner|nonbeliever, infidel#
+congelar:0#to freeze (food or liquid)|to suspend, to put on hold|*(se) to be freezing, to freeze solid#cold damage to tissue
+nómina:0#payroll|salary, pay|+list, roster|*pay stub#
+cocido:0#cooked, boiled#sore skin, drunk
+adivino:0#fortune teller, psychic|someone good at guessing#
+lámina:0#thin sheet, plate|+illustration, print, picture#leaf blade, anatomical layer
+racha:0#streak, run (of luck)|gust of wind#wood splinter, split oak log
+capo:0#crime boss, gang leader|expert, ace|boss, chief#sarcastic form of address
+cuchara:0#spoon|+spoonful#regional slang for vulva or heart, fireplace tool
+esqueleto:0#skeleton|frame, framework#tank top
+carabinero:0#police officer (especially in Chile)|+large red shrimp#historical carbine soldier, Spanish border guard, mixed drink
+acariciar:0#to stroke, to caress, to pet|+to brush against|+to entertain (an idea)#
+supresión:0#removal, deletion, elimination|suppression#
+morado:0#purple|*bruised, black and blue#heraldic murrey
+morado:1#purple|bruise#heraldic murrey
+fresa:0#strawberry#Mexican slang for snob, milling cutter, rotary tiller
+automotor:0#automotive, motorized#
+balanza:0#scale (for weighing)|balance, comparison|*balance (of trade)#Libra, gallows
+belga:0#Belgian#
+cantera:0#quarry|youth academy, youth team|talent, pool of talent#
+cólera:0#anger, rage, fury#stiffened cotton fabric, bile
+tramitar:0#to process, to handle paperwork|to apply for#
+soborno:0#bribe|bribery#legal subornation
+ingenioso:0#clever, inventive, resourceful|witty, quick-witted#
+conquistador:1#conqueror, conquistador|ladies' man, womanizer#
+ardiente:0#burning, scorching hot|passionate, intense#flame-colored
+ofensa:0#insult, offense, slight#
+seña:0#sign, signal, gesture|+distinguishing feature|*address (in señas)#military password, regional deposit
+supervisor:0#supervisor, manager|handler (of a spy)#
+estela:0#wake, trail|slipstream|+upright stone monument#lady's mantle plant
+colmo:0#+last straw, final outrage|height, peak, extreme#thatch, heaped amount above a rim
+lomo:0#loin, tenderloin|back, lower back|+spine (of a book)#
+arrastrado:0#dragged|servile, groveling|humiliated#
+arrastrado:1#suck-up, bootlicker|try-hard#scoundrel
+tópico:0#clichéd, overused|topical (applied to the skin)#local
+tópico:1#topic, subject|cliché, common saying#literary motif
+doblado:0#folded, bent|dubbed (movie)|+doubled#uneven terrain, tolling bells
+zapatero:1#shoemaker, cobbler|shoe rack, shoe cabinet#water strider, tropical tree
+aclaración:0#clarification, explanation#correction of a court ruling
+peregrino:0#strange, far-fetched|wandering, traveling|+on a pilgrimage#migratory, exceptionally beautiful
+peregrino:1#pilgrim|traveler, wanderer#
+diferencial:0#distinctive, distinguishing|differential#differential calculus
+diferencial:1#gap, difference|differential (car part)#electrical safety switch
+entierro:0#burial, funeral#buried treasure, gravesite
+parcela:0#plot of land, lot|small part, share#
+almorzar:0#to have lunch, to eat for lunch#regional breakfast or dinner
+paliza:0#beating|crushing defeat|*exhausting workout or task#
+chavo:0#boy, kid, young guy#old copper coin, regional cash
+bancar:0#to support, to back|to wait for|to put up with, to take it#
+contaminado:0#contaminated, polluted, tainted#religious defilement
+filo:0#edge, cutting edge#phylum, crease in clothing, dividing line, regional hunger
+paradero:0#whereabouts, location|bus stop#end, bus depot
+devoto:0#devout, religious|devoted, enthusiastic#
+devoto:1#devotee, believer|fan, admirer#
+cápsula:0#capsule (medicine)|space capsule|bottle cap|*coffee pod#percussion cap
+pacheco:1#stoner, pothead#cold weather in Venezuela
+puramente:0#purely, solely, simply#chastely
+sustento:0#livelihood, living|food, nourishment|support, backing#
+costilla:0#rib#jam cookie, rib of an arch or ship
+elevación:0#rise, increase|lifting, raising|height, elevation|+hill, rise in the land#promotion in rank, part of Mass
+interponer:0#to file, to lodge (a complaint or appeal)|to put between|*(se) to get in the way, to come between#to appoint a mediator
+caldo:0#broth, stock, clear soup|+breeding ground (in caldo de cultivo)#wine
+forense:1#medical examiner, coroner|+forensic expert#
+chimenea:0#chimney, smokestack|+fireplace#ship's funnel, mine shaft, volcanic vent
+bolo:0#bowling pin|+bowling (in bolos)|*gig (live performance)#medical bolus, Filipino machete
+espuma:0#foam, froth, lather|+foam rubber|mousse#scum on boiling liquid
+canasta:0#basket|basketball hoop, basket (score)|canasta (card game)#olive measure, seven-card set
+jalar:0#to pull, to tug|to attract, to draw in|to wolf down#to use intoxicants, to inhale smoke
+sobresalir:0#to stand out, to excel|to stick out, to protrude#
+fierro:0#+iron, metal object|gun|branding iron#livestock brand, small change
+manto:0#cloak, cape|layer, blanket, covering|Earth's mantle#mantle of a mollusk
+encubierto:0#hidden, secret, covert|undercover#
+pisa:0#step, stomp|*grape stomping#regional brothel
+tortilla:0#tortilla (flatbread)|omelet, Spanish omelet#regional dense bread, sexual slang
+caldera:0#boiler|cauldron, large pot|volcanic basin, caldera#regional kettle
+invención:0#invention|made-up story, fabrication|+inventiveness#
+prototipo:0#prototype, early model|perfect example, embodiment#function declaration in programming
+bóveda:0#vaulted ceiling, arch|*bank vault|+burial vault, crypt#bridge in El Salvador
+evacuación:0#evacuation|bowel movement#emptying a container
+consorcio:0#consortium, business alliance, partnership#marriage
+grieta:0#crack, crevice, split|+rift, divide#
+prudente:0#careful, cautious|sensible, wise#
+expedir:0#to issue (a document)|to send, to ship|+to process (paperwork)#
+tito:0#uncle#grandpa in Mexico, grass pea plant or seed
+bardo:0#bard, poet#Argentine commotion, mud, fence
+refresco:0#soda, soft drink|cold drink, refreshment#refreshments served at a gathering
+retroceso:0#setback, regression|retreat, backward movement|+reverse (in a vehicle)|*recoil (of a gun)#

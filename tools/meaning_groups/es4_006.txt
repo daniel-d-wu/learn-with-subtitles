@@ -1,0 +1,100 @@
+incidencia:0#impact, effect|+incidence, frequency|incident, issue#geometric intersection
+asunción:0#taking office|+taking on responsibility|Assumption of Mary#
+configurar:0#to set up, to configure|to shape, to form#
+quebrar:0#to break, to snap, to shatter|*to go bankrupt|to violate (a rule)|to bend, to twist#vomit after drinking
+recta:0#straight line|straight stretch (road or track)|*home stretch (recta final)#
+vampiro:0#vampire|vampire bat|+leech (person)#
+honrado:0#honest, honorable|honored#
+arranque:0#start, startup|outburst, fit of emotion#weightlifting snatch, uprooting, sudden idea
+primario:0#primary, main|first, initial|basic, fundamental|*elementary (school)#
+pertenencia:0#belonging, membership|possession, property#territorial jurisdiction
+tope:0#limit, maximum, cap|stop, bumper|end, tip#receiver of stolen goods
+asentamiento:0#settlement, community|agreement, resolution#ground settling
+siniestro:0#sinister, ominous, evil#left side, left-handed, unfortunate
+siniestro:1#accident, crash|disaster, catastrophe#
+zapatilla:0#+sneaker, athletic shoe|slipper, slip-on shoe|cleat#fencing foil cover
+inversor:0#investor|power inverter#
+calvo:0#bald|bare (land)#worn fabric
+indicio:0#sign, clue, evidence|+trace, tiny amount#semiotic sign
+almacenamiento:0#storage, stockpiling|data storage#
+concretamente:0#specifically, to be precise|in concrete terms#
+madurez:0#maturity, good judgment|ripeness|+middle age#
+iluminación:0#lighting, illumination|*enlightenment#painting technique
+silvestre:0#wild, uncultivated|rustic, rural#unrefined
+derrotado:0#+defeated, beaten|devastated, overwhelmed#ragged, ruined property, bull's head movements
+adivinar:0#to guess, to figure out|to predict, to tell the future|to make out, to sense#
+reventar:0#to burst, to explode, to pop|+to wreck, to destroy|to annoy, to drive crazy|to be dying to#breaking waves
+porteño:0#from Buenos Aires|from a port city#El Puerto de Santa María, Valparaíso, Puerto Carreño, Puerto Cabello
+porteño:1#person from Buenos Aires#residents of Valparaíso and El Puerto de Santa María
+pañuelo:0#handkerchief, tissue|scarf, bandana#
+maldad:0#evil, malice|cruel act|+mischief, prank#
+ensalada:0#salad|jumble, mess#Renaissance music genre
+narco:0#drug trafficker, drug lord|drug trafficking#
+matrícula:0#enrollment, registration|tuition, registration fee|+license plate|registration number#roster, enrollment certificate
+verbal:0#spoken, oral|relating to words|relating to verbs#
+cubo:0#bucket, pail|cube (shape)|cube (third power)#wheel hub
+enterrar:0#to bury, to lay to rest|+to hide, to cover up|+to leave in the past#regional sense truncated in source
+icono:0#icon (screen symbol)|*cultural icon, symbol|religious image#
+cupo:0#available spot, space|quota, limit|capacity#
+extracto:0#summary|+excerpt|+bank statement|extract, concentrate#
+pauta:0#guideline, rule|pattern, model|+advertising slot#ruling tool, ruled line, advertising rate
+juramento:0#oath, solemn promise|sworn statement#swear word
+menú:0#menu (restaurant)|menu (options)|+set meal#
+síntesis:0#summary, overview|synthesis, combination#chemical synthesis
+chorro:0#jet, stream, spray#regional faucet, criminal, poor person
+discreto:0#discreet, tactful, reserved|+subtle, understated|modest, unremarkable#discrete quantities
+vestuario:0#wardrobe, costumes|locker room, dressing room|team, players#
+cuna:0#crib, cradle|birthplace, place of origin|family background#children's shelter, rope bridge
+clavo:0#nail, spike|clove (spice)|corn (on the foot)#injury
+puntual:0#on time, punctual|+specific, precise|occasional, one-time#relating to points
+forro:0#lining|cover, dust jacket#heraldic fur, regional condom, cheat sheet, looks, unpleasant matter
+huésped:0#guest, lodger|host (of a parasite)#person providing lodging
+activamente:0#actively#active voice
+conformidad:0#+agreement, consent|compliance, conformity#shape, resignation
+cristianismo:0#Christianity#baptism, Christian community
+mayormente:0#mostly, mainly, for the most part#
+pulgada:0#inch#historical Spanish inch
+adicción:0#addiction, dependence|obsession#
+plomo:0#lead (metal)|bullet, pellet|+bore, nuisance|gray#weight used as ballast
+burbuja:0#bubble|economic bubble|social bubble#medical isolation chamber
+chance:0#chance, opportunity#regional job
+reservar:0#to book, to reserve|to save, to set aside|+(se) to keep an opinion to oneself|to postpone#
+retroceder:0#to back up, to step back|to retreat, to recede|to regress, to lose ground#
+cabina:0#cabin (plane or ship)|cockpit|*booth|*cab (truck)#
+furia:0#fury, rage|+force, intensity#mythological Fury, enraged person
+complemento:0#+addition, supplement|+accessory|+plug-in, add-on#grammatical object, math, music, immune system, perfection
+hongo:0#fungus, mold|mushroom|bowler hat#
+irlandés:0#Irish#
+irlandés:1#Irishman|Irish language#
+accesorio:0#secondary, additional|incidental, unimportant#
+aterrizar:0#to land, to touch down|to come back to reality#
+creyente:0#religious, devout, believing#
+egoísta:0#selfish, self-centered, egotistical#
+cortesía:0#courtesy, politeness|+favor, complimentary gift#diplomatic courtesy, letter closing
+cría:0#young animal, offspring|litter|+breeding, raising animals|child-rearing#
+gastado:0#worn out, shabby|used up, spent|overused, clichéd#
+ilustrado:1#Enlightenment thinker#historical Filipino intellectual
+radicar:0#to lie in, to be rooted in|to be based in, to live in|*(se) to settle in#grow roots, court assignment
+afín:0#similar, related|+like-minded, compatible#adjacent, related by marriage, affine function
+guante:0#glove, gauntlet#
+pascua:0#Easter|Passover|Christmas season#poinsettia
+azteca:0#Aztec#regional Mexican
+azteca:1#Aztec person#regional Mexican
+vial:1#road, avenue|vial (small bottle)#
+abarcar:0#to include, to cover, to span|to take in (a view)|to wrap one's arms around|+to take on (tasks)#surround game
+procurador:0#legal representative, attorney|agent, proxy|*public prosecutor (in some countries)#regional legislator, religious financial officer
+porro:0#joint (marijuana)#Mexican gang member, Colombian music and dance, leek
+consuelo:0#comfort, consolation#choir stall support
+contundente:0#+convincing, conclusive|decisive, overwhelming|blunt (weapon)|+hearty, filling (food)#severe punishment
+óptica:0#perspective, point of view|+eyewear store|optics#optical viewing device
+inédito:0#unprecedented, never seen before|unpublished, unreleased#
+pabellón:0#pavilion, exhibition hall|*ward, wing (of a building)|*indoor arena#Chilean operating room, ship's flag
+barón:0#baron|powerful figure, big shot#
+collar:0#necklace|collar (animal)#neck feathers, ceremonial chain
+ortodoxo:0#traditional, orthodox|Orthodox (religion)#
+desayunar:0#to have breakfast, to eat for breakfast#break a fast
+rosado:0#pink|rosé (wine)#rose-infused, partly frozen drink, horse coat
+festividad:0#holiday, feast day|celebration, festival#festive mood, wit
+valla:0#fence, barricade|hurdle, obstacle|*billboard#
+olla:0#pot, cooking pot|stew#whirlpool
+pinto:0#spotted, mottled, multicolored#Caribbean clever or drunk

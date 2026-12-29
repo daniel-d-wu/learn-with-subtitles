@@ -1,0 +1,100 @@
+erschwert:0#more difficult, complicated|made worse, aggravated#
+notiert:0#written down, recorded|listed (on a stock exchange)#
+durchgang:0#passageway, corridor|+round, run (one of several)|passage, transit#transition
+hauch:0#breath, puff of air|+hint, touch, trace|whisper#aspiration in speech
+schirm:0#umbrella, parasol|+screen|brim, bill (of a cap)|+shield, protection#
+festsetzen:0#to set, to decide on, to schedule|to detain, to arrest|+(sich) to settle in, to take hold|+(sich) to get stuck, to build up#
+unterbrechung:0#interruption, break, pause#computer interrupt, break in a pipe or wire
+aussprache:0#pronunciation|discussion, heart-to-heart talk, debate#
+eskalieren:0#to escalate, to get worse, to intensify|to go wild, to lose control|+to take a problem to a higher authority#
+schnauze:0#snout, muzzle|mouth, trap (rude)|+front end (of a vehicle)#
+einschränken:0#to limit, to restrict|(sich) to cut back, to economize#
+reportage:0#in-depth report, documentary|live coverage#
+spinner:0#nutcase, weirdo|yarn spinner#fishing lure, moth
+alleinig:0#sole, only, exclusive#
+entspannung:0#relaxation, unwinding|+easing of tensions#emotional catharsis
+surfen:0#to surf, to windsurf|to browse the web#
+beendigung:0#end, termination, completion#
+karton:0#cardboard box, carton|cardboard#preliminary sketch
+absehbar:0#foreseeable, predictable#
+dosis:0#dose, amount|shot (of a drug)#
+fülle:0#abundance, large amount|fullness, volume#regional food filling, stoutness
+süßigkeit:0#candy, sweet treat#sweetness
+kasino:0#casino|company cafeteria#officers' mess, meeting hall
+ratgeber:0#advisor, counselor|guidebook, how-to book#
+stolpern:0#to trip, to stumble|to stumble across, to come upon|+to be brought down by#
+mehrheitlich:1#mostly, predominantly|+by a majority#
+umweg:0#detour, roundabout way#
+bude:0#+place, apartment, room|stand, booth, kiosk|shack, hut|+goal (in soccer)#
+ungleich:0#unequal, uneven|different, dissimilar#
+barock:1#Baroque style|Baroque period#
+verständigen:0#to notify, to alert|(sich) to communicate, to make oneself understood|(sich) to reach an agreement#
+stumm:0#silent, quiet|unable to speak, mute|unspoken, nonverbal#
+bannen:0#to avert, to ward off|+to captivate, to spellbind|to ban, to banish|*to capture (on film)#excommunication, binding a spirit with a spell
+erforscht:0#researched, studied, explored#
+selbstbewusst:0#confident, self-assured#philosophical self-awareness
+selbstbewusst:1#confidently, assertively#with self-awareness
+ausgerüstet:0#equipped, outfitted#mounted, treated fabric
+rezeption:0#front desk, reception area|reception, public reaction#adoption of cultural ideas
+koordinieren:0#to coordinate, to organize|(sich) to get on the same page#to join grammatical units
+vernetzen:0#to connect, to link together|(sich) to network, to make connections#chemical cross-linking
+importieren:0#to import goods|to import files or data#
+frost:0#frost, freezing weather|chills#frozen farmland
+taugen:0#to be good for, to be useful, to be suitable#to appeal to someone in southern usage
+meckern:0#to complain, to gripe|to bleat (like a goat)#to laugh or talk in a silly way
+vorgehensweise:0#approach, method, procedure#
+hausfrau:0#homemaker, housewife#hostess, landlady
+wiederherstellen:0#to restore, to bring back, to recreate|+to nurse back to health#
+auslegung:0#interpretation, explanation#public display of documents, engineering design
+unregelmäßig:0#irregular, uneven, inconsistent|infrequent, occasional#
+verbal:0#verbal, in words#relating to a verb
+verwickelt:0#involved, caught up in|tangled, complicated#wrapped in material
+galle:0#bile|gallbladder#plant gall, swelling on a horse's foot
+dreieck:0#triangle|three-way highway interchange#
+klarheit:0#clarity, clearness|*certainty#glory, radiance
+fragestellung:0#question, issue, problem|wording of a question#
+eingeweiht:0#in on the secret, initiated|+officially opened, dedicated#
+erleichterung:0#relief|easing of a burden, reduction in effort#weight reduction
+geschädigt:0#damaged, harmed, impaired#online slang for obsessed
+klischee:0#cliché, stereotype#printing plate, imitation
+aufziehen:0#+to raise (a child or animal)|to tease|to pull open, to pull up, to hoist|to wind up (a clock)#to mount a tire, to organize an event, approaching storm
+vorbeugen:0#to prevent, to guard against|(sich) to lean forward#
+schaff:0#wooden tub, barrel#regional cupboard
+vorallem:0#especially, above all|and the thing is#
+auslaufen:0#to expire, to end|to leak, to spill out|to set sail, to leave port|+to jog to cool down#
+brauchbar:0#usable, useful|decent, pretty good#
+hinlegen:0#to put down, to lay down|(sich) to lie down, to rest|to pull off, to deliver (a performance)|+to pay, to shell out#
+vorrangig:0#most important, highest-priority#
+versenken:0#to sink, to submerge|to score, to sink a shot|+(sich) to get absorbed in#to countersink
+bevorstehend:0#upcoming, approaching, imminent#
+schlauch:0#hose, flexible tube|+inner tube|long narrow room|*confusion (in auf dem Schlauch stehen)#wineskin, horse anatomy
+kostbar:0#precious, valuable|luxurious, splendid#
+nennenswert:0#significant, considerable, worth mentioning#
+nennenswert:1#significantly, noticeably#
+schimpfen:0#to scold, to yell at|to complain, to rant|to call someone names|+(sich) to call oneself#
+skala:0#scale (for measuring or rating)|range, spectrum|+musical scale#
+ausstrahlung:0#charisma, presence, charm|broadcast, airing|radiation, emission#
+ziege:0#goat|stubborn woman (insult)#freshwater fish
+zuhörer:0#listener, audience member#
+baulich:0#structural, architectural#in good condition
+aufgebracht:0#upset, furious, outraged#
+unfähig:0#unable, incapable|incompetent, inept#
+neigung:0#tendency, inclination|+preference, liking|tilt, slope#
+auszeit:0#break, time off|timeout (in sports)#
+wachen:0#to watch over, to guard|to stay awake#
+sonderlich:0#particular, special|odd, strange#
+weitergeben:0#to pass on, to share|to hand over, to pass along#
+färben:0#to dye, to color|*(sich) to change color|+to bleed (of colors)#
+schwung:0#momentum, speed|swing, sweep|+energy, enthusiasm|batch, bunch#
+niere:0#kidney#
+eimer:0#bucket, pail|+clunker (old vehicle)#idiot, excavator bucket, historical liquid measure
+niedersächsisch:0#from Lower Saxony|Low Saxon (language)#
+jucken:0#to itch|*to bother, to matter to|+to tempt, to make someone want to|to scratch an itch#to jump
+dampf:0#steam, vapor|*power, speed|*pressure (in Dampf machen)#great effort
+narbe:0#scar#flower stigma, turf, surface of leather
+spülen:0#to rinse, to wash dishes|to flush (a toilet)|to wash away, to sweep ashore#
+besoffen:0#drunk, wasted#food prepared with alcohol
+strafbar:0#punishable by law, criminal#
+empörung:0#outrage, indignation#revolt
+absprechen:0#to arrange, to agree on|(sich) to coordinate with each other|to deny that someone has a quality|+to strip someone of a right#
+aufschwung:0#economic recovery, boom|boost, upturn#gymnastics mount

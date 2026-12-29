@@ -1,0 +1,100 @@
+matriz:0#head office, parent company|womb, uterus|matrix (math)|+source, origin#industrial mold, check stub
+bodega:0#+winery|wine cellar, wine warehouse|+warehouse, storeroom|+cargo hold#regional small grocery store, wine shop
+pintado:0#painting (the process)#historical name for tattooed people of Cebu, spotted horse coat
+darse:0#*(se) to realize (darse cuenta)|(se) to happen, to occur|(se) to bump into, to hit oneself|(se) to grow, to thrive#concede defeat, consider oneself
+flash:0#camera flash|+news flash|*sudden memory#regional ice pop
+incapacidad:0#inability, lack of skill|disability#legal incapacity
+apasionado:0#passionate, enthusiastic#
+muelle:1#dock, pier|spring (coil)|+loading platform#waist ornament
+puño:0#fist|+punch|cuff (sleeve)|handful#weapon or tool handle
+destinar:0#to set aside, to allocate|to appoint, to assign|+to send, to direct#lose one's aim
+modesto:0#humble, unassuming|modest, limited, small#
+brecha:0#gap, divide|breach, opening|+gash, wound#sedimentary rock
+asaltar:0#+to rob, to mug|to attack, to storm|to strike suddenly (a thought or feeling)#
+procesar:0#to process, to handle|to prosecute#
+bombardeo:0#bombing, bombardment#
+hábil:0#skilled, capable, clever|suitable, qualified|*business (day)#
+trago:0#sip, gulp|alcoholic drink, shot|*ordeal (mal trago)#ear cartilage, alcoholism
+continuamente:0#constantly, continually, nonstop#
+piña:0#pineapple|pinecone|*close-knit group#regional punch, ear of corn
+prolongado:0#prolonged, lengthy, long-lasting|+elongated#
+submarino:1#submarine#water torture, regional hot chocolate, infiltrator
+benjamín:1#youngest child, youngest member#youth sports division, hundred-dollar bill
+aguja:0#needle|hand (clock), pointer (gauge)#firing pin, record stylus
+requerimiento:0#requirement, prerequisite|request, demand|court order#
+cúpula:0#dome|top leadership#botanical cup, gun turret
+cereal:0#breakfast cereal|grain, cereal crop#
+asilo:0#asylum (political)|shelter, refuge|home for the elderly#
+viral:0#viral (spreading online)|viral (caused by a virus)#
+follar:0#to fuck, to have sex (vulgar)#use bellows, trample, destroy
+despegar:0#to take off (plane)|to peel off, to unstick|+to take off, to gain momentum#come unstitched
+cheque:0#check (payment)#check mark, check valve
+encantador:0#charming, delightful, lovely|+magical, spellbinding#
+ilustrar:0#to illustrate, to draw pictures for|+to explain, to clarify|to educate, to enlighten#make famous
+tortuga:0#turtle, tortoise|slowpoke#shield formation, historical torture
+serrano:0#mountain, from the mountains#Uruguayan regional origin, energetic
+serrano:1#mountain dweller|*serrano pepper#sea bass, land snail
+cabildo:0#town council|council meeting#cathedral chapter
+comprobado:0#verified, confirmed, proven#
+arrepentirse:0#(se) to regret, to be sorry|+(se) to change one's mind|(se) to repent#
+lote:0#+batch, set|plot of land|share, portion#assignment by chance, claim
+húngaro:0#Hungarian#
+húngaro:1#Hungarian person|Hungarian language#nonstandard term for a Romani person
+cabra:0#goat|+greatest of all time (sports)#regional girl
+milicia:0#militia|army|military service#military science
+santuario:0#shrine, holy place|sanctuary, refuge#part of a tabernacle
+roble:0#oak tree, oak wood|*strong person#regional tree species
+sumo:0#highest, greatest, utmost#
+socorro:0#help, aid, relief#pay advance, military reinforcements
+alojamiento:0#lodging, place to stay|+web hosting#billeting troops
+abiertamente:0#openly, publicly|+frankly, candidly#
+allende:0#beyond, farther away#thither, in addition
+provecho:0#benefit, advantage, profit|usefulness, value#greeting before meals, academic progress, nutritional benefit
+contribuyente:0#taxpayer|contributor#
+fiar:0#+(se) to trust, to rely on|to sell on credit|to entrust|to guarantee (a debt)#
+pertinente:0#relevant, applicable|appropriate, suitable#legal relevance
+celeste:0#sky blue|heavenly, celestial#heraldic blue, sports team affiliation
+celeste:1#sky blue, light blue#heraldic blue
+celeste:2#Celta de Vigo fan or player|Uruguay's national soccer team (La Celeste)#
+remover:0#to stir, to mix|to remove, to move|to dismiss (from office)|*to stir up (feelings or memories)#investigate
+agotado:0#exhausted, worn out|sold out, out of stock|*used up, depleted#
+plaga:0#+infestation, pests|plague, scourge|nuisance#gap between parallel elements
+lámpara:0#lamp, light fixture#regional flashlight, bulb, stain, insult
+vaticano:0#Vatican, papal#
+vaina:0#sheath, scabbard|pod (seeds)|cartridge case#leaf sheath, regional slang for thing
+consistente:0#firm, solid|+consistent, coherent|consisting of, made up of#
+ansioso:0#anxious, worried|eager, excited#
+misionero:1#missionary|+missionary position#resident of Misiones, traveling gambler
+guerrilla:0#guerrilla group, rebel force|guerrilla warfare#skirmish line, card game
+trol:0#internet troll|troll (folklore)#
+provisión:0#supply, provision|supplies, food|+financial reserve|+advance preparation#
+secar:0#to dry, to dry off|(se) to dry up, to run dry#intersect, heal a wound
+angustia:0#anxiety, dread|anguish, distress#financial hardship
+guardado:0#saved game, save file#Mexican secret savings
+formulario:1#form (to fill out)#drug list, formula sheet
+abrigo:0#coat, overcoat|warm clothing|shelter, protection#
+casilla:0#box, field (on a form)|+square (board game)|compartment, pigeonhole|+P.O. box#
+fracción:0#fraction, portion|faction, splinter group#
+maratón:0#marathon (race)|marathon session, binge#
+narración:0#narration, storytelling|story, account#
+cartón:0#cardboard|carton, cardboard box#regional certificate, editorial cartoon
+cano:0#gray-haired, white-haired#elderly, snow-white
+abecé:0#alphabet, ABCs|basics, fundamentals#reading primer
+estafa:0#scam, fraud, rip-off#stirrup
+patata:0#potato|piece of junk#slang for heart
+tronco:0#tree trunk, log|+torso|main channel#dated guy, blood vessel, geometric solid, ancestry
+instar:0#to urge, to press|to insist#challenge an argument
+complementar:0#to complement, to complete|to supplement, to add to#
+salado:0#salty, salted|*savory (food)#regional expensive, charming
+autonómico:0#regional (Spanish autonomous community)|autonomous#
+joya:0#jewel, piece of jewelry|gem, treasure#prize, historical brooch
+chaqueta:0#jacket#Mexican sexual slang
+anal:1#anal sex|annals, historical record#
+disfraz:0#costume|disguise, cover#
+fianza:0#bail|security deposit|guarantee, bond#guarantor
+nudo:0#knot|*lump (in the throat)|*main conflict (story)|knot (speed)#plant node, wood knot
+despacio:0#slowly|+gently#regional quietly
+discípulo:0#student, pupil|disciple, follower#
+espina:0#thorn, spine|fish bone|backbone|+splinter#
+aspiración:0#aspiration, ambition, dream|suction|+breathing in#brief pause, phonetic aspiration
+terraza:0#terrace, patio|+rooftop terrace|outdoor seating (cafe)#heraldic compartment, two-handled jug

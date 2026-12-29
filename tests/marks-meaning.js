@@ -73,6 +73,8 @@ export default async function marksMeaning({ c, tab, check, until, setSettings, 
       await d.ev("document.body.style.fontFamily='\"DejaVu Sans\",Verdana,sans-serif'");
       for (const [width, dark] of [[375, true], [760, false], [1100, false]]) {
         await size(width, dark);
+        await is("selected language has contrasting colors", "(()=>{const s=getComputedStyle(document.querySelector('#modeLangs [aria-pressed=true]'));return s.color!==s.backgroundColor})()", true);
+        await is("both mode titles and descriptions", "[...document.querySelectorAll('.mode-cards h2,.mode-cards p')].filter(e=>e.textContent.trim() && e.textContent!==e.dataset.i18n).length", 4);
         await sleep(150);
         check(`${lang} ${native} ${width}: nothing sticks out`, await d.ev("document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('#marks *')].every(x=>x.getBoundingClientRect().right<=innerWidth)"));
         const dir = Deno.env.get("LOMB_SHOTS");

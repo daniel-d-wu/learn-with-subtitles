@@ -32,6 +32,9 @@ contributors of each edition.
 the same license. They are limited to the 100,000 most frequent words of the wordfreq list (Robyn Speer,
 https://github.com/rspeer/wordfreq).
 
+`heads_de.json` (the gender compounds have whose last word has several, like der or die Leiter) is counted over the same Wiktionary data by
+`tools/build_heads_de.js`, CC BY-SA 4.0.
+
 `levels_de.json` and `levels_es.json` (here and in `dashboard/data/`) give the frequency rank and level of base words. They combine the
 Wiktionary data above with the word frequencies of wordfreq (Robyn Speer, data under CC BY-SA 4.0), and are shared under
 CC BY-SA 4.0. Built by `tools/build_levels_de.js` and `tools/build_levels_es.js`.

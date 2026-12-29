@@ -60,13 +60,6 @@ function showLevel() {
   $('optLevel').innerHTML = LombMyLevel.optionsHtml(lang);
   $('levelInfo').textContent = LombMyLevel.infoText(lang);
   $('levelInfo').hidden = !$('levelInfo').textContent;
-  // Hunt or Chill, and what Hunt marks (core/hunters.js), for the language of the level row. Only Level Hunter needs a level.
-  const mode = LombHunters.modeOf(settings);
-  for (const m of LombHunters.MODES) $('mode' + m[0].toUpperCase() + m.slice(1)).checked = mode === m;
-  $('hunts').hidden = mode !== 'hunt';
-  $('huntNote').hidden = mode !== 'hunt' || !$('huntNote').textContent;
-  $('hunts').setAttribute('aria-label', t('hunt.which'));
-  $('hunts').innerHTML = LombHunters.rows(settings, lang, LombMyLevel.myLevelFor(lang)).map(h => `<label><span><b>${esc(h.name)}</b><small>${esc(h.line)}</small></span><input type="checkbox" class="toggle" data-hunt="${h.id}"${h.on ? ' checked' : ''}></label>`).join('');
 }
 const pickLevel = choice => setOpts({ myLevel: LombMyLevel.withChoice(settings.myLevel, levelLang().lang, choice), askLevel: false });
 $('optLevel').onchange = e => pickLevel(e.target.value);
@@ -74,16 +67,6 @@ $('askLevelBtns').onclick = e => {
   const b = e.target.closest('[data-level]');
   if (!b) return;
   pickLevel(b.dataset.level);
-};
-$('huntRow').onchange = e => { if (e.target.name === 'mode' && e.target.checked) { $('huntNote').textContent = ''; setOpts(LombHunters.modeSettings(e.target.value)); } };
-$('hunts').onchange = async e => {
-  const id = e.target.dataset.hunt;
-  if (!id) return;
-  const { patch, moved } = LombHunters.toggle(settings, levelLang().lang, id, e.target.checked);
-  $('huntNote').textContent = LombHunters.movedText(moved);        // "Verb Hunter moved to Underline, …"
-  await setOpts(patch);
-  const b = $('hunts').querySelector(`[data-hunt="${id}"]`);
-  if (b) b.focus();
 };
 $('askLevelSkip').onclick = () => setOpt('askLevel', false);
 document.addEventListener('change', e => { if (e.target.matches('select.learn')) { pickedLang = e.target.value; showLevel(); showColors(); } });
@@ -150,7 +133,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local' || !changes.settings || !changes.settings.newValue) return;
   const now = LombHunters.upgrade(changes.settings.newValue);
   const lang = now.nativeLang && now.nativeLang !== settings.nativeLang, colors = LombColors.themeOf(now) !== LombColors.themeOf(settings);
-  const of = s => JSON.stringify([s.myLevel, s.askLevel, LombHunters.modeOf(s), s.hunts, s.looks]), level = of(now) !== of(settings);
+  const of = s => JSON.stringify([s.myLevel, s.askLevel, LombHunters.modeOf(s)]), level = of(now) !== of(settings);
   if (lang || colors || level) settings = now;
   if (lang) showTexts(); else { if (colors) showColors(); if (level) showOpts(); }
 });

@@ -185,14 +185,22 @@ export default async function modes(
     );
     await until(d, "document.querySelectorAll('.sug-card').length>0");
     const vids = await d.ev(
-      "[...document.querySelectorAll('.sug-video')].map(v=>new URL(v.querySelector('.sug-line a').href).searchParams.get('v'))",
+      "[...document.querySelectorAll('.sug-video')].map(v=>v.dataset.vid)",
     );
     check(
       lang + " suggestions exclude Hunt: " + vids,
       vids.join() === lang + "standard",
     );
     const card = ".sug-card[data-word=" + word + "]:not(.gone)";
-    for (const answer of ["known", "later", "save"]) {
+    check(lang + " suggestion layout", await d.ev(`(()=>{
+      const el = document.querySelector('${card}');
+      const details = el.querySelector('details');
+      if (!details || details.open || el.querySelector('.sug-line a') ||
+          [...el.querySelectorAll('[data-ans]')].map(b=>b.dataset.ans).join() !== 'save,known') return false;
+      details.querySelector('summary').click();
+      return details.open && !!details.querySelector('.sug-mean');
+    })()`));
+    for (const answer of ["known", "save"]) {
       await d.ev(
         "document.querySelector('" + card + " [data-ans=" + answer +
           "]').click()",

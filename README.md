@@ -63,7 +63,7 @@ In Chill, Lomb keeps the player’s captions running in the background so it can
 
 Open **My words** from the extension or visit the [My Words dashboard](https://daniel-d-wu.github.io/learn-with-subtitles/) in the same Chrome profile.
 
-- **Suggested words** groups words by video: at most 10 for each, near your level, the ones you hear most often. **Show more** opens the rest. Read the original line, then follow its link to hear the speaker again. Choose **Save** to keep the word, **I know it** to mark it as familiar, or **Not now** to hide it for seven days. You can undo each choice.
+- **Suggested words** groups words by video: at most 10 for each, near your level, the ones you hear most often. **Show more** opens the rest. Read the original line and expand **Meaning** when you need a hint. Other forms you’ve heard appear below when available. Choose **Save** or **I know it**. You can undo either choice.
 - **Saved words** and **Saved phrases** keep the vocabulary you picked yourself.
 - **All words** shows how often you’ve heard a word and which videos it came from.
 

@@ -1220,7 +1220,7 @@
     sugShown = vids.slice(0, V.sugVideos).map(v => Object.assign({}, v, { words: v.words.slice(0, sugLimit(v)), more: v.words.length > sugLimit(v) }));
     // The extension listens for this button itself (dashboard_bridge.js): it asks first.
     box.innerHTML = (canAnswer && sug.canClear ? `<div class="sug-clear"><button type="button" class="btn" id="clearSug" data-lang="${esc(lang)}">${esc(t('d.sugClear'))}</button></div>` : '') +
-      sugShown.map((v, vi) => `<section class="sug-video"><h3>${esc(v.title || v.vid)}<small>${esc(tn('d.sugWords', v.first))}</small></h3>` +
+      sugShown.map((v, vi) => `<section class="sug-video" data-vid="${esc(v.vid)}"><h3>${esc(v.title || v.vid)}<small>${esc(tn('d.sugWords', v.first))}</small></h3>` +
         `<div class="sug-cards">${v.words.map((w, wi) => sugCard(v, w, vi, wi)).join('')}</div>${v.more ? `<div class="more"><button class="btn" data-sug-words="${esc(v.content_id)}">${esc(t('d.sugShowMore'))}</button></div>` : ''}</section>`).join('') +
       (vids.length > sugShown.length ? `<div class="more"><button class="btn" data-sug-more>${esc(t('d.sugMore'))}</button></div>` : '');
     askMeanings(lang);
@@ -1229,15 +1229,18 @@
   const sugMean = (w, lang) => { const k = meanKey(lang, w.word, w.line), f = sugMeaning.get(k); return !sugMeaning.has(k) ? '…' : f ? LombSaved.meaningHtml(Object.assign({ text: w.word, lang }, f)) || '–' : '–'; };
   function sugCard(v, w, vi, wi) {
     const noun = wordNoun({ lang: v.lang, lower: w.word.toLowerCase(), display: w.word, inside: true });
-    const at = Math.max(0, Math.floor(w.s - 2));
+    const extra = w.forms;
     return `<div class="sug-card" data-word="${esc(w.word)}">
       <div class="sug-top"><span class="sug-word">${LombSaved.nounHtml(w.word, noun, true)}${flagHtml('suggested', vi + ':' + wi, v.lang, w.word)}</span>${LombLevels.badge(w.level, undefined, 'step')}${examLangs.has(v.lang) ? examTag(examAt(w.level)) : ''}</div>
-      <div class="sug-mean${sugMeaning.has(meanKey(v.lang, w.word, w.line)) ? '' : ' wait'}" data-v="${vi}" data-w="${wi}">${sugMean(w, v.lang)}</div>
-      <div class="sug-line">${highlight(w.line, w.form)}${EXAMPLE ? '' : ` <a href="${esc(LombSuggest.linkOf(v.vid, w.s))}" target="_blank" rel="noopener">▶ ${esc(t('d.sugWatch', { time: clock(at) }))}</a>`}</div>
+      <div class="sug-line">${highlight(w.line, w.form)}</div>
+      <details class="sug-details"><summary>${esc(t('d.sugMeaning'))}</summary>
+        <div class="sug-mean${sugMeaning.has(meanKey(v.lang, w.word, w.line)) ? '' : ' wait'}" data-v="${vi}" data-w="${wi}">${sugMean(w, v.lang)}</div>
+      </details>
       <div class="sug-heard">${esc(tn('d.sugHeard', w.times))}</div>` +
       (canAnswer ? `<div class="sug-btns"><button class="btn save" data-ans="save" data-v="${vi}" data-w="${wi}">${esc(t('d.sugSave'))}</button>` +
-        `<button class="btn" data-ans="known" data-v="${vi}" data-w="${wi}">${esc(t('d.sugKnow'))}</button>` +
-        `<button class="btn" data-ans="later" data-v="${vi}" data-w="${wi}">${esc(t('d.sugLater'))}</button></div>` : '') + `</div>`;
+        `<button class="btn" data-ans="known" data-v="${vi}" data-w="${wi}">${esc(t('d.sugKnow'))}</button></div>` : '') +
+      (extra.length ? `<div class="sug-forms"><small>${esc(t('d.sugHint'))}</small>
+        <div>${extra.map(form => `<b>${esc(form)}</b>`).join(' · ')}</div></div>` : '') + `</div>`;
   }
   function askMeanings(lang) {
     if (!canAnswer) return;

@@ -1,0 +1,100 @@
+ancho:0#wide, broad|+loose (clothing)|+at ease#proud
+gris:0#gray|dull, bland|overcast#
+ocupación:0#+job, occupation|activity, task|occupation (of territory or a building)|*occupancy#ownership by taking possession
+propaganda:0#propaganda|advertising, ad#
+evaluar:0#to evaluate, to assess#
+jodido:0#screwed, in trouble|fucking, damn|messed up, in bad shape|+tough, difficult#abrasive
+cristal:0#glass, windowpane|crystal|+crystal meth#
+química:0#chemistry (science)|chemistry (between people)|*female chemist#food additives
+soltar:0#to let go, to release|+to untie, to loosen|+to blurt out#
+influir:0#to influence, to affect#
+instancia:0#formal request, application|institution, authority|*stage, instance#court level, programming instance, academic objection
+ponerse:0#+(se) to get, to become|(se) to put on (clothes)|*(se) to start doing something|(se) to set (sun)#switch on, get high
+especialista:0#specialist, expert|stunt performer#
+pastor:0#shepherd, herder|pastor|+sheepdog#
+tránsito:0#traffic|transit, passage#shared hallway, rest stop
+lobo:0#wolf|+predator (person)#drunkenness, cotton carding machine, historical racial category
+etiqueta:0#label, tag, price tag|tag (social media)|+etiquette|*formal dress#XML tag
+rumor:0#rumor|murmur, low hum#
+incremento:0#increase, rise#accrual, extra syllables in Latin
+tarifa:0#rate, fee, fare|+price list#
+aborto:0#abortion|miscarriage#failed undertaking, ugly person
+chupar:0#to suck, to suck on|+to lick|to soak up, to absorb|to suck off#hog the ball
+billete:0#bill (paper money)|ticket|+cash, money#heraldic billet
+definido:0#clear, definite, well-defined#
+distinguir:0#to tell apart, to distinguish|to make out (by sight or sound)|to set apart|*(se) to stand out#
+tesoro:0#treasure|treasury|*sweetheart#thesaurus
+rendimiento:0#performance, efficiency|yield, return#exhaustion, submission
+paja:0#straw (dried stalks)|drinking straw|*jerking off|+filler, fluff#foolish act
+grabado:0#recorded|engraved, etched|+etched in memory#
+salvaje:0#wild, untamed|savage, brutal|+uncouth#
+ciego:0#blind person#cecum, intoxication, player with bad cards
+ciego:1#blind|+blinded by emotion#very drunk
+cobertura:0#coverage|reception, signal|cover, coating|+cover story#Spanish court ceremony
+flujo:0#flow, stream|discharge (bodily fluid)#rising tide, physical flux
+transición:0#transition, changeover#Spain's transition to democracy
+atribuir:0#to attribute, to credit, to blame on|to assign|*(se) to take credit for#
+ola:0#wave|surge, sudden increase|the wave (in a stadium)#
+montar:0#to ride, to get on|to set up, to organize|+to assemble, to put together|to mount, to install#
+caza:0#hunting, hunt|pursuit|game (animals or meat)#gauze-like fabric
+articular:1#to articulate, to pronounce|to coordinate, to connect#join with a movable joint
+vigilancia:0#surveillance, monitoring|vigilance, watchfulness|security#
+acostumbrado:0#used to, accustomed to|usual, customary#
+concha:0#shell, seashell#Mexican sweet bread, regional vulgar term for vulva, tortoiseshell, prompter's box
+misterio:0#mystery, secret#nativity scene, mystery of the rosary
+escalera:0#stairs, staircase|ladder|+straight (in cards)#
+harto:0#fed up, tired of|full, stuffed|many, plenty of#
+eje:0#axis|axle|*focus, central theme#shaft, spindle
+caribe:0#Caribbean#Cariban, spicy
+aburrido:0#bored, fed up|boring, dull#
+gil:1#idiot, fool#guy, romantic partner
+cumplimiento:0#compliance, observance|fulfillment, completion|formality#compliment, perfection
+fama:0#fame|reputation#
+anillo:0#ring#fungal annulus, heraldic annulet
+grano:0#grain, kernel, bean|grain (tiny particle)|+pimple#
+realización:0#carrying out, implementation|achievement, fulfillment|*production (film or TV)#pronunciation of a phoneme
+aprendizaje:0#learning|apprenticeship#
+prevenir:0#to prevent, to avoid|to warn|+to prepare in advance#
+numerar:0#to number|+to count#calculate, determine yarn count
+descarga:0#+download|electric shock, discharge|unloading|+volley of shots#
+orientación:0#orientation, direction|guidance, advice#orienteering
+gesto:0#gesture|facial expression#personality trait
+che:2#dude, man#Argentinian, person associated with Valencia soccer club
+mudar:0#to move, to relocate|to change, to transform|*to shed (skin or fur)#remove from office
+parado:0#standing|stopped, idle|unemployed#timid, conceited
+vigente:0#in effect, valid|current, in use#
+pelotudo:1#dumbass, idiot#large quantity
+orgánico:0#organic|+structural#relating to a specific organ
+parada:0#stop, halt|stop (on a route)|save (in sports)|*parade (military)#baseball catch
+ejemplar:1#+copy (of a publication)|specimen, sample|example, model#
+disciplina:0#discipline, self-control|field of study, subject|+sport, event#whip
+creciente:0#growing, increasing|waxing (moon)#
+convenio:0#agreement, pact, treaty#
+explosión:0#explosion, blast|boom, surge|+outburst#
+amable:0#kind, friendly, courteous#worthy of love
+electricidad:0#electricity, electric power#study of electricity
+infinito:0#infinite, endless, boundless|countless#
+nocturno:0#nighttime, nocturnal#
+regulación:0#regulation, rule|adjustment#
+cuadrado:1#square (shape)|square (of a number)#printer's quad
+desempeñar:0#to hold (a position)|to play (a role)|+to perform, to carry out#redeem from pawn, free from debt or difficulty
+vaca:0#cow|beef#leather, pooled money
+mama:0#breast#regional mom, affectionate address, drunkenness
+biológico:0#biological#organic farming
+acta:0#minutes (of a meeting), record|certificate|election results#
+limpieza:0#cleaning, cleanup|cleanliness|+fair play#chastity
+fantástico:0#fantastic, amazing|imaginary, based on fantasy#conceited
+botón:0#button|bud (flower)#instrument key
+soltero:1#single man, bachelor#
+atento:0#attentive, alert|polite, thoughtful#
+vasco:1#Basque person|Basque language#
+cerdo:1#pig, hog|pork|slob, pig|+pervert#
+referente:1#role model, inspiration|*point of reference, benchmark#linguistic referent
+arroz:0#rice|+rice dish#
+ubicar:0#to locate, to find|to place, to position|+to recognize, to remember|*(se) to be located#
+guarda:0#guard, keeper#regional ticket inspector
+autorizado:0#authorized, approved|authoritative#
+izquierdo:0#left, on the left|left-handed#crooked
+dependencia:0#dependence, dependency|+department, agency|*room, quarters#store staff, family connection
+pasaje:0#ticket, fare|+passageway, alley|*passage (in a book)|passengers#crossing
+rezar:0#to pray|to read, to say (of a text)#conduct a religious service, voice disapproval

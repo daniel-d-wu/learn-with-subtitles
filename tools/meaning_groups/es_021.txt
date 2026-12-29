@@ -1,0 +1,100 @@
+recuperación:0#recovery, getting better|retrieval, recovery (of something lost)|*makeup exam#
+delgado:0#thin, slim, slender#delicate, nutrient-poor soil
+caído:0#fallen, collapsed|down, offline|+discouraged#past, unpaid earnings, excess weight
+fortuna:0#luck, good fortune|fortune, wealth|fortune (prediction)#public approval
+truco:0#trick, ploy|magic trick|tip, shortcut#card game and betting round
+mortal:0#deadly, fatal|mortal (able to die)|+intense, extreme#relating to death
+pibe:0#kid, young guy|buddy, pal#boyfriend
+cálculo:0#calculation, arithmetic|estimate|*calculus|+stone (in the body)#formal system
+calificar:0#to grade, to rate|+to describe as, to label|to qualify#
+administrador:0#administrator, manager|system administrator#
+anotar:0#to write down, to note|to score|+(se) to sign up#
+receta:0#recipe|prescription#accounting statement
+maravilla:0#wonder, marvel#marigold, four o'clock flower, morning glory
+suceso:0#event, incident#outcome
+huella:0#footprint, track|fingerprint|+trace, mark#digital fingerprint, satellite coverage area, Chilean shrub
+mito:0#myth, legend|+false belief|+icon, legend (person)#long-tailed tit
+amenazar:0#to threaten|to pose a threat|+to show signs of (something bad)#drive cattle
+tejido:0#fabric, cloth|weave, texture|tissue (body cells)#
+hundir:0#to sink, to submerge|to ruin, to destroy|+to crush someone's spirits|+to dent, to push in#
+expansión:0#expansion, growth, spread#emotional release, recreation
+adaptar:0#to adapt, to adjust, to tailor|*(se) to get used to#
+lanzado:0#bold, daring, forward|going full speed|+thrown, launched#vomited
+asco:0#disgust, revulsion|nausea|+something gross#fungal spore sac
+linear:1#to draw lines, to mark out|to outline, to sketch|+to plan#
+sospechoso:0#suspicious, fishy|+distrustful, wary#
+militante:0#activist, militant|party member#
+embarazado:0#pregnant#uncomfortable
+dibujar:0#to draw, to sketch|to describe vividly, to outline#
+verga:0#+dick, cock|rod, pole#sail yard, crossbow limb, lead window strip
+verga:2#the fuck, fucking|nothing (valer verga)|anything (no valer verga)#
+originalmente:0#originally, at first|in an original way#according to the original
+acostar:0#+(se) to go to bed|to put to bed, to lay down|+(se) to sleep with someone#dock a boat, bring closer, tilt
+descuento:0#discount, price cut|+deduction|stoppage time (soccer)#
+autonomía:0#independence, self-government|range (vehicle)|battery life#
+tonelada:0#metric ton, ton|*a huge amount#historical Spanish ton
+reproducción:0#reproduction (having offspring)|copying, copy|*playback|*view, play (online)#
+ética:0#ethics, moral principles#philosophy of morality
+disparo:0#shot, gunfire|*shot (in sports)#nonsense
+descubrimiento:0#discovery, finding|unveiling#
+porno:0#porn, pornography|porn industry#pandering to an audience
+macho:0#male|tough, brave|+macho, overly masculine#blond, exemplary
+macho:1#male (person or animal)|*macho man#regional dude, sledgehammer, anvil stand, tail base
+contribución:0#contribution, donation|tax#
+programar:0#to schedule, to plan|to program, to code|+to set (a device)#
+protocolo:0#protocol, procedure|etiquette#notarial records, diplomatic minutes, computer protocol
+sello:0#stamp, seal|+postage stamp|*distinctive mark, trademark|*record label#tails on a coin
+depresión:0#depression, deep sadness|+economic depression|+dip, hollow#low-pressure system
+rescate:0#rescue|ransom|bailout#
+fortaleza:0#strength, fortitude|fortress, stronghold#
+humilde:0#humble, modest|poor, of modest means#
+remedio:0#remedy, cure, medicine|solution, fix#amendment
+vínculo:0#bond, tie, connection|link (online)#marriage impediment, property entailment
+pronunciar:0#to pronounce, to say|to give (a speech)|*(se) to speak out, to take a stand#emphasize
+tigre:0#tiger|fierce person#jaguar, restroom
+rata:0#rat|+thief|*cheapskate#percentage
+rata:1#stingy, cheap|disloyal, sneaky#informant
+joda:0#+joke, prank|hassle, pain in the neck|partying#harm
+entregado:0#dedicated, devoted|delivered, handed in#inserted
+cuerda:0#rope, cord, string|string (instrument)|+winding mechanism#geometric chord, wing chord, fuse
+pájaro:0#bird|+sly character#regional slur for a gay man, penis
+campamento:0#camp, campsite|camping#informal settlement
+exceso:0#excess, too much|+overindulgence, going too far#illegal act
+mero:0#mere, simple|pure#regional emphatic very
+mero:1#almost, just about|exactly, right#
+abrazar:0#to hug, to embrace|to adopt (a belief)|+to surround#
+cumplido:0#+fulfilled, completed|polite, thoughtful#abundant
+gobernante:1#ruler, leader|governor#
+salsa:0#sauce, gravy, salsa|salsa (music)|*salsa (dance)#
+opositor:1#opponent, opposition member#civil service exam candidate in Spain
+rincón:0#corner, nook|hideaway, retreat#meeting place
+sacrificio:0#sacrifice, giving something up|sacrifice (religious offering)|slaughter (of animals)|+hard work#
+semejante:0#similar, alike|such a, what a#similar figures in geometry
+consejero:0#advisor, counselor|+council member, board member|*regional government minister#historical magistrate
+indicado:0#right, suitable|indicated, specified#
+sentado:0#seated, sitting|settled, established#sensible, settled masonry
+aplicado:0#applied|hardworking, studious#
+inspirar:0#to inspire, to stir up|to breathe in, to inhale#
+admirar:0#to admire|+to amaze, to surprise|*(se) to marvel#be admirable
+calma:0#calm, peace, stillness|+lull, break#
+obstáculo:0#obstacle, barrier, hurdle#
+medias:0#pantyhose, stockings|+socks#three of a kind in mus, halves, averages
+turco:0#Turkish man, Turk|Turkish (language)#regional term for an Arab or Jew, wine
+legítimo:0#legitimate, lawful, rightful|+justified, reasonable|genuine, real#
+giro:0#turn, spin|+twist, change of direction|money transfer, money order|*turn of phrase#tour
+atentado:1#attack, bombing|attempt on someone's life|*violation, assault (on rights)#abuse of authority
+libra:0#pound (weight)|pound (currency)#historical Spanish pound
+ira:0#anger, rage, fury#desire for revenge, deadly sin
+ascender:0#to climb, to rise|to move up, to get promoted|*to promote someone|*to amount to, to total#
+orto:0#sunrise#rising of another celestial body, regional ass or anus, good luck
+banca:0#+banking, banking industry|bench|seat (in a legislature)|*bench (substitute players)#outrigger canoe, washing box
+mérito:1#merit, worth|+credit, recognition#
+copiar:0#to copy, to duplicate|to imitate|to cheat (on a test)#
+lastimar:0#to hurt, to injure|to damage#evoke pity, feel sorry for
+despacho:0#office, study|dispatch, shipping|+sales counter#office furniture
+arrojar:0#to throw, to hurl|to give off, to emit|+to yield (results)|to throw out, to expel#heat an oven
+eficaz:0#effective#root mean square
+helado:0#ice-cold, freezing, frozen|stunned, shocked#
+helado:1#ice cream|ice pop#
+pinta:0#look, appearance|pint|spot, speck#crook
+captura:0#capture, arrest|catch|screenshot#

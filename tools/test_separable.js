@@ -11,6 +11,8 @@ const is = (what, got, want) => { if (JSON.stringify(got) === JSON.stringify(wan
 const YES = [
   ['Das fällt mir schwer.', 'fällt schwer', 'schwerfallen'], ['Der Abschied fiel uns schwer.', 'fiel schwer', 'schwerfallen'], ['Es fällt ihm leicht.', 'fällt leicht', 'leichtfallen'], ['Rechnen fällt ihr leicht.', 'fällt leicht', 'leichtfallen'],
   ['Wir stellen die Getränke bereit.', 'stellen bereit', 'bereitstellen'], ['Sie gibt das Ergebnis bekannt.', 'gibt bekannt', 'bekanntgeben'], ['Es bleibt kaum Kuchen übrig.', 'bleibt übrig', 'übrigbleiben'], ['Gestern ging er früh heim.', 'ging heim', 'heimgehen'],
+  ['er geht heute heim', 'geht heim', 'heimgehen'], ['er geht am ende heim', 'geht heim', 'heimgehen'], ['sie geht zum essen heim', 'geht heim', 'heimgehen'], ['er geht mit ihr heim', 'geht heim', 'heimgehen'], ['wann geht ihr heim', 'geht heim', 'heimgehen'], ['er geht mit den mädchen heim', 'geht heim', 'heimgehen'],
+  ['er nimmt am kurs teil', 'nimmt teil', 'teilnehmen'], ['sie nehmen an den spielen teil', 'nehmen teil', 'teilnehmen'],
   ['Das Konzert findet morgen statt.', 'findet statt', 'stattfinden'], ['Das Fest findet statt und alle kommen.', 'findet statt', 'stattfinden'],
   ['Er nimmt am Kurs teil.', 'nimmt teil', 'teilnehmen'], ['Ich lerne ihn morgen kennen.', 'lerne kennen', 'kennenlernen'],
   ['Er stellt das fest.', 'stellt fest', 'feststellen'], ['Ich halte mich am Geländer fest.', 'halte fest', 'festhalten'],
@@ -39,7 +41,7 @@ for (const [line, pieces, base] of YES) {
 }
 
 // The same words where they are no piece of a verb. "+": the line goes on in the next one.
-const NO = ['Der Schnee fällt leicht.', 'Das Blatt fällt leicht.', 'Er fällt schwer zu Boden.', 'Wir sind alle bereit.', 'Er bleibt bekannt.', 'Sie hält das Essen übrig.', 'Er geht in ein Heim.', 'Das ist klar.', 'Er sitzt unter dem Baum.', 'Ich komme gleich.', 'Ich mache das gleich.', 'Ich setze mich mit dir gleich.', 'Ich habe an dich gedacht.', '+Ich habe an',
+const NO = ['Der Schnee fällt leicht.', 'Das Blatt fällt leicht.', 'Er fällt schwer zu Boden.', 'Wir sind alle bereit.', 'Er bleibt bekannt.', 'Sie hält das Essen übrig.', 'Er geht in ein Heim.', 'er geht ins heim', 'er geht in ein heim', 'sie geht ins neue heim', 'er geht in ein schönes neues heim', 'er geht zum heim', 'sie geht in ihr heim', 'er nimmt den teil', 'er nimmt einen teil', 'er nimmt den größten teil', 'Das ist klar.', 'Er sitzt unter dem Baum.', 'Ich komme gleich.', 'Ich mache das gleich.', 'Ich setze mich mit dir gleich.', 'Ich habe an dich gedacht.', '+Ich habe an',
   'Er ist seit gestern fertig.', 'Der Platz ist noch frei.', 'Er hat ein Zimmer frei.', 'Er hat zwei Zimmer frei.', 'Wir haben viele Plätze frei.', 'Sie hat den Kopf frei.', 'Sie läuft von heute an.', 'Er spricht sehr frei.', 'Es macht das Leben frei und schön.', 'Er schläft tief und fest.',
   'Ich glaube fest daran.', 'Er steht fest auf dem Boden.', 'Wir bleiben still.', 'Er sagt das ganz klar.', 'Er geht statt mir.', 'Ich finde das gut, statt nur zu reden.',
   'Wir kennen sie.', 'Ich möchte ihn kennen.', 'Er macht immer einen Teil.', 'Er legt sich unter das Auto.', '+Das Messer liegt unter', '+Er stellt das Glas unter',

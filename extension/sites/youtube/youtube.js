@@ -104,8 +104,8 @@
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local' || !changes.settings) return;
     const wasOn = settings.enabled, wasLang = settings.nativeLang;
-    const huntNow = () => JSON.stringify([mode(), settings.myLevel || {}, settings.hunts || {}, settings.looks || {}]), wasHunt = huntNow();
-    Object.assign(settings, { looks: undefined }, LombHunters.upgrade(changes.settings.newValue), { autopause: settings.autopause });
+    const huntNow = () => JSON.stringify([mode(), settings.myLevel || {}, settings.hunts || {}, settings.looks || {}, settings.huntLevels || {}]), wasHunt = huntNow();
+    Object.assign(settings, { looks: undefined, huntLevels: undefined }, LombHunters.upgrade(changes.settings.newValue), { autopause: settings.autopause });
     LombMyLevel.set(settings.myLevel);
     if (huntNow() !== wasHunt) huntChanged();
     if (settings.nativeLang !== wasLang) changeLang();
@@ -261,9 +261,11 @@
   function onTracks(d) {
     if (d.status === 'ok') {
       S.langStatus = 'ok';
+      if (d.from === 'said' && !(S.spoken && S.spoken.lang === d.spoken)) return;        // an answer from before the user changed it
+      if (d.from !== 'said') { S.spoken = null; ensureSpokenBox(); }
       S.audio = d.spoken;
       S.chosen = d.chosen;
-      if (S.exp) { S.exp.audio_lang = d.spoken; S.exp.audio_lang_source = 'asr'; }
+      if (S.exp) { S.exp.audio_lang = d.spoken; S.exp.audio_lang_source = d.from === 'said' ? S.spoken.state : 'asr'; }
       // Files that arrived before the language was known.
       const waiting = S.pending; S.pending = {};
       for (const k of Object.keys(waiting)) onTimedText(waiting[k].url, waiting[k].body);
@@ -273,8 +275,74 @@
       // the language treated as unknown (watch time still logged, audio_lang = null).
       if (S.langStatus !== 'ok') S.langStatus = d.status;
       S.lastTracks = d.tracks || [];
+      if (d.status === 'unknown_lang' && ++S.unknown === 2) findSpoken(d);       // twice: the list is complete now
     }
     renderPanelHeader();
+  }
+
+  // ---------- a video without automatic subtitles (core/spoken.js, since v0.63.4) ----------
+  // S.spoken: { state: 'title' | 'user' | 'ask' | 'off', lang, choices }, or null: YouTube says what is spoken, or there is nothing to choose.
+  async function findSpoken({ tracks, title, description }) {
+    const vid = S.vid, text = LombSpoken.textOf(title, description);
+    let said = null, found = null;
+    try { said = (((await chrome.storage.local.get('spoken')).spoken || {})[vid] || {}).lang || null; } catch (e) {}
+    try { if (text) found = await chrome.i18n.detectLanguage(text); } catch (e) {}
+    if (vid !== S.vid || S.audio) return;
+    S.spoken = LombSpoken.decide({ tracks: tracks.map(x => x.lang), said, found, learn: LombMyLevel.LEARN, native: settings.nativeLang });
+    if (S.spoken && S.spoken.lang) { S.enableTries = 0; S.nextEnable = 0; }
+    ensureSpokenBox();
+  }
+  // The user says what is spoken. What was kept with a wrong guess is put right: the viewings of this video, and its subtitles go.
+  async function chooseSpoken(lang) {
+    const vid = S.vid, was = S.spoken, now = lang === LombSpoken.OTHER ? null : lang;
+    if (!vid || !was) return;
+    const wrong = was.lang && was.lang !== now ? was.lang : null;
+    if (wrong && S.exp) Object.assign(S.exp, { audio_lang: now, audio_lang_source: 'user', text_source: 'none', track_lang: null, track_kind: null });
+    if (now && now === was.lang) { S.spoken = Object.assign({}, was, { state: 'user', open: false }); if (S.exp) S.exp.audio_lang_source = 'user'; }
+    else {
+      startVideo(vid);                          // from the beginning, with the right language
+      S.unknown = 2;
+      S.spoken = { state: now ? 'user' : 'off', lang: now, choices: was.choices };
+    }
+    ensureSpokenBox();
+    try {
+      const all = await chrome.storage.local.get(wrong ? null : 'spoken');
+      const set = { spoken: LombSpoken.remember(all.spoken, vid, lang, new Date().toISOString()) };
+      if (wrong) for (const [k, x] of Object.entries(all)) {
+        if (x && x.rec === 'exposure' && x.vid === vid && x.audio_lang === wrong && /^(title|user)$/.test(x.audio_lang_source || '')) {
+          set[k] = Object.assign({}, x, { audio_lang: now, audio_lang_source: 'user', text_source: 'none', track_lang: null, track_kind: null });
+        }
+      }
+      await chrome.storage.local.set(set);
+      if (wrong) await chrome.storage.local.remove(Object.keys(all).filter(k => /^[tp]:/.test(k) && all[k] && k.startsWith(k[0] + ':youtube:' + vid + ':' + wrong)));
+    } catch (e) {}
+  }
+  // A small box above the sidebar, in every mode: the question, or how Lomb knows the language, with a way to change it.
+  // It floats when the page has no right column or doesn't show it (a narrow window), like the bar of Chill.
+  let spokenBox = null;
+  function ensureSpokenBox() {
+    const s = S.spoken, dock = dockHost(), docked = dock && (dock.getClientRects().length > 0 || document.readyState !== 'complete');
+    const host = s && settings.enabled && wantsTrack() && currentVid() === S.vid && (docked ? dock : document.body);
+    if (!host) { if (spokenBox) spokenBox.remove(); spokenBox = null; return; }
+    const ask = s.state === 'ask' || s.open, button = (attr, text, on) => `<button type="button" ${attr}${on === undefined ? '' : ` aria-pressed="${on}"`}>${esc(text)}</button>`;
+    const line = s.state === 'off' ? tr('spoken.off') : tr(s.state === 'title' ? 'spoken.title' : 'spoken.user', { lang: langName(s.lang || '') });
+    const html = ask
+      ? `<b>${esc(tr('spoken.ask'))}</b><p>${esc(tr('spoken.why'))}</p><div>${s.choices.map(l => button(`data-spoken="${l}"`, langName(l), s.lang === l)).join('')}${button(`data-spoken="${LombSpoken.OTHER}"`, tr('spoken.other'), s.state === 'off')}</div>`
+      : `<span>${esc(line)}</span>${button('data-spoken-open', tr('spoken.change'))}`;
+    if (!spokenBox) {
+      spokenBox = document.createElement('div');
+      spokenBox.addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (!b || !S.spoken) return;
+        if (b.dataset.spoken) chooseSpoken(b.dataset.spoken);
+        else { S.spoken.open = true; ensureSpokenBox(); const first = spokenBox && spokenBox.querySelector('button'); if (first) first.focus({ preventScroll: true }); }
+      });
+      // Enter and Space press the button and don't reach YouTube, where Space pauses the video.
+      for (const type of ['keydown', 'keyup', 'keypress']) spokenBox.addEventListener(type, e => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); });
+    }
+    if (spokenBox.dataset.text !== html) { spokenBox.innerHTML = html; spokenBox.dataset.text = html; }
+    spokenBox.className = 'lomb-spoken' + (ask ? ' lomb-asks' : '') + (host === document.body ? ' lomb-floating' : '');
+    if (spokenBox.parentElement !== host || spokenBox.previousElementSibling && host !== document.body) host.prepend(spokenBox);
   }
 
   function onTimedText(url, body) {
@@ -407,8 +475,9 @@
 
   // What a viewing counts as (since v0.28.0), noted while the video plays: 'hunt' once Level Hunter was on while it played (its words
   // were marked, so a word not looked up says little), else the last of the two it played in: 'chill', or 'standard' = Level Hunter off.
-  // Level Hunter without a level marks nothing: 'standard'. The three names are older than v0.58.0, so old and new viewings count the same.
-  const countsAs = () => chill() ? 'chill' : huntLevel() ? 'hunt' : 'standard';
+  // The user's own level has to be among the marked ones (since v0.63.0): at 3.1, hunting only 5.1 leaves their own words unmarked.
+  // Level Hunter without a level is 'standard' too. The three names are older than v0.58.0, so old and new viewings count the same.
+  const countsAs = () => chill() ? 'chill' : LombHunters.huntsOwn(hunting() ? settings : { hunts: { [S.audio]: [] } }, S.audio, LombMyLevel.myLevelFor(S.audio)) ? 'hunt' : 'standard';
   function noteMode() {
     if (!S.exp) return;
     S.exp.mode = S.exp.mode === 'hunt' ? 'hunt' : countsAs();
@@ -421,7 +490,7 @@
     S.exp = vid ? newExposure(vid) : null;
     S.rec = S.exp && LombHeard.recorder(S.exp.plays);
     S.cur = null; S.lastVt = null; S.lastWall = null;
-    S.audio = null; S.langStatus = ''; S.lastTracks = []; S.chosen = null; S.pending = {};
+    S.audio = null; S.langStatus = ''; S.spoken = null; S.unknown = 0; S.lastTracks = []; S.chosen = null; S.pending = {};
     S.track = null; S.trackUrl = null; S.raw = []; S.cues = []; S.joined = false; S.seen = new Set();
     S.sel = null; S.selEl = null; S.selRes = null; S.selSeq++; S.selPaused = false; S.expr = null; S.exprList = null;
     S.curIdx = -1; S.apArm = -1; S.apDone = -1; S.enableTries = 0; S.nextEnable = 0;
@@ -511,28 +580,26 @@
   // ---------- Hunt mode (ops/pm/specs/hunt-mode.md, since v0.27.0) ----------
   // Words at the learner's tier get a soft tint in the overlay and the sidebar (youtube.css .lomb-hunt).
   // The level group of every word of the video comes from the background worker in one message; which groups are hunted is
-  // LombLevels.huntGroups(the user's level), the same rule everywhere. Off by default; the popup and the sidebar switch it.
+  // LombHunters.stepsOf: the levels the user picked, or their own and the next one (since v0.63.0). The menu in the sidebar changes it.
   let lvOf = new Map(), lvVid = null;           // lower-case word -> step ("3.2") or null; for which video
   let lvBase = new Map();                       // lower-case word -> its base word ("ging" -> "gehen"), for the words known (core/suggest.js)
   // What Hunt marks is chosen per language (since v0.45.0), and in which look (since v0.58.0): core/hunters.js.
   const hunting = () => mode() === 'hunt' && !!S.audio && LombMyLevel.canLearn(S.audio);
   const hunts = id => hunting() && LombHunters.huntsOf(settings, S.audio).includes(id);
   const looks = () => hunting() ? LombHunters.active(settings, S.audio) : {};         // { level: 'highlight', sep: 'underline', saved: true }
-  const huntLevel = () => hunts('word') ? LombMyLevel.myLevelFor(S.audio) : null;
+  const huntSteps = () => hunting() ? LombHunters.stepsOf(settings, S.audio, LombMyLevel.myLevelFor(S.audio)) : [];      // ["3.1", "3.2"]
   // noun: true / false / null, see LombHeard.tokens ("die Tat" is not "tat").
   function huntGroup(word, noun) {
-    const level = huntLevel(); let w = String(word).toLowerCase();
+    const steps = huntSteps(); let w = String(word).toLowerCase();
     if (noun != null && lvOf.has(w + (noun ? '#n' : '#l'))) w += noun ? '#n' : '#l';
-    const group = level && lvOf.get(w);
-    return group && LombLevels.huntGroups(level).includes(group) && !LombLevels.isKnownForHunt(lvBase.get(w) || w, S.audio) ? group : null;
+    const group = steps.length && lvOf.get(w);
+    return group && steps.includes(group) && !LombLevels.isKnownForHunt(lvBase.get(w) || w, S.audio) ? group : null;
   }
-  // A level from a lookup (the word box), marked as a hunt word for its card: "Hunt word: at your tier".
-  const huntMark = (word, level) => {
-    const lv = huntLevel();
-    return level && lv && LombLevels.huntGroups(lv).includes(level.group) && !LombLevels.isKnownForHunt(level.base || word, S.audio) ? Object.assign({}, level, { hunt: true }) : level;
-  };
+  // A level from a lookup (the word box), marked as a hunt word for its card: "Hunt word: at a level you hunt".
+  const huntMark = (word, level) =>
+    level && huntSteps().includes(level.group) && !LombLevels.isKnownForHunt(level.base || word, S.audio) ? Object.assign({}, level, { hunt: true }) : level;
   function askLevels() {
-    if (!huntLevel() || !S.raw.length) return;
+    if (!huntSteps().length || !S.raw.length) return;
     // The subtitles of a video can be exchanged while it is open: only the words not asked yet, and from the start in another language.
     const vid = S.vid + '|' + S.audio, words = new Set(), now = () => S.vid + '|' + S.audio;
     if (lvVid !== vid) { lvVid = vid; lvOf = new Map(); lvBase = new Map(); }
@@ -2190,12 +2257,13 @@
       saveSettings(); applySettings();
     });
     panelHead.addEventListener('click', e => {
-      const { hunt, open, look, mode: to } = (e.target.closest('[data-hunt],[data-open],[data-look],[data-mode]') || { dataset: {} }).dataset;
+      const { hunt, open, look, mode: to, pick: level, mine } = (e.target.closest('[data-hunt],[data-open],[data-look],[data-mode],[data-pick],[data-mine]') || { dataset: {} }).dataset;
       if (to) { chooseMode(to); return; }
       if (open) { if (!huntersOpen.delete(open)) huntersOpen.add(open); renderPanelHeader(); return; }
-      if (!hunt && !look) return;
+      if (!hunt && !look && !level && !mine) return;
       const was = LombHunters.huntsOf(settings, S.audio);
-      const { patch, moved } = hunt ? LombHunters.toggle(settings, S.audio, hunt, !was.includes(hunt)) : LombHunters.pick(settings, S.audio, ...look.split(':'));
+      const { patch, moved } = hunt ? LombHunters.toggle(settings, S.audio, hunt, !was.includes(hunt)) : mine ? LombHunters.backToMine(settings, S.audio) :
+        level ? LombHunters.pickLevel(settings, S.audio, level, LombMyLevel.myLevelFor(S.audio)) : LombHunters.pick(settings, S.audio, ...look.split(':'));
       Object.assign(settings, patch);
       huntNote = LombHunters.movedText(moved);
       const now = LombHunters.huntsOf(settings, S.audio);         // switching on opens a hunter, switching off closes it
@@ -2335,13 +2403,15 @@
     tick();                                     // the sidebar or the bar at once, not half a second later
   }
 
-  // Chill: a small bar with the two modes where the sidebar was, so there is a way back (since v0.58.0). Not with the sidebar switched
-  // off, and not over a full-screen video (youtube.css).
+  // Chill: a small bar with the two modes where the sidebar was: the only way back (the popup has no modes since v0.63.0). So it is on
+  // every video page while Lomb is on: also without subtitles, with the sidebar switched off, and in every language. When the page has no
+  // right column, or doesn't show it, the bar floats. Only not over a full-screen video (youtube.css).
   let chillBar = null;
   function ensureChillBar() {
-    if (!chill() || !settings.sidebar || !S.active) { removeChillBar(); return; }
-    const f = settings.panelFloat, host = f ? document.body : dockHost();
-    if (!host) return;
+    if (!chill() || !settings.enabled || !currentVid()) { removeChillBar(); return; }
+    const dock = dockHost(), shown = !!dock && dock.getClientRects().length > 0;
+    if (!settings.panelFloat && !shown && document.readyState !== 'complete') return;       // the page is still being built
+    const f = settings.panelFloat || (shown ? null : { x: window.innerWidth - 284, y: 72 }), host = f ? document.body : dock;
     const html = `<b class="lomb-title">Lomb</b>${modeButtons()}<p>${esc(tr('side.chillLine'))}</p>`;
     if (!chillBar) {
       chillBar = document.createElement('div');
@@ -2832,6 +2902,7 @@
     if (!sbOn()) removePanel();
     else if (panel) placePanel();
     ensureChillBar();
+    ensureSpokenBox();
     renderPanelHeader();
   }
 
@@ -2876,7 +2947,7 @@
     window.__lombContent = false;
     try { dropPicks(false); } catch (e) {}
     try { setActive(false); } catch (e) {}
-    for (const el of document.querySelectorAll('.lomb-ov, .lomb-tip, .lomb-selbox')) el.remove();
+    for (const el of document.querySelectorAll('.lomb-ov, .lomb-tip, .lomb-selbox, .lomb-spoken')) el.remove();
     console.warn('[Lomb] Lomb was reloaded or updated: the old copy in this page stopped.');
   }
   document.addEventListener('lomb-new-copy', () => { if (!connected()) retire(); });
@@ -2885,20 +2956,21 @@
     if (!settings.enabled) return;
     const vid = currentVid();
     if (vid !== S.vid) startVideo(vid);
-    if (!vid) return;
+    if (!vid) { ensureSpokenBox(); return; }
 
     if (S.active && ovOn()) ensureOverlay();
     if (S.active && sbOn()) ensurePanel();
     ensureChillBar();
+    ensureSpokenBox();
     askNews();
 
     // Ask the player for the spoken-language track until it arrives.
-    if ((!S.track || !S.audio) && S.enableTries < MAX_ENABLE_TRIES && Date.now() >= S.nextEnable) {
+    if ((!S.track || !S.audio) && S.enableTries < MAX_ENABLE_TRIES && !(S.spoken && S.spoken.state === 'off') && Date.now() >= S.nextEnable) {
       S.enableTries++;
       S.nextEnable = Date.now() + 1500;
       // select = switch the player's captions to the spoken language. With overlay and
       // sidebar both off (logging only, not Chill), leave the player alone and just copy what it loads.
-      sendPage({ type: 'enable', vid, select: wantsTrack() });
+      sendPage({ type: 'enable', vid, select: wantsTrack(), said: S.spoken ? S.spoken.lang : null });
     }
 
     const v = getVideo();

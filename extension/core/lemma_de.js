@@ -40,6 +40,7 @@
     fest: 'halten stellen legen stehen nehmen machen setzen sitzen stecken binden kleben hängen nageln schrauben klammern frieren',
     frei: 'haben geben lassen nehmen halten machen kommen', fertig: 'machen bringen stellen kriegen', klar: 'machen stellen kommen',
     fern: 'sehen halten bleiben', schief: 'gehen laufen', still: 'halten stehen sitzen legen', gleich: 'setzen stellen',
+    schwer: 'fallen', leicht: 'fallen', bereit: 'stellen', bekannt: 'geben', übrig: 'bleiben', heim: 'gehen',
   };
   for (const p in ONLY_WITH) ONLY_WITH[p] = new Set(ONLY_WITH[p].split(' '));
   // Can this word end a clause as the second piece of a verb, and of this verb? words: of the clause.
@@ -47,9 +48,16 @@
   const some = (words, list) => words.some(w => list.split(' ').includes(w));
   // "Ich habe morgen frei", "Er hat zwei Tage frei": time off. Only words like these between the pieces, so not "hat zwei Zimmer frei".
   const TIME_OFF = /^(ich|du|er|sie|es|wir|ihr|man|alle|beide|heute|morgen|gestern|übermorgen|früh|jetzt|dann|da|immer|nie|oft|manchmal|selten|endlich|auch|nur|schon|wieder|mal|ja|doch|halt|eigentlich|leider|nicht|sogar|erst|am|an|im|in|bis|ab|seit|um|zu|über|der|den|dem|ein|eine|einen|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|\d+|paar|diese[nrsm]?|nächste[nrsm]?|letzte[nrsm]?|jede[nrsm]?|ganze[nr]?|halbe[nr]?|tage?n?|\p{L}*tags?|mittwochs?|sonnabends?|wochen?|wochenenden?|monate?n?|jahre?n?|\p{L}*stunden?|abends?|uhr|weihnachten|ostern|silvester|januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember|sommer|winter|herbst|frühling)$/u;
+  // "er geht ins heim", "in ein neues heim", "er nimmt den größten teil": right after an article it is the noun. Automatic subtitles write it small.
+  // Not "am ende heim", "zum essen heim", "mit ihr heim".
+  const ADJ = '( (neu|alt|groß|klein|ander|eigen|ganz|erst|zweit|dritt|letzt|nächst|best|größt|kleinst|meist)en)*';
+  const AS_NOUN = new RegExp('(^| )((ins|das|dieses|jedes)( \\S+e)*|((k|m|d|s)?ein|unser|euer|in ihr)( \\S+es)*|(im|zum|vom|am|beim|de[mn]|diese[mn]|((k|m|d|s)?ein|unser|eur|ihr)e[mn])' + ADJ + ')$');
   function goesWith(particle, base, words) {
     if (PARTICLES.has(particle)) return true;
     if (!ONLY_WITH[particle]?.has(base)) return false;
+    if ((particle === 'heim' || particle === 'teil') && AS_NOUN.test(words.join(' ').toLowerCase())) return false;
+    // "Das fällt mir schwer", "Es fällt leicht": hard, easy for someone. Not "Der Schnee fällt leicht", which comes down.
+    if (base === 'fallen') { const v = words.findIndex(w => /^(fall|fäll|fiel)/.test(w)); return some(words, 'mir dir ihm ihnen uns euch es') || words[v + 1] === 'ihr' || words[v - 1] === 'das' || words[v + 1] === 'das' && v + 2 >= words.length; }
     if (particle === 'gleich') return words.includes('mit') && !some(words, 'mich dich sich uns euch');      // equal, not soon
     if (particle === 'frei' && base === 'haben') return words.slice(words.findIndex(w => /^(hab|has?t|hatt|hätt)/.test(w)) + 1).every(w => TIME_OFF.test(w));
     return true;

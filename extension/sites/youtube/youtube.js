@@ -691,13 +691,14 @@
   // The marks of one word on the page: a tint, the color of its letters, an underline, a star; several at once from different concepts.
   const MARKS = ['lomb-hunt', 'lomb-hc-word', 'lomb-hc-verb', 'lomb-hg-m', 'lomb-hg-f', 'lomb-hg-n', 'lomb-hg-x', 'lomb-hv', 'lomb-hs'];
   const lookClass = (look, hunter) => look === 'highlight' ? 'lomb-hunt' : look === 'underline' ? 'lomb-hv' : 'lomb-hc-' + hunter;
-  const VERBS = [['sep', 's'], ['refl', 'r'], ['prep', 'p']];
+  // A chain that is Konjunktiv II and passive at once has one mark: the passive's when that is marked, else the other one (since v0.76.0).
+  const VERBS = [['sep', 's'], ['refl', 'r'], ['prep', 'p'], ['would', 'c'], ['passive', 'w'], ['passive', 'b'], ['would', 'b', 'passive']];
   function markWord(w, i, on = looks()) {
     freshMarks();
     const wi = Number(w.dataset.wi), m = S.cues[i] ? marksOf.get(lineKey(i)) : null, want = new Set();
     if (on.level && !w.dataset.sound && huntGroup(w.textContent, NOUN[w.dataset.n])) want.add(lookClass(on.level, 'word'));
     if (on.gender && m && m.g.has(wi)) want.add('lomb-hg-' + m.g.get(wi));
-    for (const [c, k] of VERBS) if (on[c] && m && m.k[k] && m.k[k].has(wi)) want.add(lookClass(on[c], 'verb'));
+    for (const [c, k, not] of VERBS) if (on[c] && !on[not] && m && m.k[k] && m.k[k].has(wi)) want.add(lookClass(on[c], 'verb'));
     if (on.saved && S.cues[i] && starsOf(i).has(wi)) want.add('lomb-hs');
     for (const c of MARKS) if (w.classList.contains(c) !== want.has(c)) w.classList.toggle(c);
   }
@@ -1001,8 +1002,8 @@
 
   // Each surface owns its marks. Scope by rendered cue and token index, never
   // by spelling (the same particle can occur twice in different roles).
-  // wird … machen, warte … auf, or the verb's own pieces
-  const lit = res => res.here && res.here.pair.length > 1 ? res.here : res.needs && res.needs.pair ? res.needs : res.uses?.[0];
+  // muss … repariert werden, wird … machen, warte … auf, or the verb's own pieces
+  const lit = res => res.chain ? { pair: res.chain.at } : res.here && res.here.pair.length > 1 ? res.here : res.needs && res.needs.pair ? res.needs : res.uses?.[0];
   function markVerbPair(owner, use) {
     for (const el of owner.marks || []) el.classList.remove('lomb-verb-pair');
     owner.marks = [];
@@ -1041,7 +1042,7 @@
         const flag = e.target.closest('[data-flag]');
         if (flag && hover.save && !flag.disabled) {
           hover.pinned = true; if (hover.span) hover.span.classList.add('picked');            // the bubble stays open for the note
-          reportWord(flag, hover.save, hover.span ? Number(hover.span.dataset.wi) : null);
+          reportWord(flag, hover.save, hover.save.res.chain && hover.save.res.chain.word ? hover.save.res.chain.main : hover.span ? Number(hover.span.dataset.wi) : null);
           return;
         }
         if (reportNoteClick(e)) return;
@@ -1070,7 +1071,8 @@
       placeTip(span);
       const v = getVideo();
       const ci = v ? cueAt(S.cues, v.currentTime) : -1;
-      hover.save = Object.assign({ text: shown, words: tokenizeRaw(shown), res, cueIdx: ci >= 0 ? ci : null, source: 'overlay' }, piecesIn(res, line, shown));
+      const verb = res.chain && res.chain.word || shown;                       // "muss … repariert werden": Save and the flag are about repariert
+      hover.save = Object.assign({ text: verb, words: tokenizeRaw(verb), res, cueIdx: ci >= 0 ? ci : null, source: 'overlay' }, piecesIn(res, line, verb));
       syncSaveBtn(hover.tip.querySelector('[data-save]'), hover.save);
       return ci >= 0 ? { cue: ci } : {};
     };
@@ -1246,6 +1248,8 @@
     const v = getVideo(), room = top - Math.max(0, v ? v.getBoundingClientRect().top : 0) - 10;
     tip.style.boxSizing = 'content-box';
     tip.style.maxHeight = Math.min(window.innerHeight * 0.46, Math.max(54, room - 20)) + 'px';      // 20: the space around its text
+    tip.classList.remove('tight');
+    if (tip.scrollHeight > tip.clientHeight + 1) tip.classList.add('tight');       // little room: the meanings come first (since v0.76.0)
     const tw = tip.offsetWidth;
     let left = r.left - o.left + r.width / 2 - tw / 2;
     left = Math.max(-o.left + 8, Math.min(left, window.innerWidth - o.left - tw - 8));
@@ -1522,9 +1526,14 @@
   const hereHtml = res => !res.here ? '' : `<div class="lomb-here">${esc(res.here.text)}${res.here.unreal ? ` <span>(${esc(tr('box.unreal'))})</span>` : ''}</div>`;
   // "Needs: auf + accusative" (core/preps.js)
   const needsHtml = res => !res.needs ? '' : `<div class="lomb-needs">${esc(LombPreps.text(res.needs.list))}</div>`;
+  // "must be …" (core/chains.js), and below the meanings what looks almost the same: "Not muss … reparieren: must repair"
+  const saysHtml = res => res.chain?.says ? `<div class="lomb-here">${esc(res.chain.says)}</div>` : hereHtml(res);
+  const notHtml = res => !res.chain?.not ? '' : `<div class="lomb-not">${tr('box.not', { a: `<b lang="${esc(S.audio)}">${esc(res.chain.not.name)}</b>`, b: esc(res.chain.not.says) })}</div>`;
+  const chainHtml = (res, small) => `<div class="lomb-tip-word"><span lang="${esc(S.audio)}">${esc(res.chain.name)}</span>${LombLevels.badge(huntMark(res.term, res.level), undefined, true)}${LombLevels.examBadge(res.level)}</div>` + saysHtml(res) +
+    `<div class="lomb-use"${hoverTitle(res.uses[0])}><span lang="${esc(S.audio)}">${esc(pairName(res.uses[0]))}</span>: ${meansHtml(res.uses[0], small ? 2 : 4)}</div>`;
   const headWord = (word, res) => {
     const pair = res.uses?.[0]?.pair ? res.uses[0] : null;
-    return `<div class="lomb-tip-word">${LombSaved.nounHtml(pair ? pairName(pair) : word, res.uses && nounOf(res.uses[0]), true, true)}${LombLevels.badge(huntMark(word, res.level), undefined, true)}${LombLevels.examBadge(res.level)}</div>` + hereHtml(res) +
+    return `<div class="lomb-tip-word">${LombSaved.nounHtml(pair ? pairName(pair) : word, res.uses && nounOf(res.uses[0]), true, true)}${LombLevels.badge(huntMark(word, res.level), undefined, true)}${LombLevels.examBadge(res.level)}</div>` + saysHtml(res) +
     (pair ? '' : LombSaved.formNoteHtml(sharedNote(res))) + needsHtml(res);
   };
   const stopCards = LombLevels.hoverCards(document, () => document.documentElement.hasAttribute('dark'));            // the card shown when hovering over a level badge
@@ -1535,7 +1544,7 @@
     const saveBtn = withSave && !res.stale ? `<button class="lomb-save" data-save>${esc(tr('box.saveWord'))}</button>` + flagBtn('data-flag') : '';
     if (!res.found) return headWord(word, res) + missHtml(res) + (saveBtn ? `<div class="lomb-tip-foot">${saveBtn}</div>` : '');
     if (res.uses) {
-      return headWord(res.term, res) + usesHtml(res, true) + sourceNote(res) +
+      return (res.chain?.word ? chainHtml(res, true) : headWord(res.term, res) + usesHtml(res, true)) + notHtml(res) + sourceNote(res) +
         `<div class="lomb-tip-foot">${saveBtn}${wiktLink(pageOf(res))}</div>`;
     }
     // Live Wiktionary: the short standard meaning ("go; leave"), then the full definitions.

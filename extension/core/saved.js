@@ -481,6 +481,7 @@
       formTag: formOf ? p.tag || null : null,
       short: p.gloss || '',
       needs: off.needs || null,                  // "Needs: auf + accusative", for the box only (core/preps.js); never saved
+      chain: off.chain || null,                  // "must be …" and what looks almost the same, for the box only (core/chains.js); never saved
       here: off.here || null,                    // "will do", for the box only (core/helpers.js); never saved
     };
   }

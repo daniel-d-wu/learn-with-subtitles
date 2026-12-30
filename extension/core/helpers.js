@@ -209,8 +209,8 @@
         const r = await dict.lookup(lang, words[hit.main], line, false, 5, hit.main, !!continues), all = r.found ? r.uses.filter(u => u.pos === 'verb') : [];
         const use = all.find(u => u.pair) || all.find(u => (u.base || u.word) === hit.base) || null;
         if (!use) return null;
-        const first = s => String(s || '').replace(/\([^)]*\)/g, ' ').split(/[;,/]/)[0].replace(/\s+/g, ' ').trim();
-        if (to === 'en') v = !use.pair && OWN[lang + ' ' + hit.base] || first(use.gloss).replace(/^to /, '');
+        const first = s => String(s && s.list ? s.list[0] : s && s.gloss || s || '').replace(/\([^)]*\)/g, ' ').split(/[;,/]/)[0].replace(/\s+/g, ' ').trim();
+        if (to === 'en') v = !use.pair && OWN[lang + ' ' + hit.base] || first((await dict.withList(lang, [use]))[0]).replace(/^to /, '');
         else { const own = !use.pair && OWN_IN[to + ' ' + hit.base], m = own ? null : await local(use); v = own || m && first(m.short); }
         if (!v || !/^\p{Ll}[\p{L}' -]*$/u.test(v) || v.split(' ').length > 3 || /^(an?|the|of|be able)\b/.test(v) || /^(can|may|must|will|would|should|could)\b/.test(v)) v = null;
         return { use, v };

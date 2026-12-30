@@ -1,4 +1,4 @@
-// Verb chains (since v0.75.0, ops/pm/specs/verb-chains.md): Konjunktiv II ("könntest … helfen", "sería") and the passive, also with a
+// Verb chains (since v0.76.0, ops/pm/specs/verb-chains.md): Konjunktiv II ("könntest … helfen", "sería") and the passive, also with a
 // modal ("muss … repariert werden", "tiene que ser reparado"). Finds all pieces of a chain, says what it does, and what looks almost the
 // same but means something else. Nothing is guessed: no clear chain, no mark. Used by core/marks.js (the marks) and background.js (the box).
 //

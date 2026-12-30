@@ -65,7 +65,7 @@ export default async function patternFilter(
   await tick(d, "grammar", "s");
   await is("Saved words: only the saved ones", ROWS, "sich umziehen 2");
   await d.ev("[...document.querySelectorAll('#tbl tr.opens')].at(-1).querySelector('td.n').click()");
-  await is("a pattern's row opens there, with what it needs", "(document.querySelector('.fam-gram')?.textContent||'').trim()+' | '+!!document.querySelector('.fam-from li')", "Separable: zieht … um · Reflexive: sich umziehen | true");
+  await is("a pattern's row opens there, with what it needs", "(document.querySelector('.fam-gram')?.textContent||'').trim()+' | '+!!document.querySelector('.fam-heard .fam-star')", "Separable: zieht … um · Reflexive: sich umziehen | true");
   await d.ev("document.getElementById('tab-phrases').click()");
   check("phrases have no patterns", await d.ev("document.getElementById('filter').hidden"));
   await d.ev("document.getElementById('tab-words').click()");

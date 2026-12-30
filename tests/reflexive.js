@@ -227,7 +227,7 @@ export default async function reflexive(
           `My Words in ${native}: ${word}, ${note}`,
           await until(
             d,
-            `${rows}.some(r=>r.word==='${base}'&&!r.note&&r.level&&r.marks==='${word}')`,
+            `${rows}.some(r=>r.word==='${base}'&&r.note?.replaceAll(" … "," ").toLowerCase().includes('${word.toLowerCase()}')&&r.level&&r.marks==='${word}')`,
           ),
         );
       }

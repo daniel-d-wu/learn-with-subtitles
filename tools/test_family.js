@@ -104,5 +104,30 @@ check('plurals', [F.plurals('küche', ['küchen']), F.plurals('haus', ['häuser'
   const text = '[Musik] Ich mag Musik.', n = ext_ver => F.collect({ lang: 'de', base: 'musik', noun: true, refs: [{ text, at: '2026-12-28', x: { ext_ver } }], baseOf: w => w, marksOf: () => [] }).forms.reduce((s, f) => s + f.n, 0);
   check('sound label, new and old', [n('0.60.3'), n('0.60.2')], [1, 2]);
 }
+// Saved words are grouped for display only.
+{
+  const label = (lang, base, ...words) => F.savedAs(lang, base, words.map(text => ({ text })));
+  check('capital only', label('de', 'häufig', 'Häufig'), '');
+  check('one', label('de', 'sein', 'gewesen'), 'gewesen');
+  check('two', label('de', 'Küche', 'Küche', 'Küchen'), 'Küche, Küchen');
+  check('four', label('es', 'hablar', 'hablo', 'habló', 'hablan', 'hablas'), 'hablo, habló +2');
+  check('split', F.savedAs('de', 'anziehen', [{ text: 'zieht an', verb: 'anziehen' }]), 'zieht … an');
+  for (const text of ['gewesen', 'ist', 'war', 'bin', 'seine', 'seinen']) {
+    check('sein: ' + text, F.rowBase('de', { text, base: 'sein' }, null, () => text), text.startsWith('sein') ? null : 'sein');
+  }
+  const row = (text, at) => ({ text, line: { text, at } });
+  const rows = F.heardRows([{ text: 'hablo', n: 2, lines: [{ at: '03' }] }, { text: 'habló', n: 1, lines: [{ at: '04' }] }],
+    [row('Hablo', '01'), row('hablo', '02')]);
+  check('saved first, newest hearing and distinct accent', rows.map(r => [r.text, r.n, r.line.at]), [['hablo', 2, '03'], ['habló', 1, '04']]);
+  const d = LombDict.create(load, levels);
+  for (const [word, meaning] of [['Medienproduzent', 'media + producer'], ['Berufseinsteiger', 'occupation + beginner'], ['Berufseinsteigern', 'occupation + beginner']]) {
+    const u = (await d.lookup('de', word, '', false, 5)).uses[0];
+    check(word, u.gloss, meaning);
+    check('saved as ' + word, label('de', u.nounBase || word, word), word.endsWith('rn') ? word : '');
+  }
+  const old = { parts: [{ word: 'Medien', gloss: 'the mediae consonants' }, { word: 'Produzent', gloss: 'producer' }] };
+  check('old compound display', F.displayParts(old).parts[0].gloss, 'media');
+  check('stored meaning intact', old.parts[0].gloss, 'the mediae consonants');
+}
 console.log(`${ok} ok, ${bad} failed`);
 if (bad) Deno.exit(1);

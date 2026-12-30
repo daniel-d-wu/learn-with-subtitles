@@ -52,7 +52,11 @@ export default async function wordOpens(
   one("de", "weil", "Ich bleibe hier, weil es regnet.");
   one("de", "blau", "Alles ist blau.");
   one("de", "Wagen", "Der Wagen ist rot.", { gender: "m", first_saved: "2026-12-02T10:00:00.000Z" });
-  one("de", "gewesen", "Hier bin ich gewesen.", { base: "sein" });
+  one("de", "gewesen", "Hier bin ich gewesen.", { base: "sein", form_tag: "past participle", short_gloss: "be" });
+  one("de", "Berufseinsteigern", "Wir helfen Berufseinsteigern.", {
+    gender: "m", noun_base: "Berufseinsteiger", noun_form: "plural", short_gloss: "occupation + beginner",
+    parts: [{ word: "Beruf", gloss: "occupation" }, { word: "Einsteiger", gloss: "beginner" }],
+  });
   one("de", "seinen", "Er sucht seinen Hund.", { base: "sein" });
   one("es", "acuerdo", "Me acuerdo de ti.", { base: "acordarse", verb: "acordarse", words: ["me", "acuerdo"], text: "me acuerdo" });
   one("es", "soñé", "Ayer soñé contigo.", { base: "soñar" });
@@ -74,8 +78,8 @@ export default async function wordOpens(
   const more = "document.getElementById('more-btn').click()", tabTo = (name) => d.ev(`document.getElementById('tab-${name}').click()`);
   // What the open row says: "form n" for each heard form (the saved one stands at the sentence on top), and the lines around it.
   const shot = async name => { const dir = Deno.env.get("LOMB_SHOTS"); if (dir) await Deno.writeFile(`${dir}/${name}.png`, Uint8Array.fromBase64((await c.send("Page.captureScreenshot", {}, d.sessionId)).result.data)); };
-  const FORMS = "[...document.querySelectorAll('.fam-from li, .fam-heard li')].filter(l=>l.querySelector('.fam-n')).map(l=>l.querySelector('b').textContent.trim()+' '+parseInt(l.querySelector('.fam-n').textContent)).sort().join(', ')";
-  const FROM = "document.querySelector('.fam-from .fam-ex > a')?.textContent||''", HEARD = "[...document.querySelectorAll('.fam-heard .fam-ex > a')].map(a=>a.textContent).join(' ')";
+  const FORMS = "[...document.querySelectorAll('.fam-heard li')].filter(l=>l.querySelector('.fam-n')).map(l=>l.querySelector('b').textContent.trim()+' '+parseInt(l.querySelector('.fam-n').textContent)).sort().join(', ')";
+  const FROM = "document.querySelector('.fam-heard .fam-ex > a')?.textContent||''", HEARD = "[...document.querySelectorAll('.fam-heard .fam-ex > a')].map(a=>a.textContent).join(' ')";
   const GRAM = "document.querySelector('.fam-gram')?.textContent.trim()||''", FAM = "document.querySelector('.fam')?.textContent||''";
   const ALSO = "[...document.querySelectorAll('[data-fam-base]')].map(b=>b.textContent).sort().join()";
   const is = async (what, js, want) => check(`${what}: "${want}", but: "${await d.ev(js)}"`, await until(d, `(${js})===${JSON.stringify(want)}`));
@@ -122,7 +126,8 @@ export default async function wordOpens(
 
   await tabTo("saved");
   await open("sich umziehen");
-  await is("saved from", FROM, "Er zieht sich schnell um.");
+  await is("one saved form across two sentences", "document.querySelectorAll('.fam-heard li').length", 1);
+  await is("saved split verb", "document.querySelector('tr.open .lomb-form-note').textContent", "saved as zieht sich … um");
   await is("sich umziehen, heard twice", FORMS, "★ zieht sich um 2");
   await is("its sentence", HEARD, "Sie zieht sich um.");
   await is("its grammar", GRAM, "Separable: zieht … um · Reflexive: sich umziehen");
@@ -150,22 +155,26 @@ export default async function wordOpens(
   await open("Küche");
   await is("Küche", FORMS, "★ Küche 2, ★ Küchen 1");
   await is("Küche, plural", GRAM, "Plural: die Küchen");
-  await is("Küche and Küchen are one row, each form with its sentence", "[...document.querySelectorAll('.fam-from li')].map(l=>l.querySelector('b').textContent.trim()+': '+l.querySelector('.fam-ex > a').textContent).sort().join(' | ')", "★ Küche: In der Küche ist es warm. | ★ Küchen: Die Küchen sind klein.");
+  await is("Küche and Küchen are one row, each form with its sentence", "[...document.querySelectorAll('.fam-heard li')].map(l=>l.querySelector('b').textContent.trim()+': '+l.querySelector('.fam-ex > a').textContent).sort().join(' | ')", "★ Küche: In der Küche ist es warm. | ★ Küchen: Die Küchen sind klein.");
   await shot("two-forms");
   await is("no row of its own for Küchen", `!!(${row("Küchen")})`, false);
-  await is("the rows are base words", "[...document.querySelectorAll('#tbl tr:not(.fam) td.w')].map(x=>x.firstChild.textContent.trim()).sort().join()", "anrufen,blau,der Wagen,die Bank,die Küche,gewesen,seinen,sich umziehen,umziehen,warten,weil");
+  await is("the rows are base words", "[...document.querySelectorAll('#tbl tr:not(.fam) td.w')].map(x=>x.firstChild.textContent.trim()).sort().join()", "anrufen,blau,der Berufseinsteiger,der Wagen,die Bank,die Küche,sein,seinen,sich umziehen,umziehen,warten,weil");
+  await open("Berufseinsteiger");
+  await is("only the saved spelling under the noun", "document.querySelector('tr.open .lomb-form-note').textContent", "saved as Berufseinsteigern");
+  await is("compound parts above the forms", `(${GRAM}).startsWith("Made of: Beruf (occupation) + Einsteiger (beginner)")`, true);
   await open("weil");
+  await is("no note for base spelling", "!!document.querySelector('tr.open .lomb-form-note')", false);
   await is("weil", GRAM, "The verb goes to the end");
-  await is("five sentences", "document.querySelectorAll('.fam-heard li').length", 5);
-  await d.ev("document.querySelector('[data-fam-more]').click()");
-  await is("then all", "document.querySelectorAll('.fam-heard li').length", 7);
+  await is("one form for all eight hearings", "document.querySelectorAll('.fam-heard li').length", 1);
   await is("the number counts everything", FORMS, "★ weil 8");
   await d.ev(`(${row("weil")}).querySelector('td.date').click()`);
   // sein (to be) and sein (his) are two words (since v0.63.3).
-  const texts = "[...document.querySelectorAll('.fam-from li, .fam-heard li')].map(l=>l.textContent).join(' ')";
-  await open("gewesen");
+  const texts = "[...document.querySelectorAll('.fam-heard li')].map(l=>l.textContent).join(' ')";
+  await open("sein");
+  await is("participle under infinitive", "document.querySelector('tr.open .lomb-form-note').textContent", "saved as gewesen");
   await d.ev("document.querySelector('[data-fam-more]')?.click()");
   check("gewesen: with bin and war, not seinen", await until(d, `/Das war gut/.test(${texts})&&!/Hund|Katze/.test(${texts})`));
+  check("the participle label is in the opened row", await d.ev("document.querySelector('.fam-heard li').textContent.includes('past participle')"));
   await open("seinen");
   check("seinen: with Seine, not war", await until(d, `/Katze/.test(${texts})&&!/war gut|gewesen/.test(${texts})`));
   await d.ev("document.querySelector('tr.open td.date').click()");
@@ -174,11 +183,10 @@ export default async function wordOpens(
   await is("two meanings, each with its line", "[...document.querySelectorAll('.fam ul')][0].innerText.replace(/\\s+/g,' ').trim()", "bench Wir sitzen auf der Bank. bank Das Geld ist auf der Bank.");
 
   // Heard only before the save; heard only once; removed and saved again: everything is there again.
-  const NOT_YET = "New sentences show up here when you hear it again.";
   await open("Wagen");
-  await is("heard before it was saved: there right away", `(${FROM})+'|'+${HEARD}+'|'+(${FORMS})`, "Der Wagen ist rot.|Er zieht den Wagen.|★ Wagen 2");
+  await is("newest hearing after the save", `(${HEARD})+'|'+(${FORMS})`, "Er zieht den Wagen.|★ Wagen 2");
   await open("blau");
-  await is("heard only once", `(${FROM})+'|'+(document.querySelector('.fam-none')?.textContent||'')+'|'+(${FORMS})`, "Alles ist blau.|" + NOT_YET + "|★ blau 1");
+  await is("heard only once", `(${FROM})+'|'+(document.querySelector('.fam-none')?.textContent||'')+'|'+(${FORMS})`, "Alles ist blau.||★ blau 1");
   await open("warten");
   const again = async (key, first_saved) => {
     const rec = { ...store[key], first_saved, last_saved: first_saved, saved_on: first_saved.slice(0, 10), occurrences: store[key].occurrences.map((o) => ({ ...o, t: first_saved, vid: null, content_id: null })) };
@@ -222,6 +230,7 @@ export default async function wordOpens(
   await tabTo("saved");
   await pick("lang", "es");
   await open("acordarse");
+  await is("Spanish saved spelling", "document.querySelector('tr.open .lomb-form-note').textContent.toLowerCase()", "saved as me acuerdo");
   await is("acordarse", FORMS, "nos acordamos 1, se acuerda 1, te acuerdas 1, ★ me acuerdo 1");
   await is("acordarse, saved from", FROM, "Me acuerdo de ti.");
   await is("acordarse, grammar", GRAM, "Needs: de · Reflexive: acordarse");
@@ -231,7 +240,7 @@ export default async function wordOpens(
   await is("mano", FORMS, "manos 2, ★ mano 1");
   await is("mano, plural", GRAM, "Plural: las manos");
 
-  for (const [lang, text] of [["de", "Plural: las manos|Gespeichert aus|Wo du es gehört hast · neueste zuerst"], ["es", "Plural: las manos|Guardada de|Dónde lo has oído · más reciente primero"]]) {
+  for (const [lang, text] of [["de", "Plural: las manos|Formen, die du gehört hast"], ["es", "Plural: las manos|Formas que has oído"]]) {
     await setSettings(pop, { nativeLang: lang });
     await is("in " + lang, `(${GRAM})+'|'+[...document.querySelectorAll('.fam h3')].map(h=>h.textContent).join('|')`, text);
   }
@@ -239,6 +248,9 @@ export default async function wordOpens(
   await sleep(300);
   check("phone: the open word fits the screen", await d.ev("(()=>{const r=document.querySelector('.fam > td > div').getBoundingClientRect();return r.left>=0&&r.right<=376})()"));
   await d.ev("document.querySelector('tr.open').scrollIntoView()"); await shot("opened-phone");
+  await pick("lang", "de");
+  await open("Berufseinsteiger");
+  check("phone: the saved spelling wraps", await d.ev("(()=>{const n=document.querySelector('tr.open .lomb-form-note');return n.scrollWidth<=n.clientWidth+1&&n.clientWidth<375})()"));
   const after = await pop.ev("chrome.storage.local.get(null).then(x=>JSON.stringify(Object.entries(x).filter(([k])=>/^[stx]:/.test(k)).map(([k,{meanings,...v}])=>[k,v]).sort()))");
   check("saved words, viewings and subtitles are untouched", before === after);
 
@@ -246,7 +258,7 @@ export default async function wordOpens(
   focus(x);
   await until(x, "!!document.querySelector('#tbl tr.opens')");
   await x.ev("document.querySelector('#tbl tr.opens td.date').click()");
-  check("example: a saved word opens", await until(x, "!!document.querySelector('.fam-from .fam-star')&&document.querySelector('.fam-from .fam-ex').textContent.length>10"));
+  check("example: a saved word opens", await until(x, "!!document.querySelector('.fam-heard .fam-star')&&document.querySelector('.fam-heard .fam-ex').textContent.length>10"));
   const heard = await x.ev("(()=>{let n=0;for(const b of [...document.querySelectorAll('#tbl tr.opens')].map(r=>r.dataset.id)){const r=[...document.querySelectorAll('#tbl tr.opens')].find(r=>r.dataset.id===b);if(!r.matches('.open'))r.querySelector('td.date').click();if(document.querySelector('.fam-heard li'))n++}return n})()");
   check("example: some were heard again: " + heard, heard > 0);
   await x.ev("document.getElementById('tab-words').click()");

@@ -3,7 +3,7 @@
 // Only builds Wiktionary URLs itself (never fetches an arbitrary URL from a page).
 
 try { importScripts('core/google_id.js'); } catch { /* usually not there: no signing in with Google (core/google.js) */ }
-importScripts('core/i18n.js', 'core/heard.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/reflexive.js', 'core/preps.js', 'core/dict.js', 'core/reading.js', 'core/marks.js', 'core/helpers.js', 'core/levels.js', 'core/meanings.js', 'core/my_level.js', 'core/hunters.js', 'core/suggest.js', 'core/reports.js', 'core/flag_send.js', 'core/exam.js', 'core/translate_one.js', 'core/news.js',
+importScripts('core/i18n.js', 'core/heard.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/reflexive.js', 'core/preps.js', 'core/dict.js', 'core/reading.js', 'core/marks.js', 'core/helpers.js', 'core/chains.js', 'core/levels.js', 'core/meanings.js', 'core/my_level.js', 'core/hunters.js', 'core/suggest.js', 'core/reports.js', 'core/flag_send.js', 'core/exam.js', 'core/translate_one.js', 'core/news.js',
   'core/language_data.js', 'core/sync_join.js', 'core/sync.js', 'core/google.js', 'core/sync_service.js');
 
 // Offline dictionary (dict/<lang>/, see core/dict.js): files shipped inside the extension, read on demand.
@@ -42,15 +42,44 @@ function levelOf(list, word, res) {
 // The readings are put in order for the line by core/reading.js: ctx = { at, expr } from the page. The dictionary
 // gives a few more readings than are shown, so that the one the line means can come first.
 const CANDIDATES = 5;
+// A piece of "muss … repariert werden" (core/chains.js, since v0.76.0): the box is about its full verb, reparieren, with what the chain does.
 async function answer(lang, word, line, ctx = {}) {
+  const chain = await chainAt(lang, line, ctx).catch(() => null);
+  if (!chain) return answerWord(lang, word, line, ctx);
+  if (chain.word === null) return Object.assign(await answerWord(lang, word, line, ctx), { chain });
+  const out = await answerWord(lang, chain.word, line, Object.assign({}, ctx, { at: chain.main, expr: '' }));
+  let use = out.found && out.uses.filter(u => u.pos === 'verb' && (u.pair || lower(u.base || u.word) === chain.base)).sort((a, b) => !!b.pair - !!a.pair)[0];
+  if (!use) {                                                // "gekocht": its own entry hides kochen
+    const to = await nativeLang(), own = await helpers.ofBase(lang, chain.word, chain.base);
+    if (!own) return answerWord(lang, word, line, ctx);
+    const res = await meanings.addTo({ available: true, found: true, word: chain.word, uses: await dict.withList(lang, [own]), via: 'word' }, lang, to);
+    use = res.uses[0];
+    out.level = levelOf(await levelsFor(lang), chain.word, res);
+    Object.assign(out, { found: true });
+  }
+  if (chain.passive && use.list) use.list = helpers.withObject(lang, use);
+  return Object.assign(out, { uses: [use], chain, here: null, needs: null });
+}
+const lower = s => String(s).toLowerCase();
+// { name, says, not, at, main, base, word }: word = the full verb as it stands in the line, null when the piece pointed at is the verb itself.
+async function chainAt(lang, line, ctx) {
+  if (!Number.isInteger(ctx.at) || lang !== 'de' && lang !== 'es') return null;
+  const c = (await marks.chains(lang, line, ctx.continues)).find(x => x.at.includes(ctx.at));
+  if (!c) return null;
+  const words = LombHeard.words(line), to = await nativeLang();
+  const verb = c.base ? await helpers.verbIn(lang, words, line, c, ctx.continues, to, u => soon(meanings.ofUse(lang, to, u))) : null;
+  return Object.assign(LombChains.tell(lang, to, c, words, verb && verb.v), { at: c.at, wish: c.also >= 0, passive: c.kind !== 'c', main: c.main, base: c.base && lower(c.base), word: c.main === c.i ? null : words[c.main] });
+}
+// Waits for a translation no longer than the meanings do.
+const soon = p => Promise.race([p, new Promise(done => setTimeout(() => done(null), 700))]);
+async function answerWord(lang, word, line, ctx) {
   const [found, list, to, exam] = await Promise.all([dict.lookup(lang, word, line, false, CANDIDATES, ctx.at, ctx.continues), levelsFor(lang), nativeLang(), examsFor(lang)]);
   const keep = LombDict.MAX_USES, base = { lang, word, line, at: ctx.at, expr: ctx.expr, keep };
   const res = !found.found ? found : Object.assign({}, found, { uses: await dict.withList(lang, LombReading.choose(found.uses, base).uses) });
   const out = await meanings.addTo(Object.assign({}, res, { level: levelOf(list, word, res), suggest: res.available && !res.found ? await dict.suggest(lang, word) : [] }), lang, to);
   if (out.found) out.level = levelOf(list, word, out);       // of the reading that is shown first
-  // What wird, würde, haría … do in this line. Waits for a translation no longer than the meanings above do.
-  const wait = p => Promise.race([p, new Promise(done => setTimeout(() => done(null), 700))]);
-  const here = out.found && await helpers.here(lang, word, line, ctx.at, ctx.continues, to, u => wait(meanings.ofUse(lang, to, u))).catch(() => null);
+  // What wird, würde, haría … do in this line.
+  const here = out.found && await helpers.here(lang, word, line, ctx.at, ctx.continues, to, u => soon(meanings.ofUse(lang, to, u))).catch(() => null);
   if (here) out.here = here;
   const needs = out.found && await needsOf(lang, line, ctx, out.uses[0]).catch(() => null);
   if (needs) out.needs = needs;

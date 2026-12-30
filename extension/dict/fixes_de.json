@@ -1,6 +1,9 @@
 {
   "_about": "Lomb's own corrections for the German dictionary, by hand; not taken from any dictionary. core/dict.js lays them over the entries (its header explains the parts), so they stay when the dictionary behind them changes.",
   "meanings": {
+    "AI noun": "artificial intelligence, AI",
+    "gottlob adverb": "thank goodness, luckily",
+    "kd phrase": "no problem, don't mention it",
     "AfD name": "AfD (Alternative for Germany)",
     "allem pronoun": "everything; all",
     "allen pronoun": "all; everyone",
@@ -134,6 +137,7 @@
     "zwar adverb": "admittedly; it is true"
   },
   "readings": {
+    "gekocht": [["gekocht", "verb", 0, 0, "kochen", "past participle"]],
     "dich": [["dich","pronoun","you; yourself",["you; yourself"],"du",0]],
     "dir": [["dir","pronoun","you; to you",["you; to you"],"du",0]],
     "euch": [["euch","pronoun","you; yourselves",["you; yourselves"],"ihr",0]],

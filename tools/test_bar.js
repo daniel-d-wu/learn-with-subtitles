@@ -250,4 +250,16 @@ for (const [l, words] of [['de', 'öffnen rechnen zeichnen regnen atmen begegnen
   for (const l of ['de', 'es']) for (const v in data[l].verbs) for (const p of bar(v, '', [], l).pieces) if (wrong.test(p.example)) shown.push(v + ': ' + p.example);
   check('forms nobody says', shown, []);
 }
+// Read in 500 random examples (2026-12-30): the seam of split verbs, der-nouns with -en, adjectives used as nouns, two genders, amigo / amigas.
+const shown = (b, g, l, from = 1) => real(b, g, l).pieces.slice(from).map(p => p.example).join(', ');
+for (const [b, g, want, l] of [
+  ['herabsetzen', '', 'setzt … herab, setzte … herab, herabgesetzt'], ['darstellen', '', 'stellt … dar, stellte … dar, dargestellt'], ['kennenlernen', '', 'lernt … kennen, lernte … kennen, kennengelernt'], ['entlangfahren', '', 'fährt … entlang, fuhr … entlang, entlanggefahren'],
+  ['übereinstimmen', '', 'stimmt … überein, stimmte … überein, übereingestimmt'], ['bevormunden', '', 'bevormundet, , bevormundet'], ['bewegen', '', 'bewegt, bewegte, bewegt'], ['hängen', '', 'hängt, hing, gehängt'], ['überwiegen', '', 'überwiegt, überwog, überwogen'], ['saugen', '', 'saugt, saugte, gesaugt'],
+  ['therapeut', 'm', 'den Therapeuten, dem Therapeuten, die Therapeuten'], ['automat', 'm', 'den Automaten, dem Automaten, die Automaten'], ['doktorand', 'm', 'den Doktoranden, dem Doktoranden, die Doktoranden'], ['zeuge', 'm', 'den Zeugen, dem Zeugen, die Zeugen'], ['glaube', 'm', 'den Glauben, dem Glauben'],
+  ['doktor', 'm', 'den Doktor, dem Doktor, die Doktoren'], ['mast', 'm', 'den Mast, dem Mast, die Masten'], ['see', 'mf', 'den See, dem See, die Seen'], ['bundesstaat', 'm', 'den Bundesstaat, dem Bundesstaat, die Bundesstaaten'],
+  ['vermisste', 'f', 'der Vermissten, die Vermissten'], ['härte', 'f', 'der Härte, die Härten'], ['geisel', 'mf', 'der Geisel, die Geiseln'], ['konsulat', 'mn', 'dem Konsulat, die Konsulate'], ['klimawandel', 'm', 'den Klimawandel, dem Klimawandel'],
+  ['amigo', 'm', 'amigos', 'es'], ['muchacho', 'm', 'muchachos', 'es'], ['cliente', 'm', 'clientes', 'es'], ['anfitrión', 'm', 'anfitriones', 'es'], ['robot', 'm', 'robots', 'es']])
+  check('pieces of ' + b, shown(b, g, l), want);
+for (const [line, want] of [['Die Vermisste ist wieder da.', 'die'], ['Wir helfen der Vermissten.', 'der'], ['Die Vermissten sind wieder da.', 'plural'], ['Wir suchen nach den Vermissten.', 'plural'], ['Der Vermisste ist wieder da.', '']])
+  check(line, hear(real('vermisste', 'f'), line, line.match(/Vermisst\w+/)[0]), want);
 console.log(n + ' forms bar checks passed');

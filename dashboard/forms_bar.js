@@ -128,20 +128,35 @@
   }
 
   // der-nouns that take -n or -en in den and dem: den Studenten, dem Herrn. By their ending and a list; the plural has to end the same way.
-  const WEAK = /(?:e|ent|ant|ist|loge|[ts]at|dat|krat|kat|et|it|ot|oph|nom|graph|graf|ekt|urg|arch|mensch|herr|bär|held|nachbar|bauer|fürst|prinz|narr|christ|spatz|hirt|kamerad|tyrann|ungar|bayer|elefant|diamant|rebell|veteran)$/;
+  const WEAK = /(?:e|ent|ant|ist|loge|[ts]at|omat|dat|krat|kat|iat|rat|naut|oid|peut|and|ast|lyst|path|holik|kadett|kalif|leopard|rekrut|vasall|barbar|zar|depp|jeck|schultheiß|mohr|et|it|ot|oph|nom|graph|graf|ekt|urg|arch|mensch|herr|bär|held|nachbar|bauer|fürst|prinz|narr|christ|spatz|hirt|kamerad|tyrann|ungar|bayer|elefant|diamant|rebell|veteran)$/;
+  // The dictionary has no plural for these: den Zeugen, die Zeugen. And three without one: den Glauben.
+  const ALONE = new Set(('abstinent biograph bundestagspräsident bürge chefdirigent dechant disponent dramaturg elephant exhibitionist familienmensch franke frauenheld freiherr infant kammerherr klarinettist lette mage ' +
+    'orientale perfektionist photograph rappe recke revolverheld saxophonist schirmherr schütze sklave telegraph türke violinist virologe volksheld zeuge').split(' '));
+  // die Vermisste, der Vermissten; das Gute, dem Guten: adjectives used as a noun. die Härte, das Finale … are not.
+  const ADJ = /(?:jährige|haarige|gläubige|pflichtige|willige|ständige|süchtige|sexuelle|ellektuelle|geborene|storbene|wachsende|stehende|erziehende|überlebende|anwesende|arbeitende|studierende|(?:^|[^e])lernende|lehrende|kommende|reisende|spielende|angestellte|beschäftigte|behinderte|bekannte|verwandte|verletzte|vermisste|beteiligte|begünstigte|benachteiligte|berechtigte|eingeweihte|fangene|gelehrte|geliebte|gesandte|geschworene|infizierte|inhaftierte|vorgesetzte|unterlegene|gefallene|abgeordnete|angeklagte|begabte|bedienstete|gestaltete|alliierte|deutsche|umgekehrte|irdische|ische|deutige|dige|lose|liche|untote)$|^(?:adlige|alte|angehörige|arme|asoziale|blaue|blinde|brünette|dunkle|ehemalige|farbige|freie|ganze|gerade|geistliche|gleiche|große|grüne|gute|halbe|heilige|immaterielle|indigene|innere|interne|jugendliche|kleine|kranke|kriminelle|letztere|linke|miese|mobile|neue|oppositionelle|pinke|professionelle|rechte|rechtsradikale|reiche|rote|schwangere|schwarze|schöne|stumme|tote|vielfache|böse|diverse|andere)$/;
+  const ONE = /^(?:(?:aber)?glaube|friede)$/;
   function weakForm(base, plural) {
+    if (ONE.test(base)) return base + 'n';
+    if (!plural && ALONE.has(base)) plural = base + (/herr$|e$/.test(base) ? 'n' : 'en');
     if (/herr$/.test(base)) return base + 'n';
     const w = base + (base.endsWith('e') || /(?:nachbar|bauer|ungar|bayer)$/.test(base) ? 'n' : 'en');
-    return w === plural && WEAK.test(base) && !/(?:^see|staat|salat|zitat|format|apparat)$/.test(base) ? w : '';
+    return w === plural && WEAK.test(base) && !/(?:see$|mast$|staat|salat|zitat|format|apparat)$/.test(base) ? w : '';
   }
   // The ending of an adjective between the article and the noun: ein guter, der gute, den guten. "Bruder" in "dem Bruder Geld" doesn't fit.
   const between = (a, key, gender) => /^(?:n|ein|kein|mein|dein|sein|ihr|unser|euer)$/.test(a) ? gender === 'm' ? 'er' : 'es' : key === 'den' || key === 'dem' || key === 'der' && gender === 'f' ? 'en' : 'e';
   const ADVERB = /^(?:sehr|ganz|wirklich|richtig|echt|total|besonders|so|ziemlich|recht|wahnsinnig|unglaublich|extrem|absolut|zu|unheimlich|furchtbar|schön|relativ|wunderbar)$/;
 
+  // amigo has amigas and amigos: its own is amigos. californio, with only californias in the list, gets none.
+  const bare = w => w.normalize('NFD').replace(/\u0301/g, '');
+  function spanishPlural(base, plurals) {
+    const b = bare(base), want = b.endsWith('z') ? b.slice(0, -1) + 'ces' : b + (/[aeiou]$/.test(b) ? 's' : 'es');
+    return plurals.find(p => bare(p) === want) || plurals.find(p => !/as$/.test(p) || /as?$/.test(base)) || '';
+  }
+
   function noun(lang, base, gender, plurals, data, nouns) {
     const de = lang === 'de', cap = w => de ? w[0].toUpperCase() + w.slice(1) : w, name = cap(base);
-    const same = data.same.has(base), plural = data.pl && Object.hasOwn(data.pl, base) ? data.pl[base] : plurals[0] || (same ? base : ''), alike = de && (same || plural === base);
-    const oblique = de && gender === 'm' ? weakForm(base, plural) : '';
+    const same = data.same.has(base), plural = data.pl && Object.hasOwn(data.pl, base) ? data.pl[base] : (de ? plurals[0] : spanishPlural(base, plurals)) || (same ? base : de && gender === 'm' && ALONE.has(base) ? weakForm(base, '').replace(/herrn$/, 'herren') : ''), alike = de && (same || plural === base);
+    const adj = de && gender !== 'm' && ADJ.test(base), oblique = adj ? base + 'n' : de && gender === 'm' ? weakForm(base, plural) : '';
     const labels = { m:['der','den','dem'], f:['die','der'], n:['das','dem'] };
     const cases = { m:['nom','acc','dat'], f:['nomAcc','dat'], n:['nomAcc','dat'] };
     const pieces = de ? labels[gender].map((k,i) => make(k, k + ' ' + (oblique && i ? cap(oblique) : name), cases[gender][i])) : [make('singular', name)];
@@ -182,8 +197,10 @@
           if (got) {
             ({ key, cue } = got);
             // "mit den Studenten" is the plural, "ich helfe den Studenten" can be: only "den" without either is sure.
-            if (cue === 'den' && (weak || alike && gender === 'n')) key = DATIVE.test(got.prep) ? 'plural' : weak && words.some(x => /^(?:helf|hilf|half|dank|gefall|gefäll|gehör|folg|antwort|zeig|geb|gib|gab|erklär|erzähl|sag)/.test(x)) ? '' : weak ? 'den' : 'plural';
-            if (weak && key === 'der') key = '';
+            // der Vermisste is a man; die, der and den Vermissten: the woman in the dative, or several.
+            if (adj && (weak ? cue === 'den' : key !== labels[gender][0])) key = weak ? 'plural' : '';
+            else if (cue === 'den' && (weak || alike && gender === 'n')) key = DATIVE.test(got.prep) ? 'plural' : weak && words.some(x => /^(?:helf|hilf|half|dank|gefall|gefäll|gehör|folg|antwort|zeig|geb|gib|gab|erklär|erzähl|sag)/.test(x)) ? '' : weak ? 'den' : 'plural';
+            if (weak && !adj && key === 'der') key = '';
           } else if (weak && w !== plural) key = '';
           else if (weak && (i === 0 || !/^(?:des|der|eines|jeden)$/.test(words[i - 1]) && !/en$|er$|em$|es$/.test(words[i - 1]))) key = 'plural';
         }
@@ -191,7 +208,7 @@
       const piece = pieces.find(p => p.key === key);
       if (count) record(piece, cue || text);
       // Two plurals (Worte, Wörter): each under its own form.
-      if (key === 'plural' && de && own && own !== plural) return 'die ' + cap(own);
+      if (key === 'plural' && own && own !== plural) return de ? 'die ' + cap(own) : own;
       return piece ? piece.example : text;
     }
     return { pieces, hit, noun: true };

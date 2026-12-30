@@ -22,7 +22,10 @@
   // Particles that always split off. über, um, unter, durch, wieder … can stay (übersetzen, wiederholen): only what was heard counts there.
   const SPLIT = 'zurück zusammen weiter fest statt teil fern nach her hin los mit vor weg auf aus bei ab an ein zu'.split(' ');
   // The long ones first (since v0.79.0): herausgehen is "gehen … heraus", not "ausgehen … her".
-  const LONG = 'heran heraus herein herauf herunter herüber herum herbei hervor hinaus hinein hinauf hinunter hinüber hinzu hinweg hindurch vorbei voraus voran vorüber vorweg vorher einher zuvor'.split(' ');
+  const LONG = ('herab hinab heran heraus herein herauf herunter herüber herum herbei hervor hinaus hinein hinauf hinunter hinüber hinzu hinweg hindurch vorbei voraus voran vorüber vorweg vorher einher zuvor ' +
+    'drauflos hierher hierhin dorthin darunter abhanden anheim aufeinander auseinander beieinander beiseite bekannt bereit bestehen bevor bloß breit dabei daher dahin dahinter daneben daran darauf dar davon davor dazu dazwischen dicht drauf durcheinander empor entgegen entlang entzwei feil fertig fort frei fremd gegenüber gering gerade gleich ' +
+    'glatt groß gut heilig heim hier hoch hinterher hängen inne irre kahl kaputt kehrt kennen klar klein krank kund kurz lahm leer leicht locker matt mobil nahe nieder näher offen preis quer rauf raus rein rum runter rüber satt schief schlapp schlecht schön selig sicher stand stark stehen still stumm tot ' +
+    'umher verloren vonstatten wach wahr warm weich wert wohl zugute zunichte zurecht zuteil zuwider überein überhand übrig').split(' ').sort((a, b) => b.length - a.length);
   // Spoken: raus- is heraus-, runter- is herunter-. The full form of a word or particle for the verb v, else the word as it is.
   const CLIPPED = /^(ran|raus|rein|rauf|runter|rüber|rum)/;
   const full = (w, v) => { const c = (CLIPPED.exec(w) || [])[1]; return c && v.startsWith('he' + c) ? 'he' + w : w; };
@@ -119,7 +122,7 @@
 
   function separable(base, isVerb) {
     const v = plain(lc(base)), p = [...LONG, ...SPLIT].find(x => v.startsWith(x) && isVerb(v.slice(x.length)));
-    return p && isVerbName('de', v) ? v.slice(p.length) + ' … ' + p : '';
+    return p && v !== 'bevormunden' && isVerbName('de', v) ? v.slice(p.length) + ' … ' + p : '';
   }
   const bare = s => lc(s).normalize('NFD').replace(/\p{M}/gu, '');
   // Longer than the word (Küche, Küchen), or with another ending of the same length (Datum, Daten).
@@ -167,5 +170,5 @@
     return [...rows.values()].sort((a, b) => Number(!!b.saved) - Number(!!a.saved) || newest(a.line, b.line));
   }
 
-  g.LombFamily = { displayParts, savedAs, heardRows, rowBase, sameKind, stems, collect, start, separable, full, plurals, related, plain, isVerbName };
+  g.LombFamily = { LONG, displayParts, savedAs, heardRows, rowBase, sameKind, stems, collect, start, separable, full, plurals, related, plain, isVerbName };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

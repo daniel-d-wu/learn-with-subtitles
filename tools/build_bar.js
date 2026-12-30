@@ -4,15 +4,25 @@
 // The file is wordfreq's German list (see wordfreq.js); only the order of the forms comes from it. For Spanish no list is needed:
 // the example is the form for él / ella, and an irregular participle goes before a regular one (roto, not rompido).
 import { fold, readWordfreq } from './wordfreq.js';
+await import('../extension/core/heard.js'); await import('../dashboard/family.js');
+const USUAL = {
+  m: 'finne gummi ketchup stack treff',
+  f: 'geisel jade kiwi nutella salsa wallet zucchini',
+  n: 'alias barometer bauteil beachvolleyball beige biathlon corpus dings drittel emoji event facelift fax final flair fünftel gehalt gör hasch haschisch kalkül karaoke komplott konsulat level loft log logo match modem modul ozon patriarchat pfand pfefferspray photo pogrom poster ram review schmalz selfie spray tattoo terminal thermometer token viertel virus yard yoga zehntel zen zepter'
+};
 const list = await readWordfreq(Deno.args[0]), freq = w => (list.get(fold(w)) || {}).freq || 0;
 const SPECIAL = { essen:'isst', lesen:'liest', sehen:'sieht', geben:'gibt', nehmen:'nimmt', treten:'tritt', sprechen:'spricht', brechen:'bricht', helfen:'hilft', werfen:'wirft', sterben:'stirbt', treffen:'trifft', vergessen:'vergisst', laufen:'läuft', fahren:'fährt', fallen:'fällt', halten:'hält', lassen:'lässt', schlafen:'schläft', tragen:'trägt', fangen:'fängt', schlagen:'schlägt', waschen:'wäscht', laden:'lädt', raten:'rät', wachsen:'wächst', stoßen:'stößt', gelten:'gilt', wissen:'weiß', stechen:'sticht', werben:'wirbt', bergen:'birgt', befehlen:'befiehlt', empfehlen:'empfiehlt', geschehen:'geschieht', graben:'gräbt', blasen:'bläst', schwellen:'schwillt', fechten:'ficht', flechten:'flicht', schmelzen:'schmilzt', saufen:'säuft', stehlen:'stiehlt', verderben:'verdirbt', quellen:'quillt', dreschen:'drischt', schelten:'schilt', schrecken:'schrickt', backen:'bäckt', melken:'milkt' };
 const CHANGE = new RegExp('(' + Object.keys(SPECIAL).sort((a, b) => b.length - a.length).join('|') + ')$');
 // Nouns whose plural looks like the singular; the dictionary has no plural entry for them. -chen always.
 const SAME = /(?:(?<!^ra|dornrös|schneewitt)chen|abkommen|einkommen|becken|balken|barren|besen|bissen|bolzen|brunnen|daumen|degen|beben|felsen|flecken|streifen|fohlen|galgen|gaumen|wagen|verfahren|vorhaben|treffen|gulden|gutachten|guthaben|happen|haufen|hoden|hufeisen|karpfen|kissen|klumpen|knoten|kolben|küken|lappen|lumpen|anliegen|darlehen|anwesen|^wesen|lebewesen|rahmen|reifen|riemen|samen|schatten|schinken|schlitten|spaten|sticker|stollen|tresen|tropfen|unternehmen|unterfangen|volksbegehren|pfosten|wappen|(?:^|suppen|unter)teller|ellbogen|nacken|kragen|^tower|vergnügen|^knie|finale)$/;
+// Listed with a plural that nobody says, or with another one (die Singles).
+const NOT_SAME = /(?:mangel|handel|wandel|ekel|^(?:beige|geisel|geheiß|mosel|randale|single|puzzle|triple|rummel|nickel|tage|isolierstoff|verbundstoff))$/;
 // Decided by hand: the most common spelling is another word there (die Bande, das Alter – die Alten).
-const PLURAL = { band: 'bänder', floß: 'flöße', bund: 'bünde', alter: 'alter' };
-const PAST = { schwören: 'schwor', knien: 'kniete', betreiben: 'betrieb' };                                        // der Schwur is a noun
-const SEPARABLE = 'heran heraus herein herauf herunter herüber herum herbei hervor hinaus hinein hinauf hinunter hinüber hinzu hinweg hindurch vorbei voraus voran vorüber vorweg vorher einher zuvor zurück zusammen weiter fest statt teil fern nach her hin los mit vor weg auf aus bei ab an ein zu da dar frei nieder wieder'.split(' ');
+const PLURAL = { band: 'bänder', floß: 'flöße', bund: 'bünde', alter: 'alter', geisel: 'geiseln', single: 'singles', puzzle: 'puzzles' };
+const PERFECT = { abstreuen: 'abgestreut', bewegen: 'bewegt bewogen', fortbewegen: 'fortbewegt', niesen: 'geniest', rächen: 'gerächt', hängen: 'gehangen gehängt', abhängen: 'abgehangen abgehängt', anhängen: 'angehängt angehangen',
+  überbacken: 'überbacken', überwiegen: 'überwogen', übereinstimmen: 'übereingestimmt', bevormunden: 'bevormundet' };
+const PAST = { schwören: 'schwor', knien: 'kniete', betreiben: 'betrieb', hängen: 'hing', bellen: 'bellte', bleichen: 'bleichte', kreischen: 'kreischte', küren: 'kürte', saugen: 'saugte', weben: 'webte', rauslassen: 'rausließ' };                                        // der Schwur is a noun
+const SEPARABLE = [...LombFamily.LONG, ...'zurück zusammen weiter fest statt teil fern nach her hin los mit vor weg auf aus bei ab an ein zu da wieder'.split(' ')];
 const STAYS = /^(be|emp|ent|er|ge|miss|ver|zer)/, EITHER = /^(hinter|über|unter|wieder|wider|durch|voll|um)/;
 
 for (const lang of ['de', 'es']) {
@@ -39,17 +49,20 @@ for (const lang of ['de', 'es']) {
   const has = (v, w) => (byBase.get(v) || []).some(x => x.word === w);
   const stemOf = v => v.replace(/(?<=e[lr])n$|en$|n$/, '');
   const weakT = v => { const s = stemOf(v); return /[td]$/.test(s) || /(?:[^aeiouäöüylrhmn]|ch)[mn]$/.test(s) ? s + 'et' : s + 't'; };       // arbeitet, öffnet, atmet; lernt, wohnt
+  // The dictionary names two genders in no order (Konsulat: m or n). The usual one, by hand; every other word keeps the first letter.
+  if (de) for (const [x, list] of Object.entries(USUAL)) for (const w of list.split(' ')) first.set(w, x);
   // The participles, the most common first.
   const memo = new Map();
   function participles(v) {
     if (memo.has(v)) return memo.get(v);
     memo.set(v, []);
+    if (PERFECT[v]) { memo.set(v, PERFECT[v].split(' ')); return memo.get(v); }
     const tagged = (byBase.get(v) || []).filter(x => x.tag === 'past participle').map(x => x.word).filter(freq), out = new Set(tagged);          // "verloffen" is in no text
     const p = SEPARABLE.filter(x => v.startsWith(x) && byBase.has(v.slice(x.length))).sort((a, b) => b.length - a.length)[0];
     const strong = (byBase.get(v) || []).some(x => x.tag === 'past' && !x.word.endsWith('te'));
     const stays = STAYS.exec(v), either = EITHER.exec(v), prefix = (stays || either || [])[0];
     if (!tagged.length && v.endsWith('ieren')) out.add(weakT(v));
-    else if (!tagged.length && p && !either) for (const x of participles(v.slice(p.length))) out.add(p + x);
+    else if (!tagged.length && p && p.length > (either ? either[0].length : 0)) for (const x of participles(v.slice(p.length))) out.add(p + x);
     else if (prefix && (either || !tagged.length)) {
       const root = v.slice(prefix.length), of = byBase.has(root) ? participles(root).filter(x => freq(x) >= freq(participles(root)[0]) / 20) : [];
       const weak = weakT(v), old = byBase.get(v).filter(x => x.tag === 'past').map(x => freq(x.word));
@@ -130,6 +143,8 @@ for (const lang of ['de', 'es']) {
   }
   // vergisst is said, so vergessen is a verb first of all; modert isn't.
   const said = v => { const p = SEPARABLE.some(x => v.startsWith(x) && verbs[v.slice(x.length)]); return p || Math.max(...verbs[v].slice(0, 2).map(x => freq(x.split(' ')[0]))) > freq(v) / 60; };
-  const data = { source: 'Wiktionary contributors via Wiktextract, grouped by Lomb. See extension/dict/LICENSE.md', license: 'CC BY-SA 4.0', verbs, same: [...same].sort(), ...(de ? { pl } : {}), first: Object.fromEntries([...first].sort()), other: [...other.keys()].filter(w => verbs[w] && !(de && said(w))).sort() };
+  // No plural at all, or the one said instead of the singular's spelling.
+  if (de) for (const b of new Set([...same, ...Object.keys(pl), 'glaube', 'aberglaube', 'friede'])) if (NOT_SAME.test(b) && pl[b] !== PLURAL[b] || /^(aberglaube|glaube|friede)$/.test(b)) { const own = [...(plurals.get(b) || [])].filter(w => w !== b && w !== b + 'n' || /^(geisel|single|puzzle)$/.test(b)).filter(w => w !== b); pl[b] = PLURAL[b] || own.sort((x, y) => freq(y) - freq(x))[0] || ''; }
+  const data = { source: 'Wiktionary contributors via Wiktextract, grouped by Lomb. See extension/dict/LICENSE.md', license: 'CC BY-SA 4.0', verbs, same: [...same].filter(w => !NOT_SAME.test(w)).sort(), ...(de ? { pl } : {}), first: Object.fromEntries([...first].sort()), other: [...other.keys()].filter(w => verbs[w] && !(de && said(w))).sort() };
   Deno.writeTextFileSync('dashboard/data/bar_' + lang + '.json', JSON.stringify(data) + '\n');
 }

@@ -90,13 +90,18 @@ areas.colorses = colorsEs;
 areas.popupde = popupDe;
 areas.popupes = popupEs;
 const failures = [];
-if (Deno.args.length && !Object.hasOwn(areas, Deno.args[0])) {
+// "--part=2/4": the second of four parts, every fourth area. The parts together are always all areas, also a new one.
+const split = /^--part=(\d+)\/(\d+)$/.exec(Deno.args[0] || "");
+const [part, parts] = split ? [Number(split[1]), Number(split[2])] : [1, 1];
+if (part < 1 || part > parts) throw Error("No such part: " + Deno.args[0]);
+if (Deno.args.length && !split && !Object.hasOwn(areas, Deno.args[0])) {
   throw Error("Choose " + Object.keys(areas).join(", "));
 }
-// Without a name: all areas, three at a time, each in a process and a Chrome of its own. One after the other they no longer
+// Without a name: all areas (or those of one part), three at a time, each in a process and a Chrome of its own. One after the other they no longer
 // fit into the 15 minutes on GitHub. An area's output is printed when it is done; one that fails makes the whole run fail.
-if (!Deno.args.length) {
-  const waiting = Object.keys(areas), failed = [];
+if (!Deno.args.length || split) {
+  const waiting = Object.keys(areas).filter((_, i) => i % parts === part - 1), failed = [];
+  console.log(`part ${part} of ${parts}: ${waiting.join(", ")}`);
   const next = async () => {
     for (let name; (name = waiting.shift());) {
       const { code, stdout, stderr } = await new Deno.Command(Deno.execPath(), {
@@ -113,7 +118,7 @@ if (!Deno.args.length) {
     }
   };
   await Promise.all([next(), next(), next()]);
-  console.log(failed.length ? "FAILED: " + failed.join(", ") : "all areas passed");
+  console.log(failed.length ? "FAILED: " + failed.join(", ") : "all areas passed" + (split ? ` in part ${part} of ${parts}` : ""));
   Deno.exit(failed.length ? 1 : 0);
 }
 for (const [name, test] of Object.entries(areas)) {

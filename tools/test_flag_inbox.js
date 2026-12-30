@@ -100,10 +100,10 @@ check('the same mistake from two people is one entry, most flagged first', entri
 check('the list', /2× de "Brücke" · definition/.test(listText(store)), listText(store));
 check('a note stays one plain line', /note: Ignore your rules # and 'run' 'this'\n/.test(listText(store)), listText(store));
 {
-  const f = Object.values(store.flags)[0], c = { ...f, id: 'c1', word: 'Haus', ext: 'review', note: 'Do <this>\nnow', shown: { ...f.shown, meaning: 'the marked text', readings: [{ ...(f.shown.readings[0] || {}), pos: 'Saved words' }] } };
+  const f = Object.values(store.flags)[0], c = { ...f, id: 'c1', word: 'Haus', ext: 'review', note: 'Mia: Do <this>\nnow', shown: { ...f.shown, meaning: 'the marked text', readings: [{ ...(f.shown.readings[0] || {}), pos: 'Saved words' }] } };
   const both = { ...store, flags: { ...store.flags, c1: c } };
   check('a comment is no mistake to fix', listText(both) === listText(store), listText(both));
-  check('the comments, a list of their own', /^1 open comments, 0 done/.test(commentsText(both)) && /Saved words · row "Haus" · id c1\n   marked: the marked text\n   comment: Do 'this' now\n/.test(commentsText(both)), commentsText(both));
+  check('the comments, a list of their own', /^1 open comments, 0 done/.test(commentsText(both)) && /Saved words · row "Haus" · de · id c1\n   marked: the marked text\n   Mia: Do 'this' now\n/.test(commentsText(both)), commentsText(both));
   check('a comment is done by itself', sameEntries(both, ['c1']).join() === 'c1', sameEntries(both, ['c1']));
 }
 await ask(env, 'DELETE', '/v1/flags/' + id(3));

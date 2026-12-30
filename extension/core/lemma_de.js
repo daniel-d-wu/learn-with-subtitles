@@ -52,12 +52,27 @@
   // Not "am ende heim", "zum essen heim", "mit ihr heim".
   const ADJ = '( (neu|alt|groß|klein|ander|eigen|ganz|erst|zweit|dritt|letzt|nächst|best|größt|kleinst|meist)en)*';
   const AS_NOUN = new RegExp('(^| )((ins|das|dieses|jedes)( \\S+e)*|((k|m|d|s)?ein|unser|euer|in ihr)( \\S+es)*|(im|zum|vom|am|beim|de[mn]|diese[mn]|((k|m|d|s)?ein|unser|eur|ihr)e[mn])' + ADJ + ')$');
+  // "Das Gericht spricht sie frei": is sie the one who is acquitted, or the one who speaks ("Heute spricht sie frei")? It is the object when
+  // something else is clearly the subject. A name or one word alone ("Anna spricht sie frei") looks like an adverb, so that stays open.
+  const NOM = '(ich|du|er|man|wir|wer|jemand|niemand|keiner)', NOUN = '(der|die|das|(k|m|d|s)?eine?|unsere?|eure?|ihre?|diese[rs]?|jede[rs]?|alle)( \\p{L}+){1,3}';
+  const SUBJECT = new RegExp('^(' + NOM + '|' + NOUN + ')$', 'u'), SUBJECT_BEFORE = new RegExp('(^| )' + NOM + '$|(?<!(^| )(für|ohne|gegen|um|durch|über|auf|an))(^| )sie$|^((und|oder|aber|denn|ich (glaube|denke|hoffe|meine|weiß)) )?' + NOUN + '$', 'u');
+  // Not subjects: a time ("die ganze Zeit"), and what can be spoken freely ("das Gedicht spricht sie frei").
+  const NO_SUBJECT = /(zeit|weile|minuten?|nacht|nächte|morgen|abende?|male?|rede|texte?|gedichte?|vortrag|vorträge|rolle|predigt|monolog|dialog|einleitung|begrüßung|sätze?|worte?|wörter|lang|bisschen|hier|dort|nach|danach|später|vorher|gegenüber|entlang|zufolge|zuliebe|oben|unten|hinten|vorne?)$/u;
+  function sieIsObject(words) {
+    const v = words.findIndex(w => /^(spreche?n?|sprichs?t|sprecht|sprach(e?n|s?t)?|spräche?n?)$/.test(w)), sie = words.indexOf('sie', v + 1);
+    if (v < 0 || sie < 0 || some(words, 'sehr so zu ganz völlig')) return false;
+    if (/^(spreche|sprichst|sprecht|sprachst|spracht)$/.test(words[v])) return true;                    // ich, du, ihr
+    const fits = (part, form) => { const last = part[part.length - 1] || ''; return form.test(part.join(' ')) && !NO_SUBJECT.test(last) && !TIME_OFF.test(last.replace(/^(ich|du|er|sie|man|wir)$/, '-')); };
+    if (fits(words.slice(0, v), SUBJECT_BEFORE)) return true;
+    if (sie > v + 1) return fits(words.slice(v + 1, sie), SUBJECT);                                      // "Heute spricht das Gericht sie frei"
+    return words[sie + 1] === 'der' && fits(words.slice(sie + 1), SUBJECT);                              // "Heute spricht sie der Richter frei"
+  }
   function goesWith(particle, base, words) {
     if (PARTICLES.has(particle)) return true;
     if (!ONLY_WITH[particle]?.has(base)) return false;
     if ((particle === 'heim' || particle === 'teil') && AS_NOUN.test(words.join(' ').toLowerCase())) return false;
     // "Das Gericht spricht ihn frei", not "Er spricht sehr frei". "Man schreibt das fest", not "Er schreibt sehr fest".
-    if (base === 'sprechen' && !some(words, 'mich dich ihn uns euch') && !words.some(w => /^angeklagte/.test(w))) return false;
+    if (base === 'sprechen' && !some(words, 'mich dich ihn uns euch') && !words.some(w => /^angeklagte/.test(w)) && !sieIsObject(words)) return false;
     if (base === 'schreiben' && /^(so|sehr|zu)$/.test(words[words.length - 1])) return false;
     // "Er stand allein da", "Wie stehe ich jetzt da?", not "Das Auto steht noch da", which is there.
     if (particle === 'da') return !some(words, 'noch schon immer') && some(words, 'wie allein alleine gut besser schlecht dumm blöd doof mit ohne nackt hilflos sprachlos einfach nur bloß starr regungslos plötzlich');

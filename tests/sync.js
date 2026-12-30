@@ -356,12 +356,6 @@ async function sync(
     await clear;
     check("Clear on My Words: signs out, only here", await wait(A, "a=>!a.sync.on&&!Object.keys(a).some(k=>k.startsWith('x:'))"));
     check("the copy keeps the videos", JSON.stringify(await g.data()).includes("x:"));
-    await click(A, a, "[data-sync=signIn]");
-    await wait(A, "a=>a.sync.on&&a.sync.last&&!a.sync.busy");
-    await A.pop.ev("window.confirm=t=>{window.__q=t;return true};document.getElementById('clear').click()");
-    check("Clear: signs out, only here", await wait(A, "a=>!a.sync.on&&!Object.keys(a).some(k=>k.startsWith('x:'))"));
-    check("Clear says so", (await A.pop.ev("window.__q")).includes("Only on this computer"));
-    check("the copy still has the videos", JSON.stringify(await g.data()).includes("x:"));
 
     // ---------- the three languages ----------
     for (const [lang, title] of [["de", "Deine Wörter auf jedem Computer"], ["es", "Tus palabras en todos tus ordenadores"], ["en", "Your words on every computer"]]) {
@@ -369,7 +363,9 @@ async function sync(
       check(lang + ": the section", await until(a, `document.querySelector('#syncRow b').textContent===${JSON.stringify(title)}`));
     }
     await A.pop.ev("location.reload()");
-    check("the popup leads there", await until(A.pop, "!document.getElementById('syncSec').hidden&&document.getElementById('syncLink').textContent==='Have the same words on every computer'"));
+    check("the popup says nothing while there is nothing to do", await until(A.pop, "!!document.getElementById('syncLink')?.textContent&&document.getElementById('syncAgain').hidden"));
+    await A.pop.ev("chrome.storage.local.get('sync').then(({sync})=>chrome.storage.local.set({sync:{...sync,on:true,state:'signin'}}))");
+    check("a new sign-in is needed: the popup leads there", await until(A.pop, "!document.getElementById('syncAgain').hidden&&document.getElementById('syncLink').textContent==='Sign in again to keep your words up to date'"));
     check("no errors", ![...c.logs, ...two.c.logs].some((l) => /^EXC|syncing failed/.test(l)));
   } finally {
     await two.c.stop();

@@ -76,8 +76,8 @@ export default async function preps({ tab, check, until, setSettings, store, pop
   LINES.es = ["Qué guay es la casa.", "Voy a casa."];
   for (const lang of ["de", "es"]) {
     const p = await open(lang, lang + "plain1");
-    const row = "document.querySelector('.lomb-row .lomb-sw')", tip = "(document.querySelector('.lomb-stats')?.title||'')";
-    check(`${lang}: the list of expressions is there`, await until(p, `!!${row}&&/Expression list: [\\d,]+ entries \\([\\d,]+ multi-word\\)$/.test(${tip})`));
+    const row = "document.querySelector('.lomb-row .lomb-sw')", warn = "!!document.querySelector('.lomb-warn')";
+    check(`${lang}: the list of expressions is there`, await until(p, `!!${row}`) && !(await sleep(1500)) && !(await p.ev(warn)));
     const marked = await p.ev("[...document.querySelectorAll('.lomb-sw')].filter(w=>w.title||getComputedStyle(w).textDecorationLine!=='none').map(w=>w.textContent).join()");
     check(`${lang}: no line under single words, but: "${marked}"`, marked === "");
   }

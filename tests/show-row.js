@@ -84,12 +84,12 @@ export default async function showRow(
   await d.ev("document.getElementById('tab-suggested').click()");
   check("nothing at my level in Suggested words", await d.ev("!document.querySelector('#sug .mk-lv')"));
 
-  // "No colors" chosen before: nothing is on at first.
+  // "No colors" chosen in the extension before v0.65.0: it is about nothing here any more.
   await d.ev("localStorage.clear()");
   await setSettings(pop, { colorTheme: "none" });
   await d.ev("location.reload()");
   await sleep(1200);
-  await is("No colors stays that way", on, "");
+  await is("an old No colors: the genders are on at first", on, "gender");
   await setSettings(pop, { myLevel: {} });
   check(
     "my level needs a level",

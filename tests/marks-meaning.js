@@ -1,8 +1,8 @@
-// "What the marks mean" (since v0.60.0): the link in the menu of Hunt mode, the section on Settings of My Words in the language of the
+// "What the marks mean" (since v0.60.0): the link in the popup, the page Modes of My Words in the language of the
 // video and the user's looks, and the hover box of a noun that is only a plural. German and Spanish, made-up sentences.
 import { sleep } from "./chrome.js";
 const HOME = "https://daniel-d-wu.github.io/learn-with-subtitles/";
-export default async function marksMeaning({ c, tab, check, until, setSettings, pop, focus }) {
+export default async function marksMeaning({ c, tab, check, until, setSettings, pop, focus, popupFor }) {
   const LINES = { de: ["Die Leute und die Kinder warten.", "Die Eltern haben Ferien."], es: ["La casa es vieja."] };
   const base = { overlay: true, sidebar: true, nativeLang: "en", mode: "hunt", hunters: 2, hunts: { de: ["verb"], es: ["verb"] }, looks: null, myLevel: { de: "3", es: "2" }, panelFloat: false, askLevel: false };
   const open = async (lang, vid) => {
@@ -20,10 +20,10 @@ export default async function marksMeaning({ c, tab, check, until, setSettings, 
   for (const lang of ["de", "es"]) {
     const p = await open(lang, lang + "marks001");
     focus(p);
-    await p.ev("document.querySelector('[data-mode=hunt]').click()");
-    check(lang + ": the link in the menu", await until(p, "document.querySelector('.lomb-habout a')?.textContent==='What do the marks mean?'"));
-    links[lang] = await p.ev("document.querySelector('.lomb-habout a').href");
-    check(lang + ": it opens a new tab: " + links[lang], links[lang] === HOME + "#marks:" + lang && await p.ev("document.querySelector('.lomb-habout a').target==='_blank'"));
+    await popupFor(p);
+    check(lang + ": the link in the popup", await until(pop, "document.getElementById('change').textContent==='Change levels and looks on My Words'"));
+    links[lang] = await pop.ev("document.getElementById('change').href");
+    check(lang + ": it opens a new tab: " + links[lang], links[lang] === HOME + "#marks:" + lang && await pop.ev("document.getElementById('change').target==='_blank'"));
     if (lang === "es") continue;
     // The box: only at nouns without a singular.
     for (const [row, word, want] of [[0, "Leute", true], [0, "Kinder", false], [1, "Eltern", true], [1, "Ferien", true]]) {
@@ -57,15 +57,14 @@ export default async function marksMeaning({ c, tab, check, until, setSettings, 
     check(lang + ": it is in view", await until(d, "(()=>{const r=document.getElementById('marks').getBoundingClientRect();return r.top<innerHeight*.75&&r.bottom>0})()"));
     await is("usual look of verbs", cls("lomb-hl-underline"), lang === "de" ? "ruft|an|freue mich|warten auf" : "Me levanto|Sueño con");
     await is("genders", cls("lomb-hn-f"), lang === "de" ? "die Küche|der Küche|die Küche" : "la noticia|el agua|las aguas");
-    // The user's looks, and No colors: at once.
+    // The user's looks: at once. An old "No colors" changes nothing (since v0.65.0).
     await setSettings(pop, { ...base, looks: { [lang]: { refl: "color", level: "color" } } });
     await is("reflexive in color", cls("lomb-hc-verb"), lang === "de" ? "freue mich" : "Me levanto");
     await is("level in color", cls("lomb-hc-word"), lang === "de" ? "Geduld" : "ejercicio");
     check(lang + ": the color is there", await d.ev("getComputedStyle(document.querySelector('#marks .lomb-hc-verb')).color!==getComputedStyle(document.querySelector('#marks')).color"));
     await setSettings(pop, { ...base, colorTheme: "none" });
-    await is("No colors", "document.querySelectorAll('#marks [class^=lomb-hn-]').length", 0);
-    await setSettings(pop, { ...base, colorTheme: "gender" });
-    await is("colors again", "document.querySelectorAll('#marks [class^=lomb-hn-]').length>3", true);
+    await sleep(400);
+    await is("an old No colors does no harm", "document.querySelectorAll('#marks [class^=lomb-hn-]').length>3", true);
     for (const [native, title] of [["de", "Stufenjagd"], ["es", "Caza de nivel"], ["en", "Level Hunter"]]) {
       await setSettings(pop, { ...base, nativeLang: native });
       await is("the title in " + native, "document.querySelector('#marks .hunt-card h2').textContent", title);

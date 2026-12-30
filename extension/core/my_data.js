@@ -1,4 +1,4 @@
-// The export file and "Clear viewings" (their own file since v0.64.0): the popup and Settings on My Words (dashboard_bridge.js) do the same.
+// The export file and "Clear viewings" (their own file since v0.64.0): Settings on My Words (dashboard_bridge.js); until v0.65.0 the popup too.
 // all: everything in chrome.storage.local.
 (function (g) {
   'use strict';

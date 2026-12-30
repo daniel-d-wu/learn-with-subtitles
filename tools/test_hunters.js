@@ -78,26 +78,28 @@ is('the rest stays, the old keys go', [once.overlay, 'hunt' in once, 'askHunt' i
 is('only once', H.upgrade(once), once);
 is('a new install', up(H.fresh()), ['hunt', ['word', 'verb', 'saved'], ['word', 'verb', 'saved']]);
 
-// ---------- the menu ----------
+// ---------- the four switches in the popup ----------
+const text = html => html.replace(/<[^>]+>/g, '|').replace(/\|+/g, '|');
+const sample = (s, lang, h, level = '3.1') => H.switchesHtml(s, lang, level).split('<label').find(x => x.includes(`data-hunt="${h}"`)).match(/<span class="sample"[^>]*>(.*?)<\/span><input/)[1];
 for (const native of ['en', 'de', 'es']) for (const lang of ['de', 'es']) {
   I.setLang(native);
-  const s = Object.assign(H.fresh(), { looks: {} }), html = H.menuHtml(s, lang, { level: '3.1', open: new Set(H.HUNTERS), note: '' });
+  const html = H.switchesHtml(H.fresh(), lang, '3.1');
   is(`${native}/${lang}: every text is there`, /hunt\.|look\.|concept\.|pop\./.test(html), false);
-  is(`${native}/${lang}: one circle for each look that fits`, html.match(/data-look="[^"]*"/g).length, lang === 'de' ? 9 : 7);
-  is(`${native}/${lang}: four switches`, html.match(/role="switch"/g).length, 4);
+  is(`${native}/${lang}: four switches, three on, each with a name`, [html.match(/role="switch"/g).length, html.match(/ checked>/g).length, html.match(/aria-label="[^"]+"/g).length], [4, 3, 4]);
 }
+for (const [native, want] of [['en', '3.1 and 3.2'], ['de', '3.1 und 3.2'], ['es', '3.1 y 3.2']]) { I.setLang(native); is('the usual levels in ' + native, text(sample(H.fresh(), 'de', 'word')), `|${want}|`); }
 I.setLang('en');
-// Headers instead of level numbers: above the concepts of a level, lowest first, only in an opened hunter.
-const menu = (s, lang, more) => H.menuHtml(s, lang, { level: '3.1', open: new Set(H.HUNTERS), note: '', ...more }), text = html => html.replace(/<[^>]+>/g, '|').replace(/\|+/g, '|');
-is('headers, German', text(menu(H.fresh(), 'de')).match(/Level \d|Separable verbs|Reflexive verbs|Verb \+ preposition/g), ['Level 1', 'Separable verbs', 'Level 2', 'Reflexive verbs', 'Verb + preposition']);
-is('headers, Spanish', text(menu(H.fresh(), 'es')).match(/Level \d|Separable verbs|Reflexive verbs|Verb \+ preposition/g), ['Level 2', 'Reflexive verbs', 'Verb + preposition']);
+is('a language without levels: no switches', H.switchesHtml(H.fresh(), 'fr', null), '');
 for (const lang of ['de', 'es']) {
-  is(lang + ': folded, no number anywhere', /[1-5]/.test(text(menu(H.fresh(), lang, { open: new Set() }))), false);
-  // Noun Hunter: a switch, its words on the right, in color only when it is on.
-  const noun = on => menu(start(on ? ['gender'] : [], null, lang), lang).split('data-hunt="gender"')[1].split('data-hunt="saved"')[0];
-  is(lang + ': Noun Hunter has no menu', [/data-open|data-look|▾/.test(noun(true)), /data-open|data-look|▾/.test(noun(false))], [false, false]);
-  is(lang + ': its words', [text(noun(true)).includes(lang === 'de' ? '|der| |die| |das|' : '|el| |la|'), /lomb-hn-/.test(noun(true)), text(noun(false)).includes(lang === 'de' ? '|der die das|' : '|el la|'), /lomb-hn-/.test(noun(false))], [true, true, true, false]);
-  is(lang + ': off, nothing looks picked', /aria-pressed="true"/.test(menu(start([], null, lang), lang)), false);
+  const all = start(H.HUNTERS, null, lang), noneOn = start([], null, lang), verb = (looks, on = ['verb']) => sample(start(on, looks, lang), lang, 'verb');
+  is(lang + ': samples in their looks', H.HUNTERS.map(h => sample(all, lang, h).match(/lomb-[\w-]+/g).join()), ['lomb-hl-highlight', 'lomb-hl-underline', lang === 'de' ? 'lomb-hn-m,lomb-hn-f,lomb-hn-n' : 'lomb-hn-m,lomb-hn-f', 'lomb-hstar']);
+  is(lang + ': off, no look', H.HUNTERS.some(h => /lomb-/.test(sample(noneOn, lang, h))), false);
+  is(lang + ': the words', H.HUNTERS.map(h => text(sample(noneOn, lang, h))), ['3.1 and 3.2', lang === 'de' ? 'rufe … an' : 'me acuerdo', lang === 'de' ? 'der die das' : 'el la', '★']);
+  is(lang + ': the verb shown is one that is marked', text(verb(lang === 'de' ? { sep: null, refl: null, prep: 'color' } : { refl: null, prep: 'color' })), lang === 'de' ? '|warte auf|' : '|sueño con|');
+  is(lang + ': in its own look', /lomb-hc-verb/.test(verb({ sep: 'color', refl: 'color' })), true);
+  is(lang + ': picked levels', [['5.1'], ['1', '2.1', '5.3'], H.LEVELS].map(l => text(sample({ ...all, huntLevels: { [lang]: l } }, lang, 'word'))), ['|5.1|', '|1, 2.1, and 5.3|', '|1, 2.1 +8|']);
+  is(lang + ': no level: the way to it, also when it is off', [all, noneOn].map(s => sample(s, lang, 'word', null).includes(`#settings:${lang}" target="_blank"`)), [true, true]);
+  is(lang + ': no level, but levels were picked', text(sample({ ...all, huntLevels: { [lang]: ['5.1'] } }, lang, 'word', null)), '|5.1|');
 
   // ---------- the levels of Level Hunter ----------
   const on = (huntLevels, more) => ({ ...start(['word'], null, lang), ...(huntLevels ? { huntLevels: { [lang]: huntLevels } } : {}), ...more });
@@ -125,13 +127,11 @@ for (const lang of ['de', 'es']) {
   is(lang + ': when a video counts as hunt', [H.huntsOwn(on(), lang, '3.1'), H.huntsOwn(on(['5.1']), lang, '3.1'), H.huntsOwn(on(['3.1', '5.1']), lang, '3.1'), H.huntsOwn(on(['3.2']), lang, '3.1'), H.huntsOwn(on(['5.1']), lang, null), H.huntsOwn({ ...on(), hunts: { [lang]: [] } }, lang, '3.1'), H.huntsOwn(on(['1']), lang, '1')],
     [true, false, true, false, false, false, true]);
   const buttons = html => [...html.matchAll(/data-pick="([\d.]+)" aria-pressed="(\w+)"( class="own")?/g)].map(m => m[1] + (m[2] === 'true' ? '*' : '') + (m[3] ? '!' : '')).join(' ');
-  is(lang + ': the ten buttons', buttons(menu(on(), lang)), '1 2.1 2.2 3.1*! 3.2* 4.1 4.2 5.1 5.2 5.3');
-  is(lang + ': the ten buttons, no level', buttons(menu(on(), lang, { level: null })), H.LEVELS.join(' '));
-  is(lang + ': the ten buttons, off', buttons(menu({ ...more, hunts: { [lang]: [] } }, lang)), '1 2.1 2.2 3.1! 3.2 4.1 4.2 5.1 5.2 5.3');
-  is(lang + ': the way back shows after a pick', [on(), more].map(s => menu(s, lang).includes('Back to my level')), [false, true]);
+  is(lang + ': the ten buttons', buttons(H.chooseHtml(on(), lang, { level: '3.1' })), '1 2.1 2.2 3.1*! 3.2* 4.1 4.2 5.1 5.2 5.3');
+  is(lang + ': the ten buttons, no level', buttons(H.chooseHtml(on(), lang, { level: null })), H.LEVELS.join(' '));
+  is(lang + ': the ten buttons, off', buttons(H.chooseHtml({ ...more, hunts: { [lang]: [] } }, lang, { level: '3.1' })), '1 2.1 2.2 3.1! 3.2 4.1 4.2 5.1 5.2 5.3');
+  is(lang + ': the way back shows after a pick', [on(), more].map(s => H.chooseHtml(s, lang, { level: '3.1' }).includes('Back to my level')), [false, true]);
 }
-is('no level yet', H.menuHtml(H.fresh(), 'de', { level: null, open: new Set(), note: '' }).includes('Pick your level'), true);
-is('everything off', H.menuHtml(start([]), 'de', { level: '3', open: new Set(), note: '' }).includes('Everything is off: plain subtitles.'), true);
 // "What the marks mean": a line for every concept, language learned and language of the interface.
 for (const lang of ['de', 'es']) {
   for (const c of H.CONCEPTS) is(`${lang}: ${c.id} is explained`, !!(c.about[lang] || []).length, Object.hasOwn(c.levels, lang));
@@ -148,7 +148,6 @@ for (const lang of ['de', 'es']) {
   is(lang + ': the usual looks', ['lomb-hl-highlight', 'lomb-hl-underline', 'lomb-hn-f', 'lomb-hc-verb'].map(x => html({}).includes(x)), [true, true, true, false]);
   is(lang + ': the looks the user chose', ['lomb-hc-word', 'lomb-hc-verb', 'lomb-hl-underline'].map(x => html({ looks: { [lang]: { level: 'color', sep: 'color', refl: 'color', prep: null } } }).includes(x)), [true, true, true]);
   is(lang + ': No colors', /lomb-hn-/.test(html({}, { colors: false })), false);
-  is(lang + ': the menu links to it', H.menuHtml({}, lang, { open: new Set() }).includes(`#marks:${lang}"`), true);
 }
 is('no word levels, no list', H.aboutHtml({}, 'fr'), '');
 // The page Modes on My Words (since v0.64.0): "Off" is a button of its own, the rest are the rules of the menu.

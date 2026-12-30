@@ -1,6 +1,6 @@
 // Sending flags ⚑ (core/reports.js) to the Lomb team's inbox (server/flag-inbox/), since v0.37.0. Only after the user said yes
-// (asked at the first flag, at most ASK times; the switch in the popup changes the answer). Loaded by background.js, which
-// is the only one that sends, and by the popup (is there an inbox at all?).
+// (asked at the first flag, at most ASK times; the switch in Settings on My Words changes the answer). Loaded by background.js, which
+// is the only one that sends, and by dashboard_bridge.js (is there an inbox at all?).
 //
 // Kept in chrome.storage.local: `flagInbox` { on, asked, gone, fails, next }
 //   on      true / false / null (not answered: nothing is sent)       asked   how often the question was shown

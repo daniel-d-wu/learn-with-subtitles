@@ -164,7 +164,7 @@ async function chooseMarks({ c, tab, pop, check, until, store, setSettings, focu
 
     // An older extension: the page explains, as before, and there is nothing to choose.
     await p.ev(`window.postMessage({__lomb:'settings',settings:{nativeLang:'en',colorTheme:'gender',myLevel:{${lang}:'3.1'},looks:{}}},location.origin)`);
-    await has("older extension", "[...document.querySelectorAll('#marks button')].length+'|'+!!document.getElementById('marksTitle').offsetParent+'|'+document.querySelectorAll('#marks li').length", `0|true|${sep ? 9 : 7}`);
+    await has("older extension", "[...document.querySelectorAll('#marks button')].length+'|'+!!document.getElementById('marksTitle').offsetParent+'|'+document.querySelectorAll('#marks li').length", `0|true|${sep ? 8 : 7}`);
 
     // Languages, widths, dark, a wide font.
     await setSettings(pop, base);

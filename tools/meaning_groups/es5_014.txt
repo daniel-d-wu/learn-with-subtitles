@@ -1,0 +1,100 @@
+segregar:0#to segregate, to separate|to secrete (a substance)#
+horca:0#gallows|pitchfork#historical yoke
+repeler:0#to repel, to drive back|to disgust|+to reject (an idea)|+to resist (water)#
+escandalizar:0#to shock, to offend|*(se) to be outraged#
+avispa:0#wasp|hothead#
+isleño:1#islander#Louisiana descendant of Canary Islanders
+libreto:0#+script, screenplay|libretto (opera text)|+album booklet#regional guidelines
+óvulo:0#+egg cell, ovum#botanical ovule, immature ovum
+cacerola:0#saucepan, pot#cauldron
+trópico:0#tropics|tropic (line of latitude)#celestial circle
+doblete:0#*two goals in one game|*double win|*double (baseball)#linguistic doublet, dipole, imitation stone, bank shot, hunting double
+acidez:0#acidity, sourness, tang|heartburn#
+cocción:0#cooking, boiling|doneness#
+crepúsculo:0#twilight, dusk|+dawn#
+relajación:0#relaxation|loosening, easing (of rules)#hernia
+tempo:0#tempo, pace#chess move, obsolete time
+ternera:0#veal|female calf, heifer#regional beef
+tratarse:0#(se) to be about, to concern|(se) to be a case of (with de)|*(se) to get treatment|*(se) to interact with each other#
+ferviente:0#passionate, devoted, enthusiastic#
+hospedaje:0#lodging, accommodations|+place to stay, inn|+cost of lodging|*web hosting#
+dehesa:0#pasture, grazing land#
+sorete:0#turd|piece of shit (insult)#
+playera:0#T-shirt|sneaker#regional beach cruiser bicycle
+gravar:0#to tax, to impose a tax on|to place a lien on#
+matriculado:0#enrolled, registered#
+canelón:0#cannelloni (stuffed pasta)|icicle#rain gutter, South American tree, cinnamon candy
+búfalo:0#buffalo|American bison#
+encapuchado:1#hooded person#hooded sweatshirt
+pasante:0#intern, trainee|assistant, clerk#exam tutor, student preparing a thesis
+volverse:0#(se) to become, to get|(se) to turn around|*(se) to go back#drink going bad
+nutrido:0#large, sizable, plentiful|well-stocked|*well-nourished#
+tuerto:1#one-eyed man#archaic offense, evil eye
+cheto:0#posh, snobby#regional great, gaming slang for overpowered or cheating
+cheto:1#rich guy, rich kid#regional bus, cheese puff
+intimar:0#to grow close, to become intimate|to order, to demand|+to notify formally#
+calza:0#stocking, long sock|+shoe cover#regional leggings, historical breeches, animal identification band
+mariachi:0#mariachi band|mariachi musician|mariachi music#
+desechable:0#disposable, single-use|+expendable, replaceable#
+sofocar:0#to suffocate, to smother|+to put out (a fire)|to put down, to suppress|+to embarrass#pestering
+desocupado:0#free, available|vacant, empty|+unemployed#carefree
+malandro:0#thug, criminal#
+ingrato:0#ungrateful|thankless, unrewarding|+unpleasant#
+marico:0#dude, bro|gay man (slur)#
+bisabuelo:0#great-grandfather|great-grandparents (bisabuelos)#
+revestimiento:0#coating, covering|paneling, siding|lining#
+angustiado:0#distressed, anxious, worried#regional drug user
+carretero:1#cart driver|cart maker#
+esforzado:0#+hardworking, dedicated|brave, valiant#derogatory try-hard
+bronceado:1#tan, suntan#metal bronzing
+pistolero:0#gunman, armed robber|+gunslinger#
+precipicio:0#cliff, steep drop|abyss, chasm#spiritual decline
+bolero:0#bolero (music)|bolero (dance)|bolero musician|*short jacket#historical dancer, regional shoeshiner
+aforo:0#capacity, maximum occupancy#measurement mark, flow measurement, financial margin
+flow:0#flow (in rap)|*style, swagger#rare general flow
+ingesta:0#intake, consumption|diet#
+tocino:0#bacon, salt pork|+pork fat#
+vejiga:0#bladder|+blister#regional balloon, smallpox lesion
+estuche:0#case, pencil case|+kit, set#
+puñal:0#fist-sized#rare relating to a fight
+puñal:1#dagger#regional homophobic slur
+linchamiento:0#lynching|public backlash, online pile-on#
+deparar:0#to have in store, to bring|to provide, to offer#putting forward a proposition
+tapiz:0#tapestry, wall hanging|carpet#
+pita:0#pita bread|agave|+string, twine#plant fiber, booing, regional hen
+truncar:0#to cut short, to interrupt|to dash (hopes), to derail#altering word order
+atadura:0#tie, binding, tether|bond, attachment|constraint, obligation#
+galpón:0#shed, barn|warehouse, storage building#historical slave quarters
+incógnita:0#mystery, unanswered question|unknown (in math)#
+capilar:0#related to hair|capillary#
+corcho:0#cork (bottle stopper)|cork (material)|*bulletin board#insulating board, shipping box
+expiatorio:0#sacrificial, meant to make amends|*taking the blame (chivo expiatorio means scapegoat)#
+empobrecido:0#impoverished, made poorer|depleted (uranium)#
+barriada:0#neighborhood, district|shantytown#
+bolígrafo:0#pen, ballpoint pen#regional drunkard
+afanar:0#+(se) to work hard, to strive|to steal, to swipe#manual labor
+interventor:0#financial controller, auditor|election monitor|*appointed administrator#
+descomunal:0#huge, enormous|extraordinary#
+tropiezo:0#setback, obstacle|+stumble, trip|mistake, blunder#
+detonar:0#to set off, to detonate|to trigger, to spark|+to go off, to explode#vulgar internet slang for sex
+politizar:0#to make political|to get someone involved in politics#
+capuchino:1#cappuccino|Capuchin friar|*capuchin monkey#paper kite
+cebo:0#bait, lure|animal feed#grain
+copla:0#verse, stanza|folk song#matched pair
+calamar:0#squid, calamari#
+absolución:0#acquittal|absolution, forgiveness of sins#
+aplastante:0#overwhelming, decisive|crushing, devastating#
+caray:0#wow!, gosh!|darn!, jeez!#
+ocaso:0#sunset, dusk|decline, final days#west
+remotamente:0#remotely, from a distance|*not even close (ni remotamente)#
+impresentable:0#disgraceful, unacceptable|unfit to be seen|incompetent#
+desconfiado:0#distrustful, wary, suspicious#
+tambo:0#dairy farm|milking parlor|+large drum, storage container#regional milk churn
+finito:0#finite, limited|finished, over|*very thin (from fino)#
+disgustado:0#upset, displeased, annoyed|disappointed|disgusted#
+pícaro:0#+mischievous, playful|sly, cunning|dishonest|+suggestive, naughty#
+acuarela:0#watercolor painting|+watercolor paint#
+armónico:1#harmonic (sound or vibration)#Cuban string instrument
+murciano:1#man from Murcia|Murcian Spanish#
+ávido:0#eager, keen, avid|greedy, hungry for#
+sticker:0#sticker|chat sticker#

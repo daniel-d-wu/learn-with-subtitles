@@ -76,4 +76,17 @@ for (const w of ['y', 'pero', 'aunque']) {
 }
 // A real pause ends a sentence after "para" (parar) and "sobre" (the envelope) too.
 for (const x of ['esa niña corre y no para', 'el dinero estaba dentro del sobre', 'eso depende mucho según']) check(withPause(x, 'mi vecino canta fatal', 'es'), x + '.');
+// All frequent words: before a real pause every one ends the sentence, except those that can't stand last.
+{
+  const list = JSON.parse(await Deno.readTextFile(new URL('../extension/dict/levels_es.json', import.meta.url))), words = new Set();
+  for (const k of ['bases', 'forms']) for (const w of (Array.isArray(list[k]) ? list[k].flat(3) : Object.keys(list[k])).join(' ').split(/[^\p{L}]+/u)) if (w && w === w.toLowerCase() && words.size < 6000) words.add(w);
+  for (const w of ['nuestra', 'nuestro', 'tienda', 'para', 'sobre', 'eres', 'todo', 'hay']) words.add(w);
+  const held = [...words].filter(w => ['mi vecino canta fatal', 'que descanses mucho hoy'].some(n => withPause('esa cosa vieja ' + w, n, 'es') !== 'esa cosa vieja ' + w + '.'));
+  const cannot = 'el la los las un lo al del de a en con por sin hasta desde hacia y e o u ni que mi mis su sus cada muy tan me te se le les algún ningún gran buen primer tercer'.split(' ');
+  check(words.size > 5000, true);
+  check(held.filter(w => !cannot.includes(w)), []);
+}
+// "más o menos" stays in one piece, with and without punctuation.
+for (const x of ['La obra en la calle de al lado de mi casa suele durar tres horas y media más o menos si no hay obras en la plaza grande del pueblo.', 'el camino hasta la casa de mis abuelos en la montaña dura dos horas y cuarto más o menos cuando no nieva y nadie se pierde por el bosque'])
+  check(toSentences([{ s: 0, e: 12, t: x }], 'es').some(l => /(más|o)$/.test(l.t)), false);
 console.log('Caption grouping passed');

@@ -36,12 +36,14 @@ for (const lang of ['de', 'es']) {
       const exists = w => forms.some(x => x.word === w);
       const third = stem + (exists(stem + 't') ? 't' : 'et');
       for (const w of [third, stem + 'e', stem + 'st', ...(third.endsWith('et') ? [stem + 'est'] : [])]) if (exists(w)) add(0, w);
-      const change = base.match(/(essen|lesen|sehen|geben|nehmen|treten|sprechen|brechen|helfen|werfen|sterben|treffen|vergessen|laufen|fahren|fallen|halten|lassen|schlafen|tragen|fangen|schlagen|waschen|laden|raten|wachsen|stoßen|gelten|wissen)$/);
+      const change = base.match(/(essen|lesen|sehen|geben|nehmen|treten|sprechen|brechen|helfen|werfen|sterben|treffen|vergessen|laufen|fahren|fallen|halten|lassen|schlafen|tragen|fangen|schlagen|waschen|laden|raten|wachsen|stoßen|gelten|wissen|stechen|werben|bergen|befehlen|empfehlen|geschehen|graben|blasen|schwellen|fechten|flechten|schmelzen|saufen|stehlen|verderben|quellen|dreschen|schelten|schrecken|backen|melken)$/);
       if (change) {
-        const special = { essen:'isst', lesen:'liest', sehen:'sieht', geben:'gibt', nehmen:'nimmt', treten:'tritt', sprechen:'spricht', brechen:'bricht', helfen:'hilft', werfen:'wirft', sterben:'stirbt', treffen:'trifft', vergessen:'vergisst', laufen:'läuft', fahren:'fährt', fallen:'fällt', halten:'hält', lassen:'lässt', schlafen:'schläft', tragen:'trägt', fangen:'fängt', schlagen:'schlägt', waschen:'wäscht', laden:'lädt', raten:'rät', wachsen:'wächst', stoßen:'stößt', gelten:'gilt', wissen:'weiß' };
+        const special = { essen:'isst', lesen:'liest', sehen:'sieht', geben:'gibt', nehmen:'nimmt', treten:'tritt', sprechen:'spricht', brechen:'bricht', helfen:'hilft', werfen:'wirft', sterben:'stirbt', treffen:'trifft', vergessen:'vergisst', laufen:'läuft', fahren:'fährt', fallen:'fällt', halten:'hält', lassen:'lässt', schlafen:'schläft', tragen:'trägt', fangen:'fängt', schlagen:'schlägt', waschen:'wäscht', laden:'lädt', raten:'rät', wachsen:'wächst', stoßen:'stößt', gelten:'gilt', wissen:'weiß',
+          // since v0.78.0
+          stechen:'sticht', werben:'wirbt', bergen:'birgt', befehlen:'befiehlt', empfehlen:'empfiehlt', geschehen:'geschieht', graben:'gräbt', blasen:'bläst', schwellen:'schwillt', fechten:'ficht', flechten:'flicht', schmelzen:'schmilzt', saufen:'säuft', stehlen:'stiehlt', verderben:'verdirbt', quellen:'quillt', dreschen:'drischt', schelten:'schilt', schrecken:'schrickt', backen:'bäckt', melken:'milkt' };
         const w = base.slice(0, change.index) + special[change[0]];
         if (exists(w)) {
-          add(0, w, true);
+          add(0, w, !/^(schrecken|backen|melken)$/.test(change[0]));      // these also have the regular form: backt, schreckt
           for (const you of [w.slice(0,-1) + 'st', w + 'st']) if (exists(you)) add(0, you);
         }
       }

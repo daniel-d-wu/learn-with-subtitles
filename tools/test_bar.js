@@ -91,4 +91,22 @@ check('counts include repeated lines',[...b.pieces[1].counts],[['den',2],['einen
   check('rausgegangen', hear(bar('herausgehen'), 'Sie ist rausgegangen', 'rausgegangen'), 'perfect');
   check('ranking is no heran-', LombFamily.full('ranking', 'laufen'), 'ranking');
 }
+// Since v0.78.0: no verb of the dictionary whose vowel changes (empfehlen, empfiehlt) is missing that form in the table.
+{
+  const forms = {}, OLD = /(kommen|fragen|fassen|bellen|mahlen|unterhalten|empfahen)$|scheren$/;                    // kömmt, frägt, fässt: not said today
+  for (const { name } of Deno.readDirSync('extension/dict/de')) if (/^\d+\.json$/.test(name))
+    for (const [w, entries] of Object.entries(JSON.parse(Deno.readTextFileSync('extension/dict/de/' + name))))
+      for (const x of entries) if (x[1] === 'verb' && x[4] && Object.hasOwn(data.de.verbs, x[4])) (forms[x[4]] ??= new Set()).add(w.toLowerCase());
+  const missing = [];
+  for (const v in forms) {
+    const m = !OLD.test(v) && /^(.*?)(au|[eao])([^aeiouäöü]*)en$/.exec(v);
+    if (!m) continue;
+    for (const vowel of { e: ['i', 'ie'], a: ['ä'], au: ['äu'], o: ['ö'] }[m[2]]) {
+      const stem = m[1] + vowel + m[3], w = stem + 't';
+      if (forms[v].has(w) && (forms[v].has(stem + 'st') || /[sßz]$/.test(stem)) && !data.de.verbs[v].some(g => g.split(' ').includes(w))) missing.push(v + ': ' + w);
+    }
+  }
+  check('verbs without their changed vowel', missing, []);
+  for (const [v, line, word] of [['empfehlen', 'Sie empfiehlt den Kuchen', 'empfiehlt'], ['bewerben', 'Er bewirbt sich', 'bewirbt'], ['geschehen', 'Das geschieht oft', 'geschieht'], ['stechen', 'Die Biene sticht', 'sticht']]) check(word, hear(bar(v), line, word), 'present');
+}
 console.log(n + ' forms bar checks passed');

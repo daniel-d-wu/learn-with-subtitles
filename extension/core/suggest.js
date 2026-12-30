@@ -33,10 +33,11 @@
   //   saved: the saved records; known, later, cleared (sugCleared): the stored maps; now: ms.
   // A word is in one video only, the newest it was heard in. The ones heard most often come first; a video's first SHOW words heard at
   // least twice are its list. A word answered after the video keeps its place there, unseen, so that a list can be finished: when all
-  // of it is answered, the video goes. While a language has fewer than SHOW such words, the newest video is filled up with words heard once.
-  // -> [{ content_id, vid, lang, title, at, first: how many of the words are its list, the rest is behind "Show more",
+  // of it is answered, the video goes, except the words opened on the page with "Show more" (opened: a Set of their keys): they stay
+  // until they are answered too. While a language has fewer than SHOW such words, the newest video is filled up with words heard once.
+  // -> [{ content_id, vid, lang, title, at, first: how many of the words are open, the rest is behind "Show more",
   //       words: [{ word (base form), key, level (from the list), form, line, s, times }] }]
-  function forVideos({ exps, tracks, listFor, levelFor, saved, known, later, cleared, now }) {
+  function forVideos({ exps, tracks, listFor, levelFor, saved, known, later, cleared, opened, now }) {
     const langs = new Map();
     for (const x of exps) {
       if (!x) continue;
@@ -49,10 +50,10 @@
       if (x.mode !== 'hunt' && !(at && String(x.t_start || x.t_end || x.watched_on || '') <= at)) l.some.push(x);
     }
     const out = [];
-    for (const [lang, l] of langs) if (l && l.some.length) out.push(...forLanguage(lang, l, { tracks, saved, known, later, now }));
+    for (const [lang, l] of langs) if (l && l.some.length) out.push(...forLanguage(lang, l, { tracks, saved, known, later, opened, now }));
     return out.sort((a, b) => b.at.localeCompare(a.at));
   }
-  function forLanguage(lang, { list, steps, all, some }, { tracks, saved, known, later, now }) {
+  function forLanguage(lang, { list, steps, all, some }, { tracks, saved, known, later, opened, now }) {
     // The words of a line at these steps. A word is looked up once, a line that comes again (the same video on another day) too.
     const found = new Map(), lines = new Map();
     const lookUp = (form, noun) => {
@@ -112,8 +113,9 @@
       mine.sort((a, b) => b.times - a.times || steps.indexOf(a.level.group) - steps.indexOf(b.level.group) || a.level.sort - b.level.sort || a.level.rank - b.level.rank);
       const heardTwice = mine.filter(w => w.times >= TWICE).length, size = Math.min(SHOW, fill ? mine.length : heardTwice);
       if (mine.length) fill = false;                                                    // only the newest video with words
-      const own = mine.slice(0, size).filter(w => !w.done);
-      if (own.length) out.push(Object.assign(v, { first: own.length, words: [...own, ...mine.slice(size).filter(w => !w.done)].map(({ first, done, ...w }) => w) }));
+      const own = mine.slice(0, size).filter(w => !w.done), rest = mine.slice(size).filter(w => !w.done), isOpen = w => !!opened && opened.has(w.key);
+      const open = [...own, ...rest.filter(isOpen)];
+      if (open.length) out.push(Object.assign(v, { first: open.length, words: [...open, ...(own.length ? rest.filter(w => !isOpen(w)) : [])].map(({ first, done, ...w }) => w) }));
     }
     return out;
   }

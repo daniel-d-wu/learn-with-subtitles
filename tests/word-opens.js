@@ -262,6 +262,7 @@ export default async function wordOpens(
   await sleep(300);
   check("phone: the open word fits the screen", await d.ev("(()=>{const r=document.querySelector('.fam > td > div').getBoundingClientRect();return r.left>=0&&r.right<=376})()"));
   await c.send("Emulation.setEmulatedMedia", { features: [{name:"prefers-color-scheme", value:"dark"}] }, d.sessionId);
+  await is("dark theme applied to the open word", "document.documentElement.hasAttribute('data-dark') && !!document.querySelector('.bar-piece')", true);
   check("dark, mobile: pieces fit the word", await d.ev("[...document.querySelectorAll('.bar-piece')].every(b=>b.getBoundingClientRect().right<=376 && getComputedStyle(b).borderTopColor==='rgb(255, 138, 61)')"));
   await d.ev("document.querySelector('tr.open').scrollIntoView()"); await shot("opened-phone");
   await pick("lang", "de");

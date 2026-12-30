@@ -1228,28 +1228,26 @@
   // A word's meaning is looked up in the line it was heard in (the reading that fits it first), so it is kept per word and line.
   const meanKey = (lang, word, line) => LombSuggest.wordKey(lang, word) + '\n' + String(line || '').slice(0, 600);
   const atOf = w => LombHeard.words(w.line).findIndex(x => LombHeard.wordKey(x) === LombHeard.wordKey(w.form));
-  let sugMemo = null;
+  let sugMemo = null, sugOpened = new Set();     // the words opened with "Show more", until the page is opened again
   function suggestions() {
     const lang = V.lang, level = LombMyLevel.myLevelFor(lang), list = levelLists[lang] || null, a = answers();
-    const key = [D, lang, level, list, a];
+    const key = [D, lang, level, list, a, sugOpened];
     if (sugMemo && sugMemo.key.every((x, i) => x === key[i])) return sugMemo.out;
     const out = !list || !level ? [] : LombSuggest.forVideos({ exps: D.exps, tracks: D.tracks, listFor: l => l === lang ? list : null,
-      levelFor: () => level, saved: D.saved, known: a.known, later: a.later, cleared: a.cleared, now: Date.now() });
+      levelFor: () => level, saved: D.saved, known: a.known, later: a.later, cleared: a.cleared, opened: sugOpened, now: Date.now() });
     sugMemo = { key, out };
     return out;
   }
   const clock = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   let sugShown = [];                   // the videos drawn, with the words drawn, for the buttons
-  const sugMoreOf = new Map();         // content_id -> how many words "Show more" has added to the video's own ones
-  const sugLimit = v => Math.min(v.words.length, v.first + (sugMoreOf.get(v.content_id) || 0));      // the words open on the page
-  const sugCount = () => suggestions().reduce((n, v) => n + sugLimit(v), 0);      // not what is still behind "Show more"
+  const sugCount = () => suggestions().reduce((n, v) => n + v.first, 0);      // not what is still behind "Show more"
   function drawSuggested() {
     const box = $('sug'), lang = V.lang, level = LombMyLevel.myLevelFor(lang);
     sugShown = [];
     if (LombMyLevel.canLearn(lang) && !level) { box.innerHTML = `<div class="empty"><h2>${esc(t('d.sugNoLevel'))}</h2></div>`; return; }
     const vids = LombMyLevel.canLearn(lang) ? suggestions() : [];
     if (!vids.length) { box.innerHTML = `<div class="empty">${esc(t('d.sugEmpty'))}</div>`; return; }
-    sugShown = vids.slice(0, V.sugVideos).map(v => Object.assign({}, v, { words: v.words.slice(0, sugLimit(v)), more: v.words.length > sugLimit(v) }));
+    sugShown = vids.slice(0, V.sugVideos).map(v => Object.assign({}, v, { words: v.words.slice(0, v.first), more: v.words.length > v.first }));
     // The extension listens for this button itself (dashboard_bridge.js): it asks first.
     box.innerHTML = (canAnswer && sug.canClear ? `<div class="sug-clear"><button type="button" class="btn" id="clearSug" data-lang="${esc(lang)}">${esc(t('d.sugClear'))}</button></div>` : '') +
       sugShown.map((v, vi) => `<section class="sug-video" data-vid="${esc(v.vid)}"><h3>${esc(v.title || v.vid)}<small>${esc(tn('d.sugWords', v.words.length))}</small></h3>` +
@@ -1299,7 +1297,7 @@
   $('sug').addEventListener('click', e => {
     if (e.target.closest('[data-sug-more]')) { V.sugVideos += SUG_PAGE; render(); return; }
     const more = e.target.closest('[data-sug-words]');
-    if (more) { const id = more.dataset.sugWords; sugMoreOf.set(id, (sugMoreOf.get(id) || 0) + LombSuggest.SHOW); render(); return; }
+    if (more) { const v = suggestions().find(x => x.content_id === more.dataset.sugWords); if (v) sugOpened = new Set([...sugOpened, ...v.words.slice(v.first, v.first + LombSuggest.SHOW).map(w => w.key)]); render(); return; }
     const b = e.target.closest('[data-ans]');
     if (!b || !canAnswer) return;
     const v = sugShown[Number(b.dataset.v)], w = v && v.words[Number(b.dataset.w)];

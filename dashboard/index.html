@@ -277,10 +277,9 @@
     LombColors.paint(hunting);
     const html = choosing === null ? '' : choosing ? LombHunters.chooseHtml(hunting, lang, more) : LombHunters.aboutHtml(hunting, lang, more);
     if (html !== marksShown) {
-      const at = box.contains(document.activeElement) ? document.activeElement : null, open = !!box.querySelector('details[open]');
+      const at = box.contains(document.activeElement) ? document.activeElement : null;
       const had = at && ['look', 'pick', 'mine', 'tint', 'dot'].filter(x => at.dataset[x] !== undefined).map(x => `[data-${x}="${at.dataset[x]}"]`)[0];
       box.innerHTML = marksShown = html;
-      if (open && box.querySelector('details')) box.querySelector('details').open = true;
       const again = had && (box.querySelector(had) || box.querySelector('[data-pick].own'));       // drawn anew: keep the keyboard focus
       if (again) again.focus({ preventScroll: true });
     }

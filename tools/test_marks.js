@@ -105,7 +105,8 @@ for (const [line, want] of [['Er will sich freuen.', 'r'], ['Ich ziehe mich um.'
   is('pattern: ' + line, (await marks.patterns('de', line, false)).filter(x => /^[rs]+$/.test(x[0])).map(x => x[0]).join(), want);
 // "What the marks mean" (core/hunters.js, about): Lomb marks every example just as the page shows it, and what it is like has the same color.
 await import('../extension/core/hunters.js');
-for (const lang of ['de', 'es']) for (const { c, lines } of LombHunters.aboutOf(lang)) for (const [, , one, like] of lines) {
+const onModes = lang => ({ c: { id: 'gender' }, lines: [...LombHunters.NOUNS[lang].boxes, [LombHunters.NOUNS[lang].note[1]]].map(x => ['', '', ...x]) });       // the nouns on the page Modes
+for (const lang of ['de', 'es']) for (const { c, lines } of [...LombHunters.aboutOf(lang), onModes(lang)]) for (const [, , one, like] of lines) {
   if (!c || c.id === 'level') continue;
   for (const text of [one, like].filter(Boolean).flatMap(x => x.split(' · '))) {
     const line = text.replace(/\{\w:(.+?)\}/g, '$1').replace(/[[\]]/g, ''), m = await marks.line(lang, line, false), w = LombHeard.words(line);

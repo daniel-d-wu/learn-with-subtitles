@@ -67,7 +67,7 @@ export default async function marksMeaning({ c, tab, check, until, setSettings, 
     await is("an old No colors does no harm", "document.querySelectorAll('#marks [class^=lomb-hn-]').length>3", true);
     for (const [native, title] of [["de", "Stufenjagd"], ["es", "Caza de nivel"], ["en", "Level Hunter"]]) {
       await setSettings(pop, { ...base, nativeLang: native });
-      await is("the title in " + native, "document.querySelector('#marks .hunt-card h2').textContent", title);
+      await is("the title in " + native, "document.querySelector('#marks .hunt-mode h3').textContent", title);
       // A wide font, as on Linux.
       await d.ev("document.body.style.fontFamily='\"DejaVu Sans\",Verdana,sans-serif'");
       for (const [width, dark] of [[375, true], [760, false], [1100, false]]) {

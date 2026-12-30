@@ -2,7 +2,7 @@
 // the popup and on every page of My Words, light and dark. German and Spanish, made-up sentences.
 import { sleep } from "./chrome.js";
 await import("../extension/core/colors.js");
-const { COLORS, HIGHLIGHTS, TINTS, of, changed } = globalThis.LombColors, HOME = "https://daniel-d-wu.github.io/learn-with-subtitles/";
+const { COLORS, HIGHLIGHTS, TINTS, of } = globalThis.LombColors, HOME = "https://daniel-d-wu.github.io/learn-with-subtitles/";
 const LINES = { de: ["Die Küche, der Garten und das Haus.", "Er freut sich auf den Sommer."], es: ["La casa y el puente.", "Me acuerdo del puente."] };
 export const german = (ctx) => ownColors(ctx, "de");
 export const spanish = (ctx) => ownColors(ctx, "es");
@@ -39,19 +39,21 @@ async function ownColors({ c, tab, check, until, setSettings, store, pop, focus,
 
   // ---------- nothing picked: exactly as before, light and dark ----------
   await is(y, "no variables on YouTube", "document.documentElement.style.getPropertyValue('--lomb-m')", "");
-  const usual = { m: ["#2563eb", "#7ab0ff"], f: ["#dc2626", "#ff8a80"], n: ["#15803d", "#5fd38a"] };
+  const usual = { m: ["#2563eb", "#7ab0ff"], f: ["#dc2626", "#ff8a80"], n: ["#15803d", "#5fd38a"] }, strong = { m: ["#1d4ed8", "#94c0ff"], f: ["#b01818", "#ffa8a0"], n: ["#166534", "#5fd38a"] };
+  const shade = async (sel, g) => (await y.ev(`!!document.querySelector('${sel}.lomb-hg-${g}')?.matches('.lomb-hunt')`) ? strong : usual)[g];
   for (const on of [false, true]) {
     await dark(on);
     for (const g of GENDERS) {
-      await is(y, `before: ${g} on the video, dark ${on}`, css(`${VIDEO}.lomb-hg-${g}`), rgb(usual[g][1]));
-      await is(y, `before: ${g} in the sidebar, dark ${on}`, css(`${ROW}.lomb-hg-${g}`), rgb(usual[g][+on]));
+      await is(y, `before: ${g} on the video, dark ${on}`, css(`${VIDEO}.lomb-hg-${g}`), rgb((await shade(VIDEO, g))[1]));
+      await is(y, `before: ${g} in the sidebar, dark ${on}`, css(`${ROW}.lomb-hg-${g}`), rgb((await shade(ROW, g))[+on]));
       await is(p, `before: ${g} on Modes, dark ${on}`, css(`.tints .lomb-hn-${g}`), rgb(usual[g][+on]));
     }
   }
   await dark(false);
   await is(y, "before: the highlight", css(`${VIDEO}.lomb-hunt`, "backgroundColor"), "rgba(255, 204, 0, 0.32)");
   await is(p, "no way back yet", "!!document.querySelector('[data-usual]')", false);
-  await is(p, "the articles", "[...document.querySelectorAll('[data-tint]')].map(x=>x.textContent).join('|')", de ? "der Kurs|die Küche|das Haus" : "el viaje|la noticia");
+  await is(p, "the articles", "[...document.querySelectorAll('[data-tint]')].map(x=>x.innerText.replace(/\\s+/g,' ')).join('|')", de ? "der Kurs den Kurs · die Kurse|die Küche der Küche · die Küchen|das Haus dem Haus · die Häuser" : "el viaje los viajes|la noticia las noticias");
+  await is(p, "one thing to know", "document.querySelector('.tints+p').textContent", de ? "die Leute is gray: it only exists as a plural, so it has no gender to learn." : "el agua is feminine. It takes el because it starts with a stressed a.");
   await is(p, "six highlights and seven colors", "[...document.querySelectorAll('.dots')].map(x=>x.querySelectorAll('button').length).join()", "6,7");
   await shot(p, `colors-${lang}`);
 
@@ -74,13 +76,13 @@ async function ownColors({ c, tab, check, until, setSettings, store, pop, focus,
       await click(`[data-dot='${g}:${name}']`);
       await is(p, `${g} ${name}: chosen`, `document.querySelector("[data-dot='${g}:${name}']").getAttribute('aria-pressed')`, "true");
       await is(pop, `${g} ${name} in the popup`, css(`#switches .lomb-hn-${g}`), rgb(day));
-      const any = changed(await store(pop, "settings")), on = `(x=>x&&x.matches('.lomb-hunt'))`;
+      const on = `(x=>x&&x.matches('.lomb-hunt'))`;
       for (const at of [false, true]) {
         await dark(at);
         const [plain, marked] = at ? [night, nightOn] : [day, dayOn];
         for (const [sel, off, high] of [[VIDEO, night, nightOn], [ROW, plain, marked]]) {
           const hit = await y.ev(`${on}(document.querySelector('${sel}.lomb-hg-${g}'))`);
-          await is(y, `${g} ${name} in ${sel}, dark ${at}`, css(`${sel}.lomb-hg-${g}`), rgb(hit && any ? high : off));
+          await is(y, `${g} ${name} in ${sel}, dark ${at}`, css(`${sel}.lomb-hg-${g}`), rgb(hit ? high : off));
         }
         await is(p, `${g} ${name} on Modes, dark ${at}`, css(`.tints .lomb-hn-${g}`), rgb(plain));
       }
@@ -93,7 +95,7 @@ async function ownColors({ c, tab, check, until, setSettings, store, pop, focus,
   await click("[data-usual]");
   await kept("back", {});
   await is(p, "back: the button is gone, the focus isn't", "!document.querySelector('[data-usual]')&&!!document.activeElement.dataset.tint", true);
-  await is(y, "back: the video", css(`${VIDEO}.lomb-hg-m`), rgb(usual.m[1]));
+  await is(y, "back: the video", css(`${VIDEO}.lomb-hg-m`), rgb((await shade(VIDEO, 'm'))[1]));
   await is(y, "back: no variables", "document.documentElement.style.getPropertyValue('--lomb-m')", "");
   await click("[data-tint=m]");
   await click("[data-dot='m:red']");
@@ -146,7 +148,7 @@ async function ownColors({ c, tab, check, until, setSettings, store, pop, focus,
   await is(p, "underline: no dots", "document.querySelectorAll('[data-dot^=hl],[data-dot^=word]').length", 0);
 
   // ---------- the rest of the page ----------
-  await is(p, "the levels as headings", "[...document.querySelectorAll('[data-hunter=verb] h3')].map(x=>x.textContent).join()", de ? "Level 1,Level 2" : "Level 2");
+  await is(p, "the levels as headings", "[...document.querySelectorAll('[data-hunter=verb] h4')].map(x=>x.textContent).join()", de ? "Level 1,Level 2" : "Level 2");
   await is(p, "an easy and a hard verb", "document.querySelector('.hunt-hard').textContent", de ? "easy: anfangen · hard: einschüchtern" : "easy: levantarse · hard: arrepentirse");
   await hunt(["word", "gender"]);
   for (const [l, blue, back] of [["de", "Blau", "Zurück zu Lombs Farben"], ["es", "Azul", "Volver a los colores de Lomb"], ["en", "Blue", "Back to Lomb’s colors"]]) {
@@ -164,5 +166,5 @@ async function ownColors({ c, tab, check, until, setSettings, store, pop, focus,
   await shot(y, `colors-${lang}-video`);
   // An older extension sends no colors: no dots.
   await p.ev(`window.postMessage({__lomb:'settings',settings:{canChoose:true,nativeLang:'en',myLevel:{${lang}:'2'},hunts:{${lang}:['word']},looks:{},huntLevels:{}}},location.origin)`);
-  await is(p, "an older extension: no dots", "document.querySelectorAll('#marks [data-look]').length>0&&!document.querySelector('.dots,[data-tint],[data-usual]')", true);
+  await is(p, "an older extension: no dots", "document.querySelectorAll('#marks [data-look]').length>0&&!document.querySelector('.dots,[data-tint],[data-usual]')&&document.querySelectorAll('.tints > div').length===" + (de ? 3 : 2) + "", true);
 }

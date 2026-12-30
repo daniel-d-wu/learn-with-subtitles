@@ -28,11 +28,11 @@ for (const [hl, triple] of Object.entries(C.HIGHLIGHTS)) for (const [where, ink,
 is('no variables', [C.vars({}), C.vars({ colors: {} }), C.vars(undefined)], [{}, {}, {}]);
 const css = { youtube: read('extension/sites/youtube/youtube.css'), page: read('dashboard/styles.css'), popup: read('extension/popup/popup.html') };
 for (const x of C.TINTS) {
-  const [day, , night] = C.COLORS[C.USUAL[x]];
+  const [day, dayOn, night, nightOn] = C.COLORS[C.USUAL[x]];
   for (const [where, text] of Object.entries(css)) {
     const said = [...text.matchAll(new RegExp(`var\\(--lomb-${x}(-on|-d|-d-on)?, (#[0-9a-f]{6})\\)`, 'g'))];
     check(`${where} knows ${x}`, said.length > 0);
-    for (const [all, end = '', color] of said) is(`${where}: ${all}`, color, end.startsWith('-d') ? night : day);
+    for (const [all, end = '', color] of said) is(`${where}: ${all}`, color, { '': day, '-on': dayOn, '-d': night, '-d-on': nightOn }[end]);
   }
 }
 for (const [where, text] of Object.entries(css)) check(`${where}: the yellow`, text.includes(`rgba(var(--lomb-hl, ${C.HIGHLIGHTS.yellow}), `));
@@ -74,7 +74,7 @@ is('hunters off', parts(html({ hunts: { de: [] } })), 'm');
 is('for die', parts(html({}, { tint: 'f' })), 'hl,verb,f');
 is('an older extension: none', parts(html({}, { dots: false })), '');
 check('the way back only after a pick', !html({}).includes('data-usual') && html({ colors: { hl: 'blue' } }).includes('data-usual'));
-is('the levels as headings', [...html({}).matchAll(/<h3>(.*?)<\/h3>/g)].map(m => m[1]), ['Level 1', 'Level 2']);
+is('the levels as headings', [...html({}).matchAll(/<h4>(.*?)<\/h4>/g)].map(m => m[1]), ['Level 1', 'Level 2']);
 check('an easy and a hard verb', html({}).includes('einschüchtern') && (html({}).match(/hunt-hard/g) || []).length === 3);
 check('no small numbers', !/lomb-hlv/.test(html({}) + H.aboutHtml(on, 'de')));
 console.log(`${ok} ok, ${bad} bad`);

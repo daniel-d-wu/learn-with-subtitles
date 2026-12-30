@@ -233,25 +233,27 @@ th.act, td.act { width: 1%; padding-left: 4px; padding-right: 8px; text-align: c
 .study-langs button { min-height:44px; font:inherit; cursor:pointer; border:1px solid var(--line); background:transparent; color:inherit; border-radius:20px; padding:7px 16px; }
 .study-langs button[aria-pressed=true] { background:var(--accent-soft); border-color:var(--accent); color:var(--accent-text); }
 .page-head .study-langs { float:right; margin:0 0 8px 16px; }
-/* Choosing levels and looks (since v0.64.0): one card per hunter */
-.choose + .mode-cards, #marks.choose { max-width:760px; } #marks.choose { padding:0; border:0; margin-bottom:16px; } #marksList:has(.hunt-card), .hunt-two { display:grid; gap:16px; } .hunt-two { grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); }
-.hunt-card > p { margin:4px 0 0; } .hunt-card p.about-ex { flex:none !important; margin:0; font-size:16px; color:var(--ink); } .hunt-card > p.about-ex { margin-top:10px; }
+/* Choosing levels and looks (since v0.64.0). One card for Hunt mode, a part with a line above it for each hunter (since v0.73.0) */
+.choose + .mode-cards, #marks.choose { max-width:760px; } #marks.choose { padding:0; border:0; margin-bottom:16px; } #marks .hunt-mode h2, .choose + .mode-cards h2 { font-size:21px; } .hunt-mode p { margin:4px 0 0; }
+.hunt-part { margin-top:20px; padding-top:18px; border-top:1px solid var(--line); } #marks .hunt-part h3 { margin:0; font-size:15px; font-weight:600; color:var(--ink); } .hunt-part h4 { margin:18px 0 0; font-size:13px; font-weight:600; color:var(--accent-text); }
+.hunt-part p.about-ex { flex:none !important; margin:0; font-size:16px; color:var(--ink); } .hunt-part[data-hunter=saved] { display:flex; flex-wrap:wrap; align-items:center; gap:0 24px; } .hunt-part[data-hunter=saved] h3 { flex-basis:100%; } .hunt-part[data-hunter=saved] p.about-ex { margin-left:auto; }
 .hunt-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 24px; padding:12px 0; } .hunt-row + .hunt-row { border-top:1px solid var(--line); } .hunt-row:last-child { padding-bottom:0; }
+.hunt-words { display:grid; gap:6px 24px; } .hunt-words p { display:flex; gap:12px; margin:0; font-size:15px; color:var(--ink); } .hunt-words p > b { flex:none; width:24px; font-size:13px; line-height:24px; color:var(--muted); } .hunt-words span { display:flex; flex-wrap:wrap; gap:4px 10px; min-width:0; }
+.hunt-row.wide > div:first-child { flex-basis:100%; } .hunt-row.wide .hunt-words { grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr)); } .hunt-row > div:first-child { min-width:0; }
 .seg { display:flex; gap:2px; padding:3px; border-radius:10px; background:var(--line); } .seg button { min-height:36px; padding:4px 14px; border:0; border-radius:8px; background:none; color:var(--ink); font:inherit; font-size:13px; cursor:pointer; }
 .seg button[aria-pressed=true] { background:var(--card); font-weight:600; box-shadow:0 0 0 1px var(--muted); }
 .lomb-hlevels { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); gap:8px; margin-top:14px; } .lomb-hlevels button { min-height:40px; padding:0; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); font:inherit; font-weight:600; cursor:pointer; }
 .lomb-hlevels button[aria-pressed=true] { background:var(--accent-text); border-color:var(--accent-text); color:var(--card); } .lomb-hlevels .own { box-shadow:0 0 0 2px var(--card), 0 0 0 4px var(--ink); }
 .panel .lomb-hmany { margin-top:12px; } .lomb-hmany button { font:inherit; padding:0; border:0; background:none; color:var(--accent-text); text-decoration:underline; cursor:pointer; }
-.hunt-card h3 { margin:16px 0 0; font-size:13px; color:var(--muted); font-weight:600; } .hunt-hard { margin:2px 0 0; font-size:13px; color:var(--muted); }
+.hunt-hard { margin:2px 0 0; font-size:13px; color:var(--muted); }
 .dots { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin-top:12px; } .dots > span { min-width:72px; margin-right:6px; font-size:13px; color:var(--muted); }
 .dots button { width:36px; height:36px; padding:5px; border:2px solid transparent; border-radius:50%; background:var(--dot) content-box; cursor:pointer; } .dots button[aria-pressed=true] { border-color:var(--ink); }
 :root[data-dark] .dots button { background-color:var(--dot-d); } .dots button:focus-visible, .tints button:focus-visible { outline:2px solid var(--accent-text); outline-offset:2px; }
-.tints { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; } .tints button { min-height:40px; padding:4px 14px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); font:inherit; font-size:15px; font-weight:600; cursor:pointer; } .tints button[aria-pressed=true] { background:var(--bg); border-color:var(--ink); }
-.own-colors { margin:0; } .own-colors button { font:inherit; padding:0; border:0; background:none; color:var(--accent-text); text-decoration:underline; cursor:pointer; min-height:36px; }
+.tints { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr)); gap:8px; margin:12px 0 10px; } .tints > * { display:flex; flex-direction:column; gap:2px; padding:8px 14px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); font:inherit; font-size:15px; text-align:left; } .tints button { cursor:pointer; } .tints small { font-size:13px; } .tints button[aria-pressed=true] { background:var(--bg); border-color:var(--ink); }
+.hunt-mode .own-colors { margin:16px 0 0; } .own-colors button { font:inherit; padding:0; border:0; background:none; color:var(--accent-text); text-decoration:underline; cursor:pointer; min-height:36px; }
 @media (forced-colors: active) { .dots button { forced-color-adjust:none; } }
 @media (max-width: 760px) { .dots > span { flex-basis:100%; } .dots { gap:4px; } }
 .hunt-need a { color:var(--accent-text); font-weight:600; } .panel .hunt-off { margin-top:8px; color:var(--ink); }
-.hunt-card details { margin-top:12px; } .hunt-card summary { cursor:pointer; color:var(--muted); } .hunt-card details > div { margin-top:12px; }
 input.toggle { appearance:none; flex:none; width:44px; height:26px; margin:0; border-radius:13px; background:var(--muted); position:relative; cursor:pointer; } input.toggle::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:left .15s; }
 input.toggle:checked { background:var(--accent-text); } input.toggle:checked::after { left:21px; }
 .mode-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:16px; }

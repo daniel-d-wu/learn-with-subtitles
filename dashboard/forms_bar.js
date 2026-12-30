@@ -49,8 +49,9 @@
     })];
     function hit(text, words, at, count = true, prefix = '') {
       const i = at.find(j => !/^(sich|mich|mir|dich|dir|uns|euch|me|te|se|nos|os)$/.test(words[j]));
-      const w = words[i]?.replace(/['’]s$/, '');
+      let w = words[i]?.replace(/['’]s$/, '');
       if (!w) return;
+      if (de) w = g.LombFamily.full(w, v);                                   // raussticht: heraussticht
       const before = words.slice(Math.max(0,i-3), i), near = [...before, ...words.slice(i+1,i+3)];
       let key;
       if (w === v || w === base || w === root || particle && w === particle + 'zu' + root) {

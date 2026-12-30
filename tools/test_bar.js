@@ -69,4 +69,26 @@ const got = LombFamily.collect({lang:'de',base:'koffer',noun:true,bar:b,baseOf:w
   refs:['den Koffer','einen Koffer','den Koffer','mein Koffer'].map((text,i)=>({text,at:String(i)}))});
 check('rows per article',got.forms.map(f=>[f.text,f.n]),[['den Koffer',3],['der Koffer',1]]);
 check('counts include repeated lines',[...b.pieces[1].counts],[['den',2],['einen',1]]);
+// Since v0.78.0: every verb with herunter-, heraus-, hinein- … splits at the long particle, and its forms fill the bar, also spoken with raus- and runter-.
+{
+  const LONG = 'heran heraus herein herauf herunter herüber herum herbei hervor hinaus hinein hinauf hinunter hinüber hinzu hinweg hindurch vorbei voraus voran vorüber vorweg vorher einher zuvor'.split(' ');
+  const verbs = data.de.verbs, has = v => Object.hasOwn(verbs, v), empty = [];
+  let seen = 0;
+  for (const v in verbs) {
+    const p = LONG.filter(x => v.startsWith(x) && has(v.slice(x.length))).sort((a, b) => b.length - a.length)[0];
+    if (!p) continue;
+    const root = v.slice(p.length);
+    check('separable ' + v, LombFamily.separable(v, has), root + ' … ' + p);
+    for (const [key, i] of [['present', 0], ['past', 1]]) {
+      const form = (verbs[root][i] || '').split(' ')[0];
+      if (!form || verbs[root].filter(x => (' ' + x + ' ').includes(' ' + form + ' ')).length > 1) continue;
+      for (const said of /^her(an|aus|ein|auf|unter|über|um)$/.test(p) ? [p, p.slice(2)] : [p]) { seen++; if (hear(bar(v), 'weil er ' + said + form, said + form) !== key) empty.push(said + form); }
+    }
+  }
+  // Left: old forms of verbs that are regular today (herumfrug, herausschrob).
+  if (seen < 800 || empty.length > 25) throw Error('forms of split verbs that fill nothing: ' + empty.length + ' of ' + seen + ': ' + empty.slice(0, 10).join(', '));
+  check('raussticht', hear(bar('herausstechen'), 'Der Turm raussticht', 'raussticht'), 'present');
+  check('rausgegangen', hear(bar('herausgehen'), 'Sie ist rausgegangen', 'rausgegangen'), 'perfect');
+  check('ranking is no heran-', LombFamily.full('ranking', 'laufen'), 'ranking');
+}
 console.log(n + ' forms bar checks passed');

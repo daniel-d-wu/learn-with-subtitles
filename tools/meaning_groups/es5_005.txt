@@ -1,0 +1,100 @@
+irreal:0#unreal, imaginary, dreamlike#
+apurado:0#in a hurry, rushed|short on money, strapped|+in a tough spot#meticulous
+textual:0#word for word, exact|related to the text#
+amargura:0#bitterness, resentment|sorrow, anguish|bitter taste#
+pepino:0#cucumber|+something worthless#unripe melon, penis, powerful gadget
+polarizar:0#to polarize, to divide into opposing camps|to focus, to concentrate#electrical bias, light polarization
+basurero:0#dump, landfill|*trash can|garbage collector#
+alistar:0#to prepare, to get ready|to recruit|*(se) to enlist#
+desvelar:0#to reveal, to uncover|to keep awake|(se) to lose sleep#
+cloaca:0#sewer, drain#animal cloaca
+mondar:0#to peel|(se) to crack up laughing#to clean out a channel, to prune
+bache:0#pothole|rough patch, slump#shortage, sheep pen
+enganchado:0#hooked, addicted|+caught, snagged, attached#in love, pregnant, soccer move, hitched horses
+atuendo:0#outfit, attire#pomp
+avecinar:0#(se) to be approaching, to be looming#to bring closer
+venado:0#deer, stag|venison#husband whose partner cheats
+estampa:0#print, illustration, image|appearance, look|*scene, sight#footprint
+alienígena:0#alien, extraterrestrial|strange, unnatural#
+sarcástico:0#sarcastic, snide#
+intruso:1#intruder, gatecrasher|busybody#
+resonar:0#to echo, to ring out|to resonate, to strike a chord#physical resonance
+áspero:0#rough, scratchy, coarse|harsh, rugged|raspy, gruff|+abrasive, unfriendly#
+desgastar:0#to wear out, to wear down, to erode#to corrupt, to waste
+georgiano:1#Georgian person|Georgian language#
+desviado:0#diverted, rerouted|off course, crooked|deviant#sword deflection
+sexenio:0#six-year period, six-year term#
+casualmente:0#by chance, coincidentally, accidentally#
+celo:0#zeal, dedication|heat (in animals)|clear adhesive tape#
+concurrencia:0#crowd, audience|+attendance, turnout|coincidence, simultaneous occurrence#
+fiscalización:0#*oversight, monitoring|audit, investigation#
+limbo:0#limbo, state of uncertainty|limbo (afterlife)|+limbo dance#leaf blade, garment edge
+mundialmente:0#worldwide, globally#
+escama:0#scale (on a fish or reptile)|flake of skin#armor plate
+labrador:0#farmer|*Labrador retriever#laborer
+consentido:0#spoiled, pampered|consensual#tolerant of infidelity
+monárquico:0#relating to a monarchy|in favor of monarchy#
+alucinante:0#amazing, mind-blowing, incredible|hallucination-inducing#
+parlante:0#loudspeaker|person who speaks#
+parlante:1#talking, able to speak|talkative#
+cuerdo:0#sane, in one's right mind|sensible, prudent#
+desatado:0#out of control, wild|untied, undone#
+céntimo:1#cent|hundredth#
+gel:0#gel, hair gel|body wash, shower gel#
+imprevisto:0#unexpected, unforeseen#
+laburar:0#to work#to steal
+súbdito:1#subject (of a ruler)|underling#
+tapado:1#dark horse, unexpected contender|long coat#plantain dish, buried treasure
+moverse:0#(se) to move, to shift|(se) to get around|+(se) to take action#
+granado:0#distinguished, prominent|ripe#grained
+caseta:0#booth, stand|hut, shed|doghouse|+changing room#
+internar:0#to hospitalize, to admit to an institution|*(se) to venture deep into#to send inland, to work as an intern
+acordarse:0#(se) to remember, to recall#to reach an agreement
+encierro:0#confinement, isolation|enclosure, prison|+running of the bulls|+sit-in#
+disparate:0#nonsense, crazy idea|huge amount|+serious mistake#obscene remark
+contraparte:0#counterpart|other party, opposing side#
+calavera:0#skull#death's-head moth, taillight
+proverbio:0#proverb, saying#omen, moral play
+tardo:0#slow, sluggish|late|slow to understand#
+estante:0#permanent, stationary|existing#standing in heraldry
+esmalte:0#nail polish|enamel, glaze#enameled object, decorative shine
+invicto:0#undefeated, unbeaten|unbeatable#
+sintonía:0#*harmony, being in sync|theme music, jingle|tuning#
+gramatical:0#related to grammar|grammatically correct#
+jaque:0#check (in chess)|danger, threat#hairstyle, saddlebag
+calvario:0#ordeal, agony|+Stations of the Cross#Calvary, site with many crosses, skullcap
+cordura:0#sanity|good judgment, common sense#
+laburo:0#+work, job|workplace|tough task#
+oficialismo:0#ruling party, governing coalition|government supporters#
+palomita:0#popcorn, piece of popcorn|+little dove#check mark, ground dove, anise drink
+porvenir:0#future|prospects, potential#
+pum:0#bang, boom, pow#
+uf:0#ugh, oof|whew, phew#
+carnicería:0#butcher shop|slaughter, bloodbath#
+cuadrilla:0#crew, team|group of friends|criminal gang#festival company, historical councils and patrols, quadrille
+roce:0#rubbing, brushing against|social contact|friction, tension#
+cliché:0#cliché, overused idea#printing plate
+simulacro:0#drill, practice run|imitation, sham#sacred image, fantasy
+guiño:0#wink|+knowing gesture|*nod to something, subtle reference#turn signal, flash of light
+bengala:0#flare|+sparkler#Bengal cat, rattan, military baton
+paladar:0#roof of the mouth|sense of taste, palate#Cuban restaurant, spiritual appreciation
+deprimir:0#to depress, to bring down|*(se) to get depressed#to humiliate
+limosna:0#charity, handout, alms#
+mimir:0#to go night-night, to sleep#to die
+caserío:0#small village, cluster of houses|farmhouse#
+custodiar:0#to guard, to watch over, to look after#
+anglosajón:1#Anglo-Saxon person|Old English#
+acosado:0#harassed, bullied|beset, under pressure#
+sabina:0#savin juniper#sandarac tree
+ganso:1#goose, gander|fool, idiot|clown, jokester#household tutor
+alguacil:0#bailiff, court officer|sheriff#house spider, dragonfly, messenger
+yegua:0#mare, female horse#heifer, derogatory term for a woman, apple pastry
+contabilizar:0#*to count, to tally|to record in the books#to score in sports
+chiquillo:0#kid, boy#
+lírica:0#lyric poetry|song lyrics|+poetic language#
+orinar:0#to pee, to urinate|to pee on#discharge of other fluids
+calado:0#soaked, drenched|+with a cutout pattern#engraved
+calado:1#significance, impact|water depth|draft (of a ship)#decorative openwork
+estorbar:0#to get in the way, to hinder|to bother, to annoy#
+fiera:0#wild animal, beast|fiery woman, spitfire#bull in a bullfight
+fiera:1#whiz, ace|fanatic|+fierce person#

@@ -1,0 +1,100 @@
+inaktiv:0#inactive, idle, dormant|ineffective, inert#
+membran:0#membrane, thin layer|diaphragm (in a device)#
+geflügel:0#poultry, poultry meat#game birds, plumage
+verehrer:0#suitor, secret admirer|fan#
+siedeln:0#to settle, to put down roots|to live in, to dwell in#regional moving house
+einstehen:0#to take responsibility for|to vouch for, to guarantee|*to stand up for#covering a bill, regional school or job entry, balancing
+glätten:0#to smooth, to straighten out|+to calm, to soothe|+to polish, to refine#
+einwirkung:0#influence, impact, effect|exposure#
+abstrich:0#swab, smear test|compromise, concession|+cut, reduction#handwriting downstroke, violin down-bow
+feuerzeug:0#lighter#historical tinderbox
+maulwurf:0#mole (animal)|mole (spy)#
+erkaufen:0#to gain at a cost, to pay dearly for#dated bribery
+heften:0#to fasten, to attach|+to staple|+to fix (one's gaze)|*(sich) to follow closely (an die Fersen)#temporary stitching
+wiederbelebung:0#resuscitation, CPR|revival, comeback#
+genus:0#grammatical gender#verb voice, taxonomic genus
+rindfleisch:0#beef#surname
+abwegig:0#+far-fetched, absurd, out of the question#wayward, eccentric
+lava:0#lava#loose use for magma, forbidden area in a game
+säuberung:0#purge, forced removal|cleaning, cleanup#
+grell:0#blindingly bright, glaring|garish, flashy|shrill#
+hanf:0#hemp|cannabis, marijuana#
+varietät:0#variety, type#biological and linguistic classifications
+quetschen:0#to crush, to pinch|to squeeze in, to cram|(sich) to squeeze through, to squeeze in#discarding cards in skat
+wegschmeißen:0#to throw away, to toss out|+(sich) to crack up laughing#
+pflaume:0#plum|+plum tree|loser, klutz#vulgar genital reference
+bereinigt:0#adjusted, revised|settled, resolved|+cleaned up#
+trojaner:0#Trojan horse (malware)|man from Troy#Trojan asteroid
+urwald:0#jungle|old-growth forest#
+pflegebedürftig:0#in need of care|high-maintenance#
+unbezahlbar:0#priceless, invaluable|too expensive, unaffordable#
+geldgeber:0#financial backer, sponsor|donor#
+durchfallen:0#to fail (a test)|+to flop, to be rejected|to fall through (a hole)#
+wendepunkt:0#turning point|+turnaround point (on a route)#mathematical inflection point, economic extremum
+aufrüsten:0#to build up arms, to rearm|to upgrade (equipment)#preparing machinery
+aufrüsten:1#military buildup, rearmament|equipment upgrade|setup#
+zerstörer:0#destroyer (warship)|someone who destroys#heavy fighter aircraft
+erlöser:0#savior, redeemer#
+charta:0#charter, founding document#historical legal document form
+weihe:0#consecration, blessing|ordination#harrier bird, solemn dignity
+wirren:1#aimless wandering, confused activity#turmoil (plural of Wirre)
+konform:0#compliant, in line with#conformal mapping
+exposition:0#*exposure (to a hazard)|introduction (to a story)|exhibition#musical opening, project outline
+abwesend:0#absent, away|distracted, lost in thought#
+marode:0#run-down, dilapidated|*financially troubled#dated physically ill
+farce:0#+farce, mockery|broad comedy#minced stuffing
+lichten:0#(sich) to clear up, to thin out|to thin out, to clear|+to raise (an anchor)#literary brightening
+sprengung:0#blasting, demolition with explosives#sprinkling
+zusammenziehen:0#to move in together|(sich) to contract, to tighten|to draw together, to shorten|*to concentrate (troops)#adding numbers
+befeuern:0#+to fuel, to spur on|to heat, to supply fuel to|to fire on#navigation lighting
+ausstoßen:0#to emit, to release|to eject, to force out|to let out (a cry)|+to expel from a group, to ostracize#
+abdeckung:0#cover, covering|coverage (of an area)#
+karg:0#sparse, meager|barren (land)|bare, plain#stingy
+brüten:0#to sit on eggs, to incubate|to puzzle over, to brood over|+to swelter#
+antreiben:0#to motivate, to push|to power, to propel|+to wash ashore#
+crack:0#expert, ace, pro#racehorse, software crack, computer intrusion, password tool
+turnschuh:0#sneaker, athletic shoe#
+waise:0#orphan, orphaned girl#unrhymed line of verse
+erhängen:0#to hang someone|(sich) to hang oneself#
+schriftart:0#font, typeface|handwriting style#
+appartement:0#small apartment|hotel suite#
+versteuern:0#to pay taxes on|to tax#
+heimatort:0#hometown#Swiss legal place of origin
+splitter:0#splinter, shard, fragment#DSL filter
+unteroffizier:0#noncommissioned officer, NCO#specific junior rank
+sicherstellung:0#ensuring, making sure|seizure, confiscation#
+kläglich:0#pathetic, miserable|+plaintive, pitiful (sound)#
+melodisch:0#melodic, tuneful#
+salzen:0#to season with salt|to preserve in salt#
+einspielen:0#to bring in, to gross (money)|to record (music)|to play (a clip)|+(sich) to settle into a routine#software updates, sports warmup
+rampenlicht:0#spotlight, public attention|stage lights#
+eigenwillig:0#stubborn, headstrong|unusual, unconventional#
+bundesdeutsch:0#German (from Germany)|West German (before reunification)#
+austoben:0#(sich) to let off steam, to run around|(sich) to live it up|+(sich) to blow over (storm)#
+käuflich:0#for sale, available for purchase|open to bribes, corrupt#sales agreement
+auslesen:0#to read data, to retrieve data|+to finish reading|to select, to pick out|to weed out#
+nachrichtendienst:0#intelligence agency, spy service|messaging service#rare news agency
+dekade:0#decade, ten years#ten days, group of ten, tenfold ratio
+eingefroren:0#frozen, icebound|+blocked (account or funds)|*unresponsive (screen)|*on hold (plans)#
+verwarnen:0#to give a warning|to show a yellow card#
+benziner:0#gas-powered car|gasoline engine#
+schweifen:0#to wander, to roam#bending into a curve
+beruhigung:0#reassurance|calming down, easing of tension|sedation#
+erkundung:0#exploration, investigation|reconnaissance, scouting#
+lektor:0#editor, proofreader|language instructor|reader at a church service|+guest lecturer (on a cruise)#
+blitzer:0#speed camera#flasher, streaker
+pappe:0#cardboard|+driver's license (slang)#LSD blotter, mushy food
+zusehends:0#visibly, noticeably|rapidly#
+dohne:0#snare, animal trap#dialectal wooden cover
+geschwollen:0#swollen, puffy|pompous, overblown#
+transe:0#trans person (slur)|cross-dresser (slur)#
+ohrwurm:0#catchy tune, song stuck in your head|earwig (insect)#flatterer, canine ear disease
+taube:0#pigeon, dove|+peace advocate|+deaf woman#Columba constellation
+stet:0#steady, constant, continuous|+steadfast#slow
+anziehungskraft:0#appeal, attraction, charm|pull, force of attraction#
+zurechtkommen:0#to manage, to cope|to get along with#arriving on time
+böller:0#firecracker#salute cannon
+rühmen:0#to praise, to speak highly of|(sich) to boast#
+ritus:0#rite, ritual#Catholic liturgical form
+unbeteiligt:0#uninvolved, not taking part|indifferent, unconcerned#
+hochkarätig:0#top-notch, high-profile|high-purity (gold)|high-carat (diamond)#

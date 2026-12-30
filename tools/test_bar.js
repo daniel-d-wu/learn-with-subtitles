@@ -24,6 +24,17 @@ for (const [base, gender, word, want] of [['küche','f','zur','der'],['küche','
   check(base + word, hear(bar(base, gender), word + ' ' + base, base), want);
 }
 check('dative plural', hear(bar('tisch','m',['tische']), 'den Tischen', 'Tischen'), 'plural');
+for (const [base, word, line, slot] of [
+  ['junge','Jungen','Mit dem Jungen reden.','dem'], ['name','Namen','Ich habe deinen Namen vergessen.','den'],
+  ['student','Studenten','Ich kenne den Studenten.',''], ['student','Studenten','Mit den Studenten','plural'],
+  ['junge','Jungen','die Jungen','plural'], ['junge','Jungen','Jungen lesen','plural'],
+  ['kunde','Kunden','zum Kunden','dem'], ['zimmer','Zimmern','In den Zimmern','plural']
+]) check(line, hear(bar(base,base === 'zimmer' ? 'n' : 'm',[base === 'zimmer' ? 'zimmer' : word.toLowerCase()]),line,word),slot);
+for (const [line, slot] of [
+  ['Du musst sie fragen','base'], ['Da können wir heute noch fragen','base'],
+  ['Würde ich sie jetzt fragen','base'], ['Wir wollen gehen, aber wir fragen','present'],
+  ['Wir fragen','present'], ['Wir lassen sie lieber fragen','base']
+]) check(line, hear(bar('fragen'), line, 'fragen'), slot);
 check('Milk', bar('milch','f').pieces.length, 2);
 check('plural only', bar('leute','p'), null);
 check('adjective', bar('schön'), null);

@@ -52,9 +52,9 @@
       });
       if (bar) {
         const lower = words.map(w => lc(w.word));
-        const matches = bar.noun ? [...text.matchAll(g.LombHeard.WORD_RE)] : [];
+        const matches = [...text.matchAll(g.LombHeard.WORD_RE)];
         for (const x of out) if (!x.other) {
-          const prefix = bar.noun ? text.slice(0, matches[x.at[0]].index) : '';
+          const prefix = text.slice(0, matches[x.at[0]].index);
           x.observe = () => bar.hit(x.text, lower, x.at, true, prefix);
         }
       }

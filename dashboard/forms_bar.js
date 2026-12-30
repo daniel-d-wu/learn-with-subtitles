@@ -12,6 +12,19 @@
     sollen: ['soll sollst sollt', 'sollte solltest sollten solltet', 'gesollt'],
     wollen: ['will willst wollt', 'wollte wolltest wollten wolltet', 'gewollt']
   };
+  // A finite helper can govern an infinitive across several intervening words.
+  const helpers = new Set((
+    'kann kannst können könnt will willst wollen wollt muss musst müssen müsst ' +
+    'soll sollst sollen sollt darf darfst dürfen dürft mag magst mögen mögt ' +
+    'lasse lassen lasst lässt lass ließ ließest ließt ließen ließet ließe ' +
+    'werde wirst wird werden werdet werdest'
+  ).split(' '));
+  const helper = w => helpers.has(w) || /^(?:konn|könn|woll|muss|müss|soll|durf|dürf|moch|möch)t(?:e|est|en|et)$/.test(w)
+    || /^(?:wurd|würd)(?:e|est|en|et)$/.test(w);
+  function governed(prefix, before) {
+    const clause = prefix.toLowerCase().split(/[,.!?;:\n]|\b(?:aber|denn|sondern|dass|weil|wenn|obwohl)\b/).at(-1);
+    return (prefix ? clause.match(/\p{L}+/gu) || [] : before).some(helper);
+  }
   const aux = new Set(['haben','sein','werden'].flatMap(v => [v, ...irregular[v].join(' ').split(' ')]));
   const subjects = /^(ich|du|er|sie|es|wir|ihr|man|das|wer|jemand|niemand)$/;
   const make = (key, example, hint) => ({ key, example, hint, counts: new Map() });
@@ -34,14 +47,14 @@
       const example = !word ? '' : de ? word + (reflex ? ' sich' : '') + (particle && !part ? ' … ' + particle : '') : (reflex ? 'se ' : '') + word;
       return make(key, example);
     })];
-    function hit(text, words, at) {
+    function hit(text, words, at, count = true, prefix = '') {
       const i = at.find(j => !/^(sich|mich|mir|dich|dir|uns|euch|me|te|se|nos|os)$/.test(words[j]));
       const w = words[i]?.replace(/['’]s$/, '');
       if (!w) return;
       const before = words.slice(Math.max(0,i-3), i), near = [...before, ...words.slice(i+1,i+3)];
       let key;
       if (w === v || w === base || w === root || particle && w === particle + 'zu' + root) {
-        key = de && !before.includes('zu') && near.some(x => /^(wir|sie)$/.test(x)) && !near.some(x => /^(können|wollen|müssen|dürfen|sollen|werden)$/.test(x)) ? 'present' : 'base';
+        key = de && !before.includes('zu') && near.some(x => /^(wir|sie)$/.test(x)) && !governed(prefix, before) && !words.slice(i+1,i+3).some(x => helper.test(x)) ? 'present' : 'base';
       } else {
         const match = keys.filter((k,j) => sets[j].has(w));
         if (match.length === 1) key = match[0];
@@ -52,7 +65,7 @@
       }
       // A first-person ending with a third-person subject may be reported speech.
       if (de && key === 'present' && w.endsWith('e') && /^(er|sie|es|man)$/.test(words[i-1])) return;
-      record(pieces.find(p => p.key === key), text);
+      if (count) record(pieces.find(p => p.key === key), text);
     }
     return { pieces, hit };
   }
@@ -81,17 +94,24 @@
       const i = at[0], w = text.toLowerCase();
       let key = plurals.includes(w) || de && plurals.some(p => p + 'n' === w) || same && w === base + 'n' ? 'plural' : !de && w === base ? 'singular' : '';
       let cue = '';
+      // Weak masculine nouns share their oblique singular with the plural.
+      const weak = de && gender === 'm' && plurals.includes(w) && (w === base + 'n' || w === base + 'en');
+      if (weak) key = '';
       if (!key && de && i >= 0) {
         const number = prefix.match(/(?:^|\s)(\d+)\s*$/);
-        if (same && number && Number(number[1]) > 1) { key = 'plural'; cue = number[1]; }
+        if ((same || weak) && number && Number(number[1]) > 1) { key = 'plural'; cue = number[1]; }
         for (let j = i-1; !key && j >= 0 && j >= i-3; j--) {
           const a = words[j];
-          if (same && pluralCue.test(a)) key = 'plural';
+          if (weak && a === 'den') {
+            if (!/^(mit|von|aus|bei|zu|nach|seit|gegenüber)$/.test(words[j-1])) return text;
+            key = 'plural';
+          } else if ((same || weak) && pluralCue.test(a)) key = 'plural';
           else key = article(gender, a);
           if (key) cue = a;
           else if (!/(e|en|em|er|es|sehr|ganz|wirklich)$/.test(a) || /^(haben|werden|waren|sind|sie|heute)$/.test(a)) break;
         }
       }
+      if (weak && !key) key = 'plural';
       const piece = pieces.find(p => p.key === key);
       if (count) record(piece, cue || text);
       return piece ? piece.example : text;

@@ -1,0 +1,100 @@
+bañera:0#bathtub#boat cockpit, truck bed, theater box, ski mogul
+exponente:1#example, model|exponent (in math)#
+peluche:0#stuffed animal, soft toy|plush fabric#vulva, attractive woman
+peluche:2#conceited, smug|spoiled, pampered#
+presunción:0#assumption, presumption|conceit, vanity|suspicion#
+tribal:0#tribal#
+asta:0#flagpole|horn, antler|shaft, handle#ancient weapon, horn as a material
+subestimar:0#to underestimate, to underrate|to understate#
+carpintero:0#carpenter|woodpecker#lanternfish
+perímetro:0#perimeter, outer boundary|distance around a shape#
+cepa:0#strain (of a virus)|grape variety|+grapevine|*roots, ancestry#rootstock, base of a horn or tail
+pingüino:0#penguin#student, portable air conditioner, great auk, wine pitcher
+azotar:0#to strike, to batter|to whip, to flog|+to slam#
+coyuntura:0#situation, circumstances|+opportunity, right moment|joint (in the body)#
+nana:0#+lullaby|nanny|grandma#wet nurse, minor injury
+escoria:0#scum, lowlife|slag#volcanic rock, iron flakes
+brusco:0#sudden, abrupt|rough, harsh#
+seriar:0#to arrange in a series|to release in installments|to mass-produce#
+revuelto:0#messy, mixed up|scrambled (eggs)|rough, turbulent|+upset (stomach)#agile horse, unconventional
+resentido:1#bitter person, someone holding a grudge|sore loser#
+incumplir:0#to break a promise, to fail to meet an obligation|to violate, to disobey#
+inmaculado:0#spotless, flawless#
+asombrar:0#to amaze, to astonish|*(se) to be amazed#
+enigma:0#mystery, puzzle, riddle#
+salmón:0#salmon (fish)|salmon pink#
+póquer:0#poker (card game)|four of a kind#four goals in a game
+inalámbrico:0#wireless, cordless#
+bloc:0#notepad, pad of paper#engine block
+prójimo:0#fellow human being, neighbor (as in love your neighbor)#spouse, person living next door
+náusea:0#nausea|disgust#
+espeso:0#thick, dense|*mentally sluggish#annoying, difficult situation
+deprimente:0#depressing, dreary#
+mandamiento:0#commandment, command|court order, warrant#
+destapar:0#to open, to take the lid off|to uncover, to expose#to announce a political candidate
+levantarse:0#(se) to get up, to get out of bed|(se) to stand up|*(se) to rise up, to rebel#to seduce, to have sex with
+topo:0#mole (animal)|mole (spy)|+polka dot#distance unit, shawl pin
+asombro:0#amazement, surprise, awe#dread, remarkable person or thing
+bicentenario:0#bicentennial|200 years old#
+microondas:0#microwave oven#execution by burning tire
+mazo:0#mallet, heavy hammer|gavel|+deck of cards#penis
+íntegramente:0#entirely, in full|with integrity#
+brujo:0#sorcerer, warlock#male Wiccan, scorpionfish
+rajar:0#to split, to tear, to crack|to slash, to stab|to rant, to bad-mouth|*(se) to back out#
+millar:0#a thousand, about a thousand|thousands, a great many#
+cuarteto:0#quartet, group of four|piece for four musicians#Argentine music genre
+moco:0#snot, mucus, booger|slime#tip of a wick, iron flakes
+vivencia:0#personal experience|insight#state of being alive
+plegaria:0#prayer, plea#
+devastador:0#devastating, destructive#
+barbaridad:0#+huge amount|nonsense, ridiculous thing|atrocity, act of cruelty#
+pileta:0#sink, basin#swimming pool, holy water font, watering hole
+picada:0#insect bite|peck|*nosedive (en picada)|+bite (when fishing)#appetizer, mountain path, Catalan sauce
+buey:0#ox, steer|+beef#dude, fool, cuckold, flow of water
+espesor:0#thickness|density#
+liso:0#smooth, flat|plain, solid-colored|*straight (hair)#straight-sided glass
+verdugo:0#executioner|tormentor, tyrant#bullfighting dagger, tree shoot, sword, whip
+almendra:0#almond|kernel#head, yellowish green
+abanico:0#hand fan|range, selection#electric fan, railroad signal, fan-shaped tail
+rotundo:0#emphatic, resounding|complete, absolute#rounded
+aval:0#backing, endorsement|financial guarantee|+guarantor#countersignature
+clóset:0#closet, wardrobe|closet (hiding one's sexuality)#
+prórroga:0#extension, extra time|overtime (sports)#
+remar:0#to row, to paddle#
+naranjo:0#orange tree#orangewood, ignorant man, orange color
+ensuciar:0#to get something dirty, to stain|*(se) to get dirty|to tarnish, to smear#
+pradera:0#grassland, prairie, meadow|pasture#
+melón:0#melon|can of worms#head, breasts
+florentino:0#Florentine, from Florence#from Florencia in Colombia
+florentino:1#man from Florence#man from Florencia in Colombia
+acontecer:1#event, happening, goings-on#
+pulido:0#polished, shiny|refined, carefully crafted#
+compilar:0#to collect, to put together|to compile a program#
+trompeta:0#trumpet#penis, bugle, lottery funnel
+enredar:0#to tangle, to knot|to confuse, to complicate|to get someone involved|*(se) to get tangled up#to set nets, to misbehave
+venenoso:0#poisonous, toxic|venomous (animal)|+spiteful, hurtful#
+ascendencia:0#ancestry, descent|influence, sway#
+decencia:0#decency, respectability#
+infinidad:0#a great many, countless things|infinity#
+lente:0#lens|glasses#
+procuraduría:0#attorney general's office, prosecutor's office#position of legal representative
+desviación:0#deviation, departure|detour#displacement of an organ
+colegial:1#schoolboy#college resident, bird, inexperienced young man, bread pudding
+abrumador:0#overwhelming, daunting|exhausting, tiresome#
+rayado:0#striped, lined|scratched#crazy, angry
+rayado:1#*line pattern, ruled lines#skipjack, graffiti, crosswalk
+mostrador:0#counter, service desk#person who shows something
+animador:0#host, presenter|entertainer|animator#
+antojarse:0#(se) to crave, to feel like having|(se) to seem, to appear likely#
+altavoz:0#speaker, loudspeaker|speakerphone|*platform for spreading a message#speaker enclosure
+tapón:0#cap, stopper, plug|blockage, clog|*earplug|*blocked shot (basketball)#resonant circuit, cotton dressing
+íntegro:0#whole, complete|honest, upright#
+entusiasmado:0#excited, enthusiastic, thrilled#
+tranquilizar:0#to calm, to reassure|*(se) to calm down|to sedate#
+contorno:0#outline, contour|circumference, girth|+surrounding area#
+alteza:0#Highness (royal title)#height, excellence
+afilado:1#sharpening|cutting edge#
+clamar:0#to cry out, to call for, to demand#to call someone
+recompensar:0#to reward|to compensate, to reimburse#
+leso:0#harmed, wronged|*against humanity (de lesa humanidad)#stupid, mentally impaired, reckless
+emplazamiento:0#location, site|court summons#

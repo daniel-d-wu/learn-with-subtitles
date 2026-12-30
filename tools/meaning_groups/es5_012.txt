@@ -1,0 +1,100 @@
+currículo:0#résumé, CV|curriculum, course of study#
+búho:0#owl|+night owl#informant, regional night bus, loner
+culebra:0#snake#colubrid classification, cooling coil
+enmendar:0#to correct, to amend|+to make amends|*(se) to mend one's ways#nautical course adjustment
+espray:0#spray, mist|spray can#
+emborrachar:0#to get someone drunk|*(se) to get drunk#soaking a cake
+manco:0#one-armed, one-handed|clumsy, unskilled|incomplete, defective#
+manco:1#one-armed man, man missing a hand#regional horse, tayra
+homónimo:0#of the same name, self-titled|spelled or pronounced the same#
+homónimo:1#namesake|homonym#
+encaminar:0#to guide, to steer, to put on track|*(se) to head toward#
+cafetera:0#coffee maker|coffeepot|old clunker#coffee shop owner
+albanés:1#Albanian man|Albanian (language)#
+cuña:0#wedge, wheel chock|*short commercial, radio ad|+sound bite#printer's quoin, regional job connection
+tilde:0#accent mark, tilde#regional check mark, tiny amount
+longitudinal:0#lengthwise, longitudinal|following changes over time#geographic longitude
+censor:1#censor|critic of people's behavior#Roman official, census administrator
+coquetear:0#to flirt, to tease|to toy with (an idea)#
+estremecer:0#to shake, to make tremble|to thrill, to shock|*(se) to shudder#
+infusión:0#herbal tea, infusion|+IV infusion#extraction process
+repartidor:0#delivery driver, courier|distributor|newspaper carrier#court clerk, irrigation structure, telephone panel
+edil:0#+city council member|mayor#Roman magistrate, senior state official
+chucha:0#pussy, cunt#regional body odor, opossum, lazy person, tag
+descargo:0#rebuttal, defense|disclaimer|unloading#
+higo:0#fig#vulgar genital reference, anal growth, worthless thing
+afluente:0#flowing in|abundant#rare wealthy, eloquent
+reproche:0#criticism, reproach, rebuke#legal liability
+pasarse:0#(se) to go too far, to go over a limit|*(se) to stop by|*(se) to spend (time doing something)|(se) to go bad (food)#dare
+lacrimógeno:0#tear-inducing (as in tear gas)|tearjerking, overly sentimental#
+argelino:0#Algerian|from Algiers#
+argelino:1#Algerian man|man from Algiers#
+rapar:0#to shave, to cut very short#stealing
+prestamista:0#lender, moneylender|loan shark|+pawnbroker#
+vitrina:0#display case, glass cabinet|store window|*showcase (for talent)#
+víveres:0#food supplies, groceries, rations#regional starchy foods
+hereje:0#heretical#regional disrespectful, harsh, intense
+chatear:0#to chat online, to message#regional casual chat, going out for wine
+caducidad:0#expiration, expiration date#frailty of old age, legal lapse
+culata:0#gunstock, butt of a gun|cylinder head (engine)#breech of a cannon
+erradicación:0#eradication, elimination#
+socialización:0#socializing|learning social norms#nationalization
+farol:0#lantern|streetlight|headlight|+bluff, empty boast#
+peinar:0#to comb, to style hair|to search thoroughly|+to graze, to brush against#land clearing
+primicia:0#scoop, exclusive|first result, first fruits#religious offering
+socializar:0#to socialize, to mingle|+to teach social skills|to nationalize#social welfare policy
+karaoke:0#karaoke|karaoke machine|karaoke bar#
+abstracción:0#abstraction, abstract idea|absentmindedness, being lost in thought#
+cegar:0#to blind, to dazzle|to block, to seal off#literary ruin
+entonar:0#to sing, to chant|to sing in tune|to tune up|*to go well with, to match#
+finlandés:0#Finnish, from Finland#
+finlandés:1#Finn, Finnish man|Finnish (language)#
+errante:0#wandering, stray#erring
+púa:0#spike, thorn, quill|guitar pick|+record player needle#
+suplir:0#to fill in for, to replace|to supply, to provide|+to make up for, to compensate for#
+convicto:0#convicted, found guilty#
+fructífero:0#productive, fruitful|fruit-bearing#
+pliegue:0#fold, crease, pleat#geological fold
+basto:0#club (playing card)#packsaddle, saddle pad, ace of clubs
+basto:1#rough, coarse|crude, rude#obsolete supplied
+nafta:0#gasoline, gas#technical naphtha, petroleum ether
+tao:0#Tao (natural order)#tau cross
+inflar:0#to inflate, to blow up|*to exaggerate, to drive up (prices)#regional hitting, paying attention, drinking, vulgar expression
+fonda:0#small restaurant, diner|inn, boarding house|food stand#regional slingshot
+regalía:0#royalty payment|privilege, perk|+bonus pay#royal and papal privileges
+amarrar:0#to tie up, to fasten|to moor (a boat)|+to lock in, to secure (a deal)#bandaging
+obediente:0#obedient, well-behaved#
+eslavo:1#Slav|Slavic languages#
+agravio:0#insult, offense|injustice, grievance#legal tort
+moler:0#to grind, to crush|to wear out|+to beat up#regional annoyance, sugarcane pressing
+accidentado:0#rugged, uneven|eventful, troubled|+injured in an accident|jerky, bumpy#
+cuadrante:0#quadrant, sector|schedule, shift chart#sundial, church service chart, navigation instrument
+vecindad:0#neighborhood, vicinity|+neighbors, local residents#residency status, regional tenement
+anatómico:0#anatomical|form-fitting, ergonomic#
+condominio:0#condo, condo complex|joint ownership#
+yarda:0#yard (three feet)#regional yard sale and outdoor space
+palmada:0#pat, slap|clap#
+patrullero:1#+police car|patrol officer|patrol boat#paramilitary member
+merengue:0#merengue (music)|+merengue (dance)|meringue#wimp, regional mess
+destrozo:0#damage, destruction#massacre
+frescura:0#+freshness|coolness, cool air|+nerve, shamelessness#artillery plant
+intro:0#intro, opening sequence|Enter key#
+lujuria:0#lust, sexual desire#general excess
+pisco:0#pisco (grape brandy)#regional turkey
+ruleta:0#roulette|+prize wheel#soccer spin move, mathematical curve
+desinteresado:0#selfless, unselfish|+uninterested, indifferent#
+concordancia:0#+consistency, correspondence|grammatical agreement#musical harmony, word index
+butaca:0#theater seat|armchair#
+románico:0#Romanesque (art or architecture)|Romance (languages)#
+desolado:0#devastated, heartbroken|deserted, bleak#
+negrito:0#Black man or boy (can be offensive)|*sweetheart (affectionate nickname)#Mexican shrub
+filete:0#steak, fillet#screw thread, architectural molding
+relajante:0#relaxing, soothing#regional overly sweet
+puja:0#bid, bidding|struggle, contest#
+decadente:0#in decline, deteriorating|decadent, morally corrupt#
+telégrafo:0#telegraph, telegraphy|+telegraph service#
+varilla:0#+thin rod|spoke, rib (of an umbrella)|rebar|whisk#fan frame, racehorse trial
+mongol:1#Mongolian man, Mongol|Mongolian (language)#
+montonero:0#+guerrilla fighter|man who only fights in a group#Argentine political movement, harvest tally keeper
+limpiador:1#cleaning product, cleanser|cleaner (person)|windshield wiper#
+churro:0#churro (fried pastry)|+piece of junk|joint (marijuana cigarette)#regional handsome man, yearling sheep

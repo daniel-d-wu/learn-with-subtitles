@@ -1,0 +1,100 @@
+gamba:0#shrimp#insult about looks, leg, hundred currency units, doorjamb
+frutal:0#fruit-bearing|related to fruit|*fruity#
+frutal:1#fruit tree#fruit company
+mordida:0#bite#bribe, petty theft
+declinar:0#to turn down, to refuse|to decline, to weaken|to draw to a close#to inflect a noun, to tilt, to reverse course
+buzo:0#diver|coveralls#hoodie, tracksuit, baby outfit
+descalificar:0#to disqualify|to discredit, to put down#
+estrechar:0#to narrow|to strengthen ties|to shake hands|+to squeeze, to hold tight#to pressure, fencing maneuver
+mascarilla:0#protective mask, face mask|facial treatment mask#masquerade mask, death mask
+cuantía:0#amount, sum, value|extent, importance#value of a legal claim
+desarmar:0#to disarm|to take apart, to dismantle#
+faena:0#work, task, chore|+dirty trick, nasty surprise|struggle#compulsory labor, bullfighting routine, slaughter
+allegado:1#close friend, relative, loved one#follower, temporary houseguest
+corromper:0#to corrupt, to pervert|to bribe|to rot, to spoil#
+costura:0#sewing, needlework|seam, stitching#ship seam
+fénix:0#phoenix#one of a kind, constellation
+rabo:0#tail|stalk, stem#penis, buttocks
+lagrimar:0#to tear up, to cry#to grieve
+legua:0#league (distance)|a long way#
+temeroso:0#afraid, fearful, timid#frightening
+culeado:0#fucked, screwed#stupid
+culeado:1#asshole, jerk#dude
+monstruoso:0#monstrous, horrifying|+enormous, extraordinary#
+represa:0#dam|*reservoir#damming, repression
+canoa:0#canoe#exercise hold, sled, clerical hat, water channel
+idiotez:0#stupidity, idiocy|nonsense, stupid remark#
+divinidad:0#deity, god|divinity, divine nature|+a thing of beauty#
+comodoro:0#commodore (naval officer)#yacht club president
+demencia:0#dementia|madness, insanity#
+magisterio:0#teaching, teaching profession|teacher training|+teachers as a group#specific teaching degree
+virtualmente:0#virtually, almost|*online, remotely#potentially
+tala:0#logging, cutting down trees#stick game, grazing after harvest
+utensilio:0#utensil, tool#
+memo:0#idiot, fool#memorandum
+granadino:0#from Granada (Spain)|from Grenada (Caribbean)#from the Grenadines
+granadino:1#person from Granada (Spain)|person from Grenada (Caribbean)#Grenadines resident, pomegranate blossom
+instruir:0#to teach, to train|to inform, to brief|to give instructions#to conduct legal proceedings
+turba:0#mob, unruly crowd|peat#fuel made with manure
+tara:0#flaw, defect|empty weight (of a container)#Peruvian shrub, alloy weight
+majo:0#nice, friendly, likable|cute, good-looking#average-looking, bullying
+hortaliza:0#vegetable, produce#orchard
+bocado:0#bite, mouthful|snack, bite to eat#horse's bit
+previsible:0#predictable, foreseeable#
+tanda:0#+batch, set|round, turn|work shift#
+calabozo:0#jail cell, lockup|dungeon#
+escribano:0#notary|court clerk|scribe#bunting, schoolteacher
+majestuoso:0#majestic, grand, stately#pompous
+imputar:0#to accuse, to charge with a crime|to attribute, to blame on#to allocate funds
+bizcocho:0#sponge cake, cake#unglazed pottery, rusk, savory pastry
+certero:0#accurate, on target, spot-on#proper, well-informed
+yuca:0#cassava, cassava root|yucca plant#
+yuca:1#hard, difficult, serious#strict, skillful
+oca:0#goose|+Game of the Goose#Andean tuber
+virtuoso:0#virtuous, morally good|highly skilled, masterful#
+virtuoso:1#virtuoso, master musician|virtuous person#
+macizo:0#solid, dense|massive, huge|hunky, muscular#
+macizo:1#mountain range, mountain mass|flower bed|solid mass#
+grifo:0#faucet, tap|griffin#gas station, fire hydrant
+plagio:0#plagiarism, copying someone else's work#kidnapping
+pachuco:0#flashily dressed#slangy
+pachuco:1#flashy dresser#urban slang speaker
+empujón:0#push, shove|boost, encouragement#
+pulpo:0#octopus|bungee cord#overly touchy person
+muchedumbre:0#crowd, multitude#
+penalti:0#penalty kick#shotgun wedding
+joyería:0#jewelry store|jewelry|+jewelry making#
+germen:0#germ, microbe|seed, origin|+seed germ, sprout#
+vagar:0#to wander, to roam|to idle, to laze around#to have time
+lira:0#lyre (instrument)|lira (currency)#guitar
+faz:0#+face (of a person)|+surface, side#forehead, interior, face of a solid
+fundición:0#foundry|melting, smelting|casting metal|cast iron#
+apología:0#defense, justification|+praise, glorification#expression of regret
+langosta:0#lobster|locust#
+precepto:0#rule, commandment, principle#
+fluidez:0#fluency|smooth flow, fluidity#
+imparcialidad:0#fairness, impartiality, neutrality#
+inercia:0#inertia, resistance to change|inactivity, lack of motivation|+habit, routine#
+juliana:0#thin strips of vegetables#dame's rocket flower
+saltillo:0#+glottal stop (as in uh-oh)#letter for a glottal stop, small waterfall
+suciedad:0#dirt, filth|obscenity, dirty language#
+prócer:0#national hero|prominent figure, VIP#member of a historical Spanish assembly
+arista:0#edge, sharp corner|*aspect, angle#mountain ridge, architectural edge, grass bristle, graph edge
+pimiento:0#pepper, bell pepper|pepper plant#Peruvian pepper tree
+pliego:0#sheet of paper|document, set of papers#folder, folding, sheet of stamps
+catar:0#to taste, to sample#to examine, to pierce, to harvest honey
+vértigo:0#vertigo, dizziness|*fear of heights|frenzy, dizzying pace#brief mental disturbance
+relator:0#+sports commentator|narrator, storyteller|+official reporter, rapporteur#court reporting lawyer, countersigning official
+fúnebre:0#related to a funeral|gloomy, mournful#
+aguado:0#watery, watered-down|limp, flabby#served in broth
+quehacer:0#task, chore, work#
+tiniebla:0#darkness, shadow#ignorance
+cocer:0#to cook, to boil|+(se) to be brewing (a plan)#
+galo:0#French|Gallic, from ancient Gaul#
+pulga:0#flea#flea market, small sandwich, software bug
+andarse:0#(se) to leave, to go away|+(se) to be busy with|*(se) to proceed, to act#
+interlocutor:0#conversation partner, person you're talking to|negotiator#
+antro:0#dive, dump|nightclub#cave, part of the stomach
+contestación:0#answer, reply|dispute, argument#legal plea
+afectación:0#impact, effect|affectation, pretentious behavior#
+pelotudez:0#nonsense, stupid thing|no-brainer, easy task#

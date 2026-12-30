@@ -1,0 +1,100 @@
+jabalí:0#wild boar#peccary, warthog
+homólogo:1#corresponding, equivalent, similar#chemical series, matching chromosomes, evolutionary and geometric correspondence
+impotente:0#powerless, helpless|sexually impotent#infertile
+lóbulo:0#earlobe|lobe (of an organ)#lobule
+locación:0#location, filming site|rental, lease#
+avalancha:0#avalanche|flood, barrage, rush#
+habitacional:0#residential, related to housing#habitable
+consejería:0#regional government department|council|*counseling#
+falange:0#finger or toe bone|far-right political group#ancient battle formation
+rotonda:0#traffic circle, roundabout|rotunda (round building)#
+repercutir:0#to affect, to have an impact on|to pass on costs|to echo#to ricochet, to repel
+resguardo:0#protection, shelter|receipt, proof of payment#check stub
+masticar:0#to chew|to think over#
+receso:0#break, recess#
+bucle:0#loop, repeating cycle|curl of hair#bouclé fabric
+agrio:0#sour, tangy|bitter, unpleasant#difficult
+mareo:0#dizziness, vertigo|motion sickness, seasickness#
+acogedor:0#cozy, inviting|welcoming, hospitable#
+indignante:0#outrageous, infuriating, shocking#
+trompa:0#elephant's trunk|snout|French horn|*fallopian tube#architectural support
+corso:1#Corsican person|+Corsican language#privateering, carnival parade or group
+pontífice:0#pope, pontiff#ancient Roman priest, bishop
+motel:0#motel|+hotel that rents rooms by the hour#brothel
+resorte:0#spring (mechanical)|elastic band|+means to an end#
+delatar:0#to report, to rat out|to give away, to reveal#
+bollo:0#bun, roll, pastry|+dent|bump on the head#puff of fabric, raw dough
+colgante:1#pendant|dangling earring#wall hanging
+obrar:0#to act, to behave|to work, to have an effect|*to perform (a miracle)#to build, to have a bowel movement
+caleta:0#cove, small bay#large amount, coastal boat, porters' guild, fishing spot
+caleta:1#a lot#discreetly
+conjugar:0#to combine, to bring together|to conjugate a verb#to establish a correlation
+pincel:0#paintbrush, fine brush#cornflower, painting style, tar brush
+maquillar:0#to apply makeup to|to disguise, to cover up|to manipulate figures#
+indicativo:0#indicative of, pointing to#indicative mood
+deseoso:0#eager, longing for#
+esclarecer:0#to clarify, to clear up, to solve#to shine, to dawn, to make famous
+durazno:0#peach|peach tree#buttocks
+consecución:0#achievement, attainment, obtaining#
+drásticamente:0#drastically, dramatically#
+envergadura:0#*scale, scope, importance|wingspan|arm span#width of a ship
+nulidad:0#invalidity, lack of legal effect|incompetent person#defect
+suavidad:0#softness, smoothness|gentleness, mildness#
+estrellado:0#starry|shattered, cracked|sunny-side-up (eggs)#
+empapado:0#soaked, drenched|+steeped in, filled with#
+desahogar:0#(se) to vent, to get something off one's chest|to relieve, to ease|to vent anger#to recover from exhaustion or financial trouble
+meridiano:0#+crystal clear, obvious|bright, luminous#relating to noon
+letrado:0#educated, learned#literate, pretentious, written
+resbalar:0#to slip, to slide|to trickle, to run down|*to roll right off someone’s back#
+revestir:0#to have, to take on (a quality)|+to cover, to line, to coat#to decorate, to put on vestments
+temible:0#fearsome, formidable, intimidating#
+madrina:0#godmother|+sponsor, patron#lead mare, wooden support
+raso:0#satin|the open air#
+raso:1#flat, level|rank-and-file, low-ranking|*clear (sky)#backless seat
+sesgado:0#biased, one-sided|slanted, diagonal#calm
+remesa:0#money sent home, remittance|shipment, batch#garage
+bañado:0#marsh, wetland#chamber pot, riverside settlement
+hermosura:0#beauty|beautiful person or thing#
+taurino:0#related to bullfighting|related to bulls|born under Taurus#fond of bullfighting
+pretendiente:1#suitor, admirer|applicant, candidate|claimant to the throne#
+naturalista:1#naturalist, person who studies nature#advocate of philosophical or artistic naturalism
+cholo:0#person of mixed Indigenous and European ancestry (often derogatory)|street gang member#historical term for a poor Mexican
+cholo:1#of mixed Indigenous and European ancestry (often derogatory)#uncultured, Westernized, poor, rural, Peruvian or Bolivian
+chillar:0#to scream, to shriek|to squeak, to creak|to sizzle, to hiss#
+manija:0#handle, doorknob#animal restraint, metal clamp, bracelet
+estonio:0#Estonian, from Estonia#
+estonio:1#Estonian person|Estonian language#
+imputación:0#accusation, criminal charge|assignment of blame#statistical estimation, allocation of economic value
+maña:0#knack, skill|trick, ploy|bad habit#
+medidor:1#meter, measuring device|person who measures#liquor measure
+alegato:0#argument, defense, plea|allegation, claim#quarrel
+forastero:1#outsider, stranger, foreigner#
+baúl:0#storage chest, trunk|car trunk#
+degenerado:0#degenerate, perverted#
+degenerado:1#pervert, degenerate#
+rosca:0#screw thread|ring-shaped bread, doughnut|ring-shaped object#roll of fat, student badge
+hundimiento:0#sinking|collapse, cave-in#
+incautarse:0#(se) to seize, to confiscate, to impound#
+liebre:0#hare, jackrabbit|pacesetter (in a race)#minibus
+renegar:0#to disown, to renounce, to deny|to complain, to grumble|to detest#to blaspheme
+estadista:0#statesman, stateswoman#statistician
+mecer:0#to rock, to sway, to cradle#to stall, to milk, to shake liquid
+alcantarillado:0#sewer system, sewers#sewer construction
+cora:0#quarter (25 cents)#province of Muslim Spain, weed
+transportista:1#truck driver|carrier, hauler|+transportation company#
+ápice:0#tiny bit, trace|tip, peak#plant tip, hardest part, accent mark
+brutalmente:0#brutally, violently|extremely#
+delicadeza:0#delicacy, gentleness|tact, thoughtfulness#fussiness
+ig:0#*Instagram|Instagram account|Instagram message#
+martirio:0#torment, agony|martyrdom#martyr's shrine
+aromático:0#fragrant, aromatic#aromatic in chemistry
+perico:0#parakeet, small parrot|+cocaine#large fan, headdress, apprentice
+meterse:0#(se) to go in, to get into|(se) to meddle, to interfere|(se) to mess with, to pick on|*(se) to take drugs#
+unicornio:0#unicorn (mythical animal)|startup worth at least a billion dollars#unicorn ivory
+galera:0#galley (rowing ship)|covered wagon#top hat, women's prison, row of hospital beds, woodworking plane
+suavizar:0#to soften, to smooth|to ease, to tone down#
+vertido:0#*spill, leak|dumping, pouring|+waste, discharge#
+redada:0#police raid, roundup#catch of fish, people caught
+catalizador:1#catalyst (chemical)|*trigger for change|catalytic converter#
+mambo:0#mambo music|mambo dance#party
+mitigar:0#to ease, to reduce, to soothe#

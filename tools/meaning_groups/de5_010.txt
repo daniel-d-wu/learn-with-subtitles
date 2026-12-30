@@ -1,0 +1,100 @@
+stramm:0#tight, taut|standing at attention|staunch, strict|+sturdy, strongly built#tightly scheduled
+einstweilig:0#temporary, provisional, interim#
+überschlagen:0#to estimate, to calculate roughly|(sich) to flip over, to roll over|*(sich) to happen in rapid succession|to skip over#electrical discharge, reversal
+miserabel:0#terrible, lousy, miserable#
+gleichsam:0#so to speak, as it were#equally
+vollends:0#completely, entirely#especially, in addition
+pfand:0#refundable deposit|collateral, pledge#hostage
+unterwelt:0#criminal underworld|realm of the dead#
+schanze:0#ramp, ski jump#defensive earthwork, dice roll
+umkehren:0#to turn back, to turn around|to reverse, to invert|+to change one's mind#to repent, to feel sick
+anfechten:0#to challenge, to contest, to appeal#to bother
+ausgewachsen:0#fully grown, adult|full-blown, outright#
+taschentuch:0#tissue, handkerchief#
+klotz:0#block, chunk, log|bulky building|klutz, oaf#
+unterstehen:0#to report to, to be under the authority of|(sich) to dare|+to stand under shelter#
+anlangen:0#to arrive, to reach|to concern#to touch
+applikation:0#app, software application|+use, application#appliqué, petition
+kennzahl:0#key figure, indicator, metric#telephone prefix, coefficient
+beifahrer:0#front-seat passenger|relief driver|rally co-driver#
+kleber:0#glue, adhesive#gluten, person who glues things
+betätigung:0#activity, occupation|operation (of a device)#service
+hündin:0#female dog#sexual insult
+eisig:0#freezing, ice-cold|covered in ice|cold, unfriendly#
+würfeln:0#to roll the dice, to play dice|to dice, to cut into cubes#
+umgangssprachlich:0#informal, colloquial, conversational#
+geläufig:0#common, widely used|familiar#
+eidgenössisch:0#Swiss|+federal (in Switzerland)#confederate
+happen:0#bite, morsel|snack#
+ausweisung:0#expulsion from a country|+official designation#eviction
+bauchschmerz:0#stomachache, abdominal pain|misgivings, uneasy feeling#
+heu:0#hay|lots of money#marijuana
+kanzleramt:0#chancellor's office, chancellery|position of chancellor#
+speicherung:0#storage, retention, saving data#
+ableitung:0#derivation|derivative (math)|+diversion, drainage#recording electrical activity
+bildlich:0#visual, pictorial|figurative, metaphorical#
+bildlich:1#visually, in pictures|figuratively#
+nahestehen:0#to be close to, to have ties to|to be similar to#
+konter:0#counterattack|comeback, witty reply#
+abgebrannt:0#broke, penniless|+burned down, burned out#baking method, spent fireworks
+wüten:0#to rage, to go on a rampage, to wreak havoc#
+stöbern:0#to browse, to rummage#blowing snow, tidying up
+delle:0#dent, hollow|*temporary dip#
+statthalter:0#governor, regent, viceroy#Dutch stadtholder, Swiss regional official
+unwohl:0#unwell, sick|uneasy, uncomfortable#
+höchstgeschwindigkeit:0#top speed|speed limit#
+demgegenüber:0#in contrast, by comparison#
+nutella:0#Nutella, chocolate hazelnut spread|jar of chocolate spread#
+schärfe:0#sharpness (blade)|+image clarity, focus|spiciness, heat|+harshness of tone, intensity#precision of wording
+reiseführer:0#tour guide|travel guidebook#
+casten:0#to hold auditions, to audition performers|to cast someone in a role#data type conversion
+oberhaupt:0#head, leader, chief#top of the head
+trauung:0#wedding ceremony, marriage ceremony|wedding vows#
+inneres:0#inside, interior|+inner self, thoughts and feelings|+domestic affairs#innards, essential core
+parkett:0#parquet flooring|+dance floor|orchestra seats (theater)#stock exchange floor
+zapfen:0#pine cone|plug, stopper|peg, pin|tap, spigot#pivot, retinal cone
+ständer:0#stand, rack|kickstand|+erection#
+abartig:0#disgusting, awful|abnormal, deviant, perverse#
+knöchel:0#ankle|knuckle#
+kriegerisch:0#warlike, aggressive|related to war#
+ansehnlich:0#considerable, sizable|attractive, good-looking#
+zirkel:0#drawing compass|circle of people, group#geometric circle, circular reasoning
+kreischen:0#to shriek, to squeal, to screech#to weep
+huf:0#hoof#human foot
+wanken:0#to sway, to wobble|to stagger, to stumble|to waver, to falter#
+amoklauf:0#violent rampage, killing spree, mass shooting#
+obmann:0#chairman, group leader|representative|head referee, sports official#
+delphin:0#dolphin#heraldic dolphin, constellation, swimming stroke
+tochtergesellschaft:0#subsidiary company#
+vermessen:0#presumptuous, arrogant|overly ambitious, risky#
+vermessen:1#to measure, to survey land|(sich) to measure incorrectly#to overstep one's bounds
+vorabend:0#previous evening, eve of an event|+early evening#Catholic vigil
+kanne:0#pitcher, jug, pot#beer bottle
+knicken:0#to bend, to fold, to crease|to forget about, to rule out#
+versetzung:0#job transfer, reassignment|+promotion to the next grade#moving objects, adulteration
+stabilisieren:0#to stabilize, to steady|(sich) to become stable#
+vorzeichen:0#early sign, omen|plus or minus sign#musical accidental, sign bit
+belag:0#topping (food)|surface, covering|coating, buildup#
+bafög:0#German student financial aid|German student aid law#
+tick:0#quirk, odd habit|tiny bit, touch|+muscle twitch#
+gegenstück:0#counterpart, equivalent|matching piece|+opposite#
+verführerisch:0#tempting, enticing, seductive#
+überziehen:0#to slip on (clothing)|+to cover, to coat|+to go over a limit, to run overtime|*to overdraw an account#to whack
+ungehindert:0#unhindered, unrestricted#
+brut:0#brood, offspring|+incubation#contemptible group
+quantität:0#quantity, amount#syllable or sound length
+zuzug:0#influx of people, immigration|moving in#reinforcements
+anfreunden:0#(sich) to make friends with|(sich) to warm up to, to get used to#
+vergoldet:0#gold-plated, gilded#
+muskulatur:0#muscles, muscular system#
+scherben:0#shard, broken piece of pottery#earthenware pot, fired clay
+sommerzeit:0#summertime|daylight saving time#
+schälen:0#to peel, to remove the skin|(sich) to peel off#
+eckig:0#angular, square, boxy#
+taucher:0#diver, scuba diver#grebe, loon
+handfest:0#solid, concrete, convincing|strong, sturdy|+hearty (food)|+tightened by hand#handy
+darbieten:0#to present, to perform|to offer, to serve|+(sich) to come into view#
+gerüst:0#scaffolding|framework, structure, outline#
+verharmlosen:0#to downplay, to minimize, to make light of#
+ablösung:0#replacement, relief|+shift change|removal, separation|*paying off a loan#
+lieblich:0#sweet, mildly sweet|lovely, charming#

@@ -1,0 +1,100 @@
+hocico:0#snout, muzzle|mouth (rude)#pout, face
+rampa:0#ramp#muscle cramp
+aparcamiento:0#parking|parking lot, parking garage|*parking space#
+plagado:0#full of, riddled with, infested with#wounded
+confección:0#making, preparation|clothing production, tailoring#medicinal paste
+casting:0#audition, casting call|casting, selection of actors|cast#
+surrealista:0#bizarre, surreal|related to surrealism#
+tableta:0#+tablet (computer)|pill, tablet|chocolate bar|*six-pack (abs)#sponge cake, small floorboard
+comprobación:0#check, verification|test, proof#
+remarcar:0#to emphasize, to stress|to mark again#to remark
+gema:0#gem, precious stone#plant bud
+vagabundo:0#wandering, stray|+homeless#sly, mischievous
+vagabundo:1#homeless man, drifter#
+quincena:0#fifteen days, half a month|half a month's pay|+group of fifteen#guessing game
+estrago:0#damage, destruction, havoc#corruption, public safety offense, pregnancy discomfort
+anestesia:0#anesthesia, loss of sensation|anesthetic#
+avena:0#oats|oatmeal#panpipes
+declive:0#decline, downturn|downward slope#
+lino:0#linen|flax#
+mueble:0#piece of furniture#inactive reality show contestant, car, hotel by the hour, heraldic figure
+titularidad:0#ownership, title|holding an office|+spot in the starting lineup#
+aseo:0#cleaning, hygiene, cleanliness|restroom, bathroom#decoration
+calzón:0#underpants, panties#breeches, attractive woman, busybody
+cerco:0#+siege, blockade|fence, enclosure|ring-shaped stain#insect appendage, fishing technique
+torreón:0#castle tower, turret#stage tower
+rotura:0#break, fracture, tear|leak#
+conmoción:0#+shock, distress|uproar, commotion|concussion#
+gasolinera:0#gas station#gas can, motorboat
+tachar:0#to cross out, to strike out|to label, to brand as#to omit, to challenge a witness
+inactivo:0#inactive, idle|offline, down#
+óxido:0#rust|oxide#
+morón:0#small hill#idiot, freshwater fish
+menta:0#mint, peppermint|mint green#fame
+albañil:0#bricklayer, mason|construction worker#
+damnificado:1#affected by a disaster, harmed, injured#
+empeñar:0#*(se) to insist on, to be determined to|to pawn|to pledge, to give one's word|+to devote (effort or resources)#to involve a go-between, to compel
+colín:0#+breadstick|quail#large machete, small grand piano, train of a dress
+ermita:0#small chapel, shrine|hermitage#
+tajo:0#cut, gash, slash|work, task|job site|*in one fell swoop (de un tajo)#blade edge, execution block
+bikini:0#bikini#ham and cheese sandwich
+zumo:0#juice, extract#herbal tincture, profit
+estéril:0#infertile, barren|+sterile, germ-free|fruitless, unproductive#marked by scarcity
+alboroto:0#fuss, commotion, racket|riot, public disturbance#
+mod:1#game modification, mod|*online moderator#1960s style
+boga:0#in fashion, popular (en boga)|rowing#various species of fish
+recargar:0#to recharge|to reload|*to add credit, to top up|+to overload#to raise a tax, to charge repeatedly in bullfighting
+subyacente:0#underlying, lying beneath#
+arrepentimiento:0#regret, remorse|repentance#alteration to a painting
+banquillo:0#bench (in sports)|defendant's seat in court|+small bench, footstool#
+peregrinación:0#pilgrimage|long journey#
+bata:0#robe, bathrobe|lab coat, smock|*hospital gown#domestic worker
+pavimento:0#+pavement, road surface|flooring#
+aura:0#aura, atmosphere#turkey vulture, gentle breeze
+infernal:0#hellish, unbearable|+scorching hot|from hell#
+traumático:0#traumatic, deeply distressing|related to an injury#
+destructor:0#destructive, devastating#
+destructor:1#destroyer (warship)|person or thing that destroys#programming destructor
+desequilibrio:0#imbalance, lack of balance#
+afección:0#medical condition, illness#affection, legal complaint, church appointment
+conjetura:0#guess, speculation, theory#mathematical conjecture
+desarmado:0#unarmed|taken apart, unassembled|+defenseless, at a loss for words#
+salpicar:0#to splash, to splatter|to sprinkle, to scatter|*to implicate in a scandal#
+bizarro:0#bizarre, strange#brave, noble, dashing
+chatarra:0#scrap metal|junk, trash#loose change
+damasco:0#apricot|damask (patterned fabric)#apricot tree
+random:0#random, arbitrary|*weird, unexpected#
+revancha:0#rematch|revenge|+second chance#
+tac:1#CT scan|knock, click, tock#
+guiso:0#stew#social climber, corrupt deal
+cas:0#sour guava|sour guava tree#
+rating:0#audience rating|+audience size#boat class
+tomarse:0#(se) to drink, to take medicine|*(se) to take (time or a break)|*(se) to take something a certain way|*(se) to take a photo of oneself#sunbathing
+barbacoa:0#barbecue grill, barbecue pit|slow-cooked meat, barbacoa|*cookout#
+chorizo:0#chorizo, spiced sausage|crook, thief#fool, decorative brick
+viñeta:0#comic panel, cartoon|bullet point|vignette, small illustration#decorative stamp
+sepulcro:0#tomb, grave#religious float
+capitalino:0#from the capital, related to the capital#specific uses for Mexico City and Panama City
+capitalino:1#resident of the capital#specific uses for Mexico City and Managua
+curro:0#job, work#Andalusian immigrant, duck, horse pen, thorny shrub
+materializar:0#to turn an idea into reality, to put into practice|to embody|+(se) to take shape, to come true#to give physical form to a spirit
+radiante:0#bright, radiant|beaming, glowing with happiness#
+retribución:0#pay, compensation|reward#punishment
+alameda:0#tree-lined avenue, promenade|poplar grove#
+trazo:0#line, stroke|outline, shape#crease in clothing
+palmera:0#palm tree|heart-shaped puff pastry#
+allanar:0#+to raid, to search a home|+to enter without permission|to smooth out, to level|+to clear the way, to remove obstacles#to subdue
+drogado:0#high on drugs, drugged#in debt, habitual drug user
+dichoso:0#happy, blissful|lucky, fortunate|darn, damn#
+alcázar:0#fortress, fortified palace#royal residence, quarterdeck
+funar:0#to call out publicly, to shame, to cancel|to screw over, to ruin#
+desenlace:0#outcome, result|ending, resolution of a story|death#untying
+tripa:0#belly, stomach|intestines, guts|tripe#cigar filler
+astronómico:0#astronomical, enormous|related to astronomy#
+jardinero:0#gardener|outfielder (baseball)#overalls
+helada:0#frost, freeze#handcuffs
+azotea:0#rooftop, roof terrace|head, noggin#
+rebeldía:0#rebellion, defiance#failure to appear in court
+refrán:0#saying, proverb#refrain in a song or poem
+formalizar:0#to make official, to formalize|to finalize, to complete#
+descuido:0#oversight, slipup|carelessness, neglect|moment of distraction#

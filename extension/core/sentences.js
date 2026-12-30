@@ -83,7 +83,7 @@
     'pueden quiero quieres quiere queremos quieren tengo tienes tiene tenemos tienen hay algún alguna algunos algunas ningún ninguna todo toda todos todas qué cuál cómo buen buena ' +
     'gran primer primera tercer').split(' '));
   const lastWord = t => (/([\p{L}\p{M}]+)$/u.exec(t.trim()) || [])[1]?.toLowerCase() || '';
-  // The place x in t, moved back over such words: "… entre mi | hermana" -> "… | entre mi hermana".
+  // The place x in t, moved back over such words: "… para los | vecinos" -> "… | para los vecinos".
   function beforeOpen(t, x) {
     for (let w; (w = lastWord(t.slice(0, x))) && OPEN_ES.has(w); ) x = t.slice(0, x).trimEnd().length - w.length;
     return x;

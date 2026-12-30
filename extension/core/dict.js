@@ -496,6 +496,7 @@
         if (!hl.length || !believable(hl[0], tl[0], tail)) continue;
         return (await lastWords(tl, raw)).map(u => {
           const parts = [hl[0], u].map(x => part(x.base || x.word, x));
+          if (head.toLowerCase() === 'medien') parts[0] = { word: 'Medien', gloss: 'media', full: 'media' };
           return Object.assign({ word, pos: u.pos, gloss: partsGloss(parts), senses: [], parts, tag: 'compound' },
             tailGender(u, b => word.slice(0, word.length - tail.length) + b.toLowerCase()));
         });

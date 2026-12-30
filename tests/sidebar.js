@@ -198,7 +198,7 @@ export default async function sidebar(
   d = await open("?example");
   await size(1180);
   await is("example: Saved words", HERE, "saved");
-  await is("example: level and genders are on", "[...document.querySelectorAll('#show [aria-pressed=true]')].map(x=>x.dataset.show).join()", "level,gender");
+  await is("example: genders are on", "[...document.querySelectorAll('#show [aria-pressed=true]')].map(x=>x.dataset.show).join()", "gender");
   check("example: every list has words", await until(d, "[...document.querySelectorAll('#nav small')].every(x=>parseInt(x.textContent.replace(/\\D/g,''))>5)"));
   for (const v of ["words", "suggested", "phrases"]) {
     await click("#tab-" + v);

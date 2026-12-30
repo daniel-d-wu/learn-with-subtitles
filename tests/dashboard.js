@@ -83,10 +83,10 @@ export default async function dashboard(
   const local = await prefs();
   if (example) {
     check(
-      "opens Saved words, German 2, level and genders on",
+      "opens Saved words, German 2, genders on",
       await until(
         d,
-        "document.querySelector('#tab-saved[aria-current]')!==null&&document.querySelector('#myLevel [data-level][aria-pressed=true]').dataset.level==='2.1'&&[...document.querySelectorAll('#show [aria-pressed=true]')].map(x=>x.dataset.show).join()==='level,gender'&&document.querySelector('#lang').value==='de'&&document.querySelectorAll('#tbl tbody tr').length===56",
+        "document.querySelector('#tab-saved[aria-current]')!==null&&document.querySelector('#myLevel [data-level][aria-pressed=true]').dataset.level==='2.1'&&[...document.querySelectorAll('#show [aria-pressed=true]')].map(x=>x.dataset.show).join()==='gender'&&document.querySelector('#lang').value==='de'&&document.querySelectorAll('#tbl tbody tr').length===56",
       ),
     );
     check(

@@ -87,6 +87,8 @@
     if (noun && /^(diminutive|augmentative)$/.test(noun.noun_form || '')) return null;
     const base = noun && noun.noun_base || s.base, form = lc(s.text);
     if (!base || lc(base) === form || /\s/.test(base) || s.base_alt) return null;
+    // The dictionary also uses sein for a possessive. Only verbal inflections go under "to be".
+    if (lang === 'de' && lc(base) === 'sein' && /^(bin|bist|ist|sind|seid|war|warst|waren|wart|gewesen|sei|seist|seien|seiet|wäre|wärest|wärst|wären|wäret|wärt|seiend)$/.test(form)) return 'sein';
     if (SMALL_WORDS[lang] && SMALL_WORDS[lang].has(lc(base)) || OWN_WORDS[lang] && OWN_WORDS[lang].has(form)) return null;
     if ((/participle|plural/.test(s.form_tag || '') || noun && noun.noun_form === 'plural') && ownBase(s.text, !!(noun && noun.gender)) === form) return null;
     return base;
@@ -113,5 +115,43 @@
     const b = lc(base), v = plain(b);
     return [...others].filter(([o]) => o !== b && (plain(o) === v || PARTICLE.some(p => plain(o) === p + v))).sort((x, y) => y[1] - x[1]).map(([o]) => o);
   }
-  g.LombFamily = { rowBase, sameKind, stems, collect, start, separable, plurals, related, plain, isVerbName };
+  // Correct older saved dictionary results for display without rewriting the records.
+  function displayParts(s) {
+    if (!s.parts?.some(p => lc(p.word) === 'medien' && p.gloss === 'the mediae consonants')) return s;
+    const parts = s.parts.map(p => lc(p.word) === 'medien' ? { ...p, gloss: 'media' } : p);
+    return { ...s, parts, short_gloss: s.short_gloss?.replace('the mediae consonants', 'media'),
+      gloss: s.gloss?.replace('the mediae consonants', 'media') };
+  }
+
+  // Records arrive newest save first. Keep the base spelling too when multiple forms were saved.
+  function savedAs(lang, base, records) {
+    const unique = new Map();
+    for (const r of records) {
+      const key = lc(r.text);
+      if (unique.has(key)) continue;
+      const words = r.text.split(/\s+/), last = words.at(-1);
+      const split = lang === 'de' && r.verb && words.length > 1 && lc(r.verb).startsWith(lc(last));
+      unique.set(key, split ? words.slice(0, -1).join(' ') + ' … ' + last : r.text);
+    }
+    if (unique.size === 1 && unique.has(lc(base))) return '';
+    const forms = [...unique.values()];
+    return forms.length > 3 ? forms.slice(0, 2).join(', ') + ' +' + (forms.length - 2) : forms.join(', ');
+  }
+
+  // A saved sentence can also be in the viewing history. Only that history counts hearings.
+  function heardRows(forms, from) {
+    const rows = new Map(), key = g.LombSaved.savedForm;
+    const newest = (a, b) => String(b?.at || '').localeCompare(String(a?.at || '')) || (b?.s || 0) - (a?.s || 0);
+    for (const f of forms) rows.set(key(f.text), { text: f.text, n: f.n, saved: f.saved, line: f.lines[0] });
+    for (const s of from) {
+      const k = key(s.text), row = rows.get(k) || { text: s.text, n: 0 };
+      row.saved = true;
+      row.name ||= s.name;
+      if (!row.line || newest(s.line, row.line) < 0) row.line = s.line;
+      rows.set(k, row);
+    }
+    return [...rows.values()].sort((a, b) => Number(!!b.saved) - Number(!!a.saved) || newest(a.line, b.line));
+  }
+
+  g.LombFamily = { displayParts, savedAs, heardRows, rowBase, sameKind, stems, collect, start, separable, plurals, related, plain, isVerbName };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

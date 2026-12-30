@@ -63,13 +63,15 @@ export default async function subLevels({ c, tab, check, until, setSettings, pop
     await d.ev("document.querySelector('[data-sug-words]').click()");
     await is(lang + ": Show more: the rest, a word heard once last", CARDS, [...ten, a[8], a[9], b[1]].join());
     await is(lang + ": … and no button after that", "!document.querySelector('[data-sug-words]')", true);
-    await is(lang + ": … the numbers stay", `${text(".sug-video h3 small")}+${text("#tab-suggested small")}`, "10 words10");
+    const NUMBERS = `${text(".sug-video h3 small")}+${text("#tab-suggested small")}+${text("#count")}`;
+    await is(lang + ": … the numbers count the opened words too", NUMBERS, "13 words1313 words");
     // Answers: no new word moves up.
     await d.ev(`document.querySelector('.sug-card[data-word=${a[10]}] [data-ans=known]').click()`);
-    await is(lang + ": answered: 9 left", `${text(".sug-video h3 small")}+${text("#tab-suggested small")}`, "9 words9");
+    await is(lang + ": answered: 12 left", NUMBERS, "12 words1212 words");
     await d.ev("location.reload()");
     await until(d, "document.querySelectorAll('.sug-card').length>0");
     await is(lang + ": … no new one moves up", CARDS, ten.slice(1).join());
+    await is(lang + ": … opened again: only the first words count", NUMBERS, "9 words99 words");
     for (const [i, w] of ten.slice(1).entries()) {
       await until(d, `!!document.querySelector('.sug-card[data-word=${w}] [data-ans]')`);
       await d.ev(`document.querySelector('.sug-card[data-word=${w}] [data-ans=${["save", "known"][i % 2]}]').click()`);

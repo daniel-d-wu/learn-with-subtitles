@@ -1,0 +1,100 @@
+clausurar:0#to shut down, to close off|+to close an event#to condemn a building
+nórdico:0#Nordic|Norse#northern in general
+culero:0#shitty, awful|mean, nasty#lazy, stupid, carrying hidden drugs
+culero:2#asshole, jerk (vulgar)|coward#anti-gay slur, leather protector, diaper, bird tumor, diaper stain
+señorío:0#+class, dignity|rule, authority|feudal estate#legal right
+parejo:0#even, level, uniform|+evenly matched, equal#
+cáscara:0#peel, rind, shell|tree bark#light brown color, dried pepper
+vacuno:1#cattle|beef#
+efímero:0#fleeting, short-lived#lasting one day
+potro:0#colt, young horse|rack (torture device)|*vaulting horse#livestock restraint, nuisance
+folclórico:0#folk, traditional#flamenco performer
+telón:0#stage curtain|*backdrop (telón de fondo)#fabric
+acechar:0#to lurk, to lie in wait|to stalk, to watch secretly#
+exageración:0#exaggeration, overstatement, stretch|+something excessive#
+alfabeto:0#alphabet#literate person, alphabet chart, set of symbols
+anticuado:0#old-fashioned, outdated, obsolete#
+etiquetar:0#to label|to tag on social media|+to pigeonhole, to stereotype#
+careta:0#mask, face shield|facade, false front#pork cheek
+estufa:0#heater, space heater|+cooking stove#
+antiguamente:0#in the past, long ago, formerly#
+concordia:0#harmony, unity|+agreement, settlement#interlocking ring, legal document
+descendencia:0#offspring, descendants|+family line#
+levemente:0#slightly, a little|lightly, gently#
+peraltar:0#to bank a curve#to form a mound
+aceleración:0#acceleration, increase in speed#change in velocity in physics
+esquivar:0#to dodge, to duck|to avoid, to sidestep#
+copar:0#+to take over, to dominate|to win everything, to sweep#to match the bank's stake, to encircle, to step up, to appeal to
+cala:0#+cove, small inlet|calla lily#fruit sample, test, attempt
+mirador:0#scenic overlook, lookout point|enclosed balcony, bay window#
+colisión:0#collision, crash|clash, conflict#
+poblacional:0#related to population, demographic#classless
+inquietante:0#unsettling, disturbing, worrying#
+disfrazar:0#to disguise, to hide|(se) to dress up as#
+mortero:0#mortar (weapon)|grinding bowl, mortar|mortar (for bricks)#
+calar:2#to soak through|*to sink in, to make an impression|to see through someone|*(se) to stall (engine)#to pierce, to cut decorative holes, to fix a bayonet
+tildar:0#to label, to brand as|to add an accent mark|+to check off#
+codificar:0#to encode|to organize into a set of rules#
+postulado:0#basic assumption, principle|proposal|nominee#
+desconectado:0#disconnected, offline|*out of touch#
+facha:0#appearance, looks, style#face, shabby clothes, candle, ax
+facha:1#fascist|right-wing (insulting)#
+facha:2#fascist|right-winger (insulting)#
+camello:0#camel|drug dealer#job
+pillo:0#clever, crafty|cheeky, mischievous|mean, nasty#idle
+relámpago:0#lightning, flash of lightning|flash, sparkle#lighting device
+formidable:0#fantastic, excellent|huge, tremendous|intimidating#
+zócalo:0#base, pedestal|baseboard#town square, frieze
+tirador:0#shooter, marksman, rifleman|door handle, drawer pull#suspenders, stone marking tool
+machete:0#machete#shortcut, buddy, cheat sheet, tobacco cutter, job
+perforación:0#drilling, piercing|hole, perforation#
+cesta:0#basket, hamper|*shopping cart (online)#horse carriage, pelota glove
+grúa:0#crane (machine)|tow truck#bird, siege engine
+anarquía:0#chaos, disorder|absence of government|anarchism#
+encomienda:0#assignment, task|parcel, package#colonial labor system, military order's territory or income
+aflojar:0#to loosen, to relax one's grip|to ease up, to let up|+to give in#to hand over unwillingly
+mosaico:0#mosaic (art)|relating to Moses#Jewish in general
+charco:0#puddle, pool|the Atlantic (in cruzar el charco)#mud, volcanic pool
+caracter:0#+personality, character|+nature, quality|character (letter or symbol)#mathematical character
+torrente:0#torrent, rushing stream|flood, outpouring|+bloodstream (torrente sanguíneo)#
+menospreciar:0#to look down on, to belittle|to underestimate, to undervalue#
+rozar:0#to brush against, to graze|to come close to, to border on|*to rub, to chafe#to clear land, to chop grass or wood, to graze on grass
+doncella:0#maiden, young unmarried woman|maid, female servant#rainbow wrasse
+sable:1#saber, curved sword#black in heraldry, sand, cutlassfish, oarfish
+impulsor:0#driving, motivating#impulsive
+pinchar:0#to prick, to poke, to puncture|*to click on|+to give a shot|+to flop, to fail#to have sex, to DJ, to tap a phone
+travieso:0#mischievous, naughty, playful#crosswise, lustful
+emanar:0#to give off, to radiate|to come from, to stem from#
+errar:0#to make a mistake, to be wrong|to miss a target|to wander, to roam#
+conocedor:0#knowledgeable, well-informed|+aware of#
+vestíbulo:0#lobby, entrance hall, foyer#ear or throat cavity
+adelgazar:0#to lose weight, to slim down|to make thinner#to purify
+ocurrencia:0#+sudden idea, flash of inspiration|witty remark|occurrence, event#
+teja:0#roof tile#noodle, Peruvian candy
+terrateniente:0#landowner, estate owner#landlord
+autoría:0#authorship|responsibility (for a crime)#
+conformación:0#structure, makeup, shape|+formation, creation#agreement, molecular arrangement
+temple:0#composure, courage, resolve|mood, temperament|tempering (metal or glass)#weather, temperature, hardness
+asar:0#to roast, to grill|*(se) to be roasting hot#to pester
+abertura:0#opening, gap, crack|act of opening#camera aperture, frankness
+sesgo:1#bias, slant|slope, angle|turn of events, twist#statistical error
+púrpura:0#purple#heraldic purple
+púrpura:1#purple (color)#heraldic purple, blood
+reglamentario:0#required by the rules, regulation|regular (playing time)#
+marisco:0#shellfish, seafood#edible seaweed
+derrumbe:0#collapse, cave-in|landslide#demolition
+imperativo:1#necessity, obligation|command form of a verb#
+desbordar:0#+to overflow, to spill over|to exceed, to go beyond|*to overwhelm|+to outplay, to get past#to overfill a container
+ráfaga:0#gust of wind|burst of gunfire|*rapid series, burst#small cloud
+filtrado:0#filtering, filtration#filtered liquid
+indulto:0#pardon, clemency#special privilege, sparing a bull
+balneario:1#spa, hot springs resort|beach resort#
+afectivo:0#emotional, related to feelings#
+impugnar:0#to challenge, to contest, to dispute#
+sumario:1#summary, overview|table of contents|+criminal investigation, case file#pull quote
+vecinal:0#neighborhood, local|neighborly#
+claustro:0#cloister, covered walkway|+faculty, teaching staff|monastic life#convent community, stuffy enclosure
+lucrativo:0#profitable, lucrative#beneficial
+excedente:0#extra, left over|excessive#
+excedente:1#surplus, excess#
+asa:0#handle (of a cup or bag)#ear, plant sap, pretext

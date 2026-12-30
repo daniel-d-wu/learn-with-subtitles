@@ -21,7 +21,7 @@
   const plain = b => b.startsWith('sich ') ? b.slice(5) : /[aeií]rse$/.test(b) ? b.slice(0, -2) : b;
   // Particles that always split off. über, um, unter, durch, wieder … can stay (übersetzen, wiederholen): only what was heard counts there.
   const SPLIT = 'zurück zusammen weiter fest statt teil fern nach her hin los mit vor weg auf aus bei ab an ein zu'.split(' ');
-  // The long ones first (since v0.78.0): herausgehen is "gehen … heraus", not "ausgehen … her".
+  // The long ones first (since v0.79.0): herausgehen is "gehen … heraus", not "ausgehen … her".
   const LONG = 'heran heraus herein herauf herunter herüber herum herbei hervor hinaus hinein hinauf hinunter hinüber hinzu hinweg hindurch vorbei voraus voran vorüber vorweg vorher einher zuvor'.split(' ');
   // Spoken: raus- is heraus-, runter- is herunter-. The full form of a word or particle for the verb v, else the word as it is.
   const CLIPPED = /^(ran|raus|rein|rauf|runter|rüber|rum)/;

@@ -39,7 +39,7 @@ for (const lang of ['de', 'es']) {
       const change = base.match(/(essen|lesen|sehen|geben|nehmen|treten|sprechen|brechen|helfen|werfen|sterben|treffen|vergessen|laufen|fahren|fallen|halten|lassen|schlafen|tragen|fangen|schlagen|waschen|laden|raten|wachsen|stoßen|gelten|wissen|stechen|werben|bergen|befehlen|empfehlen|geschehen|graben|blasen|schwellen|fechten|flechten|schmelzen|saufen|stehlen|verderben|quellen|dreschen|schelten|schrecken|backen|melken)$/);
       if (change) {
         const special = { essen:'isst', lesen:'liest', sehen:'sieht', geben:'gibt', nehmen:'nimmt', treten:'tritt', sprechen:'spricht', brechen:'bricht', helfen:'hilft', werfen:'wirft', sterben:'stirbt', treffen:'trifft', vergessen:'vergisst', laufen:'läuft', fahren:'fährt', fallen:'fällt', halten:'hält', lassen:'lässt', schlafen:'schläft', tragen:'trägt', fangen:'fängt', schlagen:'schlägt', waschen:'wäscht', laden:'lädt', raten:'rät', wachsen:'wächst', stoßen:'stößt', gelten:'gilt', wissen:'weiß',
-          // since v0.78.0
+          // since v0.79.0
           stechen:'sticht', werben:'wirbt', bergen:'birgt', befehlen:'befiehlt', empfehlen:'empfiehlt', geschehen:'geschieht', graben:'gräbt', blasen:'bläst', schwellen:'schwillt', fechten:'ficht', flechten:'flicht', schmelzen:'schmilzt', saufen:'säuft', stehlen:'stiehlt', verderben:'verdirbt', quellen:'quillt', dreschen:'drischt', schelten:'schilt', schrecken:'schrickt', backen:'bäckt', melken:'milkt' };
         const w = base.slice(0, change.index) + special[change[0]];
         if (exists(w)) {

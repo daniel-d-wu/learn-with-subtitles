@@ -11,16 +11,20 @@ const CHANGE = new RegExp('(' + Object.keys(SPECIAL).sort((a, b) => b.length - a
 const SAME = /(?:(?<!^ra|dornrös|schneewitt)chen|abkommen|einkommen|becken|balken|barren|besen|bissen|bolzen|brunnen|daumen|degen|beben|felsen|flecken|streifen|fohlen|galgen|gaumen|wagen|verfahren|vorhaben|treffen|gulden|gutachten|guthaben|happen|haufen|hoden|hufeisen|karpfen|kissen|klumpen|knoten|kolben|küken|lappen|lumpen|anliegen|darlehen|anwesen|^wesen|lebewesen|rahmen|reifen|riemen|samen|schatten|schinken|schlitten|spaten|sticker|stollen|tresen|tropfen|unternehmen|unterfangen|volksbegehren|pfosten|wappen|(?:^|suppen|unter)teller|ellbogen|nacken|kragen|^tower|vergnügen|^knie|finale)$/;
 // Decided by hand: the most common spelling is another word there (die Bande, das Alter – die Alten).
 const PLURAL = { band: 'bänder', floß: 'flöße', bund: 'bünde', alter: 'alter' };
-const PAST = { schwören: 'schwor' };                                        // der Schwur is a noun
+const PAST = { schwören: 'schwor', knien: 'kniete', betreiben: 'betrieb' };                                        // der Schwur is a noun
 const SEPARABLE = 'heran heraus herein herauf herunter herüber herum herbei hervor hinaus hinein hinauf hinunter hinüber hinzu hinweg hindurch vorbei voraus voran vorüber vorweg vorher einher zuvor zurück zusammen weiter fest statt teil fern nach her hin los mit vor weg auf aus bei ab an ein zu da dar frei nieder wieder'.split(' ');
 const STAYS = /^(be|emp|ent|er|ge|miss|ver|zer)/, EITHER = /^(hinter|über|unter|wieder|wider|durch|voll|um)/;
 
 for (const lang of ['de', 'es']) {
-  const de = lang === 'de', byBase = new Map(), same = new Set(), plurals = new Map(), genders = new Map();
+  const de = lang === 'de', byBase = new Map(), same = new Set(), plurals = new Map(), genders = new Map(), first = new Map(), other = new Map();
   const folder = 'extension/dict/' + lang;
   for (const { name } of Deno.readDirSync(folder)) {
     if (!/^\d+\.json$/.test(name)) continue;
     for (const [word, entries] of Object.entries(JSON.parse(Deno.readTextFileSync(folder + '/' + name)))) {
+      // The gender of the first noun that has a meaning (der Mensch, der Teil), and words that are a verb only in second place (modern, militar).
+      const real = entries.filter(x => !x[4]), named = real.filter(x => x[1] === 'noun' && x[2] && /^[mfn]$/.test(x[6]));
+      if (new Set(real.filter(x => x[1] === 'noun').map(x => x[6])).size > 1 && named.length) first.set(word, named[0][6]);
+      if (real.some(x => x[1] === 'verb') && (de ? real.some(x => x[1] === 'adjective') : real[0][1] !== 'verb')) other.set(word, 1);
       for (const [spelling, pos, , , base, tag, person, subtype] of entries) {
         if (de && pos === 'noun' && base && subtype === 'c' && tag === 'plural' && word === base.toLowerCase() + 'n') same.add(base.toLowerCase());
         if (de && pos === 'noun' && base && tag === 'plural') { const b = base.toLowerCase(); (plurals.get(b) || plurals.set(b, new Set()).get(b)).add(word); }
@@ -34,7 +38,7 @@ for (const lang of ['de', 'es']) {
   }
   const has = (v, w) => (byBase.get(v) || []).some(x => x.word === w);
   const stemOf = v => v.replace(/(?<=e[lr])n$|en$|n$/, '');
-  const weakT = v => { const s = stemOf(v); return /[td]$/.test(s) || /[^aeiouäöüylrhmn][mn]$/.test(s) ? s + 'et' : s + 't'; };       // arbeitet, öffnet, atmet; lernt, wohnt
+  const weakT = v => { const s = stemOf(v); return /[td]$/.test(s) || /(?:[^aeiouäöüylrhmn]|ch)[mn]$/.test(s) ? s + 'et' : s + 't'; };       // arbeitet, öffnet, atmet; lernt, wohnt
   // The participles, the most common first.
   const memo = new Map();
   function participles(v) {
@@ -89,8 +93,9 @@ for (const lang of ['de', 'es']) {
         if (i === 3 || String(person).split(/[ ,|]/).includes('3s')) first[i].push(w);
       }
       const v = base.replace(/se$/, ''), stem = v.slice(0, -2), ar = v.endsWith('ar'), put = (i, w) => { groups[i].add(w); first[i].push(w); };
-      const odd = /(^|[^m])(estar|dar|andar)$/.test(v), strip = i => [...groups[i]].filter(w => w.length > 3 && /[aeiéá][ns]$/.test(w) && !/(mos|[aeé]is)$/.test(w)).map(w => w.slice(0, -1))[0];
+      const odd = /^(estar|dar|andar|desandar)$/.test(v), strip = i => [...groups[i]].filter(w => w.length > 3 && /[aeiéá][ns]$/.test(w) && !/(mos|[aeé]is)$/.test(w)).map(w => w.slice(0, -1))[0];
       if (!first[0].length) { const he = strip(0) || ar && !odd && [...groups[0]].filter(w => w.endsWith('o')).map(w => w.slice(0, -1) + 'a')[0]; if (he) put(0, he); }       // pagan, pagas, pago: paga
+      if (!first[0].length && ar && /[aiu][^aeiou]+$/.test(stem) && !/^(des|en)?jug$/.test(stem)) put(0, stem + 'a');       // automatiza; with e or o it may change (cuela)
       if (!first[1].length && ar && !odd) put(1, stem + 'ó');
       if (!first[1].length && !ar && groups[1].has(stem + 'ieron')) put(1, stem + 'ió');
       const ERIR = /(hacer|poner|tener|traer|querer|poder|saber|caber|[eaon]?[eao]er|(^|pre|entre)ver|ser|ñer|ller|uir|decir|ducir|venir|ñir|llir|[eo][^aeiou]{1,3}ir|^ir|^asir)$/;
@@ -123,6 +128,8 @@ for (const lang of ['de', 'es']) {
     else if (!own.some(w => freq(w) >= freq(b) / 100) && (same.has(b) || dative && all.has(dative))) pl[b] = b;       // Animes, Bauern; but die Lehrer
     else if (own.length > 1 || own.length && same.has(b)) pl[b] = own.sort((x, y) => freq(y) - freq(x))[0];
   }
-  const data = { source: 'Wiktionary contributors via Wiktextract, grouped by Lomb. See extension/dict/LICENSE.md', license: 'CC BY-SA 4.0', verbs, same: [...same].sort(), ...(de ? { pl } : {}) };
+  // vergisst is said, so vergessen is a verb first of all; modert isn't.
+  const said = v => { const p = SEPARABLE.some(x => v.startsWith(x) && verbs[v.slice(x.length)]); return p || Math.max(...verbs[v].slice(0, 2).map(x => freq(x.split(' ')[0]))) > freq(v) / 60; };
+  const data = { source: 'Wiktionary contributors via Wiktextract, grouped by Lomb. See extension/dict/LICENSE.md', license: 'CC BY-SA 4.0', verbs, same: [...same].sort(), ...(de ? { pl } : {}), first: Object.fromEntries([...first].sort()), other: [...other.keys()].filter(w => verbs[w] && !(de && said(w))).sort() };
   Deno.writeTextFileSync('dashboard/data/bar_' + lang + '.json', JSON.stringify(data) + '\n');
 }

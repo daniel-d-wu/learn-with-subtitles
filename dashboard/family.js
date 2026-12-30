@@ -60,7 +60,7 @@
         const matches = [...text.matchAll(g.LombHeard.WORD_RE)];
         for (const x of out) if (!x.other) {
           const prefix = text.slice(0, matches[x.at[0]].index);
-          x.observe = () => bar.hit(x.text, lower, x.at, true, prefix);
+          x.observe = () => bar.hit(x.text, lower, x.at, true, prefix, text);
         }
       }
       read.set(key, out);
@@ -123,7 +123,7 @@
   }
   const bare = s => lc(s).normalize('NFD').replace(/\p{M}/gu, '');
   // Longer than the word (Küche, Küchen), or with another ending of the same length (Datum, Daten).
-  const plurals = (base, keys) => keys.filter(k => bare(k).startsWith(bare(base)) || k.length <= base.length + 1 && bare(k).startsWith(bare(base).slice(0, Math.max(2, base.length - 2))));
+  const plurals = (base, keys) => keys.filter(k => base.endsWith('z') && bare(k) === bare(base).slice(0, -1) + 'ces' || bare(k).startsWith(bare(base)) || k.length <= base.length + 1 && bare(k).startsWith(bare(base).slice(0, Math.max(2, base.length - 2))));
   // umziehen and sich umziehen; from "ziehen" also umziehen, anziehen …, heard as "ziehe … um".
   function related(base, others) {
     const b = lc(base), v = plain(b);

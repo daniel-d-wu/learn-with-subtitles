@@ -526,7 +526,7 @@
     asked.add(lang);
     const get = (url, done) => fetch(url).then(r => r.ok ? r.json() : null).then(j => { if (j) { done(j); if (D && V.lang === lang) { showLevels(); render(); } } else listsFailed.add(lang); })
       .catch(() => listsFailed.add(lang));              // opened as a local file: no levels, and All words without articles
-    get('data/bar_' + lang + '.json?v=dev', j => { barData[lang] = { verbs: j.verbs, same: new Set(j.same) }; });
+    get('data/bar_' + lang + '.json?v=dev', j => { barData[lang] = { verbs: j.verbs, same: new Set(j.same), pl: j.pl, first: j.first, other: new Set(j.other) }; });
     if (lang === 'es') {
       get('data/genders_es.json?v=dev', j => { genders.es = j.words; });
       get('data/preps_es.json?v=dev', j => { preps.es = j.words; });
@@ -970,9 +970,13 @@
       }
       if (V.tab === 'saved') {
         const gender = genders[V.lang]?.[base]?.replace?.('?', '') || (base === first && r.gender) || '';
-        const noun = own.noun === true || V.lang === 'es' && /^[mf]p?$/.test(gender);
+        // Spanish has no capitals: a noun if it was saved as one, or if the word can be nothing else ("?" = it can: comer, bonito).
+        const asNoun = base === first && !r.verb && (r.group || [r]).some(s => (savedNoun(s) || {}).gender), code = genders[V.lang]?.[base];
+        const noun = own.noun === true || V.lang === 'es' && (asNoun || typeof code === 'string' && /^[mf]+p?$/.test(code));
+        // "modern", "militar": also a verb in the dictionary. Only if it was saved or heard as one.
+        const really = !barData[V.lang]?.other.has(base) || !!r.verb || forms.some(w => !w.lower.startsWith(base) && (verbMap.get(w.key) || []).includes(base));
         const split = r.verb && V.lang === 'de' && r.words?.length > 1 && r.verb === LombFamily.plain(base) && r.verb.startsWith(r.words.at(-1)) ? ' … ' + r.words.at(-1) : '';
-        if (noun || isVerb || verb) bar = LombBar.create(V.lang, base, noun ? gender || '?' : '', noun ? pluralForms(base) : [], barData[V.lang], split);
+        if (noun || (isVerb || verb) && really) bar = LombBar.create(V.lang, base, noun ? gender.replace('p', '') || '?' : '', noun ? pluralForms(base, true) : [], barData[V.lang], split, genders[V.lang]);
       }
       return LombFamily.collect({ bar, lang: V.lang, base, noun: own.noun, refs, baseOf: (w, n) => kind(w) ? baseIn(V.lang, w, n) : null, marksOf: l => linePairs.get(lineKey(V.lang, l)) || (lineMarks.get(lineKey(V.lang, l)) || {}).p });
     };
@@ -989,7 +993,7 @@
       const i = s.line?.hits?.[0] ?? words.indexOf(s.text.toLowerCase());
       if (i >= 0) {
         const offset = [...s.line.text.matchAll(LombHeard.WORD_RE)][i]?.index;
-        s.text = bar.hit(s.text, words, [i], false, s.line.text.slice(0, offset));
+        s.text = bar.hit(s.text, words, [i], false, s.line.text.slice(0, offset), s.line.text);
         s.line.hits = [i];
       }
     }
@@ -1014,15 +1018,15 @@
     return out;
   }
   const pluralOf = new Map();                                                              // language -> base -> its plural forms, from the list of genders
-  function pluralForms(base) {
+  function pluralForms(base, all) {                                                        // all: also the ones not heard yet
     if (!genders[V.lang]) return [];
     if (!pluralOf.has(V.lang)) {
-      const all = new Map();
-      for (const [k, v] of Object.entries(genders[V.lang])) { const m = String(v).match(/\+([^?]+)/); if (m) { const b = m[1].toLowerCase(); (all.get(b) || all.set(b, []).get(b)).push(k); } }
-      pluralOf.set(V.lang, all);
+      const list = new Map();
+      for (const [k, v] of Object.entries(genders[V.lang])) { const m = String(v).match(/\+([^?]+)/); if (m) { const b = m[1].toLowerCase(); (list.get(b) || list.set(b, []).get(b)).push(k); } }
+      pluralOf.set(V.lang, list);
     }
     const own = LombFamily.plurals(base, pluralOf.get(V.lang).get(base) || []);
-    return own.length < 2 ? own : own.filter(k => D.byKey.has(V.lang + '|' + k));           // more than one ("Banken", "Bänke"): the ones the user heard
+    return own.length < 2 || all ? own : own.filter(k => D.byKey.has(V.lang + '|' + k));           // more than one ("Banken", "Bänke"): the ones the user heard
   }
   function grammarOf(f) {
     if (V.lang === 'de' && VERB_END.has(f.base) && f.noun !== true) return [t('open.verbEnd')];

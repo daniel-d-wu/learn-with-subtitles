@@ -4,6 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Learn with Subtitles — My Words</title>
+<script>
+// Light or dark (since v0.69.0): like the computer, or as chosen on Settings. Before the styles, so that a dark page never starts white.
+// Kept in this browser only: not a saved word, so not in the export and not on other computers. The styles follow data-dark on <html>.
+(() => {
+  const KEY = 'lomb-appearance', computer = matchMedia('(prefers-color-scheme: dark)'), told = [];
+  const known = v => v === 'light' || v === 'dark' ? v : 'auto';
+  const read = () => { try { return known(localStorage.getItem(KEY)); } catch (e) { return 'auto'; } };
+  let now = read();
+  const show = () => { document.documentElement.toggleAttribute('data-dark', now === 'dark' || now === 'auto' && computer.matches); for (const f of told) f(); };
+  computer.addEventListener('change', show);
+  addEventListener('storage', e => { if (e.key === KEY || e.key === null) { now = read(); show(); } });     // chosen in another tab
+  window.LombAppearance = {
+    get: () => now, isDark: () => document.documentElement.hasAttribute('data-dark'), onChange: f => { told.push(f); },
+    set: v => { now = known(v); try { if (now === 'auto') localStorage.removeItem(KEY); else localStorage.setItem(KEY, now); } catch (e) {} show(); }
+  };
+  show();
+})();
+</script>
 <link rel="stylesheet" href="styles.css?v=dev">
 <link rel="stylesheet" href="levels.css?v=dev" onerror="this.onerror = null; this.href = '../extension/core/levels.css'">
 </head>
@@ -63,6 +81,8 @@
     <section id="marks" hidden aria-labelledby="marksTitle"><h2 id="marksTitle" tabindex="-1" data-i18n="about.title"></h2><p id="marksSub" data-i18n="about.sub"></p><div id="marksList"></div></section>
   </div>
   <div id="pageSettings" hidden>
+    <div class="set"><div><b id="lookTitle" data-i18n="d.setLook"></b><p id="lookNote" data-i18n="d.setLookYt"></p></div>
+      <div class="seg" id="look" role="group" aria-labelledby="lookTitle" aria-describedby="lookNote"><button type="button" data-look-is="auto" data-i18n="d.lookAuto"></button><button type="button" data-look-is="light" data-i18n="d.lookLight"></button><button type="button" data-look-is="dark" data-i18n="d.lookDark"></button></div></div>
     <section class="levels" id="levelRow" aria-labelledby="levelTitle" hidden><h2 id="levelTitle"></h2><div id="myLevel" role="radiogroup" aria-labelledby="levelTitle"></div></section>
     <div class="set"><div><label for="native" data-i18n="d.interface"></label><p data-i18n="d.setLang"></p></div><select id="native"></select></div>
     <!-- hoverRow, flagsRow, exportRow, clearRow: shown once the extension says that it can (message "prefs"). The clicks on the two buttons are heard by dashboard_bridge.js. -->
@@ -534,7 +554,9 @@
     if (!hasLevels()) for (const s of Object.values(V.sorts)) if (s.k === 'level') { s.k = null; s.dir = 0; }
   }
 
-  const darkMode = matchMedia('(prefers-color-scheme: dark)');
+  const showLook = () => { for (const b of $('look').children) b.setAttribute('aria-pressed', b.dataset.lookIs === LombAppearance.get()); };
+  $('look').addEventListener('click', e => { const b = e.target.closest('[data-look-is]'); if (b) LombAppearance.set(b.dataset.lookIs); });
+  LombAppearance.onChange(showLook); showLook();
   // The exam tag of the word whose card opens comes from the extension, one word at a time (only on Dan's computer: core/exam.js).
   let hasExam = false; const examTags = new Map(), examWaits = new Map();
   const examOf = lv => {
@@ -543,7 +565,7 @@
     if (!examWaits.has(lv.look)) { examWaits.set(lv.look, []); tell({ __lomb: 'exam', lang: lv.lang, word: lv.look }); }
     return new Promise(done => examWaits.get(lv.look).push(done));
   };
-  LombLevels.hoverCards(document, () => darkMode.matches, examOf);
+  LombLevels.hoverCards(document, LombAppearance.isDark, examOf);
   // The Exam word column of All words (since v0.32.0) and Saved words, and the tag on Suggested words (since v0.34.3): asks for the tags of all words at once, only for new ones.
   // They show only when the extension says it has the data.
   const examLangs = new Set(); let examFor = null;

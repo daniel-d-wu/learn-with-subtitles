@@ -46,8 +46,9 @@ export default async function openAgain({ tab, check, until, setSettings, pop, f
     return d;
   };
   const close = (d) => c.send("Target.closeTarget", { targetId: d.targetId });
+  // The save has no article. Its own row stays alongside the two article groups heard later.
   const W = {
-    de: { noun: "Tisch", nouns: "Tisch,Tische", row: "rufen", verbs: "rufst" },
+    de: { noun: "Tisch", nouns: "Tisch,der Tisch,die Tische", row: "rufen", verbs: "rufst" },
     es: { noun: "mesa", nouns: "mesa,mesas", row: "acordarse", verbs: "acuerdo,me acuerdo,te acuerdas" },
   };
   for (const lang of ["de", "es"]) {

@@ -52,4 +52,17 @@ check(lines.filter(c => /\s(la|los|mi|de|me|muy|que|cuando|y|sus?)$/.test(c.t)).
 check(lines.slice(1).filter(c => /^(y|porque|que|cuando|aunque|pero|si)\s/.test(c.t)).length >= lines.length - 2, true);
 check(lines.some(c => /tengo$/.test(c.t)), false);          // "tengo que" stays together
 check(toSentences(cues(spanish), 'es-419').map(c => c.t), lines.map(c => c.t));
+// A pause ends the sentence, also after a word that often goes on ("no", "todo") and before "entonces", "si" or "que".
+const more = ['todas las noches', 'con la ventana abierta', 'y la radio puesta', 'hasta las tres'];
+const withPause = (a, b, lang) => toSentences([{ s: 0, e: 2, t: a }, ...[b, ...more].map((t, i) => ({ s: 3.6 + i * 2, e: 5.6 + i * 2, t }))], lang)[0].t;
+for (const a of ['creo que no', 'pues eso es todo', 'mi abuela ya está', 'dice que ya voy']) check(withPause(a, 'mi vecino canta fatal', 'es'), a + '.');
+for (const b of ['entonces lavamos todo fuera', 'luego llovió mucho', 'además hacía frío', 'si quieres te ayudo', 'como siempre llegó tarde', 'que descanses mucho']) check(withPause('se rompió la lavadora', b, 'es'), 'se rompió la lavadora.');
+check(withPause('compramos pan para los', 'vecinos de arriba', 'es').startsWith('compramos pan para los vecinos'), true);
+check(withPause('der Drucker geht wieder', 'E-Mails lese ich später', 'de'), 'der Drucker geht wieder.');
+check(withPause('the printer works again', "y'all can come back in", 'en'), 'the printer works again.');
+// "que" stays with every form of "tener".
+for (const w of ['tendría', 'tengamos', 'tuviera', 'tenido', 'habría', 'tienes']) {
+  const t = toSentences(cues(['ella me contó con calma toda la', `historia y al final ${w} que`, 'arreglar pronto la puerta del', 'garaje de su prima la mayor', 'delante de la casa vieja']), 'es').map(c => c.t);
+  check(t.filter(x => x.startsWith('que') || x.endsWith(' ' + w)), []);
+}
 console.log('Caption grouping passed');

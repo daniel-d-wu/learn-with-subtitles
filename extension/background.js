@@ -48,8 +48,16 @@ async function answer(lang, word, line, ctx = {}) {
   if (!chain) return answerWord(lang, word, line, ctx);
   if (chain.word === null) return Object.assign(await answerWord(lang, word, line, ctx), { chain });
   const out = await answerWord(lang, chain.word, line, Object.assign({}, ctx, { at: chain.main, expr: '' }));
-  const use = out.found && out.uses.filter(u => u.pos === 'verb' && (u.pair || lower(u.base || u.word) === chain.base)).sort((a, b) => !!b.pair - !!a.pair)[0];
-  if (!use) return answerWord(lang, word, line, ctx);
+  let use = out.found && out.uses.filter(u => u.pos === 'verb' && (u.pair || lower(u.base || u.word) === chain.base)).sort((a, b) => !!b.pair - !!a.pair)[0];
+  if (!use) {                                                // "gekocht": its own entry hides kochen
+    const to = await nativeLang(), own = await helpers.ofBase(lang, chain.word, chain.base);
+    if (!own) return answerWord(lang, word, line, ctx);
+    const res = await meanings.addTo({ available: true, found: true, word: chain.word, uses: await dict.withList(lang, [own]), via: 'word' }, lang, to);
+    use = res.uses[0];
+    out.level = levelOf(await levelsFor(lang), chain.word, res);
+    Object.assign(out, { found: true });
+  }
+  if (chain.passive && use.list) use.list = helpers.withObject(lang, use);
   return Object.assign(out, { uses: [use], chain, here: null, needs: null });
 }
 const lower = s => String(s).toLowerCase();
@@ -60,7 +68,7 @@ async function chainAt(lang, line, ctx) {
   if (!c) return null;
   const words = LombHeard.words(line), to = await nativeLang();
   const verb = c.base ? await helpers.verbIn(lang, words, line, c, ctx.continues, to, u => soon(meanings.ofUse(lang, to, u))) : null;
-  return Object.assign(LombChains.tell(lang, to, c, words, verb && verb.v), { at: c.at, main: c.main, base: c.base && lower(c.base), word: c.main === c.i ? null : words[c.main] });
+  return Object.assign(LombChains.tell(lang, to, c, words, verb && verb.v), { at: c.at, wish: c.also >= 0, passive: c.kind !== 'c', main: c.main, base: c.base && lower(c.base), word: c.main === c.i ? null : words[c.main] });
 }
 // Waits for a translation no longer than the meanings do.
 const soon = p => Promise.race([p, new Promise(done => setTimeout(() => done(null), 700))]);

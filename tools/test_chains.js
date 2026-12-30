@@ -17,6 +17,19 @@ async function see(lang, line, to = 'en') {
   return out.join(' + ');
 }
 globalThis.see = see; globalThis.check = check;
+// Since the PM read 100 real places (2026-12-30): a wish, a birth, and the meaning that takes an object.
+for (const [line, want] of [
+  ['Ich hätte gern einen Tee.', 'c: hätte gern = would like | hatte = had'], ['So ein Boot hätte Tom gerne.', 'c: hätte … gerne = would like | hatte = had'], ['Wir hätten gerne zwei Karten.', 'c: hätten gerne = would like | hatten = had'],
+  ['Ich hätte dir gern geholfen.', 'c: hätte … geholfen = would have … | hatte … geholfen = had …'],
+  ['Hier wurde meine Oma geboren.', 'w: wurde … geboren = was born'], ['Dort wurden sie geboren.', 'w: wurden … geboren = were born'], ['Er wurde nicht hier geboren.', 'w: wurde … geboren = was not born'],
+  ['Die Heizung muss gewartet werden.', 'w: muss gewartet werden = must be … | muss … warten = must maintain'], ['Ich könnte hier warten.', 'c: könnte … warten = could … | konnte … warten = was able to …'],
+  ['Die Suppe wird gekocht.', 'w: wird gekocht = is … | wird … kochen = will cook'], ['Das Feld wird bebaut.', 'w: wird bebaut = is … | wird … bebauen = will build on'],
+  ['Das Paket wird angenommen.', 'w: wird angenommen = is … | wird … annehmen = will accept'], ['Ich werde oft daran erinnert.', 'w: werde … erinnert = am … | werde … erinnern = will remind'],
+  ['Das wird nicht benutzt.', 'w: wird … benutzt = is not …']]) check(line, await see('de', line), want);
+for (const [lang, w, want] of [['de', 'warten', 'to maintain, to service'], ['de', 'annehmen', 'to accept, to receive'], ['de', 'erinnern', 'to remind'], ['de', 'kochen', 'to cook'], ['de', 'abstimmen', 'to vote'], ['de', 'achten', 'to pay attention'], ['es', 'rezar', 'to pray'], ['es', 'volar', 'to blow up']]) {
+  const u = (await dict.withList(lang, (await dict.lookup(lang, w, '')).uses)).find(x => x.pos === 'verb');
+  check('passive: ' + w, String(helpers.withObject(lang, u)[0]).startsWith(want) ? want : helpers.withObject(lang, u)[0], want);
+}
 const all = async (lang, list, to) => { for (const [line, want] of list) check(line, await see(lang, line, to), want); };
 await all('de', [
   // Alone.
@@ -28,12 +41,12 @@ await all('de', [
   ['Wir müssten früher gehen.', 'c: müssten … gehen = would have to …; should … | mussten … gehen = had to …'], ['Du hättest mir helfen können.', 'c: hättest … helfen können = could have …'], ['Ihr hättet früher kommen sollen.', 'c: hättet … kommen sollen = should have …'],
   ['Wenn du mir helfen könntest, wäre das toll.', 'c: helfen könntest = could … | konntest … helfen = were able to … + c: wäre = would be | war = was'],
   // Passive.
-  ['Das Rad wird gerade repariert.', 'w: wird … repariert = is being … | wird … reparieren = will repair'], ['Die Räder werden repariert.', 'w: werden repariert = are being … | werden … reparieren = will repair'], ['Das Rad wurde gestern repariert.', 'w: wurde … repariert = was …'],
-  ['Das Rad ist repariert worden.', 'w: ist repariert worden = has been …'], ['Die Räder waren schon verkauft worden.', 'w: waren … verkauft worden = had been …'], ['Ich werde abgeholt.', 'w: werde abgeholt = am being … | werde … abholen = will pick up'],
-  ['Er sagt, dass es repariert wird.', 'w: repariert wird = is being … | wird … reparieren = will repair'], ['Ich warte, weil die Räder repariert werden.', 'w: repariert werden = are being … | werden … reparieren = will repair'],
+  ['Das Rad wird gerade repariert.', 'w: wird … repariert = is … | wird … reparieren = will repair'], ['Die Räder werden repariert.', 'w: werden repariert = are … | werden … reparieren = will repair'], ['Das Rad wurde gestern repariert.', 'w: wurde … repariert = was …'],
+  ['Das Rad ist repariert worden.', 'w: ist repariert worden = has been …'], ['Die Räder waren schon verkauft worden.', 'w: waren … verkauft worden = had been …'], ['Ich werde abgeholt.', 'w: werde abgeholt = am … | werde … abholen = will pick up'],
+  ['Er sagt, dass es repariert wird.', 'w: repariert wird = is … | wird … reparieren = will repair'], ['Ich warte, weil die Räder repariert werden.', 'w: repariert werden = are … | werden … reparieren = will repair'],
   // With a modal.
   ['Es muss bis morgen repariert werden.', 'w: muss … repariert werden = must be … | muss … reparieren = must repair'], ['Kann das repariert werden?', 'w: kann … repariert werden = can be … | kann … reparieren = can repair'], ['Die Räder mussten repariert werden.', 'w: mussten repariert werden = had to be … | mussten … reparieren = had to repair'],
-  ['Es ist klar, dass es repariert werden muss.', 'w: repariert werden muss = must be … | muss … reparieren = must repair'], ['Das soll verkauft werden.', 'w: soll verkauft werden = is supposed to be … | soll … verkaufen = is supposed to sell'], ['Der Tisch wird morgen repariert werden.', 'w: wird … repariert werden = will be … | wird … repariert = is being …'],
+  ['Es ist klar, dass es repariert werden muss.', 'w: repariert werden muss = must be … | muss … reparieren = must repair'], ['Das soll verkauft werden.', 'w: soll verkauft werden = is supposed to be … | soll … verkaufen = is supposed to sell'], ['Der Tisch wird morgen repariert werden.', 'w: wird … repariert werden = will be … | wird … repariert = is …'],
   // Both.
   ['Das könnte repariert werden.', 'b: könnte repariert werden = could be … | konnte … repariert werden = was able to be …'], ['Das müsste repariert werden.', 'b: müsste repariert werden = ought to be …; would have to be … | musste … repariert werden = had to be …'], ['Das sollte repariert werden.', 'b: sollte repariert werden = should be … | sollte … reparieren = should repair'],
   ['Das würde repariert werden.', 'b: würde repariert werden = would be … | wurde … repariert = was …'], ['Das Rad wäre repariert worden.', 'b: wäre repariert worden = would have been … | war … repariert worden = had been …'],
@@ -43,7 +56,7 @@ await all('de', [
   // Far apart, over two lines; two chains; split and reflexive verbs.
   ['Das alte Rad muss heute Abend noch vor dem Essen\nin der Werkstatt meines Bruders repariert werden.', 'w: muss … repariert werden = must be … | muss … reparieren = must repair'],
   ['Das muss gemacht werden, aber das könnte verkauft werden.', 'w: muss gemacht werden = must be … | muss … machen = must do + b: könnte verkauft werden = could be … | konnte … verkauft werden = was able to be …'],
-  ['Die Kinder müssen abgeholt werden.', 'w: müssen abgeholt werden = must be … | müssen … abholen = must pick up'], ['Er wird morgen angerufen.', 'w: wird … angerufen = is being … | wird … anrufen = will call'], ['Ich könnte mich umziehen.', 'c: könnte … umziehen = could … | konnte … umziehen = was able to …'],
+  ['Die Kinder müssen abgeholt werden.', 'w: müssen abgeholt werden = must be … | müssen … abholen = must pick up'], ['Er wird morgen angerufen.', 'w: wird … angerufen = is … | wird … anrufen = will call'], ['Ich könnte mich umziehen.', 'c: könnte … umziehen = could … | konnte … umziehen = was able to …'],
   // Not marked.
   ['Ich würde bleiben.', ''], ['Das sollte gehen.', ''], ['Er wollte kommen.', ''], ['Er wird alt.', ''], ['Er wird Lehrer.', ''], ['Sie wird das reparieren.', ''], ['Das Rad ist repariert.', ''], ['Sie ist verheiratet.', ''], ['Er wird bekannt.', ''], ['Das kann bekannt werden.', ''], ['Er wurde verrückt.', ''], ['Die Würde des Menschen.', ''], ['Sie gingen nach Hause.', ''], ['Sie ließen uns rein.', ''], ['Er muss Arzt werden.', ''], ['Ich habe das Rad repariert.', ''], ['Er möchte Lehrer werden.', ''], ['Sie wird müde.', ''],
 ]);

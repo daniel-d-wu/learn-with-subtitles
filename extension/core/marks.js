@@ -281,7 +281,7 @@
         return Object.assign({ g: m.g.map(([i, x]) => [no(i), x]), v: m.v.map(at), p: pairs }, m.k ? { k: Object.fromEntries(Object.entries(m.k).map(([c, l]) => [c, at(l)])) } : {});
       }),
       patterns: without(async (no, ...args) => (await patterns(...args)).map(([kind, name, l]) => [kind, name, l.map(no)])),
-      chains: without(async (no, ...args) => (await chains(...args)).map(c => Object.assign({}, c, { at: c.at.map(no), i: no(c.i), main: no(c.main) }))),
+      chains: without(async (no, ...args) => (await chains(...args)).map(c => Object.assign({}, c, { at: c.at.map(no), i: no(c.i), main: no(c.main), ...(c.also >= 0 ? { also: no(c.also) } : {}) }))),
       preps: without(async (no, ...args) => (await preps(...args)).map(p => Object.assign({}, p, { at: p.at.map(no), i: no(p.i) }))),
     };
   }

@@ -137,6 +137,7 @@
     "zwar adverb": "admittedly; it is true"
   },
   "readings": {
+    "gekocht": [["gekocht", "verb", 0, 0, "kochen", "past participle"]],
     "dich": [["dich","pronoun","you; yourself",["you; yourself"],"du",0]],
     "dir": [["dir","pronoun","you; to you",["you; to you"],"du",0]],
     "euch": [["euch","pronoun","you; yourselves",["you; yourselves"],"ihr",0]],

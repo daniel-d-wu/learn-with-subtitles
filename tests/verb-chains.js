@@ -8,7 +8,7 @@ const LINES = {
 };
 const PASSIVE = { de: "muss repariert werden", es: "Tiene que ser reparado" }, BOTH = { de: "könnte verkauft werden", es: "Podría ser vendido" }, WOULD = { de: "hätte", es: "Sería" };
 const BOX = {
-  de: { at: [1, 4, 5], name: "muss … repariert werden", says: "must be …", verb: "reparieren: ", not: "Not muss … reparieren: must repair", save: "s:de:repariert", base: "reparieren", alone: [1, "hätte", "would have", "Not hatte: had"], deutsch: "", spanish: "tiene que ser …" },
+  de: { at: [1, 4, 5], name: "muss … repariert werden", says: "must be …", verb: "reparieren: ", not: "Not muss … reparieren: must repair", save: "s:de:repariert", base: "reparieren", alone: [1, "hätte", "hätte gern: would like", "Not hatte: had"], deutsch: "", spanish: "tiene que ser …" },
   es: { at: [0, 2, 3], name: "tiene que ser reparado", says: "has to be …", verb: "reparar: ", not: "Not tiene que reparar: has to fix", save: "s:es:reparado", base: "reparar", alone: [0, "Sería", "would be", "Not era: was"], deutsch: "muss … werden" },
 };
 export default (lang) => async function chains({ c, tab, check, until, setSettings, store, pop }) {
@@ -39,6 +39,11 @@ export default (lang) => async function chains({ c, tab, check, until, setSettin
   await set({}, { myLevel: { de: "2.1", es: "2.1" } });
   await rows("level 2, nothing chosen: neither", U, ["", "", "", ""]);
 
+  // The meaning in the box of a passive: the one that takes an object; and a participle whose own entry hides its verb.
+  for (const [line, word, base, want] of lang === "de" ? [["Die Heizung wird morgen gewartet.", "gewartet", "warten", "to maintain, to service"], ["Wir warten auf dich.", "warten", null, "to wait, to wait for"]] : [["La torre fue volada.", "volada", "volar", "to blow up"], ["El caballo fue sacrificado.", "sacrificado", "sacrificar", "to sacrifice"]]) {
+    const at = line.replace(".", "").split(" ").indexOf(word), r = await pop.ev(`chrome.runtime.sendMessage(${JSON.stringify({ type: "dict", lang, word, line, at })})`), u = r.uses && r.uses[0];
+    check(`${lang}: ${word} in "${line}": ${JSON.stringify(u && [u.base, u.list && u.list[0]])}`, !!u && String(u.list && u.list[0]).startsWith(want) && (!base || u.base === base));
+  }
   // The box, also while the patterns are not marked. Every piece leads to the same one.
   const tip = ".lomb-ov .lomb-tip", text = (sel) => `document.querySelector('${tip} ${sel}')?.textContent||''`;
   let moved = 10;
@@ -70,6 +75,7 @@ export default (lang) => async function chains({ c, tab, check, until, setSettin
   await has("alone: the word on top", `document.querySelector('${tip} .lomb-tip-word')?.firstChild.textContent||''`, b.alone[1]);
   await has("alone: what it says", text(".lomb-here"), b.alone[2]);
   await has("alone: the look-alike", text(".lomb-not"), b.alone[3]);
+  if (lang === "de") check("de: no “Part of gern haben” above it", !(await page.ev(`!!document.querySelector('${tip} [data-expr]')`)));
   await shot("alone");
   await set({}, { nativeLang: lang === "de" ? "es" : "de" });
   await point(0, b.at[0]);

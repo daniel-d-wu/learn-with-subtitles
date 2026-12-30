@@ -20,7 +20,9 @@
   const PREP = /^(in|im|ins|an|am|ans|auf|bei|beim|mit|nach|von|vom|vor|aus|für|um|über|unter|durch|gegen|ohne|bis|seit|hinter|neben|zwischen|während|wegen)$/;
 
   // ---------- the verb in the user's language ----------
-  const OWN = { __proto__: null, 'de machen': 'do', 'de tun': 'do', 'de sein': 'be', 'de haben': 'have', 'de benutzen': 'use', 'de nutzen': 'use', 'de prüfen': 'check', 'es hacer': 'do', 'es ser': 'be', 'es estar': 'be', 'es tener': 'have', 'es decir': 'say', 'es ir': 'go', 'es venir': 'come' };
+  const OWN = { __proto__: null, 'de machen': 'do', 'de tun': 'do', 'de sein': 'be', 'de haben': 'have', 'de benutzen': 'use', 'de nutzen': 'use', 'de prüfen': 'check', 'de bebauen': 'build on', 'es hacer': 'do', 'es ser': 'be', 'es estar': 'be', 'es tener': 'have', 'es decir': 'say', 'es ir': 'go', 'es venir': 'come' };
+  // The passive: verbs whose first meaning with an object is another one than the dictionary's order says, and verbs that keep theirs ("es wird abgestimmt").
+  const OBJECT = { __proto__: null, 'de annehmen': 'accept' }, STAYS = new Set(['de abstimmen', 'de achten', 'es rezar']);
   const OWN_IN = { __proto__: null, 'es stimmen': 'ser correcto', 'es sein': 'ser', 'es haben': 'tener', 'es machen': 'hacer', 'es tun': 'hacer' };       // the user's language, the verb
   const PARTICIPLE = Object.assign(Object.create(null), Object.fromEntries(('be been,beat beaten,become become,begin begun,bend bent,bet bet,bite bitten,blow blown,break broken,bring brought,build built,burst burst,buy bought,' +
     'catch caught,choose chosen,come come,cost cost,cut cut,deal dealt,dig dug,do done,draw drawn,drink drunk,drive driven,eat eaten,fall fallen,feed fed,feel felt,fight fought,find found,flee fled,fly flown,forbid forbidden,' +
@@ -203,19 +205,43 @@
       const text = say(to, hit.kind, v, hit.be);
       return text ? { text, unreal: !!hit.unreal, pair: [...new Set(hit.at)].sort((a, b) => a - b) } : null;
     }
+    // "gekocht" has an entry of its own in the dictionary (slang) that hides the verb: then the verb is looked up by its base word.
+    async function ofBase(lang, word, base) {
+      const r = await dict.lookup(lang, base, ''), u = r.found && r.uses.find(x => x.pos === 'verb' && (x.base || x.word) === base);
+      return u ? Object.assign({}, u, { word, base }) : null;
+    }
+    // The meanings of a verb for the passive: first the one that takes an object ("die Heizung wird gewartet": to maintain, not to wait).
+    // Never one with sich; and is the first sense of the dictionary without an object, the meaning that fits the first sense with one.
+    function withObject(lang, use) {
+      const list = use.list, base = lang + ' ' + (use.base || use.word);
+      if (!list || list.length < 2 || STAYS.has(base)) return list;
+      const labels = x => (/^\(([^()]*)\)/.exec(x) || [])[1] || '', self = x => /^\((sich|se)\)/.test(x), takes = x => /(^|[ ,])transitive/.test(labels(x));
+      const plain = x => x.replace(/\([^)]*\)/g, ' ').toLowerCase().match(/[a-z]{3,}/g) || [];
+      const senses = use.senses || [];
+      let n = OBJECT[base] ? list.findIndex(x => plain(x).includes(OBJECT[base])) : -1;
+      if (n < 0 && /intransitive|reflexive/.test(labels(senses[0] || '')) && !takes(senses[0]))
+        for (const x of senses.filter(x => takes(x) && !/rare|obsolete|archaic|dated|reflexive|slang/.test(labels(x)))) {
+          const words = new Set(plain(x).filter(w => !/^(the|for|with|something|someone|from|into)$/.test(w)));
+          if ((n = list.findIndex(y => !self(y) && plain(y).some(w => words.has(w)))) >= 0) break;
+        }
+      if (n < 0) n = list.findIndex(x => !self(x));
+      return n > 0 ? [list[n], ...list.filter((_, i) => i !== n)] : list;
+    }
     // The verb at hit.main as the box shows it in this line, with sich and its particle, and v: one meaning of it in the user's language, or null.
     async function verbIn(lang, words, line, hit, continues, to, local) {
         let v = null;
         const r = await dict.lookup(lang, words[hit.main], line, false, 5, hit.main, !!continues), all = r.found ? r.uses.filter(u => u.pos === 'verb') : [];
-        const use = all.find(u => u.pair) || all.find(u => (u.base || u.word) === hit.base) || null;
+        const use = all.find(u => u.pair) || all.find(u => (u.base || u.word) === hit.base) || await ofBase(lang, words[hit.main], hit.base);
         if (!use) return null;
+        const passive = hit.kind === 'w' || hit.kind === 'b', listed = (await dict.withList(lang, [use]))[0];
+        if (passive) use.list = listed.list = withObject(lang, listed);
         const first = s => String(s && s.list ? s.list[0] : s && s.gloss || s || '').replace(/\([^)]*\)/g, ' ').split(/[;,/]/)[0].replace(/\s+/g, ' ').trim();
-        if (to === 'en') v = !use.pair && OWN[lang + ' ' + hit.base] || first((await dict.withList(lang, [use]))[0]).replace(/^to /, '');
+        if (to === 'en') v = !use.pair && OWN[lang + ' ' + hit.base] || first(listed).replace(/^to /, '');
         else { const own = !use.pair && OWN_IN[to + ' ' + hit.base], m = own ? null : await local(use); v = own || m && first(m.short); }
         if (!v || !/^\p{Ll}[\p{L}' -]*$/u.test(v) || v.split(' ').length > 3 || /^(an?|the|of|be able)\b/.test(v) || /^(can|may|must|will|would|should|could)\b/.test(v)) v = null;
         return { use, v };
     }
-    return { here, formsOf, verbIn };
+    return { here, formsOf, verbIn, withObject, ofBase };
   }
   const NOT_WHAT = set('nächste nächsten letzte letzten erste ersten neu richtig genau natürlich sicher bestimmt wahrscheinlich möglich weiter einzeln extra leicht direkt schnell gerade täglich');
   g.LombHelpers = { create };

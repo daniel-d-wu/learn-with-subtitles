@@ -5,6 +5,7 @@
 // create(dict, helpers).find(lang, text, continues) -> Promise of [{ kind, at, key, main, base, pl, neg }]
 //   kind  "c" Konjunktiv II · "w" passive · "b" both at once: one chain, it counts as passive when that is switched on
 //   at    the places of its pieces · main, base: the full verb, where it stands · key: what it does, a line of the tables below
+//   also  the place of a word that is named with them but not marked (hätte … gern)
 //   neg   1 = with nicht / no, 2 = another word that turns it around (kein, nie): then the box gives no meaning
 // tell(lang, to, chain, words, v) -> { name, says, not: { name, says } | null }: the texts of the box in language to; v = the verb there
 (function (g) {
@@ -125,6 +126,8 @@
         // "es gäbe": there would be. "käme … an": the split verb with its pieces.
         const pair = FULL.has(key) && (await D.dict.pairsOf('de', text, continues)).find(p => p.at.includes(i) && !/^sich /.test(p.base));
         if (pair) add('c', 'split', i, i, pair.base, pair.at);
+        // "Ich hätte gern …" is a wish. gern is named in the box, not marked.
+        else if (key === 'hätte' && low.slice(first, last + 1).some(w => /^gerne?$/.test(w))) { add('c', 'hätte gern', i, i, null, [i]); const c = out[out.length - 1]; if (c.i === i) c.also = low.findIndex((w, x) => x >= first && /^gerne?$/.test(w)); }
         else add('c', key === 'gäbe' && (low[i + 1] === 'es' || low[i - 1] === 'es' || low.slice(first, i).includes('es') && i === last) ? 'es gäbe' : key, i, i, null, [i]);
       }
       async function verbal(i) { const f = await form(i); return !!(f.part || f.inf || LAST.has(low[i]) || /^(haben|sein|werden)$/.test(low[i])); }
@@ -199,7 +202,7 @@
   // ---------- what a chain says: [English, the user's other language, English with not]; {…|…} = one | many or you ----------
   const SAYS = {
     de: { __proto__: null,
-      'wird': ['{is|are} being …', '{es|son} …', '{is|are} not being …'], 'wurde': ['{was|were} …', '{fue|fueron} …', '{was|were} not …'],
+      'wird': ['{is|are} …', '{es|son} …', '{is|are} not …'], 'wird geboren': ['{is|are} born', '{nace|nacen}', '{is|are} not born'], 'wurde': ['{was|were} …', '{fue|fueron} …', '{was|were} not …'], 'wurde geboren': ['{was|were} born', '{nació|nacieron}', '{was|were} not born'],
       'ist worden': ['{has|have} been …', '{ha|han} sido …', '{has|have} not been …'], 'war worden': ['had been …', '{había|habían} sido …', 'had not been …'], 'wäre worden': ['would have been …', '{habría|habrían} sido …', 'would not have been …'],
       'wird werden': ['will be …', '{será|serán} …', 'will not be …'], 'würde werden': ['would be …', '{sería|serían} …', 'would not be …'],
       'kann werden': ['can be …', '{puede|pueden} ser …', 'cannot be …'], 'muss werden': ['must be …', '{tiene|tienen} que ser …', '{doesn’t|don’t} have to be …'], 'soll werden': ['{is|are} supposed to be …', '{debe|deben} ser …', '{is|are} not supposed to be …'],
@@ -208,7 +211,7 @@
       'müsste werden': ['ought to be …; would have to be …', '{tendría|tendrían} que ser …', 'would not have to be …'], 'dürfte werden': ['{is|are} probably …; would be allowed to be …', '{podría|podrían} ser …', null, null],
       'hätte werden können': ['could have been …', '{podría|podrían} haber sido …', 'could not have been …'], 'hätte werden sollen': ['should have been …', '{debería|deberían} haber sido …', 'should not have been …'],
       'hätte werden müssen': ['would have had to be …', '{habría|habrían} tenido que ser …', 'would not have had to be …'], 'hätte werden dürfen': ['would have been allowed to be …', '{podría|podrían} haber sido …', 'should not have been …', '{no debería|no deberían} haber sido …'], 'hätte werden wollen': ['would have wanted to be …', '{habría|habrían} querido ser …', 'would not have wanted to be …'],
-      'hätte': ['would have', '{tendría|tendrían}'], 'wäre': ['would be', '{sería; estaría|serían; estarían}'], 'könnte': ['could', '{podría|podrían}'], 'müsste': ['would have to; should', '{tendría|tendrían} que'], 'dürfte': ['is probably; would be allowed to', '{podría|podrían}'],
+      'hätte': ['would have', '{tendría|tendrían}'], 'hätte gern': ['would like', '{querría|querrían}'], 'wäre': ['would be', '{sería; estaría|serían; estarían}'], 'könnte': ['could', '{podría|podrían}'], 'müsste': ['would have to; should', '{tendría|tendrían} que'], 'dürfte': ['is probably; would be allowed to', '{podría|podrían}'],
       'bräuchte': ['would need', '{necesitaría|necesitarían}'], 'wüsste': ['would know', '{sabría|sabrían}'], 'käme': ['would come', '{vendría|vendrían}'], 'ginge': ['would go; would work', 'iría; funcionaría'], 'gäbe': ['would give', '{daría|darían}'], 'es gäbe': ['there would be', 'habría'], 'ließe': ['would let', 'dejaría'],
       'hätte +': ['would have …', '{habría|habrían} …', 'would not have …'], 'wäre +': ['would have …', '{habría|habrían} …', 'would not have …'], 'könnte +': ['could …', '{podría|podrían} …', 'could not …'], 'müsste +': ['would have to …; should …', '{tendría|tendrían} que …', 'would not have to …'], 'dürfte +': ['would be allowed to …; probably …', '{podría|podrían} …', null, null],
       'hätte können': ['could have …', '{podría|podrían} haber …', 'could not have …'], 'hätte sollen': ['should have …', '{debería|deberían} haber …', 'should not have …'], 'hätte müssen': ['would have had to …', '{habría|habrían} tenido que …', 'would not have had to …'], 'hätte dürfen': ['would have been allowed to …', '{podría|podrían} haber …', 'should not have …', '{no debería|no deberían} haber …'], 'hätte wollen': ['would have wanted to …', '{habría|habrían} querido …', 'would not have wanted to …'] },
@@ -225,12 +228,12 @@
   // verb, U = the helper in the plain past; {v} = the verb in the user's language.
   const NOT = {
     de: { __proto__: null,
-      'wird': ['W … V', 'will {v}', 'va a {v}'], 'kann werden': ['W … V', 'can {v}', '{puede|pueden} {v}'], 'muss werden': ['W … V', 'must {v}', '{tiene|tienen} que {v}'], 'soll werden': ['W … V', '{is|are} supposed to {v}', '{debe|deben} {v}'], 'darf werden': ['W … V', 'may {v}', '{puede|pueden} {v}'],
+      'wird': ['W … V', 'will {v}', 'va a {v}'], 'wird geboren': ['W … V', 'will {v}', 'va a {v}'], 'kann werden': ['W … V', 'can {v}', '{puede|pueden} {v}'], 'muss werden': ['W … V', 'must {v}', '{tiene|tienen} que {v}'], 'soll werden': ['W … V', '{is|are} supposed to {v}', '{debe|deben} {v}'], 'darf werden': ['W … V', 'may {v}', '{puede|pueden} {v}'],
       'konnte werden': ['W … V', 'could {v}', '{podía|podían} {v}'], 'musste werden': ['W … V', 'had to {v}', '{tuvo|tuvieron} que {v}'], 'durfte werden': ['W … V', '{was|were} allowed to {v}', '{podía|podían} {v}'], 'sollte werden': ['W … V', 'should {v}', '{debería|deberían} {v}'],
       'könnte werden': ['U … P werden', '{was|were} able to be …', '{pudo|pudieron} ser …'], 'müsste werden': ['U … P werden', 'had to be …', '{tuvo|tuvieron} que ser …'], 'dürfte werden': ['U … P werden', '{was|were} allowed to be …', '{podía|podían} ser …'],
-      'wird werden': ['W … P', '{is|are} being …', '{es|son} …'], 'würde werden': ['U … P', '{was|were} …', '{fue|fueron} …'], 'wäre worden': ['U … P worden', 'had been …', '{había|habían} sido …'],
+      'wird werden': ['W … P', '{is|are} …', '{es|son} …'], 'würde werden': ['U … P', '{was|were} …', '{fue|fueron} …'], 'wäre worden': ['U … P worden', 'had been …', '{había|habían} sido …'],
       'hätte werden können': ['könnte … P werden', 'could be …', 'podría ser …'], 'hätte werden sollen': ['sollte … P werden', 'should be …', 'debería ser …'], 'hätte werden müssen': ['müsste … P werden', 'would have to be …', 'tendría que ser …'],
-      'hätte': ['U', 'had', '{tenía|tenían}'], 'wäre': ['U', '{was|were}', '{era; estaba|eran; estaban}'], 'könnte': ['U', 'was able to', '{podía|podían}'], 'müsste': ['U', 'had to', '{tenía|tenían} que'], 'dürfte': ['U', '{was|were} allowed to', '{podía|podían}'], 'bräuchte': ['U', 'needed', '{necesitaba|necesitaban}'], 'wüsste': ['U', 'knew', '{sabía|sabían}'],
+      'hätte': ['U', 'had', '{tenía|tenían}'], 'hätte gern': ['U', 'had', '{tenía|tenían}'], 'wäre': ['U', '{was|were}', '{era; estaba|eran; estaban}'], 'könnte': ['U', 'was able to', '{podía|podían}'], 'müsste': ['U', 'had to', '{tenía|tenían} que'], 'dürfte': ['U', '{was|were} allowed to', '{podía|podían}'], 'bräuchte': ['U', 'needed', '{necesitaba|necesitaban}'], 'wüsste': ['U', 'knew', '{sabía|sabían}'],
       'käme': ['U', 'came', '{vino|vinieron}'], 'ginge': ['U', 'went', 'fue'], 'gäbe': ['U', 'gave', '{dio|dieron}'], 'es gäbe': ['es U', 'there was', 'había'], 'ließe': ['U', 'let', 'dejó'],
       'hätte +': ['U … P', 'had …', '{había|habían} …'], 'wäre +': ['U … P', 'had …', '{había|habían} …'], 'könnte +': ['U … V', '{was|were} able to …', '{podía|podían} …'], 'müsste +': ['U … V', 'had to …', '{tenía|tenían} que …'], 'dürfte +': ['U … V', '{was|were} allowed to …', '{podía|podían} …'] },
     es: { __proto__: null,
@@ -252,7 +255,7 @@
     deber: ['should', 'sollte', 'had to', 'musste'], gustar: ['would like', 'würde gern', 'liked', 'mochte'], hacer: ['would do; would make', 'würde machen', 'did; used to do', 'machte'], querer: ['would like', 'würde gern', 'wanted', 'wollte'] };
 
   function tell(lang, to, c, words, v) {
-    const at = c.at, name = at.map((x, n) => (n ? at[n - 1] === x - 1 ? ' ' : ' … ' : '') + (n || x ? lc(words[x]) : words[x].toLowerCase())).join('');
+    const at = c.also >= 0 ? [...c.at, c.also].sort((a, b) => a - b) : c.at, name = at.map((x, n) => (n ? at[n - 1] === x - 1 ? ' ' : ' … ' : '') + (n || x ? lc(words[x]) : words[x].toLowerCase())).join('');
     const other = to === (lang === 'de' ? 'es' : 'de'), en = to === 'en', w = lc(words[c.i]);
     const say = s => s == null ? null : s.replace(/\{([^|{}]*)\|([^|{}]*)\}/g, (_, one, many) => c.pl ? many : one).replace(/^is /, w === 'werde' || w === 'soy' ? 'am ' : 'is ');
     let says = null, not = null;
@@ -265,12 +268,13 @@
       return { name, says, not };
     }
     if (lang === 'de' && c.key === 'split') return { name, says: v && en && !c.neg ? 'would ' + v : null, not: null };
-    const row = SAYS[lang][c.key];
+    const key = SAYS[lang][c.key + ' ' + lc(words[c.main])] ? c.key + ' ' + lc(words[c.main]) : c.key;               // wurde … geboren: was born
+    const row = SAYS[lang][key];
     if (!row) return { name, says, not };
     if (!c.neg) says = say(row[en ? 0 : 1]);
     else if (en) says = say(row[2] || null);
     else says = say(row.length > 3 ? row[3] : lang === 'de' ? 'no ' + row[1] : /^\S+ … /.test(row[1].replace(/\{[^}]*\}/g, 'x')) ? row[1].replace(' …', ' nicht …') : row[1].replace('…', 'nicht …'));
-    const alike = c.neg ? null : NOT[lang][c.key];
+    const alike = c.neg ? null : NOT[lang][key];
     if (alike) {
       const text = alike[en ? 1 : 2], past = lang === 'de' ? WAS[DE[w][0]] && plainPast(w) : esPast(w, { podría: 'poder', debería: 'deber', tendría: 'tener', sería: 'ser', habría: 'haber' }[c.key.split(' ')[0]] || '');
       const p = lc(words[c.main]), o = p.replace(/(o|a)s?$/, 'o'), put = { W: w, U: past, P: p, O: o, V: c.base };

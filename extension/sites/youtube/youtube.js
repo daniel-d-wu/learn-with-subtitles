@@ -1067,7 +1067,7 @@
       if (seq !== hover.seq || !hover.tip) return false;
       markVerbPair(hover, lit(res));
       hover.tip.innerHTML = (isExpr && word.toLowerCase() !== shown.toLowerCase()
-        ? `<div class="lomb-tip-form">${esc(tr('box.expression', { text: shown }))}</div>` : '') + partOf() + renderDefinition(word, res, true);
+        ? `<div class="lomb-tip-form">${esc(tr('box.expression', { text: shown }))}</div>` : '') + (res.chain?.wish ? '' : partOf()) + renderDefinition(word, res, true);
       placeTip(span);
       const v = getVideo();
       const ci = v ? cueAt(S.cues, v.currentTime) : -1;
@@ -1527,7 +1527,7 @@
   // "Needs: auf + accusative" (core/preps.js)
   const needsHtml = res => !res.needs ? '' : `<div class="lomb-needs">${esc(LombPreps.text(res.needs.list))}</div>`;
   // "must be …" (core/chains.js), and below the meanings what looks almost the same: "Not muss … reparieren: must repair"
-  const saysHtml = res => res.chain?.says ? `<div class="lomb-here">${esc(res.chain.says)}</div>` : hereHtml(res);
+  const saysHtml = res => res.chain?.says ? `<div class="lomb-here">${res.chain.wish ? `<span lang="${esc(S.audio)}">${esc(res.chain.name)}</span>: ` : ''}${esc(res.chain.says)}</div>` : hereHtml(res);
   const notHtml = res => !res.chain?.not ? '' : `<div class="lomb-not">${tr('box.not', { a: `<b lang="${esc(S.audio)}">${esc(res.chain.not.name)}</b>`, b: esc(res.chain.not.says) })}</div>`;
   const chainHtml = (res, small) => `<div class="lomb-tip-word"><span lang="${esc(S.audio)}">${esc(res.chain.name)}</span>${LombLevels.badge(huntMark(res.term, res.level), undefined, true)}${LombLevels.examBadge(res.level)}</div>` + saysHtml(res) +
     `<div class="lomb-use"${hoverTitle(res.uses[0])}><span lang="${esc(S.audio)}">${esc(pairName(res.uses[0]))}</span>: ${meansHtml(res.uses[0], small ? 2 : 4)}</div>`;

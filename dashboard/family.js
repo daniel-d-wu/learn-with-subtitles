@@ -30,7 +30,7 @@
     return [...out];
   }
 
-  function collect({ lang, base, noun = null, refs, baseOf, marksOf }) {
+  function collect({ lang, base, noun = null, refs, baseOf, marksOf, bar }) {
     const want = lc(base), forms = new Map(), others = new Map(), splits = new Map(), read = new Map();
     // What each line has of it is worked out once per text: the same line comes back on other days.
     const inLine = ref => {
@@ -50,14 +50,23 @@
         if (taken.has(i) || lang === 'de' && noun !== null && w.noun !== null && w.noun !== noun) return;
         if (baseOf(g.LombHeard.wordKey(w.word), lang === 'de' ? w.noun : null) === want) out.push({ text: lang === 'de' && (noun === true || w.noun) ? w.word : lc(w.word), at: [i] });
       });
+      if (bar) {
+        const lower = words.map(w => lc(w.word));
+        const matches = [...text.matchAll(g.LombHeard.WORD_RE)];
+        for (const x of out) if (!x.other) {
+          const prefix = text.slice(0, matches[x.at[0]].index);
+          x.observe = () => bar.hit(x.text, lower, x.at, true, prefix);
+        }
+      }
       read.set(key, out);
       return out;
     };
     for (const ref of new Set(refs)) for (const x of inLine(ref)) {
       if (x.other) { others.set(x.other, (others.get(x.other) || 0) + 1); continue; }
       if (x.split) splits.set(x.split, (splits.get(x.split) || 0) + 1);
-      const k = lc(x.text), f = forms.get(k) || forms.set(k, { text: x.text, n: 0, byText: new Map() }).get(k);
-      if (x.text === k) f.text = x.text;                                       // "Zieht" at the start of a sentence is "zieht"
+      const text = x.observe?.() || x.text;
+      const k = lc(text), f = forms.get(k) || forms.set(k, { text, n: 0, byText: new Map() }).get(k);
+      if (text === k) f.text = text;                                       // "Zieht" at the start of a sentence is "zieht"
       f.n++;
       const had = f.byText.get(ref.text);
       if (!had || String(ref.at) > String(had.at)) f.byText.set(ref.text, Object.assign({}, ref, { hits: x.at }));
@@ -88,7 +97,7 @@
     const base = noun && noun.noun_base || s.base, form = lc(s.text);
     if (!base || lc(base) === form || /\s/.test(base) || s.base_alt) return null;
     // The dictionary also uses sein for a possessive. Only verbal inflections go under "to be".
-    if (lang === 'de' && lc(base) === 'sein' && /^(bin|bist|ist|sind|seid|war|warst|waren|wart|gewesen|sei|seist|seien|seiet|wäre|wärest|wärst|wären|wäret|wärt|seiend)$/.test(form)) return 'sein';
+    if (lang === 'de' && lc(base) === 'sein' && /^(bin|bist|ist|sind|seid|war|warst|waren|wart|gewesen|sei|seist|seien|seiet|wär|wäre|wärest|wärst|wären|wäret|wärt|seiend)$/.test(form)) return 'sein';
     if (SMALL_WORDS[lang] && SMALL_WORDS[lang].has(lc(base)) || OWN_WORDS[lang] && OWN_WORDS[lang].has(form)) return null;
     if ((/participle|plural/.test(s.form_tag || '') || noun && noun.noun_form === 'plural') && ownBase(s.text, !!(noun && noun.gender)) === form) return null;
     return base;
@@ -96,7 +105,7 @@
 
   // sein (to be: bin, war, gewesen) and sein (his: seine, seinen) are one spelling, two words. Does a form belong to the opened one?
   // isVerb: the opened one is the verb; verbs: the verbs the form can belong to. "sein" itself can be either.
-  const sameKind = (lang, base, isVerb, form, verbs) => !(SMALL_WORDS[lang] && SMALL_WORDS[lang].has(lc(base))) || lc(form) === lc(base) || (verbs || []).includes(lc(base)) === !!isVerb;
+  const sameKind = (lang, base, isVerb, form, verbs) => !(SMALL_WORDS[lang] && SMALL_WORDS[lang].has(lc(base))) || lc(form) === lc(base) || ((verbs || []).includes(lc(base)) || lang === 'de' && base === 'sein' && lc(form) === 'wär') === !!isVerb;
 
   function start(saves) {
     const at = s => String(s.first_saved || s.last_saved || ''), save = [...saves || []].filter(at).sort((a, b) => at(a).localeCompare(at(b)))[0] || null;

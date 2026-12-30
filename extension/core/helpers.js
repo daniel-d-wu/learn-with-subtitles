@@ -195,20 +195,27 @@
       if (!hit) return null;
       let v = null;
       if (hit.base) {
-        // The verb as the box shows it in this line, with sich and its particle.
-        const r = await dict.lookup(lang, words[hit.main], line, false, 5, hit.main, !!continues), all = r.found ? r.uses.filter(u => u.pos === 'verb') : [];
-        const use = all.find(u => u.pair) || all.find(u => (u.base || u.word) === hit.base) || null;
-        if (!use) return null;
-        if (use.pair) hit.at = hit.at.concat(use.pair);
-        const first = s => String(s || '').replace(/\([^)]*\)/g, ' ').split(/[;,/]/)[0].replace(/\s+/g, ' ').trim();
-        if (to === 'en') v = !use.pair && OWN[lang + ' ' + hit.base] || first(use.gloss).replace(/^to /, '');
-        else { const own = !use.pair && OWN_IN[to + ' ' + hit.base], m = own ? null : await local(use); v = own || m && first(m.short); }
-        if (!v || !/^\p{Ll}[\p{L}' -]*$/u.test(v) || v.split(' ').length > 3 || /^(an?|the|of|be able)\b/.test(v) || /^(can|may|must|will|would|should|could)\b/.test(v)) return null;
+        const verb = await verbIn(lang, words, line, hit, continues, to, local);
+        if (!verb || !verb.v) return null;
+        if (verb.use.pair) hit.at = hit.at.concat(verb.use.pair);
+        v = verb.v;
       }
       const text = say(to, hit.kind, v, hit.be);
       return text ? { text, unreal: !!hit.unreal, pair: [...new Set(hit.at)].sort((a, b) => a - b) } : null;
     }
-    return { here };
+    // The verb at hit.main as the box shows it in this line, with sich and its particle, and v: one meaning of it in the user's language, or null.
+    async function verbIn(lang, words, line, hit, continues, to, local) {
+        let v = null;
+        const r = await dict.lookup(lang, words[hit.main], line, false, 5, hit.main, !!continues), all = r.found ? r.uses.filter(u => u.pos === 'verb') : [];
+        const use = all.find(u => u.pair) || all.find(u => (u.base || u.word) === hit.base) || null;
+        if (!use) return null;
+        const first = s => String(s || '').replace(/\([^)]*\)/g, ' ').split(/[;,/]/)[0].replace(/\s+/g, ' ').trim();
+        if (to === 'en') v = !use.pair && OWN[lang + ' ' + hit.base] || first(use.gloss).replace(/^to /, '');
+        else { const own = !use.pair && OWN_IN[to + ' ' + hit.base], m = own ? null : await local(use); v = own || m && first(m.short); }
+        if (!v || !/^\p{Ll}[\p{L}' -]*$/u.test(v) || v.split(' ').length > 3 || /^(an?|the|of|be able)\b/.test(v) || /^(can|may|must|will|would|should|could)\b/.test(v)) v = null;
+        return { use, v };
+    }
+    return { here, formsOf, verbIn };
   }
   const NOT_WHAT = set('nächste nächsten letzte letzten erste ersten neu richtig genau natürlich sicher bestimmt wahrscheinlich möglich weiter einzeln extra leicht direkt schnell gerade täglich');
   g.LombHelpers = { create };

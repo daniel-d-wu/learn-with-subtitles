@@ -1,0 +1,59 @@
+// Konjunktiv II and the passive: which words belong to a chain, what the box says, and what is not marked (core/chains.js, since v0.75.0).
+// deno run --allow-read tools/test_chains.js
+for (const f of ['i18n', 'heard', 'lemma_de', 'lemma_es', 'reflexive', 'preps', 'dict', 'levels', 'gloss', 'saved', 'reading', 'meanings', 'helpers', 'chains', 'marks']) await import(`../extension/core/${f}.js`);
+const files = {}, lists = {}, load = p => files[p] ??= Deno.readTextFile('extension/dict/' + p).then(JSON.parse);
+const dict = LombDict.create(load, async l => lists[l] ??= LombLevels.create(await load(`levels_${l}.json`), l));
+const helpers = LombHelpers.create(dict), chains = LombChains.create(dict, helpers), meanings = LombMeanings.create({ dict, translate: async () => null });
+let ok = 0, bad = 0;
+const check = (name, got, want) => { if (got === want) ok++; else { bad++; console.log('FAIL', name, '\n  got   ', got, '\n  wanted', want); } };
+// "w: muss … repariert werden = must be … | muss … reparieren = must repair". w passive, c Konjunktiv II, b both.
+async function see(lang, line, to = 'en') {
+  const words = LombHeard.words(line), out = [];
+  for (const c of await chains.find(lang, line, false)) {
+    const verb = c.base ? await helpers.verbIn(lang, words, line, c, false, to, u => meanings.ofUse(lang, to, u)) : null;
+    const t = LombChains.tell(lang, to, c, words, verb && verb.v);
+    out.push(`${c.kind}: ${t.name}${t.says ? ' = ' + t.says : ''}${t.not ? ` | ${t.not.name} = ${t.not.says}` : ''}`);
+  }
+  return out.join(' + ');
+}
+globalThis.see = see; globalThis.check = check;
+const all = async (lang, list, to) => { for (const [line, want] of list) check(line, await see(lang, line, to), want); };
+await all('de', [
+  // Alone.
+  ['Ich hätte mehr Zeit.', 'c: hätte = would have | hatte = had'], ['Das wäre schön!', 'c: wäre = would be | war = was'], ['Wir wären froh.', 'c: wären = would be | waren = were'], ['Du hättest Glück.', 'c: hättest = would have | hattest = had'],
+  ['Ich bräuchte einen Stift.', 'c: bräuchte = would need | brauchte = needed'], ['Er wüsste das.', 'c: wüsste = would know | wusste = knew'], ['Sie käme gern.', 'c: käme = would come | kam = came'], ['Das ginge auch.', 'c: ginge = would go; would work | ging = went'],
+  ['Dann gäbe es keinen Kuchen.', 'c: gäbe'], ['Dann gäbe es Kuchen.', 'c: gäbe = there would be | es gab = there was'], ['Sie ließe uns rein.', 'c: ließe = would let | ließ = let'],
+  // With a second verb.
+  ['Du könntest mir helfen.', 'c: könntest … helfen = could … | konntest … helfen = were able to …'], ['Ich hätte dich angerufen.', 'c: hätte … angerufen = would have … | hatte … angerufen = had …'], ['Er wäre nach Hause gegangen.', 'c: wäre … gegangen = would have … | war … gegangen = had …'],
+  ['Wir müssten früher gehen.', 'c: müssten … gehen = would have to …; should … | mussten … gehen = had to …'], ['Du hättest mir helfen können.', 'c: hättest … helfen können = could have …'], ['Ihr hättet früher kommen sollen.', 'c: hättet … kommen sollen = should have …'],
+  ['Wenn du mir helfen könntest, wäre das toll.', 'c: helfen könntest = could … | konntest … helfen = were able to … + c: wäre = would be | war = was'],
+  // Passive.
+  ['Das Rad wird gerade repariert.', 'w: wird … repariert = is being … | wird … reparieren = will repair'], ['Die Räder werden repariert.', 'w: werden repariert = are being … | werden … reparieren = will repair'], ['Das Rad wurde gestern repariert.', 'w: wurde … repariert = was …'],
+  ['Das Rad ist repariert worden.', 'w: ist repariert worden = has been …'], ['Die Räder waren schon verkauft worden.', 'w: waren … verkauft worden = had been …'], ['Ich werde abgeholt.', 'w: werde abgeholt = am being … | werde … abholen = will pick up'],
+  ['Er sagt, dass es repariert wird.', 'w: repariert wird = is being … | wird … reparieren = will repair'], ['Ich warte, weil die Räder repariert werden.', 'w: repariert werden = are being … | werden … reparieren = will repair'],
+  // With a modal.
+  ['Es muss bis morgen repariert werden.', 'w: muss … repariert werden = must be … | muss … reparieren = must repair'], ['Kann das repariert werden?', 'w: kann … repariert werden = can be … | kann … reparieren = can repair'], ['Die Räder mussten repariert werden.', 'w: mussten repariert werden = had to be … | mussten … reparieren = had to repair'],
+  ['Es ist klar, dass es repariert werden muss.', 'w: repariert werden muss = must be … | muss … reparieren = must repair'], ['Das soll verkauft werden.', 'w: soll verkauft werden = is supposed to be … | soll … verkaufen = is supposed to sell'], ['Der Tisch wird morgen repariert werden.', 'w: wird … repariert werden = will be … | wird … repariert = is being …'],
+  // Both.
+  ['Das könnte repariert werden.', 'b: könnte repariert werden = could be … | konnte … repariert werden = was able to be …'], ['Das müsste repariert werden.', 'b: müsste repariert werden = ought to be …; would have to be … | musste … repariert werden = had to be …'], ['Das sollte repariert werden.', 'b: sollte repariert werden = should be … | sollte … reparieren = should repair'],
+  ['Das würde repariert werden.', 'b: würde repariert werden = would be … | wurde … repariert = was …'], ['Das Rad wäre repariert worden.', 'b: wäre repariert worden = would have been … | war … repariert worden = had been …'],
+  ['Das hätte gestern repariert werden sollen.', 'b: hätte … repariert werden sollen = should have been … | sollte … repariert werden = should be …'], ['Das hätte repariert werden können.', 'b: hätte repariert werden können = could have been … | könnte … repariert werden = could be …'], ['Ich weiß, dass es hätte repariert werden müssen.', 'b: hätte repariert werden müssen = would have had to be … | müsste … repariert werden = would have to be …'],
+  // nicht, kein.
+  ['Das muss nicht repariert werden.', 'w: muss … repariert werden = doesn’t have to be …'], ['Die Räder müssen nicht repariert werden.', 'w: müssen … repariert werden = don’t have to be …'], ['Das darf nicht vergessen werden.', 'w: darf … vergessen werden = must not be …'], ['Kein Rad muss repariert werden.', 'w: muss repariert werden'], ['Das hätte nie verkauft werden dürfen.', 'b: hätte … verkauft werden dürfen'], ['Ich hätte das nicht gekauft.', 'c: hätte … gekauft = would not have …'],
+  // Far apart, over two lines; two chains; split and reflexive verbs.
+  ['Das alte Rad muss heute Abend noch vor dem Essen\nin der Werkstatt meines Bruders repariert werden.', 'w: muss … repariert werden = must be … | muss … reparieren = must repair'],
+  ['Das muss gemacht werden, aber das könnte verkauft werden.', 'w: muss gemacht werden = must be … | muss … machen = must do + b: könnte verkauft werden = could be … | konnte … verkauft werden = was able to be …'],
+  ['Die Kinder müssen abgeholt werden.', 'w: müssen abgeholt werden = must be … | müssen … abholen = must pick up'], ['Er wird morgen angerufen.', 'w: wird … angerufen = is being … | wird … anrufen = will call'], ['Ich könnte mich umziehen.', 'c: könnte … umziehen = could … | konnte … umziehen = was able to …'],
+  // Not marked.
+  ['Ich würde bleiben.', ''], ['Das sollte gehen.', ''], ['Er wollte kommen.', ''], ['Er wird alt.', ''], ['Er wird Lehrer.', ''], ['Sie wird das reparieren.', ''], ['Das Rad ist repariert.', ''], ['Sie ist verheiratet.', ''], ['Er wird bekannt.', ''], ['Das kann bekannt werden.', ''], ['Er wurde verrückt.', ''], ['Die Würde des Menschen.', ''], ['Sie gingen nach Hause.', ''], ['Sie ließen uns rein.', ''], ['Er muss Arzt werden.', ''], ['Ich habe das Rad repariert.', ''], ['Er möchte Lehrer werden.', ''], ['Sie wird müde.', ''],
+]);
+await all('es', [
+  ['¡Sería genial!', 'c: sería = would be | era = was'], ['Yo haría un pastel.', 'c: haría = would do; would make | hacía = did; used to do'], ['Me gustaría quedarme aquí.', 'c: gustaría = would like | gustaba = liked'], ['Tendría más tiempo.', 'c: tendría = would have | tenía = had'], ['Hablaríamos con ella.', 'c: hablaríamos = would speak | hablábamos = used to speak'],
+  ['Podría ayudarte.', 'c: podría ayudarte = could … | podía ayudar = was able to …'], ['Habría llamado antes.', 'c: habría llamado = would have … | había llamado = had …'], ['Deberías haber venido.', 'c: deberías haber venido = should have …'], ['Tendría que salir.', 'c: tendría que salir = would have to … | tenía que salir = had to …'],
+  ['El barco fue construido aquí.', 'w: fue construido = was …'], ['Las casas fueron construidas aquí.', 'w: fueron construidas = were …'], ['Es considerado el mejor.', 'w: es considerado = is …'], ['La casa ha sido vendida.', 'w: ha sido vendida = has been … | ha vendido = has …'],
+  ['Tiene que ser reparado mañana.', 'w: tiene que ser reparado = has to be … | tiene que reparar = has to repair'], ['Las bicis tienen que ser reparadas.', 'w: tienen que ser reparadas = have to be … | tienen que reparar = have to repair'], ['Puede ser reparado.', 'w: puede ser reparado = can be … | puede reparar = can repair'], ['Debe ser reparado.', 'w: debe ser reparado = must be … | debe reparar = must repair'],
+  ['Podría ser vendido.', 'b: podría ser vendido = could be … | podía ser vendido = was able to be …'], ['Debería haber sido revisado ayer.', 'b: debería haber sido revisado = should have been … | debería ser revisado = should be …'], ['No puede ser reparado.', 'w: puede ser reparado = cannot be …'], ['No tiene que ser reparado.', 'w: tiene que ser reparado = doesn’t have to be …'], ['Nunca fue vendido.', 'w: fue vendido'], ['¿Puede ser reparado?', 'w: puede ser reparado = can be … | puede reparar = can repair'],
+  // Not marked: the past of verbs in -r, what something is like, "se", hubiera.
+  ['Quería un café.', ''], ['Corría por el parque.', ''], ['Abría la puerta.', ''], ['Se moría de risa.', ''], ['Es complicado.', ''], ['Fue divertido.', ''], ['Es un hecho.', ''], ['Se vende la casa.', ''], ['Se puede hacer.', ''], ['Si tuviera tiempo.', ''], ['Es muy conocido.', ''], ['La casa está vendida.', ''],
+]);
+console.log(`${ok} ok, ${bad} failed`); if (bad) Deno.exit(1);

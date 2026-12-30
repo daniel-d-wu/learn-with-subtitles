@@ -1,0 +1,100 @@
+aquarium:0#fish tank, aquarium|public aquarium#
+abmahnung:0#formal warning, official reprimand#informal scolding
+honorar:0#+professional fee, payment for services|honorarium|royalty payment#
+fegen:0#to sweep, to sweep away|+to rush, to race#
+abwasser:0#wastewater, sewage#
+leinen:0#linen|canvas#cloth bookbinding
+wiedergabe:0#playback|rendition, representation|+reproduction, copy#return of an object
+witterung:0#weather conditions|scent, sense of smell|+instinct, feel for something#
+abwicklung:0#handling, processing, execution|transaction, settlement|liquidation, shutdown|+unwinding#
+advent:0#Advent (season before Christmas)|Sunday in Advent#
+offensiv:0#attacking, aggressive|assertive, direct#
+sockel:0#base, pedestal|socket (for a component)#
+haube:0#hood, cover|cap, bonnet|dollop, topping#
+verkommen:1#depraved, corrupt|*run-down, neglected#
+erhaben:0#majestic, sublime|above, beyond reproach|raised, embossed#
+akkord:0#chord (music)|piecework#contract
+raffen:0#to get it, to understand|to grab, to snatch up|+to gather into folds|+to amass#to shorten sail
+tribüne:0#stands, grandstand|speaker's platform#
+einsatzkraft:0#first responder, emergency worker#
+ganzheitlich:0#holistic, treating something as a whole#
+erpressung:0#blackmail, extortion#
+krallen:0#+to grab, to snatch|(sich) to cling to|to dig one's nails into, to claw at|to curl one's fingers#
+bürgerrecht:0#civil right|citizenship#
+instabil:0#unstable, unsteady, shaky#
+augenmerk:0#attention, focus#
+demzufolge:0#therefore, as a result, accordingly#
+rechenschaft:0#accountability|explanation, account of one's actions#
+absender:0#sender|return address#
+pfannkuchen:0#pancake#jelly doughnut
+würgen:0#to strangle, to choke someone|to gag, to retch|to struggle to swallow#
+brasilianer:0#Brazilian person#skilled soccer player
+geschäftsbereich:0#business division, line of business|area of responsibility, portfolio#
+freundlichkeit:0#friendliness, kindness|kind gesture, favor#
+einschnitt:0#+turning point, major change|cut, incision, notch|cutback#depression in the landscape
+abarbeiten:0#to work through, to get done|to work off a debt|(sich) to work oneself to exhaustion#to execute program steps
+nähren:0#to nourish, to feed|+to fuel, to foster|(sich) to feed on#
+verschlucken:0#to swallow, to swallow up|(sich) to choke on something|*to leave out sounds when speaking#
+bohrung:0#drilling|drilled hole, borehole#cylinder diameter
+scanner:0#scanner|+virus scanner#person who scans, lexical analyzer
+zerfall:0#collapse, breakup, disintegration|decay#radioactive decay
+wahn:0#delusion|obsession, craze#
+aufruhr:0#uproar, commotion|riot, uprising|inner turmoil#
+verstellen:0#to adjust, to change the settings|to block, to obstruct|+(sich) to put on an act|*to disguise one's voice#to put back in the wrong place, to shift
+umbauen:0#to remodel, to rebuild, to convert|+to reorganize, to restructure#to build around
+befallen:0#to infest, to infect|to grip, to overcome#
+toast:0#toast, sliced white bread|toast (with a drink)#
+anhaben:0#to wear, to have on|to have a device on|to harm, to hurt#to prove someone's guilt
+triebwerk:0#engine, jet engine#watch movement, drive mechanism
+mexikaner:0#Mexican person#spicy tomato cocktail
+wiederaufnahme:0#resumption, restart|revival (of a show)|readmission|*reopening of a case#rhetorical repetition
+einbinden:0#to include, to involve, to integrate|to bind, to cover a book|+to bandage#
+curry:0#+curry (dish)|curry powder|curry sauce#
+leitlinie:0#guideline, guiding principle#clue, geometric curve, road marking
+klarmachen:0#to explain, to make clear|to get ready, to prepare|*to arrange, to line up|+to pick someone up (romantically)#to clear a plane, to pay a bill
+ablassen:0#to drain, to let out|to stop, to back off|+to vent feelings#
+brennpunkt:0#focus, center of attention|*trouble spot, hot spot|focal point (optics)#geometric focus, fire point
+gegenseite:0#opposing side, other party|opposite side (location)#
+überwindung:0#overcoming, getting past something|+effort, courage to do something#
+weltall:0#outer space, the universe#
+keil:0#wedge#heraldic pile, cuneiform mark, fabric insert
+schwede:0#Swede, Swedish person#member of an ancient tribe
+übergreifen:0#to spread, to spill over#to usurp, to cross hands, to overlap
+impfen:0#to vaccinate, to immunize#agricultural inoculation, coaching someone on what to say
+sprühen:0#to spray, to mist|to radiate, to be bursting with#
+brummen:0#to hum, to buzz|to growl, to grumble|to boom, to thrive|*to serve time in prison#
+ansatzweise:0#to some extent, even slightly#
+verbundenheit:0#bond, sense of connection, attachment|solidarity#gratitude
+weithin:0#widely, far and wide|largely, to a great extent#
+willkür:0#arbitrary behavior, abuse of power|personal whim#free choice, voluntary muscle control
+ausstoß:0#emissions, discharge|+production output#
+olive:0#olive (fruit)|olive tree#stethoscope earpiece, hose connector, window handle
+verfilmung:0#film adaptation, movie version#filming documents
+string:0#thong, G-string|string of text#string in physics
+methodik:0#methodology, set of methods#study of methods
+lesbar:0#readable, legible#
+aufbereiten:0#to process, to treat|+to prepare for presentation, to rework#
+häuptling:0#tribal chief|boss, leader#Frisian nobleman
+mitreden:0#to join the conversation|to have a say#
+fortlaufend:0#ongoing, continuous|consecutive, in sequence#
+pelz:0#fur, pelt|fur coat#thick layer of fibers
+mandel:0#almond|tonsil|+almond tree#amygdala
+auslachen:0#to laugh at, to make fun of#to finish laughing, to laugh oneself out
+selbstgemacht:0#homemade, made by oneself|*self-inflicted#
+weitläufig:0#spacious, sprawling|+distant (relation)|+long-winded#
+antritt:0#start, taking up a position|entry in a competition|burst of speed#first stair
+hengst:0#stallion|stud (man)#
+rotieren:0#to spin, to rotate|+to take turns, to switch positions|to be frantically busy#
+unfug:0#nonsense|mischief#
+belieben:0#preference, discretion, choice#
+belieben:1#to please, to appeal to|+to feel like, to wish#
+waggon:0#railroad car, freight car#carload
+beanspruchen:0#to claim, to demand|to require, to take up|+to put a strain on, to wear out#
+schaltung:0#circuit, wiring|gearshift, gear change|+live connection (broadcast)#logic circuit
+komfort:0#comfort, convenience, amenities#coziness
+fetzen:0#scrap, torn piece|rag, tattered clothing|+snippet, fragment#
+fetzen:1#(sich) to fight, to argue|to speed, to rush|+to rip off, to tear away|+to rock, to be exciting#to throw or shoot violently
+melken:0#to milk an animal|to milk someone for money, to exploit#
+stollen:0#tunnel, mine passage|Christmas fruit bread|cleat, stud on a shoe#verse section
+verbindlichkeit:0#obligation, commitment|debt, financial liability|+binding force|courtesy, politeness#
+beharren:0#to insist on, to stick to, to stand by#to remain in a place

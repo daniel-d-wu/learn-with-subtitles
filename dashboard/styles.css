@@ -75,6 +75,7 @@ input[type=search] { width: 220px; }
 .f-field::after { content: ''; flex: none; width: 6px; height: 6px; margin: 0 4px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(-45deg); } .f-field[aria-expanded=true]::after { transform: rotate(45deg); }
 .f-field span, .f-values span { flex: 1; min-width: 0; } .f-field small { max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--accent-text); font-weight: 400; }
 .f-section h3 { margin: 0; padding: 8px 10px 2px 20px; font-size: 14px; font-weight: 600; } .f-section + .f-section { margin-top: 4px; border-top: 1px solid var(--line); } .f-values .f-section label { padding-left: 32px; }
+.f-switch { border-bottom: 1px solid var(--line) !important; border-radius: 6px 6px 0 0 !important; margin-bottom: 4px; } .f-values label:has(:disabled) { color: var(--muted); cursor: default; }
 .f-values { padding-bottom: 6px; } .f-values label { padding-left: 20px; } .f-values input { margin: 0; accent-color: var(--accent); } .f-values small { color: var(--muted); font-variant-numeric: tabular-nums; }
 .btn { font: inherit; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card);
        color: var(--ink); cursor: pointer; }
@@ -205,7 +206,7 @@ th.act, td.act { width: 1%; padding-left: 4px; padding-right: 8px; text-align: c
 .panel .lad-note { margin-top: 12px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; } .lad-note b, .fine b { color: var(--ink); }
 #pageLevels .sect { margin: 36px 0 12px; font-size: 18px; }
 .good { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; } .good .panel { padding: 16px 18px; font-size: 14px; }
-.exam-info { margin-top: 36px; } .exam-info p { max-width: 860px; } .exam-info .fine { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; }
+.exam-info { margin-top: 36px; scroll-margin-top: 16px; } .exam-info h2:focus { outline: none; } .exam-info .tag { margin-left: 4px; } .exam-info p { max-width: 860px; } .exam-info .fine { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; }
 #pageLevels .note { margin-top: 28px; }
 /* The table of the levels goes by the width of its card, not of the window: next to the sidebar the card is narrow in a wide window too. */
 #pageLevels > .panel { container-type: inline-size; }

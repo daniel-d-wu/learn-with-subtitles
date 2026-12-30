@@ -327,6 +327,7 @@
     phrases: ['d.tabPhrases', 'd.sPhrases', 'd.phrasesSub', 'M4 4h16v13H9l-5 4z'],
     stats: ['d.navStats', '', 'd.statsSub', 'M5 20v-8M12 20V4M19 20v-5'],
     levels: ['d.howLevels', '', '', 'M3 20h5v-5h5v-5h5V5h3'],
+    exams: ['d.examWords', '', '', 'M9 3h6v4H9zM9 5H5v16h14V5h-4M9 14l2 2 4-4'],             // not a page of its own: the part about exam words of the levels page
     modes: ['d.modes', '', 'd.modesSub', 'M3 7h18M3 17h18M8 4v6M16 14v6'],
     settings: ['d.settings', '', 'd.settingsSub', 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4v6M8 14v6'],
   };
@@ -354,8 +355,9 @@
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && menuOpen) { e.preventDefault(); closeMenu(true); } });
   $('side').addEventListener('focusout', e => { if (menuOpen && e.relatedTarget && ![$('menuBtn'), $('main')].includes(e.relatedTarget) && !$('side').contains(e.relatedTarget)) closeMenu(false); });
-  const here = () => V.view === 'words' ? V.tab : V.view;
+  const here = () => V.view === 'words' ? V.tab : V.view === 'levels' && V.exams && examLangs.has(V.lang) ? 'exams' : V.view;
   function showNav() {
+    $('nav').querySelector('[data-view=exams]').hidden = !examLangs.has(V.lang);           // only German, and only with the exam data
     for (const a of [...$('nav').children, ...$('tabbar').children]) { if (a.dataset.view === here()) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
     $('pageTitle').textContent = t(NAV[here()][0]);
     showMyLevel();
@@ -423,16 +425,18 @@
     $('removeRow').hidden = $('removeLang').hidden;
     showMarks();
     if (!D) return;
-    const on = V.tab !== 'suggested' && !patternOn() && Object.keys(V.filter).map(f => t(FILTERS[f].name) + ': ' + picked(f)), q = V.tab === 'suggested' ? '' : V.q.trim();
+    const on = V.tab !== 'suggested' && !patternOn() && Object.keys(V.filter).map(filterText), q = V.tab === 'suggested' ? '' : V.q.trim();
     $('csvInfo').textContent = V.tab === 'suggested' ? t('d.setCsvKnown') : t('d.setCsvList', { list: [t(NAV[V.tab][0]), ...(on || []), ...(q ? [t('d.setCsvSearch', { text: q })] : [])].join(' · ') });
   }
-  let examAsked = false;
+  let examAsked = false, toExams = false;                 // toExams: "Exam words" was clicked, the page still has to go there
   let covLang = null;                // whose coverage the levels page shows, once picked there; else the language being learned
   function drawLevelsPage() {
     const lang = covLang || (LombMyLevel.canLearn(V.lang) ? V.lang : 'de');
     LombMyLevel.set(myLevel);
     $('pageLevels').innerHTML = LombLevelsPage.html({ learning: lang, mine: LombMyLevel.myLevelFor(lang), yours: LombMyLevel.canLearn(V.lang) && LombMyLevel.choiceFor(V.lang) ? yourLevelHtml() : '', exam: examLangs.has('de') });
     if (hasExam && !examAsked) { examAsked = true; tell({ __lomb: 'exams', lang: 'de', words: ['Haus'] }); }     // is the exam list there? The answer: examTags
+    const part = $('exams');
+    if (toExams && part) { toExams = false; part.scrollIntoView(); part.querySelector('h2').focus({ preventScroll: true }); }
   }
   $('pageLevels').addEventListener('click', e => {
     const b = e.target.closest('[data-cov]');
@@ -601,8 +605,8 @@
   // A1 first (dir 1) or last (dir -1), an estimated one after the listed ones of its level; words without a tag always at the end.
   const byExam = (a, b, dir) => { const v = x => x.level + (x.est ? 1 : 0); return a && b ? v(a).localeCompare(v(b)) * dir : (a ? 0 : 1) - (b ? 0 : 1); };
   // On a card there is no column header, so the tag says what it is: "Exam word · A1".
-  const examTag = x => x ? `<span class="tag exam${x.est ? ' est' : ''}" title="${esc(t(x.est ? 'lv.examEst' : 'lv.exam', { level: x.level }))}">${esc(t('lv.exam', { level: x.level }))}</span>` : '';
-  const examCell = x => `<td>${x ? `<span class="tag exam${x.est ? ' est' : ''}" title="${esc(t(x.est ? 'lv.examEst' : 'lv.exam', { level: x.level }))}">${esc(x.level)}</span>` : ''}</td>`;
+  const examTag = x => x ? `<span class="tag exam${x.est ? ' est' : ''}">${esc(t(x.est ? 'lv.examEst' : 'lv.exam', { level: x.level }))}</span>` : '';
+  const examCell = x => `<td>${x ? `<span class="tag exam${x.est ? ' est' : ''}" title="${esc(t(x.est ? 'lv.examEst' : 'lv.exam', { level: x.level }))}">${esc(x.est ? t('d.examEst', { level: x.level }) : x.level)}</span>` : ''}</td>`;
 
   // A saved phrase (more than one word) or a saved word: each has its own tab.
   // "ziehe mich um" is one word, a verb with its pieces (s.verb, since v0.44.0).
@@ -1143,13 +1147,22 @@
       patMemo = { key, out };
     }
     const q = V.q.trim().toLowerCase();
-    return patMemo.out.filter(r => (V.tab === 'words' || r.saved) && (!q || r.text.toLowerCase().includes(q)));
+    return patMemo.out.filter(r => (V.tab === 'words' || r.saved) && (!q || r.text.toLowerCase().includes(q)) && (!V.filter.list || onList(examTags.get(patLook(r)))));
   }
   const patLevel = r => levelOf(r.noun ? r.base : LombFamily.plain(r.base), !!r.noun);           // only for the rows shown: slow for thousands
+  // For the switch "Only words on the official list": looked up once per row. Words the lists don't ask for by themselves are asked for here.
+  const patLook = r => r.look === undefined ? r.look = (patLevel(r) || {}).look || '' : r.look, patExams = new Set();
+  function askPatternExams() {
+    if (!V.filter.list || !hasExam) return;
+    const words = [...new Set(patMemo.out.map(patLook))].filter(x => x && !examTags.has(x) && !patExams.has(x));
+    for (const w of words) patExams.add(w);
+    if (words.length) tell({ __lomb: 'exams', lang: V.lang, words });
+  }
   function drawPattern(head, body) {
     askPatterns();
     const lv = hasLevels(), cols = 3 + (lv ? 1 : 0), rows = rowsPattern(), shown = rows.slice(0, V.shown), busy = patProgress && patProgress.done < patProgress.total;
     head.innerHTML = '<tr>' + [t('d.cWord'), lv && t('d.cLevel'), t('d.cHeard'), t('d.cExample')].filter(Boolean).map((x, i) => `<th${i === cols - 2 ? ' class="n"' : ''}>${esc(x)}</th>`).join('') + '</tr>';
+    askPatternExams();
     const part = r => V.tab === 'words' && (r === shown[0] || r.saved !== shown[shown.indexOf(r) - 1].saved) ? `<tr class="part"><th colspan="${cols}" scope="colgroup">${esc(t(r.saved ? 'pat.saved' : 'pat.heard'))}</th></tr>` : '';
     body.innerHTML = shown.map(r => `${part(r)}<tr${rowAttrs(r)}><td class="w">${esc(r.text)}${openBtn(r)}</td>${lv ? levelCell(patLevel(r), null, r.base) : ''}
         <td class="n">${r.n ? fmt(r.n) : ''}</td><td class="ex">${famLine(r.line, r.text)}</td></tr>${openRow(r, cols)}`).join('') ||
@@ -1172,13 +1185,16 @@
       of: r => { const l = V.tab === 'words' ? wordLevel(r) : savedLevel(r); return l ? l.band : 'none'; } },
     exam: { name: 'd.cExam', there: () => examCol() && examLevels().length > 0,
       values: () => [...examLevels().map(x => [x, x]), ['none', t('d.fNoExam')]],
-      of: r => { const x = V.tab === 'words' ? wordExam(r) : savedExam(r); return x ? x.level : 'none'; } },
+      of: r => { const x = rowExam(r); return !x ? 'none' : x.est && V.filter.list ? 'est' : x.level; } },
+    // The switch in Exam word (since v0.70.0): only words that are on the list, not our estimates. It stays on beside any other field.
+    list: { name: 'd.fOnList', inside: 'exam', there: () => FILTERS.exam.there(), values: () => [['yes', t('d.fOnList')]], of: r => onList(rowExam(r)) ? 'yes' : 'no' },
     heard: { name: 'd.cHeard', there: () => V.tab === 'words', values: () => [['1', t('d.fOnce')], ['2', t('d.fFew')], ['5', t('d.fMany')]],
       of: r => r.heard < 2 ? '1' : r.heard < 5 ? '2' : '5' },
     looked: { name: 'd.fLooked', there: () => V.tab === 'words', values: () => [['yes', t('d.fLooked')], ['no', t('d.fNotLooked')]], of: r => r.looked > 0 ? 'yes' : 'no' },
     grammar: { name: 'd.fGrammar', one: true, there: () => onWords() && canPattern(), values: () => PATTERNS[V.lang].map(p => [p, { r: t('pat.r'), s: t('pat.s'), p: t('pat.p'), a: t('pat.a'), d: t('pat.d') }[p]]),
       section: v => t(v === 'a' || v === 'd' ? 'pat.noun' : 'pat.verb') },
   };
+  const rowExam = r => V.tab === 'words' ? wordExam(r) : savedExam(r), onList = x => !!x && !x.est;
   const examLevels = () => [...new Set([...examTags.values()].filter(Boolean).map(x => x.level))].sort();
   const fits = r => Object.entries(V.filter).every(([f, on]) => !FILTERS[f].of || !FILTERS[f].there() || on.has(FILTERS[f].of(r)));
   const filterOn = () => Object.keys(V.filter).length > 0;
@@ -1190,6 +1206,7 @@
       if (![...on].every(v => have.includes(v))) delete V.filter[f];
     }
   }
+  const filterText = f => t(FILTERS[f].name) + (FILTERS[f].inside ? '' : ': ' + picked(f));
   let filterOpen = null, filterDrawn = '';                                                 // filterOpen: null = the menu is closed, else { field } (the open one, or null)
   const picked = f => FILTERS[f].values().filter(v => V.filter[f].has(v[0])).map(v => v[2] || v[1]).join(', ');
   // Values with a heading above each section (since v0.61.1): Grammar has Noun and Verb. list: [heading or undefined, html], in order.
@@ -1198,7 +1215,7 @@
     const fields = Object.keys(FILTERS).filter(f => FILTERS[f].there()), on = fields.filter(f => V.filter[f]);
     $('filter').hidden = !fields.length;
     if (!fields.length) filterOpen = null;
-    const text = on.map(f => t(FILTERS[f].name) + ': ' + picked(f)).join(' · ') || t('d.filter'), btn = $('filterBtn');
+    const text = on.map(filterText).join(' · ') || t('d.filter'), btn = $('filterBtn');
     btn.textContent = btn.title = text;
     if (on.length) btn.setAttribute('aria-label', t('d.filter') + ', ' + text); else btn.removeAttribute('aria-label');
     $('filter').classList.toggle('on', on.length > 0);
@@ -1207,11 +1224,12 @@
     const menu = $('filterMenu');
     menu.hidden = !filterOpen; menu.setAttribute('aria-label', t('d.filter'));
     if (!filterOpen) { menu.innerHTML = filterDrawn = ''; return; }
-    const html = fields.map(f => {
-      const { name, values, of, section } = FILTERS[f], open = filterOpen.field === f, count = {};
-      if (open && of) for (const r of V.tab === 'words' ? D.list.filter(w => w.lang === V.lang) : savedRows()) { const v = of(r); count[v] = (count[v] || 0) + 1; }
-      return `<button type="button" class="f-field" data-field="${f}" aria-expanded="${open}"><span>${esc(t(name))}</span>${V.filter[f] ? `<small>${esc(picked(f))}</small>` : ''}</button>` + (open ? `<div class="f-values" role="group" aria-label="${esc(t(name))}">` +
-        inSections(values().map(([v, label]) => [section && section(v), `<label><input type="checkbox" data-value="${esc(v)}"${V.filter[f] && V.filter[f].has(v) ? ' checked' : ''}><span>${esc(label)}</span>${of ? `<small>${fmt(count[v] || 0)}</small>` : ''}</label>`])) + '</div>' : '');
+    const html = fields.filter(f => !FILTERS[f].inside).map(f => {
+      const { name, values, of, section } = FILTERS[f], open = filterOpen.field === f, count = {}, inner = fields.find(x => FILTERS[x].inside === f), now = [f, inner].filter(x => V.filter[x]).map(picked).join(' · ');
+      if (open && of) for (const r of V.tab === 'words' ? D.list.filter(w => w.lang === V.lang) : savedRows()) { const v = of(r); count[v] = (count[v] || 0) + 1; if (inner && FILTERS[inner].of(r) === 'yes') count[inner] = (count[inner] || 0) + 1; }
+      return `<button type="button" class="f-field" data-field="${f}" aria-expanded="${open}"><span>${esc(t(name))}</span>${now ? `<small>${esc(now)}</small>` : ''}</button>` + (open ? `<div class="f-values" role="group" aria-label="${esc(t(name))}">` +
+        (inner ? `<label class="f-switch"><span>${esc(t(FILTERS[inner].name))}</span><small>${fmt(count[inner] || 0)}</small><input type="checkbox" role="switch" class="toggle" data-value="${inner}"${V.filter[inner] ? ' checked' : ''}></label>` : '') +
+        inSections(values().map(([v, label]) => [section && section(v), `<label><input type="checkbox" data-value="${esc(v)}"${V.filter[f] && V.filter[f].has(v) ? ' checked' : ''}${inner && V.filter[inner] && v === 'none' ? ' disabled' : ''}><span>${esc(label)}</span>${of ? `<small>${fmt(count[v] || 0)}</small>` : ''}</label>`])) + '</div>' : '');
     }).join('');
     if (html === filterDrawn) return;                                                      // new data every few seconds: nothing jumps, the focus stays
     const at = menu.contains(document.activeElement) && document.activeElement, key = at && (at.dataset.value !== undefined ? 'value' : at.dataset.field && 'field'), was = key && at.dataset[key];
@@ -1541,8 +1559,9 @@
   let wantLang = null;
   let langSet = false;               // the language shown was picked (now, by a link, or on an earlier visit), not just the one heard most
   function fromHash() {
-    const [, name, lang] = location.hash.match(/^#([a-z]+)(?::([a-z]{2}))?$/) || [], marks = name === 'marks', page = marks || PAGES.includes(name), tab = TABS.includes(name) ? name : EXAMPLE ? 'saved' : 'words';
-    V.view = marks ? 'modes' : page ? name : 'words';
+    const [, name, lang] = location.hash.match(/^#([a-z]+)(?::([a-z]{2}))?$/) || [], marks = name === 'marks', exams = name === 'exams', page = marks || exams || PAGES.includes(name), tab = TABS.includes(name) ? name : EXAMPLE ? 'saved' : 'words';
+    V.view = marks ? 'modes' : exams ? 'levels' : page ? name : 'words';
+    V.exams = toExams = exams;
     toMarks = marks; marksLang = null; levelFor = name === 'settings' && LombMyLevel.canLearn(lang) ? lang : null;
     if (marks || name === 'modes') wantLang = marksLang = lang || null;              // "What the marks mean" on Modes, #marks:es from a Spanish video
     if (page) return;
@@ -1555,7 +1574,7 @@
     fromHash(); filterOpen = null;
     if (D && wantLang && D.langs.includes(wantLang)) { V.lang = wantLang; wantLang = null; langSet = true; showTexts(); }
     else { showView(); if (D && V.view === 'words') render(); }
-    if (here() !== from && !toMarks) scrollTo(0, 0);
+    if (here() !== from && !toMarks && (!V.exams || toExams)) scrollTo(0, 0);
   });
 
   // from: { key, vars } of the text that says where the data came from.
@@ -1656,7 +1675,7 @@
   $('q').oninput = e => { V.q = e.target.value; V.shown = PAGE; render(); };
   $('filterBtn').onclick = () => {
     if (filterOpen) { closeFilter(true); return; }
-    filterOpen = { field: Object.keys(V.filter)[0] || null };
+    filterOpen = { field: Object.keys(V.filter).map(f => FILTERS[f].inside || f)[0] || null };
     drawFilter();
     const first = $('filterMenu').querySelector('[aria-expanded=true]') || $('filterMenu').querySelector('button');
     if (first) first.focus({ preventScroll: true });
@@ -1669,9 +1688,15 @@
   });
   // A tick in another field lets go of the first one. Grammar has its own rows, so one value there.
   $('filterMenu').addEventListener('change', e => {
-    const v = e.target.dataset.value, f = filterOpen.field, on = new Set(FILTERS[f].one ? [] : V.filter[f]);
+    const v = e.target.dataset.value, f = filterOpen.field, { list, ...rest } = V.filter;
+    if (v === 'list') {                                                                      // the switch: every other tick stays, only "No exam label" can't be meant with it
+      if (e.target.checked && rest.exam) { const exam = new Set([...rest.exam].filter(x => x !== 'none')); if (exam.size) rest.exam = exam; else delete rest.exam; }
+      setFilter(e.target.checked ? { ...rest, list: new Set(['yes']) } : rest);
+      return;
+    }
+    const on = new Set(FILTERS[f].one ? [] : V.filter[f]);
     if (e.target.checked) on.add(v); else on.delete(v);
-    setFilter(on.size ? { [f]: on } : {});
+    setFilter({ ...(on.size ? { [f]: on } : {}), ...(list ? { list } : {}) });
   });
   // A click elsewhere, Escape, or Tab out of the menu closes it. The focus goes back to the button unless it went somewhere else.
   document.addEventListener('click', e => { if (filterOpen && !$('filter').contains(e.target)) closeFilter(focusLost() || $('filter').contains(document.activeElement)); }, true);
@@ -1796,7 +1821,7 @@
       if (!Array.isArray(e.data.words) || !Array.isArray(e.data.tags) || !e.data.has) return;
       for (const w of e.data.words) if (!examTags.has(w)) examTags.set(w, null);
       for (const [w, x] of e.data.tags) if (x && typeof x.level === 'string') examTags.set(w, { level: x.level.slice(0, 3), est: !!x.est });
-      examLangs.add(e.data.lang); if (D) render(); if (V.view === 'levels') drawLevelsPage();
+      examLangs.add(e.data.lang); showNav(); if (D) render(); if (V.view === 'levels') drawLevelsPage();
       return;
     }
     if (e.data.__lomb === 'meaningLists') {

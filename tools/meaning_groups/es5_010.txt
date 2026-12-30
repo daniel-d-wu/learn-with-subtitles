@@ -1,0 +1,100 @@
+prescribir:0#to prescribe medicine|+to expire, to reach the legal time limit|+to require, to lay down rules#
+cartelera:0#movie listings, show schedule|billboard, bulletin board#
+cortejo:0#courtship, wooing|procession, entourage#boyfriend or girlfriend
+despachar:0#to send, to ship|to serve a customer|to finish, to deal with|*to dismiss, to send away#to hurry, to give birth
+bula:0#papal decree|*free rein, special permission#strength, Roman medallion, document seal
+pedestal:0#pedestal, base|position of honor#
+sobornar:0#to bribe, to pay off#to induce perjury
+consultoría:0#consulting, advisory services|consulting firm#
+engranaje:0#gear, set of gears|*inner workings, mechanism#gear teeth, connection of ideas
+galón:0#gallon|+rank stripe (on a uniform)|decorative braid#wooden strip on a ship
+perturbación:0#disturbance, disruption#
+andén:0#train platform#quayside, farming terrace, bridge walkway, animal track
+viudo:0#widowed#dowager, birds without mates, meatless dishes
+viudo:1#widower#scabious flower
+hala:0#come on, let's go|wow, oh my goodness#
+manjar:0#delicacy, delicious treat#sustenance, caramel spread
+cabal:0#honest, upright|complete, full|exact, precise|*sensible, levelheaded#
+soberbio:0#arrogant, haughty|+superb, magnificent#angry, high-spirited horse
+excitante:0#exciting, stimulating|+sexually arousing#
+abadía:0#abbey, monastery#abbot's office, territory, property
+tramposo:0#dishonest, deceitful, prone to cheating#in debt
+azote:0#+scourge, disaster|spanking, lash|whip#
+bonificación:0#bonus, extra pay|discount, rebate|bonus point#time bonus in sports
+chequeo:0#medical checkup|check, inspection#checkpoint
+baboso:0#slimy|drooling|immature, foolish|*creepy, lecherous#runny eggs
+baboso:1#idiot, fool|*creep#drooler, immature person, slug, Mediterranean fish
+rancio:0#rancid, stale|+old-fashioned, outdated#aged wine, long-established
+nogal:0#walnut tree|walnut wood#
+termo:0#thermos, insulated bottle#water heater, blockhead
+expirar:0#to expire, to run out|to die, to pass away#
+rebasar:0#to exceed, to go beyond|to pass, to overtake|to overwhelm#sailing past an obstacle
+barraca:0#shack, hut|storage shed|barracks#tent, traditional farmhouse
+atracar:0#to rob, to mug|to dock, to moor|*(se) to stuff oneself#to make out, to move closer
+negrita:0#bold type, boldface|Black woman, Black girl|*sweetheart (term of affection)#
+atajo:0#shortcut, quicker way|keyboard shortcut#small herd, separation
+contrincante:0#opponent, rival, competitor#fellow exam candidate
+saborear:0#to taste, to savor|to relish, to enjoy#
+pepa:0#seed, fruit pit|nugget (of gold)#cleat, jam cookie
+timo:0#scam, rip-off, con#thymus gland
+calmarse:0#(se) to calm down, to cool off|(se) to subside, to die down#
+cabalgar:0#to ride a horse, to mount a horse#to ride a sexual partner
+corrector:1#proofreader, copy editor|spell checker, autocorrect|+correction fluid|*concealer (makeup)#Roman governor
+capucha:0#hood|hoodie#bird crest, hood-shaped object
+zeta:0#letter Z|Greek letter zeta#Greek letter theta
+escorpión:0#scorpion|Scorpio (zodiac sign)#war machine, whip, soccer kick
+huevada:0#bullshit, nonsense|trivial thing|mess, scandal#scrambled eggs
+borrego:0#lamb, young sheep|blind follower#puffy cloud, sheepskin clothing
+ducado:0#duchy, territory ruled by a duke|title of duke#ducat coin
+aperitivo:0#appetizer, snack|drink before a meal#
+axila:0#armpit#leaf axil
+simulador:0#pretending, faking|simulating#passive sense of simulated
+simulador:1#simulator|faker, pretender#
+doquiera:0#everywhere|wherever (with que)#
+trepar:0#to climb, to scramble up, to scale#to make holes, to trim clothing
+englobar:0#to include, to encompass|+to group together#
+friki:0#nerdy, geeky|weird, eccentric#
+friki:1#nerd, geek|oddball, freak#
+abrupto:0#sudden, abrupt|steep, rugged|+brusque, rude#violent
+guau:0#wow!|woof!#
+istmo:0#isthmus, narrow strip connecting two land areas#anatomical connection
+meca:1#mecca, center of activity#excrement, prostitute
+prótesis:0#prosthesis, artificial body part#sound added to the start of a word
+saturación:0#saturation, overload|weariness, feeling fed up|*oxygen saturation#fullness after eating
+indocumentado:0#undocumented, without papers#uneducated
+indocumentado:1#undocumented immigrant#
+capullo:0#cocoon|flower bud#jerk, fool
+extremeño:1#person from Extremadura|Extremaduran language#
+strike:0#strike (baseball)|strike (bowling)#
+transportador:1#protractor|carrier|conveyor#
+tumbado:0#lying down, stretched out|knocked down, fallen#
+antártico:0#Antarctic, of Antarctica#southern
+servidumbre:0#servitude, bondage|+household servants#property easement
+reprobar:0#to fail a test or course|to disapprove of, to condemn|+to give a failing grade#
+malayo:1#Malay person|Malay language#
+vidente:0#psychic, fortune teller, clairvoyant|sighted person#
+realzar:0#to highlight, to bring out, to enhance#to raise physically, photographic highlighting
+pegajoso:0#sticky, tacky|+catchy (tune)|clingy, needy|slimy#
+vello:0#body hair, fine hair|facial hair#plant fuzz
+escote:0#neckline|cleavage#share of a bill
+colmena:0#beehive|bee colony|crowded place#individual bee, apiary
+kurdo:1#Kurdish person, Kurd|Kurdish language#
+registrador:0#registrar, records clerk|recording device, gauge#goods inspector
+murmurar:0#to murmur, to mutter|to gossip, to talk behind someone's back|+to rustle softly#
+legumbre:0#legume (such as a bean or lentil)#vegetable in general, seedpod
+testificar:0#to testify, to give evidence, to vouch for#
+fulano:0#+so-and-so, what's-his-name|some guy#sarcastic form of address, casual partner
+vacilar:0#to hesitate, to waver|+to tease, to mess with|+to wobble, to stagger#to enjoy, to spy on
+frenético:0#frantic, frenzied, fast-paced#
+embargar:0#to seize property, to impound|to overwhelm (of a feeling)#to hinder, to suspend
+mirarse:0#(se) to look at oneself|*(se) to look at each other#to look a certain way
+terrenal:0#earthly, worldly|of planet Earth#
+boludear:0#to fool around, to waste time|to deceive, to mess with|to lead someone on#
+alzamiento:0#uprising, revolt|lifting, raising#auction bid, increase
+lastre:0#burden, dead weight|ballast#prudence, waste rock
+trabar:0#to block, to jam|to join, to fasten|*to strike up (a conversation)|*(se) to get stuck, to stumble over words#to grab, to thicken
+titulación:0#degree, qualification|+earning a degree#property titles, chemical titration
+arremeter:0#to lash out, to criticize harshly|to charge at, to attack#to rush into action, to clash visually
+reparo:0#objection, reservation, qualm|repair#comment, warning
+camping:0#campground, campsite|camping#
+tallar:0#to carve, to sculpt|to measure height|+to cut a gemstone#to work, to excel, to slice

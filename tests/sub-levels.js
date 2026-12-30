@@ -24,6 +24,22 @@ export default async function subLevels({ c, tab, check, until, setSettings, pop
   }
   await pop.ev(`chrome.storage.local.set(${JSON.stringify(store)})`);
   await setSettings(pop, { nativeLang: "en", myLevel: { de: "3", es: "3" }, askLevel: false });
+  // A selector can still match the old page while Chrome starts navigating.
+  async function reload(page) {
+    await page.ev("window.__sublevelsOldPage = true");
+    const response = await c.send("Page.reload", {}, page.sessionId);
+    if (response.error) throw Error(response.error.message);
+    const end = Date.now() + 6000;
+    while (Date.now() < end) {
+      try {
+        if (await page.ev("!window.__sublevelsOldPage && document.readyState === 'complete'")) return;
+      } catch (error) {
+        if (!/Inspected target navigated or closed|Execution context was destroyed|Cannot find context with specified id/.test(error.message)) throw error;
+      }
+      await sleep(60);
+    }
+    throw Error("sublevels: new document did not finish loading");
+  }
   const d = await tab(HOME + "#suggested");
   focus(d);
   await c.send("Page.enable", {}, d.sessionId);
@@ -76,10 +92,10 @@ export default async function subLevels({ c, tab, check, until, setSettings, pop
     await is(lang + ": … and count", NUMBERS, "3 words33 words");
     await know(a[9]);
     await is(lang + ": … each until it is answered", CARDS, [a[8], b[1]].join());
-    await d.ev("location.reload()");
+    await reload(d);
     await is(lang + ": … opened again: the video is finished", "document.querySelectorAll('.sug-video').length+'|'+!!document.querySelector('#sug .empty')", "0|true");
     await pop.ev(`chrome.storage.local.set(${before})`);
-    await d.ev("location.reload()");
+    await reload(d);
     await until(d, "document.querySelectorAll('.sug-card').length>0");
     await is(lang + ": … no new one moves up", CARDS, ten.slice(1).join());
     await is(lang + ": … opened again: only the first words count", NUMBERS, "9 words99 words");
@@ -100,7 +116,7 @@ export default async function subLevels({ c, tab, check, until, setSettings, pop
     await is(lang + ": 3.2", `${PRESSED}+${text(".lvl-in p")}`, "3.1,3.2*Suggested words come from 3.2 and 4.1. Level Hunter marks these too, until you pick other levels.");
     await is(lang + ": the keyboard stays on the button", "document.activeElement.dataset.level", "3.2");
     check(lang + ": 3.2 goes to the extension", await until(pop, `chrome.storage.local.get('settings').then(x=>x.settings.myLevel.${lang}==='3.2')`));
-    await pop.ev("location.reload()");
+    await reload(pop);
     check(lang + ": the popup has it too", await until(pop, "!!document.querySelector('#switches label')&&"+`LombMyLevel.myLevelFor('${lang}')==='3.2'`));
     await go("suggested");
     await is(lang + ": 3.2 suggests from 4.1 too", CARDS, up[0]);
@@ -130,8 +146,8 @@ export default async function subLevels({ c, tab, check, until, setSettings, pop
   await is("an older extension: the sub-level stays", PRESSED, "4.1,4.2*");
   await d.ev("document.querySelector('[data-level=\"4.1\"]').click()");
   await is("… and it gets the whole level", "sent.join()", "4");
-  await d.ev("window.before=true;location.reload()");
-  await until(d, "!window.before&&document.querySelector('#lang')?.options.length>=2");
+  await reload(d);
+  await until(d, "document.querySelector('#lang')?.options.length>=2");
   // Every language of the interface, narrow and wide, light and dark: nothing sticks out. In a wide font, as on Linux.
   await d.ev("document.head.appendChild(document.createElement('style')).textContent='body{font-family:\"DejaVu Sans\",Verdana,sans-serif!important}'");
   for (const [native, dark] of [["en", false], ["de", true], ["es", false]]) {

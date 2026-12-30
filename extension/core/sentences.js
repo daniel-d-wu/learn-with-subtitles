@@ -71,10 +71,32 @@
     'and but or because so although while when which ' +
     'y pero porque cuando aunque mientras et mais parce quand donc ma perché quando mentre e').split(' '));
 
-  function cutPoints(t) {
+  // Spanish (since v0.77.0). A clause starts before these words. Not "que" after a word it belongs to ("tengo que", "más que", "para que"), and not
+  // "si", "como" or "cuando" after a preposition or "y".
+  const CLAUSE_ES = new Set('y e o u pero sino porque pues aunque mientras cuando si que como donde entonces así luego además'.split(' '));
+  const BEFORE_QUE = new Set(('tengo tienes tiene tenemos tenéis tienen tenía tenías teníamos tenían tuve tuvo tuvieron tendré tendrás tendrá tener hay había habrá más menos mejor ' +
+    'mayor peor lo la el los las para por sin hasta desde ya así de a en con antes después siempre es era igual mientras cada').split(' '));
+  // A line never ends on one of these: the next word belongs to it.
+  const OPEN_ES = new Set(('el la los las un una unos unas lo al del de a en con por para sin sobre entre hasta desde hacia según tras contra durante y e o u ni que si como cuando ' +
+    'donde porque pero aunque mientras mi mis tu tus su sus nuestro nuestra nuestros nuestras este esta estos estas ese esa esos esas aquel aquella cada otro otra otros otras ' +
+    'muy más menos tan no me te se nos os le les es son era eran está están estoy estamos soy somos eres he has ha hemos han había voy vas va vamos van puedo puedes puede podemos ' +
+    'pueden quiero quieres quiere queremos quieren tengo tienes tiene tenemos tienen hay algún alguna algunos algunas ningún ninguna todo toda todos todas qué cuál cómo buen buena ' +
+    'gran primer primera tercer').split(' '));
+  const lastWord = t => (/([\p{L}\p{M}]+)$/u.exec(t.trim()) || [])[1]?.toLowerCase() || '';
+  // The place x in t, moved back over such words: "… entre mi | hermana" -> "… | entre mi hermana".
+  function beforeOpen(t, x) {
+    for (let w; (w = lastWord(t.slice(0, x))) && OPEN_ES.has(w); ) x = t.slice(0, x).trimEnd().length - w.length;
+    return x;
+  }
+  const clauseEs = (before, word) => CLAUSE_ES.has(word) && !(word === 'que' ? BEFORE_QUE.has(before) : OPEN_ES.has(before));
+
+  function cutPoints(t, lang) {
     const punct = [], joiners = [];
     for (const m of t.matchAll(/[,;:]\s+|\s+[-–—]\s+/g)) punct.push(m.index + m[0].length);
-    for (const m of t.matchAll(/\s(\p{L}+)/gu)) if (JOINERS.has(m[1].toLowerCase())) joiners.push(m.index + 1);
+    for (const m of t.matchAll(/\s(\p{L}+)/gu)) {
+      const w = m[1].toLowerCase();
+      if (lang === 'es' ? clauseEs(lastWord(t.slice(0, m.index)), w) : JOINERS.has(w)) joiners.push(m.index + 1);
+    }
     return { punct, joiners };
   }
 
@@ -88,16 +110,16 @@
     return p.s + ((p.e - p.s) * Math.min(x - p.a, p.b - p.a)) / Math.max(1, p.b - p.a);
   }
 
-  function splitLong(c) {
+  function splitLong(c, lang = '') {
     const t = c.t;
     if (t.length <= LONG_CHARS) return [c];
-    const { punct, joiners } = cutPoints(t);
+    const { punct, joiners } = cutPoints(t, lang);
     // Where a cut may go, and how much it costs (in characters of distance from the ideal spot):
     // after , ; : or a dash = 0; before a joining word = JOINER_COST; at one of the original subtitle
     // line breaks (last resort, e.g. no commas at all) = LINE_COST.
     const cands = punct.map(x => ({ x, cost: 0 }))
       .concat(joiners.map(x => ({ x, cost: JOINER_COST })))
-      .concat(c.parts.slice(1).map(p => ({ x: p.a, cost: LINE_COST })));
+      .concat(c.parts.slice(1).map(p => lang === 'es' ? { x: beforeOpen(t, p.a), cost: LINE_COST } : { x: p.a, cost: LINE_COST }));
     // Cut into about equal chunks: each cut goes to the cheapest spot near the even split point;
     // a chunk longer than CHUNK_MAX costs 2 per extra character.
     const cuts = [];
@@ -146,7 +168,8 @@
     const text = cur.t;
     const clause = lang === 'de' && SUBORDINATE.test(next.t);
     const marked = /[,;:–—-]$/u.test(text);
-    const canEnd = /[\p{L}\p{M}]$/u.test(text) && !CONTINUES.test(text);
+    const es = lang === 'es', open = es && OPEN_ES.has(lastWord(text)), first = (/^[\p{L}\p{M}]+/u.exec(next.t) || [''])[0].toLowerCase();
+    const canEnd = /[\p{L}\p{M}]$/u.test(text) && !CONTINUES.test(text) && !open;
     const complete = canEnd && /\S+\s+\S+\s+\S+/u.test(text);
     if (gap > MAX_GAP || MARKER.test(next.t)) {
       // Don't guess the last sign on a trailing joiner or number.
@@ -157,7 +180,10 @@
     // In continuous speech a new discourse marker is safer than a blind length cut.
     if (lang === 'de' && complete && text.length >= 35 &&
         /^(?:danach|anschließend|jetzt|dann) (?:geht|kommt|machen|sehen|geht’s|gehts|habe|bin|ist)\b/iu.test(next.t)) return '.';
-    if (gap >= 0.85 && complete && !JOINERS.has(next.t.split(/\s/, 1)[0].toLowerCase())) return '.';
+    if (gap >= 0.85 && complete && !(es ? CLAUSE_ES : JOINERS).has(first || next.t.split(/\s/, 1)[0].toLowerCase())) return '.';
+    // Spanish: a full line is closed before the next clause, and never right after "los" or "de" while there is still room.
+    if (es && text.length >= 45 && canEnd && clauseEs(lastWord(text), first)) return 'break';
+    if (open && text.length < 190 && cur.e - cur.s < 20) return '';
     if (marked && gap >= 0.45) return 'break';
     if (text.length >= 75 && (marked || gap >= 0.35)) return 'break';
     if (text.length >= 145 || cur.e - cur.s >= 15) return 'break';
@@ -165,6 +191,7 @@
   }
 
   function toSentences(cues, lang = '') {
+    lang = String(lang || '').split('-')[0];
     const pieces = [];
     cues.forEach((c, i) => splitLine(c).forEach(p => pieces.push(Object.assign(p, { i }))));
     // Respect nearby authored punctuation even on a mostly unpunctuated track.
@@ -211,7 +238,7 @@
       merged.push(a);
     }
     // Long sentences -> clauses; then drop the bookkeeping.
-    return merged.flatMap(splitLong).map(({ s, e, t, from, to, whole }) => whole ? { s, e, t, from, to, whole } : { s, e, t, from, to });
+    return merged.flatMap(c => splitLong(c, lang)).map(({ s, e, t, from, to, whole }) => whole ? { s, e, t, from, to, whole } : { s, e, t, from, to });
   }
 
   globalThis.LombSentences = { toSentences, endsSentence, splitLine, splitLong };

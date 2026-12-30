@@ -42,4 +42,14 @@ const long = 'Mittlerweile gefällt es mir hier wirklich gut, weil die Leute seh
 const pieces = toSentences([{ s: 0, e: 9, t: long }, { s: 9, e: 12, t: 'Ja, das stimmt wirklich.' }], 'de');
 check(pieces.length > 2 && pieces.slice(0, -1).every(c => c.whole === long && c.t.length < long.length), true);
 check(pieces.at(-1).whole, undefined);
+// Spanish without punctuation (since v0.77.0): a line starts at a clause word, never ends on "los" or "de", and no word is lost.
+const spanish = ['ayer fuimos al mercado de la', 'plaza y compramos pan para los', 'vecinos porque mañana viene mi', 'hermana con sus hijos y quiero', 'que todos coman algo rico cuando',
+  'lleguen de la estación aunque sea', 'muy tarde pero no tengo que', 'cocinar mucho si mi padre me', 'ayuda con la sopa que siempre', 'hace los domingos en su casa'];
+const lines = toSentences(cues(spanish), 'es');
+check(lines.map(c => c.t).join(' '), spanish.join(' '));
+check(lines.length >= 4 && lines.every(c => c.e > c.s && c.t.length <= 100), true);
+check(lines.filter(c => /\s(la|los|mi|de|me|muy|que|cuando|y|sus?)$/.test(c.t)).map(c => c.t), []);
+check(lines.slice(1).filter(c => /^(y|porque|que|cuando|aunque|pero|si)\s/.test(c.t)).length >= lines.length - 2, true);
+check(lines.some(c => /tengo$/.test(c.t)), false);          // "tengo que" stays together
+check(toSentences(cues(spanish), 'es-419').map(c => c.t), lines.map(c => c.t));
 console.log('Caption grouping passed');

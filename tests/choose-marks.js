@@ -6,7 +6,7 @@ const HOME = "https://daniel-d-wu.github.io/learn-with-subtitles/";
 export const german = (ctx) => chooseMarks(ctx, "de");
 export const spanish = (ctx) => chooseMarks(ctx, "es");
 export const onSettings = (ctx) => chooseMarks(ctx, "");
-async function chooseMarks({ c, tab, pop, check, until, store, setSettings, focus, DL, playToEnd }, part) {
+async function chooseMarks({ c, tab, pop, check, until, store, setSettings, focus, DL, playToEnd, popupFor }, part) {
   const base = { overlay: true, sidebar: true, nativeLang: "en", mode: "hunt", hunters: 2, hunts: { de: ["word", "verb", "saved"], es: ["word", "verb", "saved"] }, looks: null, huntLevels: null, hoverDict: null, colorTheme: null, myLevel: { de: "3.1", es: "3.1" }, panelFloat: false, askLevel: false };
   const settings = () => store(pop, "settings");
   const open = async (url) => {
@@ -63,10 +63,9 @@ async function chooseMarks({ c, tab, pop, check, until, store, setSettings, focu
     await setSettings(pop, base);
     const y = await tab("https://www.youtube.com/watch?v=" + lang + "choose01");
     await until(y, "!!document.querySelector('.lomb-row')");
-    await y.ev("document.querySelector('video').pause();document.querySelector('.lomb-modes [data-mode=hunt]').click()");
-    await until(y, "!!document.querySelector('[data-open=word]')");
-    await y.ev("document.querySelector('[data-open=word]').click()");
-    const inMenu = (what, want) => is(y, `${lang}, open video: ${what}`, LEVELS.replace("#marks ", ""), want);
+    await y.ev("document.querySelector('video').pause()");
+    await popupFor(y);
+    const inPopup = (what, want) => is(pop, `${lang}, popup: ${what}`, "document.querySelector('[data-hunt=word]').closest('label').querySelector('.sample').textContent", want);
     const p = await open(HOME + "#modes:" + lang);
     const has = (what, js, want) => is(p, `${lang}: ${what}`, js, want);
     await has("the cards", "[...document.querySelectorAll('#marks .hunt-card h2')].map(x=>x.textContent).join('|')", "Level Hunter|Verb Hunter|Noun Hunter|★ Saved words");
@@ -82,14 +81,14 @@ async function chooseMarks({ c, tab, pop, check, until, store, setSettings, focu
     await click(p, "#marks [data-pick='5.1']");
     await has("one level more", LEVELS, "3.1,3.2,5.1");
     await kept(lang + ": the levels are kept", (s) => s.huntLevels[lang], ["3.1", "3.2", "5.1"]);
-    await inMenu("one level more", "3.1,3.2,5.1");
+    await inPopup("one level more", "3.1, 3.2, and 5.1");
     await has("the button keeps the focus", "document.activeElement.dataset.pick", "5.1");
     await setSettings(pop, { myLevel: { de: "4.1", es: "4.1" } });
     await has("the ring follows the level", "document.querySelector('#marks .own').dataset.pick", "4.1");
     await click(p, "#marks [data-mine]");
     await has("back to my level", LEVELS + "+'|'+!!document.querySelector('#marks [data-mine]')", "4.1,4.2|false");
     await kept(lang + ": no levels are kept", (s) => s.huntLevels[lang] ?? null, null);
-    await inMenu("back to my level", "4.1,4.2");
+    await inPopup("back to my level", "4.1 and 4.2");
 
     // Two hunters never share a look: the other one moves, and a line says so.
     await click(p, "#marks [data-look='level:underline']");
@@ -127,16 +126,16 @@ async function chooseMarks({ c, tab, pop, check, until, store, setSettings, focu
     await kept(lang + ": five fast clicks", (s) => s.huntLevels[lang], ["1", "3.2", "5.3"]);
     await has("five fast clicks", LEVELS, "1,3.2,5.3");
 
-    // No colors, Chill: neither changes by choosing.
+    // An old "No colors" and Chill: neither changes by choosing, and the page still shows the genders.
     await setSettings(pop, { ...base, mode: "chill", overlay: false, sidebar: false, colorTheme: "none", hoverDict: false });
-    await has("No colors", "document.querySelectorAll('#marks [class^=lomb-hn-]').length", 0);
+    await has("the genders", "document.querySelectorAll('#marks [class^=lomb-hn-]').length>3", true);
     await click(p, "#marks [data-look='prep:color']");
     await kept(lang + ": the other settings stay", (s) => [s.looks[lang].prep, s.mode, s.overlay, s.sidebar, s.colorTheme, s.hoverDict], ["color", "chill", false, false, "none", false]);
     await setSettings(pop, base);
 
     // No level yet: a line with the way to it, for this language.
     await setSettings(pop, { myLevel: {} });
-    await has("asks for the level", "document.querySelector('.hunt-need a').textContent+'|'+document.querySelector('.hunt-need a').hash", "Pick your level|#settings:" + lang);
+    await has("asks for the level", "(a=>a&&a.textContent+'|'+a.hash)(document.querySelector('.hunt-need a'))", "Pick your level|#settings:" + lang);
     await click(p, ".hunt-need a");
     await has("Settings asks for this language", "document.getElementById('levelTitle').offsetParent&&document.getElementById('levelTitle').textContent", sep ? "Your level in German" : "Your level in Spanish");
     await p.ev("document.querySelector('#myLevel [value=\"2\"]').click()");
@@ -178,7 +177,6 @@ async function chooseMarks({ c, tab, pop, check, until, store, setSettings, focu
   await is(s, "hover is on", "document.getElementById('hover').checked", true);
   await click(s, "#hover");
   await kept("hover off", (x) => x.hoverDict, false);
-  await until(pop, "!document.getElementById('optHover').checked");
   await setSettings(pop, { hoverDict: true });
   await is(s, "hover on again, from elsewhere", "document.getElementById('hover').checked", true);
   await is(s, "flags are off", "document.getElementById('sendFlags').checked", false);
@@ -191,7 +189,7 @@ async function chooseMarks({ c, tab, pop, check, until, store, setSettings, focu
   check("flags off", (await store(pop, "flagInbox")).on === false);
   await is(s, "named for screen readers", "['hover','sendFlags'].map(x=>document.getElementById(x).labels[0].textContent+'/'+document.getElementById(x).getAttribute('role')).join('|')", "Open the box when the mouse is on a word/switch|Send my flags to the Lomb team/switch");
 
-  // The export: the same file from both places.
+  // The export (only here since v0.65.0).
   const files = async (dir, p, press) => {
     await Deno.mkdir(DL + "/" + dir);
     await c.send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: Deno.realPathSync(DL + "/" + dir) });
@@ -207,9 +205,8 @@ async function chooseMarks({ c, tab, pop, check, until, store, setSettings, focu
   check("a script can't start the export", await s.ev("document.getElementById('toast').hidden||!document.getElementById('toast-msg').textContent.startsWith('Exported')"));
   const here = await files("page", s, () => click(s, "#exportData"));
   await is(s, "the page says what is in it", "document.getElementById('toast-msg').textContent.startsWith('Exported 1 viewings')", true);
-  const there = await files("popup", pop, () => pop.ev("document.getElementById('export').click()"));
-  check("the same name: " + here[0] + " " + there[0], here[0] === there[0] && /^lomb_input_\d{4}-\d\d-\d\d_\d{4}-\d\d-\d\d\.jsonl$/.test(here[0]));
-  check("the same lines", here[1] === there[1] && here[1].includes('"rec":"exposure"') && here[1].includes("Garten"));
+  check("its name: " + here[0], /^lomb_input_\d{4}-\d\d-\d\d_\d{4}-\d\d-\d\d\.jsonl$/.test(here[0]));
+  check("its lines", here[1].includes('"rec":"exposure"') && here[1].includes("Garten"));
 
   // Clear viewings: asks first; no leaves everything.
   const left = () => pop.ev("(async()=>Object.keys(await chrome.storage.local.get(null)).filter(k=>/^[xlst]:/.test(k)).map(k=>k[0]).filter((x,i,a)=>a.indexOf(x)===i).sort().join(''))()");

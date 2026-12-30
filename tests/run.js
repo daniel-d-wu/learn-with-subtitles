@@ -30,6 +30,7 @@ import marksMeaning from "./marks-meaning.js";
 import spokenLanguage from "./spoken-language.js";
 import pickLevels from "./pick-levels.js";
 import { german, onSettings, spanish } from "./choose-marks.js";
+import { popupDe, popupEs } from "./popup.js";
 import flags, { withInbox } from "./flag-inbox.js";
 const areas = { reports, modes, dashboard, languages };
 try {
@@ -70,6 +71,8 @@ areas.levels = pickLevels;
 areas.choosede = german;
 areas.choosees = spanish;
 areas.settings = onSettings;
+areas.popupde = popupDe;
+areas.popupes = popupEs;
 const failures = [];
 if (Deno.args.length && !Object.hasOwn(areas, Deno.args[0])) {
   throw Error("Choose " + Object.keys(areas).join(", "));
@@ -135,6 +138,7 @@ for (const [name, test] of Object.entries(areas)) {
     }
     await test({
       ...ctx,
+      popupFor: (page, hunters) => ctx.popupFor(pop, page, hunters),
       pop,
       check,
       focus,

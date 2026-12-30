@@ -253,7 +253,11 @@ export default async function reports(
     behavior: "allow",
     downloadPath: DL,
   });
-  await pop.ev("document.querySelector('#export').click()");
+  // A real click: a script can't start the export.
+  await d.ev("location.hash='settings'");
+  await until(d, "!!document.getElementById('exportData').offsetParent");
+  const spot = await d.ev("(()=>{const x=document.getElementById('exportData');x.scrollIntoView({block:'center'});const r=x.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()");
+  for (const type of ["mousePressed", "mouseReleased"]) await c.send("Input.dispatchMouseEvent", { type, ...spot, button: "left", clickCount: 1 }, d.sessionId);
   let rows = [];
   for (let i = 0; i < 50 && !rows.length; i++) {
     await sleep(100);
@@ -266,7 +270,7 @@ export default async function reports(
   }
   const reports = rows.filter((row) => row.rec === "report");
   check(
-    "two reports in popup JSONL",
+    "two reports in the JSONL",
     reports.length === 2 &&
       reports.some((r) => r.note === "k should be book") &&
       reports.some((r) => r.word === "Hotel"),

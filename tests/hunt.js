@@ -1,7 +1,7 @@
 // Hunt mode's hunters (since v0.45.0; looks since v0.58.0): Level, Verb and Noun Hunter, and ★ for saved words, on the video and in the sidebar.
 import { sleep } from "./chrome.js";
 export default async function hunt(
-  { tab, check, until, setSettings, pop, focus },
+  { tab, check, until, setSettings, pop, focus, popupFor },
 ) {
   const LINES = {
     de: [
@@ -139,26 +139,17 @@ export default async function hunt(
     await de.ev(`document.querySelector('${VIDEO}[data-wi="1"]').textContent==='ziehe'`),
   );
 
-  // The switches are only next to the video (since v0.63.0).
-  const side = `[...document.querySelectorAll('.lomb-hunts [aria-checked=true]')].map(x=>x.dataset.hunt).join()`;
-  check("the popup has no modes and no hunters", await pop.ev("!document.querySelector('[name=mode],[data-hunt],#huntRow')&&!/Hunt/.test(document.body.innerText)"));
-  await de.ev("document.querySelector('.lomb-modes [data-mode=hunt]').click()");
-  check("a click on Hunt opens its switches", await until(de, `${side}==='word,verb,gender,saved'`));
-  await de.ev("document.querySelector('.lomb-hunts [data-hunt=saved]').click()");
+  // The switches are in the popup (since v0.65.0; tests/popup.js has all of them).
+  await popupFor(de);
+  const side = `[...document.querySelectorAll('[data-hunt]')].filter(x=>x.checked).map(x=>x.dataset.hunt).join()`;
+  check("the popup shows what is on", await until(pop, `${side}==='word,verb,gender,saved'`));
+  await pop.ev("document.querySelector('[data-hunt=saved]').click()");
   await shows(de, "★ switched off", VIDEO, { saved: "", verb: "ziehe mich um" });
-  await de.ev("document.querySelector('.lomb-hunts [data-hunt=verb]').click()");
+  await pop.ev("document.querySelector('[data-hunt=verb]').click()");
   await shows(de, "verbs switched off", VIDEO, { verb: "", gender: "der Küche" });
-  await de.ev("document.querySelector('.lomb-modes [data-mode=hunt]').click()");
-  check(
-    "a second click closes them, Hunt stays on",
-    await until(
-      de,
-      "!document.querySelector('.lomb-hunts')&&document.querySelector('.lomb-modes [data-mode=hunt]').classList.contains('on')",
-    ),
-  );
-  await de.ev("document.querySelector('.lomb-modes [data-mode=chill]').click()");
-  check("no switches in Chill", await until(de, "!!document.querySelector('.lomb-chillbar')&&!document.querySelector('.lomb-hunts')"));
-  await de.ev("document.querySelector('.lomb-chillbar [data-mode=hunt]').click()");
+  await pop.ev("document.querySelector('[data-mode=chill]').click()");
+  check("Chill: no sidebar", await until(de, "!document.querySelector('.lomb-panel')"));
+  await pop.ev("document.querySelector('[data-mode=hunt]').click()");
   await shows(de, "back in Hunt: the same mix", VIDEO, { gender: "der Küche", verb: "" });
 
   // Without a level only Level Hunter waits.
@@ -166,7 +157,7 @@ export default async function hunt(
   await shows(de, "without a level", VIDEO, { word: "", gender: "der Küche" });
   check(
     "Level Hunter says what is missing",
-    await until(de, "document.querySelector('.lomb-hunts')?.textContent.includes('Pick your level')"),
+    await until(pop, "document.getElementById('switches').textContent.includes('Pick your level')"),
   );
 
   // Spanish has a mix of its own.
@@ -197,11 +188,8 @@ export default async function hunt(
     "El agua is red like la",
     await es.ev(`document.querySelector('${row(1)}').classList.contains('lomb-hg-f')`),
   );
-  await es.ev("document.querySelector('.lomb-modes [data-mode=hunt]').click()");
-  check(
-    "Noun Hunter in Spanish",
-    await until(es, "document.querySelector('.lomb-hunts [data-hunt=gender]')?.getAttribute('aria-label')==='Noun Hunter'"),
-  );
+  await popupFor(es);
+  check("Noun Hunter in Spanish", await until(pop, "document.querySelector('[data-hunt=gender]').checked&&document.querySelector('[data-hunt=gender]').closest('label').textContent.includes('el la')"));
   // From a German video to a Spanish one and back in the same tab, as YouTube does it: the stars follow the language.
   const word = (lang, text, base, more) => ({
     ...saved["s:es:acuerdo"],
@@ -256,7 +244,7 @@ export default async function hunt(
     await setSettings(pop, { ...base, mode: "hunt", nativeLang: lang });
     check(
       "the switches in " + lang,
-      await until(es, `document.querySelector('.lomb-hunts')?.textContent.includes('${name}')`),
+      await until(pop, `document.getElementById('switches').textContent.includes('${name}')`),
     );
   }
 }

@@ -197,6 +197,8 @@ function changeNews(fn) {
   newsQueue = p.catch(() => {});
   return p;
 }
+// Is the Lomb icon hidden behind the puzzle piece? An older Chrome can't tell: then nobody is asked to pin it.
+const hiddenIcon = async () => { try { return (await chrome.action.getUserSettings()).isOnToolbar === false; } catch (e) { return false; } };
 chrome.runtime.onInstalled.addListener(({ reason, previousVersion }) => {
   if (reason === 'update' && previousVersion) changeNews(s => ({ state: LombNews.updated(s, previousVersion, chrome.runtime.getManifest().version) }));
 });
@@ -281,7 +283,7 @@ const flags = LombFlags.sender({
   }),
 });
 flags.poke();
-// The answer to "Send your flags to the Lomb team?", or the switch in the popup.
+// The answer to "Send your flags to the Lomb team?", or the switch in Settings on My Words.
 const flagAnswer = on => inReportQueue(async () => {
   const inbox = LombFlags.stateOf((await chrome.storage.local.get('flagInbox')).flagInbox);
   await chrome.storage.local.set({ flagInbox: Object.assign(inbox, { on, fails: 0, next: 0 }) });
@@ -317,9 +319,17 @@ const sync = LombSyncService.create({ chrome,
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   flags.poke();
   if (sync.message(msg, sender, sendResponse)) return true;
-  if (msg && msg.type === 'syncReady') { sendResponse(sync.ready); return; }        // the popup: is signing in offered at all?
+  if (msg && msg.type === 'syncReady') { sendResponse(sync.ready); return; }        // is signing in offered at all? (tests/modes.js)
   if (msg && msg.type === 'news' && typeof msg.vid === 'string' && msg.vid.length <= 100) {
-    changeNews(s => LombNews.pick(s, msg.vid, { lang: msg.lang, native: msg.native })).then(sendResponse).catch(() => sendResponse({ id: null }));
+    hiddenIcon().then(hidden => changeNews(s => LombNews.pick(LombNews.pin(s, hidden), msg.vid, { lang: msg.lang, native: msg.native }))).then(sendResponse).catch(() => sendResponse({ id: null }));
+    return true;
+  }
+  // Chill has no sidebar: one line, once, for whoever was in Chill when the modes moved into the icon. With how to pin it, if it is hidden.
+  if (msg && msg.type === 'chillNews') {
+    hiddenIcon().then(async hidden => {
+      const { id } = await changeNews(s => LombNews.waiting(s, 'icon-menu') ? { state: LombNews.close(s, 'icon-menu'), id: 'icon-menu' } : { state: s });
+      sendResponse({ ids: id ? hidden ? [id, LombNews.PIN.id] : [id] : [] });
+    }).catch(() => sendResponse({ ids: [] }));
     return true;
   }
   if (msg && msg.type === 'newsClose' && typeof msg.id === 'string') { changeNews(s => ({ state: LombNews.close(s, msg.id) })).then(sendResponse).catch(() => sendResponse({})); return true; }

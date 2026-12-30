@@ -8,35 +8,44 @@
 // Kept in chrome.storage.local, `news`: { queue: [ids still to show, newest first], seen: { id: [videos it was shown on] }, done: [ids] }
 (function (g) {
   'use strict';
+  // Not from an update: background.js puts it in front while Chrome hides the Lomb icon behind the puzzle piece (since v0.65.0).
+  const PIN = { id: 'pin-icon', langs: ['de', 'es'], text: {
+    en: 'Pin Lomb: click the puzzle piece at the top of Chrome, then the pin. Hunt and Chill are in there.',
+    de: 'Hefte Lomb an: Klicke oben in Chrome auf das Puzzleteil, dann auf die Nadel. Dort sind Jagd und Chill.',
+    es: 'Fija Lomb: haz clic en la pieza de puzle de Chrome, arriba, y en la chincheta. Ahí están Caza y Chill.' } };
   const ENTRIES = [
+    { id: 'icon-menu', since: '0.65.0', langs: ['de', 'es'], text: {
+      en: 'Hunt and Chill are in the Lomb icon at the top of Chrome now.',
+      de: 'Jagd und Chill sind jetzt im Lomb-Symbol oben in Chrome.',
+      es: 'Caza y Chill están ahora en el icono de Lomb, arriba en Chrome.' } },
     { id: 'choose-marks', since: '0.64.0', langs: ['de', 'es'], text: {
-      en: 'You can now choose levels and looks on My Words too: open “Modes” there.',
-      de: 'Stufen und Aussehen kannst du jetzt auch auf Meine Wörter wählen: öffne dort „Modi“.',
-      es: 'Ahora también puedes elegir niveles y aspecto en Mis palabras: abre allí «Modos».' } },
+      en: 'You now choose levels and looks on My Words: open “Modes” there.',
+      de: 'Stufen und Aussehen wählst du jetzt auf Meine Wörter: öffne dort „Modi“.',
+      es: 'Ahora eliges niveles y aspecto en Mis palabras: abre allí «Modos».' } },
     { id: 'spoken-guess', since: '0.63.4', langs: ['de', 'es'], text: {
       en: 'Lomb now also works on videos without automatic subtitles. If it isn’t sure of the language, it asks you.',
       de: 'Lomb geht jetzt auch bei Videos ohne automatische Untertitel. Ist die Sprache unklar, fragt es dich.',
       es: 'Lomb funciona ahora también en vídeos sin subtítulos automáticos. Si duda del idioma, te pregunta.' } },
     { id: 'pick-levels', since: '0.63.0', langs: ['de', 'es'], text: {
-      en: 'Pick the levels you want to hunt, from 1 to 5.3.',
-      de: 'Wähle die Stufen, auf die du Jagd machst, von 1 bis 5.3.',
-      es: 'Elige los niveles que quieres cazar, del 1 al 5.3.' } },
+      en: 'Pick the levels you want to hunt, from 1 to 5.3: on My Words, under “Modes”.',
+      de: 'Wähle die Stufen, auf die du Jagd machst, von 1 bis 5.3: auf Meine Wörter unter „Modi“.',
+      es: 'Elige los niveles que quieres cazar, del 1 al 5.3: en Mis palabras, en «Modos».' } },
     { id: 'base-rows', since: '0.61.0', langs: ['de', 'es'], text: {
       en: 'My Words now lists saved words by their basic form. Open one to see every form you saved.',
       de: 'Meine Wörter zeigt gespeicherte Wörter jetzt in der Grundform. Klicke auf eins für alle Formen.',
       es: 'Mis palabras muestra ahora la forma básica de lo que guardas. Abre una palabra para ver sus formas.' } },
     { id: 'what-marks-mean', since: '0.60.0', langs: ['de', 'es'], text: {
-      en: 'Wondering why a word is marked? In Hunt mode’s menu, click “What do the marks mean?”.',
-      de: 'Warum ist ein Wort markiert? Klicke im Menü vom Jagdmodus auf „Was bedeuten die Markierungen?“.',
-      es: '¿Por qué está marcada una palabra? En el menú del modo caza, haz clic en «¿Qué significan las marcas?».' } },
+      en: 'Wondering why a word is marked? “Modes” on My Words explains every mark.',
+      de: 'Warum ist ein Wort markiert? „Modi“ auf Meine Wörter erklärt jede Markierung.',
+      es: '¿Por qué está marcada una palabra? «Modos», en Mis palabras, explica cada marca.' } },
     { id: 'sub-levels', since: '0.59.0', langs: ['de', 'es'], text: {
       en: 'My Words now suggests at most 10 words per video: the ones you hear most, near your level.',
       de: 'Meine Wörter schlägt jetzt höchstens 10 Wörter pro Video vor: die, die du am häufigsten hörst.',
       es: 'Mis palabras sugiere ahora como máximo 10 palabras por vídeo: las que más oyes, cercanas a tu nivel.' } },
     { id: 'two-modes', since: '0.58.0', langs: ['de', 'es'], text: {
-      en: 'Standard mode is gone. For plain subtitles, switch all hunters off: click “Hunt mode” here.',
-      de: 'Der Standardmodus ist weg. Für Untertitel ohne Markierungen: Klicke hier auf „Jagdmodus“ und schalte alles aus.',
-      es: 'Ya no hay modo estándar. Para subtítulos sin marcas, haz clic aquí en «Modo caza» y apágalo todo.' } },
+      en: 'Standard mode is gone. For plain subtitles, switch all hunters off in the Lomb icon.',
+      de: 'Der Standardmodus ist weg. Für Untertitel ohne Markierungen: Schalte im Lomb-Symbol jede Jagd aus.',
+      es: 'Ya no hay modo estándar. Para subtítulos sin marcas, apaga todas las cazas en el icono de Lomb.' } },
     { id: 'saved-opens', since: '0.57.3', langs: ['de', 'es'], text: {
       en: 'In My Words, only saved words open now, with every sentence you heard them in, also before you saved them.',
       de: 'In Meine Wörter öffnen sich nur noch gespeicherte Wörter: mit jedem Satz, in dem du sie gehört hast.',
@@ -94,9 +103,9 @@
       de: 'Meine Wörter markiert jetzt Stufe, Genus und Verben in deinen Sätzen: oben bei „Anzeigen“.',
       es: 'Mis palabras ahora marca tu nivel, el género y los verbos en tus frases: arriba, en «Mostrar».' } },
     { id: 'hunt-switches', since: '0.45.0', langs: ['de', 'es'], text: {
-      en: 'Hunt can now mark more: the gender of nouns, the pieces of a verb, and words you saved. Click Hunt here.',
-      de: 'Die Jagd markiert jetzt mehr: Genus, Teile von Verben, gespeicherte Wörter. Klicke hier auf „Jagd“.',
-      es: 'La caza ahora marca más: el género, las partes de un verbo y tus palabras guardadas. Haz clic aquí en «Caza».' } },
+      en: 'Hunt can mark more: the gender of nouns, the pieces of a verb, words you saved. Click the Lomb icon.',
+      de: 'Die Jagd markiert jetzt mehr: Genus, Teile von Verben, gespeicherte Wörter. Klicke auf das Lomb-Symbol.',
+      es: 'La caza marca más: el género, las partes de un verbo, tus palabras guardadas. Haz clic en el icono de Lomb.' } },
     { id: 'reflexive-verbs', since: '0.44.0', langs: ['de', 'es'], text: {
       en: 'Point at one word of “ich freue mich” or “me acuerdo”: the whole verb lights up, and Save keeps all of it.',
       de: 'Zeig bei „ich freue mich“ oder „me acuerdo“ auf ein Wort: Das ganze Verb leuchtet auf und wird so gespeichert.',
@@ -126,10 +135,17 @@
   function updated(state, from, to, entries = ENTRIES) {
     const s = stateOf(state);
     const queue = entries.filter(e => !s.done.includes(e.id) && (s.queue.includes(e.id) || (newer(e.since, from) && !newer(e.since, to)))).slice(0, AT_MOST).map(e => e.id);
-    return Object.assign({}, s, { queue, seen: Object.fromEntries(queue.filter(id => s.seen[id]).map(id => [id, s.seen[id]])) });
+    return Object.assign({}, s, { queue, seen: Object.fromEntries([...queue, PIN.id].filter(id => s.seen[id]).map(id => [id, s.seen[id]])) });
   }
+  // hidden: is the Lomb icon behind the puzzle piece? Closed once, or pinned: the line doesn't come (back).
+  function pin(state, hidden) {
+    const s = stateOf(state), rest = s.queue.filter(id => id !== PIN.id);
+    return hidden && !s.done.includes(PIN.id) ? Object.assign({}, s, { queue: [PIN.id, ...rest] }) : rest.length < s.queue.length ? Object.assign({}, s, { queue: rest }) : state;
+  }
+  const waiting = (state, id) => stateOf(state).queue.includes(id);
+  const find = (id, entries) => id === PIN.id ? PIN : entries.find(x => x.id === id);
   // Does a note fit the video's language and the user's? The translate button is missing on videos in the user's own language.
-  const suits = (id, { lang, native }, entries = ENTRIES) => { const e = entries.find(x => x.id === id); return !!e && e.langs.includes(lang) && !(id === 'translate-sentence' && lang === native); };
+  const suits = (id, { lang, native }, entries = ENTRIES) => { const e = find(id, entries); return !!e && e.langs.includes(lang) && !(id === 'translate-sentence' && lang === native); };
   // The one thing for this video: the one shown least so far. The same video keeps its own (a reload, a second tab).
   // -> { state, id } ; id = null: nothing to show.
   function pick(state, vid, who, entries = ENTRIES) {
@@ -142,8 +158,8 @@
   }
   function close(state, id) {
     const s = stateOf(state);
-    return Object.assign({}, s, { queue: s.queue.filter(x => x !== id), done: s.done.includes(id) || !ENTRIES.some(e => e.id === id) ? s.done : [...s.done, id] });
+    return Object.assign({}, s, { queue: s.queue.filter(x => x !== id), done: s.done.includes(id) || !find(id, ENTRIES) ? s.done : [...s.done, id] });
   }
-  const textOf = (id, native) => { const e = ENTRIES.find(x => x.id === id); return e ? e.text[native] || e.text.en : ''; };
-  g.LombNews = { ENTRIES, updated, suits, pick, close, textOf, newer };
+  const textOf = (id, native) => { const e = find(id, ENTRIES); return e ? e.text[native] || e.text.en : ''; };
+  g.LombNews = { ENTRIES, PIN, pin, waiting, updated, suits, pick, close, textOf, newer };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

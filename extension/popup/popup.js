@@ -1,96 +1,126 @@
-// Lomb Input popup: on/off switch, settings in four sections, the way to My Words, JSONL export. (Stats: on the dashboard only, since v0.27.2.)
-// Texts in the user's language: core/i18n.js (t, tn), filled in by showTexts().
-const { t, num } = LombI18n;
+// Lomb's popup (the icon in Chrome). One job since v0.65.0: what do I want to see? On/off, Hunt or Chill, the four hunters, subtitles and sidebar,
+// and the way to My Words, where everything that is set once lives (levels, looks, language, flags, export).
+// Texts in the user's language: core/i18n.js (t), filled in by showTexts().
+const { t, langName } = LombI18n;
+const $ = id => document.getElementById(id);
+const PAGE = 'https://daniel-d-wu.github.io/learn-with-subtitles/';
+const quiet = () => void chrome.runtime.lastError;
 
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-
-// ---------- on / off ----------
-const power = document.getElementById('power');
 let settings = {};
-async function loadSettings() {
-  settings = LombHunters.upgrade((await chrome.storage.local.get('settings')).settings);
+const read = s => {
+  settings = Object.assign({}, LombHunters.upgrade(s));
   if (settings.enabled === undefined) settings.enabled = true;
   settings.nativeLang = LombI18n.nativeOf(settings, navigator.language);
-  showTexts();
+  LombMyLevel.set(settings.myLevel);
+};
+// One change at a time, always on top of what is stored now: the video page and My Words change settings too.
+// change: what to store, or a function that works it out from the settings.
+let queue = Promise.resolve();
+function setOpts(change) {
+  return queue = queue.then(async () => {
+    read((await chrome.storage.local.get('settings')).settings);
+    Object.assign(settings, typeof change === 'function' ? change(settings) : change);
+    delete settings.secondLang;
+    LombMyLevel.set(settings.myLevel);
+    await chrome.storage.local.set({ settings });
+    show();
+  }).catch(e => console.warn('Lomb: the setting was not stored', e));
 }
-// Everything that depends on the language; also called when it is changed (here or on the dashboard).
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'local') return;
+  if (changes.settings && changes.settings.newValue) { const was = settings.nativeLang; read(changes.settings.newValue); if (settings.nativeLang !== was) showTexts(); else show(); }
+  if (changes.sync) showSync();
+});
+
+// ---------- the language of the hunters: the video's in this tab, else the one watched most ----------
+let videoLang = null, watchedLang = null, known = false;      // known: both were looked up, so the switches don't jump from one language to another
+const huntLang = () => videoLang || watchedLang || LombMyLevel.languages(settings.nativeLang)[0];
+const askVideo = () => new Promise(done => {
+  chrome.tabs.query({ active: true, currentWindow: true }, tabs => {
+    if (!tabs || !tabs[0]) return done(null);
+    chrome.tabs.sendMessage(tabs[0].id, { type: 'status' }, r => done(chrome.runtime.lastError || !r ? null : r.audio || null));
+  });
+});
+async function mostWatched() {
+  const exps = [], tracks = {}, minutes = {};
+  for (const [k, v] of Object.entries(await chrome.storage.local.get(null))) {
+    if (k.startsWith('x:')) exps.push(v);
+    else if (k.startsWith('t:')) (tracks[v.content_id] = tracks[v.content_id] || []).push(v);
+  }
+  for (const x of exps) { const of = LombHeard.langOf(x, LombHeard.trackOf(x, tracks[x.content_id])); minutes[of] = (minutes[of] || 0) + (x.minutes || 0); }
+  return Object.keys(minutes).filter(LombMyLevel.canLearn).sort((a, b) => minutes[b] - minutes[a])[0] || null;
+}
+async function findLang() {
+  try { videoLang = await askVideo(); if (!videoLang) watchedLang = await mostWatched(); } catch (e) { console.warn('Lomb: the language was not found', e); }
+  known = true; show();
+}
+
+// ---------- what is shown ----------
 function showTexts() {
   LombI18n.setLang(settings.nativeLang);
   document.documentElement.lang = settings.nativeLang;
   LombI18n.apply(document);
-  document.getElementById('note').textContent = '';
-  showPower();
-  showOpts();
-  showAsk();
-  askVideoLang();
+  $('askBtns').innerHTML = Object.entries(LombI18n.LANGS).map(([code, name]) => `<button data-lang="${code}"${code === settings.nativeLang ? ' class="primary"' : ''}>${name}</button>`).join('');
+  $('moved').textContent = '';
+  show();
   showTranslator();
   showSync();
-  render();
 }
-// ---------- your language ----------
-const optLang = document.getElementById('optLang');
-optLang.innerHTML = Object.entries(LombI18n.LANGS).map(([code, name]) => `<option value="${code}">${name}</option>`).join('');
-const pickLang = async lang => { await setOpts({ nativeLang: lang, askLang: false }); showTexts(); fillMeanings(); };
-const fillMeanings = () => chrome.runtime.sendMessage({ type: 'fillMeanings' }, () => void chrome.runtime.lastError);
-optLang.onchange = () => pickLang(optLang.value);
-// Asked once after the first install; the browser's language is the highlighted button.
-function showAsk() {
-  const box = document.getElementById('ask');
-  box.hidden = !settings.askLang;
-  document.getElementById('askBtns').innerHTML = Object.entries(LombI18n.LANGS)
-    .map(([code, name]) => `<button data-lang="${code}"${code === settings.nativeLang ? ' class="primary"' : ''}>${name}</button>`).join('');
+function show() {
+  const on = settings.enabled, mode = LombHunters.modeOf(settings), lang = huntLang(), hunters = known && LombMyLevel.canLearn(lang);
+  $('power').checked = on;
+  $('paused').hidden = on; $('on').hidden = !on;
+  $('ask').hidden = !on || !settings.askLang;
+  showAskLevel(on && !settings.askLang && !!settings.askLevel);
+  for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', b.dataset.mode === mode);
+  $('modeLine').textContent = t(mode === 'hunt' ? 'pop.huntLine' : 'pop.chillLine');
+  $('hunt').hidden = mode !== 'hunt';
+  $('langName').textContent = on && known && mode === 'hunt' ? langName(lang) : '';
+  $('hunters').hidden = !hunters;
+  if (hunters) {
+    const html = LombHunters.switchesHtml(settings, lang, LombMyLevel.myLevelFor(lang)), at = document.activeElement && document.activeElement.dataset.hunt;
+    $('switches').innerHTML = html;
+    if (at) $('switches').querySelector(`[data-hunt="${at}"]`).focus();        // drawn again: the switch keeps the focus
+    $('change').href = LombHunters.PAGE + ':' + lang;
+  }
+  $('optOverlay').checked = settings.overlay !== false;
+  $('optSidebar').checked = settings.sidebar !== false;
 }
-document.getElementById('askBtns').onclick = e => { const b = e.target.closest('[data-lang]'); if (b) pickLang(b.dataset.lang); };
-// ---------- your level (core/my_level.js) ----------
-// Per language being learned: the one picked here, or the one of the video in this tab, or the one watched most.
-let pickedLang = null, watchedLang = null;
-const $ = id => document.getElementById(id);
-function levelLang() {
-  const langs = LombMyLevel.languages(settings.nativeLang, videoLang || watchedLang);
-  return { langs, lang: langs.includes(pickedLang) ? pickedLang : langs[0] };
-}
-function showLevel() {
-  LombMyLevel.set(settings.myLevel);
-  const { langs, lang } = levelLang(), asking = !settings.askLang && !!settings.askLevel, title = LombMyLevel.titleHtml(langs, lang, 'learn');
-  $('askLevel').hidden = !asking;
-  $('levelRow').hidden = asking || !!settings.askLang;
-  $('askLevelTitle').innerHTML = asking ? title : '';
-  $('askLevelBtns').innerHTML = LombMyLevel.buttonsHtml();
-  $('levelTitle').innerHTML = title;
-  $('optLevel').innerHTML = LombMyLevel.optionsHtml(lang);
-  $('levelInfo').textContent = LombMyLevel.infoText(lang);
-  $('levelInfo').hidden = !$('levelInfo').textContent;
-}
-const pickLevel = choice => setOpts({ myLevel: LombMyLevel.withChoice(settings.myLevel, levelLang().lang, choice), askLevel: false });
-$('optLevel').onchange = e => pickLevel(e.target.value);
-$('askLevelBtns').onclick = e => {
-  const b = e.target.closest('[data-level]');
-  if (!b) return;
-  pickLevel(b.dataset.level);
-};
-$('askLevelSkip').onclick = () => setOpt('askLevel', false);
-document.addEventListener('change', e => { if (e.target.matches('select.learn')) { pickedLang = e.target.value; showLevel(); showColors(); } });
-// ---------- colors of nouns (core/colors.js) ----------
-let videoLang = null;                  // the language of the video in this tab, if any
-// The preview (der · die · das, or el · la) is in the language of the level row: the one picked there, else the video's, else
-// the one watched most (since v0.27.5; before, German unless a Spanish video was open).
-const showColors = () => { document.getElementById('colors').innerHTML = LombColors.optionsHtml(settings, levelLang().lang); };
-document.getElementById('colors').onchange = e => setOpt('colorTheme', e.target.value);
 
-// The language of the video in this tab: its level and colors are shown.
-function askVideoLang() {
-  chrome.tabs.query({ active: true, currentWindow: true }, tabs => {
-    if (!tabs || !tabs[0]) return;
-    chrome.tabs.sendMessage(tabs[0].id, { type: 'status' }, r => {
-      if (chrome.runtime.lastError || !r) return;
-      if (r.audio && r.audio !== videoLang) { videoLang = r.audio; showColors(); showLevel(); }
-    });
-  });
+$('power').onchange = e => setOpts({ enabled: e.target.checked });
+$('optOverlay').onchange = e => setOpts({ overlay: e.target.checked });
+$('optSidebar').onchange = e => setOpts({ sidebar: e.target.checked });
+for (const b of document.querySelectorAll('[data-mode]')) b.onclick = () => {
+  $('moved').textContent = '';
+  if (b.dataset.mode !== LombHunters.modeOf(settings)) setOpts(LombHunters.modeSettings(b.dataset.mode));
+  chrome.runtime.sendMessage({ type: 'newsClose', id: 'icon-menu' }, quiet);      // found: no line has to say where it is
+};
+$('switches').onchange = e => {
+  const h = e.target.dataset.hunt, on = e.target.checked, lang = huntLang();
+  if (h) setOpts(s => { const { patch, moved } = LombHunters.toggle(s, lang, h, on); $('moved').textContent = LombHunters.movedText(moved); return patch; });
+};
+$('dash').onclick = () => chrome.tabs.create({ url: PAGE });
+
+// ---------- asked once after the first install; the browser's language is the highlighted button ----------
+const fillMeanings = () => chrome.runtime.sendMessage({ type: 'fillMeanings' }, quiet);
+$('askBtns').onclick = async e => { const b = e.target.closest('[data-lang]'); if (!b) return; await setOpts({ nativeLang: b.dataset.lang, askLang: false }); showTexts(); fillMeanings(); };
+let pickedLang = null;                 // the question can be about another language, when the user learns several
+const levelLangs = () => LombMyLevel.languages(settings.nativeLang, videoLang || watchedLang);
+const levelLang = () => { const langs = levelLangs(); return langs.includes(pickedLang) ? pickedLang : langs[0]; };
+function showAskLevel(asking) {
+  $('askLevel').hidden = !asking;
+  if (!asking) return;
+  $('askLevelTitle').innerHTML = LombMyLevel.titleHtml(levelLangs(), levelLang(), 'learn');
+  $('askLevelBtns').innerHTML = LombMyLevel.buttonsHtml();
 }
-// Chrome's on-device translator, for meanings our dictionaries in the user's language do not have (core/meanings.js).
-// The language pack needs a click here. The box always says where things stand, because without it about one word in ten stays in English.
+$('askLevelTitle').onchange = e => { pickedLang = e.target.value; show(); };
+$('askLevelBtns').onclick = e => { const b = e.target.closest('[data-level]'), lang = levelLang(); if (b) setOpts(s => ({ myLevel: LombMyLevel.withChoice(s.myLevel, lang, b.dataset.level), askLevel: false })); };
+$('askLevelSkip').onclick = () => setOpts({ askLevel: false });
+
+// ---------- Chrome's on-device translator, for meanings our dictionaries in the user's language do not have (core/meanings.js) ----------
+// The language pack needs a click here. Shown only while the user can do something about it (since v0.65.0): a download, a restart, a problem.
 const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
-const mtBox = document.getElementById('mt'), mtText = document.getElementById('mtText'), mtGet = document.getElementById('mtGet');
+const mtBox = $('mt'), mtText = $('mtText'), mtGet = $('mtGet');
 const mtPair = lang => ({ sourceLanguage: 'en', targetLanguage: lang });
 let mtBusy = false;
 async function showTranslator() {
@@ -105,10 +135,9 @@ async function showTranslator() {
   const none = state === 'unavailable', offer = state === 'downloadable' || state === 'downloading';
   if (!!mt.none !== none) await chrome.storage.local.set({ mt: Object.assign({}, mt, { none }) });      // the word box then does not point here
   if (state === 'available') mtReady(lang);
-  mtText.textContent = state === 'silent' ? t('pop.mtSilent') : none ? t('pop.mtNone') : offer ? t('pop.mtWhy') : mtProblem ? t('pop.mtError', { error: mtProblem }) : t('pop.mtReady', { lang: name });
+  mtText.textContent = state === 'silent' ? t('pop.mtSilent') : offer ? t('pop.mtWhy') : mtProblem ? t('pop.mtError', { error: mtProblem }) : '';
   mtGet.textContent = t('pop.mtGet', { lang: name });
-  mtBox.classList.toggle('quiet', !offer && state !== 'silent' && !mtProblem);
-  mtGet.hidden = !offer; mtBox.hidden = false;
+  mtGet.hidden = !offer; mtBox.hidden = none || !mtText.textContent;
 }
 async function mtReady(lang) {
   const mt = (await chrome.storage.local.get('mt')).mt || {};
@@ -129,119 +158,12 @@ mtGet.onclick = async () => {
     mtBusy = false; mtText.textContent = t('pop.mtFail') + (e && e.message ? ` (${e.message})` : ''); mtGet.hidden = false;
   }
 };
-chrome.storage.onChanged.addListener((changes, area) => {
-  if (area !== 'local' || !changes.settings || !changes.settings.newValue) return;
-  const now = LombHunters.upgrade(changes.settings.newValue);
-  const lang = now.nativeLang && now.nativeLang !== settings.nativeLang, colors = LombColors.themeOf(now) !== LombColors.themeOf(settings);
-  const of = s => JSON.stringify([s.myLevel, s.askLevel, LombHunters.modeOf(s)]), level = of(now) !== of(settings);
-  if (lang || colors || level) settings = now;
-  if (lang) showTexts(); else { if (colors) showColors(); if (level) showOpts(); }
-});
 
-const optOverlay = document.getElementById('optOverlay');   // Lomb's subtitles on the video
-const optSidebar = document.getElementById('optSidebar');
-const optHover = document.getElementById('optHover');
-const chillOn = () => LombHunters.modeOf(settings) === 'chill';
-const overlayOn = () => settings.overlay !== false && !chillOn();
-function showOpts() {
-  optLang.value = settings.nativeLang;
-  showColors();
-  showLevel();
-  // Chill (since v0.28.0): the three switches keep their values but are grayed: "Off in Chill mode".
-  const chill = chillOn();
-  optOverlay.checked = settings.overlay !== false;
-  optSidebar.checked = settings.sidebar !== false;
-  optOverlay.disabled = optSidebar.disabled = chill;
-  for (const el of [optOverlay, optSidebar]) el.closest('.sw').classList.toggle('off', chill);
-  $('chillNote').hidden = !chill;
-  optHover.checked = settings.hoverDict !== false;
-  document.body.classList.toggle('logonly', !chill && !overlayOn() && !optSidebar.checked);
-}
-async function setOpts(patch) {
-  const cur = LombHunters.upgrade((await chrome.storage.local.get('settings')).settings);
-  settings = Object.assign({}, cur, patch);
-  if (settings.enabled === undefined) settings.enabled = true;
-  settings.nativeLang = LombI18n.nativeOf(settings, navigator.language);
-  delete settings.secondLang;
-  await chrome.storage.local.set({ settings });
-  showOpts();
-}
-const setOpt = (key, val) => setOpts({ [key]: val });
-optOverlay.onchange = () => setOpt('overlay', optOverlay.checked);
-optSidebar.onchange = () => setOpt('sidebar', optSidebar.checked);
-optHover.onchange = () => setOpt('hoverDict', optHover.checked);
-
-// Flags to the Lomb team: the same answer as the question at the first flag.
-const optFlags = $('optFlags');
-async function showFlags() {
-  $('flagSec').hidden = !LombFlags.URL;
-  optFlags.checked = LombFlags.stateOf((await chrome.storage.local.get('flagInbox')).flagInbox).on === true;
-}
-optFlags.onchange = () => chrome.runtime.sendMessage({ type: 'flagAnswer', on: optFlags.checked }, () => void chrome.runtime.lastError);
-chrome.storage.onChanged.addListener((changes, area) => { if (area === 'local' && changes.flagInbox) showFlags(); });
-showFlags();
-
-// The same words on every computer: one line that leads to Settings on My Words.
+// The same words on every computer: only when Google wants a new sign-in, which is done in Settings on My Words.
 async function showSync() {
   const s = (await chrome.storage.local.get('sync')).sync || {};
-  $('syncSec').hidden = await chrome.runtime.sendMessage({ type: 'syncReady' }).catch(() => false) !== true;
-  $('syncLink').textContent = t(!s.on ? 'sync.popOff' : s.state === 'signin' || s.state === 'scope' ? 'sync.again' : 'sync.popOn');
+  $('syncAgain').hidden = !(s.on && (s.state === 'signin' || s.state === 'scope'));
 }
-$('syncLink').onclick = () => chrome.tabs.create({ url: 'https://daniel-d-wu.github.io/learn-with-subtitles/#settings' });
+$('syncLink').onclick = () => chrome.tabs.create({ url: PAGE + '#settings' });
 
-function showPower() {
-  power.classList.toggle('on', settings.enabled);
-  power.setAttribute('aria-checked', String(settings.enabled));
-  document.getElementById('powerLabel').textContent = t(settings.enabled ? 'pop.on' : 'pop.off');
-  document.body.classList.toggle('off', !settings.enabled);
-}
-async function togglePower() {
-  settings = Object.assign((await chrome.storage.local.get('settings')).settings || {}, { enabled: !settings.enabled });
-  await chrome.storage.local.set({ settings });
-  showPower();
-}
-power.onclick = togglePower;
-power.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); togglePower(); } };
-
-// ---------- data ----------
-async function load() {
-  const exps = [], tracks = {};
-  for (const [k, v] of Object.entries(await chrome.storage.local.get(null))) {
-    if (k.startsWith('x:')) exps.push(v);
-    else if (k.startsWith('t:')) (tracks[v.content_id] = tracks[v.content_id] || []).push(v);
-  }
-  return { exps, tracks };
-}
-
-// The language watched most (minutes), for the level row when no video is open. Stats themselves are on the dashboard.
-async function render() {
-  const { exps, tracks } = await load();
-  const minutes = {};
-  for (const x of exps) {
-    const of = LombHeard.langOf(x, LombHeard.trackOf(x, tracks[x.content_id]));
-    minutes[of] = (minutes[of] || 0) + (x.minutes || 0);
-  }
-  const most = Object.keys(minutes).filter(LombMyLevel.canLearn).sort((a, b) => minutes[b] - minutes[a])[0] || null;
-  if (most !== watchedLang) { watchedLang = most; showLevel(); showColors(); }
-}
-
-document.getElementById('dash').onclick = () => chrome.tabs.create({ url: 'https://daniel-d-wu.github.io/learn-with-subtitles/' });
-
-document.getElementById('export').onclick = async () => {
-  const file = LombMyData.file(await chrome.storage.local.get(null));
-  if (!file) { document.getElementById('note').textContent = t('pop.nothingExport'); return; }
-  LombMyData.download(file);
-  if (file.reports.length) chrome.runtime.sendMessage({ type: 'report', op: 'sent', ids: file.reports }, () => void chrome.runtime.lastError);
-  document.getElementById('note').textContent = t('pop.exported', Object.fromEntries(Object.entries(file.counts).map(([k, n]) => [k, num(n)])));
-};
-
-document.getElementById('clear').onclick = async () => {
-  // Only on this computer: it signs out first, or the other computers would lose everything too.
-  const { sync } = await chrome.storage.local.get('sync');
-  if (!confirm(LombMyData.clearAsk(sync))) return;
-  if (sync && sync.on && !((await chrome.runtime.sendMessage({ type: 'sync', op: 'signOut' })) || {}).ok) return;
-  await chrome.storage.local.remove(LombMyData.viewings(await chrome.storage.local.get(null)));
-  render();
-};
-
-loadSettings();
+chrome.storage.local.get('settings').then(r => { read(r.settings); showTexts(); findLang(); });

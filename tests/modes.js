@@ -12,12 +12,13 @@ export default async function modes(
     heardTotal,
     playToEnd,
     focus,
+    popupFor,
   },
 ) {
   // The released extension has no core/google_id.js: the worker runs, and signing in is not offered.
   check(
     "No Google ID: no line about other computers",
-    await pop.ev("chrome.runtime.sendMessage({type:'syncReady'}).then(r=>r===false&&document.getElementById('syncSec').hidden)"),
+    await pop.ev("chrome.runtime.sendMessage({type:'syncReady'}).then(r=>r===false&&document.getElementById('syncAgain').hidden)"),
   );
   let st = await store(pop, "settings");
   check(
@@ -40,17 +41,9 @@ export default async function modes(
       st.mode === "chill" && st.overlay !== false && st.sidebar !== false &&
         !("hunt" in st),
     );
-    const grey = await pop.ev(
-      'JSON.stringify({ov:[optOverlay.checked,optOverlay.disabled,optOverlay.closest(".sw").classList.contains("off")],sb:[optSidebar.checked,optSidebar.disabled],note:!document.getElementById("chillNote").hidden&&document.getElementById("chillNote").innerText})',
-    );
     check(
-      'Subtitles and Sidebar grayed, "Off in Chill mode": ' + grey,
-      grey ===
-        JSON.stringify({
-          ov: [true, true, true],
-          sb: [true, true],
-          note: "Off in Chill mode. Change the mode next to the video.",
-        }),
+      "Chill in the popup, without the switches of Hunt",
+      await until(pop, "document.querySelector('[data-mode=chill]').getAttribute('aria-pressed')==='true'&&!optOverlay.offsetParent&&!optSidebar.offsetParent"),
     );
 
     const y = await tab("https://www.youtube.com/watch?v=" + id);
@@ -113,23 +106,21 @@ export default async function modes(
       !(await y.ev("!!document.querySelector('.lomb-endnote')")),
     );
     check(
-      "Chill: the small bar instead of the sidebar",
-      await y.ev(
-        "document.querySelector('.lomb-chillbar p')?.textContent==='Just watch. New words for you wait on My Words.'&&document.querySelectorAll('.lomb-chillbar [data-mode]').length===2",
-      ),
+      "Chill: nothing of Lomb on the page",
+      await y.ev("![...document.querySelectorAll('body [class*=lomb-]')].some(x=>x.getClientRects().length)"),
     );
-    await y.ev("document.querySelector('.lomb-chillbar [data-mode=hunt]').click()");
+    await pop.ev("document.querySelector('[data-mode=hunt]').click()");
     await sleep(500);
     const back = await pop.ev(
-      'JSON.stringify([optOverlay.checked,optOverlay.disabled,optSidebar.checked,optSidebar.disabled,document.getElementById("chillNote").hidden])',
+      "JSON.stringify([optOverlay.checked,!!optOverlay.offsetParent,optSidebar.checked,!!optSidebar.offsetParent])",
     );
     check(
       "back to Hunt restores the switches: " + back,
-      back === "[true,false,true,false,true]",
+      back === "[true,true,true,true]",
     );
     const ui2 = await until(
       y,
-      "document.querySelector('.lomb-ov') && document.querySelector('.lomb-panel') && !document.querySelector('.lomb-chillbar') && !document.documentElement.classList.contains('lomb-hide-yt')",
+      "document.querySelector('.lomb-ov') && document.querySelector('.lomb-panel') && !document.documentElement.classList.contains('lomb-hide-yt')",
       4000,
     );
     check("on the page: overlay and sidebar back", !!ui2);
@@ -153,10 +144,8 @@ export default async function modes(
       lang + " Level Hunter off: stored as before",
       (await exposures(pop)).some((x) => x.vid === lang + "standard" && x.mode === "standard"),
     );
-    if (!await y.ev("!!document.querySelector('.lomb-hunts')")) {
-      await y.ev("document.querySelector('.lomb-modes [data-mode=hunt]').click()");
-    }
-    await y.ev("document.querySelector('.lomb-hunts [data-hunt=word]').click()");
+    await popupFor(y);
+    await pop.ev("document.querySelector('[data-hunt=word]').click()");
     await sleep(500);
     await go("hunt");
     const word = lang === "de" ? "überraschend" : "sorprendente";

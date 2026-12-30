@@ -90,6 +90,7 @@ th.sorted i { opacity: 1; } th.newest i { opacity: .45; } th button:hover i { op
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 td.w { font-weight: 600; white-space: nowrap; }
 td.ex { color: var(--muted); max-width: 420px; }
+.lomb-means, .fam .lomb-means { margin: 0; padding-left: 16px; list-style: disc; text-align: left; } .lomb-means li, .fam .lomb-means li { display: list-item; margin: 0; padding: 0; border: 0; overflow-wrap: break-word; }      /* one meaning per line, most common first */
 /* a word opens (since v0.47.0) */
 tr.part th { background: none; color: var(--muted); font-size: 12px; padding-top: 14px; text-align: left; position: static; }
 td.ex > a { color: inherit; text-decoration: none; } td.ex > a:hover, td.ex > a:focus-visible { text-decoration: underline; }

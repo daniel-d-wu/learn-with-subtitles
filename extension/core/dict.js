@@ -37,6 +37,11 @@
 //   gender   { "Teil": "m" }                             the gender people mean when nothing in the line decides (core/marks.js); "": none, it varies
 //   hide     { "paar": ["adjective"], "pläne": ["noun f"] }   readings nobody means today ("noun f": only that gender)
 //
+// withList(lang, uses): adds list to each reading: its meanings one by one, most common first, at most 4 (since v0.68.0). They come from
+// extension/dict/meanings_<lang>.json (tools/build_meaning_groups.js) if the entry still has the short meaning that file was made for, so a
+// meaning we corrected wins; otherwise from the entry itself. savedList(lang, word, gloss): the same for a saved word
+// with the short meaning gloss, or null if no entry has that meaning today.
+//
 // suggest(lang, word) -> "Did you mean…?" for a word that was not found: at most 2 of [{ word, gloss }], most common first.
 // levels(lang) -> Promise of the word levels (core/levels.js) or null: both rules use its frequency ranks.
 (function (g) {
@@ -66,6 +71,19 @@
     return '';
   }
 
+  // The meanings of an entry one by one: its definitions without the labels in front ("(transitive)") and notes in []. short: its short meaning.
+  const MAX_LIST = 4;
+  function listFrom(senses, short) {
+    const out = [], add = x => {
+      x = String(x || '').replace(/\s*\[[^\[\]]*(\]|…?$)/g, '').replace(/^\s*(\([^()]*\)\s*[:,]?\s*)+(?=\S)/, '').replace(/\s+/g, ' ').replace(/[\s.:;,]+$/, '').trim();
+      if (x.length > 80) x = x.slice(0, 81).replace(/[\s,;:(]+\S*$/, '') + '…';
+      if (x && !out.some(y => y.toLowerCase() === x.toLowerCase())) out.push(x);
+    };
+    (senses || []).forEach(add);
+    if (!out.length) String(short || '').split(/;\s+/).forEach(add);
+    return out.slice(0, MAX_LIST);
+  }
+
   // A word like "constructor" must not find what every JavaScript object inherits: the loaded files get no prototype.
   const bare = o => { if (o && typeof o === 'object' && !Array.isArray(o)) { Object.setPrototypeOf(o, null); for (const k in o) bare(o[k]); } return o; };
 
@@ -73,6 +91,7 @@
     const loadJson = path => load(path).then(bare);
     const index = new Map();                   // lang -> Promise(index) | null
     const fixes = new Map();                   // lang -> Promise(our corrections) | null
+    const lists = new Map();                   // lang -> Promise(meanings_<lang>.json) | null
     const chunks = new Map();                  // "lang/NNN" -> Promise(object), most recently used last
 
     function getIndex(lang) {
@@ -84,6 +103,35 @@
       if (lang.length !== 2) return null;
       if (!fixes.has(lang)) fixes.set(lang, loadJson(`fixes_${lang}.json`).catch(() => null));
       return fixes.get(lang);
+    }
+    function getLists(lang) {
+      if (!lists.has(lang)) lists.set(lang, lang.length !== 2 ? null : loadJson(`meanings_${lang}.json`).catch(() => null));
+      return lists.get(lang);
+    }
+    // pos: '' for any. Only next to the short meaning the line was made for.
+    async function listOf(lang, word, gloss, pos = '') {
+      const all = await getLists(lang), key = String(word || '').toLowerCase(), hit = gloss && all && (all[key] || []).find(x => x[3] === gloss && (!pos || x[1] === pos));
+      if (!hit) return null;
+      const fx = await getFixes(lang), M = fx && fx.meanings || {};
+      return M[`${hit[0]} ${hit[1]} ${hit[2]}`] || M[`${hit[0]} ${hit[1]}`] ? null : hit[4].split(' | ').slice(0, MAX_LIST);
+    }
+    async function savedList(lang, word, gloss) {
+      const list = await listOf(lang, word, gloss);
+      if (list) return list;
+      const u = ((await probe(lang, word)) || []).find(x => x[2] === gloss);
+      if (!u) return null;
+      const fx = await getFixes(lang), made = listFrom(Object.values(fx && fx.meanings || {}).includes(gloss) ? null : u[3], gloss);
+      return made.length ? made : null;
+    }
+    // Compounds (the meanings of their parts) and verbs with sich keep their line.
+    async function withList(lang, uses) {
+      const fx = await getFixes(lang), M = fx && fx.meanings || {};
+      return Promise.all((uses || []).map(async u => {
+        if (!u.gloss || u.self || (u.tag === 'compound' && u.parts)) return u;
+        const word = String(u.base || u.word).split(' + ').pop(), ours = Object.values(M).includes(u.gloss);
+        const list = await listOf(lang, word, u.gloss, u.pos) || listFrom(ours ? null : u.senses, u.gloss);
+        return list.length ? Object.assign({}, u, { list }) : u;
+      }));
     }
     function corrected(list, k, fx) {
       const readings = fx.readings && fx.readings[k], hide = fx.hide && fx.hide[k], first = fx.first && fx.first[k], M = fx.meanings || {};
@@ -654,7 +702,7 @@
       return all && Object.hasOwn(all.verbs, verb) ? all.verbs[verb] : [];
     }
 
-    return { lookup, probe, suggest, pairsOf, prepsOf, verbForms, fixes: getFixes };
+    return { lookup, probe, suggest, withList, listOf, savedList, pairsOf, prepsOf, verbForms, fixes: getFixes };
   }
 
   g.LombDict = { create, SPLIT_RULES, MAX_USES };

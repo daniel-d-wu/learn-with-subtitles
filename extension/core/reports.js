@@ -40,11 +40,12 @@
   const okId = id => typeof id === 'string' && /^[\w-]{6,60}$/.test(id);
 
   // What the word box showed, from a lookup answer (core/saved.js fromOffline, or a live Wiktionary answer).
-  function shownOf(res) {
+  // max: how many meanings of each reading the box had.
+  function shownOf(res, max = 4) {
     if (!res || !res.found) return { readings: [], meaning: '', gender: null, level: null, missing: true };
     const level = res.level && res.level.group ? res.level.group : null;
     if (res.uses && res.uses.length) {
-      const readings = res.uses.slice(0, 5).map(u => ({ pos: str(u.pos, 30), gloss: str(u.gloss, 300), base: strOrNull(u.self ? u.self + ' ' + u.base : u.base, 80),
+      const readings = res.uses.slice(0, 5).map(u => ({ pos: str(u.pos, 30), gloss: str(u.list ? u.list.slice(0, max).join('; ') : u.gloss, 300), base: strOrNull(u.self ? u.self + ' ' + u.base : u.base, 80),
         gender: strOrNull(u.gender, 10), local: u.local && u.local.short ? str(u.local.short, 300) : null }));
       return { readings, meaning: readings[0].gloss, gender: readings[0].gender, level, missing: false };
     }
@@ -56,7 +57,7 @@
   // What a My Words row or card showed: a saved record or the fields from core/saved.js fieldsOf.
   function shownOfFields(f, level) {
     f = f || {};
-    const meaning = str((g.LombSaved && g.LombSaved.savedMeaning(f)) || f.short_gloss || f.gloss, 300);
+    const meaning = str((g.LombSaved && g.LombSaved.meaningText(f)) || f.short_gloss || f.gloss, 300);
     return { readings: [], meaning, gender: strOrNull(f.gender, 10), level: strOrNull(level, 10), missing: !meaning };
   }
 

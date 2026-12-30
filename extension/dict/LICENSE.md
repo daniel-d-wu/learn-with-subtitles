@@ -41,3 +41,7 @@ CC BY-SA 4.0. Built by `tools/build_levels_de.js` and `tools/build_levels_es.js`
 
 `extension/lists/de.json` and `es.json` hold the titles of Wiktionary entries from a few categories (idioms, phrases), without
 meanings. The Spanish list is made by `tools/build_list_es.js`.
+
+`meanings_de.json` and `meanings_es.json` group the English meanings of common words, the most common first. They are based on the
+Wiktionary data above, shortened and put in order, and are shared under CC BY-SA 4.0. Built by `tools/build_meaning_groups.js` from
+`tools/meanings_de.tsv` and `tools/meanings_es.tsv`.

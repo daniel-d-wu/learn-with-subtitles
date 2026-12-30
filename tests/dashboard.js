@@ -170,7 +170,7 @@ export default async function dashboard(
       "original word, level and color restored",
       await until(
         d,
-        "document.querySelectorAll('#tbl tbody tr').length===1&&document.querySelector('#tbl').innerText.includes('Garten')&&document.querySelector('#myLevel input:checked')?.value==='1'&&!document.querySelector('#show [aria-pressed=true]')",
+        "document.querySelectorAll('#tbl tbody tr').length===1&&document.querySelector('#tbl').innerText.includes('Garten')&&document.querySelector('#myLevel input:checked')?.value==='1'&&[...document.querySelectorAll('#show [aria-pressed=true]')].map(x=>x.dataset.show).join()==='gender'",
       ),
     );
     assert.deepEqual(await read(), before);

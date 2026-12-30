@@ -88,7 +88,7 @@ export default async function subLevels({ c, tab, check, until, setSettings, pop
     await is(lang + ": the keyboard stays on the button", "document.activeElement.dataset.level", "3.2");
     check(lang + ": 3.2 goes to the extension", await until(pop, `chrome.storage.local.get('settings').then(x=>x.settings.myLevel.${lang}==='3.2')`));
     await pop.ev("location.reload()");
-    check(lang + ": the popup has it too", await until(pop, `[...document.querySelectorAll('#optLevel')].some(x=>x.querySelector('option[value="3.2"]'))`));
+    check(lang + ": the popup has it too", await until(pop, "!!document.querySelector('#switches label')&&"+`LombMyLevel.myLevelFor('${lang}')==='3.2'`));
     await go("suggested");
     await is(lang + ": 3.2 suggests from 4.1 too", CARDS, up[0]);
     await is(lang + ": … under the newest video it was heard in", "[...document.querySelectorAll('.sug-video h3')].map(x=>x.firstChild.textContent).join()", `Video ${lang}SubLev002`);

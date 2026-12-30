@@ -55,14 +55,19 @@ export default async function spokenLanguage({ tab, check, until, setSettings, p
   await press(y, "[data-spoken=de]");
   check("and on again", await until(y, `${words}>0`));
 
-  // Chill mode and the sidebar switched off have the box too; with Lomb off there is none.
+  // In Chill the small line isn't there, only a question that needs an answer; without the sidebar it is; with Lomb off there is none.
   await setSettings(pop, { mode: "chill" });
-  await has(y, "Chill mode", `!document.querySelector('.lomb-panel')&&/^Spoken: German/.test(${box})`);
-  const apart = "(()=>{const a=document.querySelector('.lomb-spoken')?.getBoundingClientRect(),b=document.querySelector('.lomb-chillbar')?.getBoundingClientRect();return !!a&&!!b&&a.height>0&&b.height>0&&(a.bottom<=b.top||b.bottom<=a.top)})()";
-  await has(y, "Chill: the bar and the box don't cover each other", apart);
+  await has(y, "Chill mode: nothing", "!document.querySelector('.lomb-panel')&&!document.querySelector('.lomb-spoken')");
+  const asks = await watch("upenAAAAA09");
+  await has(asks, "Chill: the question", `/^Which language is spoken in this video\\?/.test(${box})`);
+  await press(asks, "[data-spoken=de]");
+  await has(asks, "Chill: gone after the answer", "!document.querySelector('.lomb-spoken')&&!document.querySelector('.lomb-panel')");
+  await setSettings(pop, { mode: "hunt" });
+  focus(y);
+  await has(y, "Hunt: the line is back", `/^Spoken: German/.test(${box})`);
   // A narrow window: YouTube doesn't show the right column, so both float.
   await y.ev("(document.querySelector('#secondary')||document.querySelector('#secondary-inner')).style.display='none'");
-  await has(y, "narrow: the box floats, apart from the bar", `!!document.querySelector('.lomb-spoken.lomb-floating')&&${apart}`);
+  await has(y, "narrow: the box floats", "!!document.querySelector('.lomb-spoken.lomb-floating')");
   await shot(y, "spoken-narrow");
   await y.ev("(document.querySelector('#secondary')||document.querySelector('#secondary-inner')).style.display=''");
   await has(y, "wide again: back in the column", "!!document.querySelector('.lomb-spoken')&&!document.querySelector('.lomb-spoken.lomb-floating')");

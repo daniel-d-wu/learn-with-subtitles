@@ -78,14 +78,6 @@ export default async function languages(
     }
   };
   await shot("levels");
-  await pop.ev("location.reload()");
-  await sleep(800);
-  assert.match(
-    await pop.ev(
-      "(o=>o.parentNode.label+'|'+o.textContent)(document.querySelector('#optLevel option[value=\"3.1\"]'))",
-    ),
-    /^3 Conversational · Follow everyday conversations\|3\.1 more common words$/,
-  );
   const resize = (width) =>
     send("Emulation.setDeviceMetricsOverride", {
       width,

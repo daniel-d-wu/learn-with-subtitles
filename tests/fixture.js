@@ -143,8 +143,24 @@ window.__req=[];addEventListener('message',e=>{if(e.data&&e.data.__lombReq)windo
     y.ev(
       "(async()=>{const v=document.querySelector('video');v.muted=false;v.volume=1;v.currentTime=0;await new Promise(r=>v.addEventListener('seeked',r,{once:true}));v.playbackRate=4;await v.play();await new Promise(r=>v.addEventListener('ended',r,{once:true}));await new Promise(r=>setTimeout(r,400));return v.ended})()",
     );
+  // The popup as it opens over this page: it asks the tab in front what is spoken there. hunters false: a language without them.
+  const popupFor = async (pop, page, hunters = true) => {
+    await c.send("Page.bringToFront", {}, page.sessionId);
+    await pop.ev("location.reload()");
+    await sleep(500);
+    await until(pop, `!!document.getElementById('langName')?.textContent&&document.getElementById('hunters').hidden===${!hunters}`);
+  };
+  // Is the Lomb icon on the toolbar? In a test Chrome it is. hidden: the worker hears that it is behind the puzzle piece.
+  const iconHidden = async (hidden) => {
+    const { result: { targetInfos } } = await c.send("Target.getTargets", {});
+    const worker = targetInfos.find((t) => t.type === "service_worker" && t.url.includes(c.xid));
+    const { result: { sessionId } } = await c.send("Target.attachToTarget", { targetId: worker.targetId, flatten: true });
+    await c.send("Runtime.evaluate", { expression: `chrome.action.getUserSettings=async()=>({isOnToolbar:${!hidden}})` }, sessionId);
+  };
   return {
     c,
+    iconHidden,
+    popupFor,
     tab,
     until,
     store,

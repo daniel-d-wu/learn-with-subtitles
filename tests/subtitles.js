@@ -70,7 +70,7 @@ export default async function subtitles(
     check(
       name + "one line, no switch, no warning " + ui,
       ui ===
-        '{"parts":["lomb-ov-main"],"toggles":["overlay","autopause"],"warn":0,"said":false}',
+        '{"parts":["lomb-ov-main"],"toggles":["autopause"],"warn":0,"said":false}',
     );
     await playToEnd(y);
     check(

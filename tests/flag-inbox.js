@@ -119,13 +119,11 @@ export default async function flags(
 
   focus(pop);
   check(
-    "the switch in the popup is there and off",
-    await pop.ev(
-      "!document.getElementById('flagSec').hidden && !document.getElementById('optFlags').checked",
-    ),
+    "no switch in the popup: it is in Settings on My Words",
+    await pop.ev("!document.querySelector('#flagSec,#optFlags')"),
   );
   inbox.down = true;
-  await pop.ev("document.getElementById('optFlags').click()");
+  await pop.ev("chrome.runtime.sendMessage({type:'flagAnswer',on:true})"); // what the switch there sends (tests/choose-marks.js clicks it)
   check(
     "yes, but the inbox is down: one try",
     await wait(() => inbox.requests.length === 1),

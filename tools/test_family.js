@@ -97,7 +97,7 @@ check('two days', [twice.forms.find(f => f.text === 'warte').n, twice.forms.find
 }
 // Grammar.
 const list = await levels('de'), isVerb = v => { const l = v.length > 3 && list.find(v, { noun: false }); return !!l && l.source === 'rank' && l.base === v && F.isVerbName('de', v); };
-for (const [v, want] of [['anrufen', 'rufen … an'], ['zurückkommen', 'kommen … zurück'], ['sich ausruhen', 'ruhen … aus'], ['mitbringen', 'bringen … mit'], ['übersetzen', ''], ['wiederholen', ''], ['unterhalten', ''], ['antworten', ''], ['warten', ''], ['einigen', ''], ['beantragen', ''], ['herrschen', '']]) check('separable ' + v, F.separable(v, isVerb), want);
+for (const [v, want] of [['anrufen', 'rufen … an'], ['zurückkommen', 'kommen … zurück'], ['sich ausruhen', 'ruhen … aus'], ['mitbringen', 'bringen … mit'], ['herausgehen', 'gehen … heraus'], ['hereinkommen', 'kommen … herein'], ['übersetzen', ''], ['wiederholen', ''], ['unterhalten', ''], ['antworten', ''], ['warten', ''], ['einigen', ''], ['beantragen', ''], ['herrschen', '']]) check('separable ' + v, F.separable(v, isVerb), want);
 check('plurals', [F.plurals('küche', ['küchen']), F.plurals('haus', ['häuser']), F.plurals('mano', ['manitos', 'manos']), F.plurals('canción', ['canciones'])], [['küchen'], ['häuser'], ['manos'], ['canciones']]);
 // A sound label counts only in viewings from before v0.60.3.
 {

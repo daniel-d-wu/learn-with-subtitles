@@ -21,6 +21,14 @@
   const plain = b => b.startsWith('sich ') ? b.slice(5) : /[aeií]rse$/.test(b) ? b.slice(0, -2) : b;
   // Particles that always split off. über, um, unter, durch, wieder … can stay (übersetzen, wiederholen): only what was heard counts there.
   const SPLIT = 'zurück zusammen weiter fest statt teil fern nach her hin los mit vor weg auf aus bei ab an ein zu'.split(' ');
+  // The long ones first (since v0.79.0): herausgehen is "gehen … heraus", not "ausgehen … her".
+  const LONG = ('herab hinab heran heraus herein herauf herunter herüber herum herbei hervor hinaus hinein hinauf hinunter hinüber hinzu hinweg hindurch vorbei voraus voran vorüber vorweg vorher einher zuvor ' +
+    'drauflos hierher hierhin dorthin darunter abhanden anheim aufeinander auseinander beieinander beiseite bekannt bereit bestehen bevor bloß breit dabei daher dahin dahinter daneben daran darauf dar davon davor dazu dazwischen dicht drauf durcheinander empor entgegen entlang entzwei feil fertig fort frei fremd gegenüber gering gerade gleich ' +
+    'glatt groß gut heilig heim hier hoch hinterher hängen inne irre kahl kaputt kehrt kennen klar klein krank kund kurz lahm leer leicht locker matt mobil nahe nieder näher offen preis quer rauf raus rein rum runter rüber satt schief schlapp schlecht schön selig sicher stand stark stehen still stumm tot ' +
+    'umher verloren vonstatten wach wahr warm weich wert wohl zugute zunichte zurecht zuteil zuwider überein überhand übrig').split(' ').sort((a, b) => b.length - a.length);
+  // Spoken: raus- is heraus-, runter- is herunter-. The full form of a word or particle for the verb v, else the word as it is.
+  const CLIPPED = /^(ran|raus|rein|rauf|runter|rüber|rum)/;
+  const full = (w, v) => { const c = (CLIPPED.exec(w) || [])[1]; return c && v.startsWith('he' + c) ? 'he' + w : w; };
   const PARTICLE = [...SPLIT, 'herunter', 'hinunter', 'heraus', 'hinaus', 'herein', 'hinein', 'herum', 'herauf', 'hinauf', 'vorbei', 'voraus', 'wieder', 'durch', 'unter', 'über', 'um'];
   const isVerbName = (lang, b) => lang === 'es' ? /[aeií]r(se)?$/.test(b) : /(en|ern|eln|tun)$/.test(b);
 
@@ -42,8 +50,8 @@
         const b = lc(p.base), pieces = p.at.map(i => words[i] && words[i].word);
         if (!pieces.every(Boolean)) continue;
         if (b === want && noun !== true) out.push({ text: lc(pieces.join(' ')), at: p.at }); else out.push({ other: b });
-        const v = plain(b), last = lc(pieces[pieces.length - 1]);
-        if (b === want && lang === 'de' && pieces.length > 1 && v.startsWith(last)) { const s = lc(pieces.find(x => !/^(mich|mir|dich|dir|sich|uns|euch)$/i.test(x))) + ' … ' + last; out[out.length - 1].split = s; }
+        const v = plain(b), last = lc(pieces[pieces.length - 1]);       // "sticht … raus" too
+        if (b === want && lang === 'de' && pieces.length > 1 && v.startsWith(full(last, v))) { const s = lc(pieces.find(x => !/^(mich|mir|dich|dir|sich|uns|euch)$/i.test(x))) + ' … ' + last; out[out.length - 1].split = s; }
       }
       words.forEach((w, i) => {
         if (w.sound && !old) return;
@@ -55,7 +63,7 @@
         const matches = [...text.matchAll(g.LombHeard.WORD_RE)];
         for (const x of out) if (!x.other) {
           const prefix = text.slice(0, matches[x.at[0]].index);
-          x.observe = () => bar.hit(x.text, lower, x.at, true, prefix);
+          x.observe = () => bar.hit(x.text, lower, x.at, true, prefix, text);
         }
       }
       read.set(key, out);
@@ -113,12 +121,12 @@
   }
 
   function separable(base, isVerb) {
-    const v = plain(lc(base)), p = SPLIT.find(x => v.startsWith(x) && isVerb(v.slice(x.length)));
-    return p && isVerbName('de', v) ? v.slice(p.length) + ' … ' + p : '';
+    const v = plain(lc(base)), p = [...LONG, ...SPLIT].find(x => v.startsWith(x) && isVerb(v.slice(x.length)));
+    return p && v !== 'bevormunden' && isVerbName('de', v) ? v.slice(p.length) + ' … ' + p : '';
   }
   const bare = s => lc(s).normalize('NFD').replace(/\p{M}/gu, '');
   // Longer than the word (Küche, Küchen), or with another ending of the same length (Datum, Daten).
-  const plurals = (base, keys) => keys.filter(k => bare(k).startsWith(bare(base)) || k.length <= base.length + 1 && bare(k).startsWith(bare(base).slice(0, Math.max(2, base.length - 2))));
+  const plurals = (base, keys) => keys.filter(k => base.endsWith('z') && bare(k) === bare(base).slice(0, -1) + 'ces' || bare(k).startsWith(bare(base)) || k.length <= base.length + 1 && bare(k).startsWith(bare(base).slice(0, Math.max(2, base.length - 2))));
   // umziehen and sich umziehen; from "ziehen" also umziehen, anziehen …, heard as "ziehe … um".
   function related(base, others) {
     const b = lc(base), v = plain(b);
@@ -162,5 +170,5 @@
     return [...rows.values()].sort((a, b) => Number(!!b.saved) - Number(!!a.saved) || newest(a.line, b.line));
   }
 
-  g.LombFamily = { displayParts, savedAs, heardRows, rowBase, sameKind, stems, collect, start, separable, plurals, related, plain, isVerbName };
+  g.LombFamily = { LONG, displayParts, savedAs, heardRows, rowBase, sameKind, stems, collect, start, separable, full, plurals, related, plain, isVerbName };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

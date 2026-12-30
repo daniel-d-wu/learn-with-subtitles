@@ -1,0 +1,100 @@
+klartext:0#straight talk|unencrypted text#
+scham:0#shame, embarrassment|modesty, shyness#pubic area
+verpflegung:0#meals, food and drinks|catering#
+schüren:0#to fuel, to stir up|to stoke a fire#
+preisgeben:0#to reveal, to give away|to abandon, to surrender#
+bumsen:0#to have sex, to bang (vulgar)#to thud
+stöhnen:0#to moan, to groan|+to complain#
+zerreißen:0#to tear, to rip up|to break the silence|*to tear someone apart emotionally|*to trash (in a review)#
+verunglücken:0#to have a serious accident|to go badly wrong#
+zieren:0#to decorate, to adorn|(sich) to act reluctant, to play hard to get#
+berechtigung:0#right, permission|justification, legitimacy#
+überspringen:0#to skip, to leave out|to jump over|+to spread, to jump from one thing to another#
+hinterlegen:0#to leave for safekeeping, to deposit|to save, to put on file#to put behind something
+aussteller:0#exhibitor|issuer (of a document)#person who writes a check
+leitfaden:0#guide, manual|guiding principle#
+seitensprung:0#affair, fling, act of cheating#sideways jump
+erregen:0#to cause, to stir up, to attract (attention)|to excite, to arouse|+(sich) to get worked up#
+romanisch:0#Romance (languages)|Romanesque (architecture)#
+riegel:0#bar (of chocolate)|bolt, latch#crossbeam, ridge between valleys
+auslöschen:0#to wipe out, to erase|to put out, to extinguish#to turn off a light
+granat:0#garnet (gemstone)#North Sea shrimp, swindler, pomegranate
+unternehmung:0#undertaking, project|+outing, activity#business enterprise
+übernachtung:0#overnight stay, sleepover#
+reim:0#rhyme, short verse|*make sense of (sich einen Reim darauf machen)#part of a syllable
+öde:0#boring, dull|deserted, barren#
+öde:1#wasteland|desolation, emptiness|dullness, boredom#
+lot:0#*in order, in balance (im Lot)|plumb line|+solder#depth gauge, production batch
+zustellen:0#to deliver, to serve a notice|to block, to obstruct#to put on the stove
+einreden:0#to convince, to make someone believe something|*(sich) to convince oneself|to talk at someone#to object in a debate
+beneiden:0#to envy, to be jealous of#
+kamm:0#comb|+mountain ridge|crest, rooster's comb#cut of meat
+überschaubar:0#manageable, easy to grasp|+limited, small#
+schnabel:0#beak, bill|mouth (rude)|spout#bow of an ancient ship
+steg:0#footbridge, walkway|*dock, pier|bridge of a string instrument|bridge of a pair of glasses#underfoot strap, page margin
+entlarven:0#to expose, to unmask#
+kauen:0#to chew, to gnaw on, to bite|+to struggle with#
+barrierefrei:0#accessible to people with disabilities, barrier-free#
+befestigung:0#fastening, attachment|fortification, defenses|+reinforcement#
+mietvertrag:0#lease, rental agreement#
+abnahme:0#decrease, reduction|final inspection, approval|+removal|*purchase (of goods)#confiscation
+bürgerschaft:0#citizens, general public|citizenship|city or state legislature (Hamburg or Bremen)#
+präparat:0#+medication, remedy|prepared specimen#
+geschirr:0#dishes, tableware|harness|+cookware#
+kürzen:0#to shorten, to abbreviate|+to cut, to reduce|+to simplify a fraction#
+devise:0#motto, guiding principle|foreign currency#
+buffet:0#buffet (meal)|sideboard#
+verdichten:0#to compress, to compact|(sich) to intensify, to become more definite|+(sich) to thicken#data compression
+markierung:0#mark, label, tag#linguistic marker
+artillerie:0#artillery, heavy guns|artillery unit#
+wanne:0#bathtub|tub, basin#police van, tank hull, kitchen dish
+windrad:0#wind turbine, windmill|pinwheel#
+abfangen:0#to intercept, to catch|*to cushion, to absorb|+to regain control of#to pull a plane out of a dive
+larve:0#larva#mask
+entstammen:0#to come from, to originate in#
+verschlüsselung:0#encryption, encoding#cipher system
+antik:0#ancient (Greek or Roman)|antique, old-fashioned#
+leistungsfähig:0#capable, efficient, powerful#
+rückspiel:0#return match, second leg#back pass
+umschreiben:0#+to describe indirectly, to paraphrase|to rewrite|to sign over, to transfer ownership#to transliterate, to draw a circle around a polygon
+ungesund:0#unhealthy, bad for you|sickly, unhealthy-looking|+unnatural, excessive#chronically ill
+initiator:0#person who started something, organizer#chemical, medical and computing initiators
+volksschule:0#elementary school#Swiss compulsory school system
+zuwanderer:0#immigrant|newcomer, new resident#
+europameisterschaft:0#European championship, Euros (soccer)#
+bekunden:0#to express, to show|to testify#
+scheu:0#shy, reserved|skittish, easily startled#
+absicherung:0#protection, safeguard|insurance coverage#financial hedge
+schwan:0#swan#Cygnus constellation, white moth
+diagramm:0#chart, graph, diagram#chess position diagram
+eigenartig:0#strange, odd|distinctive#
+einsammeln:0#to collect, to gather up|*to pick someone up#
+überstunde:0#hour of overtime, overtime#
+eiweiß:0#protein|egg white#
+tragbar:0#portable|wearable|bearable, acceptable#
+knackig:0#crisp, crunchy|fit, attractive|short and punchy|*challenging, tough#
+gehorchen:0#to obey, to do as told#
+beihilfe:0#financial aid, subsidy|aiding and abetting a crime#medical allowance for civil servants
+malerisch:0#picturesque, scenic|like a painting#
+abbilden:0#to show, to depict, to represent|to map one thing to another#
+vorherrschend:0#prevailing, dominant, most common#incumbent
+rabe:0#raven#Corvus constellation, crow genus
+unterseite:0#underside, bottom|subpage (of a website)#
+gnädig:0#merciful, lenient|gracious, kind#favorable
+pforte:0#gate, entrance|reception desk, security booth#gap in terrain
+neuland:0#new territory, unfamiliar ground#new farmland
+joggen:0#to jog, to go jogging#to bring oneself into a particular state by jogging
+verstreuen:0#scattering, dispersal#
+verstreuen:1#to scatter, to spread around|+(sich) to disperse#
+rhythmisch:0#rhythmic, regular#
+fledermaus:0#bat (flying mammal)#microbat specifically
+riss:0#crack, rip, tear|rift, division#animal killed by a predator, ravine, technical drawing
+teilhabe:0#participation, inclusion#philosophical participation
+öffentlichkeitsarbeit:0#public relations, outreach#
+klausel:0#clause, condition, provision#logic clause, enforcement certificate, bank passbook password
+unkompliziert:0#simple, straightforward|*easygoing#
+einfahrt:0#driveway, entrance|entry, pulling in#
+ausstehen:0#to tolerate, to stand (nicht ausstehen können)|to be pending|to remain unpaid#
+elastisch:0#stretchy, elastic, flexible#sensitive to changes in a variable
+schlamm:0#mud, muck|sludge, silt#
+zugabe:0#encore|extra, bonus|addition (of an ingredient)#

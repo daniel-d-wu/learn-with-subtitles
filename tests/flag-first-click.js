@@ -84,6 +84,24 @@ export default async function flagFirstClick(
     await d.go("about:blank");
   }
 
+  // ---------- the lists of a language arrive while the mouse is pressed (since v0.77.0) ----------
+  const late = await tab(HOME + "#saved");
+  await late.ev("window.go=null;window.gate=new Promise(r=>window.go=r);window.realFetch=window.fetch;window.fetch=(...a)=>/_de/.test(String(a[0]))?gate.then(()=>realFetch.apply(window,a)):realFetch.apply(window,a)");
+  await pick(late, "de");
+  await sleep(400);
+  const [fx, fy] = await late.ev(`(()=>{window.pressed=${FLAG};const r=pressed.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()`);
+  const mouse = (type) => c.send("Input.dispatchMouseEvent", { type, x: fx, y: fy, button: "left", clickCount: 1 }, late.sessionId);
+  await mouse("mousePressed");
+  await late.ev("window.go()");
+  await sleep(700);
+  check("de: nothing is drawn anew while the mouse is pressed", await late.ev("pressed.isConnected"));
+  await mouse("mouseReleased");
+  check("de: the click counts", await until(late, BOX, 900));
+  check("de: the lists are drawn afterwards", await until(late, "!pressed.isConnected", 3000));
+  await click(late, FLAG);
+  check("de: and it is taken back", await stored(pop, (f) => !f.length));
+  await late.go("about:blank");
+
   // ---------- Lomb updated or reloaded while My Words is open ----------
   const tabs = [];
   for (const [lang, word] of [["de", "Brücke"], ["es", "puente"]]) {

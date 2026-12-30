@@ -1,0 +1,100 @@
+zusammenlegen:0#to combine, to merge|to fold up|to pool money, to chip in|+to bring together (hands)#
+sekretariat:0#main office, secretary's office|secretariat#political leadership
+schrein:0#shrine, sanctuary|ornate chest, case for relics#
+zweigen:0#(sich) to branch out#archaic grafting and budding
+abkürzen:0#to take a shortcut|to shorten, to abbreviate|to cut short#
+vollzug:0#implementation, enforcement|carrying out a sentence|+prison, prison system#full-length train
+umtauschen:0#to exchange, to trade in|to return (a purchase)#
+managen:0#to manage, to run|to handle, to deal with#
+unbeschreiblich:0#indescribable, beyond words|incredible, unbelievable#
+anspannung:0#tension, stress, nervousness|tensing (of muscles)#
+nachfahre:0#descendant#
+entdecker:0#explorer|discoverer#
+lehm:0#clay, loam#
+ledig:0#single, never married#literary free of, heraldry, born out of wedlock
+geschmeidig:0#supple, flexible|smooth, graceful|+adaptable#
+unterkommen:0#to find a place to stay, to find shelter|to land a job|to come across, to encounter#
+briefwechsel:0#correspondence, exchange of letters#
+verschlimmern:0#to make worse, to aggravate|(sich) to get worse#
+hierauf:0#on this, on here|after that, then#
+längs:0#lengthwise#regional along
+schranke:0#gate, barrier|railroad crossing|limit, restriction#constitutional law
+trockenheit:0#dryness|drought|+dullness (of style)#
+unterfangen:1#(sich) to dare|(sich) to undertake#structural underpinning
+reinstecken:0#to stick in, to tuck in|+to put in (time or effort)#
+aufzwingen:0#to impose, to force on someone|to force open|(sich) to become impossible to ignore#forcing oneself to get up
+andacht:0#short religious service, devotional prayer|devotion, reverence|+deep concentration#
+nahelegen:0#to recommend, to urge|to suggest, to indicate#
+beeinflussung:0#influence, impact|manipulation, interference#
+vernehmung:0#questioning, interrogation#dated perception
+herzschlag:0#heartbeat#dated heart attack
+unversehrt:0#unharmed, intact, undamaged#
+freigesetzt:0#released, set free|laid off#
+landschaftlich:0#scenic, relating to the landscape|regional (speech)#
+loge:0#box (in a theater or stadium)|Masonic lodge|+booth, reception desk#
+unberechtigt:0#unjustified, unfounded|unauthorized#
+brauchtum:0#customs, traditions#
+degen:0#sword, rapier|épée (fencing)#archaic warrior
+jade:0#jade, jade object#
+schielen:0#to be cross-eyed|+to glance sideways, to sneak a look|+to have one's eye on, to covet#leering
+zwanziger:0#twenty (bill)|+the twenties|+someone in their twenties|number 20 (bus or player)#
+sprechstunde:0#office hours, consultation hours#
+vorrücken:0#to advance, to move up|+to push forward|+to get later (time)#
+zement:0#cement#dental cement, tooth tissue, geological binder
+verstreichen:0#to pass, to go by, to expire|to spread, to smooth on|+to let slip by (with lassen)#sealing cracks
+kulturkreis:0#cultural region, cultural sphere#historical anthropology theory
+krippe:0#day care for babies and toddlers|Nativity scene|manger, feeding trough#
+coupé:0#coupe (car)#dated train compartment, horse-drawn carriage
+ausbrennen:0#to burn out|to be gutted by fire#regional deliberate burning
+stadthalle:0#civic center, municipal event hall#guildhall
+aquarell:0#watercolor, watercolor painting#
+schäbig:0#shabby, worn-out|sleazy, disgraceful|+petty, stingy#
+vermischen:0#to mix, to blend|+to confuse, to mix up|(sich) to blend together#
+auffahren:0#to rear-end|to tailgate|to get on (a highway)|+to sit up with a start#running aground, military deployment
+digitalisieren:0#to digitize, to convert to digital form#administering digitalis
+türmen:0#to run away, to escape|to stack, to pile up|(sich) to pile up#
+ausgangslage:0#starting point, initial situation#
+tiefgreifend:0#profound, far-reaching|+thorough, in-depth#physical depth
+wochentag:0#day of the week|weekday#
+krake:0#octopus|kraken, sea monster#
+schnupfen:0#runny nose, stuffy nose|head cold#
+lanze:0#lance, spear#vulgar penis, industrial tube
+derivat:0#+offshoot, product derived from another|financial derivative#derived word, chemical compound
+aufn:0#on the, onto the|on a, onto a#
+abgedreht:0#crazy, weird, offbeat#regional crafty, verbal uses of abdrehen
+einschneiden:1#cutting into, making a cut#surgical incision
+buckel:0#hump, bump|back (body part)|+small hill#decorative boss
+auftreiben:0#+to track down, to get hold of|to swell up, to bloat|to rise (dough)|to stir up (dust)#rousing animals, hammering into place
+promovieren:0#to work on a doctorate, to earn a doctorate|to award a doctorate#school promotion
+aktualität:0#current relevance, being up to date|current events#
+lückenlos:0#complete, uninterrupted, without gaps#
+dampfen:0#to give off steam|to vape#travel by steam power
+wasserdicht:0#waterproof, watertight|airtight, ironclad (argument)#
+nageln:0#to nail, to hammer in|to fuck|to knock (engine)|+to blast (a ball)#
+weitergabe:0#passing on, sharing, transfer#
+kugelschreiber:0#ballpoint pen#pen ink
+verlagerung:0#shift, change of focus|relocation#
+wirbeln:0#to whirl, to swirl|to fling, to toss around#drum roll
+maßlos:0#excessive, extreme|self-indulgent, greedy#
+missachtung:0#disregard, failure to follow|disrespect, contempt#
+prise:0#pinch, dash#captured ship or cargo, spoils, snuff
+rübe:0#beet|turnip|rutabaga|+head (slang)#large nose, botanical storage root
+gesamtbild:0#overall picture, general impression#
+mittragen:0#to support, to back|+to share responsibility|to help carry#
+wälzen:0#to roll|(sich) to roll around, to toss and turn|to leaf through (a book)|+to mull over (a problem)#
+bevorstehen:0#to be coming up, to lie ahead#regional threat or dread
+zusammenschlagen:0#to beat up|to smash|to bang together, to clap together|+to slam shut#
+schwergewicht:0#heavyweight (athlete or division)|heavy hitter, influential figure|+main focus, emphasis#heavy person
+umsatzsteuer:0#value-added tax, VAT|turnover tax#
+beweglichkeit:0#mobility, flexibility, agility|versatility, mental agility#
+indessen:0#while, at the same time as|whereas, and yet#
+indessen:1#however, nevertheless|meanwhile#
+segler:0#sailor|+sailboat|+glider (aircraft)#swift (bird)
+aufwerfen:0#to raise (a question), to bring up|to toss up|+to pile up (dirt)|+to toss back (one's head)#
+verwerfen:0#to reject, to discard, to scrap|to condemn#abolish
+abendmahl:0#Communion, Eucharist|Last Supper#regional evening meal
+gewichtig:0#important, significant|influential#dated physically heavy
+löschung:0#deletion, removal|putting out a fire#scientific quenching
+bestandsaufnahme:0#assessment of the current situation|inventory, stock count#
+träge:0#sluggish, slow to respond|lazy, listless#chemical and physical inertia
+lippenstift:0#lipstick, tube of lipstick#

@@ -41,35 +41,46 @@ html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !i
 .lomb-ov-main { font-size: clamp(18px, 2.3vw, 34px); font-weight: 500; }
 .lomb-ov-main:empty { display: none; }
 
+/* ---------- Lomb's own colors ---------- */
+/* YouTube says on <html> whether its page is dark. Its own color names can go away, so none of them is used here. */
+html, .lomb-tip {     /* the hover box is white on every page */
+  --lomb-page: #fff; --lomb-ink: #0f0f0f; --lomb-soft: #606060; --lomb-line: rgba(127, 127, 127, 0.3); --lomb-hover: rgba(127, 127, 127, 0.12);
+  --lomb-link: #1a73e8; --lomb-red: #c5221f; --lomb-warn: #b06000;
+}
+html[dark] {
+  --lomb-page: #0f0f0f; --lomb-ink: #f1f1f1; --lomb-soft: #aaa; --lomb-line: rgba(255, 255, 255, 0.2); --lomb-hover: rgba(255, 255, 255, 0.1);
+  --lomb-link: #8ab4f8; --lomb-red: #ff8a80; --lomb-warn: #ffb74d;
+}
+
 /* ---------- transcript panel ---------- */
 .lomb-panel {
   margin: 0 0 16px;
-  border: 1px solid var(--yt-spec-10-percent-layer, rgba(127, 127, 127, 0.3));
+  border: 1px solid var(--lomb-line);
   border-radius: 12px;
   overflow: hidden;
   font-family: "Roboto", "Arial", sans-serif;
-  color: var(--yt-spec-text-primary, #0f0f0f);
-  background: var(--yt-spec-base-background, #fff);
+  color: var(--lomb-ink);
+  background: var(--lomb-page);
 }
 .lomb-head {
   padding: 12px 14px 10px;
-  border-bottom: 1px solid var(--yt-spec-10-percent-layer, rgba(127, 127, 127, 0.3));
+  border-bottom: 1px solid var(--lomb-line);
 }
 .lomb-bar {
   display: flex; align-items: center; gap: 6px;
   margin: -4px -6px 0; padding: 4px 6px; border-radius: 8px;
   cursor: grab; user-select: none; touch-action: none;
 }
-.lomb-bar:hover { background: var(--yt-spec-badge-chip-background, rgba(127, 127, 127, 0.12)); }
+.lomb-bar:hover { background: var(--lomb-hover); }
 .lomb-bar:active { cursor: grabbing; }
-.lomb-grip { font-size: 14px; color: var(--yt-spec-text-secondary, #606060); }
+.lomb-grip { font-size: 14px; color: var(--lomb-soft); }
 .lomb-title { font-size: 15px; font-weight: 600; flex: 1 1 auto; }
 .lomb-icon {
   font: 500 12px "Roboto", "Arial", sans-serif; padding: 3px 8px; border-radius: 12px; cursor: pointer;
-  border: 1px solid transparent; background: transparent; color: var(--yt-spec-text-secondary, #606060);
+  border: 1px solid transparent; background: transparent; color: var(--lomb-soft);
 }
 .lomb-icon[aria-pressed="true"] { background: #1a73e8; color: #fff; }
-.lomb-icon:hover { border-color: var(--yt-spec-10-percent-layer, rgba(127, 127, 127, 0.4)); }
+.lomb-icon:hover { border-color: var(--lomb-line); }
 
 /* floating (dragged out of the right column) */
 .lomb-panel.lomb-floating {
@@ -80,8 +91,8 @@ html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !i
 }
 .lomb-panel.lomb-floating .lomb-head { flex: 0 0 auto; }
 .lomb-panel.lomb-floating .lomb-list { flex: 1 1 auto; max-height: none; min-height: 0; }
-.lomb-sub { font-size: 12px; margin-top: 2px; color: var(--yt-spec-text-secondary, #606060); }
-.lomb-keys { font-size: 11px; margin-top: 8px; color: var(--yt-spec-text-secondary, #606060); }
+.lomb-sub { font-size: 12px; margin-top: 2px; color: var(--lomb-soft); }
+.lomb-keys { font-size: 11px; margin-top: 8px; color: var(--lomb-soft); }
 
 .lomb-list { max-height: 55vh; overflow-y: auto; padding: 4px 0; }
 .lomb-row {
@@ -93,13 +104,13 @@ html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !i
   line-height: 1.4;
   cursor: pointer;
 }
-.lomb-row:hover { background: var(--yt-spec-badge-chip-background, rgba(127, 127, 127, 0.12)); }
+.lomb-row:hover { background: var(--lomb-hover); }
 .lomb-t {
   flex: 0 0 auto;
   min-width: 38px;
   font-size: 12px;
   padding-top: 2px;
-  color: var(--yt-spec-text-secondary, #606060);
+  color: var(--lomb-soft);
   font-variant-numeric: tabular-nums;
 }
 .lomb-x { flex: 1 1 auto; }
@@ -127,7 +138,7 @@ html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !i
 }
 .lomb-tip-word { font-size: 17px; font-weight: 600; }
 .lomb-tip-lemma { margin-top: 6px; }
-.lomb-tip-form { font-size: 13px; color: #606060; margin-top: 2px; }
+.lomb-tip-form { font-size: 13px; color: var(--lomb-soft); margin-top: 2px; }
 .lomb-tip-short { font-size: 14px; font-weight: 500; margin: 1px 0 4px; }
 /* offline dictionary: one line per way the word can be read ("adverb · long", "adjective · lang: long") */
 .lomb-here { margin: 3px 0 2px; line-height: 1.35; font-weight: 600; }   /* what wird, würde do in this line */
@@ -137,17 +148,17 @@ html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !i
 .lomb-means { list-style: disc; margin: 1px 0 0; padding-left: 17px; font-weight: 500; }   /* one meaning per line, most common first */
 .lomb-means li { margin: 1px 0; padding: 0; list-style: disc; overflow-wrap: anywhere; }
 .lomb-tip-word + .lomb-use, .lomb-form-note + .lomb-use { font-weight: 500; }   /* no color: blue = der (see lomb-g-m) */
-.lomb-use-pos { display: inline-block; min-width: 0; margin-right: 6px; font-size: 11px; font-style: italic; font-weight: 400; color: #606060; }
-.lomb-tip-pos { font-size: 12px; font-style: italic; color: #606060; margin-top: 6px; }
+.lomb-use-pos { display: inline-block; min-width: 0; margin-right: 6px; font-size: 11px; font-style: italic; font-weight: 400; color: var(--lomb-soft); }
+.lomb-tip-pos { font-size: 12px; font-style: italic; color: var(--lomb-soft); margin-top: 6px; }
 .lomb-tip ol { margin: 2px 0 0; padding-left: 20px; }
 .lomb-tip li { margin: 2px 0; }
-.lomb-tip-muted { color: #606060; margin-top: 4px; }
+.lomb-tip-muted { color: var(--lomb-soft); margin-top: 4px; }
 .lomb-suggest { margin-top: 6px; }                                        /* "Did you mean: Begabungen (talent)?" */
-.lomb-suggest-btn { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: #1a73e8; cursor: pointer; }
+.lomb-suggest-btn { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--lomb-link); cursor: pointer; }
 .lomb-suggest-btn:hover { text-decoration: underline; }
 .lomb-refresh { margin-top: 8px; font-weight: 600; }
 .lomb-tip-hint { font-size: 11px; color: #808080; margin-top: 6px; }
-.lomb-tip-src { display: inline-block; margin-top: 8px; font-size: 11px; color: #1a73e8; text-decoration: none; }
+.lomb-tip-src { display: inline-block; margin-top: 8px; font-size: 11px; color: var(--lomb-link); text-decoration: none; }
 
 /* ---------- sidebar: words, selection, tabs, saved ---------- */
 .lomb-sw { border-radius: 3px; cursor: pointer; }
@@ -158,19 +169,19 @@ html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !i
 .lomb-tabs button {
   flex: 1; font: 500 13px "Roboto", "Arial", sans-serif; padding: 6px 0; cursor: pointer;
   border: none; border-bottom: 2px solid transparent; background: transparent;
-  color: var(--yt-spec-text-secondary, #606060);
+  color: var(--lomb-soft);
 }
-.lomb-tabs button.on { color: var(--yt-spec-text-primary, #0f0f0f); border-bottom-color: #1a73e8; }
+.lomb-tabs button.on { color: var(--lomb-ink); border-bottom-color: #1a73e8; }
 .lomb-selbox {
   padding: 10px 14px; font-size: 14px; line-height: 1.4;
   background: rgba(26, 115, 232, 0.07);
-  border-bottom: 1px solid var(--yt-spec-10-percent-layer, rgba(127, 127, 127, 0.3));
+  border-bottom: 1px solid var(--lomb-line);
   max-height: 36vh; overflow-y: auto;
 }
 .lomb-selbox ol { margin: 2px 0 0; padding-left: 20px; }
 .lomb-sel-btns { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
 /* sidebar box: details (form, numbered definitions, Wiktionary link) hidden behind "More" */
-.lomb-sel-btns .lomb-more-btn { margin-left: auto; font-size: 12px; color: var(--yt-spec-text-secondary, #606060); }
+.lomb-sel-btns .lomb-more-btn { margin-left: auto; font-size: 12px; color: var(--lomb-soft); }
 .lomb-def-more[hidden] { display: none; }
 .lomb-def-more { margin-top: 4px; }
 .lomb-def-more .lomb-tip-form:first-child { margin-top: 0; }
@@ -186,25 +197,25 @@ html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !i
 .lomb-tip-side { position: fixed; z-index: 2400; }
 .lomb-savedlist { overflow-y: auto; max-height: 55vh; padding: 4px 0; }
 .lomb-panel.lomb-floating .lomb-savedlist { flex: 1 1 auto; max-height: none; min-height: 0; }
-.lomb-saved-empty { padding: 14px; font-size: 13px; color: var(--yt-spec-text-secondary, #606060); }
-.lomb-saved-item { padding: 8px 14px; border-bottom: 1px solid var(--yt-spec-10-percent-layer, rgba(127, 127, 127, 0.2)); font-size: 13px; }
+.lomb-saved-empty { padding: 14px; font-size: 13px; color: var(--lomb-soft); }
+.lomb-saved-item { padding: 8px 14px; border-bottom: 1px solid var(--lomb-line); font-size: 13px; }
 .lomb-saved-top { display: flex; align-items: baseline; gap: 6px; }
 .lomb-saved-text { font-size: 15px; font-weight: 600; }
-.lomb-saved-entry { color: var(--yt-spec-text-secondary, #606060); }
+.lomb-saved-entry { color: var(--lomb-soft); }
 .lomb-saved-lang { margin-left: auto; font-size: 10px; padding: 1px 6px; border-radius: 8px; background: #e8f0fe; color: #1a56c4; }
 .lomb-saved-gloss { margin-top: 2px; }
-.lomb-saved-cue { margin-top: 2px; font-style: italic; color: var(--yt-spec-text-secondary, #606060); }
-.lomb-saved-src { margin-top: 3px; font-size: 12px; color: #1a73e8; cursor: pointer; }
+.lomb-saved-cue { margin-top: 2px; font-style: italic; color: var(--lomb-soft); }
+.lomb-saved-src { margin-top: 3px; font-size: 12px; color: var(--lomb-link); cursor: pointer; }
 .lomb-saved-src:hover { text-decoration: underline; }
 /* v0.10: one row per saved form, with a count and the lines it was saved from */
 .lomb-save.done:disabled { opacity: 1; }
 .lomb-save.done:not(:disabled):hover { filter: brightness(1.1); }
 .lomb-saved-count { font-size: 11px; font-weight: 600; padding: 0 6px; border-radius: 8px; background: #e6f4ea; color: #137333; }
 .lomb-saved-occs { margin-top: 2px; }
-.lomb-saved-occ { padding: 3px 0 3px 8px; border-left: 2px solid var(--yt-spec-10-percent-layer, rgba(127, 127, 127, 0.25)); margin-top: 4px; }
-.lomb-saved-more { margin-top: 4px; padding: 0; border: 0; background: none; font: 12px "Roboto", "Arial", sans-serif; color: var(--yt-spec-text-secondary, #606060); cursor: pointer; }
+.lomb-saved-occ { padding: 3px 0 3px 8px; border-left: 2px solid var(--lomb-line); margin-top: 4px; }
+.lomb-saved-more { margin-top: 4px; padding: 0; border: 0; background: none; font: 12px "Roboto", "Arial", sans-serif; color: var(--lomb-soft); cursor: pointer; }
 .lomb-saved-more:hover { text-decoration: underline; }
-.lomb-saved-del:hover { color: #c5221f; }
+.lomb-saved-del:hover { color: var(--lomb-red); }
 .lomb-saved-undo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 10px;
   padding: 6px 10px; border-radius: 8px; background: #323232; color: #fff; font-size: 13px; }
 .lomb-saved-undo .lomb-icon { color: #8ab4f8; font-weight: 600; }
@@ -249,18 +260,18 @@ html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !i
 :root:has(:fullscreen) .lomb-chillline, :root:fullscreen .lomb-chillline { display: none; }
 html[dark] .lomb-chillline { background: #1f2f4a; color: #aecbfa; }
 /* What is spoken, on a video without automatic subtitles (core/spoken.js, since v0.63.4) */
-.lomb-spoken { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; margin: 0 0 8px; padding: 6px 10px; border: 1px solid var(--yt-spec-10-percent-layer, rgba(127, 127, 127, 0.3)); border-radius: 12px; background: var(--yt-spec-base-background, #fff); color: var(--yt-spec-text-primary, #0f0f0f); font: 12px/1.4 Roboto, Arial, sans-serif; }
+.lomb-spoken { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; margin: 0 0 8px; padding: 6px 10px; border: 1px solid var(--lomb-line); border-radius: 12px; background: var(--lomb-page); color: var(--lomb-ink); font: 12px/1.4 Roboto, Arial, sans-serif; }
 .lomb-spoken.lomb-asks { display: block; margin-bottom: 16px; padding: 12px; }
 .lomb-spoken b { font-size: 14px; font-weight: 500; }
-.lomb-spoken p { margin: 4px 0 10px; color: var(--yt-spec-text-secondary, #606060); }
+.lomb-spoken p { margin: 4px 0 10px; color: var(--lomb-soft); }
 .lomb-spoken div { display: flex; flex-wrap: wrap; gap: 8px; }
-.lomb-spoken button { padding: 4px 12px; border: 1px solid var(--yt-spec-10-percent-layer, rgba(127, 127, 127, 0.3)); border-radius: 16px; background: transparent; color: inherit; font: inherit; font-weight: 500; cursor: pointer; }
-.lomb-spoken button:hover, .lomb-spoken button[aria-pressed="true"] { background: var(--yt-spec-badge-chip-background, rgba(127, 127, 127, 0.15)); }
+.lomb-spoken button { padding: 4px 12px; border: 1px solid var(--lomb-line); border-radius: 16px; background: transparent; color: inherit; font: inherit; font-weight: 500; cursor: pointer; }
+.lomb-spoken button:hover, .lomb-spoken button[aria-pressed="true"] { background: var(--lomb-hover); }
 .lomb-spoken.lomb-floating { position: fixed; z-index: 2300; bottom: 16px; right: 16px; width: 280px; margin: 0; box-sizing: border-box; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3); }
 :root:has(:fullscreen) .lomb-spoken, :root:fullscreen .lomb-spoken { display: none; }
 .lomb-endnote { display: block; margin-top: 6px; padding: 6px 8px; border-radius: 8px; background: #e8f0fe; color: #1a56c4; font-size: 12px; font-weight: 500; text-decoration: none; }
 .lomb-endnote:hover { text-decoration: underline; }
-.lomb-warn { margin-top: 6px; font-size: 12px; color: #b06000; display: flex; align-items: center; gap: 6px; }
+.lomb-warn { margin-top: 6px; font-size: 12px; color: var(--lomb-warn); display: flex; align-items: center; gap: 6px; }
 
 /* v0.8.1: expressions clearly visible (sidebar + video subtitles) */
 .lomb-ex {
@@ -302,7 +313,7 @@ html[dark] .lomb-chillline { background: #1f2f4a; color: #aecbfa; }
 .lomb-g-n { color: #15803d; }
 .lomb-g-x { color: #6b7280; }                 /* plural-only (die Leute); two genders take the first one's color since v0.28.1 */
 html[data-lomb-colors="none"] :is(.lomb-g-m, .lomb-g-f, .lomb-g-n, .lomb-g-x) { color: inherit !important; }   /* Noun Hunter is off (youtube.js colorNouns); also over the dark shades below */
-.lomb-g-note { font-size: 11px; font-weight: 400; color: #606060; white-space: nowrap; }
+.lomb-g-note { font-size: 11px; font-weight: 400; color: var(--lomb-soft); white-space: nowrap; }
 .lomb-form-note { line-height: 1.35; white-space: normal; }          /* its own line under the word: "past of gehen" */
 .lomb-literal { margin-left: 3px; padding: 0 5px; border: 1px solid currentColor; border-radius: 999px; font-size: 10px; opacity: .8; }   /* after a compound's meaning */
 /* word tier (Very common … Uncommon, Rare): a neutral badge, so the colors stay for der / die / das */
@@ -321,7 +332,6 @@ html[dark] .lomb-panel .lomb-g-m { color: #7ab0ff; }
 html[dark] .lomb-panel .lomb-g-f { color: #ff8a80; }
 html[dark] .lomb-panel .lomb-g-n { color: #5fd38a; }
 html[dark] .lomb-panel .lomb-g-x { color: #b0b5bd; }
-html[dark] .lomb-panel .lomb-g-note { color: #aaa; }
 
 /* Hunt mode (since v0.27.0): a soft marker tint behind words at the learner's tier. Background only, so
    article colors, expression underlines and the other marks stay; :where keeps it below hover, selection and picked words. */
@@ -352,7 +362,7 @@ html[dark] .lomb-panel .lomb-g-note { color: #aaa; }
 /* Word reports (core/reports.js, since v0.29.0): the flag next to Save, and the note field under it */
 .lomb-flag { font-size: 13px; padding: 2px 7px; line-height: 1; }
 .lomb-tip-foot .lomb-flag { margin: 0 auto 0 6px; }
-.lomb-flag.on { color: #c5221f; }
+.lomb-flag.on { color: var(--lomb-red); }
 .lomb-flag:disabled { cursor: default; }
 .lomb-rep { margin-top: 8px; padding: 6px 8px; border-radius: 8px; background: rgba(197, 34, 31, 0.08); font-size: 12px; }
 .lomb-rep-msg { color: inherit; }
@@ -382,23 +392,21 @@ html[dark] .lomb-panel .lomb-g-note { color: #aaa; }
 /* Translate one sentence (since v0.42.0). The button always has its place, so no text moves when it shows. */
 .lomb-tr-btn {
   flex: 0 0 auto; align-self: flex-start; margin-left: auto; padding: 1px 3px; border: 0; border-radius: 6px; background: transparent;
-  color: var(--yt-spec-text-secondary, #606060); line-height: 0; cursor: pointer; opacity: 0;
+  color: var(--lomb-soft); line-height: 0; cursor: pointer; opacity: 0;
 }
 .lomb-row:hover .lomb-tr-btn, .lomb-row.cur .lomb-tr-btn, .lomb-tr-btn:focus-visible, .lomb-tr-btn[aria-expanded="true"] { opacity: 1; }
-.lomb-tr-btn:hover, .lomb-tr-btn[aria-expanded="true"] { color: #1a73e8; }
-html[dark] .lomb-panel :is(.lomb-tr-btn:hover, .lomb-tr-btn[aria-expanded="true"]) { color: #8ab4f8; }
+.lomb-tr-btn:hover, .lomb-tr-btn[aria-expanded="true"] { color: var(--lomb-link); }
 .lomb-tr-btn:focus-visible { outline: 2px solid #1a73e8; }
 @media (hover: none) { .lomb-tr-btn { opacity: 1; } }
-.lomb-tr { padding: 0 32px 6px 50px; font-size: 12px; line-height: 1.35; color: var(--yt-spec-text-secondary, #606060); overflow-wrap: anywhere; }
+.lomb-tr { padding: 0 32px 6px 50px; font-size: 12px; line-height: 1.35; color: var(--lomb-soft); overflow-wrap: anywhere; }
 .lomb-tr.busy::before {
   content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; vertical-align: -1px; border-radius: 50%;
   border: 2px solid currentColor; border-top-color: transparent; animation: lomb-turn 0.8s linear infinite;
 }
 @keyframes lomb-turn { to { transform: rotate(360deg); } }
 .lomb-tr span { margin-right: 10px; }
-.lomb-tr .lomb-icon { display: inline-block; text-decoration: none; color: #1a73e8; padding: 1px 0; margin-right: 10px; border: 0; }
+.lomb-tr .lomb-icon { display: inline-block; text-decoration: none; color: var(--lomb-link); padding: 1px 0; margin-right: 10px; border: 0; }
 .lomb-tr .lomb-icon:hover { text-decoration: underline; }
-html[dark] .lomb-panel .lomb-tr .lomb-icon { color: #8ab4f8; }
 
 /* "New in Lomb" (since v0.43.0) */
 .lomb-new { display: flex; align-items: flex-start; gap: 6px; margin-top: 6px; padding: 6px 4px 6px 8px; border-radius: 8px; background: #e8f0fe; color: #174ea6; font-size: 12px; line-height: 1.35; }

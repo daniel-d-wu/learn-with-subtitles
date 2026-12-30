@@ -4,6 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Learn with Subtitles — My Words</title>
+<script>
+// Light or dark (since v0.69.0): like the computer, or as chosen on Settings. Before the styles, so that a dark page never starts white.
+// Kept in this browser only: not a saved word, so not in the export and not on other computers. The styles follow data-dark on <html>.
+(() => {
+  const KEY = 'lomb-appearance', computer = matchMedia('(prefers-color-scheme: dark)'), told = [];
+  const known = v => v === 'light' || v === 'dark' ? v : 'auto';
+  const read = () => { try { return known(localStorage.getItem(KEY)); } catch (e) { return 'auto'; } };
+  let now = read();
+  const show = () => { document.documentElement.toggleAttribute('data-dark', now === 'dark' || now === 'auto' && computer.matches); for (const f of told) f(); };
+  computer.addEventListener('change', show);
+  addEventListener('storage', e => { if (e.key === KEY || e.key === null) { now = read(); show(); } });     // chosen in another tab
+  window.LombAppearance = {
+    get: () => now, isDark: () => document.documentElement.hasAttribute('data-dark'), onChange: f => { told.push(f); },
+    set: v => { now = known(v); try { if (now === 'auto') localStorage.removeItem(KEY); else localStorage.setItem(KEY, now); } catch (e) {} show(); }
+  };
+  show();
+})();
+</script>
 <link rel="stylesheet" href="styles.css?v=dev">
 <link rel="stylesheet" href="levels.css?v=dev" onerror="this.onerror = null; this.href = '../extension/core/levels.css'">
 </head>
@@ -63,6 +81,8 @@
     <section id="marks" hidden aria-labelledby="marksTitle"><h2 id="marksTitle" tabindex="-1" data-i18n="about.title"></h2><p id="marksSub" data-i18n="about.sub"></p><div id="marksList"></div></section>
   </div>
   <div id="pageSettings" hidden>
+    <div class="set"><div><b id="lookTitle" data-i18n="d.setLook"></b><p id="lookNote" data-i18n="d.setLookYt"></p></div>
+      <div class="seg" id="look" role="group" aria-labelledby="lookTitle" aria-describedby="lookNote"><button type="button" data-look-is="auto" data-i18n="d.lookAuto"></button><button type="button" data-look-is="light" data-i18n="d.lookLight"></button><button type="button" data-look-is="dark" data-i18n="d.lookDark"></button></div></div>
     <section class="levels" id="levelRow" aria-labelledby="levelTitle" hidden><h2 id="levelTitle"></h2><div id="myLevel" role="radiogroup" aria-labelledby="levelTitle"></div></section>
     <div class="set"><div><label for="native" data-i18n="d.interface"></label><p data-i18n="d.setLang"></p></div><select id="native"></select></div>
     <!-- hoverRow, flagsRow, exportRow, clearRow: shown once the extension says that it can (message "prefs"). The clicks on the two buttons are heard by dashboard_bridge.js. -->
@@ -537,7 +557,9 @@
     if (!hasLevels()) for (const s of Object.values(V.sorts)) if (s.k === 'level') { s.k = null; s.dir = 0; }
   }
 
-  const darkMode = matchMedia('(prefers-color-scheme: dark)');
+  const showLook = () => { for (const b of $('look').children) b.setAttribute('aria-pressed', b.dataset.lookIs === LombAppearance.get()); };
+  $('look').addEventListener('click', e => { const b = e.target.closest('[data-look-is]'); if (b) LombAppearance.set(b.dataset.lookIs); });
+  LombAppearance.onChange(showLook); showLook();
   // The exam tag of the word whose card opens comes from the extension, one word at a time (only on Dan's computer: core/exam.js).
   let hasExam = false; const examTags = new Map(), examWaits = new Map();
   const examOf = lv => {
@@ -546,7 +568,7 @@
     if (!examWaits.has(lv.look)) { examWaits.set(lv.look, []); tell({ __lomb: 'exam', lang: lv.lang, word: lv.look }); }
     return new Promise(done => examWaits.get(lv.look).push(done));
   };
-  LombLevels.hoverCards(document, () => darkMode.matches, examOf);
+  LombLevels.hoverCards(document, LombAppearance.isDark, examOf);
   // The Exam word column of All words (since v0.32.0) and Saved words, and the tag on Suggested words (since v0.34.3): asks for the tags of all words at once, only for new ones.
   // They show only when the extension says it has the data.
   const examLangs = new Set(); let examFor = null;
@@ -1265,28 +1287,26 @@
   // A word's meaning is looked up in the line it was heard in (the reading that fits it first), so it is kept per word and line.
   const meanKey = (lang, word, line) => LombSuggest.wordKey(lang, word) + '\n' + String(line || '').slice(0, 600);
   const atOf = w => LombHeard.words(w.line).findIndex(x => LombHeard.wordKey(x) === LombHeard.wordKey(w.form));
-  let sugMemo = null;
+  let sugMemo = null, sugOpened = new Set();     // the words opened with "Show more", until the page is opened again
   function suggestions() {
     const lang = V.lang, level = LombMyLevel.myLevelFor(lang), list = levelLists[lang] || null, a = answers();
-    const key = [D, lang, level, list, a];
+    const key = [D, lang, level, list, a, sugOpened];
     if (sugMemo && sugMemo.key.every((x, i) => x === key[i])) return sugMemo.out;
     const out = !list || !level ? [] : LombSuggest.forVideos({ exps: D.exps, tracks: D.tracks, listFor: l => l === lang ? list : null,
-      levelFor: () => level, saved: D.saved, known: a.known, later: a.later, cleared: a.cleared, now: Date.now() });
+      levelFor: () => level, saved: D.saved, known: a.known, later: a.later, cleared: a.cleared, opened: sugOpened, now: Date.now() });
     sugMemo = { key, out };
     return out;
   }
   const clock = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   let sugShown = [];                   // the videos drawn, with the words drawn, for the buttons
-  const sugMoreOf = new Map();         // content_id -> how many words "Show more" has added to the video's own ones
-  const sugLimit = v => Math.min(v.words.length, v.first + (sugMoreOf.get(v.content_id) || 0));      // the words open on the page
-  const sugCount = () => suggestions().reduce((n, v) => n + sugLimit(v), 0);      // not what is still behind "Show more"
+  const sugCount = () => suggestions().reduce((n, v) => n + v.first, 0);      // not what is still behind "Show more"
   function drawSuggested() {
     const box = $('sug'), lang = V.lang, level = LombMyLevel.myLevelFor(lang);
     sugShown = [];
     if (LombMyLevel.canLearn(lang) && !level) { box.innerHTML = `<div class="empty"><h2>${esc(t('d.sugNoLevel'))}</h2></div>`; return; }
     const vids = LombMyLevel.canLearn(lang) ? suggestions() : [];
     if (!vids.length) { box.innerHTML = `<div class="empty">${esc(t('d.sugEmpty'))}</div>`; return; }
-    sugShown = vids.slice(0, V.sugVideos).map(v => Object.assign({}, v, { words: v.words.slice(0, sugLimit(v)), more: v.words.length > sugLimit(v) }));
+    sugShown = vids.slice(0, V.sugVideos).map(v => Object.assign({}, v, { words: v.words.slice(0, v.first), more: v.words.length > v.first }));
     // The extension listens for this button itself (dashboard_bridge.js): it asks first.
     box.innerHTML = (canAnswer && sug.canClear ? `<div class="sug-clear"><button type="button" class="btn" id="clearSug" data-lang="${esc(lang)}">${esc(t('d.sugClear'))}</button></div>` : '') +
       sugShown.map((v, vi) => `<section class="sug-video" data-vid="${esc(v.vid)}"><h3>${esc(v.title || v.vid)}<small>${esc(tn('d.sugWords', v.words.length))}</small></h3>` +
@@ -1336,7 +1356,7 @@
   $('sug').addEventListener('click', e => {
     if (e.target.closest('[data-sug-more]')) { V.sugVideos += SUG_PAGE; render(); return; }
     const more = e.target.closest('[data-sug-words]');
-    if (more) { const id = more.dataset.sugWords; sugMoreOf.set(id, (sugMoreOf.get(id) || 0) + LombSuggest.SHOW); render(); return; }
+    if (more) { const v = suggestions().find(x => x.content_id === more.dataset.sugWords); if (v) sugOpened = new Set([...sugOpened, ...v.words.slice(v.first, v.first + LombSuggest.SHOW).map(w => w.key)]); render(); return; }
     const b = e.target.closest('[data-ans]');
     if (!b || !canAnswer) return;
     const v = sugShown[Number(b.dataset.v)], w = v && v.words[Number(b.dataset.w)];

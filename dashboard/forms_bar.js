@@ -54,7 +54,7 @@
       const before = words.slice(Math.max(0,i-3), i), near = [...before, ...words.slice(i+1,i+3)];
       let key;
       if (w === v || w === base || w === root || particle && w === particle + 'zu' + root) {
-        key = de && !before.includes('zu') && near.some(x => /^(wir|sie)$/.test(x)) && !governed(prefix, before) && !words.slice(i+1,i+3).some(x => helper.test(x)) ? 'present' : 'base';
+        key = de && !before.includes('zu') && near.some(x => /^(wir|sie)$/.test(x)) && !governed(prefix, before) && !words.slice(i+1,i+3).some(helper) ? 'present' : 'base';
       } else {
         const match = keys.filter((k,j) => sets[j].has(w));
         if (match.length === 1) key = match[0];

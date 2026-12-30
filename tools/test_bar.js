@@ -33,7 +33,7 @@ for (const [base, word, line, slot] of [
 for (const [line, slot] of [
   ['Du musst sie fragen','base'], ['Da können wir heute noch fragen','base'],
   ['Würde ich sie jetzt fragen','base'], ['Wir wollen gehen, aber wir fragen','present'],
-  ['Wir fragen','present'], ['Wir lassen sie lieber fragen','base']
+  ['Wir fragen morgen.','present'], ['Wir fragen','present'], ['Wir lassen sie lieber fragen','base']
 ]) check(line, hear(bar('fragen'), line, 'fragen'), slot);
 check('Milk', bar('milch','f').pieces.length, 2);
 check('plural only', bar('leute','p'), null);
@@ -50,6 +50,7 @@ for (const [v, line, word, expected] of [
   ['anziehen','Ich habe es angezogen.','angezogen','perfect'], ['sich anziehen','Sie zog sich an.','zog sich an','past'],
   ['gehen','Wir gingen.','gingen','past'], ['gehen','zu gehen','gehen','base']
 ]) check(line, hear(bar(v),line,word),expected);
+check('split present with intervening word', hear(bar('umziehen', '', [], 'de', 'ziehen … um'), 'Wir ziehen morgen um.', 'ziehen um'), 'present');
 check('past hint',bar('anziehen').pieces[2].example,'zog … an');
 check('würde',bar('werden').pieces[4].example,'würde');
 check('short form without a dictionary verb tag', LombFamily.sameKind('de', 'sein', true, 'wär', []), true);

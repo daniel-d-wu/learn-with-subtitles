@@ -68,6 +68,17 @@ export default async function subLevels({ c, tab, check, until, setSettings, pop
     // Answers: no new word moves up.
     await d.ev(`document.querySelector('.sug-card[data-word=${a[10]}] [data-ans=known]').click()`);
     await is(lang + ": answered: 12 left", NUMBERS, "12 words1212 words");
+    // Everything but the opened words answered: they stay in front of the user until they are answered or the page is opened again.
+    const know = async (w) => { await until(d, `!!document.querySelector('.sug-card[data-word=${w}] [data-ans]')`); await d.ev(`document.querySelector('.sug-card[data-word=${w}] [data-ans=known]').click()`); await until(d, `!document.querySelector('.sug-card[data-word=${w}]:not(.gone)')`); await sleep(120); };
+    const before = await pop.ev("chrome.storage.local.get('known').then(x=>JSON.stringify(x))");
+    for (const w of ten.slice(1)) await know(w);
+    await is(lang + ": the first ten answered: the opened words stay", CARDS, [a[8], a[9], b[1]].join());
+    await is(lang + ": … and count", NUMBERS, "3 words33 words");
+    await know(a[9]);
+    await is(lang + ": … each until it is answered", CARDS, [a[8], b[1]].join());
+    await d.ev("location.reload()");
+    await is(lang + ": … opened again: the video is finished", "document.querySelectorAll('.sug-video').length+'|'+!!document.querySelector('#sug .empty')", "0|true");
+    await pop.ev(`chrome.storage.local.set(${before})`);
     await d.ev("location.reload()");
     await until(d, "document.querySelectorAll('.sug-card').length>0");
     await is(lang + ": … no new one moves up", CARDS, ten.slice(1).join());

@@ -1,0 +1,100 @@
+ersuchen:0#to request, to ask politely#
+zubereitung:0#preparation, cooking|mixture, blend#
+verabschiedung:0#farewell, send-off|passage of a law, adoption#formal dismissal, funeral
+stute:0#mare, female horse#other female animals, young woman
+ausliefern:0#to deliver, to distribute|to extradite, to hand over|+to leave at someone's mercy#software rollout
+ableger:0#spin-off (show or story)|branch, subsidiary|plant cutting, offshoot#offspring
+umlegen:0#to flip a switch, to fold down|+to kill|to split costs|+to wrap around#
+anklang:0#approval, positive response|hint, echo#
+vorschau:0#preview, trailer#
+prädikat:0#rating, grade|predicate (in grammar)#logical function, property
+gelächter:0#laughter#object of ridicule
+informatiker:0#computer scientist|IT specialist#
+mitkommen:0#to come along, to join|to follow, to understand|+to keep up#
+reha:0#rehab, rehabilitation|rehab center#
+strick:0#rope, cord|noose|knitwear#devious person
+strahl:0#ray, beam|stream, jet#part of a hoof, geometric ray
+erbeuten:0#to steal, to loot|to catch prey#
+intervall:0#interval, time between events|+distance between musical notes#number range
+schnallen:0#to get it, to understand|to buckle, to strap on#
+apokalypse:0#apocalypse, end of the world|+Book of Revelation#
+brei:0#mush, porridge, puree#milk pudding
+küken:0#chick, baby bird|youngest in a group#plug, valve part
+versperren:0#to block, to obstruct|to lock|+(sich) to shut oneself off from#
+notaufnahme:0#emergency room#reception of East German refugees
+wirtschaften:0#to manage resources, to economize|to run a household#
+hach:0#ah (wistful sigh)|+oh (delight)|well (ending a conversation)#mock triumph, disappointment
+kurzerhand:0#on the spot, without much thought, without further ado#
+raumfahrt:0#space travel, spaceflight|+space exploration#
+schranken:0#gate, barrier#railroad crossing
+tracht:0#traditional clothing, folk costume|round of blows#pollen and nectar
+fußweg:0#footpath, sidewalk|+walk, walking distance#
+zusammenführen:0#to bring together, to reunite|to combine, to merge#
+ätzend:0#awful, annoying|corrosive, caustic|biting, scathing#great
+hinkommen:0#to get there, to end up|to get by, to make do|+to sound right, to add up#
+schub:0#boost, push, thrust|flare-up, episode|+batch, wave#
+programmierung:0#programming, coding|device settings#
+partikel:0#grammatical particle#fragment of a communion wafer, relic of the cross
+partikel:1#particle, tiny speck#grammatical particle
+strumpf:0#stocking, sock#gas mantle
+renner:0#big hit, bestseller|fast car or motorcycle#racehorse
+schnur:0#string, cord|cable#daughter-in-law
+beheimaten:0#to be home to, to provide a home for#to reintroduce a species
+vergrößerung:0#enlargement, expansion|magnification#
+schwachstelle:0#weak spot, vulnerability#
+disposition:0#scheduling, planning|control, freedom to decide|+predisposition, tendency#temporary retirement, outline
+kalkulieren:0#to calculate, to estimate|to count on, to allow for#
+ikone:0#icon, idol|religious image#
+räumung:0#clearing out, removal|eviction|+evacuation#
+kolben:0#piston|rifle butt|+ear of corn|*lab flask#club, flower spike
+kölsch:1#from Cologne|in the Cologne dialect#
+theke:0#bar, service counter#
+visum:0#visa, visa stamp#
+saite:0#string (on an instrument or racket)#
+fürstlich:0#lavish, luxurious|princely, of a prince#
+gleichgültig:0#indifferent, unconcerned|unimportant, all the same#
+prospekt:0#brochure, flyer#stage backdrop, town view, investment prospectus
+treiber:0#device driver|*driving force|herder#hunting beater, two-masted yacht
+einfall:0#idea, sudden thought|invasion, raid#incidence of light
+fundort:0#discovery site, place where something was found#habitat
+schrammen:0#to scrape, to scratch|to squeeze past, to narrowly miss#
+glühend:0#glowing, red-hot|passionate, fervent#
+penner:0#bum (insult for a homeless person)|jerk, loser#
+spannen:0#to stretch, to tighten|+to feel tight|+to fasten, to secure|*to peep, to spy on someone#
+essig:0#vinegar#bad, acetic acid
+hingeben:0#(sich) to devote oneself to, to give in to|to sacrifice|to hand over#to yield sexually
+gemisch:0#mixture, blend, assortment#
+beleben:0#to liven up, to stimulate|+to revive, to bring to life#
+hinüber:0#over there, across|broken, ruined|dead|spoiled (food)#
+wucht:0#force, impact, power|+something amazing#bulk, beating, large quantity
+zweikampf:0#duel, one-on-one contest#biathlon
+plump:0#clumsy, awkward|crude, tactless|bulky, squat#
+lenker:0#handlebars|driver|+person in charge#control rod
+wahrzeichen:0#landmark, symbol#
+hindeuten:0#to indicate, to suggest|to point toward|to point out#
+garderobe:0#coat check, cloakroom|coat rack|dressing room|+wardrobe, clothing#
+zuspruch:0#encouragement, reassurance|popularity, public support#
+wegziehen:0#to move away|to pull away|to migrate (birds)#
+rückschluss:0#conclusion, inference#
+beerdigen:0#to bury, to lay to rest|to scrap, to abandon#
+verschärfung:0#tightening (of rules)|worsening, escalation#historical sound change
+altmodisch:0#old-fashioned, outdated, out of style#
+gefällig:0#pleasing, attractive|helpful, accommodating|*would you like some?#
+finne:0#dorsal fin#wedge end of a hammer, tapeworm larva, pimple
+skizzieren:0#to sketch, to draw roughly|to outline, to summarize#
+verlesen:0#to read aloud|(sich) to misread|to sort through#
+pfennig:0#pfennig (old German coin), penny#
+fehlerfrei:0#error-free, flawless#
+silbe:0#syllable|word (for emphasis)#
+kutsche:0#horse-drawn carriage, coach|big old car#
+nachkriegszeit:0#postwar years, period after a war#
+brisant:0#controversial, sensitive, explosive#highly destructive explosive force
+panisch:0#panicked, frantic|panic-inducing#
+vital:0#lively, energetic, vigorous#essential to life
+entgelt:0#fee, charge|pay, wages#
+reinziehen:0#(sich) to check out, to watch, to read|+to pull in, to drag into|(sich) to wolf down, to gulp down, to inhale#
+beidseitig:0#on both sides, two-sided|mutual, bilateral#
+regent:0#ruler, monarch|regent (acting ruler)#grape variety
+überbieten:0#to outdo, to surpass|to outbid#
+verrechnen:0#(sich) to miscalculate, to get the math wrong|to offset, to deduct|to charge, to bill#
+lebensform:0#life form, kind of organism|way of life, lifestyle#

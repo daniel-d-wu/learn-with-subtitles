@@ -566,6 +566,13 @@
     for (const s of D.saved) { const k = baseLang(s.lang) === V.lang && LombSaved.listKey(LombFamily.displayParts(s)), id = k && meanId(V.lang, k); if (id && !means.has(id)) { means.set(id, null); words.set(id, k); } }
     if (words.size) tell({ __lomb: 'meaningLists', lang: V.lang, words: [...words.values()] });
   }
+  // Only the cells that change, so that the focus and the place on the page stay.
+  function showMeans() {
+    const cells = $('tbl').querySelectorAll('td.mean'), rows = rowsSaved('saved');
+    if (cells.length !== rows.length) return;
+    rows.forEach((s, i) => { const html = LombSaved.bulletsHtml(withMeans(s)); if (cells[i].innerHTML !== html) cells[i].innerHTML = html; });
+    for (const el of $('tbl').querySelectorAll('.fam [data-mean]')) { const list = means.get(meanId(V.lang, el.dataset.mean.split('\n'))); if (list) el.innerHTML = LombSaved.bulletsHtml({ short_gloss: 'x', list }); }
+  }
   // A1 first (dir 1) or last (dir -1), an estimated one after the listed ones of its level; words without a tag always at the end.
   const byExam = (a, b, dir) => { const v = x => x.level + (x.est ? 1 : 0); return a && b ? v(a).localeCompare(v(b)) * dir : (a ? 0 : 1) - (b ? 0 : 1); };
   // On a card there is no column header, so the tag says what it is: "Exam word · A1".
@@ -999,7 +1006,7 @@
         if (native !== 'en' && !sugMeaning.has(k) && !sugAsked.has(k) && hasExtension) { sugAsked.add(k); ask.push({ word: m.word, line: m.line, at: m.at ?? atOf({ line: m.line, form: m.word }) }); }
         const own = native !== 'en' && got && got.short_gloss === m.en && got.meanings && got.meanings[native];
         const list = means.get(meanId(V.lang, [m.of, m.en]));
-        return `<li><b>${own || !list ? esc(own ? own.short : m.en) : LombSaved.bulletsHtml({ short_gloss: m.en, list })}</b><span class="fam-ex">${highlight(m.line, m.word)}</span></li>`;
+        return `<li><b${own ? '' : ` data-mean="${esc(m.of + '\n' + m.en)}"`}>${own || !list ? esc(own ? own.short : m.en) : LombSaved.bulletsHtml({ short_gloss: m.en, list })}</b><span class="fam-ex">${highlight(m.line, m.word)}</span></li>`;
       }).join('') + '</ul>';
       if (ask.length) tell({ __lomb: 'meanings', lang: V.lang, words: ask });
     }
@@ -1221,7 +1228,7 @@
       $('english').hidden = LombI18n.lang === 'en' || !r.some(s => LombSaved.savedMeaning(s) && !LombSaved.localMeaning(s));
       body.innerHTML = r.length ? r.map((s, i) => `<tr${rowAttrs(s)}>
         <td class="w">${savedHtml(s)}${flagHtml(V.tab, i, baseLang(s.lang), flagRec(s).verb || flagRec(s).text)}${openBtn(s)}${s.not_found ? `<span class="tag miss">${esc(t('d.missing'))}</span>` : ''}${savedNote(s)}</td>${lv ? levelCell(savedLevel(s), heardWord(s) || s.latest && heardWord(s.latest), s.verb || s.text) : ''}${ex ? examCell(savedExam(s)) : ''}
-        <td title="${esc(LombSaved.hoverText(LombFamily.displayParts(s)))}">${LombSaved.bulletsHtml(withMeans(s))}</td>
+        <td class="mean" title="${esc(LombSaved.hoverText(LombFamily.displayParts(s)))}">${LombSaved.bulletsHtml(withMeans(s))}</td>
         <td class="date">${esc(showDate(s.saved_on))}</td>
         <td class="ex">${savedLine(s.latest || s)}${s.title ? `<br><span class="tag">${esc(s.title)}</span>` : ''}</td>` +
         (canEdit ? `<td class="act"><button class="del" data-del="${i}" title="${esc(t('deleteTip', { text: s.text }))}">✕</button></td>` : '') + `</tr>${openRow(s, 4 + (lv ? 1 : 0) + (ex ? 1 : 0) + (canEdit ? 1 : 0))}`).join('')
@@ -1724,7 +1731,7 @@
       if (!Array.isArray(e.data.words) || !Array.isArray(e.data.lists)) return;
       let some = false;
       e.data.words.forEach((k, i) => { const l = e.data.lists[i]; if (Array.isArray(k) && Array.isArray(l) && l.length && l.every(x => typeof x === 'string')) { means.set(meanId(e.data.lang, k), l.slice(0, 4)); some = true; } });
-      if (some && D && V.tab === 'saved') render();
+      if (some && D && V.tab === 'saved' && e.data.lang === V.lang) showMeans();
       return;
     }
     if (e.data.__lomb === 'marks') {

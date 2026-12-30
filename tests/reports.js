@@ -240,7 +240,7 @@ export default async function reports(
     "buchen card means book",
     await until(
       d,
-      "document.querySelector('.sug-card[data-word=buchen] .sug-mean')?.textContent.trim()==='book'",
+      "document.querySelector('.sug-card[data-word=buchen] .sug-mean')?.textContent.trim()==='to book'",
     ),
   );
   check(

@@ -132,11 +132,11 @@ export default async function filter(
   await tick(d, "level", "1");
   await is("now there is one more field", FIELDS, "Word level|Exam word|Times heard|Looked up|Grammar");
   await tick(d, "exam");
-  await is("the values come from the data", fieldValues, "Q1|Q2|Not on a list");
+  await is("the values come from the data", fieldValues, "Only words on the official list|Q1|Q2|No exam label");
   await is("opened only: the level stays", BUTTON, "Word level: 1");
   await tick(d, "exam", "Q2");
   await is("the level is gone", BUTTON, "Exam word: Q2");
-  await is("listed and estimated", "[...document.querySelectorAll('#tbl tbody tr:not(:has(.empty)) .tag.exam')].map(x=>x.textContent).join()", "Q2,Q2");
+  await is("listed and estimated", "[...document.querySelectorAll('#tbl tbody tr:not(:has(.empty)) .tag.exam')].map(x=>x.textContent).join()", "Q2,Q2 est.");
   await tick(d, "exam", "none");
   await tick(d, "exam", "Q1");
   await is("all three: all words", ROWS, all);

@@ -48,13 +48,15 @@
     c6t: [`${m('der')}, ${f('die')}, ${n('das')} in German; ${m('el')}, ${f('la')} in Spanish. Hard to tell apart? On My Words the button with the articles switches the colors off, on the video Noun Hunter does.`,
       `${m('der')}, ${f('die')}, ${n('das')} im Deutschen; ${m('el')}, ${f('la')} im Spanischen. Schwer zu unterscheiden? Auf „Meine Wörter“ schaltet der Knopf mit den Artikeln die Farben aus, im Video die Nomenjagd.`,
       `${m('der')}, ${f('die')}, ${n('das')} en alemán; ${m('el')}, ${f('la')} en español. ¿Te cuesta distinguirlos? En «Mis palabras» los apagas con el botón de los artículos; en el vídeo, con la caza de sustantivos.`],
-    exam: ['Preparing for a German exam?', 'Bereitest du dich auf eine Deutschprüfung vor?', '¿Preparas un examen de alemán?'],
-    examT: ['Some German words also have an exam label. It shows that the word is on the word list for that exam, so you know what to focus on.',
-      'Manche deutschen Wörter haben zusätzlich ein Prüfungsetikett. Es zeigt, dass das Wort auf der Wortliste für diese Prüfung steht. So weißt du, worauf du dich konzentrieren kannst.',
-      'Algunas palabras alemanas llevan además una etiqueta de examen. Indica que la palabra está en la lista de ese examen, para que sepas en qué centrarte.'],
-    examNot: ['<b>These labels are not ours.</b> They come from the Goethe-Institut’s word lists for A1, A2 and B1. If a label says “estimated”, we worked it out from related words on a list. Lomb is not connected to the Goethe-Institut, and the exam can use other words too.',
-      '<b>Diese Etiketten sind nicht von uns.</b> Sie stammen aus den Wortlisten des Goethe-Instituts für A1, A2 und B1. Steht „geschätzt“ dabei, haben wir sie aus verwandten Wörtern auf einer Liste abgeleitet. Lomb steht in keiner Verbindung zum Goethe-Institut, und in der Prüfung können auch andere Wörter vorkommen.',
-      '<b>Estas etiquetas no son nuestras.</b> Proceden de las listas de palabras del Goethe-Institut para A1, A2 y B1. Si una etiqueta dice «estimado», la dedujimos de palabras relacionadas de una lista. Lomb no tiene relación con el Goethe-Institut, y en el examen pueden aparecer otras palabras.'],
+    examT: ['Words that learners should know for the A1, A2 and B1 exams. Lomb shows two kinds.', 'Wörter, die man für die Prüfungen A1, A2 und B1 kennen sollte. Lomb zeigt zwei Arten.', 'Palabras que conviene saber para los exámenes A1, A2 y B1. Lomb muestra dos tipos.'],
+    examOn: ['<b>On the list:</b> the word is on the official Goethe word list.', '<b>Auf der Liste:</b> Das Wort steht auf der offiziellen Goethe-Wortliste.', '<b>En la lista:</b> la palabra está en la lista oficial del Goethe-Institut.'],
+    examEst: ['<b>Estimated:</b> it isn’t on the list, but you can work it out from words that are, like <i>Haustür</i> from <i>Haus</i> and <i>Tür</i>.',
+      '<b>Geschätzt:</b> Es steht nicht auf der Liste, lässt sich aber aus Wörtern von der Liste erschließen, zum Beispiel <i>Haustür</i> aus <i>Haus</i> und <i>Tür</i>.',
+      '<b>Estimada:</b> no está en la lista, pero se deduce de palabras que sí están, como <i>Haustür</i> de <i>Haus</i> y <i>Tür</i>.'],
+    examMore: ['In the filter you can choose only the words on the list. Exam levels aren’t Lomb’s levels 1 to 5: those go by how often a word is used.',
+      'Im Filter kannst du nur die Wörter von der Liste wählen. Prüfungsniveaus sind etwas anderes als Lombs Stufen 1 bis 5: Die richten sich danach, wie oft ein Wort vorkommt.',
+      'En el filtro puedes elegir solo las palabras de la lista. Los niveles de examen no son los niveles 1 a 5 de Lomb: estos dependen de lo frecuente que es una palabra.'],
+    examNot: ['Lomb is not connected to the Goethe-Institut, and the exam can use other words too.', 'Lomb steht in keiner Verbindung zum Goethe-Institut, und in der Prüfung können auch andere Wörter vorkommen.', 'Lomb no tiene relación con el Goethe-Institut, y en el examen pueden aparecer otras palabras.'],
     sources: [`Word frequencies: ${FREQ} (Robyn Speer, CC BY-SA 4.0), built from subtitles, Wikipedia, news and the web up to 2021. Dictionary: ${WIKT} (CC BY-SA 4.0). Our level file is shared under ${CC}.`,
       `Worthäufigkeiten: ${FREQ} (Robyn Speer, CC BY-SA 4.0), aus Untertiteln, Wikipedia, Nachrichten und dem Web bis 2021. Wörterbuch: ${WIKT} (CC BY-SA 4.0). Unsere Stufendatei steht unter ${CC}.`,
       `Frecuencias de palabras: ${FREQ} (Robyn Speer, CC BY-SA 4.0), a partir de subtítulos, Wikipedia, noticias y la web hasta 2021. Diccionario: ${WIKT} (CC BY-SA 4.0). Nuestro archivo de niveles se comparte bajo ${CC}.`]
@@ -79,7 +81,7 @@
         <p class="lad-rare">${x('rare', { name: esc(t('lv.rare')) })}</p>
         <p class="lad-note">${x('covNote')}</p></section>
       <h2 class="sect">${x('good')}</h2><div class="good">${[1, 2, 3, 4, 5, 6].map(card).join('')}</div>
-      ${exam ? `<section class="panel exam-info"><h2>${x('exam')}</h2><p>${x('examT')} <span class="tag exam">${esc(t('lv.exam', { level: 'A1' }))}</span></p><p class="fine">${x('examNot')}</p></section>` : ''}
+      ${exam ? `<section class="panel exam-info" id="exams"><h2 tabindex="-1">${esc(t('d.examWords'))}</h2><p>${x('examT')}</p><ul><li>${x('examOn')} <span class="tag exam">B1</span></li><li>${x('examEst')} <span class="tag exam est">${esc(t('d.examEst', { level: 'B1' }))}</span></li></ul><p>${x('examMore')}</p><p class="fine">${x('examNot')}</p></section>` : ''}
       <p class="note">${x('sources')}</p>`;
   }
   g.LombLevelsPage = { html, TOP, COVERAGE, TEXTS };

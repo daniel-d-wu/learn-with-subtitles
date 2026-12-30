@@ -18,6 +18,8 @@
   // tools/test_hunters.js wants a line for every concept and language, tools/test_marks.js wants Lomb to mark the examples just so.
   // levels: at which level learners meet it, 1 to 5, for each language that has it; null = the user's own level. It only informs.
   // hard: an easy verb and a hard one, shown on the page Modes.
+  // later: added when people had made their choices already. Until they choose it, it is marked only up to their own level (none chosen: 2),
+  // and it looks like the hunter's other concepts, so that no two hunters share a look because of an update.
   const CONCEPTS = [
     { id: 'level', hunter: 'word', looks: ['highlight', 'color', 'underline'], usual: 'highlight', levels: { de: null, es: null },
       about: { de: [['concept.level', 'about.level', 'Hab ein bisschen [Geduld].']], es: [['concept.level', 'about.level', 'Este [ejercicio] es fácil.']] } },
@@ -27,6 +29,10 @@
       about: { de: [['concept.refl', 'about.reflDe', 'Ich [freue mich].']], es: [['concept.refl', 'about.reflEs', '[Me levanto].']] } },
     { id: 'prep', hunter: 'verb', looks: ['color', 'underline'], usual: 'underline', levels: { de: 2, es: 2 }, hard: { de: ['warten auf', 'tendieren zu'], es: ['pensar en', 'prescindir de'] },
       about: { de: [['concept.prep', 'about.prep', 'Wir [warten auf] sie.']], es: [['concept.prep', 'about.prep', '[Sueño con] un viaje.']] } },
+    { id: 'would', hunter: 'verb', looks: ['color', 'underline'], usual: 'underline', later: true, levels: { de: 3, es: 3 }, hard: { de: ['hätte', 'hätte … angerufen'], es: ['sería', 'habría llamado'] },
+      about: { de: [['concept.wouldDe', 'about.wouldDe', 'Ich [hätte] gern mehr Zeit.']], es: [['concept.wouldEs', 'about.wouldEs', '¡[Sería] genial!']] } },
+    { id: 'passive', hunter: 'verb', looks: ['color', 'underline'], usual: 'underline', later: true, levels: { de: 4, es: 4 }, hard: { de: ['wird gemacht', 'hätte gemacht werden sollen'], es: ['fue construido', 'debería haber sido revisado'] },
+      about: { de: [['concept.passive', 'about.passive', 'Das [muss] heute [gemacht werden].']], es: [['concept.passive', 'about.passive', 'El barco [fue construido] aquí.']] } },
     { id: 'gender', hunter: 'gender', looks: ['color'], usual: 'color', levels: { de: 1, es: 1 },
       about: {
         de: [['', 'about.gender', '{m:der Kurs} · {f:die Küche} · {n:das Haus}'], ['about.pluralName', 'about.plural', '{n:die Kinder}', '{n:das Kind}'],
@@ -62,7 +68,15 @@
   const conceptsOf = (hunter, lang) => CONCEPTS.filter(c => c.hunter === hunter && fits(c, lang));
   function lookOf(s, lang, c) {
     const of = s && s.looks && Object.hasOwn(s.looks, lang) && s.looks[lang] || {}, x = Object.hasOwn(of, c.id) ? of[c.id] : undefined;
-    return x === null || c.looks.includes(x) ? x : c.usual;
+    if (x === null || c.looks.includes(x)) return x;
+    if (!c.later) return c.usual;
+    if (c.levels[lang] > ownStep(s, lang)) return null;
+    return conceptsOf(c.hunter, lang).filter(o => !o.later).map(o => lookOf(s, lang, o)).find(Boolean) || c.usual;
+  }
+  // The user's level, 1 to 5: from these settings, or estimated (core/my_level.js). None: 2.
+  function ownStep(s, lang) {
+    const own = s && s.myLevel && Object.hasOwn(s.myLevel, lang) ? s.myLevel[lang] : null;
+    return parseInt(own, 10) || parseInt(g.LombMyLevel && g.LombMyLevel.myLevelFor(lang), 10) || 2;
   }
   const looksOf = (s, lang, hunter) => { const l = conceptsOf(hunter, lang).map(c => lookOf(s, lang, c)); return LOOKS.filter(x => l.includes(x)); };
   // ---------- the levels of Level Hunter (since v0.63.0) ----------
@@ -187,7 +201,7 @@
       '</div>' + (is && level && pickedLevels(s, lang) ? `<p class="lomb-hmany"> <button data-mine="1">${esc(t('hunt.mine'))}</button></p>` : '');
   }
   // The popup's four switches, each with a small sample in its own look, gray while it is off. Verb Hunter shows the first of its concepts that is marked.
-  const SAMPLES = { de: { sep: 'rufe … an', refl: 'freue mich', prep: 'warte auf' }, es: { refl: 'me acuerdo', prep: 'sueño con' } };
+  const SAMPLES = { de: { sep: 'rufe … an', refl: 'freue mich', prep: 'warte auf', would: 'hätte', passive: 'wird gemacht' }, es: { refl: 'me acuerdo', prep: 'sueño con', would: 'sería', passive: 'fue construido' } };
   function sayLevels(list) {
     const some = list.length > 3 ? list.slice(0, 2) : list;
     return list.length > 3 ? `${some.join(', ')} +${list.length - 2}` : new Intl.ListFormat(g.LombI18n.lang, { type: 'conjunction' }).format(some);
@@ -253,7 +267,8 @@
       const button = (look, text) => `<button type="button" data-look="${c.id}:${look || ''}" aria-pressed="${now === look && (is || c.hunter === 'verb')}">${esc(text)}</button>`;
       return `<div class="hunt-row${wide ? ' wide' : ''}"><div>${body}</div><div class="seg" role="group" aria-label="${esc(name)}">${c.looks.map(l => button(l, lookName(l))).join('')}${c.hunter === 'verb' ? button(null, t('hunt.off')) : ''}</div></div>`;
     };
-    const verb = c => row(c, t('concept.' + c.id), `<b>${esc(t('concept.' + c.id))}</b><p class="about-ex">${show(c.about[lang][0][2], on.includes('verb') ? lookOf(s, lang, c) : lookOf(s, lang, c) || c.usual, 'verb')}</p>` +
+    const nameIn = c => t(c.about[lang][0][0]);                                  // per language: "hätte, wäre, könnte", "sería, podría"
+    const verb = c => row(c, nameIn(c), `<b>${esc(nameIn(c))}</b><p class="about-ex">${show(c.about[lang][0][2], on.includes('verb') ? lookOf(s, lang, c) : lookOf(s, lang, c) || c.usual, 'verb')}</p>` +
       `<p class="hunt-hard">${t('choose.hard', { a: `<span lang="${lang}">${esc(c.hard[lang][0])}</span>`, b: `<span lang="${lang}">${esc(c.hard[lang][1])}</span>` })}</p>`);
     const off = h => on.includes(h) ? '' : `<p class="hunt-off">${esc(t('choose.off'))}</p>`;
     const worn = h => dots && on.includes(h) ? looksOf(s, lang, h) : [], levelLook = worn('word')[0];

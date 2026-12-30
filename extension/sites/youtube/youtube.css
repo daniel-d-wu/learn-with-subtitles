@@ -144,6 +144,10 @@ html[dark] {
 .lomb-here { margin: 3px 0 2px; line-height: 1.35; font-weight: 600; }   /* what wird, würde do in this line */
 .lomb-needs { margin: 2px 0; line-height: 1.35; font-size: .92em; opacity: .85; }   /* Needs: auf + accusative */
 .lomb-here span { font-weight: 400; opacity: .75; }
+.lomb-not { margin: 7px 0 2px; padding: 5px 8px; border-radius: 6px; background: rgba(128, 128, 128, .13); font-size: .92em; line-height: 1.35; }   /* Not muss … reparieren: must repair */
+.lomb-tip.tight { display: flex; flex-direction: column; }                /* a very small player: what the word needs comes after what it means */
+.lomb-tip.tight > .lomb-needs { order: 1; }
+.lomb-tip.tight > .lomb-not, .lomb-tip.tight > .lomb-tip-foot, .lomb-tip.tight > .lomb-tip-src { order: 2; }
 .lomb-use { margin: 3px 0 0; line-height: 1.35; }
 .lomb-means { list-style: disc; margin: 1px 0 0; padding-left: 17px; font-weight: 500; }   /* one meaning per line, most common first */
 .lomb-means li { margin: 1px 0; padding: 0; list-style: disc; overflow-wrap: anywhere; }

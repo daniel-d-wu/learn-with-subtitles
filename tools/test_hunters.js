@@ -59,7 +59,7 @@ for (const lang of ['de', 'es']) {
   is(lang + ': 3000 clicks: no look twice, no hunter on without a look', shared, 0);
 }
 is('each language has its own', play(start(['word']), 'es', 'verb').s.hunts.de, ['word']);
-is('Spanish has no separable verbs', [H.conceptsOf('verb', 'es').map(c => c.id), H.pick(start([], null, 'es'), 'es', 'sep', 'color').patch.hunts.es], [['refl', 'prep'], []]);
+is('Spanish has no separable verbs', [H.conceptsOf('verb', 'es').map(c => c.id), H.pick(start([], null, 'es'), 'es', 'sep', 'color').patch.hunts.es], [['refl', 'prep', 'would', 'passive'], []]);
 is('nonsense is ignored', H.active({ hunts: { de: ['x', 'verb'] }, looks: { de: { sep: 'blink', refl: null } } }, 'de'), { sep: 'underline', prep: 'underline' });
 
 // ---------- settings from before ----------
@@ -163,7 +163,13 @@ for (const lang of ['de', 'es']) {
   is(lang + ': a level more, and back', [H.levelsOf(x = go(s, { level: '5.1' }), lang, '3.1'), H.levelsOf(go(x, { mine: true }), lang, '3.1')], [['3.1', '3.2', '5.1'], ['3.1', '3.2']]);
   is(lang + ': nonsense changes nothing', [{ id: 'nope', look: 'color' }, { level: '9' }, {}, { id: 'refl', look: 'blink' }].map(y => H.active(go(s, y), lang)), Array(4).fill(H.active(s, lang)));
   const html = (s, more) => H.chooseHtml(s, lang, { level: '3.1', ...more }), pressed = h => [...h.matchAll(/data-(?:look|pick)="([^"]*)" aria-pressed="true"/g)].map(m => m[1]);
-  is(lang + ': what looks chosen', pressed(html(s)), ['3.1', '3.2', 'level:highlight', ...verbs.map(v => v + ':underline')]);
+  is(lang + ': what looks chosen', pressed(html(s)), ['3.1', '3.2', 'level:highlight', ...verbs.map(v => v + (/would|passive/.test(v) ? ':' : ':underline'))]);
+  // Konjunktiv II (level 3) and the passive (level 4), since v0.76.0: off above the user's own level until they choose; no level: 2.
+  const later = (myLevel, looks) => { const a = H.active({ ...s, myLevel: { [lang]: myLevel }, looks: { [lang]: looks || {} } }, lang); return [a.would || '', a.passive || ''].join(); };
+  is(lang + ': the later patterns by level', [undefined, '1', '2.2', '3.1', '4.1', '5.3'].map(l => later(l)), [',', ',', ',', 'underline,', 'underline,underline', 'underline,underline']);
+  is(lang + ': a choice stays, whatever the level', [later('1', { passive: 'color' }), later('5.1', { would: null })], [',color', ',underline']);
+  is(lang + ': they look like the others', later('4.1', { sep: 'color', refl: 'color', prep: 'color' }), 'color,color');
+  is(lang + ': chosen on Modes, and off again', [H.active(x = go(s, { id: 'passive', look: 'underline' }), lang).passive, H.active(go(x, { id: 'passive', look: null }), lang).passive], ['underline', undefined]);
   is(lang + ': in a hunter that is off, nothing', pressed(html({ ...s, hunts: { [lang]: [] } })), verbs.map(v => v + ':'));
   is(lang + ': without a level, the way to it', [html(s, { level: null }), html(s)].map(h => h.includes('href="#settings:' + lang + '"')), [true, false]);
 }
@@ -183,7 +189,7 @@ for (const lang of ['de', 'es']) {
   is(lang + ': in the look picked', rows(['1'], { looks: { [lang]: { level: 'color' } } })[0][2], 'lomb-hc-word');
   is(lang + ': the hunter is off: no look', rows(['1'], { hunts: { [lang]: [] } }), [['1', first('1', 5), '']]);
   is(lang + ': no level yet', [rows(null, {}, null).length, H.chooseHtml(s, lang, { level: null }).includes('Pick a level and you’ll see words')], [0, true]);
-  is(lang + ': the headings in order', [...H.chooseHtml(s, lang, { level: '3.1' }).matchAll(/<h([2-4])>/g)].map(m => m[1]).join(''), lang === 'de' ? '2334433' : '233433');
+  is(lang + ': the headings in order', [...H.chooseHtml(s, lang, { level: '3.1' }).matchAll(/<h([2-4])>/g)].map(m => m[1]).join(''), lang === 'de' ? '233444433' : '23344433');
 }
 is('no word levels, nothing to choose', [H.chooseHtml({}, 'fr'), H.choose(H.fresh(), 'fr', { level: '1' }, null).patch], ['', {}]);
 console.log(ok + ' passed, ' + bad + ' failed');

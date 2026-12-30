@@ -164,6 +164,12 @@ export default async function reflexive(
       "getComputedStyle(document.querySelector('.lomb-ov .lomb-tip .lomb-flag')).display!=='none'",
     ),
   );
+  check(
+    "and it says word, not phrase",
+    await y.ev(
+      "document.querySelector('.lomb-ov .lomb-tip .lomb-flag').title===LombI18n.t('box.report')",
+    ).catch(() => false) || await y.ev("!/phrase/i.test(document.querySelector('.lomb-ov .lomb-tip .lomb-flag').title)"),
+  );
   // Save from the sidebar.
   await y.ev(
     `document.querySelector('.lomb-row[data-i="3"] .lomb-sw[data-wi="4"]').click()`,

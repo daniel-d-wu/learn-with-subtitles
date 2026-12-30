@@ -58,7 +58,9 @@
   function shownOfFields(f, level) {
     f = f || {};
     const meaning = str((g.LombSaved && g.LombSaved.meaningText(f)) || f.short_gloss || f.gloss, 300);
-    return { readings: [], meaning, gender: strOrNull(f.gender, 10), level: strOrNull(level, 10), missing: !meaning };
+    // A verb with sich (se): which one it is stands in base, the word of the flag is the verb alone (since v0.75.0).
+    const self = f.verb && /^sich \S+$|^\S+[aeií]rse$/.test(f.base || '');
+    return { readings: self ? [{ pos: 'verb', gloss: meaning, base: str(f.base, 80), gender: null, local: null }] : [], meaning, gender: strOrNull(f.gender, 10), level: strOrNull(level, 10), missing: !meaning };
   }
 
   // A clean report from what a page sent (never trusts its shape).

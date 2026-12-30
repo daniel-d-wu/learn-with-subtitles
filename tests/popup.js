@@ -88,15 +88,22 @@ async function popup({ c, tab, pop, check, until, store, setSettings, focus, pop
   // ---------- Noun Hunter decides the colors in the boxes and under Saved ----------
   const at = `[...document.querySelectorAll('.lomb-row[data-i="0"] .lomb-sw')].find(x=>x.textContent==='${NOUN[0]}')`;
   const sideBox = `[...document.querySelectorAll('.lomb-tip-side .lomb-g')].find(x=>x.textContent==='${NOUN[1]}')`, videoBox = `[...document.querySelectorAll('.lomb-ov .lomb-tip .lomb-g')].find(x=>x.textContent==='${NOUN[1]}')`, savedTab = `[...document.querySelectorAll('.lomb-savedlist .lomb-g')].find(x=>x.textContent==='${NOUN[1]}')`;
+  // The mouse moves on, every 0.7 s, until the box is there: the new setting can redraw the line just after the mouse came, and the same spot twice is no movement.
+  const MOVE = {
+    "sidebar box": `(w=>w&&w.dispatchEvent(new MouseEvent('mouseover',{bubbles:true})))(${at})`,
+    "video box": `document.querySelectorAll('${VIDEO}').forEach(w=>w.textContent==='${NOUN[0]}'&&w.dispatchEvent(new MouseEvent('mousemove',{bubbles:true,screenX:window.__x=(window.__x||0)+1})))`,
+    Saved: "0",
+  };
   for (const [what, hunts, theme, colored] of [["on", ["gender"], null, true], ["off", ["verb"], null, false], ["on, with an old No colors", ["gender"], "none", true], ["off, with an old Gender colors", [], "gender", false]]) {
     await setSettings(pop, { ...base, hunts: { [lang]: hunts, [other]: colored ? [] : ["gender"] }, colorTheme: theme });
-    await y.ev(`(w=>w.dispatchEvent(new MouseEvent('mouseover',{bubbles:true})))(${at})`);
-    await y.ev(`document.querySelectorAll('${VIDEO}').forEach(w=>w.textContent==='${NOUN[0]}'&&w.dispatchEvent(new MouseEvent('mousemove',{bubbles:true,screenX:Math.random()*500|0})))`);
+    await y.ev(MOVE["sidebar box"]);
+    await y.ev(MOVE["video box"]);
     await y.ev("document.querySelector('[data-tab=saved]').click()");
     for (const [where, el] of [["sidebar box", sideBox], ["video box", videoBox], ["Saved", savedTab]]) {
       const plain = `(x=>x&&getComputedStyle(x.parentElement).color)(${el})`;
-      await until(y, `!!${el}`);
-      check(`${lang}: Noun Hunter ${what}, ${where}: ${await y.ev(`(x=>x&&getComputedStyle(x).color)(${el})`)}`, await until(y, colored ? `(x=>!!x&&getComputedStyle(x).color)(${el})==='${NOUN[2]}'` : `(x=>!!x&&getComputedStyle(x).color)(${el})===${plain}`));
+      const there = `(!!${el}||(Date.now()-(window.__m||0)>700&&(window.__m=Date.now(),${MOVE[where]}),false))`;
+      check(`${lang}: Noun Hunter ${what}, ${where}: it is there`, await until(y, there));
+      check(`${lang}: Noun Hunter ${what}, ${where}: ${await y.ev(`(x=>x&&getComputedStyle(x).color)(${el})`)}`, await until(y, `${there}&&(x=>!!x&&getComputedStyle(x).color)(${el})===${colored ? `'${NOUN[2]}'` : plain}`));
     }
     await y.ev(`document.querySelector('[data-tab=transcript]').click();for(const w of document.querySelectorAll('.lomb-w,.lomb-sw'))w.dispatchEvent(new MouseEvent('mouseout',{bubbles:true}))`);
     await sleep(500);

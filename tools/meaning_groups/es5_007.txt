@@ -1,0 +1,100 @@
+discurrir:0#to flow, to run through|to pass (time)|to think, to reason|+to come up with#
+cajita:0#little box#small incense burner
+óleo:0#oil painting|+oil paint|oil, anointing oil#
+enchufe:0#plug|outlet, socket|connections, influence|+job obtained through connections#
+traga:0#studious, nerdy#gluttonous
+traga:1#nerd, bookworm#glutton, crush
+irritar:0#to annoy, to anger|to irritate (skin or eyes)#to excite
+canino:0#canine, related to dogs|ravenously hungry#dental anatomy
+canino:1#canine tooth, fang#facial muscle
+perecer:0#to die, to perish#to crave, to cease to exist
+garrido:0#handsome, good-looking|strong, sturdy#elegant
+natalidad:0#birth rate#
+normalización:0#return to normal|standardization|*making something seem normal#
+patriarcado:0#patriarchy, male dominance#office of a patriarch
+pizca:0#pinch, dash, tiny bit#
+severamente:0#severely, harshly|strictly#
+ambientar:0#to set a story in|to create an atmosphere|*(se) to adjust to new surroundings#to frequent
+marciano:0#Martian, from Mars|weird, bizarre#
+marciano:1#Martian, alien#ice pop
+tricolor:1#three-colored flag#Mexican national soccer team
+niñera:0#babysitter, nanny#car carrier truck
+astillero:1#shipyard, dockyard#lance rack, lumber storage, woodcutting site
+momia:0#mummy (preserved body)#right-winger, shriveled person
+deponer:0#to remove from office, to overthrow|to lay down arms|+to drop, to give up|+to testify#to have a bowel movement
+pajero:0#+jerk, jerk-off#straw seller, plumber, bullshitter, straw holder
+mole:1#huge mass, massive object|sheer size#
+chato:0#flat|snub-nosed#fed up, shortsighted
+asequible:0#affordable|attainable, manageable#
+patrio:0#national, of one's homeland|patriotic#paternal, military horse
+colorear:0#to color in, to add color to#to ripen
+manguera:0#hose#penis, mango grove
+escrúpulo:0#moral qualm, scruple|uneasiness, squeamishness|meticulous care#
+esparcido:0#scattered, spread out#merry, candid
+petar:0#to blow up, to burst|+to break down, to crash|to pack, to fill up|to be a huge hit#to please, to knock, to have sex
+perturbador:0#disturbing, unsettling, upsetting#
+perturbador:1#troublemaker, agitator#
+incansable:0#tireless, relentless#
+analógico:0#analog|based on analogy#
+maqueta:0#scale model|+mock-up, draft layout|demo recording#
+polígono:0#polygon|industrial park|+shooting range#housing project
+panteón:0#mausoleum, family tomb|pantheon (group of gods)#cemetery
+pedal:0#pedal#drunkenness, sustained note
+goleada:0#blowout, crushing defeat|landslide victory#
+copado:0#+occupied, taken over#cool, having a leafy crown
+yema:0#egg yolk|fingertip|bud, shoot#choicest part
+recabar:0#to gather, to collect|to seek, to request#to demand by right, to collect money
+buzón:0#mailbox, mail slot|+inbox|*voicemail#big mouth, drain
+mamón:1#*jerk, asshole|nursing baby#plant sucker, oral sex, tropical fruit trees, drunk, mama's boy
+céntrico:0#central, centrally located, downtown#
+fábula:0#fable, tale|+made-up story, lie|rumor#cartoon
+estancamiento:0#stagnation, lack of progress|deadlock|blockage#
+paréntesis:0#parenthesis (punctuation)|aside, digression|break, pause#
+tata:0#dad, daddy#grandpa, elderly man
+tata:1#+nanny, babysitter|big sister#breasts, housekeeper
+merienda:0#afternoon snack, light afternoon meal#
+curador:0#curator|trustee|+legal guardian#executor, person who cures materials
+motorizado:1#motorcyclist, biker#motorcycle cop
+rambla:0#tree-lined avenue|dry riverbed, ravine#waterfront promenade
+pantera:0#panther#mythical animal, cougar, agate, daring person
+cachondo:0#horny, turned on|sexy|funny, amusing|in heat (animal)#
+cachondo:1#joker, funny guy|horny guy#
+colegiado:0#certified, licensed|+made up of several members#
+navegante:0#navigator|sailor#
+atajar:0#to stop, to put an end to|to block, to intercept|+to take a shortcut#to catch a thrown object, to partition
+búrguer:0#burger, hamburger|burger joint#
+portón:0#gate, large door#
+anochecer:0#to get dark|to be somewhere at nightfall#to steal, to deprive of light
+faja:0#girdle, waist support|belt, sash|strip, band#military insignia, book band
+tibio:0#lukewarm, slightly warm|unenthusiastic, halfhearted#
+merino:1#merino wool|*merino sheep#historical official, livestock keeper
+mezquino:0#petty, small-minded|stingy, selfish|+meager, scant#ungrateful
+boceto:0#sketch, rough drawing|outline, draft#
+enunciado:0#statement, sentence, utterance|+wording of a problem#
+rebotar:0#to bounce, to ricochet|to reject, to turn away|+to bounce (of a check)#to bend a point, to raise fabric nap
+guacho:0#orphaned, fatherless#born out of wedlock, unpaired, self-seeded, tame, sly
+guacho:1#orphan|bastard#dude, youngster, young animal
+clamor:0#shout, roar, loud noise|public outcry, protest#
+fricción:0#friction, rubbing|+tension, conflict#
+hinchado:0#swollen, puffy, bloated|+inflated, filled with air|arrogant, pompous#
+vanidad:0#vanity, conceit|+emptiness, lack of substance#pomp, nonsense
+operario:0#manual worker, factory worker|machine operator#convent spiritual adviser
+emplazar:0#to call on, to challenge|to put in place, to locate|+to summon|to set a deadline#to track game
+precoz:0#early, premature|precocious, advanced for one's age#
+torcer:0#to twist, to bend|to sprain|+to turn, to change direction|*(se) to go wrong#to corrupt someone
+míster:0#coach (sports)|+mister, sir|male beauty pageant winner#
+poro:0#pore, tiny opening#gourd container
+timón:0#rudder|helm, tiller|*leadership, control#car steering wheel, plow beam
+frigorífico:1#refrigerator, fridge|+cold storage room#meatpacking plant
+escalofrío:0#chill, shiver, goose bumps#
+peculiaridad:0#distinctive feature, quirk, oddity#
+arbolar:0#to raise, to hoist a flag|to plant trees#rising waves, fluttering in wind, fitting masts
+vivero:0#plant nursery|breeding ground, place that fosters growth|+fish hatchery#vivarium, linen fabric
+destello:0#flash, sparkle, glint|+glimpse, hint#distillation
+surco:0#furrow (in soil)|deep wrinkle|+groove, scratch#anatomical striation
+ateneo:0#cultural association|cultural center#
+cautela:0#caution, care|precaution#cunning
+incomodidad:0#discomfort, uneasiness|inconvenience#
+jarra:0#pitcher, jug|mug, beer stein#
+jerga:0#jargon, slang#coarse fabric, straw mattress, floor mat
+bombón:0#filled chocolate, bonbon|+hottie, very attractive person#lollipop, marshmallow

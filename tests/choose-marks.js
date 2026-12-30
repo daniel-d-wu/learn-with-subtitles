@@ -55,7 +55,7 @@ async function chooseMarks({ c, tab, pop, check, until, store, setSettings, focu
   };
   const LEVELS = "[...document.querySelectorAll('#marks [data-pick][aria-pressed=true]')].map(x=>x.dataset.pick).join()";
   const LOOKS = "[...document.querySelectorAll('#marks [data-look][aria-pressed=true]')].map(x=>x.dataset.look).join()";
-  const worn = (h) => `[...new Set([...document.querySelectorAll('[data-hunter=${h}] .hunt-row .about-ex i')].map(x=>x.className))].join()`;
+  const worn = (h) => `[...new Set([...document.querySelectorAll('[data-hunter=${h}] .hunt-row i')].map(x=>x.className))].join()`;
 
   // ---------- Modes, next to an open video ----------
   for (const lang of part ? [part] : []) {
@@ -68,18 +68,24 @@ async function chooseMarks({ c, tab, pop, check, until, store, setSettings, focu
     const inPopup = (what, want) => is(pop, `${lang}, popup: ${what}`, "document.querySelector('[data-hunt=word]').closest('label').querySelector('.sample').textContent", want);
     const p = await open(HOME + "#modes:" + lang);
     const has = (what, js, want) => is(p, `${lang}: ${what}`, js, want);
-    await has("the cards", "[...document.querySelectorAll('#marks .hunt-card h2')].map(x=>x.textContent).join('|')", "Level Hunter|Verb Hunter|Noun Hunter|★ Saved words");
-    await has("one line about the switches, no switch", "document.getElementById('sub').textContent.startsWith('Choose what each hunter marks')+'|'+document.querySelectorAll('#pageModes [role=switch]').length", "true|0");
+    await has("one card for Hunt, a part for each hunter", "[...document.querySelectorAll('#marks .hunt-mode h2,#marks .hunt-mode h3')].map(x=>x.tagName+x.textContent).join('|')+'|'+document.querySelectorAll('#marks .panel').length", "H2Hunt mode|H3Level Hunter|H3Verb Hunter|H3Noun Hunter|H3★ Saved words|1");
+    await has("what Hunt mode is for", "document.querySelector('.hunt-mode p').textContent", "Helps you notice more while you watch. Each hunter marks one kind of thing in the subtitles. You choose which ones, and how they look.");
+    await has("mode names are bigger than hunter names", "[...document.querySelectorAll('.hunt-mode h2,.mode-cards .panel:last-child h2,.hunt-part h3')].map(x=>parseFloat(getComputedStyle(x).fontSize)).join()", "21,15,15,15,15,21");
+    await has("nothing to open", "document.querySelectorAll('#marks details').length", 0);
+    await has("one line about the switches, no switch", "document.getElementById('sub').textContent.startsWith('Two ways to watch. You switch between them in the Lomb menu.')+'|'+document.querySelectorAll('#pageModes [role=switch]').length", "true|0");
     await has("Chill stays below, the old card and title are gone", "[...document.querySelectorAll('#pageModes h2')].filter(x=>x.offsetParent).at(-1).textContent+'|'+[...document.querySelectorAll('#huntCard,#marksTitle')].some(x=>x.offsetParent)", "Chill mode|false");
     await has("levels at first", LEVELS, "3.1,3.2");
     await has("ring", "document.querySelector('#marks .own').dataset.pick+'|'+document.querySelector('#marks .own').getAttribute('aria-label')", "3.1|Level 3.1, your level");
     await has("ten levels", "document.querySelectorAll('#marks [data-pick]').length", 10);
     const verbs = (l) => (sep ? ["sep", "refl", "prep"] : ["refl", "prep"]).map((x) => x + ":" + l).join();
     await has("looks at first", LOOKS, "level:highlight," + verbs("underline"));
-    await has("nothing to choose for nouns and saved words", "document.querySelectorAll('.hunt-two button').length", 0);
+    await has("nothing to choose for saved words", "document.querySelectorAll('[data-hunter=saved] button').length", 0);
 
     await click(p, "#marks [data-pick='5.1']");
     await has("one level more", LEVELS, "3.1,3.2,5.1");
+    const WORDS = "[...document.querySelectorAll('.hunt-words p')].map(x=>x.innerText.replace(/\\s+/g,' ').trim()).join('|')";
+    await has("the words come along", WORDS, sep ? "3.1 Mühe stehlen lächerlich|3.2 einverstanden aushalten Brunnen|5.1 überwältigend Täuschung skurril" : "3.1 lágrima brillante incendio|3.2 corregir atento saludable|5.1 anticuado reprochar prudencia");
+    await has("the buttons have names", "document.querySelector(\"#marks [data-pick='5.1']\").getAttribute('aria-label')", "Level 5.1");
     await kept(lang + ": the levels are kept", (s) => s.huntLevels[lang], ["3.1", "3.2", "5.1"]);
     await inPopup("one level more", "3.1, 3.2, and 5.1");
     await has("the button keeps the focus", "document.activeElement.dataset.pick", "5.1");
@@ -113,10 +119,22 @@ async function chooseMarks({ c, tab, pop, check, until, store, setSettings, focu
     await click(p, "#marks [data-look='refl:color']");
     await kept(lang + ": a choice switches it on", (s) => [s.hunts[lang], s.looks[lang].refl], [["word", "verb", "saved"], "color"]);
     await has("the card doesn't say it anymore", "!!document.querySelector('.hunt-off')", false);
+    const beside = "(([a,b])=>Math.abs(a.top-b.top)<a.height&&b.left>=a.right)([...document.querySelector('[data-hunter=word] .hunt-row').children].map(x=>x.getBoundingClientRect()))";
+    await has("two levels: the looks beside the words", beside, true);
+    await click(p, "#marks [data-pick='4.1']");
+    await has("one level: its five words", WORDS, sep ? "4.2 schimpfen versehentlich Vorort Leichtigkeit vielversprechend" : "4.2 dulzura desmentir implacable arraigado complicidad");
+    await has("the focus stays on the level", "document.activeElement.dataset.pick", "4.1");
+    const all = ["1", "2.1", "2.2", "3.1", "3.2", "4.1", "5.1", "5.2", "5.3"];
+    for (const x of all.slice(0, 3)) await click(p, `#marks [data-pick='${x}']`);
+    await has("four levels: the looks below, the rows side by side", beside + "+'|'+new Set([...document.querySelectorAll('.hunt-words p')].map(x=>x.offsetLeft)).size", "false|2");
+    for (const x of all.slice(3)) await click(p, `#marks [data-pick='${x}']`);
+    await has("all ten stay small", "document.querySelectorAll('.hunt-words p').length+'|'+(document.querySelector('.hunt-words').offsetHeight<260)", "10|true");
+    for (const x of all.filter((x) => x !== "4.1")) await click(p, `#marks [data-pick='${x}']`);
     // The last level out: off, and the user's own when it comes back.
     for (const x of ["4.1", "4.2"]) await click(p, `#marks [data-pick='${x}']`);
     await kept(lang + ": the last level out", (s) => [s.hunts[lang].includes("word"), s.huntLevels[lang] ?? null], [false, null]);
     await has("no level looks picked", LEVELS, "");
+    await has("off: the words without a look", WORDS + "+'|'+document.querySelectorAll('.hunt-words [class^=lomb]').length", sep ? "4.1 schleppen Bemerkung flüssig|4.2 schimpfen versehentlich Vorort|0" : "4.1 rastrear cortesía hervir|4.2 dulzura desmentir implacable|0");
     // Another language keeps its own.
     await kept(lang + ": the other language is as before", (s) => [s.hunts[sep ? "es" : "de"], s.looks[sep ? "es" : "de"] ?? null], [["word", "verb", "saved"], null]);
     // Many fast clicks: what is stored is what the page shows.
@@ -136,6 +154,7 @@ async function chooseMarks({ c, tab, pop, check, until, store, setSettings, focu
     // No level yet: a line with the way to it, for this language.
     await setSettings(pop, { myLevel: {} });
     await has("asks for the level", "(a=>a&&a.textContent+'|'+a.hash)(document.querySelector('.hunt-need a'))", "Pick your level|#settings:" + lang);
+    await has("no level: says what comes here", "document.querySelector('.hunt-words').textContent", "Pick a level and you’ll see words from it here.");
     await click(p, ".hunt-need a");
     await has("Settings asks for this language", "document.getElementById('levelTitle').offsetParent&&document.getElementById('levelTitle').textContent", sep ? "Your level in German" : "Your level in Spanish");
     await p.ev("document.querySelector('#myLevel [value=\"2\"]').click()");
@@ -145,7 +164,7 @@ async function chooseMarks({ c, tab, pop, check, until, store, setSettings, focu
 
     // An older extension: the page explains, as before, and there is nothing to choose.
     await p.ev(`window.postMessage({__lomb:'settings',settings:{nativeLang:'en',colorTheme:'gender',myLevel:{${lang}:'3.1'},looks:{}}},location.origin)`);
-    await has("older extension", "[...document.querySelectorAll('#marks button')].length+'|'+!!document.getElementById('marksTitle').offsetParent+'|'+document.querySelectorAll('#marks li').length", `0|true|${sep ? 9 : 7}`);
+    await has("older extension", "[...document.querySelectorAll('#marks button')].length+'|'+!!document.getElementById('marksTitle').offsetParent+'|'+document.querySelectorAll('#marks li').length", `0|true|${sep ? 8 : 7}`);
 
     // Languages, widths, dark, a wide font.
     await setSettings(pop, base);

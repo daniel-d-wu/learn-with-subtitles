@@ -26,11 +26,11 @@
 
   /* the samples: the same looks as on the page (sites/youtube/youtube.css), light only, as the popup */
   .sample { font-size: 12px; color: #606060; text-align: right; } .sample i { font-style: normal; color: #0f0f0f; } .sample a, #change { color: #1a56c4; }
-  .sample .lomb-hl-highlight { background: rgba(255, 204, 0, 0.45); border-radius: 3px; padding: 1px 3px; }
+  .sample .lomb-hl-highlight { background: rgba(var(--lomb-hl, 255, 204, 0), 0.45); border-radius: 3px; padding: 1px 3px; }
   .sample .lomb-hl-underline { text-decoration: underline 2px; text-underline-offset: 3px; }
-  .sample .lomb-hc-word { color: #a34700; } .sample .lomb-hc-verb { color: #7c3aed; }
+  .sample .lomb-hc-word { color: var(--lomb-word, #a34700); } .sample .lomb-hc-verb { color: var(--lomb-verb, #7c3aed); }
   .sample .lomb-hstar { color: #f5b301; }
-  .sample .lomb-hn-m { color: #2563eb; } .sample .lomb-hn-f { color: #dc2626; } .sample .lomb-hn-n { color: #15803d; }
+  .sample .lomb-hn-m { color: var(--lomb-m, #2563eb); } .sample .lomb-hn-f { color: var(--lomb-f, #dc2626); } .sample .lomb-hn-n { color: var(--lomb-n, #15803d); }
   #moved { margin: 4px 0; font-size: 12px; color: #606060; } #moved:empty { display: none; }
   #change { display: inline-block; margin: 4px 0 10px; font-size: 12px; }
   #shows { border-top: 1px solid #e5e5e5; padding-top: 6px; }
@@ -94,6 +94,7 @@
   <script src="../core/i18n.js"></script>
   <script src="../core/heard.js"></script>      <!-- the language watched most, when no video is open -->
   <script src="../core/my_level.js"></script>
+  <script src="../core/colors.js"></script>
   <script src="../core/hunters.js"></script>
   <script src="popup.js"></script>
 </body>

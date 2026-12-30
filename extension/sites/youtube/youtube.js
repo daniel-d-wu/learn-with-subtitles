@@ -103,8 +103,8 @@
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local' || !changes.settings) return;
     const wasOn = settings.enabled, wasLang = settings.nativeLang;
-    const huntNow = () => JSON.stringify([mode(), settings.myLevel || {}, settings.hunts || {}, settings.looks || {}, settings.huntLevels || {}]), wasHunt = huntNow();
-    Object.assign(settings, { looks: undefined, huntLevels: undefined }, LombHunters.upgrade(changes.settings.newValue), { autopause: settings.autopause });
+    const huntNow = () => JSON.stringify([mode(), settings.myLevel || {}, settings.hunts || {}, settings.looks || {}, settings.huntLevels || {}, settings.colors || {}]), wasHunt = huntNow();
+    Object.assign(settings, { looks: undefined, huntLevels: undefined, colors: undefined }, LombHunters.upgrade(changes.settings.newValue), { autopause: settings.autopause });
     LombMyLevel.set(settings.myLevel);
     if (huntNow() !== wasHunt) huntChanged();
     if (settings.nativeLang !== wasLang) changeLang();
@@ -710,7 +710,7 @@
     for (const row of panelRows) paint(row, Number(row.dataset.i));
   }
   // Noun Hunter also decides whether the articles in the word boxes and under Saved are colored (since v0.65.0; youtube.css reads this).
-  const colorNouns = () => { const now = hunts('gender') ? 'gender' : 'none', at = document.documentElement.dataset; if (at.lombColors !== now) at.lombColors = now; };
+  const colorNouns = () => { const now = hunts('gender') ? 'gender' : 'none', at = document.documentElement.dataset; if (at.lombColors !== now) at.lombColors = now; LombColors.paint(settings); };
   function huntChanged() { colorNouns(); askLevels(); askMarks(); paintHunt(); renderPanelHeader(); }
   // Words answered "I know it" in Suggested words are not hunted (storage key known, core/suggest.js).
   chrome.storage.local.get('known').then(r => { LombLevels.setKnown(r.known); paintHunt(); }).catch(() => {});

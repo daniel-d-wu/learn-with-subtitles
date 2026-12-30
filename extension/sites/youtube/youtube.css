@@ -308,11 +308,11 @@ html[dark] .lomb-chillline { background: #1f2f4a; color: #aecbfa; }
 .lomb-expr-link.lomb-expr-first { margin: 0 0 8px; }      /* first in the box (v0.25.0) */
 
 /* ---------- nouns: article + word in the color of the gender (der blue, die red, das green) ---------- */
-.lomb-g-m { color: #2563eb; }
-.lomb-g-f { color: #dc2626; }
-.lomb-g-n { color: #15803d; }
-.lomb-g-x { color: #6b7280; }                 /* plural-only (die Leute); two genders take the first one's color since v0.28.1 */
-html[data-lomb-colors="none"] :is(.lomb-g-m, .lomb-g-f, .lomb-g-n, .lomb-g-x) { color: inherit !important; }   /* Noun Hunter is off (youtube.js colorNouns); also over the dark shades below */
+.lomb-g-m { color: var(--lomb-m, #2563eb); }
+.lomb-g-f { color: var(--lomb-f, #dc2626); }
+.lomb-g-n { color: var(--lomb-n, #15803d); }
+/* .lomb-g-x, .lomb-hg-x: plural-only (die Leute), no color of its own since v0.74.0; two genders take the first one's color since v0.28.1 */
+html[data-lomb-colors="none"] :is(.lomb-g-m, .lomb-g-f, .lomb-g-n) { color: inherit !important; }   /* Noun Hunter is off (youtube.js colorNouns); also over the dark shades below */
 .lomb-g-note { font-size: 11px; font-weight: 400; color: var(--lomb-soft); white-space: nowrap; }
 .lomb-form-note { line-height: 1.35; white-space: normal; }          /* its own line under the word: "past of gehen" */
 .lomb-literal { margin-left: 3px; padding: 0 5px; border: 1px solid currentColor; border-radius: 999px; font-size: 10px; opacity: .8; }   /* after a compound's meaning */
@@ -328,25 +328,32 @@ html[dark] .lomb-panel .lomb-lv { color: #c4c7cc; border-color: #55585e; }
 html[dark] .lomb-panel .lomb-lv-rare { background: #3a3d42; color: #a9aeb6; }
 .lomb-lv-est, html[dark] .lomb-panel .lomb-lv-est { border-style: dashed; border-color: currentColor; }   /* estimated: the word is not in the frequency list */
 /* lighter shades on YouTube's dark theme (the sidebar; definition bubbles stay white) */
-html[dark] .lomb-panel .lomb-g-m { color: #7ab0ff; }
-html[dark] .lomb-panel .lomb-g-f { color: #ff8a80; }
-html[dark] .lomb-panel .lomb-g-n { color: #5fd38a; }
-html[dark] .lomb-panel .lomb-g-x { color: #b0b5bd; }
+html[dark] .lomb-panel .lomb-g-m { color: var(--lomb-m-d, #7ab0ff); }
+html[dark] .lomb-panel .lomb-g-f { color: var(--lomb-f-d, #ff8a80); }
+html[dark] .lomb-panel .lomb-g-n { color: var(--lomb-n-d, #5fd38a); }
 
 /* Hunt mode (since v0.27.0): a soft marker tint behind words at the learner's tier. Background only, so
    article colors, expression underlines and the other marks stay; :where keeps it below hover, selection and picked words. */
-:where(.lomb-w, .lomb-sw).lomb-hunt { background: rgba(255, 204, 0, 0.32); }
+:where(.lomb-w, .lomb-sw).lomb-hunt { background: rgba(var(--lomb-hl, 255, 204, 0), 0.32); }
 /* The other marks of Hunt mode (since v0.45.0): the color of the letters, an underline, a star before a saved word. Which one a concept
    wears is chosen on the page Modes of My Words (core/hunters.js). On the video and on YouTube's dark theme the lighter shades. */
-:where(.lomb-sw).lomb-hg-m { color: #2563eb; } :where(.lomb-sw).lomb-hg-f { color: #dc2626; } :where(.lomb-sw).lomb-hg-n { color: #15803d; } :where(.lomb-sw).lomb-hg-x { color: #6b7280; }
-:where(.lomb-w).lomb-hg-m, :where(html[dark] .lomb-sw).lomb-hg-m { color: #7ab0ff; }
+:where(.lomb-sw).lomb-hg-m { color: var(--lomb-m, #2563eb); } :where(.lomb-sw).lomb-hg-f { color: var(--lomb-f, #dc2626); } :where(.lomb-sw).lomb-hg-n { color: var(--lomb-n, #15803d); }
+:where(.lomb-w).lomb-hg-m, :where(html[dark] .lomb-sw).lomb-hg-m { color: var(--lomb-m-d, #7ab0ff); }
 /* Level and verbs as a color (since v0.58.0) */
-:where(.lomb-sw).lomb-hc-word { color: #a34700; } :where(.lomb-sw).lomb-hc-verb { color: #7c3aed; }
-:where(.lomb-w).lomb-hc-word, :where(html[dark] .lomb-sw).lomb-hc-word { color: #ffb74d; }
-:where(.lomb-w).lomb-hc-verb, :where(html[dark] .lomb-sw).lomb-hc-verb { color: #c9adff; }
-:where(.lomb-w).lomb-hg-f, :where(html[dark] .lomb-sw).lomb-hg-f { color: #ff8a80; }
-:where(.lomb-w).lomb-hg-n, :where(html[dark] .lomb-sw).lomb-hg-n { color: #5fd38a; }
-:where(.lomb-w).lomb-hg-x, :where(html[dark] .lomb-sw).lomb-hg-x { color: #b0b5bd; }
+:where(.lomb-sw).lomb-hc-word { color: var(--lomb-word, #a34700); } :where(.lomb-sw).lomb-hc-verb { color: var(--lomb-verb, #7c3aed); }
+:where(.lomb-w).lomb-hc-word, :where(html[dark] .lomb-sw).lomb-hc-word { color: var(--lomb-word-d, #ffb74d); }
+:where(.lomb-w).lomb-hc-verb, :where(html[dark] .lomb-sw).lomb-hc-verb { color: var(--lomb-verb-d, #c9adff); }
+:where(.lomb-w).lomb-hg-f, :where(html[dark] .lomb-sw).lomb-hg-f { color: var(--lomb-f-d, #ff8a80); }
+:where(.lomb-w).lomb-hg-n, :where(html[dark] .lomb-sw).lomb-hg-n { color: var(--lomb-n-d, #5fd38a); }
+/* A word that is also highlighted wears a stronger shade, so that it stays easy to read (4.5:1, since v0.74.0, core/colors.js). */
+:where(.lomb-sw.lomb-hunt).lomb-hg-m { color: var(--lomb-m-on, #1d4ed8); }
+:where(.lomb-w.lomb-hunt).lomb-hg-m, :where(html[dark] .lomb-sw.lomb-hunt).lomb-hg-m { color: var(--lomb-m-d-on, #94c0ff); }
+:where(.lomb-sw.lomb-hunt).lomb-hg-f { color: var(--lomb-f-on, #b01818); }
+:where(.lomb-w.lomb-hunt).lomb-hg-f, :where(html[dark] .lomb-sw.lomb-hunt).lomb-hg-f { color: var(--lomb-f-d-on, #ffa8a0); }
+:where(.lomb-sw.lomb-hunt).lomb-hg-n { color: var(--lomb-n-on, #166534); }
+:where(.lomb-w.lomb-hunt).lomb-hg-n, :where(html[dark] .lomb-sw.lomb-hunt).lomb-hg-n { color: var(--lomb-n-d-on, #5fd38a); }
+:where(.lomb-sw.lomb-hunt).lomb-hc-verb { color: var(--lomb-verb-on, #6d28d9); }
+:where(.lomb-w.lomb-hunt).lomb-hc-verb, :where(html[dark] .lomb-sw.lomb-hunt).lomb-hc-verb { color: var(--lomb-verb-d-on, #cfb6ff); }
 .lomb-ov-main .lomb-w:is(:hover, .on, .picked, .lomb-verb-pair), .lomb-ex-ov.on .lomb-w, .lomb-sw.sel, .lomb-sw.picked, .lomb-ex.sel .lomb-sw, .lomb-sw.lomb-verb-pair { color: #fff; }
 .lomb-hv { text-decoration: underline solid currentColor 2px; text-underline-offset: 3px; }
 .lomb-hs::before { content: "★"; display: inline-block; margin-right: 1px; font-size: .6em; line-height: 1; vertical-align: .45em; color: #f5b301; text-decoration: none; }

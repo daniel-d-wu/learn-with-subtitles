@@ -144,7 +144,7 @@ for (const lang of ['de', 'es']) {
   }
   I.setLang('en');
   const html = (s, more) => H.aboutHtml(s, lang, { level: '3', ...more });
-  is(lang + ': separable and gray only in German', [/Separable verbs/, /Gray/, /Feminine with el/].map(x => x.test(html({}))), [lang === 'de', lang === 'de', lang === 'es']);
+  is(lang + ': separable only in German, el agua only in Spanish, no word about gray', [/Separable verbs/, /Feminine with el/, /Gray|Leute/].map(x => x.test(html({}))), [lang === 'de', lang === 'es', false]);
   is(lang + ': the usual looks', ['lomb-hl-highlight', 'lomb-hl-underline', 'lomb-hn-f', 'lomb-hc-verb'].map(x => html({}).includes(x)), [true, true, true, false]);
   is(lang + ': the looks the user chose', ['lomb-hc-word', 'lomb-hc-verb', 'lomb-hl-underline'].map(x => html({ looks: { [lang]: { level: 'color', sep: 'color', refl: 'color', prep: null } } }).includes(x)), [true, true, true]);
   is(lang + ': No colors', /lomb-hn-/.test(html({}, { colors: false })), false);
@@ -166,6 +166,24 @@ for (const lang of ['de', 'es']) {
   is(lang + ': what looks chosen', pressed(html(s)), ['3.1', '3.2', 'level:highlight', ...verbs.map(v => v + ':underline')]);
   is(lang + ': in a hunter that is off, nothing', pressed(html({ ...s, hunts: { [lang]: [] } })), verbs.map(v => v + ':'));
   is(lang + ': without a level, the way to it', [html(s, { level: null }), html(s)].map(h => h.includes('href="#settings:' + lang + '"')), [true, false]);
+}
+// The words of each level there: five, by their own rank at this level today.
+await import('../extension/core/levels.js');
+for (const lang of ['de', 'es']) {
+  const L = LombLevels.create(JSON.parse(Deno.readTextFileSync(new URL(`../dashboard/data/levels_${lang}.json`, import.meta.url))), lang);
+  is(lang + ': words for every level', Object.keys(H.WORDS[lang]).sort(), H.LEVELS);
+  const all = H.LEVELS.flatMap(x => H.WORDS[lang][x].split(' · ').map(w => [w, x]));
+  is(lang + ': five each, none twice', [all.length, new Set(all.map(x => x[0])).size], [50, 50]);
+  for (const [w, x] of all) { const r = L.find(w) || {}; is(`${lang}: ${w} is at ${x}`, [r.group, r.source, r.base], [x === '1' ? '1.2' : x, 'rank', w]); }
+  const s = H.fresh(), rows = (levels, more, level = '3.1') => [...H.chooseHtml({ ...s, ...(levels ? { huntLevels: { [lang]: levels } } : {}), ...more }, lang, { level }).matchAll(/<p><b>([\d.]+)<\/b> <span[^>]*>(.*?)<\/span><\/p>/g)].map(m => [m[1], m[2].replace(/<[^>]+>/g, ''), (m[2].match(/lomb-[\w-]+/) || [''])[0]]);
+  const first = (x, n) => H.WORDS[lang][x].split(' · ').slice(0, n).join(' ');
+  is(lang + ': one level, five words', rows(['4.2']), [['4.2', first('4.2', 5), 'lomb-hl-highlight']]);
+  is(lang + ': before a pick', rows(), [['3.1', first('3.1', 3), 'lomb-hl-highlight'], ['3.2', first('3.2', 3), 'lomb-hl-highlight']]);
+  is(lang + ': all ten, easiest first', rows([...H.LEVELS].reverse()).map(r => r.slice(0, 2)), H.LEVELS.map(x => [x, first(x, 3)]));
+  is(lang + ': in the look picked', rows(['1'], { looks: { [lang]: { level: 'color' } } })[0][2], 'lomb-hc-word');
+  is(lang + ': the hunter is off: no look', rows(['1'], { hunts: { [lang]: [] } }), [['1', first('1', 5), '']]);
+  is(lang + ': no level yet', [rows(null, {}, null).length, H.chooseHtml(s, lang, { level: null }).includes('Pick a level and you’ll see words')], [0, true]);
+  is(lang + ': the headings in order', [...H.chooseHtml(s, lang, { level: '3.1' }).matchAll(/<h([2-4])>/g)].map(m => m[1]).join(''), lang === 'de' ? '2334433' : '233433');
 }
 is('no word levels, nothing to choose', [H.chooseHtml({}, 'fr'), H.choose(H.fresh(), 'fr', { level: '1' }, null).patch], ['', {}]);
 console.log(ok + ' passed, ' + bad + ' failed');

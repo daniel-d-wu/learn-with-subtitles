@@ -1,0 +1,100 @@
+aldeano:0#rural, rustic, village#
+sobrado:0#left over, extra|cocky, smug|well-off#licentious
+sobrado:1#attic, loft#regional leftovers, upper floor
+portería:0#goal (in sports)|front desk, doorman's booth|hotel lobby#porter's job and living quarters
+injuria:0#+insult, slur|defamation#general harm or injustice
+escalonar:0#to stagger, to space out|to add steps to#
+epa:0#hey!|whoa!, hold on!|oops!#regional cheer
+maduración:0#ripening|maturation, growing up#
+mercadeo:0#marketing, merchandising|selling#
+mijo:0#+son, kiddo|sweetheart|millet#
+revuelo:0#stir, commotion, fuss|fluttering#jumble
+piadoso:0#devout, religious|compassionate, merciful#
+lis:0#lily#heraldic fleur-de-lis, botanical iris
+comparsa:0#carnival troupe, costumed group|extra (in a show)#festival reenactment society
+rubí:0#ruby|+ruby red#watch jewel, imitation gem
+hinchar:0#to inflate, to blow up|*(se) to swell up|to exaggerate#regional cheering and vulgar uses
+cómodamente:0#comfortably|conveniently#
+pavón:0#peacock#Saturnia moth, protective finish on steel
+enfermizo:0#sickly, frail|unhealthy, obsessive#
+automovilístico:0#automotive, car|auto racing#
+granero:0#barn, granary|+breadbasket (region)#
+solana:0#sunny spot, sunny side|strong sunshine|sun terrace#
+nevar:0#to snow#to whiten
+mana:0#+sis, girl (friendly address)#spring of water, manna (usually maná), anatomical senses of mano
+cándido:0#naive, innocent|honest, straightforward#pure white
+cantina:0#bar, saloon|+canteen, cafeteria|wine cellar#water storage room, provisions case
+recolector:0#collector|picker, harvester#
+enganche:0#hitch, hook|hooking up, connecting|down payment#soccer playmaker
+consumado:0#accomplished, highly skilled|*completed, done#
+torso:0#torso, trunk#sculpture and photography terms
+inmóvil:0#still, motionless, frozen|+unchanging#becalmed ship
+broche:0#clasp, fastener|brooch|*finishing touch#regional paper clip and cuff link
+refrescar:0#+to cool down|to refresh, to freshen up|to jog (a memory)#
+aventurar:0#to risk|to venture (a guess)|*(se) to venture out#
+arrendar:0#to rent, to lease|to rent out#handling or training a horse
+vario:0#various, several|varied, diverse#changeable, abundant, unspecified
+flamante:0#brand-new|*newly appointed|radiant, brilliant#burning
+leonés:1#man from León|Leonese (language)#
+cúmulo:0#+heap, pile, mass|cluster|cumulus cloud#
+anaranjado:0#orange (color)#heraldic tenné
+anaranjado:1#orange, orangish#heraldic tenné
+abogacía:0#practice of law, legal profession|advocacy#
+analfabetismo:0#illiteracy|lack of knowledge (in a field)#
+buenaventura:0#fortune-telling, palm reading|good luck#
+comitiva:0#entourage, accompanying group|procession#train of wagons
+intelecto:0#intellect, mind#
+morbo:0#morbid curiosity, unhealthy fascination|+sexual thrill#disease
+coyote:0#coyote|migrant smuggler#regional fixer, children's games
+conjunción:0#combination, coming together|conjunction (linking word)#astronomical and astrological alignments
+arriendo:0#rent (payment)|renting, leasing|+lease agreement#
+leopardo:0#leopard#heraldic leopard
+derivación:0#result, offshoot|referral (to a specialist)|+diversion (of water)|derivation (of a word)#electrical connection, differentiation
+patín:0#skate, roller skate#regional odor and party, petrel, furniture glide
+presentimiento:0#gut feeling, hunch, premonition#
+empaque:0#packaging, packing|presence, bearing#integrity
+arrecho:0#horny|hard, erect#regional angry, bold
+hartar:0#to annoy, to tire out|(se) to get fed up|+to fill up (with food)#dated satisfaction
+consignar:0#to record, to state|to hand over, to entrust|+to deposit#freight shipment, earmarking revenues
+intimidación:0#intimidation, bullying#
+resfriado:1#cold (illness)#loose use for flu, soil irrigation
+costear:0#to pay for, to finance|to afford#sailing along the coast, covering operating costs
+cromo:0#chromium, chrome|trading card, collectible sticker#
+tarro:0#jar, pot|+can, tin|+mug|+pitcher#shelduck, regional slang for head
+simpatizar:0#to like, to get along with|to sympathize with, to support#
+vertedero:0#dump, landfill#weir
+colmillo:0#fang, canine tooth|tusk#
+tuerca:0#nut (for a bolt)#regional euphemism for penis, car enthusiast
+cochino:0#pig, hog|pervert, dirty pig#
+bitácora:0#logbook, journal|blog#ship's compass housing
+grosería:0#+swear word, insult|rudeness, disrespect#regional grocery store, vile act
+entramado:0#framework, structure|network, web#timber framing
+prisma:0#prism|perspective, viewpoint#
+verse:0#(se) to look, to seem|(se) to see oneself, to picture oneself|(se) to find oneself|*(se) to see each other, to meet#confrontation
+escáner:0#scanner|scan (image)#
+abordaje:0#approach (to a problem)|boarding (a plane or ship)#ship collision, naval assault
+habilitación:0#authorization, permit|activation, enabling|+getting a place ready#financing, pay clerk's office, cigar seal, marriage goods
+valija:0#suitcase, bag|*pouch (for mail)#regional car trunk and insults
+afinar:0#to fine-tune, to refine|to tune (an instrument)|+to sing in tune#polishing someone's manners
+cervecería:0#brewery|pub, beer hall#
+feudo:0#home turf, stronghold|fief, feudal estate#tribute, vassalage
+concluyente:0#conclusive, decisive, convincing|final, closing#
+celar:0#+to be possessive of, to keep tabs on|to watch over|to hide, to conceal#enforcing rules, engraving
+rizo:1#curl, ringlet|loop, spiral#hair highlight, reef line, terry cloth, aerobatic loop
+victoriano:0#Victorian (era)#from Victoria in Canada or Australia
+morboso:0#morbid, sick|perverted, kinky#disease-related or disease-causing
+nevado:0#snow-covered, snowy|snow-white#horse coat markings
+ampolla:0#blister|vial, small glass bottle#gas bubbles, metal defects
+estacional:0#seasonal#rare stationary
+halago:0#compliment, praise|flattery#
+nazareno:0#from Nazareth, Nazarene#from Dos Hermanas
+nazareno:1#Nazarene, man from Nazareth|+penitent in a Holy Week procession#resident of Dos Hermanas, grape hyacinth, Nazirite
+obstruir:0#to block, to clog, to obstruct#
+transeúnte:0#passerby, pedestrian|bystander#temporary resident
+rareza:0#rarity, rare thing|strangeness, quirkiness#
+irritante:0#annoying, irritating|irritating to the skin#
+buceo:0#underwater diving#leering
+furor:0#*craze|frenzy|fury, rage#medical delirium
+paro:0#unemployment|strike, work stoppage|stop, shutdown, arrest (of the heart)|+unemployment benefits#songbird
+pegamento:0#glue, adhesive#
+pensionado:1#retiree, pension recipient|boarding school|boarding house#

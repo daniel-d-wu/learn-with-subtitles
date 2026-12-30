@@ -14,7 +14,7 @@
   const LEVELS = ['1', '2.1', '2.2', '3.1', '3.2', '4.1', '4.2', '5.1', '5.2', '5.3'];
   // One row per concept. A new one needs a line here, its texts in core/i18n.js and its words in core/marks.js; the page Modes follows by itself.
   // about: its lines in "What the marks mean" (Settings on My Words, since v0.60.0), per language: what, one sentence, an example, and what
-  // the example is like. In the examples [ ] wears the look of the concept, {m: } the color of a gender (x: gray). Never leave it out:
+  // the example is like. In the examples [ ] wears the look of the concept, {m: } the color of a gender (x: only a plural, no color since v0.74.0). Never leave it out:
   // tools/test_hunters.js wants a line for every concept and language, tools/test_marks.js wants Lomb to mark the examples just so.
   // levels: at which level learners meet it, 1 to 5, for each language that has it; null = the user's own level. It only informs.
   // hard: an easy verb and a hard one, shown on the page Modes.
@@ -30,7 +30,7 @@
     { id: 'gender', hunter: 'gender', looks: ['color'], usual: 'color', levels: { de: 1, es: 1 },
       about: {
         de: [['', 'about.gender', '{m:der Kurs} · {f:die Küche} · {n:das Haus}'], ['about.pluralName', 'about.plural', '{n:die Kinder}', '{n:das Kind}'],
-          ['about.caseName', 'about.case', 'in {f:der Küche}', '{f:die Küche}'], ['about.grayName', 'about.gray', '{x:die Leute}']],
+          ['about.caseName', 'about.case', 'in {f:der Küche}', '{f:die Küche}']],
         es: [['', 'about.gender', '{m:el viaje} · {f:la noticia}'], ['about.pluralName', 'about.plural', '{m:los viajes}', '{m:el viaje}'],
           ['about.elName', 'about.el', '{f:el agua}', '{f:las aguas}']] } },
   ];
@@ -45,7 +45,7 @@
       '5.1': 'anticuado · reprochar · prudencia · contratiempo · fluidez', '5.2': 'desalentar · piadoso · rebasar · genialidad · contraproducente', '5.3': 'derrochar · augurio · roncar · premonición · irritable' } };
   // Noun Hunter there: each article, below it other forms in the same color, and one thing to know. tools/test_marks.js: Lomb marks them just so.
   const NOUNS = {
-    de: { boxes: [['{m:der Kurs}', '{m:den Kurs} · {m:die Kurse}'], ['{f:die Küche}', '{f:der Küche} · {f:die Küchen}'], ['{n:das Haus}', '{n:dem Haus} · {n:die Häuser}']], note: ['choose.gray', '{x:die Leute}'] },
+    de: { boxes: [['{m:der Kurs}', '{m:den Kurs} · {m:die Kurse}'], ['{f:die Küche}', '{f:der Küche} · {f:die Küchen}'], ['{n:das Haus}', '{n:dem Haus} · {n:die Häuser}']], note: ['choose.pluralOnly', '{x:die Leute}'] },
     es: { boxes: [['{m:el viaje}', '{m:los viajes}'], ['{f:la noticia}', '{f:las noticias}']], note: ['choose.el', '{f:el agua}'] } };
   const SAVED = { de: [['hunt.saved', 'about.saved', '★Geduld']], es: [['hunt.saved', 'about.saved', '★ejercicio']] };
   // word: Level Hunter · verb: Verb Hunter · gender: Noun Hunter · saved: ★, without concepts and without a look of its own to choose.

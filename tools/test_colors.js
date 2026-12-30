@@ -62,8 +62,7 @@ is('its usual one is taken too: the first free one', [pick('f', 'blue'), C.of(s)
 s = { colors: { m: 'gray', f: 'blue' } };
 is('the usual one was just picked: a free one', [pick('m', 'blue'), C.of(s)], ['f', { ...C.USUAL, m: 'blue', f: 'red' }]);
 is('gray stored for a word: Lomb’s own', C.of({ colors: { word: 'gray' } }).word, 'orange');
-for (const [where, text] of [['youtube', css.youtube], ['page', css.page]]) check(where + ': die Leute has the same gray', [0, 2].every(i => text.includes(C.COLORS.gray[i])));
-check('and a stronger one on a highlight', [1, 3].every(i => css.youtube.includes('.lomb-hunt).lomb-hg-x { color: ' + C.COLORS.gray[i])));
+for (const [where, text] of Object.entries(css)) check(where + ': die Leute has no color', !/lomb-(g|hg|hn)-x[^{}*]*\{|--g-x/.test(text));
 is('nonsense stored', C.of({ colors: { m: 'gold', hl: 'red', f: 3 } }), C.USUAL);
 is('the same color twice stored: Lomb’s own', C.of({ colors: { m: 'red', hl: 'green' } }), { ...C.USUAL, hl: 'green' });
 

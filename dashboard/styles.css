@@ -3,13 +3,13 @@
 :root {
   --bg: #f7f7f5; --card: #fff; --ink: #1d1d1b; --muted: #6b6b66; --line: #e4e4df;
   --accent: #e8590c; --accent-text: #b4430a; --accent-soft: #fff1e6; --star: #f59f00;
-  --g-m: var(--lomb-m, #2563eb); --g-f: var(--lomb-f, #dc2626); --g-n: var(--lomb-n, #15803d); --g-x: #6b7280; --hc-word: var(--lomb-word, #a34700); --hc-verb: var(--lomb-verb, #7c3aed);   /* der, die, das, plural-only (two genders: the first one's color) */
+  --g-m: var(--lomb-m, #2563eb); --g-f: var(--lomb-f, #dc2626); --g-n: var(--lomb-n, #15803d); --hc-word: var(--lomb-word, #a34700); --hc-verb: var(--lomb-verb, #7c3aed);   /* der, die, das (two genders: the first one's color) */
 }
 /* data-dark: set by the script at the top of index.html, from the computer or from Settings */
 :root[data-dark] {
   --bg: #161615; --card: #1f1f1d; --ink: #ecece8; --muted: #9a9a93; --line: #33332f;
   --accent: #ff8a3d; --accent-text: #ff8a3d; --accent-soft: #3a2616; --star: #ffc94d;
-  --g-m: var(--lomb-m-d, #7ab0ff); --g-f: var(--lomb-f-d, #ff8a80); --g-n: var(--lomb-n-d, #5fd38a); --g-x: #b0b5bd; --hc-word: var(--lomb-word-d, #ffb74d); --hc-verb: var(--lomb-verb-d, #c9adff);
+  --g-m: var(--lomb-m-d, #7ab0ff); --g-f: var(--lomb-f-d, #ff8a80); --g-n: var(--lomb-n-d, #5fd38a); --hc-word: var(--lomb-word-d, #ffb74d); --hc-verb: var(--lomb-verb-d, #c9adff);
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -50,7 +50,7 @@ body { margin: 0; background: var(--bg); color: var(--ink);
 #marks h3 { margin: 20px 0 4px; font-size: 13px; color: var(--muted); } #marks ul { list-style: none; margin: 0; padding: 0; } #marks li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; padding: 10px 0; border-top: 1px solid var(--line); } #marks li > div { flex: 1 1 300px; } #marks li p { margin: 2px 0 0; } #marks li div p { color: var(--muted); }
 #marks .about-ex { flex: 0 1 280px; font-size: 16px; } #marks i { font-style: normal; }
 .lomb-hl-highlight { background: rgba(var(--lomb-hl, 255, 204, 0), .38); border-radius: 3px; padding: 0 3px; } .lomb-hl-underline { text-decoration: underline 2px; text-underline-offset: 3px; } .lomb-hstar { color: #f5b301; }
-.lomb-hc-word { color: var(--hc-word); } .lomb-hc-verb { color: var(--hc-verb); } .lomb-hn-m { color: var(--g-m); } .lomb-hn-f { color: var(--g-f); } .lomb-hn-n { color: var(--g-n); } .lomb-hn-x { color: var(--g-x); }
+.lomb-hc-word { color: var(--hc-word); } .lomb-hc-verb { color: var(--hc-verb); } .lomb-hn-m { color: var(--g-m); } .lomb-hn-f { color: var(--g-f); } .lomb-hn-n { color: var(--g-n); }
 .lomb-c-m { color: var(--g-m); } .lomb-c-f { color: var(--g-f); } .lomb-c-n { color: var(--g-n); }
 h1 { margin: 0; font-size: 26px; line-height: 1.25; letter-spacing: -0.01em; }
 .page-head p { margin: 4px 0 0; color: var(--muted); }
@@ -111,8 +111,8 @@ tr.fam > td { padding: 0 12px 14px; } tr.fam > td > div { border-left: 3px solid
 td.date { white-space: nowrap; }
 .tag.exam { color: inherit; } .tag.exam.est { border: 1px dashed var(--muted); background: none; }      /* Exam word column; dashed = estimated */
 .lomb-g-m { color: var(--g-m); } .lomb-g-f { color: var(--g-f); }
-.lomb-g-n { color: var(--g-n); } .lomb-g-x { color: var(--g-x); }
-html[data-lomb-colors="none"] :is(.lomb-g-m, .lomb-g-f, .lomb-g-n, .lomb-g-x) { color: inherit; }   /* "No colors", see core/colors.js */
+.lomb-g-n { color: var(--g-n); }
+html[data-lomb-colors="none"] :is(.lomb-g-m, .lomb-g-f, .lomb-g-n) { color: inherit; }   /* "No colors", see core/colors.js */
 .lomb-g-note { font-size: 11px; font-weight: 400; color: var(--muted); }
 .fam-list li > b, .fam-gram, .lomb-form-note { overflow-wrap: anywhere; }
 .lomb-form-note { white-space: normal; max-width: 240px; } .lomb-form-note b { font-weight: 700; color: var(--ink); }                      /* its own line under the word: "past of gehen" */
@@ -234,7 +234,7 @@ th.act, td.act { width: 1%; padding-left: 4px; padding-right: 8px; text-align: c
 .study-langs button[aria-pressed=true] { background:var(--accent-soft); border-color:var(--accent); color:var(--accent-text); }
 .page-head .study-langs { float:right; margin:0 0 8px 16px; }
 /* Choosing levels and looks (since v0.64.0). One card for Hunt mode, a part with a line above it for each hunter (since v0.74.0) */
-.choose + .mode-cards, #marks.choose { max-width:760px; } #marks.choose { padding:0; border:0; margin-bottom:16px; } #marks .hunt-mode h2, .choose + .mode-cards h2 { font-size:21px; } .hunt-mode p { margin:4px 0 0; } .hunt-mode .hunt-note { margin-top:10px; }
+.choose + .mode-cards, #marks.choose { max-width:760px; } #marks.choose { padding:0; border:0; margin-bottom:16px; } #marks .hunt-mode h2, .choose + .mode-cards h2 { font-size:21px; } .hunt-mode p { margin:4px 0 0; } .hunt-mode .hunt-note { margin-top:10px; } .hunt-note b { color:var(--ink); }
 .hunt-part { margin-top:20px; padding-top:18px; border-top:1px solid var(--line); } #marks .hunt-part h3 { margin:0; font-size:15px; font-weight:600; color:var(--ink); } .hunt-part h4 { margin:18px 0 0; font-size:13px; font-weight:600; color:var(--accent-text); }
 .hunt-part p.about-ex { flex:none !important; margin:0; font-size:16px; color:var(--ink); } .hunt-part[data-hunter=saved] { display:flex; flex-wrap:wrap; align-items:center; gap:0 24px; } .hunt-part[data-hunter=saved] h3 { flex-basis:100%; } .hunt-part[data-hunter=saved] p.about-ex { margin-left:auto; }
 .hunt-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 24px; padding:12px 0; } .hunt-row + .hunt-row { border-top:1px solid var(--line); } .hunt-row:last-child { padding-bottom:0; }

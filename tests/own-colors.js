@@ -3,7 +3,7 @@
 import { sleep } from "./chrome.js";
 await import("../extension/core/colors.js");
 const { COLORS, HIGHLIGHTS, TINTS, of } = globalThis.LombColors, HOME = "https://daniel-d-wu.github.io/learn-with-subtitles/";
-const LINES = { de: ["Die Küche, der Garten und das Haus.", "Er freut sich auf den Sommer."], es: ["La casa y el puente.", "Me acuerdo del puente."] };
+const LINES = { de: ["Die Küche, der Garten und das Haus, die Leute.", "Er freut sich auf den Sommer."], es: ["La casa y el puente.", "Me acuerdo del puente."] };
 export const german = (ctx) => ownColors(ctx, "de");
 export const spanish = (ctx) => ownColors(ctx, "es");
 async function ownColors({ c, tab, check, until, setSettings, store, pop, focus, popupFor }, lang) {
@@ -53,7 +53,7 @@ async function ownColors({ c, tab, check, until, setSettings, store, pop, focus,
   await is(y, "before: the highlight", css(`${VIDEO}.lomb-hunt`, "backgroundColor"), "rgba(255, 204, 0, 0.32)");
   await is(p, "no way back yet", "!!document.querySelector('[data-usual]')", false);
   await is(p, "the articles", "[...document.querySelectorAll('[data-tint]')].map(x=>x.innerText.replace(/\\s+/g,' ')).join('|')", de ? "der Kurs den Kurs · die Kurse|die Küche der Küche · die Küchen|das Haus dem Haus · die Häuser" : "el viaje los viajes|la noticia las noticias");
-  await is(p, "one thing to know", "document.querySelector('.hunt-note').textContent", de ? "die Leute only exists as a plural, so it has no gender to learn." : "el agua is feminine. It takes el because it starts with a stressed a.");
+  await is(p, "one thing to know", "document.querySelector('.hunt-note').textContent", de ? "die Leute has no color: it only exists as a plural, so it has no gender to learn." : "el agua is feminine. It takes el because it starts with a stressed a.");
   await is(p, "six highlights, seven colors and gray", "[...document.querySelectorAll('.dots')].map(x=>x.querySelectorAll('button').length).join()", "6,8");
   await shot(p, `colors-${lang}`);
 
@@ -90,6 +90,13 @@ async function ownColors({ c, tab, check, until, setSettings, store, pop, focus,
       const all = of(await store(pop, "settings")), seen = TINTS.map((x) => all[x]).filter((x) => x !== "gray");
       check(`${lang}, ${g} ${name}: all different`, new Set(seen).size === seen.length);
     }
+  }
+
+  // ---------- a word that only exists as a plural: as any other word ----------
+  if (de) {
+    const plain = (sel) => `(w=>!!w&&w.matches('.lomb-hg-x')&&getComputedStyle(w).color===getComputedStyle(w.parentElement).color)([...document.querySelectorAll('${sel}')].find(w=>w.textContent.startsWith('Leute')))`;
+    for (const on of [true, false]) { await dark(on); for (const sel of [VIDEO, ROW]) await is(y, `die Leute has no color in ${sel}, dark ${on}`, plain(sel), true); }
+    await is(p, "nor on Modes", "(x=>getComputedStyle(x).color===getComputedStyle(document.querySelector('.hunt-part h3')).color)(document.querySelector('.hunt-note .lomb-hn-x'))", true);
   }
 
   // ---------- gray, for more than one ----------

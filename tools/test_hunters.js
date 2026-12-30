@@ -144,7 +144,7 @@ for (const lang of ['de', 'es']) {
   }
   I.setLang('en');
   const html = (s, more) => H.aboutHtml(s, lang, { level: '3', ...more });
-  is(lang + ': separable and gray only in German', [/Separable verbs/, /Gray/, /Feminine with el/].map(x => x.test(html({}))), [lang === 'de', lang === 'de', lang === 'es']);
+  is(lang + ': separable only in German, el agua only in Spanish, no word about gray', [/Separable verbs/, /Feminine with el/, /Gray|Leute/].map(x => x.test(html({}))), [lang === 'de', lang === 'es', false]);
   is(lang + ': the usual looks', ['lomb-hl-highlight', 'lomb-hl-underline', 'lomb-hn-f', 'lomb-hc-verb'].map(x => html({}).includes(x)), [true, true, true, false]);
   is(lang + ': the looks the user chose', ['lomb-hc-word', 'lomb-hc-verb', 'lomb-hl-underline'].map(x => html({ looks: { [lang]: { level: 'color', sep: 'color', refl: 'color', prep: null } } }).includes(x)), [true, true, true]);
   is(lang + ': No colors', /lomb-hn-/.test(html({}, { colors: false })), false);

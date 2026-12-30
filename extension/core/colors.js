@@ -21,7 +21,7 @@
     blue: ['#2563eb', '#1d4ed8', '#7ab0ff', '#94c0ff'], red: ['#dc2626', '#b01818', '#ff8a80', '#ffa8a0'], green: ['#15803d', '#166534', '#5fd38a', '#5fd38a'],
     orange: ['#a34700', '#8a3b00', '#ffb74d', '#ffb74d'], purple: ['#7c3aed', '#6d28d9', '#c9adff', '#cfb6ff'], pink: ['#be185d', '#9d174d', '#ff9ecb', '#ffa6cf'],
     turquoise: ['#0f766e', '#115e59', '#5ed3d0', '#5ed3d0'], gray: ['#6b7280', '#4b5563', '#b0b5bd', '#d1d5db'] };
-  // Gray (as die Leute) is for a gender the user doesn't need to see. So more than one can be gray, and it takes part in no swap.
+  // Gray is for a gender the user doesn't need to see. So more than one can be gray, and it takes part in no swap.
   const GENDERS = ['m', 'f', 'n'];
   const choices = part => part === 'hl' ? Object.keys(HIGHLIGHTS) : Object.keys(COLORS).filter(x => x !== 'gray' || GENDERS.includes(part));
   // Every part with its color. Two parts with the same one can't come from here: then Lomb's own.

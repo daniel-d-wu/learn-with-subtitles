@@ -70,7 +70,7 @@ const got = LombFamily.collect({lang:'de',base:'koffer',noun:true,bar:b,baseOf:w
   refs:['den Koffer','einen Koffer','den Koffer','mein Koffer'].map((text,i)=>({text,at:String(i)}))});
 check('rows per article',got.forms.map(f=>[f.text,f.n]),[['den Koffer',3],['der Koffer',1]]);
 check('counts include repeated lines',[...b.pieces[1].counts],[['den',2],['einen',1]]);
-// Since v0.79.0: every verb with herunter-, heraus-, hinein- … splits at the long particle, and its forms fill the bar, also spoken with raus- and runter-.
+// Since v0.80.0: every verb with herunter-, heraus-, hinein- … splits at the long particle, and its forms fill the bar, also spoken with raus- and runter-.
 {
   const LONG = 'heran heraus herein herauf herunter herüber herum herbei hervor hinaus hinein hinauf hinunter hinüber hinzu hinweg hindurch vorbei voraus voran vorüber vorweg vorher einher zuvor'.split(' ');
   const verbs = data.de.verbs, has = v => Object.hasOwn(verbs, v), empty = [];
@@ -92,7 +92,18 @@ check('counts include repeated lines',[...b.pieces[1].counts],[['den',2],['einen
   check('rausgegangen', hear(bar('herausgehen'), 'Sie ist rausgegangen', 'rausgegangen'), 'perfect');
   check('ranking is no heran-', LombFamily.full('ranking', 'laufen'), 'ranking');
 }
-// Since v0.79.0: no verb of the dictionary whose vowel changes (empfehlen, empfiehlt) is missing that form in the table.
+// Since v0.80.0: the word table. Verbs with herunter-, heraus-, hinein- … split at the long particle.
+{
+  const LONG = 'heran heraus herein herauf herunter herüber herum herbei hervor hinaus hinein hinauf hinunter hinüber hinzu hinweg hindurch vorbei voraus voran vorüber vorweg vorher einher zuvor'.split(' ').sort((a, b) => b.length - a.length);
+  const verbs = data.de.verbs, has = v => Object.hasOwn(verbs, v), off = [], bad = [];
+  for (const v in verbs) { const p = LONG.find(x => v.startsWith(x) && has(v.slice(x.length))); if (p && LombFamily.separable(v, has) !== v.slice(p.length) + ' … ' + p) off.push(v); }
+  check('split at the long particle', off, []);
+  const wrong = /^(schrob|ries|frug|funden|gewachst|übergesetzt|übergelegt|wiedergeholt|untergeschrieben|rompido|pagan|empfehlt|beritten|gescheht)$/;
+  for (const l of ['de', 'es']) for (const v in data[l].verbs) for (const x of data[l].verbs[v].map(group => group.split(' ')[0])) if (wrong.test(x)) bad.push(v + ': ' + x);      // the first of a group is the one shown
+  check('forms nobody says', bad, []);
+  for (const [v, i, want] of [['schreiben', 2, 'geschrieben'], ['übersetzen', 2, 'übersetzt'], ['wiederholen', 2, 'wiederholt'], ['öffnen', 0, 'öffnet'], ['herausgehen', 2, 'herausgegangen']]) check('table: ' + v, data.de.verbs[v][i].split(' ')[0], want);
+}
+// Since v0.80.0: no verb of the dictionary whose vowel changes (empfehlen, empfiehlt) is missing that form in the table.
 {
   const forms = {}, OLD = /(kommen|fragen|fassen|bellen|mahlen|unterhalten|empfahen)$|scheren$/;                    // kömmt, frägt, fässt: not said today
   for (const { name } of Deno.readDirSync('extension/dict/de')) if (/^\d+\.json$/.test(name))
@@ -110,7 +121,7 @@ check('counts include repeated lines',[...b.pieces[1].counts],[['den',2],['einen
   check('verbs without their changed vowel', missing, []);
   for (const [v, line, word] of [['empfehlen', 'Sie empfiehlt den Kuchen', 'empfiehlt'], ['bewerben', 'Er bewirbt sich', 'bewirbt'], ['geschehen', 'Das geschieht oft', 'geschieht'], ['stechen', 'Die Biene sticht', 'sticht']]) check(word, hear(bar(v), line, word), 'present');
 }
-// Since v0.79.0: whole sentences. word | gender | sentence | piece ("-" = not sure, no piece) | form, if it isn't the word itself
+// Since v0.80.0: whole sentences. word | gender | sentence | piece ("-" = not sure, no piece) | form, if it isn't the word itself
 const pluralKeys = (l, b) => Object.keys(genders[l]).filter(k => (/\+([^?]+)/.exec(genders[l][k]) || [])[1]?.toLowerCase() === b);
 const real = (b, g, l = 'de') => bar(b, g, g ? LombFamily.plurals(b, pluralKeys(l, b)) : [], l);
 for (const row of `bekommen||Ich habe es bekommen|perfect

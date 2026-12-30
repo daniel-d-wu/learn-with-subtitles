@@ -77,8 +77,8 @@ async function chooseMarks({ c, tab, pop, check, until, store, setSettings, focu
     await has("levels at first", LEVELS, "3.1,3.2");
     await has("ring", "document.querySelector('#marks .own').dataset.pick+'|'+document.querySelector('#marks .own').getAttribute('aria-label')", "3.1|Level 3.1, your level");
     await has("ten levels", "document.querySelectorAll('#marks [data-pick]').length", 10);
-    const verbs = (l) => (sep ? ["sep", "refl", "prep"] : ["refl", "prep"]).map((x) => x + ":" + l).join();
-    await has("looks at first", LOOKS, "level:highlight," + verbs("underline"));
+    const verbs = (l) => (sep ? ["sep", "refl", "prep"] : ["refl", "prep"]).map((x) => x + ":" + l).join() + `,would:${l},passive:${l}`;
+    await has("looks at first", LOOKS, "level:highlight," + verbs("underline").replace(/passive:.*/, "passive:"));      // level 3: the passive is still off (since v0.76.0)
     await has("nothing to choose for saved words", "document.querySelectorAll('[data-hunter=saved] button').length", 0);
 
     await click(p, "#marks [data-pick='5.1']");
@@ -113,6 +113,7 @@ async function chooseMarks({ c, tab, pop, check, until, store, setSettings, focu
     await kept(lang + ": off is kept", (s) => s.looks[lang].refl, null);
     if (sep) await click(p, "#marks [data-look='sep:']");
     await click(p, "#marks [data-look='prep:']");
+    for (const id of ["would", "passive"]) await click(p, `#marks [data-look='${id}:']`);
     await kept(lang + ": the last one off switches the hunter off", (s) => s.hunts[lang], ["word", "saved"]);
     await has("the card says so", "document.querySelector('[data-hunter=verb] .hunt-off')?.textContent", "Off right now. Choose something here and it switches on.");
     await has("all are off", LOOKS, "level:underline," + verbs(""));
@@ -164,7 +165,7 @@ async function chooseMarks({ c, tab, pop, check, until, store, setSettings, focu
 
     // An older extension: the page explains, as before, and there is nothing to choose.
     await p.ev(`window.postMessage({__lomb:'settings',settings:{nativeLang:'en',colorTheme:'gender',myLevel:{${lang}:'3.1'},looks:{}}},location.origin)`);
-    await has("older extension", "[...document.querySelectorAll('#marks button')].length+'|'+!!document.getElementById('marksTitle').offsetParent+'|'+document.querySelectorAll('#marks li').length", `0|true|${sep ? 8 : 7}`);
+    await has("older extension", "[...document.querySelectorAll('#marks button')].length+'|'+!!document.getElementById('marksTitle').offsetParent+'|'+document.querySelectorAll('#marks li').length", `0|true|${sep ? 10 : 9}`);
 
     // Languages, widths, dark, a wide font.
     await setSettings(pop, base);
@@ -255,7 +256,7 @@ async function chooseMarks({ c, tab, pop, check, until, store, setSettings, focu
   await is(e, "example: the usual levels", LEVELS, "2.1,2.2");
   await click(e, "#marks [data-pick='4.1']");
   await click(e, "#marks [data-look='level:underline']");
-  await is(e, "example: it can be tried", LEVELS + "+'|'+" + LOOKS, "2.1,2.2,4.1|level:underline,sep:color,refl:color,prep:color");
+  await is(e, "example: it can be tried", LEVELS + "+'|'+" + LOOKS, "2.1,2.2,4.1|level:underline,sep:color,refl:color,prep:color,would:,passive:");
   await e.ev("location.hash='settings'");
   await is(e, "example: no such settings", row, "false,false,false,false");
   await sleep(300);

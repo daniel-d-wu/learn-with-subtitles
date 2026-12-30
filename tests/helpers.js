@@ -47,8 +47,8 @@ export default async function helpers({ tab, check, until, setSettings, store, p
   const saved = JSON.parse(await pop.ev("chrome.storage.local.get(null).then(x=>JSON.stringify(Object.values(x)))")).filter((r) => r && r.rec === "saved");
   check("Save keeps the word alone", saved.length === 1 && saved[0].text === "würde" && !saved[0].verb && !JSON.stringify(saved).includes("would buy"));
   const e = await open("es", "eshelp1");
-  await shows(e, VIDEO, 0, 2, "would do (not real)", "");
-  await shows(e, VIDEO, 1, 0, "could rain", "Podría llover");
+  await shows(e, VIDEO, 0, 2, "would do; would make", "haría");      // a chain since v0.76.0: tests/verb-chains.js
+  await shows(e, VIDEO, 1, 0, "could …", "Podría llover");
   await set("es");
   const y2 = await open("de", "dehelp2");
   await shows(y2, VIDEO, 1, 1, "compraría (no es real)", "würde kaufen");

@@ -226,15 +226,16 @@
 
   // ---------- meanings as they are shown (since v0.75.0, ops/pm/specs/meanings-cleanup.md) ----------
   // A meaning that only says what the word is made from: "gerund of lernen", "synonym of abadía (“…”)". rest: a real meaning after it.
-  const LABEL = /^(?:an? )?(gerund|agent noun|instance noun|verbal noun|nominali[sz]ation|inflection|synonym|feminine equivalent) of ([\p{L}\p{M}-]+)(?: [mfn])?(?:\s*\(.*?(?:\)|$))?(?:\s*[:;,]\s*(.*))?\.?$/u;
-  const labelOf = text => { const m = LABEL.exec(String(text || '').trim()); return m ? { tag: m[1].replace('nominalisation', 'nominalization'), base: m[2], rest: (m[3] || '').trim() } : null; };
+  const LABEL = /^(?:an? )?(gerund|agent noun|instance noun|verbal noun|nominali[sz]ation|inflection|synonym|feminine equivalent) of ([\p{L}\p{M}-]+)(?: [mfn])?(?:\s*\(.*?(?:\)|$))?(?:\s*[:;,]\s*(.*))?\.?$/iu;
+  const labelOf = text => { const m = LABEL.exec(String(text || '').trim()); return m ? { tag: m[1].toLowerCase().replace('nominalisation', 'nominalization'), base: m[2], rest: (m[3] || '').trim() } : null; };
   // One meaning, short: no explanation in brackets (three words or more; "(a ball)" stays), at most four synonyms, about 80 letters, and never
   // cut off: the last part goes instead. '' when nothing whole is left.
   const MANY = 4, WIDE = 80;
   function tidy(text) {
     let x = String(text || '');
     for (let i = 0; i < 3; i++) x = x.replace(/\s*\(([^()]*)\)/g, (all, inside) => /…/.test(inside) || inside.trim().split(/\s+/).length > 2 ? '' : all.replace(/\(/g, '\u0001').replace(/\)/g, '\u0002'));
-    x = x.replace(/\s*[(\[][^()\[\]]*$/, '').replace(/\s+/g, ' ').trim();
+    // Left over: a bracket that is never closed, and one that was never opened ("accompanist”)", since v0.76.0).
+    x = x.replace(/\s*\(.*$/, '').replace(/\s*\[[^\[\]]*$/, '').replace(/[”"]?\)/g, '').replace(/\s+/g, ' ').trim();
     const cut = /…$/.test(x), parts = [];
     for (const p of x.split(/(?<=[,;]) /)) if (parts.length && /\u0001[^\u0002]*$/.test(parts[parts.length - 1])) parts[parts.length - 1] += ' ' + p; else parts.push(p);
     if (cut) parts.pop();
@@ -481,6 +482,7 @@
       formTag: formOf ? p.tag || null : null,
       short: p.gloss || '',
       needs: off.needs || null,                  // "Needs: auf + accusative", for the box only (core/preps.js); never saved
+      chain: off.chain || null,                  // "must be …" and what looks almost the same, for the box only (core/chains.js); never saved
       here: off.here || null,                    // "will do", for the box only (core/helpers.js); never saved
     };
   }

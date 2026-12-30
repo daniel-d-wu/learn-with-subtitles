@@ -51,11 +51,11 @@ export default async function marksMeaning({ c, tab, check, until, setSettings, 
     await is("Modes", "[...document.querySelectorAll('#nav [aria-current=page]')].map(x=>x.dataset.view).join()", "modes");
     await is("guide outside Settings", "!!document.querySelector('#pageModes #marks') && document.getElementById('pageSettings').hidden", true);
     await is("video language", "document.querySelector('#modeLangs [aria-pressed=true]').dataset.study", lang);
-    await is("the lines", names, lang === "de" ? "Level Hunter|Verb Hunter|Separable verbs|Reflexive verbs|Verb + preposition|Noun Hunter|der Kurs|die Küche|das Haus|★ Saved words"
-      : "Level Hunter|Verb Hunter|Reflexive verbs|Verb + preposition|Noun Hunter|el viaje|la noticia|★ Saved words");
+    await is("the lines", names, lang === "de" ? "Level Hunter|Verb Hunter|Separable verbs|Reflexive verbs|Verb + preposition|hätte, wäre, könnte|Passive|Noun Hunter|der Kurs|die Küche|das Haus|★ Saved words"
+      : "Level Hunter|Verb Hunter|Reflexive verbs|Verb + preposition|sería, podría|Passive|Noun Hunter|el viaje|la noticia|★ Saved words");
     await is("my level", "document.querySelector('#marks .own').dataset.pick", lang === "de" ? "3.1" : "2.1");
     check(lang + ": it is in view", await until(d, "(()=>{const r=document.getElementById('marks').getBoundingClientRect();return r.top<innerHeight*.75&&r.bottom>0})()"));
-    await is("usual look of verbs", cls("lomb-hl-underline"), lang === "de" ? "ruft|an|freue mich|warten auf" : "Me levanto|Sueño con");
+    await is("usual look of verbs", cls("lomb-hl-underline"), lang === "de" ? "ruft|an|freue mich|warten auf|hätte" : "Me levanto|Sueño con");
     await is("genders", cls("lomb-hn-f"), lang === "de" ? "die Küche|der Küche|die Küchen" : "la noticia|las noticias|el agua");
     // The user's looks: at once. An old "No colors" changes nothing (since v0.65.0).
     await setSettings(pop, { ...base, hunts: { [lang]: ["word", "verb"] }, looks: { [lang]: { refl: "color", level: "color" } } });

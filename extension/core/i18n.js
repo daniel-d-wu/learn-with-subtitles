@@ -246,7 +246,7 @@
     'pop.chill': ['Chill', 'Chill', 'Chill'],
     'pop.huntLine': ['Words stand out while you watch.', 'Wörter fallen auf, während du schaust.', 'Las palabras destacan mientras ves el vídeo.'],
     'pop.chillLine': ['Just watch. Lomb shows nothing on the page. New words for you wait on My Words.', 'Einfach schauen. Lomb zeigt nichts auf der Seite. Neue Wörter für dich warten auf Meine Wörter.', 'Solo mira. Lomb no muestra nada en la página. Tus palabras nuevas te esperan en Mis palabras.'],
-    'pop.change': ['Change levels and looks on My Words', 'Stufen und Aussehen auf Meine Wörter ändern', 'Cambiar niveles y aspecto en Mis palabras'],
+    'pop.change': ['Change levels and looks in Settings', 'Stufen und Aussehen in den Einstellungen ändern', 'Cambiar niveles y aspecto en Ajustes'],
     'pop.sidebar': ['Sidebar', 'Seitenleiste', 'Barra lateral'],
     'pop.overlay': ['Subtitles', 'Untertitel', 'Subtítulos'],
     'pop.mtWhy': ['Our dictionary in your language has the most common words. Chrome can translate the others on this computer, after one download.',

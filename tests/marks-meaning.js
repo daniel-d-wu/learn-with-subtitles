@@ -21,7 +21,7 @@ export default async function marksMeaning({ c, tab, check, until, setSettings, 
     const p = await open(lang, lang + "marks001");
     focus(p);
     await popupFor(p);
-    check(lang + ": the link in the popup", await until(pop, "document.getElementById('change').textContent==='Change levels and looks on My Words'"));
+    check(lang + ": the link in the popup", await until(pop, "document.getElementById('change').textContent==='Change levels and looks in Settings'"));
     links[lang] = await pop.ev("document.getElementById('change').href");
     check(lang + ": it opens a new tab: " + links[lang], links[lang] === HOME + "#marks:" + lang && await pop.ev("document.getElementById('change').target==='_blank'"));
     if (lang === "es") continue;

@@ -73,6 +73,10 @@ const um = await saved('de', 'Ich ziehe mich schnell um.', 2);
 check('the row', [um.text, um.key, um.phrase, um.base, um.verb, um.words], ['ziehe mich um', 'ziehe mich um', false, 'sich umziehen', 'umziehen', ['ziehe', 'mich', 'um']]);
 check('its line', [um.occurrences[0].at, um.occurrences[0].meant.base, um.occurrences[0].meant.short_gloss, 'at' in um], [[1, 2, 4], 'sich umziehen', um.short_gloss, false]);
 check('no gender or parts to look for', LombSaved.needsFill(um), false);
+// Two in one line, with and without punctuation: each keeps its own pronoun.
+for (const [l, want] of [['nos quedamos en casa y nos aburrimos', 'nos quedamos | nos aburrimos'], ['me siento bien pero me acuesto pronto', 'me siento | me acuesto'], ['me voy a duchar y me acuesto', 'me duchar | me acuesto']]) {
+  const w = LombHeard.words(l); check('Spanish, two in one line: ' + l, (await dict.pairsOf('es', l, false)).map(p => p.at.map(i => w[i]).join(' ')).join(' | '), want);
+}
 check('Spanish: the plain verb', (await saved('es', 'Me acuerdo de ti.', 0)).verb, 'acordar');
 check('not mixed with an older "ziehe"', LombSaved.savedKey('de', 'ziehe') === LombSaved.savedKey('de', um.text), false);
 check('level through the verb', lists.de.find(um.verb, { noun: false }).base, 'umziehen');

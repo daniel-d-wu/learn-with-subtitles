@@ -30,18 +30,31 @@ const YES = [
   ['Ich habe eine Jacke an.', 'habe an', 'anhaben'], ['Was hast du heute an?', 'hast an', 'anhaben'],
   // laut is hardly ever a form of lauten
   ['Wir sprechen das laut aus.', 'sprechen aus', 'aussprechen'],
+  // Two clauses in one line without a comma, a verb in each (since v0.65.1): the last piece belongs to the last one.
+  ['stört es dich oder wie gehst du damit um', 'gehst um', 'umgehen'], ['ich will mich umziehen und dann geht es auch los', 'geht los', 'losgehen'], ['er lacht und sie ruft ihn an', 'ruft an', 'anrufen'],
+  ['ich rufe mama und hole dich ab', 'hole ab', 'abholen'], ['ich sehe das und denke nach', 'denke nach', 'nachdenken'], ['kommt ihr oder ruft ihr uns an', 'ruft an', 'anrufen'], ['es nervt mich aber ich gebe nicht auf', 'gebe auf', 'aufgeben'],
+  ['ich weiß nicht wie das geht und fange von vorne an', 'fange an', 'anfangen'], ['es geht um alles und dann geht es weiter', 'geht weiter', 'weitergehen', 6], ['Ich komme und bringe Kuchen mit.', 'bringe mit', 'mitbringen'],
+  // One clause with the same small words
+  ['Ich rufe dich und deine liebe Mutter an.', 'rufe an', 'anrufen'], ['Ich bringe dich und deinen Bruder mit.', 'bringe mit', 'mitbringen'], ['Er macht das wie immer mit.', 'macht mit', 'mitmachen'], ['Ich bringe was zu essen mit.', 'bringe mit', 'mitbringen'],
+  // geht's = geht es
+  ["Dann geht's bald weiter.", "geht's weiter", 'weitergehen'], ["Jetzt geht's los!", "geht's los", 'losgehen'], ['Morgen geht’s wieder zurück.', 'geht’s zurück', 'zurückgehen'], ['jetzt gehts los', 'gehts los', 'losgehen'],
+  ['Das Gericht spricht ihn frei.', 'spricht frei', 'freisprechen'], ['Die Richterin spricht den Angeklagten frei.', 'spricht frei', 'freisprechen'], ['Die Firma stellt ihn frei.', 'stellt frei', 'freistellen'],
+  ['Er stellt den Hund mit der Katze gleich.', 'stellt gleich', 'gleichstellen'], ['Das Gesetz schreibt dieses Recht fest.', 'schreibt fest', 'festschreiben'],
+  ['Wie stehe ich denn jetzt da?', 'stehe da', 'dastehen'], ['Er stand plötzlich allein da.', 'stand da', 'dastehen'], ['Er stand allein da und wir auch.', 'stand da', 'dastehen'],
 ];
-for (const [line, pieces, base] of YES) {
+for (const [line, pieces, base, after = 0] of YES) {      // after: a word is there twice, the pieces come from here on
   const w = LombHeard.words(line), m = await marks.line('de', line, false);
   is(line, m.k.s.map(i => w[i]).join(' '), pieces);
   // Hovering either piece names the whole verb.
-  const at = pieces.split(' ').map(x => w.indexOf(x));
+  const at = pieces.split(' ').map(x => w.indexOf(x, after));
   for (const i of at) { const r = await dict.lookup('de', w[i], line, false, 3, i); is(line + ' (' + w[i] + ')', (r.uses || []).some(u => u.base === base && u.pair && u.pair.includes(i)), true); }
   is(line + ' pattern', (await marks.patterns('de', line, false)).some(p => p[0].includes('s')), true);
 }
 
 // The same words where they are no piece of a verb. "+": the line goes on in the next one.
-const NO = ['Der Schnee fällt leicht.', 'Das Blatt fällt leicht.', 'Er fällt schwer zu Boden.', 'Wir sind alle bereit.', 'Er bleibt bekannt.', 'Sie hält das Essen übrig.', 'Er geht in ein Heim.', 'er geht ins heim', 'er geht in ein heim', 'sie geht ins neue heim', 'er geht in ein schönes neues heim', 'er geht zum heim', 'sie geht in ihr heim', 'er nimmt den teil', 'er nimmt einen teil', 'er nimmt den größten teil', 'Das ist klar.', 'Er sitzt unter dem Baum.', 'Ich komme gleich.', 'Ich mache das gleich.', 'Ich setze mich mit dir gleich.', 'Ich habe an dich gedacht.', '+Ich habe an',
+const NO = ['Er spricht heute sehr frei.', 'Heute spricht er frei.', 'Er schreibt sehr fest.', 'Er steht da.', 'Das Auto steht noch da.', 'Er steht da und wartet.', 'Das hier und das da.', 'Wir setzen uns gleich.', 'Wir setzen uns alle gleich.', 'Ich stelle das gleich.',
+  "Wie geht's dir?", "Worum geht's?", "Das gibt's wieder.", "Da gibt's noch was ab.", 'ich bringe trinken und essen mit',
+  'Der Schnee fällt leicht.', 'Das Blatt fällt leicht.', 'Er fällt schwer zu Boden.', 'Wir sind alle bereit.', 'Er bleibt bekannt.', 'Sie hält das Essen übrig.', 'Er geht in ein Heim.', 'er geht ins heim', 'er geht in ein heim', 'sie geht ins neue heim', 'er geht in ein schönes neues heim', 'er geht zum heim', 'sie geht in ihr heim', 'er nimmt den teil', 'er nimmt einen teil', 'er nimmt den größten teil', 'Das ist klar.', 'Er sitzt unter dem Baum.', 'Ich komme gleich.', 'Ich mache das gleich.', 'Ich setze mich mit dir gleich.', 'Ich habe an dich gedacht.', '+Ich habe an',
   'Er ist seit gestern fertig.', 'Der Platz ist noch frei.', 'Er hat ein Zimmer frei.', 'Er hat zwei Zimmer frei.', 'Wir haben viele Plätze frei.', 'Sie hat den Kopf frei.', 'Sie läuft von heute an.', 'Er spricht sehr frei.', 'Es macht das Leben frei und schön.', 'Er schläft tief und fest.',
   'Ich glaube fest daran.', 'Er steht fest auf dem Boden.', 'Wir bleiben still.', 'Er sagt das ganz klar.', 'Er geht statt mir.', 'Ich finde das gut, statt nur zu reden.',
   'Wir kennen sie.', 'Ich möchte ihn kennen.', 'Er macht immer einen Teil.', 'Er legt sich unter das Auto.', '+Das Messer liegt unter', '+Er stellt das Glas unter',

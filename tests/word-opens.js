@@ -130,6 +130,16 @@ export default async function wordOpens(
   await is("saved split verb", "document.querySelector('tr.open .lomb-form-note').textContent", "saved as zieht sich … um");
   await is("sich umziehen, heard twice", FORMS, "★ zieht sich um 2");
   await is("its sentence", HEARD, "Sie zieht sich um.");
+  const summary = "document.querySelector('.forms-bar')?.getAttribute('aria-label')";
+  await is("present fills one piece", summary, "1 of 4");
+  const past = "document.querySelectorAll('.bar-piece')[2]";
+  await is("past is named for screen readers", past + ".getAttribute('aria-label')", "Past, Not heard yet: zog sich … um");
+  await d.ev(past + ".focus()");
+  await is("focus reveals missing example", "document.querySelector('.bar-tip').textContent", "Not heard yet: zog sich … um");
+  await d.ev(past + ".blur();document.querySelector('.filled.bar-piece').dispatchEvent(new PointerEvent('pointerover',{bubbles:true}))");
+  await is("hover shows frequency", "document.querySelector('.bar-tip').textContent", "zieht sich um: heard 2 times");
+  await d.ev(past + ".click()");
+  await is("tap shows example", "document.querySelector('.bar-tip').textContent", "Not heard yet: zog sich … um");
   await is("its grammar", GRAM, "Separable: zieht … um · Reflexive: sich umziehen");
   await is("the link", ALSO, "umziehen");
   check("the pieces are marked", (await d.ev("[...document.querySelectorAll('.fam-heard mark')].map(m=>m.textContent).join(' ')")) === "zieht sich um");
@@ -153,9 +163,10 @@ export default async function wordOpens(
   await is("anrufen", FORMS, "rufen an 1, ★ ruft an 3");
   await is("anrufen, grammar", GRAM, "Separable: ruft … an");
   await open("Küche");
-  await is("Küche", FORMS, "★ Küche 2, ★ Küchen 1");
+  await is("Küche, complete", summary, "3 of 3");
+  await is("Küche", FORMS, "die Küche 1, ★ der Küche 1, ★ die Küchen 1");
   await is("Küche, plural", GRAM, "Plural: die Küchen");
-  await is("Küche and Küchen are one row, each form with its sentence", "[...document.querySelectorAll('.fam-heard li')].map(l=>l.querySelector('b').textContent.trim()+': '+l.querySelector('.fam-ex > a').textContent).sort().join(' | ')", "★ Küche: In der Küche ist es warm. | ★ Küchen: Die Küchen sind klein.");
+  await is("Küche and Küchen are one row, each form with its sentence", "[...document.querySelectorAll('.fam-heard li')].map(l=>l.querySelector('b').textContent.trim()+': '+l.querySelector('.fam-ex > a').textContent).sort().join(' | ')", "die Küche: Unsere Küche ist alt. | ★ der Küche: In der Küche ist es warm. | ★ die Küchen: Die Küchen sind klein.");
   await shot("two-forms");
   await is("no row of its own for Küchen", `!!(${row("Küchen")})`, false);
   await is("the rows are base words", "[...document.querySelectorAll('#tbl tr:not(.fam) td.w')].map(x=>x.firstChild.textContent.trim()).sort().join()", "anrufen,blau,der Berufseinsteiger,der Wagen,die Bank,die Küche,sein,seinen,sich umziehen,umziehen,warten,weil");
@@ -184,8 +195,9 @@ export default async function wordOpens(
 
   // Heard only before the save; heard only once; removed and saved again: everything is there again.
   await open("Wagen");
-  await is("newest hearing after the save", `(${HEARD})+'|'+(${FORMS})`, "Er zieht den Wagen.|★ Wagen 2");
+  await is("one row for each case, saved first", `(${HEARD})+'|'+(${FORMS})`, "Der Wagen ist rot. Er zieht den Wagen.|den Wagen 1, ★ der Wagen 1");
   await open("blau");
+  await is("adjectives have no bar", "!!document.querySelector('.forms-bar')", false);
   await is("heard only once", `(${FROM})+'|'+(document.querySelector('.fam-none')?.textContent||'')+'|'+(${FORMS})`, "Alles ist blau.||★ blau 1");
   await open("warten");
   const again = async (key, first_saved) => {
@@ -235,8 +247,10 @@ export default async function wordOpens(
   await is("acordarse, saved from", FROM, "Me acuerdo de ti.");
   await is("acordarse, grammar", GRAM, "Needs: de · Reflexive: acordarse");
   await open("soñar");
+  await is("Spanish verb", "document.querySelectorAll('.bar-piece').length", 6);
   await is("soñar", FORMS, "soñó 1, sueña 1, ★ soñé 1");
   await open("mano");
+  await is("Spanish noun", summary, "2 of 2");
   await is("mano", FORMS, "manos 2, ★ mano 1");
   await is("mano, plural", GRAM, "Plural: las manos");
 
@@ -247,6 +261,8 @@ export default async function wordOpens(
   await c.send("Emulation.setDeviceMetricsOverride", { width: 375, height: 800, deviceScaleFactor: 1, mobile: true }, d.sessionId);
   await sleep(300);
   check("phone: the open word fits the screen", await d.ev("(()=>{const r=document.querySelector('.fam > td > div').getBoundingClientRect();return r.left>=0&&r.right<=376})()"));
+  await c.send("Emulation.setEmulatedMedia", { features: [{name:"prefers-color-scheme", value:"dark"}] }, d.sessionId);
+  check("dark, mobile: pieces fit the word", await d.ev("[...document.querySelectorAll('.bar-piece')].every(b=>b.getBoundingClientRect().right<=376 && getComputedStyle(b).borderTopColor==='rgb(255, 138, 61)')"));
   await d.ev("document.querySelector('tr.open').scrollIntoView()"); await shot("opened-phone");
   await pick("lang", "de");
   await open("Berufseinsteiger");

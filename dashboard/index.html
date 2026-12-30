@@ -135,6 +135,7 @@
 <script>if (!window.LombHunters) document.write('<script src="../extension/core/hunters.js"><\/script>');</script>
 <script src="levels_page.js?v=dev"></script>
 <script src="family.js?v=dev"></script>
+<script src="forms_bar.js?v=dev"></script>
 <script src="example.js?v=dev"></script>
 <script>
 (() => {
@@ -447,6 +448,7 @@
   // Saved items carry their own gender; one that has none yet is looked up here too (savedNoun). Codes: "n", "mf" (der/die See), "n+Haus" (plural), "n-Haus" (case form),
   // "m=Angestellte" (form with the article), "p" (plural-only), and "?" when it is also another kind of word.
   // Spanish (genders_es.json, made by tools/build_dict_es.js): "m", "f", "mf", "fp" (plural-only: las gafas), "f+canción", "?" the same.
+  const barData = {};
   const genders = {};                // language -> list
   const preps = {};                  // language -> { warten: [["auf", "a"]] }: the prepositions verbs need (data/preps_de.json, made by tools/build_preps.js)
   const INSIDE = LombHeard.INSIDE;   // the text before a word: not a sentence start (core/heard.js)
@@ -498,6 +500,7 @@
     asked.add(lang);
     const get = (url, done) => fetch(url).then(r => r.ok ? r.json() : null).then(j => { if (j) { done(j); if (D && V.lang === lang) { showLevels(); render(); } } else listsFailed.add(lang); })
       .catch(() => listsFailed.add(lang));              // opened as a local file: no levels, and All words without articles
+    get('data/bar_' + lang + '.json?v=dev', j => { barData[lang] = { verbs: j.verbs, same: new Set(j.same) }; });
     if (lang === 'es') {
       get('data/genders_es.json?v=dev', j => { genders.es = j.words; });
       get('data/preps_es.json?v=dev', j => { preps.es = j.words; });
@@ -890,13 +893,14 @@
   let famMemo = null;
   function family(r) {
     if (!basesReady()) { askBases(); return null; }
-    const key = [D, V.lang, rowId(r), V.open.base, baseMap.size, lineMarks.size, linePairs.size, levels];
+    const key = [D, V.lang, rowId(r), V.open.base, baseMap.size, lineMarks.size, linePairs.size, levels, barData[V.lang], genders[V.lang]];
     if (famMemo && famMemo.key.every((x, i) => x === key[i])) return famMemo.out;
     const own = rowWord(r), first = own.base || baseIn(V.lang, own.form, own.noun);
     const can = own.noun === true ? [] : verbMap.get(V.lang + '|' + own.form) || [];           // "acuerdo": also acordar
     const saved = savedOf('saved');
     // What was saved of a standard form.
     const savesOf = base => saved.filter(s => savedBase(s) === base && (own.noun === null || isNoun(savedNoun(s)) === null || isNoun(savedNoun(s)) === own.noun));
+    let bar;
     const of = base => {
       const isVerb = r.id !== 'sein#poss' && own.noun !== true && (LombFamily.isVerbName(V.lang, base) || base === first && can.length > 0), want = new Set(isVerb ? LombFamily.stems(V.lang, base) : [base]);
       const ends = V.lang === 'de' ? [null, true, false] : [null];
@@ -912,16 +916,31 @@
         if (ask.length) { asks(ask.map(l => 'v|' + lineKey(V.lang, l))); tell({ __lomb: 'marks', verbs: true, lang: V.lang, lines: ask.map(l => ({ t: l, c: goesOn(l) })) }); }
         if (need.length) return null;
       }
-      return LombFamily.collect({ lang: V.lang, base, noun: own.noun, refs, baseOf: (w, n) => kind(w) ? baseIn(V.lang, w, n) : null, marksOf: l => linePairs.get(lineKey(V.lang, l)) || (lineMarks.get(lineKey(V.lang, l)) || {}).p });
+      if (V.tab === 'saved') {
+        const gender = genders[V.lang]?.[base]?.replace?.('?', '') || (base === first && r.gender) || '';
+        const noun = own.noun === true || V.lang === 'es' && /^[mf]p?$/.test(gender);
+        const split = r.verb && V.lang === 'de' && r.words?.length > 1 && r.verb === LombFamily.plain(base) && r.verb.startsWith(r.words.at(-1)) ? ' … ' + r.words.at(-1) : '';
+        if (noun || isVerb || verb) bar = LombBar.create(V.lang, base, noun ? gender || '?' : '', noun ? pluralForms(base) : [], barData[V.lang], split);
+      }
+      return LombFamily.collect({ bar, lang: V.lang, base, noun: own.noun, refs, baseOf: (w, n) => kind(w) ? baseIn(V.lang, w, n) : null, marksOf: l => linePairs.get(lineKey(V.lang, l)) || (lineMarks.get(lineKey(V.lang, l)) || {}).p });
     };
     const base = V.open.base || first, mine = r.group && base === first ? r.group : savesOf(base), got = of(base), { save } = LombFamily.start(mine);
     if (!got) return null;
-    const isSaved = new Set(mine.map(s => LombSaved.savedForm(s.text))), forms = got.forms.map(f => Object.assign({}, f, { saved: isSaved.has(LombSaved.savedForm(f.text)) }));
+    const forms = got.forms;
     // Include saves from videos missing from the viewing history.
     const from = mine.flatMap(s => (s.occurrences?.length ? s.occurrences : [s]).map(o => ({
       text: s.text, name: formOf(withNoun(s)),
       line: o.cue_text ? { text: o.cue_text, at: o.t || s.last_saved, s: o.vt, hits: o.at || null, vid: o.vid, x: { title: o.title, content_id: o.content_id } } : null
     })));
+    if (bar?.noun) for (const s of from) {
+      const words = LombHeard.words(s.line?.text || '').map(w => w.toLowerCase());
+      const i = s.line?.hits?.[0] ?? words.indexOf(s.text.toLowerCase());
+      if (i >= 0) {
+        const offset = [...s.line.text.matchAll(LombHeard.WORD_RE)][i]?.index;
+        s.text = bar.hit(s.text, words, [i], false, s.line.text.slice(0, offset));
+        s.line.hits = [i];
+      }
+    }
     // "zieht … um" as it was saved, until it is heard again.
     const parts = save && save.verb && V.lang === 'de' ? (save.words || []).map(w => w.toLowerCase()) : [], end = parts[parts.length - 1];
     const split = got.split || (parts.length > 1 && LombFamily.plain(base).startsWith(end) ? parts.find(w => !/^(mich|mir|dich|dir|sich|uns|euch)$/.test(w)) + ' … ' + end : '');
@@ -938,7 +957,7 @@
     if (base !== first && !also.includes(first)) also.push(first);
     const compound = mine.map(LombFamily.displayParts).find(s => LombSaved.partsLine(s));
     const made = compound && (compound.parts?.length ? compound.parts.map(p => p.word + (p.gloss ? ' (' + p.gloss + ')' : '')).join(' + ') : LombSaved.partsLine(compound));
-    const out = { base, first, made, noun: own.noun, from, forms, split, meanings: meant.size > 1 ? [...meant.values()] : [], also: also.slice(0, 6) };
+    const out = { base, first, made, bar, noun: own.noun, from, forms, split, meanings: meant.size > 1 ? [...meant.values()] : [], also: also.slice(0, 6) };
     famMemo = { key, out };
     return out;
   }
@@ -976,6 +995,24 @@
     return (link ? `<a href="https://www.youtube.com/watch?v=${esc(vid)}${Number.isFinite(line.s) ? '&amp;t=' + Math.max(0, Math.floor(line.s)) + 's' : ''}" target="_blank" rel="noopener" title="${esc(t('open.video'))}">${html}</a>` : html) +
       (line.x && line.x.title ? ` <span class="${below ? 'fam-src' : 'tag'}">${esc(line.x.title)}${below && Number.isFinite(line.s) ? ' · ' + clock(line.s) : ''}</span>` : '');
   }
+  const barLabels = {
+    base: 'bar.base', present: 'bar.present', past: 'bar.past', perfect: 'bar.perfect', would: 'bar.would',
+    imperfect: 'bar.imperfect', subjunctive: 'bar.subjunctive', singular: 'bar.singular', plural: 'bar.plural',
+    nom: 'bar.nom', acc: 'bar.acc', dat: 'bar.dat', nomAcc: 'bar.nomAcc'
+  };
+  function barHtml(bar) {
+    if (!bar) return '';
+    const count = bar.pieces.filter(p => p.counts.size).length;
+    const summary = t('bar.total', { n: count, total: bar.pieces.length });
+    const buttons = bar.pieces.map(p => {
+      const label = barLabels[p.key] ? t(barLabels[p.key]) : p.key;
+      const detail = [...p.counts].map(([word, n]) => bar.noun ? word + ' ' + n : word + ': ' + tn('bar.heard', n)).join(' · ');
+      const hint = p.hint ? ' (' + t(barLabels[p.hint]) + ')' : '';
+      const tip = detail ? (bar.noun ? p.example + ': ' : '') + detail : t('bar.missing') + (p.example ? ': ' + p.example + hint : '');
+      return `<button type="button" class="bar-piece${detail ? ' filled' : ''}" aria-label="${esc(label + ', ' + tip)}" data-tip="${esc(tip)}">${esc(label)}</button>`;
+    });
+    return `<div class="forms-bar" role="group" aria-label="${esc(summary)}">${buttons.join('')}<span>${esc(summary)}</span><div class="bar-tip" aria-hidden="true"></div></div>`;
+  }
   function famHtml(r) {
     const f = family(r);
     if (!f) return open.failed ? `<p class="fam-gram" role="status">${esc(t('open.failed'))} <button class="btn" data-fam-again>${esc(t('side.tryAgain'))}</button></p>` : `<p class="fam-gram">${esc(t('open.wait'))}</p>`;
@@ -997,7 +1034,7 @@
     const entry = (no, form, more, line, text, day) => `<li><span class="fam-no">${no}</span><b>${form}</b>${more}<span class="fam-ex">${line ? famLine(line, text, true) : ''}</span><span class="fam-day">${day ? esc(showDate(day)) : ''}</span></li>`;
     const rows = LombFamily.heardRows(f.forms, f.from);
     const shown = V.open.more ? rows : rows.slice(0, FAM_LINES);
-    out += rows.length ? `<h3>${esc(t('open.seen'))}</h3><ol class="fam-list fam-heard">` + shown.map((x, i) => {
+    out += rows.length || f.bar ? `<div class="forms-title"><h3>${esc(t('open.seen'))}</h3>${barHtml(f.bar)}</div><ol class="fam-list fam-heard">` + shown.map((x, i) => {
       const about = [x.n ? tn('d.times', x.n) : '', x.name].filter(Boolean).join(' · ');
       return entry(i + 1, (x.saved ? star : '') + esc(x.text), about ? ` <span class="fam-n">${esc(about)}</span>` : '', x.line, x.text, x.line?.at);
     }).join('') + '</ol>' : `<p class="fam-none">${esc(t('open.none'))}</p>`;
@@ -1520,6 +1557,21 @@
   $('reset').onclick = () => { V.sorts[V.tab] = { k: null, dir: 0 }; V.shown = PAGE; render(); };
   // Delete a saved word / phrase (live data only): the extension removes it and sends back what it
   // removed, so Undo can put it back.
+  function showPiece(b) {
+    const bar = b.closest('.forms-bar');
+    bar.querySelector('.bar-tip').textContent = b.dataset.tip;
+  }
+  for (const event of ['pointerover', 'focusin', 'click']) $('tbl').addEventListener(event, e => {
+    const b = e.target.closest('.bar-piece');
+    if (b) showPiece(b);
+  });
+  for (const event of ['pointerleave', 'focusout']) $('tbl').addEventListener(event, e => {
+    if (e.target.matches?.('.bar-piece') && e.pointerType !== 'touch' && (event === 'focusout' || document.activeElement !== e.target))
+      e.target.closest('.forms-bar').querySelector('.bar-tip').textContent = '';
+  }, true);
+  $('tbl').addEventListener('keydown', e => {
+    if (e.key === 'Escape' && e.target.matches('.bar-piece')) e.target.closest('.forms-bar').querySelector('.bar-tip').textContent = '';
+  });
   document.querySelector('#tbl tbody').addEventListener('click', e => {
     const k = e.target.closest('[data-unknown]');
     if (k && canAnswer) { tell({ __lomb: 'unknown', lang: V.lang, word: k.dataset.unknown }); return; }

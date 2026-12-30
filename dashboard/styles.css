@@ -247,3 +247,15 @@ input.toggle:checked { background:var(--accent-text); } input.toggle:checked::af
 .mode-cards h2 { margin:0; font-size:18px; }
 .mode-cards p { margin:6px 0 0; color:var(--muted); }
 @media (max-width: 760px) { .page-head .study-langs { float:none; margin:0 52px 10px 0; } .lomb-hlevels { grid-template-columns:repeat(5,minmax(0,1fr)); } .lomb-hlevels button, .seg button { min-height:44px; } }
+
+/* The open word's forms bar. Keep its detail inside the table even at phone widths. */
+.forms-title { display: flex; align-items: baseline; gap: 6px 20px; flex-wrap: wrap; margin: 8px 0; }
+.forms-bar { position: relative; display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 3px; max-width: 100%; color: var(--muted); font-size: 12px; }
+.forms-bar > span { margin-inline-start: 6px; font-variant-numeric: tabular-nums; }
+.forms-bar .bar-piece { flex: 1 0 auto; min-width: 46px; padding: 4px 3px 6px; color: inherit; background: none; border: 0; border-top: 7px solid var(--line); font: inherit; cursor: help; }
+.forms-bar .filled { border-color: var(--accent); color: var(--ink); }
+.bar-piece:first-child { border-top-left-radius: 4px; }
+.bar-piece:last-of-type { border-top-right-radius: 4px; }
+.bar-piece:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 1px; }
+.bar-tip:not(:empty) { position: absolute; top: 100%; inset-inline: 0; z-index: 3; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); box-shadow: 0 3px 9px #0002; white-space: normal; overflow-wrap: anywhere; pointer-events: none; }
+@media (forced-colors: active) { .forms-bar .bar-piece:not(.filled) { border-top-style: dotted; } }

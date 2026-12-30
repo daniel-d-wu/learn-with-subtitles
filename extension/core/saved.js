@@ -224,6 +224,29 @@
     return !literal ? escHtml(savedMeaning(r)) : r.parts.map(p => p.gloss ? escHtml(p.gloss) : `<i>${escHtml(p.word)}</i>`).join(' + ') + literal;
   }
 
+  // The meanings one by one: r.list (core/dict.js), or in the user's language those of that dictionary. null: they stay one line (compounds).
+  // Phrases and verbs with sich (umziehen, saved as sich umziehen) stay one line too.
+  function meaningList(r) {
+    const m = localMeaning(r);
+    if (!r || isLiteral(r) || r.phrase || r.self || (r.verb && r.base && r.verb !== r.base)) return null;
+    const same = I.lang === String(r.lang || '').split('-')[0];      // definitions in the learned language are kept apart by a dot (core/meanings.js, SEP)
+    const parts = m ? (m.src === 'mt' || !m.full ? (same ? [m.short] : m.short.split(/;\s+/)) : m.full.split(same ? ' · ' : /;\s+/)) : r.list || String(r.short_gloss || '').split(/;\s+/);
+    const out = [];
+    for (const p of parts.map(x => String(x).trim()).filter(Boolean)) if (!out.some(x => x.toLowerCase() === p.toLowerCase())) out.push(p);
+    return out.length ? out.slice(0, 4) : null;
+  }
+  // The same as text: what a My Words row shows, for the CSV and a flag.
+  const meaningText = r => { const l = meaningList(r); return l ? l.join('; ') : savedMeaning(r); };
+  // What to ask the dictionary for a saved record: [its base word, the short meaning it was saved with], or null.
+  const listKey = r => r && r.short_gloss && !r.phrase && !isLiteral(r) ? [String(r.base || r.noun_base || r.entry || r.text || ''), r.short_gloss] : null;
+  // As bullet points, at most max; one meaning has no bullet.
+  function bulletsHtml(r, max = 4) {
+    const list = meaningList(r), m = localMeaning(r);
+    if (!list) return meaningHtml(r);
+    const mt = m && m.src === 'mt' ? small(t('box.machine')) : '';
+    return list.length < 2 ? escHtml(list[0]) + mt : `<ul class="lomb-means">${list.slice(0, max).map((x, i, all) => `<li>${escHtml(x)}${i === all.length - 1 ? mt : ''}</li>`).join('')}</ul>`;
+  }
+
   // The line under a word: what it is a form of, and what it is made of ("pl. of die Krämerbrücke · Krämer + Brücke").
   // mark: put around each word in it that is the base form (formNoteBold).
   const same = x => x;
@@ -451,5 +474,5 @@
       res.found && res.uses ? partFields(res.uses[0]) : {});   // compounds: parts, and the meaning made of them
   }
 
-  g.LombSaved = { occId, infoOf, rowOf, keyOf, pairName, plainVerb, piecesOf, fromOffline, fieldsOf, localMeaning, needsMeaning, withMeaning, hoverText, isLiteral, partsLine, partsFull, partFields, partsUpdate, meaningHtml, needsParts, fillParts, recheckCompounds, needsFill, nounFields, nounParts, nounHtml, articleOf, elWithF, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formTag: tag, formName, formNoteHtml, formNoteBold };
+  g.LombSaved = { occId, infoOf, rowOf, keyOf, pairName, plainVerb, piecesOf, fromOffline, fieldsOf, localMeaning, needsMeaning, withMeaning, hoverText, isLiteral, partsLine, partsFull, partFields, partsUpdate, meaningHtml, meaningList, meaningText, listKey, bulletsHtml, needsParts, fillParts, recheckCompounds, needsFill, nounFields, nounParts, nounHtml, articleOf, elWithF, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formTag: tag, formName, formNoteHtml, formNoteBold };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

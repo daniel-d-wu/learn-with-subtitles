@@ -134,6 +134,8 @@ html.lomb-hide-yt #movie_player .ytp-caption-window-container { display: none !i
 .lomb-needs { margin: 2px 0; line-height: 1.35; font-size: .92em; opacity: .85; }   /* Needs: auf + accusative */
 .lomb-here span { font-weight: 400; opacity: .75; }
 .lomb-use { margin: 3px 0 0; line-height: 1.35; }
+.lomb-means { list-style: disc; margin: 1px 0 0; padding-left: 17px; font-weight: 500; }   /* one meaning per line, most common first */
+.lomb-means li { margin: 1px 0; padding: 0; list-style: disc; overflow-wrap: anywhere; }
 .lomb-tip-word + .lomb-use, .lomb-form-note + .lomb-use { font-weight: 500; }   /* no color: blue = der (see lomb-g-m) */
 .lomb-use-pos { display: inline-block; min-width: 0; margin-right: 6px; font-size: 11px; font-style: italic; font-weight: 400; color: #606060; }
 .lomb-tip-pos { font-size: 12px; font-style: italic; color: #606060; margin-top: 6px; }

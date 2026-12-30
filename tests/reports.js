@@ -111,7 +111,7 @@ export default async function reports(
     "it keeps what the box showed: " + JSON.stringify(r0.shown),
     r0.shown && r0.shown.readings.length >= 2 &&
       r0.shown.readings[0].pos === "verb" &&
-      r0.shown.readings[0].gloss === "book" && !!r0.shown.level,
+      r0.shown.readings[0].gloss === "to book" && !!r0.shown.level,
   );
   await y.ev("document.querySelector('.lomb-ov [data-rep-why=other]').click()");
   check(

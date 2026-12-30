@@ -29,6 +29,7 @@ import flagFirstClick from "./flag-first-click.js";
 import marksMeaning from "./marks-meaning.js";
 import spokenLanguage from "./spoken-language.js";
 import pickLevels from "./pick-levels.js";
+import { german, onSettings, spanish } from "./choose-marks.js";
 import flags, { withInbox } from "./flag-inbox.js";
 const areas = { reports, modes, dashboard, languages };
 try {
@@ -66,6 +67,9 @@ areas.firstclick = flagFirstClick;
 areas.marks = marksMeaning;
 areas.spoken = spokenLanguage;
 areas.levels = pickLevels;
+areas.choosede = german;
+areas.choosees = spanish;
+areas.settings = onSettings;
 const failures = [];
 if (Deno.args.length && !Object.hasOwn(areas, Deno.args[0])) {
   throw Error("Choose " + Object.keys(areas).join(", "));

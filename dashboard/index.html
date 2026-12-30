@@ -24,6 +24,7 @@
 <button type="button" class="icon-btn" id="menuBtn" aria-expanded="false" aria-controls="side"></button>
 <div class="page-head" id="pageHead">
   <p class="your-level" id="yourLevel" hidden></p>
+  <div id="modeLangs" class="study-langs" role="group" aria-labelledby="pageTitle" hidden></div>
   <h1 id="pageTitle"></h1>
   <p id="sub"></p>
 </div>
@@ -53,20 +54,25 @@
 
   <div id="pageLevels" hidden></div>
 
+  <!-- #marks: what each hunter marks. Since v0.64.0 the levels and looks are chosen there too, see showMarks(). -->
   <div id="pageModes" hidden>
-    <div id="modeLangs" class="study-langs" role="group" aria-labelledby="pageTitle"></div>
-    <div class="mode-cards">
-      <section class="panel"><h2 data-i18n="d.modeHunt"></h2><p data-i18n="d.modeHuntLine"></p></section>
+    <div class="mode-cards" id="modeCards">
+      <section class="panel" id="huntCard"><h2 data-i18n="d.modeHunt"></h2><p data-i18n="d.modeHuntLine"></p></section>
       <section class="panel"><h2 data-i18n="d.modeChill"></h2><p data-i18n="d.modeChillLine"></p></section>
     </div>
-    <section id="marks" hidden aria-labelledby="marksTitle"><h2 id="marksTitle" tabindex="-1" data-i18n="about.title"></h2><p data-i18n="about.sub"></p><div id="marksList"></div></section>
+    <section id="marks" hidden aria-labelledby="marksTitle"><h2 id="marksTitle" tabindex="-1" data-i18n="about.title"></h2><p id="marksSub" data-i18n="about.sub"></p><div id="marksList"></div></section>
   </div>
   <div id="pageSettings" hidden>
     <section class="levels" id="levelRow" aria-labelledby="levelTitle" hidden><h2 id="levelTitle"></h2><div id="myLevel" role="radiogroup" aria-labelledby="levelTitle"></div></section>
     <div class="set"><div><label for="native" data-i18n="d.interface"></label><p data-i18n="d.setLang"></p></div><select id="native"></select></div>
+    <!-- hoverRow, flagsRow, exportRow, clearRow: shown once the extension says that it can (message "prefs"). The clicks on the two buttons are heard by dashboard_bridge.js. -->
+    <div class="set" id="hoverRow" hidden><div><label for="hover" data-i18n="d.setHover"></label></div><input type="checkbox" role="switch" class="toggle" id="hover"></div>
+    <div class="set" id="flagsRow" hidden><div><label for="sendFlags" data-i18n="pop.flags"></label><p id="flagsWhat" data-i18n="flags.what"></p></div><input type="checkbox" role="switch" class="toggle" id="sendFlags" aria-describedby="flagsWhat"></div>
     <!-- The same words on every computer. Shown once the extension says that it can (message "sync"); its clicks are heard by dashboard_bridge.js. -->
     <div class="set" id="syncRow" hidden><div><b data-i18n="sync.title"></b><p id="syncWhy"></p><p id="syncLine" role="status"></p><p id="syncCopy" hidden><span></span> <button type="button" class="linkbtn" data-sync="bringBack" data-i18n="sync.back"></button></p></div><div class="sync-btns" id="syncBtns"></div></div>
     <div class="set" id="csvRow" hidden><div><b data-i18n="d.setCsv"></b><p id="csvInfo"></p></div><button class="btn" id="csv" data-i18n="d.csv"></button></div>
+    <div class="set" id="exportRow" hidden><div><b data-i18n="d.setExport"></b><p data-i18n="d.setExportInfo"></p></div><button type="button" class="btn" id="exportData" data-i18n="pop.export"></button></div>
+    <div class="set" id="clearRow" hidden><div><b data-i18n="pop.clear"></b><p data-i18n="d.setClearInfo"></p></div><button type="button" class="btn" id="clearViews" data-i18n="pop.clear"></button></div>
     <div class="set" id="removeRow" hidden><div><b id="removeTitle"></b><p data-i18n="d.setRemove"></p></div><button type="button" class="btn" id="removeLang" hidden></button></div>
 
   </div>
@@ -197,13 +203,17 @@
     showMyLevel();
     if (V) showRow();                  // "My level" needs one
     if (V.view === 'levels') drawLevelsPage();
+    if (V.view === 'modes') showMarks();
   }
+  // The level row on Settings is about the language being learned, or the one a link asked for (#settings:es, from Modes).
+  let levelFor = null;
+  const levelLang = () => V && V.view === 'settings' && levelFor || V && V.lang;
   let subLevels = true;                // false: the extension is older than v0.59.0 and knows only whole levels
   const listed = (list) => { const names = list.map(LombMyLevel.stepName); return typeof Intl.ListFormat === 'function' ? new Intl.ListFormat(LombI18n.lang, { type: 'conjunction' }).format(names) : names.join(', '); };
   const levelDoes = step => t('d.levelDoes', { from: listed(LombSuggest.groupsFor(step)) });
   function pickLevel(level) {
-    if (hasExtension) tell({ __lomb: 'setLevel', lang: V.lang, level: subLevels || level === 'estimate' ? level : LombMyLevel.levelOf(level) });
-    setMyLevel(LombMyLevel.withChoice(myLevel, V.lang, level));
+    if (hasExtension) tell({ __lomb: 'setLevel', lang: levelLang(), level: subLevels || level === 'estimate' ? level : LombMyLevel.levelOf(level) });
+    setMyLevel(LombMyLevel.withChoice(myLevel, levelLang(), level));
   }
   $('myLevel').addEventListener('change', e => { if (e.target.name === 'myLevel') pickLevel(LombMyLevel.SUBS[e.target.value][0]); });
   $('myLevel').addEventListener('click', e => { const b = e.target.closest('[data-level]'); if (b) pickLevel(b.dataset.level); });
@@ -215,7 +225,10 @@
   // ---------- what the marks mean (since v0.60.0) ----------
   // In the looks the extension sends (settings.looks; missing: an older one, or none: the usual looks). marksLang: a link from a video asked for
   // a language that has no words here yet.
-  let looks = {}, marksLang = null, noColors = theme === 'none', toMarks = false;
+  // choosing (since v0.64.0): the levels and looks can be chosen here. true: the extension says so (settings.canChoose), or there is none and it
+  // is only to try, nothing is kept. false: an older extension, the page only explains. null: not known yet, nothing is shown for a moment.
+  let hunting = {}, choosing = EXAMPLE || null, prefs = null;      // hunting: { hunts, looks, huntLevels } · prefs: { hover, flags }
+  let marksShown = '', marksLang = null, noColors = theme === 'none', toMarks = false;
   function languageButtons(id, langs, current) {
     const box = $(id);
     const html = langs.map(l => `<button type="button" data-study="${esc(l)}" aria-pressed="${l === current}">${esc(langName(l))}</button>`).join('');
@@ -236,19 +249,41 @@
       [...box.children].find(b => b.dataset.study === l)?.focus({ preventScroll: true });
     };
   }
+  if (!EXAMPLE) setTimeout(() => { if (choosing === null && !hasExtension) { choosing = true; showView(); } }, 1000);
   function showMarks() {
     const lang = [marksLang, V.lang].find(l => l === 'de' || l === 'es') || 'de';
     if (V.view === 'modes') languageButtons('modeLangs', ['de', 'es'], lang);
     if (V.view === 'stats' && D) languageButtons('statsLangs', D.langs, V.lang);
-    $('marksList').innerHTML = LombHunters.aboutHtml({ looks }, lang, { level: LombMyLevel.myLevelFor(lang), colors: !noColors });
-    $('marks').hidden = !$('marksList').innerHTML;
-    if (toMarks && !$('pageModes').hidden && !$('marks').hidden) { $('marks').scrollIntoView(); if (document.activeElement !== $('marksTitle')) $('marksTitle').focus({ preventScroll: true }); }
+    const level = LombMyLevel.myLevelFor(lang), box = $('marksList'), more = { level, colors: !noColors };
+    const html = choosing === null ? '' : choosing ? LombHunters.chooseHtml(hunting, lang, more) : LombHunters.aboutHtml(hunting, lang, more);
+    if (html !== marksShown) {
+      const at = box.contains(document.activeElement) ? document.activeElement : null, open = !!box.querySelector('details[open]');
+      const had = at && ['look', 'pick', 'mine'].filter(x => at.dataset[x] !== undefined).map(x => `[data-${x}="${at.dataset[x]}"]`)[0];
+      box.innerHTML = marksShown = html;
+      if (open && box.querySelector('details')) box.querySelector('details').open = true;
+      const again = had && (box.querySelector(had) || box.querySelector('[data-pick].own'));       // drawn anew: keep the keyboard focus
+      if (again) again.focus({ preventScroll: true });
+    }
+    $('marks').hidden = !html; $('marks').classList.toggle('choose', !!choosing);
+    $('marksTitle').hidden = $('marksSub').hidden = $('huntCard').hidden = !!choosing;
+    if (choosing && $('marks').nextElementSibling !== $('modeCards')) $('pageModes').insertBefore($('marks'), $('modeCards'));       // Chill stays below
+    if (!choosing && toMarks && !$('pageModes').hidden && !$('marks').hidden) { $('marks').scrollIntoView(); if (document.activeElement !== $('marksTitle')) $('marksTitle').focus({ preventScroll: true }); }
   }
+  $('marksList').addEventListener('click', e => {
+    const b = e.target.closest('button'), lang = [marksLang, V.lang].find(l => l === 'de' || l === 'es') || 'de';
+    if (!b || !choosing) return;
+    const [id, look] = (b.dataset.look || '').split(':'), x = b.dataset.mine ? { mine: true } : b.dataset.pick ? { level: b.dataset.pick } : { id, look: look || null };
+    const { patch, moved } = LombHunters.choose(hunting, lang, x, LombMyLevel.myLevelFor(lang));
+    hunting = Object.assign({}, hunting, patch);
+    if (hasExtension) tell({ __lomb: 'choose', lang, x });
+    showMarks();
+    if (moved.length) toast(LombHunters.movedText(moved));
+  });
   // The rows above it come with the user's words, a moment later: it stays in view until the user does something.
   for (const what of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(what, () => { toMarks = false; }, { passive: true, capture: true });
   let levelShown = '';                 // redrawn only when something changed
   function showMyLevel() {
-    const lang = V && V.lang, ok = LombMyLevel.canLearn(lang);
+    const lang = levelLang(), ok = LombMyLevel.canLearn(lang);
     $('levelRow').hidden = !ok;
     LombMyLevel.set(myLevel);
     $('yourLevel').hidden = !ok || V.view !== 'words' || V.tab !== 'suggested';
@@ -316,7 +351,7 @@
     $('pageList').hidden = v !== 'words';
     $('pageStats').hidden = !D || v !== 'stats';
     $('pageLevels').hidden = v !== 'levels';
-    $('pageModes').hidden = v !== 'modes';
+    $('pageModes').hidden = $('modeLangs').hidden = v !== 'modes';
     $('pageSettings').hidden = v !== 'settings';
     if (v === 'levels') drawLevelsPage();
     showSettings();
@@ -355,8 +390,15 @@
     if (html !== syncDrawn) $('syncBtns').innerHTML = syncDrawn = html;                       // only when it changed: a click must find its button
   }
   setInterval(() => { if (V.view === 'settings') showSync(); }, 30e3);
+  $('hover').onchange = e => tell({ __lomb: 'setHover', on: e.target.checked });
+  $('sendFlags').onchange = e => tell({ __lomb: 'flagAnswer', on: e.target.checked });
+  function showPrefs() {
+    for (const id of ['hoverRow', 'exportRow', 'clearRow']) $(id).hidden = !prefs;
+    $('flagsRow').hidden = !prefs || prefs.flags === null;
+    if (prefs) { $('hover').checked = prefs.hover; $('sendFlags').checked = !!prefs.flags; }
+  }
   function showSettings() {
-    showSync();
+    showSync(); showPrefs();
     $('csvRow').hidden = !D;
     $('removeRow').hidden = $('removeLang').hidden;
     showMarks();
@@ -397,7 +439,7 @@
   }
   // Under the title: what this page is, and where its data comes from.
   function showSource() {
-    const line = NAV[here()][2];
+    const line = choosing && V.view === 'modes' ? 'choose.sub' : NAV[here()][2];
     $('sub').textContent = (line ? t(line) : '') + (V.view === 'words' && V.tab === 'suggested' && D && !canAnswer && !EXAMPLE ? ' ' + t('d.sugReadOnly') : '') + (source ? ' · ' + t(source.key, source.vars) : '');
   }
   const WORD = new RegExp(LombHeard.ABBR + '|' + /[\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*/.source, 'gu');   // "z.B." is one word (core/heard.js)
@@ -1435,7 +1477,7 @@
   function fromHash() {
     const [, name, lang] = location.hash.match(/^#([a-z]+)(?::([a-z]{2}))?$/) || [], marks = name === 'marks', page = marks || PAGES.includes(name), tab = TABS.includes(name) ? name : EXAMPLE ? 'saved' : 'words';
     V.view = marks ? 'modes' : page ? name : 'words';
-    toMarks = marks; marksLang = null;
+    toMarks = marks; marksLang = null; levelFor = name === 'settings' && LombMyLevel.canLearn(lang) ? lang : null;
     if (marks || name === 'modes') wantLang = marksLang = lang || null;              // "What the marks mean" on Modes, #marks:es from a Spanish video
     if (page) return;
     if (tab !== V.tab) { V.tab = tab; V.shown = PAGE; V.sugVideos = SUG_PAGE; }
@@ -1529,7 +1571,7 @@
 
   $('lang').onchange = e => { closeMenu(true);
     if (V.view === 'modes') { wantLang = null; history.replaceState(null, '', '#modes'); }
-    V.lang = e.target.value; marksLang = null; toMarks = false; langSet = true; keep('lomb-learning', V.lang); V.shown = PAGE; V.sugVideos = SUG_PAGE; showTexts(); };
+    V.lang = e.target.value; marksLang = levelFor = null; toMarks = false; langSet = true; keep('lomb-learning', V.lang); V.shown = PAGE; V.sugVideos = SUG_PAGE; showTexts(); };
   $('q').oninput = e => { V.q = e.target.value; V.shown = PAGE; render(); };
   $('filterBtn').onclick = () => {
     if (filterOpen) { closeFilter(true); return; }
@@ -1616,13 +1658,23 @@
         setShows(SHOWS.filter(isOn));
         showTexts();
       }
-      looks = e.data.settings.looks || {}; noColors = (e.data.settings.colorTheme || theme) === 'none'; showMarks();
+      const { hunts, looks = {}, huntLevels, canChoose } = e.data.settings, known = choosing;
+      hunting = { hunts, looks, huntLevels }; choosing = canChoose === true;
+      noColors = (e.data.settings.colorTheme || theme) === 'none'; showMarks();
+      if (known !== choosing) showSource();
       const level = e.data.settings.myLevel;                                                                // missing: before v0.23
       if (e.data.__lomb === 'data') subLevels = !!e.data.subLevels;
       if (level && !(sameLevels(level) || JSON.stringify(LombMyLevel.clean(level)) === JSON.stringify(myLevel))) setMyLevel(level);
       if (e.data.settings.nativeLang !== LombI18n.lang) setLang(e.data.settings.nativeLang);
     }
     if (e.data.__lomb === 'sync') { synced = e.data.sync; showSync(); return; }
+    if (e.data.__lomb === 'prefs') { prefs = e.data.prefs; showPrefs(); return; }
+    if (e.data.__lomb === 'exported') {
+      const n = e.data.counts;
+      toast(n ? t('pop.exported', Object.fromEntries(Object.entries(n).map(([k, x]) => [k, fmt(x)]))) : t('pop.nothingExport'));
+      return;
+    }
+    if (e.data.__lomb === 'viewsCleared') { toast(t(e.data.ok ? 'd.setCleared' : 'sync.failed')); return; }
     if (e.data.__lomb === 'syncDone') {
       const { op, ok, kind } = e.data, say = !ok ? (kind === 'cancelled' ? '' : { scope: 'sync.scope', offline: 'sync.offline', full: 'sync.full' }[kind] || 'sync.failed') : { signOut: 'sync.signedOut', delete: 'sync.deleted', bringBack: 'sync.backDone' }[op];
       if (say) toast(t(say));

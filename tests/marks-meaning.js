@@ -41,7 +41,7 @@ export default async function marksMeaning({ c, tab, check, until, setSettings, 
     const d = await tab(links[lang]);
     focus(d);
     const is = async (what, js, want) => check(`${lang} ${what}: ${JSON.stringify(want)}, but: ${JSON.stringify(await d.ev(js))}`, await until(d, `(${js})===${JSON.stringify(want)}`));
-    const names = "[...document.querySelectorAll('#marks li b')].filter(x=>!x.matches('.lomb-hlv')).map(x=>x.textContent).join('|')";
+    const names = "[...document.querySelectorAll('#marks h2,#marks b')].filter(x=>!x.hidden&&!x.matches('.lomb-hlv')).map(x=>x.textContent).join('|')";
     const cls = (x) => `[...document.querySelectorAll('#marks .${x}')].map(x=>x.textContent).join('|')`;
     const size = async (width, dark) => {
       await c.send("Emulation.setDeviceMetricsOverride", { width, height: 800, deviceScaleFactor: 1, mobile: false }, d.sessionId);
@@ -51,9 +51,9 @@ export default async function marksMeaning({ c, tab, check, until, setSettings, 
     await is("Modes", "[...document.querySelectorAll('#nav [aria-current=page]')].map(x=>x.dataset.view).join()", "modes");
     await is("guide outside Settings", "!!document.querySelector('#pageModes #marks') && document.getElementById('pageSettings').hidden", true);
     await is("video language", "document.querySelector('#modeLangs [aria-pressed=true]').dataset.study", lang);
-    await is("the lines", names, lang === "de" ? "Words at your levels|Separable verbs|Reflexive verbs|Verb + preposition|der, die, das|Plurals|Other forms of the article|Gray|★ Saved words"
-      : "Words at your levels|Reflexive verbs|Verb + preposition|el, la|Plurals|Feminine with el|★ Saved words");
-    await is("my level", "document.querySelector('#marks .lomb-hlv').textContent", lang === "de" ? "3" : "2");
+    await is("the lines", names, lang === "de" ? "Level Hunter|Verb Hunter|Separable verbs|Reflexive verbs|Verb + preposition|Noun Hunter|Plurals|Other forms of the article|Gray|★ Saved words"
+      : "Level Hunter|Verb Hunter|Reflexive verbs|Verb + preposition|Noun Hunter|Plurals|Feminine with el|★ Saved words");
+    await is("my level", "document.querySelector('#marks .own').dataset.pick", lang === "de" ? "3.1" : "2.1");
     check(lang + ": it is in view", await until(d, "(()=>{const r=document.getElementById('marks').getBoundingClientRect();return r.top<innerHeight*.75&&r.bottom>0})()"));
     await is("usual look of verbs", cls("lomb-hl-underline"), lang === "de" ? "ruft|an|freue mich|warten auf" : "Me levanto|Sueño con");
     await is("genders", cls("lomb-hn-f"), lang === "de" ? "die Küche|der Küche|die Küche" : "la noticia|el agua|las aguas");
@@ -66,9 +66,9 @@ export default async function marksMeaning({ c, tab, check, until, setSettings, 
     await is("No colors", "document.querySelectorAll('#marks [class^=lomb-hn-]').length", 0);
     await setSettings(pop, { ...base, colorTheme: "gender" });
     await is("colors again", "document.querySelectorAll('#marks [class^=lomb-hn-]').length>3", true);
-    for (const [native, title] of [["de", "Was die Markierungen bedeuten"], ["es", "Qué significan las marcas"], ["en", "What the marks mean"]]) {
+    for (const [native, title] of [["de", "Stufenjagd"], ["es", "Caza de nivel"], ["en", "Level Hunter"]]) {
       await setSettings(pop, { ...base, nativeLang: native });
-      await is("the title in " + native, "document.getElementById('marksTitle').textContent", title);
+      await is("the title in " + native, "document.querySelector('#marks .hunt-card h2').textContent", title);
       // A wide font, as on Linux.
       await d.ev("document.body.style.fontFamily='\"DejaVu Sans\",Verdana,sans-serif'");
       for (const [width, dark] of [[375, true], [760, false], [1100, false]]) {

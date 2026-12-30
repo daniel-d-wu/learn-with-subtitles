@@ -33,7 +33,7 @@
   const plainPast = w => { const [key] = DE[w], was = WAS[key], plain = w.replace('ä', 'a').replace('ö', 'o').replace('ü', 'u'); return /^(war|kam|ging|gab|ließ)$/.test(was) ? plain.replace(/e(st|t)?$/, '$1') : plain; };
   // Adjectives that look like a participle: "kann bekannt werden" is to become known.
   const NO_PASSIVE = set('bekannt unbekannt berühmt beliebt verrückt erwachsen betrunken verliebt vertraut bewusst erfahren verheiratet geeignet begeistert interessiert aufgeregt gestresst besorgt entspannt verwirrt frustriert genervt motiviert ' +
-    'enttäuscht überzeugt verzweifelt beschäftigt gewohnt befreundet verwandt gesund gerecht gemein gewiss genau besessen bescheiden verschieden verlegen überlegen abgelegen gelegen vollkommen konzentriert kompliziert engagiert gespannt geschickt beeindruckt');
+    'enttäuscht überzeugt verzweifelt beschäftigt gewohnt befreundet verwandt gesund gerecht gemein gewiss genau besessen bescheiden verschieden verlegen überlegen abgelegen gelegen vollkommen konzentriert kompliziert engagiert gespannt geschickt beeindruckt angespannt gereizt ausgeglichen verschlossen aufgebracht zerstritten angetan angesagt entschlossen deprimiert irritiert distanziert verkrampft verspannt routiniert unverheiratet gelassen');
   const WITH_SEIN = set('gehen kommen fahren laufen fliegen reisen bleiben sein werden passieren geschehen sterben fallen steigen springen schwimmen wachsen stehen schlafen wachen verschwinden gelingen begegnen folgen rennen ziehen entstehen platzen explodieren scheitern erscheinen landen wandern flüchten umkommen treten brechen ' +
     'ertrinken stürzen erfrieren verhungern verdursten verbluten ersticken verunglücken sinken versinken eilen klettern kriechen rutschen stolpern tauchen segeln fliehen entkommen entgehen vergehen zerfallen schmelzen genesen gelangen geraten misslingen glücken erschrecken ' +
     'joggen radeln reiten rollen gleiten schleichen flitzen rasen marschieren kippen kentern kollabieren erblinden erkranken verblühen vertrocknen verreisen verwelken einschlafen auftauchen aufwachsen auswandern abhauen ausrasten eintreffen auftreten eintreten');
@@ -50,7 +50,7 @@
     for (let from = 0; from < low.length;) {
       const { first, last } = g.LombReflexive.clauseOf(text, from), used = new Set();
       from = last + 1;
-      const neg = i => { let n = 0; for (let j = first; j <= last; j++) if (TURNS.test(low[j]) || low[j] === 'nicht' && /^(nur|mehr als)$/.test(low[j + 1] || '')) return 2; else if (low[j] === 'nicht') n = 1; return n; };
+      const neg = i => { let n = 0; for (let j = first; j <= last; j++) if (TURNS.test(low[j]) || low[j] === 'nicht' && (low[j + 1] === 'nur' || /^(mehr|weniger)$/.test(low[j + 1] || '') && low[j + 2] === 'als')) return 2; else if (low[j] === 'nicht') n = 1; return n; };
       const add = (kind, key, i, main, base, at) => { at = [...new Set(at)].sort((a, b) => a - b); if (at.some(x => used.has(x))) return; for (const x of at) used.add(x); out.push({ kind, key, i, main, base, at, pl: DE[low[i]][1], neg: neg(i) }); };
       // A form of these verbs that is small, or the first of its sentence: not "die Würde", "das Können".
       const is = i => i >= first && i <= last && low[i] in DE && (tokens[i][0] === low[i] || i === first) ? DE[low[i]][0] : null;
@@ -112,7 +112,7 @@
       for (let i = first; i <= last; i++) {
         const key = is(i);
         if (!key || !ALONE.has(key) || used.has(i)) continue;
-        const others = [...Array(last - first + 1).keys()].map(x => first + x).filter(x => x !== i && is(x) && !(x === last && LAST.has(low[x])));
+        const others = [...Array(last - first + 1).keys()].map(x => first + x).filter(x => x !== i && is(x) && !(x === last && (LAST.has(low[x]) || REAL.has(key) && /^(haben|werden)$/.test(low[x]))));
         let end = i === last ? i - 1 : last;
         while (end > i + 1 && i !== last && end > first && !(await verbal(end)) && [...low.slice(Math.max(i + 1, end - 4), end + 1)].some(w => AFTER.test(w))) end--;      // "könnte helfen bei …"
         const clear = !others.length && end >= first && Math.abs(end - i) <= FAR && end !== i && low[end - 1] !== 'zu';
@@ -155,13 +155,19 @@
     for (const [s, many] of [[sg, false], [pl, true]]) for (const w of s.split(' ')) CAN[w] = [key, many];
   // "es complicado", "fue divertido": what something is like. And with es, son, era: only participles that are hardly ever an adjective.
   const LIKE = set('complicado divertido aburrido pesado parecido cansado querido casado educado delicado sagrado atrevido debido variado avanzado elevado limitado reducido adecuado apropiado equivocado merecido animado apasionado dedicado preparado interesado preocupado ' +
-    'enamorado ocupado callado agradecido decidido demasiado pasado privado cuadrado rosado salado lado estado cuidado significado resultado sentido partido perdido adelantado obstinado desconocido desesperado afortunado desgraciado honrado confiado reservado sofisticado exagerado complejo sencillo');
+    'enamorado ocupado callado agradecido decidido demasiado pasado privado cuadrado rosado salado lado estado cuidado significado resultado sentido partido perdido adelantado obstinado desconocido desesperado afortunado desgraciado honrado confiado reservado sofisticado exagerado complejo sencillo ' +
+    'relajado entretenido arriesgado acertado agitado aislado alargado alejado alocado acalorado abnegado abultado abusado accidentado acaudalado acomodado adinerado agotado ajetreado airado amargado antepasado anticuado apurado apretado arrepentido aseado asustado atinado atrasado ' +
+    'avergonzado aventajado avispado civilizado colorado colorido comedido complacido comprometido concurrido controvertido crecido cualificado cumplido deprimido descabellado descansado descarado desconfiado desconsiderado descuidado desenfadado desenfrenado desequilibrado desinteresado desmedido desmesurado desorbitado ' +
+    'desordenado desorganizado despejado despistado despreocupado desproporcionado despiadado detallado disciplinado indisciplinado disgustado disparatado distinguido distraído divorciado dolido emocionado encantado enfadado engreído enojado enrevesado entendido entrometido equilibrado errado esforzado esmerado espabilado estirado estresado ' +
+    'exaltado experimentado fallido fingido fluido frustrado helado hinchado holgado igualado ilusionado indignado inesperado intencionado intrincado jorobado lucido malcriado malogrado mareado mimado moderado muerto nacido nutrido obsesionado osado pausado podrido ponderado porfiado pormenorizado precavido presumido prolongado pronunciado ' +
+    'razonado rebuscado refinado relacionado renombrado reñido reposado resentido retorcido retraído retrasado rizado sesgado sobrado soleado sonado sosegado suelto supuesto surtido tarado templado trillado tupido valido versado vivido');
   const STATE = set('considerado conocido llamado utilizado usado hecho vendido fabricado producido dirigido creado formado visto');
   // Nouns that look like a participle: "es abogada" is a lawyer. Also after fue, será, habría …; with "por" it is the passive all the same.
   const NOUN = set('abogado abonado afiliado agregado ahijado asilado becado candado costado criado cuñado delegado diputado doctorado egresado emigrado estado hilado legado mercado obispado pecado pescado predicado principado puñado recorrido rectorado renegado resultado sindicado soldado ' +
     'sonido tejado vallado vestido helado entredicho crujido gemido gruñido latido ladrido rugido listado malentendido notariado peinado apellido tornado visado arado alumbrado altercado cercado refrito sofrito granizado guisado cocido marido partido sentido bocado ' +
     'comida bebida entrada salida subida bajada llegada caída parada partida avenida jugada medida mirada morada portada granada empanada enchilada entrevista promesa revuelta venida vida ida recaída sacudida goleada helada nevada vuelta escalada corrida cascada cebada posada retirada armada embestida acampada crecida manada tostada ensalada temporada');
-  const ES_TURNS = /^(nunca|jamás|nadie|nada|ningún|ningun[ao]s?|tampoco|ni)$/;
+  const ES_TURNS = /^(nunca|jamás|nadie|nada|ningún|ningun[ao]s?|tampoco|ni|apenas)$/;
+  const ES_NEXT = /^(que|si|porque|pero|cuando|donde|aunque|como|mientras|y|pues|sino|quien|quienes)$/;      // the next clause
 
   async function spanish(text, continues, D) {
     const tokens = [...text.matchAll(g.LombHeard.WORD_RE)], low = tokens.map(m => lc(m[0])), out = [], used = new Set();
@@ -183,7 +189,12 @@
     };
     const plural = pl => i => /^(somos|sois|son|fuimos|fuisteis|fueron|éramos|erais|eran|seremos|seréis|serán|seríamos|seríais|serían|hemos|habéis|han|habíamos|habíais|habían|habremos|habréis|habrán|habríamos|habríais|habrían)$/.test(low[i]);
     const many = plural();
-    const neg = i => { let n = 0; for (let j = i - 1; j >= 0 && j >= i - 5; j--) { if (!near(j)) break; if (ES_TURNS.test(low[j])) return 2; if (low[j] === 'no') { n = near(j) && /^solo|sólo$/.test(low[j + 1]) ? 2 : 1; break; } if (!/^(me|te|se|lo|la|le|los|las|les|nos|os)$/.test(low[j])) break; } return n; };
+    const neg = i => { let n = 0; for (let j = i - 1; j >= 0 && j >= i - 5; j--) { if (!near(j)) break; if (ES_TURNS.test(low[j])) return 2; if (low[j] === 'no') { n = near(j) && /^solo|sólo$/.test(low[j + 1]) ? 2 : 1; break; } if (!/^(me|te|se|lo|la|le|los|las|les|nos|os)$/.test(low[j])) break; }
+      // "No todo puede …", "Ninguna puerta fue …": the no isn't right before the verb, so its meaning isn't sure.
+      if (n) return n;
+      for (let j = i - 1; j >= 0 && near(j) && !ES_NEXT.test(low[j]); j--) if (low[j] === 'no' || ES_TURNS.test(low[j])) return 2;
+      for (let j = i + 1; j < low.length && near(j - 1) && !ES_NEXT.test(low[j]); j++) if (ES_TURNS.test(low[j]) && low[j] !== 'nada') return 2;
+      return 0; };
     const add = (kind, key, i, main, base, at, pl) => { if (at.some(x => used.has(x))) return; for (const x of at) used.add(x); out.push({ kind, key, i, main, base, at, pl: !!pl, neg: neg(i) }); };
     for (let i = 0; i < low.length; i++) {
       if (used.has(i)) continue;
@@ -210,7 +221,7 @@
       const noun = low[i + 1] && (!/o$/.test(low[i + 1]) || NOUN.has(low[i + 1]) && !/^(un|una|el|la|los|las|mi|tu|su|a)$/.test(low[i + 2] || ''));
       if (ha && ha[0] === 'habría' && near(i) && !noun) { const base = await partAt(i + 1); if (base) { add('c', 'habría +', i, i + 1, base, [i, i + 1], ha[1]); continue; } }
       if (ser) { const p = await done(i, many(i), /^(es|era)$/.test(ser[0])); if (p) { add(ser[0] === 'sería' ? 'b' : 'w', ser[0], i, p.j, p.base, [i, p.j], ser[1]); continue; } }
-      if (/r[ií]a(s|n|mos|is)?$/.test(low[i])) { const u = (await probe(i)).find(x => x[1] === 'verb' && x[5] === 'conditional'); if (u) add('c', 'ía', i, i, u[4], [i], /(s|n)$/.test(low[i])); }
+      if (/r[ií]a(s|n|mos|is)?$/.test(low[i]) && !(i && /^(un|una|esta|esa|mi|tu|su|cada|otra)$/.test(low[i - 1]))) { const u = (await probe(i)).find(x => x[1] === 'verb' && x[5] === 'conditional'); if (u) add('c', 'ía', i, i, u[4], [i], /(s|n)$/.test(low[i])); }
     }
     return out;
   }
@@ -237,27 +248,27 @@
       'puede ser': ['can be …', '{kann|können} … werden', 'cannot be …'], 'podía ser': ['could be …', '{konnte|konnten} … werden', 'could not be …'], 'pudo ser': ['{was|were} able to be …', '{konnte|konnten} … werden', 'could not be …'], 'podría ser': ['could be …', '{könnte|könnten} … werden', 'could not be …'],
       'debe ser': ['must be …', '{muss|müssen} … werden', 'must not be …', '{darf|dürfen} nicht … werden'], 'debía ser': ['had to be …', '{musste|mussten} … werden', 'was not supposed to be …', '{sollte|sollten} nicht … werden'], 'debería ser': ['should be …', '{sollte|sollten} … werden', 'should not be …'],
       'tiene que ser': ['{has|have} to be …', '{muss|müssen} … werden', '{doesn’t|don’t} have to be …'], 'tenía que ser': ['had to be …', '{musste|mussten} … werden', 'didn’t have to be …'], 'tuvo que ser': ['had to be …', '{musste|mussten} … werden', 'didn’t have to be …'], 'tendría que ser': ['would have to be …', '{müsste|müssten} … werden', 'would not have to be …'], 'va a ser': ['{is|are} going to be …', '{wird|werden} … werden', '{is|are} not going to be …'],
-      'puede haber sido': ['may have been …', 'kann … worden sein', 'may not have been …'], 'podría haber sido': ['could have been …', 'hätte … werden können', 'could not have been …'], 'debe haber sido': ['must have been …', 'muss … worden sein', null, null], 'debería haber sido': ['should have been …', 'hätte … werden sollen', 'should not have been …'], 'tendría que haber sido': ['should have been …', 'hätte … werden müssen', 'should not have been …', 'hätte nicht … werden dürfen'],
-      'habría +': ['would have …', 'hätte …; wäre …', 'would not have …', 'hätte nicht …; wäre nicht …'], 'podría +': ['could …', 'könnte …', 'could not …'], 'debería +': ['should …', 'sollte …', 'should not …'], 'tendría que +': ['would have to …', 'müsste …', 'would not have to …'],
+      'puede haber sido': ['may have been …', '{kann|können} … worden sein', 'may not have been …'], 'podría haber sido': ['could have been …', '{hätte|hätten} … werden können', 'could not have been …'], 'debe haber sido': ['must have been …', '{muss|müssen} … worden sein', null, null], 'debería haber sido': ['should have been …', '{hätte|hätten} … werden sollen', 'should not have been …'], 'tendría que haber sido': ['should have been …', '{hätte|hätten} … werden müssen', 'should not have been …', '{hätte|hätten} nicht … werden dürfen'],
+      'habría +': ['would have …', '{hätte|hätten} …; {wäre|wären} …', 'would not have …', '{hätte|hätten} nicht …; {wäre|wären} nicht …'], 'podría +': ['could …', '{könnte|könnten} …', 'could not …'], 'debería +': ['should …', '{sollte|sollten} …', 'should not …'], 'tendría que +': ['would have to …', '{müsste|müssten} …', 'would not have to …'],
       'habría que +': ['one would have to …', 'man müsste …', null, null],
-      'podría haber': ['could have …', 'hätte … können', 'could not have …'], 'debería haber': ['should have …', 'hätte … sollen', 'should not have …'], 'tendría que haber': ['should have …', 'hätte … müssen', 'should not have …', 'hätte nicht … dürfen'] } };
+      'podría haber': ['could have …', '{hätte|hätten} … können', 'could not have …'], 'debería haber': ['should have …', '{hätte|hätten} … sollen', 'should not have …'], 'tendría que haber': ['should have …', '{hätte|hätten} … müssen', 'should not have …', '{hätte|hätten} nicht … dürfen'] } };
   // What looks almost the same. A line gives [the words, English, the other language]; W = the helper as written, P = the participle, V = the
   // verb, U = the helper in the plain past; {v} = the verb in the user's language.
   const NOT = {
     de: { __proto__: null,
-      'wird': ['W … V', 'will {v}', 'va a {v}'], 'wird geboren': ['W … V', 'will {v}', 'va a {v}'], 'kann werden': ['W … V', 'can {v}', '{puede|pueden} {v}'], 'muss werden': ['W … V', 'must {v}', '{tiene|tienen} que {v}'], 'soll werden': ['W … V', '{is|are} supposed to {v}', '{debe|deben} {v}'], 'darf werden': ['W … V', 'may {v}', '{puede|pueden} {v}'],
+      'wird': ['W … V', 'will {v}', '{va|van} a {v}'], 'wird geboren': ['W … V', 'will {v}', '{va|van} a {v}'], 'kann werden': ['W … V', 'can {v}', '{puede|pueden} {v}'], 'muss werden': ['W … V', 'must {v}', '{tiene|tienen} que {v}'], 'soll werden': ['W … V', '{is|are} supposed to {v}', '{debe|deben} {v}'], 'darf werden': ['W … V', 'may {v}', '{puede|pueden} {v}'],
       'konnte werden': ['W … V', 'could {v}', '{podía|podían} {v}'], 'musste werden': ['W … V', 'had to {v}', '{tuvo|tuvieron} que {v}'], 'durfte werden': ['W … V', '{was|were} allowed to {v}', '{podía|podían} {v}'], 'sollte werden': ['W … V', 'should {v}', '{debería|deberían} {v}'],
       'könnte werden': ['U … P werden', '{was|were} able to be …', '{pudo|pudieron} ser …'], 'müsste werden': ['U … P werden', 'had to be …', '{tuvo|tuvieron} que ser …'], 'dürfte werden': ['U … P werden', '{was|were} allowed to be …', '{podía|podían} ser …'],
       'wird werden': ['W … P', '{is|are} …', '{es|son} …'], 'würde werden': ['U … P', '{was|were} …', '{fue|fueron} …'], 'wäre worden': ['U … P worden', 'had been …', '{había|habían} sido …'],
-      'hätte werden können': ['könnte … P werden', 'could be …', 'podría ser …'], 'hätte werden sollen': ['sollte … P werden', 'should be …', 'debería ser …'], 'hätte werden müssen': ['müsste … P werden', 'would have to be …', 'tendría que ser …'],
+      'hätte werden können': ['könnte … P werden', 'could be …', '{podría|podrían} ser …'], 'hätte werden sollen': ['sollte … P werden', 'should be …', '{debería|deberían} ser …'], 'hätte werden müssen': ['müsste … P werden', 'would have to be …', '{tendría|tendrían} que ser …'],
       'hätte': ['U', 'had', '{tenía|tenían}'], 'hätte gern': ['U', 'had', '{tenía|tenían}'], 'wäre': ['U', '{was|were}', '{era; estaba|eran; estaban}'], 'könnte': ['U', 'was able to', '{podía|podían}'], 'müsste': ['U', 'had to', '{tenía|tenían} que'], 'dürfte': ['U', '{was|were} allowed to', '{podía|podían}'], 'bräuchte': ['U', 'needed', '{necesitaba|necesitaban}'], 'wüsste': ['U', 'knew', '{sabía|sabían}'],
       'käme': ['U', 'came', '{vino|vinieron}'], 'ginge': ['U', 'went', 'fue'], 'gäbe': ['U', 'gave', '{dio|dieron}'], 'es gäbe': ['es U', 'there was', 'había'], 'ließe': ['U', 'let', 'dejó'],
       'hätte +': ['U … P', 'had …', '{había|habían} …'], 'wäre +': ['U … P', 'had …', '{había|habían} …'], 'könnte +': ['U … V', '{was|were} able to …', '{podía|podían} …'], 'müsste +': ['U … V', 'had to …', '{tenía|tenían} que …'], 'dürfte +': ['U … V', '{was|were} allowed to …', '{podía|podían} …'] },
     es: { __proto__: null,
-      'puede ser': ['W V', 'can {v}', 'kann {v}'], 'debe ser': ['W V', 'must {v}', 'muss {v}'], 'tiene que ser': ['W que V', '{has|have} to {v}', 'muss {v}'], 'tenía que ser': ['W que V', 'had to {v}', 'musste {v}'], 'tuvo que ser': ['W que V', 'had to {v}', 'musste {v}'], 'va a ser': ['W a V', '{is|are} going to {v}', 'wird {v}'], 'podía ser': ['W V', 'could {v}', 'konnte {v}'], 'pudo ser': ['W V', '{was|were} able to {v}', 'konnte {v}'], 'debía ser': ['W V', 'had to {v}', 'musste {v}'],
-      'podría ser': ['U ser P', '{was|were} able to be …', 'konnte … werden'], 'debería ser': ['U ser P', 'had to be …', 'musste … werden'], 'tendría que ser': ['U que ser P', 'had to be …', 'musste … werden'], 'sería': ['U P', '{was|were} …', 'wurde …'], 'habría sido': ['U sido P', 'had been …', 'war … worden'], 'ha sido': ['W O', '{has|have} …', 'hat …'],
-      'podría haber sido': ['W ser P', 'could be …', 'könnte … werden'], 'debería haber sido': ['W ser P', 'should be …', 'sollte … werden'], 'tendría que haber sido': ['W que ser P', 'would have to be …', 'müsste … werden'],
-      'habría +': ['U P', 'had …', 'hatte …; war …'], 'habría que +': ['U que V', 'one had to …', 'man musste …'], 'podría +': ['U V', '{was|were} able to …', 'konnte …'], 'debería +': ['U V', 'had to …', 'musste …'], 'tendría que +': ['U que V', 'had to …', 'musste …'] } };
+      'puede ser': ['W V', 'can {v}', '{kann|können} {v}'], 'debe ser': ['W V', 'must {v}', '{muss|müssen} {v}'], 'tiene que ser': ['W que V', '{has|have} to {v}', '{muss|müssen} {v}'], 'tenía que ser': ['W que V', 'had to {v}', '{musste|mussten} {v}'], 'tuvo que ser': ['W que V', 'had to {v}', '{musste|mussten} {v}'], 'va a ser': ['W a V', '{is|are} going to {v}', '{wird|werden} {v}'], 'podía ser': ['W V', 'could {v}', '{konnte|konnten} {v}'], 'pudo ser': ['W V', '{was|were} able to {v}', '{konnte|konnten} {v}'], 'debía ser': ['W V', 'had to {v}', '{musste|mussten} {v}'],
+      'podría ser': ['U ser P', '{was|were} able to be …', '{konnte|konnten} … werden'], 'debería ser': ['U ser P', 'had to be …', '{musste|mussten} … werden'], 'tendría que ser': ['U que ser P', 'had to be …', '{musste|mussten} … werden'], 'sería': ['U P', '{was|were} …', '{wurde|wurden} …'], 'habría sido': ['U sido P', 'had been …', '{war|waren} … worden'], 'ha sido': ['W O', '{has|have} …', '{hat|haben} …'],
+      'podría haber sido': ['W ser P', 'could be …', '{könnte|könnten} … werden'], 'debería haber sido': ['W ser P', 'should be …', '{sollte|sollten} … werden'], 'tendría que haber sido': ['W que ser P', 'would have to be …', '{müsste|müssten} … werden'],
+      'habría +': ['U P', 'had …', '{hatte|hatten} …; {war|waren} …'], 'habría que +': ['U que V', 'one had to …', 'man musste …'], 'podría +': ['U V', '{was|were} able to …', '{konnte|konnten} …'], 'debería +': ['U V', 'had to …', '{musste|mussten} …'], 'tendría que +': ['U que V', 'had to …', '{musste|mussten} …'] } };
   // sería: era · haría: hacía · hablaría: hablaba. The plain past of the same person.
   const ES_PAST = { __proto__: null, ser: 'era', ver: 'veía', ir: 'iba' };
   function esPast(w, base) {
@@ -271,17 +282,53 @@
   const ES_ALONE = { __proto__: null, ser: ['would be', 'wäre', '{was|were}', 'war'], estar: ['would be', 'wäre', '{was|were}', 'war'], tener: ['would have', 'hätte', 'had', 'hatte'], haber: ['there would be', 'es gäbe', 'there was', 'es gab'], poder: ['could', 'könnte', 'was able to', 'konnte'],
     deber: ['should', 'sollte', 'had to', 'musste'], gustar: ['would like', 'würde gern', 'liked', 'mochte'], hacer: ['would do; would make', 'würde machen', 'did; used to do', 'machte'], querer: ['would like', 'würde gern', 'wanted', 'wollte'] };
 
+  // Who does it, as far as the helper and its neighbor say: ich, du, wir, ihr, or null for the rest.
+  function person(lang, w, low, c) {
+    if (lang === 'de') {
+      if (/^(bin|habe|werde)$/.test(w) || low[c.i - 1] === 'ich' || low[c.i + 1] === 'ich' || low.slice(0, c.i).includes('ich') && !c.pl && /^(kann|muss|soll|darf|will|konnte|musste|durfte|sollte|wollte|wurde|würde|hatte|hätte|war|wäre|könnte|müsste|dürfte|möchte|bräuchte|wüsste|käme|gäbe|ließe)$/.test(w) && !low.slice(0, c.i).some(x => /^(er|sie|es|man|das)$/.test(x))) return 'ich';
+      if (/st$/.test(w) && w !== 'ist' && c.pl) return 'du';
+      if (c.pl && [low[c.i - 1], low[c.i + 1]].includes('wir') || c.pl && low.slice(0, c.i).includes('wir')) return 'wir';
+      return c.pl && (/[^s]t$/.test(w) || /^(müsst|wüsstet|ließet)$/.test(w)) && w !== 'ist' || w === 'seid' ? 'ihr' : null;
+    }
+    if (/^(soy|fui|seré|he|habré|puedo|pude|debo|tengo|tuve|voy)$/.test(w) || low[c.i - 1] === 'yo') return 'ich';
+    if (/^(sois|fuisteis|erais)$|[áéíó]is$|ais$/.test(w)) return 'ihr';
+    if (/mos$/.test(w)) return 'wir';
+    return /(s|ste)$/.test(w) && w !== 'es' && c.pl ? 'du' : null;
+  }
+  // The form for er / él, turned into the one for ich / yo or du / tú. '' = not sure.
+  const TURN = {
+    de: { ich: { es: 'soy', fue: 'fui', será: 'seré', ha: 'he', puede: 'puedo', pudo: 'pude', debe: 'debo', tiene: 'tengo', tuvo: 'tuve', nace: 'nazco', nació: 'nací', va: 'voy', vino: 'vine', dio: 'di', dejó: 'dejé' },
+      du: { es: 'eres', fue: 'fuiste', será: 'serás', ha: 'has', pudo: 'pudiste', tuvo: 'tuviste', nació: 'naciste', vino: 'viniste', dio: 'diste', dejó: 'dejaste', funcionaría: 'funcionarías' } },
+    es: { ich: { wird: 'werde', ist: 'bin', hat: 'habe' }, du: { wird: 'wirst', ist: 'bist', hat: 'hast', war: 'warst', wäre: 'wärst', kann: 'kannst', muss: 'musst', darf: 'darfst' } } };
+  function turn(lang, v, who) {
+    const own = TURN[lang][who];
+    if (Object.hasOwn(own, v)) return own[v];
+    if (lang === 'de') return who === 'du' ? /[ae]$/.test(v) ? v + 's' : '' : /(ía|aba|era)$/.test(v) ? v : '';
+    return who === 'du' ? /[td]e$/.test(v) ? v + 'st' : '' : /([td]e|wäre|war|kann|muss|darf)$/.test(v) ? v : '';
+  }
+
   function tell(lang, to, c, words, v) {
     const at = c.also >= 0 ? [...c.at, c.also].sort((a, b) => a - b) : c.at, name = at.map((x, n) => (n ? at[n - 1] === x - 1 ? ' ' : ' … ' : '') + (n || x ? lc(words[x]) : words[x].toLowerCase())).join('');
     const other = to === (lang === 'de' ? 'es' : 'de'), en = to === 'en', w = lc(words[c.i]);
-    const say = s => s == null ? null : s.replace(/\{([^|{}]*)\|([^|{}]*)\}/g, (_, one, many) => c.pl ? many : one).replace(/^is /, w === 'werde' || w === 'soy' ? 'am ' : 'is ');
+    const who = person(lang, w, words.map(lc), c);
+    const say = s => {
+      if (s == null) return null;
+      if (en) return s.replace(/\{([^|{}]*)\|([^|{}]*)\}/g, (_, one, many) => c.pl || who === 'ich' && /^(has|doesn’t)$/.test(one) ? many : one).replace(/^is /, who === 'ich' ? 'am ' : 'is ');
+      if (who === 'wir' && lang === 'de' || who === 'ihr') return null;                                    // podemos, könnt: rather nothing than the wrong person
+      let sure = true;
+      const out = s.replace(/\{([^|{}]*)\|([^|{}]*)\}/g, (_, one, many) => {
+        if (who !== 'ich' && who !== 'du') return c.pl ? many : one;
+        return one.split('; ').map(x => x.split(' ').map((v, k, all) => { if (k !== (all[0] === 'no' ? 1 : 0)) return v; const y = turn(lang, v, who); if (!y) sure = false; return y; }).join(' ')).join('; ');
+      });
+      return sure ? out : null;
+    };
     let says = null, not = null;
     if (!en && !other || c.neg === 2) return { name, says, not };
     if (lang === 'es' && c.key === 'ía') {
       const own = ES_ALONE[c.base], u = esPast(w, c.base), alike = own && (en ? own[2] : own[3]) || (v && en ? 'used to ' + v : null);
       says = own ? own[en ? 0 : 1] : v ? (en ? 'would ' : 'würde ') + v : null;
       if (c.neg) says = null;
-      else if (u && alike) not = { name: u, says: say(alike) };
+      else if (u && say(alike)) not = { name: u, says: say(alike) };
       return { name, says, not };
     }
     if (lang === 'de' && c.key === 'split') return { name, says: v && en && !c.neg ? 'would ' + v : null, not: null };
@@ -290,13 +337,14 @@
     if (!row) return { name, says, not };
     if (!c.neg) says = say(row[en ? 0 : 1]);
     else if (en) says = say(row[2] || null);
-    else says = say(row.length > 3 ? row[3] : lang === 'de' ? 'no ' + row[1] : /^\S+ … /.test(row[1].replace(/\{[^}]*\}/g, 'x')) ? row[1].replace(' …', ' nicht …') : row[1].replace('…', 'nicht …'));
+    else says = say(row.length > 3 ? row[3] : lang === 'de' ? 'no ' + row[1].replace(/; /g, '; no ') : /^\S+ … /.test(row[1].replace(/\{[^}]*\}/g, 'x')) ? row[1].replace(' …', ' nicht …') : row[1].replace('…', 'nicht …'));
     const alike = c.neg ? null : NOT[lang][key];
     if (alike) {
       const text = alike[en ? 1 : 2], past = lang === 'de' ? WAS[DE[w][0]] && plainPast(w) : esPast(w, { podría: 'poder', debería: 'deber', tendría: 'tener', sería: 'ser', habría: 'haber' }[c.key.split(' ')[0]] || '');
       const p = lc(words[c.main]), o = p.replace(/(o|a)s?$/, 'o'), put = { W: w, U: past, P: p, O: o, V: c.base };
       const letters = alike[0].match(/\b[WUPOV]\b/g);
-      if (letters.every(x => put[x])) not = { name: alike[0].replace(/\b[WUPOV]\b/g, x => put[x]), says: say(text.replace('{v}', v || '…')) };
+      const same = say(text.replace('{v}', v || '…'));
+      if (same && letters.every(x => put[x])) not = { name: alike[0].replace(/\b[WUPOV]\b/g, x => put[x]), says: same };
     }
     return { name, says, not };
   }

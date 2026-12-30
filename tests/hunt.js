@@ -131,7 +131,7 @@ export default async function hunt(
     ),
     await until(
       de,
-      `(()=>{const g=(i,p)=>getComputedStyle(document.querySelector('${VIDEO}[data-wi="'+i+'"]'),p);return g(5).color==='rgb(255, 138, 128)'&&g(5).backgroundColor==='rgba(255, 204, 0, 0.32)'&&g(1).textDecorationLine==='underline'&&g(1,'::before').content.includes('★')})()`,
+      `(()=>{const g=(i,p)=>getComputedStyle(document.querySelector('${VIDEO}[data-wi="'+i+'"]'),p);return g(5).color==='rgb(255, 168, 160)'&&g(5).backgroundColor==='rgba(255, 204, 0, 0.32)'&&g(1).textDecorationLine==='underline'&&g(1,'::before').content.includes('★')})()`,
     ),
   );
   check(

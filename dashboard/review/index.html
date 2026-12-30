@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<!-- A page for somebody we ask for feedback: the example words of My Words (../?example, always the newest version) in a frame,
+     with marking and comments on top. The comments go to the flag inbox (server/flag-inbox/) as flags with ext "review".
+     Nothing in My Words changes for it. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Lomb: your comments</title>
+<style>
+:root { --bg: #f7f7f5; --card: #fff; --ink: #1d1d1b; --muted: #6b6b66; --line: #e4e4df; --accent: #b4430a; --mark: #ffe08a; }
+* { box-sizing: border-box; } [hidden] { display: none !important; }
+html, body { height: 100%; } body { margin: 0; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header { display: flex; align-items: center; gap: 16px; padding: 10px 16px; background: var(--card); border-bottom: 1px solid var(--line); }
+header b { font-size: 16px; } header p { flex: 1; margin: 0; color: var(--muted); } header mark { background: var(--mark); color: var(--ink); border-radius: 3px; padding: 0 3px; }
+button { font: inherit; color: inherit; cursor: pointer; } .btn { padding: 7px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); white-space: nowrap; } .btn:hover { background: var(--bg); }
+.main-btn { border-color: var(--accent); background: var(--accent); color: #fff; } .main-btn:hover { background: #943707; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+main { flex: 1; min-height: 0; display: flex; position: relative; } #frame { position: relative; flex: 1; min-width: 0; } iframe { display: block; width: 100%; height: 100%; border: 0; }
+aside { width: 320px; flex: none; display: flex; flex-direction: column; border-left: 1px solid var(--line); background: var(--card); }
+aside h1 { margin: 0; padding: 14px 16px 6px; font-size: 15px; } #list { flex: 1; overflow-y: auto; margin: 0; padding: 0 16px; list-style: none; } #none { margin: 0; padding: 0 16px; color: var(--muted); }
+#list li { padding: 12px 0; border-top: 1px solid var(--line); } #list li:first-child { border-top: 0; }
+.quote { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; } .quote span { background: var(--mark); color: #1d1d1b; border-radius: 3px; padding: 0 3px; overflow-wrap: anywhere; -webkit-box-decoration-break: clone; box-decoration-break: clone; } .quote small, .state { color: var(--muted); font-size: 12px; }
+#list p { margin: 4px 0; overflow-wrap: anywhere; white-space: pre-wrap; } .row { display: flex; gap: 12px; align-items: baseline; } .link { padding: 2px 0; border: 0; background: none; color: var(--muted); font-size: 12px; text-decoration: underline; } .state { margin-left: auto; } .state.wait { color: var(--accent); }
+aside footer { padding: 12px 16px; border-top: 1px solid var(--line); } aside footer .btn { width: 100%; } aside footer p { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+#ask { position: absolute; z-index: 5; box-shadow: 0 3px 12px #0003; }
+#card { position: absolute; z-index: 6; width: min(320px, calc(100% - 16px)); padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); box-shadow: 0 6px 24px #0003; }
+#card .q { margin: 0 0 8px; max-height: 66px; overflow: hidden; } #card .q span { background: var(--mark); color: #1d1d1b; border-radius: 3px; padding: 0 3px; }
+textarea { width: 100%; min-height: 84px; padding: 8px 10px; border: 1px solid #8a8a84; border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; resize: vertical; } #card .row { justify-content: flex-end; margin-top: 8px; }
+@media (max-width: 800px) { main { flex-direction: column; } aside { width: auto; max-height: 38%; border-left: 0; border-top: 1px solid var(--line); } header { flex-wrap: wrap; gap: 2px 12px; } header p { flex-basis: 100%; font-size: 13px; } }
+</style>
+</head>
+<body>
+<header><b>Lomb</b><p id="how"></p></header>
+<main>
+  <div id="frame"><iframe id="page" src="../?example"></iframe>
+    <button id="ask" class="btn main-btn" hidden></button>
+    <form id="card" hidden><p class="q"></p><textarea id="note" maxlength="1000"></textarea><div class="row"><button type="button" class="btn" id="cancel"></button><button class="btn main-btn" id="save"></button></div></form></div>
+  <aside><h1 id="title"></h1><p id="none"></p><ul id="list"></ul><footer><button class="btn" id="general"></button><p id="private"></p></footer></aside>
+</main>
+<script>
+(() => {
+  'use strict';
+  // The inbox of extension/core/flag_send.js. ?inbox=http://127.0.0.1:… only for the tests.
+  const test = new URLSearchParams(location.search).get('inbox'), INBOX = /^http:\/\/127\.0\.0\.1:\d+$/.test(test || '') ? test : 'https://lomb-flags.flag-inbox.workers.dev';
+  const KEY = 'lomb-review', TEXT = {
+    en: { how: 'Mark any text with the mouse, like with a <mark>highlighter</mark>, and write what you think. You can click through all the pages.', ask: 'Comment', title: 'Your comments', none: 'Nothing yet. Mark something on the page to start.', general: 'Comment on the whole page', note: 'What’s wrong, or what would you change? You can also leave this empty.', save: 'Save', cancel: 'Cancel', edit: 'Edit', del: 'Delete', sent: 'Sent', wait: 'Not sent yet, trying again', refused: 'Couldn’t be sent', whole: 'Whole page', private: 'Your comments go straight to the people who make Lomb. We don’t store your name or address.', frame: 'My Words with example words' },
+    de: { how: 'Markiere einen beliebigen Text mit der Maus, wie mit einem <mark>Textmarker</mark>, und schreib, was du denkst. Du kannst dich durch alle Seiten klicken.', ask: 'Kommentieren', title: 'Deine Kommentare', none: 'Noch nichts. Markiere etwas auf der Seite, um anzufangen.', general: 'Kommentar zur ganzen Seite', note: 'Was stimmt nicht, was würdest du ändern? Du kannst das Feld auch leer lassen.', save: 'Speichern', cancel: 'Abbrechen', edit: 'Ändern', del: 'Löschen', sent: 'Gesendet', wait: 'Noch nicht gesendet, wird wiederholt', refused: 'Konnte nicht gesendet werden', whole: 'Ganze Seite', private: 'Deine Kommentare gehen direkt an die Leute, die Lomb machen. Name und Adresse speichern wir nicht.', frame: 'Meine Wörter mit Beispielwörtern' },
+    es: { how: 'Marca cualquier texto con el ratón, como con un <mark>rotulador</mark>, y escribe lo que piensas. Puedes hacer clic por todas las páginas.', ask: 'Comentar', title: 'Tus comentarios', none: 'Nada todavía. Marca algo en la página para empezar.', general: 'Comentar la página entera', note: '¿Qué está mal o qué cambiarías? También puedes dejarlo vacío.', save: 'Guardar', cancel: 'Cancelar', edit: 'Editar', del: 'Borrar', sent: 'Enviado', wait: 'Aún sin enviar, se intentará de nuevo', refused: 'No se pudo enviar', whole: 'Página entera', private: 'Tus comentarios llegan directamente a quienes hacen Lomb. No guardamos tu nombre ni tu dirección.', frame: 'Mis palabras con palabras de ejemplo' } };
+  const lang = (navigator.language || '').slice(0, 2), t = TEXT[lang] || TEXT.en, $ = id => document.getElementById(id);
+  document.documentElement.lang = TEXT[lang] ? lang : 'en';
+  $('how').innerHTML = t.how; $('page').title = t.frame; $('note').placeholder = t.note; $('note').setAttribute('aria-label', t.note);
+  for (const id of ['ask', 'title', 'none', 'general', 'save', 'cancel', 'private']) $(id).textContent = t[id];
+
+  // { id, at, page, title, row, quote, nth, note, state: 'wait' | 'sent' | 'refused' | 'gone' } · gone: deleted here, the inbox doesn't know yet
+  let notes = [];
+  try { notes = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(notes)); } catch (e) {} };
+  const shownNotes = () => notes.filter(n => n.state !== 'gone');
+  const frame = $('page'), doc = () => frame.contentDocument, win = () => frame.contentWindow;
+  const clean = s => String(s).replace(/\s+/g, ' ').trim();
+
+  // ---------- sending ----------
+  // The inbox keeps only flags on single words: the word of the row, or "review".
+  const wordOf = n => (clean(n.row).split(' ').find(w => !/^(der|die|das|el|la|los|las|sich)$/i.test(w)) || 'review').slice(0, 200);
+  const flagOf = n => ({ format: 1, id: n.id, at: n.at, lang: 'de', native: TEXT[lang] ? lang : 'en', word: wordOf(n), where: 'saved',
+    shown: { readings: [{ pos: n.page.slice(0, 30), gloss: n.quote.slice(0, 300), base: null, gender: null, local: null }], meaning: n.quote.slice(0, 300), gender: null, level: null, missing: false },
+    reason: 'other', note: n.note || '(marked, no comment)', ext: 'review' });
+  let sending = false, again = false, timer = 0;
+  async function send() {
+    if (sending) { again = true; return; }
+    sending = true; again = false; clearTimeout(timer);
+    let failed = false;
+    for (const n of notes.filter(n => n.state === 'wait' || n.state === 'gone')) {
+      const gone = n.state === 'gone', body = gone ? null : JSON.stringify(flagOf(n));
+      try {
+        const r = await fetch(INBOX + '/v1/flags' + (gone ? '/' + n.id : ''), Object.assign({ method: gone ? 'DELETE' : 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(10000) }, gone ? {} : { headers: { 'content-type': 'application/json' }, body }));
+        if (r.ok && gone) notes = notes.filter(x => x !== n);
+        else if (r.ok) { if (n.state === 'wait' && JSON.stringify(flagOf(n)) === body) n.state = 'sent'; else again = true; }
+        else if (r.status === 400 && !gone) n.state = 'refused';
+        else { failed = true; break; }
+      } catch (e) { failed = true; break; }
+    }
+    sending = false; keep(); draw();
+    if (failed) timer = setTimeout(send, 30000); else if (again) send();
+  }
+  addEventListener('online', send);
+
+  // ---------- finding a marked text again ----------
+  // The page draws its tables anew, so the marks are looked up by their text: in the row they were made in, else anywhere.
+  const rowOf = node => { const el = node && (node.nodeType === 1 ? node : node.parentElement), tr = el && el.closest('tr'), own = tr && (tr.classList.contains('fam') ? tr.previousElementSibling : tr); return own && own.querySelector('td.w') || null; };
+  const rowWord = node => { const td = rowOf(node), b = td && (td.querySelector('b, .long') || td); return b ? clean(b.firstChild ? b.textContent : '').slice(0, 80) : ''; };
+  const pageOf = () => clean((doc().querySelector('#nav a[aria-current] span') || doc().querySelector('h1') || {}).textContent || '') || 'Lomb';
+  function textOf(root) {                                             // all visible text with one space between words, and where each letter is
+    const walk = doc().createTreeWalker(root, 4), at = []; let s = '';
+    for (let n; n = walk.nextNode();) {
+      if (!n.parentElement.checkVisibility() || /^(SCRIPT|STYLE)$/.test(n.parentElement.tagName)) continue;
+      if (s && !s.endsWith(' ')) { s += ' '; at.push([n, 0]); }
+      for (let i = 0; i < n.data.length; i++) { const c = /\s/.test(n.data[i]) ? ' ' : n.data[i]; if (c === ' ' && s.endsWith(' ')) continue; s += c; at.push([n, i]); }
+    }
+    return { s, at };
+  }
+  const squash = s => s.replace(/\s+/g, '');
+  function find(n) {
+    const want = squash(n.quote); if (!want) return null;
+    const rows = n.row ? [...doc().querySelectorAll('tbody tr')].filter(tr => rowWord(tr) === n.row) : [];
+    for (const root of [...rows, ...(n.row ? [] : [doc().querySelector('.shell') || doc().body])]) {
+      const { s, at } = textOf(root), slim = []; let line = '';
+      for (let i = 0; i < s.length; i++) if (s[i] !== ' ') { line += s[i]; slim.push(at[i]); }
+      let i = -1; for (let k = 0; k <= (n.row ? 0 : n.nth || 0); k++) { const next = line.indexOf(want, i + 1); if (next < 0) break; i = next; }
+      if (i < 0) continue;
+      const r = doc().createRange(), [a, b] = [slim[i], slim[i + want.length - 1]];
+      r.setStart(a[0], a[1]); r.setEnd(b[0], b[1] + 1); return r;
+    }
+    return null;
+  }
+  function paint() {
+    const w = win(); if (!w || !w.CSS || !w.CSS.highlights || !w.Highlight) return;
+    const page = pageOf(), found = shownNotes().filter(n => n.quote && n.page === page).map(find).filter(Boolean);
+    w.CSS.highlights.set('lomb-review', new w.Highlight(...found));
+  }
+  let soon = 0; const later = () => { clearTimeout(soon); soon = setTimeout(paint, 150); };
+
+  // ---------- marking ----------
+  let picked = null, editing = null;
+  function place(el, box) {
+    el.hidden = false;
+    const f = $('frame').getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
+    el.style.left = Math.max(8, Math.min(box.left, f.width - w - 8)) + 'px';
+    el.style.top = Math.max(8, box.bottom + 8 + h > f.height ? box.top - h - 8 : box.bottom + 8) + 'px';
+  }
+  function look() {
+    if (!$('card').hidden) return;
+    const sel = doc().getSelection(), quote = sel && sel.rangeCount && !sel.isCollapsed ? clean(sel.toString()) : '';
+    if (!quote) { $('ask').hidden = true; picked = null; return; }
+    const r = sel.getRangeAt(0), row = rowWord(r.startContainer), page = pageOf();
+    let nth = 0;
+    if (!row) { const before = doc().createRange(); before.setStart(doc().querySelector('.shell') || doc().body, 0); before.setEnd(r.startContainer, r.startOffset); nth = squash(before.toString()).split(squash(quote)).length - 1; }
+    picked = { page, title: page, row, quote: quote.slice(0, 300), nth, hash: win().location.hash, box: r.getBoundingClientRect() };
+    place($('ask'), picked.box);
+  }
+  function openCard(what, note, box) {
+    $('ask').hidden = true; editing = what;
+    const q = document.createElement('span'); q.textContent = what.quote || t.whole + ': ' + what.page; $('card').querySelector('.q').replaceChildren(q);
+    $('note').value = note; place($('card'), box); $('note').focus();
+  }
+  const close = () => { $('card').hidden = true; editing = picked = null; const s = doc().getSelection(); if (s) s.removeAllRanges(); };
+  const middle = () => { const f = $('frame').getBoundingClientRect(); return { left: f.width / 2 - 160, top: f.height / 3, bottom: f.height / 3 }; };
+  $('ask').onmousedown = e => e.preventDefault();
+  $('ask').onclick = () => { if (picked) openCard(picked, '', picked.box); };
+  $('general').onclick = () => openCard({ page: pageOf(), row: '', quote: '', nth: 0, hash: win().location.hash }, '', middle());
+  $('cancel').onclick = close;
+  $('card').onsubmit = e => {
+    e.preventDefault();
+    const note = $('note').value.trim();
+    if (!editing.quote && !note) { $('note').focus(); return; }
+    if (editing.id) Object.assign(editing, { note, state: 'wait' });
+    else notes.push({ id: crypto.randomUUID(), at: new Date().toISOString().slice(0, 10), page: editing.page, row: editing.row, quote: editing.quote, nth: editing.nth, hash: editing.hash, note, state: 'wait' });
+    keep(); close(); draw(); send();
+  };
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !$('card').hidden) close(); });
+
+  // ---------- the list ----------
+  function goTo(n) {
+    if (!n.quote && !n.hash) return;
+    if (win().location.hash !== n.hash) win().location.hash = n.hash || '#saved';
+    let tries = 0; const go = () => { const r = pageOf() === n.page && n.quote && find(n); if (r) { r.startContainer.parentElement.scrollIntoView({ block: 'center' }); paint(); } else if (tries++ < 10) setTimeout(go, 150); }; go();
+  }
+  function draw() {
+    const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text !== undefined) x.textContent = text; return x; };
+    $('title').textContent = t.title + (shownNotes().length ? ' (' + shownNotes().length + ')' : ''); $('none').hidden = shownNotes().length > 0;
+    $('list').replaceChildren(...shownNotes().slice().reverse().map(n => {
+      const li = el('li'), q = el('button', 'quote'), row = el('div', 'row'), edit = el('button', 'link', t.edit), del = el('button', 'link', t.del);
+      q.append(el('span', '', n.quote || t.whole), el('br'), el('small', '', n.page + (n.row && n.row !== n.quote ? ' · ' + n.row : ''))); q.onclick = () => goTo(n);
+      edit.onclick = () => openCard(n, n.note, middle());
+      del.onclick = () => { n.state = 'gone'; keep(); draw(); send(); };
+      row.append(edit, del, el('span', 'state' + (n.state === 'sent' ? '' : ' wait'), n.state === 'sent' ? t.sent : n.state === 'refused' ? t.refused : t.wait));
+      li.append(q, ...(n.note ? [el('p', '', n.note)] : []), row); return li;
+    }));
+    paint();
+  }
+
+  // ---------- the page in the frame ----------
+  function ready() {
+    const d = doc(); if (!d || !d.body || d.documentElement.dataset.review) return;
+    d.documentElement.dataset.review = '1';
+    const css = d.createElement('style'); css.textContent = '::highlight(lomb-review) { background: #ffe08a; color: #1d1d1b; } #exampleBar { display: none !important; }'; d.head.append(css);
+    d.addEventListener('selectionchange', () => { clearTimeout(look.timer); look.timer = setTimeout(look, 200); });
+    d.addEventListener('scroll', () => { $('ask').hidden = true; if (picked && $('card').hidden) look.timer = setTimeout(look, 200); }, true);
+    // Marking text is no click: the row stays as it is.
+    d.addEventListener('click', e => { const s = d.getSelection(); if (s && !s.isCollapsed && !e.target.closest('button, a, select, input')) { e.stopPropagation(); e.preventDefault(); } }, true);
+    d.addEventListener('mousedown', () => { if (!$('card').hidden && !$('note').value.trim()) close(); });
+    // Links lead out of the page: open them in a new tab, so the comments stay.
+    d.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (a && a.origin !== location.origin) a.target = '_blank'; }, true);
+    new (win().MutationObserver)(later).observe(d.body, { childList: true, subtree: true });
+    draw();
+  }
+  frame.addEventListener('load', ready); if (doc() && doc().readyState === 'complete' && doc().body.childElementCount) ready();
+  draw(); send();
+})();
+</script>
+</body>
+</html>

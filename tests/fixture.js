@@ -75,8 +75,8 @@ window.__req=[];addEventListener('message',e=>{if(e.data&&e.data.__lombReq)windo
       let body = null, type = "text/html; charset=utf-8";
       if (u.host === "www.youtube.com" && u.pathname === "/watch") body = yt;
       else if (u.host === "daniel-d-wu.github.io") {
-        const f = u.pathname.replace("/learn-with-subtitles/", "") ||
-          "index.html";
+        const f = u.pathname.replace("/learn-with-subtitles/", "")
+          .replace(/(^|\/)$/, "$1index.html");
         type = f.endsWith(".js")
           ? "text/javascript"
           : f.endsWith(".css")
@@ -148,14 +148,25 @@ window.__req=[];addEventListener('message',e=>{if(e.data&&e.data.__lombReq)windo
     await c.send("Page.bringToFront", {}, page.sessionId);
     await pop.ev("location.reload()");
     await sleep(500);
-    await until(pop, `!!document.getElementById('langName')?.textContent&&document.getElementById('hunters').hidden===${!hunters}`);
+    await until(
+      pop,
+      `!!document.getElementById('langName')?.textContent&&document.getElementById('hunters').hidden===${!hunters}`,
+    );
   };
   // Is the Lomb icon on the toolbar? In a test Chrome it is. hidden: the worker hears that it is behind the puzzle piece.
   const iconHidden = async (hidden) => {
     const { result: { targetInfos } } = await c.send("Target.getTargets", {});
-    const worker = targetInfos.find((t) => t.type === "service_worker" && t.url.includes(c.xid));
-    const { result: { sessionId } } = await c.send("Target.attachToTarget", { targetId: worker.targetId, flatten: true });
-    await c.send("Runtime.evaluate", { expression: `chrome.action.getUserSettings=async()=>({isOnToolbar:${!hidden}})` }, sessionId);
+    const worker = targetInfos.find((t) =>
+      t.type === "service_worker" && t.url.includes(c.xid)
+    );
+    const { result: { sessionId } } = await c.send("Target.attachToTarget", {
+      targetId: worker.targetId,
+      flatten: true,
+    });
+    await c.send("Runtime.evaluate", {
+      expression:
+        `chrome.action.getUserSettings=async()=>({isOnToolbar:${!hidden}})`,
+    }, sessionId);
   };
   return {
     c,

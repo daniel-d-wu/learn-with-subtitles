@@ -13,6 +13,7 @@ import sidebar from "./sidebar.js";
 import dark from "./dark.js";
 import appearance from "./appearance.js";
 import examWords from "./exam-words.js";
+import commentPage from "./comment-page.js";
 import helpers from "./helpers.js";
 import preps from "./preps.js";
 import bullets from "./bullets.js";
@@ -65,6 +66,7 @@ areas.sidebar = sidebar;
 areas.dark = dark;
 areas.appearance = appearance;
 areas.examwords = examWords;
+areas.review = commentPage;
 areas.helpers = helpers;
 areas.preps = preps;
 areas.bullets = bullets;
@@ -110,7 +112,9 @@ if (!Deno.args.length) {
     }
   };
   await Promise.all([next(), next(), next()]);
-  console.log(failed.length ? "FAILED: " + failed.join(", ") : "all areas passed");
+  console.log(
+    failed.length ? "FAILED: " + failed.join(", ") : "all areas passed",
+  );
   Deno.exit(failed.length ? 1 : 0);
 }
 for (const [name, test] of Object.entries(areas)) {
@@ -123,8 +127,8 @@ for (const [name, test] of Object.entries(areas)) {
     passed++;
   };
   try {
-    const visitor = name === "visitor";
-    if (name === "flags") inbox = await withInbox(temp);
+    const visitor = name === "visitor" || name === "review";
+    if (name === "flags" || name === "review") inbox = await withInbox(temp);
     // Named inbox for both: a stand-in for one of our servers, on this computer.
     if (name === "translate") inbox = await withTranslator(temp);
     if (name.startsWith("sync")) inbox = await withGoogle(temp);

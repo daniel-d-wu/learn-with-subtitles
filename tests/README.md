@@ -22,6 +22,7 @@ The flags area starts the flag inbox (server/flag-inbox/worker.js) on this
 computer with a database in memory, and loads a copy of the extension with that
 address. It never contacts the real inbox. In the other
 areas the user has answered no, and no test browser can resolve the real address.
+The review area (the comment page, dashboard/review/) uses the same pretend inbox.
 
 Use a trusted checkout. The command launches Chrome and runs the report reader
 with local permissions. Each area gets a new temporary profile and downloads

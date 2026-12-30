@@ -31,7 +31,7 @@ const YES = [
   // laut is hardly ever a form of lauten
   ['Wir sprechen das laut aus.', 'sprechen aus', 'aussprechen'],
   // Two clauses in one line without a comma, a verb in each (since v0.65.1): the last piece belongs to the last one.
-  ['stört es dich oder wie gehst du damit um', 'gehst um', 'umgehen'], ['ich will mich umziehen und dann geht es auch los', 'geht los', 'losgehen'], ['er lacht und sie ruft ihn an', 'ruft an', 'anrufen'],
+  ['passt es dir oder wann fängst du damit an', 'fängst an', 'anfangen'], ['wir wollen erst essen und dann fährt der bus endlich ab', 'fährt ab', 'abfahren'], ['er lacht und sie ruft ihn an', 'ruft an', 'anrufen'],
   ['ich rufe mama und hole dich ab', 'hole ab', 'abholen'], ['ich sehe das und denke nach', 'denke nach', 'nachdenken'], ['kommt ihr oder ruft ihr uns an', 'ruft an', 'anrufen'], ['es nervt mich aber ich gebe nicht auf', 'gebe auf', 'aufgeben'],
   ['ich weiß nicht wie das geht und fange von vorne an', 'fange an', 'anfangen'], ['es geht um alles und dann geht es weiter', 'geht weiter', 'weitergehen', 6], ['Ich komme und bringe Kuchen mit.', 'bringe mit', 'mitbringen'],
   // One clause with the same small words

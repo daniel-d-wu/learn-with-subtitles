@@ -268,7 +268,7 @@
       if (continues && last === words.length - 1 && AMBIGUOUS_END.has(particle)) return null;
       // Resolve both directions identically. Skip a
       // capitalized mid-clause noun. Avoid guessing when two verbs could fit.
-      // Automatic subtitles have no commas, so a line can hold two clauses: "stört es dich oder wie gehst du damit um". from: where the clause
+      // Automatic subtitles have no commas, so a line can hold two clauses: "passt es dir oder wann fängst du damit an". from: where the clause
       // of a word starts, as far as that can be told.
       const from = i => { while (i > first && !NEW_CLAUSE.has(words[i])) i--; return i; };
       const found = [];

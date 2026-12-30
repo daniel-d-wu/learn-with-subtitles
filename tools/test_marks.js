@@ -1,6 +1,6 @@
 // Hunt mode's marks (extension/core/marks.js) and its switches (core/suggest.js), with the real dictionary.
 // Run: deno run --allow-read tools/test_marks.js
-for (const f of ['i18n', 'heard', 'lemma_de', 'lemma_es', 'reflexive', 'dict', 'levels', 'reading', 'marks', 'suggest']) await import(new URL(`../extension/core/${f}.js`, import.meta.url).href);
+for (const f of ['i18n', 'heard', 'lemma_de', 'lemma_es', 'reflexive', 'dict', 'levels', 'reading', 'marks', 'saved', 'helpers', 'chains', 'suggest']) await import(new URL(`../extension/core/${f}.js`, import.meta.url).href);
 const load = async p => JSON.parse(await Deno.readTextFile(new URL('../extension/dict/' + p, import.meta.url)));
 const lists = {}, levels = async l => lists[l] ??= LombLevels.create(await load(`levels_${l}.json`), l);
 const marks = LombMarks.create(LombDict.create(load, levels), levels);
@@ -98,6 +98,9 @@ for (const [lang, line, want] of [['de', '[ruft laut an] Sie ruft ihre Mutter an
   const m = await marks.line(lang, line, false), first = want[0];
   is('label: ' + line, [m.k[lang === 'de' ? 's' : 'r'], m.g.every(x => x[0] >= first), m.p.every(p => p.at[0] >= first), (await marks.patterns(lang, line, false)).every(x => x[2][0] >= first)], [want, true, true, true]);
 }
+// Konjunktiv II and the passive (since v0.76.0, core/chains.js; every form: tools/test_chains.js): c, w, or b for both at once, also behind a sound label.
+for (const [lang, line, want] of [['de', '[klopft] Es muss heute repariert werden.', 's: | r: | p: | w:muss repariert werden'], ['de', 'Das könnte verkauft werden.', 's: | r: | p: | b:könnte verkauft werden'], ['de', 'Ich hätte dich angerufen.', 's: | r: | p: | c:hätte angerufen'],
+  ['es', 'Tiene que ser reparado.', 's: | r: | p: | w:Tiene que ser reparado'], ['es', 'Podría ser vendido.', 's: | r: | p: | b:Podría ser vendido']]) is('chain: ' + line, await kinds(lang, line), want);
 // A line that goes on in the next one, as in captions without punctuation: "schlecht" may follow after "fühlt sich wohl".
 is('wohl at the end of an open line', [(await marks.line('de', 'ich fühle mich hier wohl', true)).v, (await marks.line('de', 'er fühlt sich wohl', true)).v], [[[1, 2, 4]], []]);
 // The same for the filter Pattern on My Words.
@@ -113,7 +116,7 @@ for (const lang of ['de', 'es']) for (const { c, lines } of [...LombHunters.abou
     if (c.id === 'gender') {
       const [, g, words] = text.match(/\{(\w):(.+?)\}/);
       is('example ' + line, m.g.slice().sort((a, b) => a[0] - b[0]).map(([i, x]) => w[i] + ':' + x), words.split(' ').map(x => x + ':' + g));
-    } else is('example ' + line, [...new Set(m.k[{ sep: 's', refl: 'r', prep: 'p' }[c.id]])].sort((a, b) => a - b).map(i => w[i]), [...text.matchAll(/\[(.+?)\]/g)].flatMap(x => x[1].split(' ')));
+    } else is('example ' + line, [...new Set(m.k[{ sep: 's', refl: 'r', prep: 'p', would: 'c', passive: 'w' }[c.id]])].sort((a, b) => a - b).map(i => w[i]), [...text.matchAll(/\[(.+?)\]/g)].flatMap(x => x[1].split(' ')));
   }
 }
 // For a word that opens on My Words (since v0.57.3): only the verbs in pieces, the same ones; and base words of many words the dictionary

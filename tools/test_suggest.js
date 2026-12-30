@@ -141,6 +141,23 @@ check('counts: shown only', JSON.stringify(c.de['3.2']) === JSON.stringify({ sho
   check('clear: watched again later, it gives suggestions again', run({ de: '2026-01-04T00:00:00.000Z' }, [...vs.map(v => v.exp), { ...vs[0].exp, watched_on: '2026-01-05', t_start: '2026-01-05T10:00:00.000Z', t_end: '2026-01-05T11:00:00.000Z' }]) === 'a,c', null);
 }
 
+// "Show more": the opened words stay when the first ten are answered, and nothing moves up in their place (since v0.66.2).
+for (const lang of ['de', 'es']) {
+  const all = Array.from({ length: 25 }, (_, i) => 'wort' + String.fromCharCode(97 + i)), key = w => lang + '|' + w;
+  const line = all.join(' '), x = { exp: exp('m', '2026-12-20', [[0, 4, 1]], 'chill'), track: track('m', [[0, 2, line], [2, 4, line]]) };
+  x.exp.audio_lang = x.track.lang = x.track.audio_lang = lang;
+  const list = { find: w => all.includes(w) ? { base: w, source: 'rank', group: '3.1', sort: 1, rank: all.indexOf(w) } : null };
+  const known = ws => Object.fromEntries(ws.map(w => [key(w), { at: '2026-12-22T10:00:00.000Z' }]));
+  const see = (opened, done) => { const v = S.forVideos({ exps: [x.exp], tracks: { [x.exp.content_id]: [x.track] }, listFor: () => list, levelFor: () => '3.1', saved: [], known: known(done), later: {}, now: Date.parse('2026-12-23T12:00:00Z'), opened: opened && new Set(opened.map(key)) })[0]; return v ? v.first + '/' + v.words.length + ' ' + v.words[0].word : 'gone'; };
+  const ten = all.slice(0, 10), more = all.slice(10, 20);
+  check(lang + ' more: closed', see(null, []) === '10/25 worta', see(null, []));
+  check(lang + ' more: opened', see(more, []) === '20/25 worta', see(more, []));
+  check(lang + ' more: an opened word answered, none moves up', see(more, [more[0]]) === '19/24 worta', see(more, [more[0]]));
+  check(lang + ' more: ten answered, opened ones stay, the rest goes', see(more, ten) === '10/10 wortk', see(more, ten));
+  check(lang + ' more: ten answered, opened again', see(null, ten) === 'gone', see(null, ten));
+  check(lang + ' more: all answered', see(more, [...ten, ...more]) === 'gone', see(more, [...ten, ...more]));
+}
+
 // known words are not hunted, by base word
 L.setKnown({ 'de|brücke': k });
 check('known: not hunted', L.isKnownForHunt('Brücke', 'de') && L.isKnownForHunt('brücke', 'de'), null);

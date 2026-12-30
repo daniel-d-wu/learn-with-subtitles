@@ -228,7 +228,7 @@
   // A meaning that only says what the word is made from: "gerund of lernen", "synonym of abadía (“…”)". rest: a real meaning after it.
   const LABEL = /^(?:an? )?(gerund|agent noun|instance noun|verbal noun|nominali[sz]ation|inflection|synonym|feminine equivalent) of ([\p{L}\p{M}-]+)(?: [mfn])?(?:\s*\(.*?(?:\)|$))?(?:\s*[:;,]\s*(.*))?\.?$/u;
   const labelOf = text => { const m = LABEL.exec(String(text || '').trim()); return m ? { tag: m[1].replace('nominalisation', 'nominalization'), base: m[2], rest: (m[3] || '').trim() } : null; };
-  // One meaning, short: no explanation in brackets (three words or more; "(a fire)" stays), at most four synonyms, about 80 letters, and never
+  // One meaning, short: no explanation in brackets (three words or more; "(a ball)" stays), at most four synonyms, about 80 letters, and never
   // cut off: the last part goes instead. '' when nothing whole is left.
   const MANY = 4, WIDE = 80;
   function tidy(text) {

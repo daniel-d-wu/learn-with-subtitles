@@ -81,10 +81,14 @@ is('a gender the word does not have: the old one stays', await old('de', 'Leiter
 is('a word of the old meaning decides', await old('de', 'laut', 'according to somebody'), ['according to']);
 is('saved before we corrected its meaning: the correction', await old('de', 'Person', 'person; someone who is not proper company', 'f'), ['person']);
 is('one of today\'s meanings is not an old one: it stays', [await old('de', 'Bank', 'bench', 'f'), await old('de', 'leise', 'quiet; faint'), await old('es', 'banco', 'bench', 'm')], [null, null, null]);
+{
+  const Y = dicts({ frob: [['frob', 'pronoun', 'any', ['any, every']], ['frob', 'adjective', 'red', ['red']], ['frob', 'adverb', 'soon', ['soon']]] }, { frob: [['frob', 'adjective', '', 'red', 'red, reddish | glowing']] });
+  is('several fit: the one in our list', await Y.savedList('de', 'frob', 'any, every', { gender: '', text: 'frob', line: '' }), ['red, reddish', 'glowing']);
+}
 is('its line decides', await old('de', 'laut', 'older', '', 'Die Musik ist laut.'), ['loud, noisy']);
 is('not clear: the old one stays', await old('de', 'laut', 'older'), null);
 // No explanations, nothing cut off, at most four.
-is('an explanation goes, a word or two stay', ['answer (a reply given in writing to a question)', 'to light (a fire)', 'to put (something) (on)'].map(S.tidy), ['answer', 'to light (a fire)', 'to put (something) (on)']);
+is('an explanation goes, a word or two stay', ['answer (a reply given in writing to a question)', 'to kick (a ball)', 'to hang (clothes) (up)'].map(S.tidy), ['answer', 'to kick (a ball)', 'to hang (clothes) (up)']);
 is('cut off: the last part goes', S.tidy('to bring, to carry, to fetch from some far…'), 'to bring, to carry');
 is('cut off inside brackets', S.tidy('to win, to beat (a rival or an enemy…'), 'to win, to beat');
 is('one part only, cut off: without the broken end', S.tidyAll(['a kind of bread made of the…']), ['a kind of bread made']);

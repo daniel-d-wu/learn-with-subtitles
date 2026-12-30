@@ -123,9 +123,8 @@
       if (list) return list;
       const all = (await probe(lang, word)) || [], same = all.find(x => x[2] === gloss);
       if (same) return entryList(lang, same);
-      if (more && await stillThere(lang, word, all, gloss)) return null;
       const u = more ? await entryOf(lang, word, all, more, gloss) : null;
-      if (u) return entryList(lang, u);
+      if (u) return await stillThere(lang, u, gloss) ? null : entryList(lang, u);
       // "Wandern", saved as "gerund of wandern": no entry of its own, a form of the verb.
       if (!more || all.some(x => x[2] && (x[1] === 'noun') === !!more.gender)) return null;
       const r = await lookup(lang, more.text || word, '', false, 5), fit = r.found && r.via === 'word' ? (await withList(lang, r.uses)).filter(x => x.list && (more.gender ? x.pos === 'noun' && x.gender === more.gender : x.pos !== 'noun')) : [];
@@ -133,15 +132,13 @@
     }
     // "bench", saved for one sentence with die Bank: still one of its meanings, so not an old one. It stays, it says which one was meant.
     const pieces = x => String(x || '').toLowerCase().replace(/\s*\([^()]*\)/g, '').split(/[,;]/).map(y => y.trim().replace(/^(to|an?|the) /, '')).filter(Boolean);
-    async function stillThere(lang, word, all, gloss) {
-      const own = all.filter(u => u[2] && u[0].toLowerCase() === word.toLowerCase()), lists = await getLists(lang), fx = await getFixes(lang), fixed = Object.values(fx && fx.meanings || {});
-      const ours = (lists && lists[word.toLowerCase()] || []).filter(x => own.some(u => u[2] === x[3])).map(x => x[4].replaceAll(' | ', '; '));
-      // Where we corrected the dictionary, its other text no longer counts.
-      const have = new Set(pieces([...own.flatMap(u => fixed.includes(u[2]) ? [u[2]] : [u[2], ...(u[3] || [])]), ...ours].join('; '))), stored = pieces(gloss);
+    async function stillThere(lang, u, gloss) {
+      const fx = await getFixes(lang), own = Object.values(fx && fx.meanings || {}).includes(u[2]) ? [] : u[3] || [];         // where we corrected the dictionary, its other text no longer counts
+      const have = new Set(pieces([u[2], ...own, ...await listOf(lang, u[0], u[2], u[1]) || []].join('; '))), stored = pieces(gloss);
       return stored.length > 0 && stored.every(x => have.has(x));
     }
-    // Which entry a word saved with an older meaning is: the only one of its kind and gender; else the only one that shares a word with the old
-    // meaning; else the one its line means, if something in the line says so (core/reading.js, why). Not clear: null.
+    // Which entry a word saved with an older meaning is: the only one of its kind and gender; else the one its line means, if something in the
+    // line says so (core/reading.js, why); else the only one with a line in our list; else the only one that shares a word with the old meaning. Not clear: null.
     const wordsOf = x => new Set((String(x || '').toLowerCase().match(/\p{L}{3,}/gu) || []).filter(w => !/^(the|and|for|with|something|someone|not)$/.test(w)));
     async function entryOf(lang, word, all, { gender, text, line }, gloss) {
       const own = all.filter(u => u[2] && u[1] !== 'name' && u[0].toLowerCase() === word.toLowerCase()), adjective = own.find(u => u[1] === 'adjective');
@@ -149,12 +146,17 @@
       const fit = own.filter(u => gender ? u[1] === 'noun' && u[6] === gender : u[1] !== 'noun' && !(u[1] === 'adverb' && adjective && u[2].slice(0, 4) === adjective[2].slice(0, 4)));
       if (!gender && own.length === 1) return own[0];                                          // a noun saved before its gender was stored
       if (fit.length < 2) return fit[0] || null;
+      const said = line && g.LombReading ? await lineMeans(lang, text || word, line, fit) : null;
+      if (said) return said;
+      const lists = await getLists(lang), listed = fit.filter(u => (lists && lists[word.toLowerCase()] || []).some(x => x[0] === u[0] && x[1] === u[1] && x[2] === (typeof u[6] === 'string' ? u[6] : '')));
+      if (listed.length === 1) return listed[0];
       const old = wordsOf(gloss), alike = fit.filter(u => [...wordsOf([u[2], ...(u[3] || [])].join(' '))].some(w => old.has(w)));
-      if (alike.length === 1) return alike[0];
-      if (!line || !g.LombReading) return null;
-      const r = await lookup(lang, text || word, line, false, 5);
+      return alike.length === 1 ? alike[0] : null;
+    }
+    async function lineMeans(lang, word, line, fit) {
+      const r = await lookup(lang, word, line, false, 5);
       if (!r.found) return null;
-      const { uses, why } = g.LombReading.choose(r.uses, { lang, word: text || word, line }), hits = fit.filter(u => u[1] === uses[0].pos);
+      const { uses, why } = g.LombReading.choose(r.uses, { lang, word, line }), hits = fit.filter(u => u[1] === uses[0].pos);
       // Something speaks for the first one, or against every other one ("Die Musik ist laut.": nothing follows, so not the preposition).
       const others = uses.map((u, i) => [u, why[i]]).slice(1).filter(([u]) => fit.some(x => x[1] === u.pos));
       return hits.length === 1 && (why[0].some(x => x !== 'not alone') || others.length && others.every(([, w]) => w.length)) ? hits[0] : null;
@@ -174,7 +176,7 @@
       const from = labels.find(Boolean).base, u = ((await probe(lang, from)) || []).find(x => x[2] && x[1] !== 'name');
       return u && await entryList(lang, u, true) || list;
     }
-    // "sich vornehmen" -> vornehmen, "acordarse" -> acordarse; else null.
+    // "sich bewerben" -> bewerben, "acordarse" -> acordarse; else null.
     const selfOf = (lang, base) => lang === 'de' ? (/^sich\s+(\S+)$/i.exec(base || '') || [])[1] || null : lang === 'es' && /^\S+[aeií]rse$/.test(base || '') ? base : null;
     async function selfList(lang, base, gloss) {
       const all = await getLists(lang), key = base.toLowerCase(), own = lang === 'es';

@@ -256,7 +256,7 @@ async function chooseMarks({ c, tab, pop, check, until, store, setSettings, focu
   await is(e, "example: the usual levels", LEVELS, "2.1,2.2");
   await click(e, "#marks [data-pick='4.1']");
   await click(e, "#marks [data-look='level:underline']");
-  await is(e, "example: it can be tried", LEVELS + "+'|'+" + LOOKS, "2.1,2.2,4.1|level:underline,sep:color,refl:color,prep:color");
+  await is(e, "example: it can be tried", LEVELS + "+'|'+" + LOOKS, "2.1,2.2,4.1|level:underline,sep:color,refl:color,prep:color,would:,passive:");
   await e.ev("location.hash='settings'");
   await is(e, "example: no such settings", row, "false,false,false,false");
   await sleep(300);

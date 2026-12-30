@@ -76,7 +76,7 @@ async function chooseMarks({ c, tab, pop, check, until, store, setSettings, focu
     await has("ten levels", "document.querySelectorAll('#marks [data-pick]').length", 10);
     const verbs = (l) => (sep ? ["sep", "refl", "prep"] : ["refl", "prep"]).map((x) => x + ":" + l).join();
     await has("looks at first", LOOKS, "level:highlight," + verbs("underline"));
-    await has("nothing to choose for nouns and saved words", "document.querySelectorAll('.hunt-two button').length", 0);
+    await has("nothing to choose for saved words", "document.querySelectorAll('[data-hunter=saved] button').length", 0);
 
     await click(p, "#marks [data-pick='5.1']");
     await has("one level more", LEVELS, "3.1,3.2,5.1");

@@ -45,7 +45,7 @@ const CANDIDATES = 5;
 async function answer(lang, word, line, ctx = {}) {
   const [found, list, to, exam] = await Promise.all([dict.lookup(lang, word, line, false, CANDIDATES, ctx.at, ctx.continues), levelsFor(lang), nativeLang(), examsFor(lang)]);
   const keep = LombDict.MAX_USES, base = { lang, word, line, at: ctx.at, expr: ctx.expr, keep };
-  const res = !found.found ? found : Object.assign({}, found, { uses: LombReading.choose(found.uses, base).uses });
+  const res = !found.found ? found : Object.assign({}, found, { uses: await dict.withList(lang, LombReading.choose(found.uses, base).uses) });
   const out = await meanings.addTo(Object.assign({}, res, { level: levelOf(list, word, res), suggest: res.available && !res.found ? await dict.suggest(lang, word) : [] }), lang, to);
   if (out.found) out.level = levelOf(list, word, out);       // of the reading that is shown first
   // What wird, würde, haría … do in this line. Waits for a translation no longer than the meanings above do.
@@ -357,6 +357,17 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     answer(msg.lang, msg.word, typeof msg.line === 'string' ? msg.line.slice(0, 600) : '', ctx)
       .then(sendResponse)
       .catch(() => sendResponse({ available: false }));
+    return true;
+  }
+  // The sidebar's tab Saved and My Words: today's meanings of each saved word [word, stored short meaning], or null (then the stored one is shown).
+  // In the order of the dictionary's files, so that each file is read once.
+  if (msg && msg.type === 'meaningLines' && /^[a-z]{2}$/.test(msg.lang || '') && Array.isArray(msg.words) && msg.words.length <= 20000) {
+    const lists = msg.words.map(() => null), ok = x => Array.isArray(x) && typeof x[0] === 'string' && typeof x[1] === 'string' && x[0].length <= 80 && x[1].length <= 400;
+    const todo = msg.words.map((x, i) => [x, i]).filter(([x]) => ok(x)).sort((a, b) => a[0][0].toLowerCase() < b[0][0].toLowerCase() ? -1 : 1);
+    (async () => {
+      for (let i = 0; i < todo.length; i += 40) await Promise.all(todo.slice(i, i + 40).map(async ([x, at]) => { lists[at] = await dict.savedList(msg.lang, x[0], x[1]); }));
+      sendResponse({ lists });
+    })().catch(() => sendResponse({ lists: [] }));
     return true;
   }
   // My Words: the exam tags of the words in its list, for the Exam word column. has: the private file is there.

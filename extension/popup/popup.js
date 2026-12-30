@@ -12,6 +12,7 @@ const read = s => {
   if (settings.enabled === undefined) settings.enabled = true;
   settings.nativeLang = LombI18n.nativeOf(settings, navigator.language);
   LombMyLevel.set(settings.myLevel);
+  LombColors.paint(settings);
 };
 // One change at a time, always on top of what is stored now: the video page and My Words change settings too.
 // change: what to store, or a function that works it out from the settings.

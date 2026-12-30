@@ -103,8 +103,8 @@
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local' || !changes.settings) return;
     const wasOn = settings.enabled, wasLang = settings.nativeLang;
-    const huntNow = () => JSON.stringify([mode(), settings.myLevel || {}, settings.hunts || {}, settings.looks || {}, settings.huntLevels || {}]), wasHunt = huntNow();
-    Object.assign(settings, { looks: undefined, huntLevels: undefined }, LombHunters.upgrade(changes.settings.newValue), { autopause: settings.autopause });
+    const huntNow = () => JSON.stringify([mode(), settings.myLevel || {}, settings.hunts || {}, settings.looks || {}, settings.huntLevels || {}, settings.colors || {}]), wasHunt = huntNow();
+    Object.assign(settings, { looks: undefined, huntLevels: undefined, colors: undefined }, LombHunters.upgrade(changes.settings.newValue), { autopause: settings.autopause });
     LombMyLevel.set(settings.myLevel);
     if (huntNow() !== wasHunt) huntChanged();
     if (settings.nativeLang !== wasLang) changeLang();
@@ -710,7 +710,7 @@
     for (const row of panelRows) paint(row, Number(row.dataset.i));
   }
   // Noun Hunter also decides whether the articles in the word boxes and under Saved are colored (since v0.65.0; youtube.css reads this).
-  const colorNouns = () => { const now = hunts('gender') ? 'gender' : 'none', at = document.documentElement.dataset; if (at.lombColors !== now) at.lombColors = now; };
+  const colorNouns = () => { const now = hunts('gender') ? 'gender' : 'none', at = document.documentElement.dataset; if (at.lombColors !== now) at.lombColors = now; LombColors.paint(settings); };
   function huntChanged() { colorNouns(); askLevels(); askMarks(); paintHunt(); renderPanelHeader(); }
   // Words answered "I know it" in Suggested words are not hunted (storage key known, core/suggest.js).
   chrome.storage.local.get('known').then(r => { LombLevels.setKnown(r.known); paintHunt(); }).catch(() => {});
@@ -1242,6 +1242,10 @@
     if (!tip || !overlay || !span) return;
     const o = overlay.getBoundingClientRect(), r = span.getBoundingClientRect();
     const top = Math.min(r.top, ovMain ? ovMain.getBoundingClientRect().top : r.top);
+    // Never out of the video: in a small player a long box is lower and scrolls.
+    const v = getVideo(), room = top - Math.max(0, v ? v.getBoundingClientRect().top : 0) - 10;
+    tip.style.boxSizing = 'content-box';
+    tip.style.maxHeight = Math.min(window.innerHeight * 0.46, Math.max(54, room - 20)) + 'px';      // 20: the space around its text
     const tw = tip.offsetWidth;
     let left = r.left - o.left + r.width / 2 - tw / 2;
     left = Math.max(-o.left + 8, Math.min(left, window.innerWidth - o.left - tw - 8));
@@ -1338,7 +1342,7 @@
   }
   const localOf = x => x && x.local && x.local.lang === settings.nativeLang ? x.local : null;
   // A reading (or a live lookup) as a record core/saved.js can show: with its meaning in the user's language.
-  const shownAs = u => ({ parts: u.parts, base: u.base, short_gloss: u.gloss || u.short || '', gloss: LombSaved.isLiteral(u) ? LombSaved.partsFull(u.parts) : '', meanings: localOf(u) ? { [u.local.lang]: u.local } : null });
+  const shownAs = u => ({ parts: u.parts, base: u.base, list: u.list, self: u.self, lang: S.audio, short_gloss: u.gloss || u.short || '', gloss: LombSaved.isLiteral(u) ? LombSaved.partsFull(u.parts) : '', meanings: localOf(u) ? { [u.local.lang]: u.local } : null });
   // What the reading chooser needs from the page: which word of the line it is (as the line is split into words), and the
   // expression around it.
   // A line break can put a preposition at the end of a row, e.g. "kommt aus / Berlin".
@@ -1493,17 +1497,21 @@
   }
   // One line per way the word can be read (offline lookups): "adverb · long; in a long time",
   // "adjective · form of lang · long; tall", "noun · shopkeeper + bridge (literal)", with the parts' fuller meanings on hover.
-  const useLine = (u, note) => `<div class="lomb-use"${hoverTitle(u)}>` +
-    `<span class="lomb-use-pos">${esc(posName(u.pos))}${note ? ', ' + esc(note) : ''}</span> ${LombSaved.meaningHtml(shownAs(u))}</div>`;
+  const meansHtml = (u, max) => LombSaved.bulletsHtml(shownAs(u), max);
+  const useLine = (u, note, max) => `<div class="lomb-use"${hoverTitle(u)}>` +
+    `<span class="lomb-use-pos">${esc(posName(u.pos))}${note ? ', ' + esc(note) : ''}</span> ${meansHtml(u, max)}</div>`;
   const hoverTitle = u => { const text = LombSaved.hoverText(shownAs(u)); return text ? ` title="${esc(text)}"` : ''; };
   // Nouns spelled the same with different genders: each line says which one it is
   // ("der See: lake", "die See: sea").
-  const genderLine = u => `<div class="lomb-use"${hoverTitle(u)}><span class="lomb-use-pos">${esc(posName(u.pos))}</span> ` +
-    `${LombSaved.nounHtml(u.nounBase || u.word, { gender: u.gender, lang: S.audio })}${u.tag === 'plural' ? ` (${esc(tr('tag.plural'))})` : ''}: ${LombSaved.meaningHtml(shownAs(u))}</div>`;
-  const usesHtml = res => {
+  const genderLine = (u, max) => `<div class="lomb-use"${hoverTitle(u)}><span class="lomb-use-pos">${esc(posName(u.pos))}</span> ` +
+    `${LombSaved.nounHtml(u.nounBase || u.word, { gender: u.gender, lang: S.audio })}${u.tag === 'plural' ? ` (${esc(tr('tag.plural'))})` : ''}: ${meansHtml(u, max)}</div>`;
+  // small: the box next to the pointer. With two or more readings it has two meanings of each, so that it stays small.
+  const usesMax = (res, small) => small && res.uses && res.uses.length > 1 ? 2 : 4;
+  const usesHtml = (res, small) => {
+    const max = usesMax(res, small);
     const byGender = new Set(res.uses.filter(u => u.gender).map(u => u.gender)).size > 1, shared = sharedNote(res);
     const which = u => shared && res.uses[0].orBase ? u.base : '';                     // the two verbs: each line says which one it is
-    return res.uses.map(u => byGender && u.gender ? genderLine(u) : useLine(u, u.pair ? pairNote(u) : shared ? which(u) : useNote(u))).join('');
+    return res.uses.map(u => byGender && u.gender ? genderLine(u, max) : useLine(u, u.pair ? pairNote(u) : shared ? which(u) : useNote(u), max)).join('');
   };
   // The verb on top of a box with several pieces lit up: "umziehen", "sich umziehen", "acordarse". Its line below names only the form.
   const { pairName } = LombSaved;
@@ -1527,13 +1535,13 @@
     const saveBtn = withSave && !res.stale ? `<button class="lomb-save" data-save>${esc(tr('box.saveWord'))}</button>` + flagBtn('data-flag') : '';
     if (!res.found) return headWord(word, res) + missHtml(res) + (saveBtn ? `<div class="lomb-tip-foot">${saveBtn}</div>` : '');
     if (res.uses) {
-      return headWord(res.term, res) + usesHtml(res) + sourceNote(res) +
+      return headWord(res.term, res) + usesHtml(res, true) + sourceNote(res) +
         `<div class="lomb-tip-foot">${saveBtn}${wiktLink(pageOf(res))}</div>`;
     }
     // Live Wiktionary: the short standard meaning ("go; leave"), then the full definitions.
     const short = meaningOf(res);
     return headWord(res.term, res) +
-      (short ? `<div class="lomb-tip-short"${hoverTitle(res)}>${LombSaved.meaningHtml(shownAs(res))}</div>` : '') + sourceNote(res) + definitionDetails(res, saveBtn);
+      (short ? `<div class="lomb-tip-short"${hoverTitle(res)}>${meansHtml(res)}</div>` : '') + sourceNote(res) + definitionDetails(res, saveBtn);
   }
 
   // Everything under the meaning line: the form ("dative singular of Haus"), the base word's numbered
@@ -1575,7 +1583,7 @@
     const senses = (res.useLemma ? res.lemmaGroups : res.groups).flatMap(g => g.defs);
     const meaning = meaningOf(res) || (senses[0] && senses[0].text) || '';
     return `<div class="lomb-tip-word">${esc(word)}</div>` + LombSaved.formNoteHtml(sharedNote(res)) +
-      (meaning ? `<div class="lomb-tip-short"${hoverTitle(res)}>${localOf(res) ? LombSaved.meaningHtml(shownAs(res)) : esc(meaning)}</div>` : '') + sourceNote(res) + more;
+      (meaning ? `<div class="lomb-tip-short"${hoverTitle(res)}>${localOf(res) || res.short ? meansHtml(res) : esc(meaning)}</div>` : '') + sourceNote(res) + more;
   }
   // The "More" button for a box made by renderCompact (always: at least the Wiktionary link is behind it).
   const moreToggle = res => res && res.found ? `<button class="lomb-icon lomb-more-btn" data-more-def>${esc(tr('box.more'))}</button>` : '';
@@ -2067,7 +2075,7 @@
     if (old) { await unflag(btn, old); btn.disabled = false; return; }
     const sg = sighting(o), v = getVideo(), line = sg.cue_text || '';
     const at = Number.isInteger(wi) && wi >= 0 ? wi : LombHeard.words(line).findIndex(x => LombHeard.wordKey(x) === LombHeard.wordKey(o.word || o.text));
-    const report = { lang: S.audio, word: o.word || o.text, where: 'box', line, at_word: at >= 0 ? at : null, shown: LombReports.shownOf(o.res),
+    const report = { lang: S.audio, word: o.word || o.text, where: 'box', line, at_word: at >= 0 ? at : null, shown: LombReports.shownOf(o.res, usesMax(o.res, !!btn.closest('.lomb-tip'))),
       vid: S.vid, title: sg.title, t: v ? r3(v.currentTime) : sg.vt };
     const r = await sendReport({ op: 'add', report });
     btn.disabled = false;
@@ -2686,10 +2694,27 @@
   const occLine = (o, i) =>
     (o.cue_text ? `<div class="lomb-saved-cue">“${esc(o.cue_text)}”</div>` : '') +
     `<div class="lomb-saved-src" data-jump="${i}" title="${esc(tr('side.play'))}">▶ ${esc(o.title || o.vid)}${o.vt != null ? ' · ' + fmtTime(o.vt) : ''}</div>`;
+  // The first two meanings of a saved word, from today's lists: the background page has them. Asked once per word; the stored meaning until then.
+  const savedLines = new Map(), lineKeyOf = it => (LombSaved.listKey(it) || []).join('\n');
+  function askSavedLines(items) {
+    const lang = String(S.audio || '').split('-')[0], todo = new Map();
+    for (const { rec: it } of items) if (LombSaved.listKey(it) && !savedLines.has(lang + lineKeyOf(it))) todo.set(lang + lineKeyOf(it), LombSaved.listKey(it));
+    if (!todo.size) return;
+    for (const k of todo.keys()) savedLines.set(k, null);
+    try {
+      chrome.runtime.sendMessage({ type: 'meaningLines', lang, words: [...todo.values()] }, r => {
+        if (chrome.runtime.lastError || !r || !r.lists) return;
+        [...todo.keys()].forEach((k, i) => savedLines.set(k, r.lists[i] ? r.lists[i].slice(0, 2).join('; ') : null));
+        if (r.lists.some(Boolean)) renderSaved();
+      });
+    } catch (e) { /* stale page */ }
+  }
+  const savedLine = it => (!LombSaved.localMeaning(it) && savedLines.get(String(S.audio || '').split('-')[0] + lineKeyOf(it))) || '';
   function renderSaved() {
     if (!panelSaved) return;
     savedLang = S.audio;
     const items = savedHere();
+    askSavedLines(items);
     if (!items.length) {
       panelSaved.innerHTML = undoBar() + `<div class="lomb-saved-empty">${esc(savedItems.length ? tr('side.emptyIn', { lang: langName(S.audio) }) : tr('side.empty'))}</div>`;
       return;
@@ -2704,7 +2729,7 @@
           (n > 1 ? `<span class="lomb-saved-count" title="${esc(tr('side.savedFrom', { n: num(n) }))}">${n}×</span>` : '') +
           `<span class="lomb-saved-lang">${esc(langName(it.lang))}</span>` +
           `<button class="lomb-icon lomb-saved-del" data-del title="${esc(tr('deleteTip', { text: it.text }))}">✕</button></div>` + LombSaved.formNoteHtml(note) +
-        (LombSaved.savedMeaning(it) ? `<div class="lomb-saved-gloss" title="${esc(LombSaved.hoverText(it))}">${LombSaved.meaningHtml(it)}</div>` : '') +
+        (LombSaved.savedMeaning(it) ? `<div class="lomb-saved-gloss" title="${esc(LombSaved.hoverText(it))}">${savedLine(it) ? esc(savedLine(it)) : LombSaved.meaningHtml(it)}</div>` : '') +
         (open
           ? `<div class="lomb-saved-occs">${occs.map((o, i) => ({ o, i })).reverse().map(({ o, i }) => `<div class="lomb-saved-occ">${occLine(o, i)}</div>`).join('')}</div>`
           : occLine(latest, n - 1)) +

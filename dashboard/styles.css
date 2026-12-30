@@ -1,15 +1,15 @@
 /* My Words: the look of the page (index.html). Loaded before the shared levels.css (the card on a level badge), so that one wins where both
-   set the same thing. The colors of nouns follow data-lomb-colors on <html>, see extension/core/colors.js. */
+   set the same thing. The colors of nouns follow data-lomb-colors on <html>, and the picked ones --lomb-m …, see extension/core/colors.js. */
 :root {
   --bg: #f7f7f5; --card: #fff; --ink: #1d1d1b; --muted: #6b6b66; --line: #e4e4df;
   --accent: #e8590c; --accent-text: #b4430a; --accent-soft: #fff1e6; --star: #f59f00;
-  --g-m: #2563eb; --g-f: #dc2626; --g-n: #15803d; --g-x: #6b7280; --hc-word: #a34700; --hc-verb: #7c3aed;   /* der, die, das, plural-only (two genders: the first one's color) */
+  --g-m: var(--lomb-m, #2563eb); --g-f: var(--lomb-f, #dc2626); --g-n: var(--lomb-n, #15803d); --g-x: #6b7280; --hc-word: var(--lomb-word, #a34700); --hc-verb: var(--lomb-verb, #7c3aed);   /* der, die, das, plural-only (two genders: the first one's color) */
 }
 /* data-dark: set by the script at the top of index.html, from the computer or from Settings */
 :root[data-dark] {
   --bg: #161615; --card: #1f1f1d; --ink: #ecece8; --muted: #9a9a93; --line: #33332f;
   --accent: #ff8a3d; --accent-text: #ff8a3d; --accent-soft: #3a2616; --star: #ffc94d;
-  --g-m: #7ab0ff; --g-f: #ff8a80; --g-n: #5fd38a; --g-x: #a8adb5; --hc-word: #ffb74d; --hc-verb: #c9adff;
+  --g-m: var(--lomb-m-d, #7ab0ff); --g-f: var(--lomb-f-d, #ff8a80); --g-n: var(--lomb-n-d, #5fd38a); --g-x: #a8adb5; --hc-word: var(--lomb-word-d, #ffb74d); --hc-verb: var(--lomb-verb-d, #c9adff);
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -48,8 +48,8 @@ body { margin: 0; background: var(--bg); color: var(--ink);
 /* What the marks mean: the same looks as on YouTube (core/hunters.js) */
 #marks { padding: 24px 0; border-top: 1px solid var(--line); scroll-margin-top: 16px; } #marks h2 { margin: 0; font-size: 18px; outline: none; } #marks > p { margin: 2px 0 0; color: var(--muted); }
 #marks h3 { margin: 20px 0 4px; font-size: 13px; color: var(--muted); } #marks ul { list-style: none; margin: 0; padding: 0; } #marks li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; padding: 10px 0; border-top: 1px solid var(--line); } #marks li > div { flex: 1 1 300px; } #marks li p { margin: 2px 0 0; } #marks li div p { color: var(--muted); }
-#marks .about-ex { flex: 0 1 280px; font-size: 16px; } #marks i { font-style: normal; } .lomb-hlv { display: inline-block; min-width: 16px; margin-left: 6px; padding: 0 4px; border-radius: 3px; background: var(--line); font-size: 11px; font-weight: 500; text-align: center; }
-.lomb-hl-highlight { background: rgba(255, 204, 0, .38); border-radius: 3px; padding: 0 3px; } .lomb-hl-underline { text-decoration: underline 2px; text-underline-offset: 3px; } .lomb-hstar { color: #f5b301; }
+#marks .about-ex { flex: 0 1 280px; font-size: 16px; } #marks i { font-style: normal; }
+.lomb-hl-highlight { background: rgba(var(--lomb-hl, 255, 204, 0), .38); border-radius: 3px; padding: 0 3px; } .lomb-hl-underline { text-decoration: underline 2px; text-underline-offset: 3px; } .lomb-hstar { color: #f5b301; }
 .lomb-hc-word { color: var(--hc-word); } .lomb-hc-verb { color: var(--hc-verb); } .lomb-hn-m { color: var(--g-m); } .lomb-hn-f { color: var(--g-f); } .lomb-hn-n { color: var(--g-n); } .lomb-hn-x { color: var(--g-x); }
 .lomb-c-m { color: var(--g-m); } .lomb-c-f { color: var(--g-f); } .lomb-c-n { color: var(--g-n); }
 h1 { margin: 0; font-size: 26px; line-height: 1.25; letter-spacing: -0.01em; }
@@ -91,6 +91,7 @@ th.sorted i { opacity: 1; } th.newest i { opacity: .45; } th button:hover i { op
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 td.w { font-weight: 600; white-space: nowrap; }
 td.ex { color: var(--muted); max-width: 420px; }
+.lomb-means, .fam .lomb-means { margin: 0; padding-left: 16px; list-style: disc; text-align: left; } .lomb-means li, .fam .lomb-means li { display: list-item; margin: 0; padding: 0; border: 0; overflow-wrap: break-word; }      /* one meaning per line, most common first */
 /* a word opens (since v0.47.0) */
 tr.part th { background: none; color: var(--muted); font-size: 12px; padding-top: 14px; text-align: left; position: static; }
 td.ex > a { color: inherit; text-decoration: none; } td.ex > a:hover, td.ex > a:focus-visible { text-decoration: underline; }
@@ -241,6 +242,14 @@ th.act, td.act { width: 1%; padding-left: 4px; padding-right: 8px; text-align: c
 .lomb-hlevels { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); gap:8px; margin-top:14px; } .lomb-hlevels button { min-height:40px; padding:0; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); font:inherit; font-weight:600; cursor:pointer; }
 .lomb-hlevels button[aria-pressed=true] { background:var(--accent-text); border-color:var(--accent-text); color:var(--card); } .lomb-hlevels .own { box-shadow:0 0 0 2px var(--card), 0 0 0 4px var(--ink); }
 .panel .lomb-hmany { margin-top:12px; } .lomb-hmany button { font:inherit; padding:0; border:0; background:none; color:var(--accent-text); text-decoration:underline; cursor:pointer; }
+.hunt-card h3 { margin:16px 0 0; font-size:13px; color:var(--muted); font-weight:600; } .hunt-hard { margin:2px 0 0; font-size:13px; color:var(--muted); }
+.dots { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin-top:12px; } .dots > span { min-width:72px; margin-right:6px; font-size:13px; color:var(--muted); }
+.dots button { width:36px; height:36px; padding:5px; border:2px solid transparent; border-radius:50%; background:var(--dot) content-box; cursor:pointer; } .dots button[aria-pressed=true] { border-color:var(--ink); }
+:root[data-dark] .dots button { background-color:var(--dot-d); } .dots button:focus-visible, .tints button:focus-visible { outline:2px solid var(--accent-text); outline-offset:2px; }
+.tints { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; } .tints button { min-height:40px; padding:4px 14px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); font:inherit; font-size:15px; font-weight:600; cursor:pointer; } .tints button[aria-pressed=true] { background:var(--bg); border-color:var(--ink); }
+.own-colors { margin:0; } .own-colors button { font:inherit; padding:0; border:0; background:none; color:var(--accent-text); text-decoration:underline; cursor:pointer; min-height:36px; }
+@media (forced-colors: active) { .dots button { forced-color-adjust:none; } }
+@media (max-width: 760px) { .dots > span { flex-basis:100%; } .dots { gap:4px; } }
 .hunt-need a { color:var(--accent-text); font-weight:600; } .panel .hunt-off { margin-top:8px; color:var(--ink); }
 .hunt-card details { margin-top:12px; } .hunt-card summary { cursor:pointer; color:var(--muted); } .hunt-card details > div { margin-top:12px; }
 input.toggle { appearance:none; flex:none; width:44px; height:26px; margin:0; border-radius:13px; background:var(--muted); position:relative; cursor:pointer; } input.toggle::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:left .15s; }

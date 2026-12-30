@@ -41,7 +41,7 @@ export default async function marksMeaning({ c, tab, check, until, setSettings, 
     const d = await tab(links[lang]);
     focus(d);
     const is = async (what, js, want) => check(`${lang} ${what}: ${JSON.stringify(want)}, but: ${JSON.stringify(await d.ev(js))}`, await until(d, `(${js})===${JSON.stringify(want)}`));
-    const names = "[...document.querySelectorAll('#marks h2,#marks b')].filter(x=>!x.hidden&&!x.matches('.lomb-hlv')).map(x=>x.textContent).join('|')";
+    const names = "[...document.querySelectorAll('#marks h2,#marks b')].filter(x=>!x.hidden).map(x=>x.textContent).join('|')";
     const cls = (x) => `[...document.querySelectorAll('#marks .${x}')].map(x=>x.textContent).join('|')`;
     const size = async (width, dark) => {
       await c.send("Emulation.setDeviceMetricsOverride", { width, height: 800, deviceScaleFactor: 1, mobile: false }, d.sessionId);

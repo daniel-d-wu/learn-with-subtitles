@@ -37,14 +37,15 @@
   // Chrome's translator for the user's language: "missing" = not downloaded yet (the popup does that).
   const translatorOf = (mt, native) => mt && (mt.none || mt[native]) ? 'ready' : 'missing';
   // The settings the page shows. canChoose (since v0.64.0): the levels and looks can be chosen there, see choose().
-  const huntsOf = settings => { const { hunts = {}, looks = {}, huntLevels = {} } = LombHunters.upgrade(settings); return { hunts, looks, huntLevels }; };
+  // colors (since v0.73.0): the picked ones, {} = none; missing: an older Lomb, and the page offers no colors.
+  const huntsOf = settings => { const { hunts = {}, looks = {}, huntLevels = {}, colors = {} } = LombHunters.upgrade(settings); return { hunts, looks, huntLevels, colors }; };
   const shared = settings => Object.assign(huntsOf(settings), { canChoose: true, nativeLang: LombI18n.nativeOf(settings, navigator.language), myLevel: LombMyLevel.clean(settings && settings.myLevel) });
   async function setLevel(lang, level) {
     if (!LombMyLevel.canLearn(lang) || !(level === null || LombMyLevel.isChoice(level))) return;
     const settings = (await chrome.storage.local.get('settings')).settings || {};
     await chrome.storage.local.set({ settings: Object.assign({ enabled: true }, settings, { myLevel: LombMyLevel.withChoice(settings.myLevel, lang, level), askLevel: false }) });
   }
-  // The page Modes: a level or a look was chosen. x: { mine } · { level } · { id, look }, see core/hunters.js; the rules are applied to what is stored now.
+  // The page Modes: a level or a look was chosen. x: { mine } · { level } · { id, look } · { tint, color } · { usual }, see core/hunters.js; the rules are applied to what is stored now.
   const choose = (lang, x) => serial(async () => {
     if (!x || typeof x !== 'object') return;
     const settings = LombHunters.upgrade((await chrome.storage.local.get('settings')).settings);
@@ -209,7 +210,7 @@
     for (let i = 0; i < todo.length; i += 4) {
       await Promise.all(todo.slice(i, i + 4).map(async ({ word, line, at }) => {
         const k = [lang, word, okLine(line), at, native].join('|');
-        if (!meant.has(k)) { const res = await lookup(lang, word, line, at); if (res) meant.set(k, LombSaved.fieldsOf(res, native)); }
+        if (!meant.has(k)) { const res = await lookup(lang, word, line, at); if (res) meant.set(k, Object.assign(LombSaved.fieldsOf(res, native), res.uses && res.uses[0] && res.uses[0].list ? { list: res.uses[0].list } : {})); }      // list: only to show, never saved
         items.push({ word, line: okLine(line), fields: meant.get(k) || null });
       }));
     }
@@ -370,6 +371,13 @@
     if (r) post({ __lomb: 'examTags', lang: m.lang, has: !!r.has, words, tags: r.tags || [] });
   }
 
+  // Today's meanings of saved words, one by one (since v0.68.0). words: [[base word, stored short meaning]] -> { __lomb: 'meaningLists', lang, words, lists: [[meaning] or null] }
+  async function meaningLists(m) {
+    if (!LombMyLevel.canLearn(m.lang) || !Array.isArray(m.words)) return;
+    const words = m.words.slice(0, 20000), r = await ask({ type: 'meaningLines', lang: m.lang, words });
+    if (r && Array.isArray(r.lists)) post({ __lomb: 'meaningLists', lang: m.lang, words, lists: r.lists });
+  }
+
   // ---------- word reports ----------
   // m: { __lomb: 'report', report } (a flag, or Undo of a removal: the report as it was) -> { __lomb: 'reported', id, word, undone, ask }
   // ask (since v0.37.0): show the question whether flags may be sent to the Lomb team; the answer comes as { __lomb: 'flagAnswer', on }
@@ -391,6 +399,7 @@
     const m = e.data;
     if (m.__lomb === 'exam') { exam(m); return; }
     if (m.__lomb === 'exams') { exams(m); return; }
+    if (m.__lomb === 'meaningLists') { meaningLists(m); return; }
     if (m.__lomb === 'report') { report(m); return; }
     if (m.__lomb === 'flagAnswer' && typeof m.on === 'boolean') { ask({ type: 'flagAnswer', on: m.on }); return; }
     if (m.__lomb === 'reportNote') { ask({ type: 'report', op: 'note', id: m.id, note: m.note }); return; }

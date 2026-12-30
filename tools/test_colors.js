@@ -50,7 +50,20 @@ is('red is the usual one again, so it is not stored', s.colors, { m: 'pink', n: 
 is('the same again: nothing', pick('m', 'pink'), null);
 is('a highlight is apart from that', pick('hl', 'pink'), null);
 is('unknown', [pick('m', 'gold'), pick('x', 'red'), C.of(s).m], [null, null, 'pink']);
-for (const part of C.TINTS) for (const c of C.choices(part)) { pick(part, c); is(`${part} ${c}: all different`, new Set(C.TINTS.map(x => C.of(s)[x])).size, 5); is(`${part} is ${c}`, C.of(s)[part], c); }
+for (const part of C.TINTS) for (const c of C.choices(part)) { pick(part, c); { const seen = C.TINTS.map(x => C.of(s)[x]).filter(x => x !== 'gray'); is(`${part} ${c}: all different`, new Set(seen).size, seen.length); } is(`${part} is ${c}`, C.of(s)[part], c); }
+// ---------- gray: for genders, as many as wanted ----------
+s = {};
+is('gray is for genders only', C.TINTS.filter(x => C.choices(x).includes('gray')), ['m', 'f', 'n']);
+is('not for a highlight', C.choices('hl').includes('gray'), false);
+is('two gray ones, nobody moves', [pick('m', 'gray'), pick('f', 'gray'), C.of(s)], [null, null, { ...C.USUAL, m: 'gray', f: 'gray' }]);
+is('gray for a verb: nothing', [pick('verb', 'gray'), C.of(s).verb], [null, 'purple']);
+is('out of gray, a taken color: the other gets a real one, not gray', [pick('m', 'green'), C.of(s)], ['n', { ...C.USUAL, m: 'green', f: 'gray', n: 'blue' }]);
+is('its usual one is taken too: the first free one', [pick('f', 'blue'), C.of(s)], ['n', { ...C.USUAL, m: 'green', f: 'blue', n: 'red' }]);
+s = { colors: { m: 'gray', f: 'blue' } };
+is('the usual one was just picked: a free one', [pick('m', 'blue'), C.of(s)], ['f', { ...C.USUAL, m: 'blue', f: 'red' }]);
+is('gray stored for a word: Lomb’s own', C.of({ colors: { word: 'gray' } }).word, 'orange');
+for (const [where, text] of [['youtube', css.youtube], ['page', css.page]]) check(where + ': die Leute has the same gray', [0, 2].every(i => text.includes(C.COLORS.gray[i])));
+check('and a stronger one on a highlight', [1, 3].every(i => css.youtube.includes('.lomb-hunt).lomb-hg-x { color: ' + C.COLORS.gray[i])));
 is('nonsense stored', C.of({ colors: { m: 'gold', hl: 'red', f: 3 } }), C.USUAL);
 is('the same color twice stored: Lomb’s own', C.of({ colors: { m: 'red', hl: 'green' } }), { ...C.USUAL, hl: 'green' });
 

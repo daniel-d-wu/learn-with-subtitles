@@ -14,7 +14,7 @@
     de: 'Hefte Lomb an: Klicke oben in Chrome auf das Puzzleteil, dann auf die Nadel. Dort sind Jagd und Chill.',
     es: 'Fija Lomb: haz clic en la pieza de puzle de Chrome, arriba, y en la chincheta. Ahí están Caza y Chill.' } };
   const ENTRIES = [
-    { id: 'own-colors', since: '0.73.0', langs: ['de', 'es'], text: {
+    { id: 'own-colors', since: '0.74.0', langs: ['de', 'es'], text: {
       en: 'Pick your own colors for the marks: on My Words, under “Modes”.',
       de: 'Wähle eigene Farben für die Markierungen: auf Meine Wörter unter „Modi“.',
       es: 'Elige tus propios colores para las marcas: en Mis palabras, en «Modos».' } },

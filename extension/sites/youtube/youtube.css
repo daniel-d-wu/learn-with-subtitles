@@ -347,13 +347,14 @@ html[dark] .lomb-panel .lomb-g-x { color: #b0b5bd; }
 :where(.lomb-w).lomb-hg-f, :where(html[dark] .lomb-sw).lomb-hg-f { color: var(--lomb-f-d, #ff8a80); }
 :where(.lomb-w).lomb-hg-n, :where(html[dark] .lomb-sw).lomb-hg-n { color: var(--lomb-n-d, #5fd38a); }
 :where(.lomb-w).lomb-hg-x, :where(html[dark] .lomb-sw).lomb-hg-x { color: #b0b5bd; }
-/* A word that is also highlighted wears a stronger shade, so that it stays easy to read (4.5:1, since v0.73.0, core/colors.js). */
+/* A word that is also highlighted wears a stronger shade, so that it stays easy to read (4.5:1, since v0.74.0, core/colors.js). */
 :where(.lomb-sw.lomb-hunt).lomb-hg-m { color: var(--lomb-m-on, #1d4ed8); }
 :where(.lomb-w.lomb-hunt).lomb-hg-m, :where(html[dark] .lomb-sw.lomb-hunt).lomb-hg-m { color: var(--lomb-m-d-on, #94c0ff); }
 :where(.lomb-sw.lomb-hunt).lomb-hg-f { color: var(--lomb-f-on, #b01818); }
 :where(.lomb-w.lomb-hunt).lomb-hg-f, :where(html[dark] .lomb-sw.lomb-hunt).lomb-hg-f { color: var(--lomb-f-d-on, #ffa8a0); }
 :where(.lomb-sw.lomb-hunt).lomb-hg-n { color: var(--lomb-n-on, #166534); }
 :where(.lomb-w.lomb-hunt).lomb-hg-n, :where(html[dark] .lomb-sw.lomb-hunt).lomb-hg-n { color: var(--lomb-n-d-on, #5fd38a); }
+:where(.lomb-sw.lomb-hunt).lomb-hg-x { color: #4b5563; } :where(.lomb-w.lomb-hunt).lomb-hg-x, :where(html[dark] .lomb-sw.lomb-hunt).lomb-hg-x { color: #d1d5db; }
 :where(.lomb-sw.lomb-hunt).lomb-hc-verb { color: var(--lomb-verb-on, #6d28d9); }
 :where(.lomb-w.lomb-hunt).lomb-hc-verb, :where(html[dark] .lomb-sw.lomb-hunt).lomb-hc-verb { color: var(--lomb-verb-d-on, #cfb6ff); }
 .lomb-ov-main .lomb-w:is(:hover, .on, .picked, .lomb-verb-pair), .lomb-ex-ov.on .lomb-w, .lomb-sw.sel, .lomb-sw.picked, .lomb-ex.sel .lomb-sw, .lomb-sw.lomb-verb-pair { color: #fff; }

@@ -37,7 +37,7 @@
   // Chrome's translator for the user's language: "missing" = not downloaded yet (the popup does that).
   const translatorOf = (mt, native) => mt && (mt.none || mt[native]) ? 'ready' : 'missing';
   // The settings the page shows. canChoose (since v0.64.0): the levels and looks can be chosen there, see choose().
-  // colors (since v0.73.0): the picked ones, {} = none; missing: an older Lomb, and the page offers no colors.
+  // colors (since v0.74.0): the picked ones, {} = none; missing: an older Lomb, and the page offers no colors.
   const huntsOf = settings => { const { hunts = {}, looks = {}, huntLevels = {}, colors = {} } = LombHunters.upgrade(settings); return { hunts, looks, huntLevels, colors }; };
   const shared = settings => Object.assign(huntsOf(settings), { canChoose: true, nativeLang: LombI18n.nativeOf(settings, navigator.language), myLevel: LombMyLevel.clean(settings && settings.myLevel) });
   async function setLevel(lang, level) {

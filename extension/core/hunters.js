@@ -5,7 +5,7 @@
 // settings.hunts  { de: ["word", "verb", "saved"] }: the hunters switched on, per learning language.
 // settings.looks  { de: { sep: "color", refl: null } }: the look picked for a concept, null = not marked, missing = its usual look.
 // settings.huntLevels { de: ["3.1", "5.1"] }: the levels picked for Level Hunter (since v0.63.0), missing = the user's own and the next one.
-// settings.colors { hl: "green", m: "purple" }: the colors picked, for all languages (core/colors.js, since v0.73.0).
+// settings.colors { hl: "green", m: "purple" }: the colors picked, for all languages (core/colors.js, since v0.74.0).
 // settings.hunters 2: these settings know the hunters (upgrade() below has run).
 (function (g) {
   'use strict';
@@ -134,7 +134,7 @@
     const now = huntsOf(s, lang).includes(c.hunter) ? lookOf(s, lang, c) : null;
     return (look || null) === now ? { patch: s, moved: [] } : pick(settings, lang, id, look || now);
   }
-  // A color is picked (since v0.73.0). moved: the one that had it, when it can be seen: a gender, or a hunter that wears a color now.
+  // A color is picked (since v0.74.0). moved: the one that had it, when it can be seen: a gender, or a hunter that wears a color now.
   function pickColor(settings, lang, part, color) {
     const { colors, swapped } = g.LombColors.pick(settings, part, color), next = Object.assign({}, settings, { colors });
     const article = ARTICLES[lang].find(a => a[1] === swapped), worn = ['word', 'verb'].includes(swapped) && huntsOf(settings, lang).includes(swapped) && looksOf(settings, lang, swapped).includes('color');
@@ -228,9 +228,9 @@
   }
 
   // ---------- the page Modes on My Words (since v0.64.0): the same explanations, and here the levels and looks are chosen ----------
-  // One card for Hunt mode, in it a part per hunter (since v0.73.0, ops/pm/specs/modes-page.md). Its buttons: data-pick, data-mine, data-look="sep:color", data-look="sep:" = off. Nothing
+  // One card for Hunt mode, in it a part per hunter (since v0.74.0, ops/pm/specs/modes-page.md). Its buttons: data-pick, data-mine, data-look="sep:color", data-look="sep:" = off. Nothing
   // looks chosen in a hunter that is off, and a choice switches it on; its part says so.
-  // dots (since v0.73.0): colors can be picked, data-dot="m:red" and data-usual; data-tint="f": which article the dots of Noun Hunter are for (tint).
+  // dots (since v0.74.0): colors can be picked, data-dot="m:red" and data-usual; data-tint="f": which article the dots of Noun Hunter are for (tint).
   function dotsHtml(s, part, name) {
     const now = g.LombColors.of(s)[part], { HIGHLIGHTS, COLORS } = g.LombColors;
     return `<div class="dots" role="group" aria-label="${esc(name)}"><span aria-hidden="true">${esc(t(part === 'hl' ? 'look.highlight' : 'look.color'))}</span>` + g.LombColors.choices(part).map(c => {
@@ -266,7 +266,7 @@
       part('word', 'choose.level', (level ? '' : `<p class="hunt-need"><a href="#settings:${lang}">${esc(t('hunt.noLevel'))}</a></p>`) + off('word') + levelsHtml(s, lang, level, on.includes('word')) +
         row(CONCEPTS[0], t('hunt.these'), `<div class="hunt-words">${wordsHtml(s, lang, level)}</div>`, levelsOf(s, lang, level).length > 3) + (levelLook === 'highlight' || levelLook === 'color' ? dotsHtml(s, levelLook === 'color' ? 'word' : 'hl', t('hunt.word')) : '')) +
       part('verb', 'choose.verb', off('verb') + Object.keys(byLevel).sort().map(n => `<h4>${esc(t('hunt.level', { n }))}</h4>` + byLevel[n].map(verb).join('')).join('') + (worn('verb').includes('color') ? dotsHtml(s, 'verb', t('hunt.verb')) : '')) +
-      part('gender', 'choose.gender', `<div class="tints" role="group" aria-label="${esc(t('hunt.gender'))}">${nouns}</div><p>${t(note[0], { w: `<b lang="${lang}">${example(note[1], 'color', 'gender', colors)}</b>` })}</p>` + (dots ? dotsHtml(s, at, ARTICLES[lang].find(a => a[1] === at)[0]) : '')) +
+      part('gender', 'choose.gender', `<div class="tints" role="group" aria-label="${esc(t('hunt.gender'))}">${nouns}</div>` + (dots ? dotsHtml(s, at, ARTICLES[lang].find(a => a[1] === at)[0]) + `<p>${esc(t('choose.grayToo'))}</p>` : '') + `<p class="hunt-note">${t(note[0], { w: `<b lang="${lang}">${example(note[1], 'color', 'gender', colors)}</b>` })}</p>`) +
       part('saved', SAVED[lang][0][1], `<p class="about-ex">${show(SAVED[lang][0][2])}</p>`) +
       (dots && g.LombColors.changed(s) ? `<p class="own-colors"><button type="button" data-usual="1">${esc(t('choose.usual'))}</button></p>` : '') + '</section>';
   }

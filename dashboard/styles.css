@@ -9,7 +9,7 @@
 :root[data-dark] {
   --bg: #161615; --card: #1f1f1d; --ink: #ecece8; --muted: #9a9a93; --line: #33332f;
   --accent: #ff8a3d; --accent-text: #ff8a3d; --accent-soft: #3a2616; --star: #ffc94d;
-  --g-m: var(--lomb-m-d, #7ab0ff); --g-f: var(--lomb-f-d, #ff8a80); --g-n: var(--lomb-n-d, #5fd38a); --g-x: #a8adb5; --hc-word: var(--lomb-word-d, #ffb74d); --hc-verb: var(--lomb-verb-d, #c9adff);
+  --g-m: var(--lomb-m-d, #7ab0ff); --g-f: var(--lomb-f-d, #ff8a80); --g-n: var(--lomb-n-d, #5fd38a); --g-x: #b0b5bd; --hc-word: var(--lomb-word-d, #ffb74d); --hc-verb: var(--lomb-verb-d, #c9adff);
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -233,8 +233,8 @@ th.act, td.act { width: 1%; padding-left: 4px; padding-right: 8px; text-align: c
 .study-langs button { min-height:44px; font:inherit; cursor:pointer; border:1px solid var(--line); background:transparent; color:inherit; border-radius:20px; padding:7px 16px; }
 .study-langs button[aria-pressed=true] { background:var(--accent-soft); border-color:var(--accent); color:var(--accent-text); }
 .page-head .study-langs { float:right; margin:0 0 8px 16px; }
-/* Choosing levels and looks (since v0.64.0). One card for Hunt mode, a part with a line above it for each hunter (since v0.73.0) */
-.choose + .mode-cards, #marks.choose { max-width:760px; } #marks.choose { padding:0; border:0; margin-bottom:16px; } #marks .hunt-mode h2, .choose + .mode-cards h2 { font-size:21px; } .hunt-mode p { margin:4px 0 0; }
+/* Choosing levels and looks (since v0.64.0). One card for Hunt mode, a part with a line above it for each hunter (since v0.74.0) */
+.choose + .mode-cards, #marks.choose { max-width:760px; } #marks.choose { padding:0; border:0; margin-bottom:16px; } #marks .hunt-mode h2, .choose + .mode-cards h2 { font-size:21px; } .hunt-mode p { margin:4px 0 0; } .hunt-mode .hunt-note { margin-top:10px; }
 .hunt-part { margin-top:20px; padding-top:18px; border-top:1px solid var(--line); } #marks .hunt-part h3 { margin:0; font-size:15px; font-weight:600; color:var(--ink); } .hunt-part h4 { margin:18px 0 0; font-size:13px; font-weight:600; color:var(--accent-text); }
 .hunt-part p.about-ex { flex:none !important; margin:0; font-size:16px; color:var(--ink); } .hunt-part[data-hunter=saved] { display:flex; flex-wrap:wrap; align-items:center; gap:0 24px; } .hunt-part[data-hunter=saved] h3 { flex-basis:100%; } .hunt-part[data-hunter=saved] p.about-ex { margin-left:auto; }
 .hunt-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 24px; padding:12px 0; } .hunt-row + .hunt-row { border-top:1px solid var(--line); } .hunt-row:last-child { padding-bottom:0; }
@@ -252,7 +252,7 @@ th.act, td.act { width: 1%; padding-left: 4px; padding-right: 8px; text-align: c
 .tints { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr)); gap:8px; margin:12px 0 10px; } .tints > * { display:flex; flex-direction:column; gap:2px; padding:8px 14px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); font:inherit; font-size:15px; text-align:left; } .tints button { cursor:pointer; } .tints small { font-size:13px; } .tints button[aria-pressed=true] { background:var(--bg); border-color:var(--ink); }
 .hunt-mode .own-colors { margin:16px 0 0; } .own-colors button { font:inherit; padding:0; border:0; background:none; color:var(--accent-text); text-decoration:underline; cursor:pointer; min-height:36px; }
 @media (forced-colors: active) { .dots button { forced-color-adjust:none; } }
-@media (max-width: 760px) { .dots > span { flex-basis:100%; } .dots { gap:4px; } }
+@media (max-width: 760px) { .dots > span { flex-basis:100%; } .dots { gap:4px; } .dots button { width:34px; height:34px; } }
 .hunt-need a { color:var(--accent-text); font-weight:600; } .panel .hunt-off { margin-top:8px; color:var(--ink); }
 input.toggle { appearance:none; flex:none; width:44px; height:26px; margin:0; border-radius:13px; background:var(--muted); position:relative; cursor:pointer; } input.toggle::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:left .15s; }
 input.toggle:checked { background:var(--accent-text); } input.toggle:checked::after { left:21px; }

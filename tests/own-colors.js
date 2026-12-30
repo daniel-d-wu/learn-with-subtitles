@@ -1,4 +1,4 @@
-// The user's own colors (extension/core/colors.js, since v0.73.0): picked on the page Modes, seen on the video, in the sidebar, in the box, in
+// The user's own colors (extension/core/colors.js, since v0.74.0): picked on the page Modes, seen on the video, in the sidebar, in the box, in
 // the popup and on every page of My Words, light and dark. German and Spanish, made-up sentences.
 import { sleep } from "./chrome.js";
 await import("../extension/core/colors.js");
@@ -53,8 +53,8 @@ async function ownColors({ c, tab, check, until, setSettings, store, pop, focus,
   await is(y, "before: the highlight", css(`${VIDEO}.lomb-hunt`, "backgroundColor"), "rgba(255, 204, 0, 0.32)");
   await is(p, "no way back yet", "!!document.querySelector('[data-usual]')", false);
   await is(p, "the articles", "[...document.querySelectorAll('[data-tint]')].map(x=>x.innerText.replace(/\\s+/g,' ')).join('|')", de ? "der Kurs den Kurs · die Kurse|die Küche der Küche · die Küchen|das Haus dem Haus · die Häuser" : "el viaje los viajes|la noticia las noticias");
-  await is(p, "one thing to know", "document.querySelector('.tints+p').textContent", de ? "die Leute is gray: it only exists as a plural, so it has no gender to learn." : "el agua is feminine. It takes el because it starts with a stressed a.");
-  await is(p, "six highlights and seven colors", "[...document.querySelectorAll('.dots')].map(x=>x.querySelectorAll('button').length).join()", "6,7");
+  await is(p, "one thing to know", "document.querySelector('.hunt-note').textContent", de ? "die Leute only exists as a plural, so it has no gender to learn." : "el agua is feminine. It takes el because it starts with a stressed a.");
+  await is(p, "six highlights, seven colors and gray", "[...document.querySelectorAll('.dots')].map(x=>x.querySelectorAll('button').length).join()", "6,8");
   await shot(p, `colors-${lang}`);
 
   // ---------- the highlight ----------
@@ -87,9 +87,19 @@ async function ownColors({ c, tab, check, until, setSettings, store, pop, focus,
         await is(p, `${g} ${name} on Modes, dark ${at}`, css(`.tints .lomb-hn-${g}`), rgb(plain));
       }
       await dark(false);
-      check(`${lang}, ${g} ${name}: all different`, new Set(TINTS.map(((all) => (x) => all[x])(of(await store(pop, "settings"))))).size === 5);
+      const all = of(await store(pop, "settings")), seen = TINTS.map((x) => all[x]).filter((x) => x !== "gray");
+      check(`${lang}, ${g} ${name}: all different`, new Set(seen).size === seen.length);
     }
   }
+
+  // ---------- gray, for more than one ----------
+  await click("[data-usual]");
+  await p.ev("document.getElementById('toast-msg').textContent=''");                 // what an earlier click said
+  for (const g of ["m", "f"]) { await click(`[data-tint=${g}]`); await click(`[data-dot='${g}:gray']`); }
+  await kept("two are gray, nobody moved", { m: "gray", f: "gray" });
+  await is(p, "nothing to say", toast, "");
+  await is(p, "what gray is for", "document.querySelector('[data-hunter=gender] .dots+p').textContent", "Pick gray for a gender you don’t need to see. More than one can be gray.");
+  await is(p, "gray has a name", "document.querySelector('[data-dot$=gray]').getAttribute('aria-label')", "Gray");
 
   // ---------- a swap says so; back to Lomb's colors ----------
   await click("[data-usual]");
@@ -128,7 +138,7 @@ async function ownColors({ c, tab, check, until, setSettings, store, pop, focus,
   await hunt(["verb"], { refl: "color", prep: "color", sep: "color" });
   await is(p, "the dots now", "[...new Set([...document.querySelectorAll('[data-dot]')].map(x=>x.dataset.dot.split(':')[0]))].join()", "verb,m");
   y = await video(lang + "colors02", [...LINES[lang]].reverse());
-  for (const [name, [day, , night]] of Object.entries(COLORS)) {
+  for (const [name, [day, , night]] of Object.entries(COLORS).filter((x) => x[0] !== "gray")) {
     await click(`[data-dot='verb:${name}']`);
     await is(y, `verbs ${name}, video`, css(`${VIDEO}.lomb-hc-verb`), rgb(night));
     await is(y, `verbs ${name}, sidebar`, css(`${ROW}.lomb-hc-verb`), rgb(day));
@@ -137,7 +147,7 @@ async function ownColors({ c, tab, check, until, setSettings, store, pop, focus,
   }
   await hunt(["word"], { level: "color" });
   await is(p, "Level Hunter as a color", "[...new Set([...document.querySelectorAll('[data-dot]')].map(x=>x.dataset.dot.split(':')[0]))].join()", "word,m");
-  for (const [name, [day, , night]] of Object.entries(COLORS)) {
+  for (const [name, [day, , night]] of Object.entries(COLORS).filter((x) => x[0] !== "gray")) {
     await click(`[data-dot='word:${name}']`);
     await is(y, `levels ${name}, video`, css(`${VIDEO}.lomb-hc-word`), rgb(night));
     await is(y, `levels ${name}, sidebar`, css(`${ROW}.lomb-hc-word`), rgb(day));

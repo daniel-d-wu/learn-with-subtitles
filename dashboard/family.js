@@ -105,7 +105,7 @@
 
   // sein (to be: bin, war, gewesen) and sein (his: seine, seinen) are one spelling, two words. Does a form belong to the opened one?
   // isVerb: the opened one is the verb; verbs: the verbs the form can belong to. "sein" itself can be either.
-  const sameKind = (lang, base, isVerb, form, verbs) => !(SMALL_WORDS[lang] && SMALL_WORDS[lang].has(lc(base))) || lc(form) === lc(base) || (verbs || []).includes(lc(base)) === !!isVerb;
+  const sameKind = (lang, base, isVerb, form, verbs) => !(SMALL_WORDS[lang] && SMALL_WORDS[lang].has(lc(base))) || lc(form) === lc(base) || ((verbs || []).includes(lc(base)) || lang === 'de' && base === 'sein' && lc(form) === 'wär') === !!isVerb;
 
   function start(saves) {
     const at = s => String(s.first_saved || s.last_saved || ''), save = [...saves || []].filter(at).sort((a, b) => at(a).localeCompare(at(b)))[0] || null;

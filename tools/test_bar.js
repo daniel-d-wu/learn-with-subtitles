@@ -41,6 +41,10 @@ for (const [v, line, word, expected] of [
 ]) check(line, hear(bar(v),line,word),expected);
 check('past hint',bar('anziehen').pieces[2].example,'zog … an');
 check('würde',bar('werden').pieces[4].example,'würde');
+check('short form without a dictionary verb tag', LombFamily.sameKind('de', 'sein', true, 'wär', []), true);
+check('short form outside the possessive', LombFamily.sameKind('de', 'sein', false, 'wär', []), false);
+check('disputed mood', hear(bar('machen'), 'Er mache das.', 'mache'), '');
+check('indicative', hear(bar('machen'), 'Ich mache das.', 'mache'), 'present');
 check('wär under sein', LombFamily.rowBase('de',{text:'wär',base:'sein'},null,()=>null),'sein');
 const es = bar('llevar','',[],'es');
 check('empty', hear(es,'llevamos','llevamos'),'');

@@ -50,6 +50,8 @@
           else if (near.some(x => subjects.test(x) && !/^(ich|du|wir)$/.test(x))) key = 'present';
         }
       }
+      // A first-person ending with a third-person subject may be reported speech.
+      if (de && key === 'present' && w.endsWith('e') && /^(er|sie|es|man)$/.test(words[i-1])) return;
       record(pieces.find(p => p.key === key), text);
     }
     return { pieces, hit };

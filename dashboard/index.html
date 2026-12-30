@@ -588,14 +588,19 @@
     if (words.length) tell({ __lomb: 'exams', lang: V.lang, words });
   }
   // Today's meanings of the saved words, one by one, most common first (since v0.68.0). The table does not wait for them: until they come, and
-  // for a word saved with an older meaning, it shows the stored one. Nothing stored changes.
-  const means = new Map(), meanId = (lang, k) => lang + '\n' + k.join('\n');
-  const withMeans = s => { const r = LombFamily.displayParts(s), k = LombSaved.listKey(r), list = k && means.get(meanId(baseLang(r.lang), k)); return list ? Object.assign({}, r, { list }) : r; };
+  // when it is not clear which entry an older meaning was, it shows the stored one. Nothing stored changes. A row can stand for several
+  // saved forms, so an answer is kept under the word, the stored meaning and the gender, not under the line.
+  const means = new Map(), meanId = (lang, k) => [lang, ...k.slice(0, 3)].join('\n');
+  const withMeans = s => { const r = LombFamily.displayParts(s), k = LombSaved.listKey(LombFamily.displayParts(s.group && s.group.find(x => x.short_gloss === s.short_gloss) || s)), list = k && means.get(meanId(baseLang(r.lang), k)); return list ? Object.assign({}, r, { list }) : r; };
   function askMeans() {
     if (!hasExtension) return;
     const words = new Map();
-    for (const s of D.saved) { const k = baseLang(s.lang) === V.lang && LombSaved.listKey(LombFamily.displayParts(s)), id = k && meanId(V.lang, k); if (id && !means.has(id)) { means.set(id, null); words.set(id, k); } }
-    if (words.size) tell({ __lomb: 'meaningLists', lang: V.lang, words: [...words.values()] });
+    const ask = s => { const k = LombSaved.listKey(LombFamily.displayParts(s)), id = k && meanId(V.lang, k); if (id && !means.has(id)) { means.set(id, null); words.set(id, k); } };
+    for (const s of D.saved) if (baseLang(s.lang) === V.lang) {
+      ask(s);
+      for (const o of s.occurrences || []) if (o.meant && o.meant.short_gloss && o.meant.short_gloss !== s.short_gloss) ask(Object.assign({}, s, { short_gloss: o.meant.short_gloss, cue_text: o.cue_text || s.cue_text }));
+    }
+    if (words.size) tell({ __lomb: 'meaningLists', lang: V.lang, words: [...words.values()] });      // D.saved: the newest first
   }
   // Only the cells that change, so that the focus and the place on the page stay.
   function showMeans() {
@@ -840,8 +845,10 @@
   function savedNote(s) {
     if (!s.group) return LombSaved.formNoteBold(withNoun(s));
     const forms = LombFamily.savedAs(V.lang, s.text, s.group);
-    return LombSaved.formNoteHtml(forms && t('open.savedAs', { forms }));
+    return LombSaved.formNoteHtml(forms && t('open.savedAs', { forms })) + LombSaved.formNoteBold({ text: s.text, short_gloss: s.short_gloss });      // "gerund of …": here, not as a meaning
   }
+  // A word stays in one piece; only a very long one may go to the next line, with a hyphen where its language has one (since v0.75.0).
+  const longWord = (s, html) => /[\p{L}\p{M}]{23,}/u.test(s.text || '') ? `<span class="long" lang="${esc(baseLang(s.lang))}">${html}</span>` : html;
   const savedHtml = s => LombSaved.nounHtml(s.text, savedNoun(s), true);
   // All words: "fängt … an", when the row's word is the verb (not its pronoun or the piece at the end).
   function highlightVerb(line, word) {
@@ -993,7 +1000,7 @@
     const meant = new Map();
     for (const s of mine) for (const o of s.occurrences || []) {
       const m = o.meant || (s.occurrences.length === 1 ? s : null);
-      if (m && m.short_gloss && !meant.has(m.short_gloss)) meant.set(m.short_gloss, { en: m.short_gloss, of: (LombSaved.listKey(Object.assign({}, s, { short_gloss: m.short_gloss })) || [''])[0], word: s.words && s.words[0] || s.text, line: o.cue_text || '', at: o.at ? o.at[0] : undefined });
+      if (m && m.short_gloss && !meant.has(m.short_gloss)) meant.set(m.short_gloss, { en: m.short_gloss, key: LombSaved.listKey(Object.assign({}, s, { short_gloss: m.short_gloss })) || ['', m.short_gloss], word: s.words && s.words[0] || s.text, line: o.cue_text || '', at: o.at ? o.at[0] : undefined });
     }
     // "See also" leads only to other saved words.
     const others = new Map();
@@ -1070,8 +1077,8 @@
         const k = meanKey(V.lang, m.word, m.line), got = sugMeaning.get(k);
         if (native !== 'en' && !sugMeaning.has(k) && !sugAsked.has(k) && hasExtension) { sugAsked.add(k); ask.push({ word: m.word, line: m.line, at: m.at ?? atOf({ line: m.line, form: m.word }) }); }
         const own = native !== 'en' && got && got.short_gloss === m.en && got.meanings && got.meanings[native];
-        const list = means.get(meanId(V.lang, [m.of, m.en]));
-        return `<li><b${own ? '' : ` data-mean="${esc(m.of + '\n' + m.en)}"`}>${own || !list ? esc(own ? own.short : m.en) : LombSaved.bulletsHtml({ short_gloss: m.en, list })}</b><span class="fam-ex">${highlight(m.line, m.word)}</span></li>`;
+        const list = means.get(meanId(V.lang, m.key));
+        return `<li><b${own ? '' : ` data-mean="${esc(m.key.join('\n'))}"`}>${LombSaved.bulletsHtml(own ? got : { short_gloss: m.en, list })}</b><span class="fam-ex">${highlight(m.line, m.word)}</span></li>`;
       }).join('') + '</ul>';
       if (ask.length) tell({ __lomb: 'meanings', lang: V.lang, words: ask });
     }
@@ -1306,7 +1313,7 @@
       $('english').textContent = LombI18n.lang === V.lang ? t('box.onlyEnglish') + '.' : t('box.inEnglish') + (translator === 'missing' ? '. ' + t('box.getMt') + '.' : '');
       $('english').hidden = LombI18n.lang === 'en' || !r.some(s => LombSaved.savedMeaning(s) && !LombSaved.localMeaning(s));
       body.innerHTML = r.length ? r.map((s, i) => `<tr${rowAttrs(s)}>
-        <td class="w">${savedHtml(s)}${flagHtml(V.tab, i, baseLang(s.lang), flagRec(s).verb || flagRec(s).text)}${openBtn(s)}${s.not_found ? `<span class="tag miss">${esc(t('d.missing'))}</span>` : ''}${savedNote(s)}</td>${lv ? levelCell(savedLevel(s), heardWord(s) || s.latest && heardWord(s.latest), s.verb || s.text) : ''}${ex ? examCell(savedExam(s)) : ''}
+        <td class="w">${longWord(s, savedHtml(s))}${flagHtml(V.tab, i, baseLang(s.lang), flagRec(s).verb || flagRec(s).text)}${openBtn(s)}${s.not_found ? `<span class="tag miss">${esc(t('d.missing'))}</span>` : ''}${savedNote(s)}</td>${lv ? levelCell(savedLevel(s), heardWord(s) || s.latest && heardWord(s.latest), s.verb || s.text) : ''}${ex ? examCell(savedExam(s)) : ''}
         <td class="mean" title="${esc(LombSaved.hoverText(LombFamily.displayParts(s)))}">${LombSaved.bulletsHtml(withMeans(s))}</td>
         <td class="date">${esc(showDate(s.saved_on))}</td>
         <td class="ex">${savedLine(s.latest || s)}${s.title ? `<br><span class="tag">${esc(s.title)}</span>` : ''}</td>` +

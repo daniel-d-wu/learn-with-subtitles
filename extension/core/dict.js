@@ -40,7 +40,8 @@
 // withList(lang, uses): adds list to each reading: its meanings one by one, most common first, at most 4 (since v0.68.0). They come from
 // extension/dict/meanings_<lang>.json (tools/build_meaning_groups.js) if the entry still has the short meaning that file was made for, so a
 // meaning we corrected wins; otherwise from the entry itself. savedList(lang, word, gloss): the same for a saved word
-// with the short meaning gloss, or null if no entry has that meaning today.
+// with the short meaning gloss; saved with a meaning that is not there today: the entry of its kind and gender, or null when that is not clear.
+// A verb with sich (se) has the lines that start with "(sich)" ("(se)"), else its own short meaning (since v0.75.0).
 //
 // suggest(lang, word) -> "Did you mean…?" for a word that was not found: at most 2 of [{ word, gloss }], most common first.
 // levels(lang) -> Promise of the word levels (core/levels.js) or null: both rules use its frequency ranks.
@@ -76,12 +77,11 @@
   function listFrom(senses, short) {
     const out = [], add = x => {
       x = String(x || '').replace(/\s*\[[^\[\]]*(\]|…?$)/g, '').replace(/^\s*(\([^()]*\)\s*[:,]?\s*)+(?=\S)/, '').replace(/\s+/g, ' ').replace(/[\s.:;,]+$/, '').trim();
-      if (x.length > 80) x = x.slice(0, 81).replace(/[\s,;:(]+\S*$/, '') + '…';
-      if (x && !out.some(y => y.toLowerCase() === x.toLowerCase())) out.push(x);
+      if (x) out.push(x);
     };
     (senses || []).forEach(add);
     if (!out.length) String(short || '').split(/;\s+/).forEach(add);
-    return out.slice(0, MAX_LIST);
+    return g.LombSaved.tidyAll(out, MAX_LIST, short);
   }
 
   // A word like "constructor" must not find what every JavaScript object inherits: the loaded files get no prototype.
@@ -115,21 +115,87 @@
       const fx = await getFixes(lang), M = fx && fx.meanings || {};
       return M[`${hit[0]} ${hit[1]} ${hit[2]}`] || M[`${hit[0]} ${hit[1]}`] ? null : hit[4].split(' | ').slice(0, MAX_LIST);
     }
-    async function savedList(lang, word, gloss) {
+    // more: what the record still knows: { gender, text, line }, its gender, the word as it was saved and the subtitle line.
+    async function savedList(lang, word, gloss, more) {
+      const self = selfOf(lang, word);
+      if (self) return selfList(lang, self, gloss);
       const list = await listOf(lang, word, gloss);
       if (list) return list;
-      const u = ((await probe(lang, word)) || []).find(x => x[2] === gloss);
-      if (!u) return null;
-      const fx = await getFixes(lang), made = listFrom(Object.values(fx && fx.meanings || {}).includes(gloss) ? null : u[3], gloss);
+      const all = (await probe(lang, word)) || [], same = all.find(x => x[2] === gloss);
+      if (same) return entryList(lang, same);
+      if (more && await stillThere(lang, word, all, gloss)) return null;
+      const u = more ? await entryOf(lang, word, all, more, gloss) : null;
+      if (u) return entryList(lang, u);
+      // "Wandern", saved as "gerund of wandern": no entry of its own, a form of the verb.
+      if (!more || all.some(x => x[2] && (x[1] === 'noun') === !!more.gender)) return null;
+      const r = await lookup(lang, more.text || word, '', false, 5), fit = r.found && r.via === 'word' ? (await withList(lang, r.uses)).filter(x => x.list && (more.gender ? x.pos === 'noun' && x.gender === more.gender : x.pos !== 'noun')) : [];
+      return fit.length === 1 ? fit[0].list : null;
+    }
+    // "bench", saved for one sentence with die Bank: still one of its meanings, so not an old one. It stays, it says which one was meant.
+    const pieces = x => String(x || '').toLowerCase().replace(/\s*\([^()]*\)/g, '').split(/[,;]/).map(y => y.trim().replace(/^(to|an?|the) /, '')).filter(Boolean);
+    async function stillThere(lang, word, all, gloss) {
+      const own = all.filter(u => u[2] && u[0].toLowerCase() === word.toLowerCase()), lists = await getLists(lang), fx = await getFixes(lang), fixed = Object.values(fx && fx.meanings || {});
+      const ours = (lists && lists[word.toLowerCase()] || []).filter(x => own.some(u => u[2] === x[3])).map(x => x[4].replaceAll(' | ', '; '));
+      // Where we corrected the dictionary, its other text no longer counts.
+      const have = new Set(pieces([...own.flatMap(u => fixed.includes(u[2]) ? [u[2]] : [u[2], ...(u[3] || [])]), ...ours].join('; '))), stored = pieces(gloss);
+      return stored.length > 0 && stored.every(x => have.has(x));
+    }
+    // Which entry a word saved with an older meaning is: the only one of its kind and gender; else the only one that shares a word with the old
+    // meaning; else the one its line means, if something in the line says so (core/reading.js, why). Not clear: null.
+    const wordsOf = x => new Set((String(x || '').toLowerCase().match(/\p{L}{3,}/gu) || []).filter(w => !/^(the|and|for|with|something|someone|not)$/.test(w)));
+    async function entryOf(lang, word, all, { gender, text, line }, gloss) {
+      const own = all.filter(u => u[2] && u[1] !== 'name' && u[0].toLowerCase() === word.toLowerCase()), adjective = own.find(u => u[1] === 'adjective');
+      // quiet and quietly are one word in German: the adjective.
+      const fit = own.filter(u => gender ? u[1] === 'noun' && u[6] === gender : u[1] !== 'noun' && !(u[1] === 'adverb' && adjective && u[2].slice(0, 4) === adjective[2].slice(0, 4)));
+      if (!gender && own.length === 1) return own[0];                                          // a noun saved before its gender was stored
+      if (fit.length < 2) return fit[0] || null;
+      const old = wordsOf(gloss), alike = fit.filter(u => [...wordsOf([u[2], ...(u[3] || [])].join(' '))].some(w => old.has(w)));
+      if (alike.length === 1) return alike[0];
+      if (!line || !g.LombReading) return null;
+      const r = await lookup(lang, text || word, line, false, 5);
+      if (!r.found) return null;
+      const { uses, why } = g.LombReading.choose(r.uses, { lang, word: text || word, line }), hits = fit.filter(u => u[1] === uses[0].pos);
+      // Something speaks for the first one, or against every other one ("Die Musik ist laut.": nothing follows, so not the preposition).
+      const others = uses.map((u, i) => [u, why[i]]).slice(1).filter(([u]) => fit.some(x => x[1] === u.pos));
+      return hits.length === 1 && (why[0].some(x => x !== 'not alone') || others.length && others.every(([, w]) => w.length)) ? hits[0] : null;
+    }
+    async function entryList(lang, u, deep) {
+      const list = await listOf(lang, u[0], u[2], u[1]);
+      if (list) return list;
+      const fx = await getFixes(lang), made = await real(lang, listFrom(Object.values(fx && fx.meanings || {}).includes(u[2]) ? null : u[3], u[2]), deep);
       return made.length ? made : null;
     }
-    // Compounds (the meanings of their parts) and verbs with sich keep their line.
+    // "nominalization of altes: something old" -> something old; only "synonym of abadía" -> the meanings of abadía.
+    async function real(lang, list, deep) {
+      const labels = list.map(x => g.LombSaved.labelOf(x));
+      if (!labels.some(Boolean)) return list;
+      const rest = list.map((x, i) => labels[i] ? labels[i].rest : x).filter(Boolean);
+      if (rest.length || deep) return rest.length ? rest : list;
+      const from = labels.find(Boolean).base, u = ((await probe(lang, from)) || []).find(x => x[2] && x[1] !== 'name');
+      return u && await entryList(lang, u, true) || list;
+    }
+    // "sich vornehmen" -> vornehmen, "acordarse" -> acordarse; else null.
+    const selfOf = (lang, base) => lang === 'de' ? (/^sich\s+(\S+)$/i.exec(base || '') || [])[1] || null : lang === 'es' && /^\S+[aeií]rse$/.test(base || '') ? base : null;
+    async function selfList(lang, base, gloss) {
+      const all = await getLists(lang), key = base.toLowerCase(), own = lang === 'es';
+      for (const [k, only] of own ? [[key, false], [key.slice(0, -2), true]] : [[key, true]]) {
+        const lines = (all && all[k] || []).filter(x => x[1] === 'verb').flatMap(x => x[4].split(' | ')).filter(x => !only || /^\((sich|se)\)/.test(x)).map(x => x.replace(/^\((sich|se)\)\s*/, ''));
+        if (lines.length) return [...new Set(lines)].slice(0, MAX_LIST);
+      }
+      // No line of ours: its short meaning, today's when the stored one is an old one and there is only one.
+      const today = [...new Set(((await probe(lang, base)) || []).filter(u => u[1] === 'verb').flatMap(u => own ? [u[2]] : Array.isArray(u[6]) ? u[6].map(x => x && x[0]) : []).filter(Boolean))];
+      const made = g.LombSaved.tidyAll(String(today.length === 1 && !today.includes(gloss) ? today[0] : gloss || '').split(/;\s+/), MAX_LIST);
+      return made.length ? made : null;
+    }
+    // Compounds keep the meanings of their parts.
     async function withList(lang, uses) {
       const fx = await getFixes(lang), M = fx && fx.meanings || {};
       return Promise.all((uses || []).map(async u => {
-        if (!u.gloss || u.self || (u.tag === 'compound' && u.parts)) return u;
+        if (!u.gloss || (u.tag === 'compound' && u.parts)) return u;
+        const self = u.pos === 'verb' && (u.self ? u.base : lang === 'es' && selfOf(lang, u.base || u.word));
+        if (self) { const list = await selfList(lang, self, u.gloss); return list ? Object.assign({}, u, { list }) : u; }
         const word = String(u.base || u.word).split(' + ').pop(), ours = Object.values(M).includes(u.gloss);
-        const list = await listOf(lang, word, u.gloss, u.pos) || listFrom(ours ? null : u.senses, u.gloss);
+        const list = await listOf(lang, word, u.gloss, u.pos) || await real(lang, listFrom(ours ? null : u.senses, u.gloss));
         return list.length ? Object.assign({}, u, { list }) : u;
       }));
     }
@@ -705,5 +771,5 @@
     return { lookup, probe, suggest, withList, listOf, savedList, pairsOf, prepsOf, verbForms, fixes: getFixes };
   }
 
-  g.LombDict = { create, SPLIT_RULES, MAX_USES };
+  g.LombDict = { listFrom, create, SPLIT_RULES, MAX_USES };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

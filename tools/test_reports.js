@@ -76,5 +76,14 @@ const f = R.shownOfFields({ text: 'Mittag', lang: 'de', short_gloss: 'noon', glo
 check('shownOfFields', f.meaning === 'noon' && f.gender === 'm|n' && f.level === '3.2' && !f.missing, f);
 check('shownOfFields: no meaning', R.shownOfFields({}, null).missing === true, R.shownOfFields({}, null));
 
+// a verb with sich (se), since v0.75.0: the flag is about the verb, which one it was stands in base
+const self = { word: 'umziehen', pos: 'verb', gloss: 'change clothes', base: 'umziehen', self: 'sich', pair: [1, 2, 3], list: ['to change clothes'] };
+const W = globalThis.LombSaved.flagWord;
+check('flagWord: the verb, not the words of the line', W('ziehe mich um', self) === 'umziehen' && W('me acuerdo', { base: 'acordarse', pair: [0, 1] }) === 'acordar' && R.isWord(W('ziehe mich um', self)), W('ziehe mich um', self));
+check('flagWord: everything else stays as it is', W('ruft an', { base: 'anrufen', pair: [0, 1] }) === 'ruft an' && W('auf der Hut', undefined) === 'auf der Hut' && W('bewerben', { base: null }) === 'bewerben', null);
+check('shownOf: which verb it is, and what the box had', R.shownOf({ found: true, uses: [self] }).readings[0].base === 'sich umziehen' && R.shownOf({ found: true, uses: [self] }).meaning === 'to change clothes', null);
+const own = R.shownOfFields({ verb: 'umziehen', base: 'sich umziehen', short_gloss: 'x', list: ['to change clothes'] });
+check('shownOfFields: the same from My Words', own.readings.length === 1 && own.readings[0].base === 'sich umziehen' && own.meaning === 'to change clothes' && !R.shownOfFields({ verb: 'anrufen', base: 'anrufen', short_gloss: 'call' }).readings.length, own);
+
 console.log(`${ok} passed, ${bad} failed`);
 if (bad) Deno.exit(1);

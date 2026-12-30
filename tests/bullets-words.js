@@ -13,7 +13,12 @@ export default async function bulletsWords({ c, tab, check, until, setSettings, 
   saved("de", "Band", "tape; A ligament", { gender: "n" }, ["tape; A ligament", "modern music band"]);
   saved("de", "Platz", "place; seat; square", { gender: "m" });
   saved("de", "leise", "an older meaning; and another");
-  saved("de", "zieht sich um", "change clothes; get changed", { base: "sich umziehen", verb: "umziehen" });
+  saved("de", "bewirbt sich", "apply", { base: "sich bewerben", verb: "bewerben" });
+  saved("de", "bewerben", "apply; try to win favour/favor");
+  saved("de", "Wandern", "gerund of wandern", { gender: "n" });
+  saved("de", "laut", "a meaning from long ago");
+  saved("de", "Rindfleischetikettierungsgesetz", "a law", { gender: "n" });
+  saved("de", "Bewerbungsunterlagen", "application documents", { gender: "pl" });
   saved("de", "Käsebrücke", "cheese + bridge", { gender: "f", parts: [{ word: "Käse", gloss: "cheese" }, { word: "Brücke", gloss: "bridge" }] });
   saved("de", "auf der Hut", "careful; on guard", { phrase: true });
   saved("es", "sacar", "put out; take out");
@@ -48,10 +53,24 @@ export default async function bulletsWords({ c, tab, check, until, setSettings, 
   await is("one meaning, no bullet", `${cell("Feuerwehr")}.innerHTML`, "fire department, firefighters");
   await is("das Band has its own", items("Band"), "ribbon, tape, band|ligament|conveyor belt|bond, tie");
   await is("our own correction", items("Platz"), "place|seat|square");
-  await is("saved with an older meaning: that one", items("leise"), "an older meaning|and another");
-  await is("a verb with sich stays one line", `${cell("umziehen")}.innerHTML`, "change clothes; get changed");
+  await is("saved with an older meaning: today's", `!!${cell("leise")}&&!${cell("leise")}.textContent.includes('older')`, true);
+  await is("not clear which one it was: the old one stays", `${cell("laut")}.textContent`, "a meaning from long ago");
+  await is("a verb with sich: its own meaning", `${cell("bewirbt")}?.textContent||${cell("sich bewerben")}.textContent`, "to apply");
+  await is("saved as a gerund: the meanings of the verb", items("Wandern"), "to hike, to go trekking|to wander, to migrate, to move spontaneously, to end up (somewhere)");
+  await is("… and gerund of it is the small label", "[...document.querySelectorAll('#tbl td.w')].find(x=>x.textContent.includes('Wandern')).querySelector('.lomb-form-note')?.textContent", "gerund of wandern");
+  await is("no label for the others", "document.querySelectorAll('#tbl td.w .lomb-form-note').length", 2);
+  const lines = (w) => `(()=>{const td=[...document.querySelectorAll('#tbl td.w')].find(x=>x.textContent.includes('${w}')),i=document.createTreeWalker(td,4);let t;while((t=i.nextNode())&&!t.data.includes('${w}'));const at=t.data.indexOf('${w}'),r=document.createRange();r.setStart(t,at);r.setEnd(t,at+${w.length});return new Set([...r.getClientRects()].map(x=>Math.round(x.top))).size})()`;
+  for (const [width, name] of [[1180, "wide"], [900, "half a screen"], [390, "phone"]]) {
+    await size(d, width, false);
+    await is(`${name}: no word is broken in the middle`, `[${lines("Bewerbungsunterlagen")},${lines("Feuerwehr")},${lines("Wandern")}].join()`, "1,1,1");
+  }
+  await is("a very long one has its language, for the hyphen", "document.querySelector('#tbl td.w .long')?.lang+' '+document.querySelectorAll('#tbl td.w .long').length", "de 1");
+  await size(d, 1180, false);
   check("a compound stays one line", await d.ev(`${cell("Käsebrücke")}.textContent.includes('cheese + bridge')&&!${cell("Käsebrücke")}.querySelector('li')`));
   await shot(d, "words-light");
+  await d.ev("document.querySelector('#tbl td.w .long').scrollIntoView({block:'center'})");
+  await shot(d, "words-long");
+  await d.ev("scrollTo(0,0)");
   await d.ev(`${cell("Band")}.closest('tr').querySelector('[data-open]').click()`);
   await is("opened word: each saved meaning, its own lines", `[...document.querySelectorAll('.fam .lomb-means')].map(u=>u.children.length).join()`, "4");
   check("the bullets are lines below each other", await d.ev(`(()=>{const y=[...document.querySelectorAll('.fam .lomb-means li')].map(x=>x.getBoundingClientRect().top);return y.every((v,i)=>!i||v>y[i-1]+8)})()`));
@@ -86,7 +105,7 @@ export default async function bulletsWords({ c, tab, check, until, setSettings, 
   await setSettings(pop, { nativeLang: "en" });
   const words = await pop.ev(`fetch(chrome.runtime.getURL('dict/meanings_de.json')).then(r=>r.json()).then(j=>Object.values(j).flat().filter((x,i)=>i%4===0).slice(0,1000).map(x=>[x[0],x[3]]))`);
   const many = {};
-  for (const [w, g] of words) many["s:de:" + w.toLowerCase()] = { ...store["s:de:leise"], key: w.toLowerCase(), text: w, words: [w], short_gloss: g, gloss: g };
+  for (const [w, g] of words) many["s:de:" + w.toLowerCase()] = { ...store["s:de:leise"], key: w.toLowerCase(), text: w, words: [w], short_gloss: Object.keys(many).length % 4 ? g : "an older meaning", gloss: g };      // every fourth: looked up again
   await pop.ev(`chrome.storage.local.set(${JSON.stringify(many)})`);
   const b = await tab(HOME + "#words");
   focus(b);
@@ -95,8 +114,11 @@ export default async function bulletsWords({ c, tab, check, until, setSettings, 
   // Drawn in the page's own clock: from the click on the tab until the rows are there.
   await b.ev("window.__t=performance.now();new MutationObserver((x,o)=>{if(document.querySelectorAll('#tbl tbody tr').length>999){window.__took=Math.round(performance.now()-window.__t);o.disconnect()}}).observe(document.getElementById('tbl'),{childList:true,subtree:true});location.hash='saved'");
   check("1,000 words: the rows are there", await until(b, "window.__took>0"));
+  const OLD = "[...document.querySelectorAll('#tbl td.mean')].filter(x=>x.textContent==='an older meaning').length";
   const took = await b.ev("window.__took"), start = Date.now();
-  check("1,000 words: their meanings follow", await until(b, "document.querySelectorAll('#tbl .lomb-means').length>600&&[...document.querySelectorAll('#tbl .lomb-means li')].some(x=>x.textContent.startsWith('to '))", 15000));
-  console.log(`1,000 rows: drawn in ${took} ms, the lists came ${Date.now() - start} ms later`);
+  check("1,000 words: the ones on the screen first", await until(b, OLD+'<250'));
+  const first = Date.now() - start;
+  check("1,000 words: their meanings follow", await until(b, "document.querySelectorAll('#tbl .lomb-means').length>600&&[...document.querySelectorAll('#tbl .lomb-means li')].some(x=>x.textContent.startsWith('to '))&&"+OLD+"<25", 15000));
+  console.log(`1,000 rows: drawn in ${took} ms, the first lists came ${first} ms later, all after ${Date.now() - start} ms`);
   await sleep(50);
 }

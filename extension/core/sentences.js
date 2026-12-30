@@ -76,7 +76,9 @@
   const CLAUSE_ES = new Set('y e o u pero sino porque pues aunque mientras cuando si que como donde entonces así luego además'.split(' '));
   const HAVE_TO = /^(?:ten(?:go|e|emos|éis|er|ido|iendo|ía\p{L}*|dr\p{L}+|ga\p{L}*)|tien\p{L}+|tuv\p{L}+|hay|haya|haber|habido|había|habr(?:á|ía)|hub(?:o|iera|iese))$/u;   // every form: "tendría que"
   const BEFORE_QUE = new Set(('más menos mejor ' +
-    'mayor peor lo la el los las para por sin hasta desde ya así de a en con antes después siempre es era igual mientras cada').split(' '));
+    'mayor peor lo la el los las para por sin hasta desde ya así de a en con antes después siempre es era igual mientras cada ' +
+    'vez veces puede pueda ojalá manera forma modo tal tanto tanta hecho creo sé dice digo dicen parece espero quiero quiere').split(' '));
+  const TENS = /^(?:treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa|veinte|cien|ciento|mil)$/, HALF = /^(?:media|medio|cuarto|pico)$/;        // cincuenta y dos, las tres y media
   // A line never ends on one of these: the next word belongs to it.
   const OPEN_ES = new Set(('el la los las un una unos unas lo al del de a en con por para sin sobre entre hasta desde hacia según tras contra durante y e o u ni que si como cuando ' +
     'donde porque pero aunque mientras mi mis tu tus su sus nuestro nuestra nuestros nuestras este esta estos estas ese esa esos esas aquel aquella cada otro otra otros otras ' +
@@ -86,22 +88,26 @@
   // Of these, the ones that never end a sentence, not even before a pause. The others can: "creo que no", "eso es todo", "ya voy".
   const NEVER_LAST = new Set(('el la los las un lo al del de a en con por para sin sobre entre hasta desde hacia según tras durante y e o u ni que si cuando donde porque pero aunque ' +
     'mientras mi mis tu tus su sus nuestro nuestra nuestros nuestras cada muy tan me te se nos os le les algún ningún gran buen primer tercer').split(' '));
+  // Before a real pause these can be a verb or a noun: "habla y no para", "encima del sobre", "depende, según".
+  const MAY_END = new Set('para sobre entre según si porque'.split(' '));
   const lastWord = t => (/([\p{L}\p{M}]+)$/u.exec(t.trim()) || [])[1]?.toLowerCase() || '';
+  const firstWord = t => (/^\s*([\p{L}\p{M}]+)/u.exec(t) || [])[1]?.toLowerCase() || '';
   // The place x in t, moved back over such words: "… para los | vecinos" -> "… | para los vecinos".
   function beforeOpen(t, x) {
-    for (let w, next = ''; (w = lastWord(t.slice(0, x))) && (OPEN_ES.has(w) || next === 'que' && HAVE_TO.test(w)); next = w) x = t.slice(0, x).trimEnd().length - w.length;
+    for (let w, next = ''; (w = lastWord(t.slice(0, x))) && (OPEN_ES.has(w) || next === 'que' && (HAVE_TO.test(w) || BEFORE_QUE.has(w)) || next === 'y' && TENS.test(w)); next = w) x = t.slice(0, x).trimEnd().length - w.length;
     return x;
   }
   const JOINS_ES = new Set('y e o u pero sino porque pues aunque mientras'.split(' '));          // fine after "no" or "todo", unlike "como" after "es"
-  const clauseEs = (before, word) => CLAUSE_ES.has(word) &&
-    !(word === 'que' ? BEFORE_QUE.has(before) || HAVE_TO.test(before) : (JOINS_ES.has(word) ? NEVER_LAST : OPEN_ES).has(before));
+  // after: the word behind it. "y que", "pero que" stay together.
+  const clauseEs = (before, word, after = '') => CLAUSE_ES.has(word) && !(word === 'y' && (TENS.test(before) || HALF.test(after))) &&
+    !(word === 'que' ? BEFORE_QUE.has(before) || NEVER_LAST.has(before) || HAVE_TO.test(before) : (JOINS_ES.has(word) ? NEVER_LAST : OPEN_ES).has(before));
 
   function cutPoints(t, lang) {
     const punct = [], joiners = [];
     for (const m of t.matchAll(/[,;:]\s+|\s+[-–—]\s+/g)) punct.push(m.index + m[0].length);
     for (const m of t.matchAll(/\s(\p{L}+)/gu)) {
       const w = m[1].toLowerCase();
-      if (lang === 'es' ? clauseEs(lastWord(t.slice(0, m.index)), w) : JOINERS.has(w)) joiners.push(m.index + 1);
+      if (lang === 'es' ? clauseEs(lastWord(t.slice(0, m.index)), w, firstWord(t.slice(m.index + m[0].length))) : JOINERS.has(w)) joiners.push(m.index + 1);
     }
     return { punct, joiners };
   }
@@ -174,8 +180,8 @@
     const text = cur.t;
     const clause = lang === 'de' && SUBORDINATE.test(next.t);
     const marked = /[,;:–—-]$/u.test(text);
-    const es = lang === 'es', last = es ? lastWord(text) : '', first = es ? (/^[\p{L}\p{M}]+/u.exec(next.t) || [''])[0].toLowerCase() : '';
-    const never = es && (NEVER_LAST.has(last) || first === 'que' && HAVE_TO.test(last)), open = never || es && OPEN_ES.has(last);
+    const es = lang === 'es', last = es ? lastWord(text) : '', first = es ? firstWord(next.t) : '';
+    const never = es && (NEVER_LAST.has(last) && !(gap >= 0.85 && MAY_END.has(last)) || first === 'que' && HAVE_TO.test(last)), open = never || es && OPEN_ES.has(last);
     const canEnd = /[\p{L}\p{M}]$/u.test(text) && !CONTINUES.test(text) && !never;
     const complete = canEnd && /\S+\s+\S+\s+\S+/u.test(text);
     if (gap > MAX_GAP || MARKER.test(next.t)) {
@@ -189,7 +195,8 @@
         /^(?:danach|anschließend|jetzt|dann) (?:geht|kommt|machen|sehen|geht’s|gehts|habe|bin|ist)\b/iu.test(next.t)) return '.';
     if (gap >= 0.85 && complete && !JOINERS.has(next.t.split(/\s/, 1)[0].toLowerCase())) return '.';
     // Spanish: a full line is closed before the next clause, and never right after "los" or "de" while there is still room.
-    if (es && text.length >= 45 && canEnd && clauseEs(last, first)) return 'break';
+    // que, y and o often go on with the same phrase (mi padre y mi madre): only after a longer line or a short pause.
+    if (es && text.length >= (gap < 0.35 && /^(?:que|y|e|o|u)$/.test(first) ? 75 : 45) && canEnd && clauseEs(last, first, firstWord(next.t.trim().slice(first.length)))) return 'break';
     if ((never || open && gap < 0.35) && text.length < 190 && cur.e - cur.s < 20) return '';
     if (marked && gap >= 0.45) return 'break';
     if (text.length >= 75 && (marked || gap >= 0.35)) return 'break';

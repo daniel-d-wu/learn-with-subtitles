@@ -65,4 +65,15 @@ for (const w of ['tendría', 'tengamos', 'tuviera', 'tenido', 'habría', 'tienes
   const t = toSentences(cues(['ella me contó con calma toda la', `historia y al final ${w} que`, 'arreglar pronto la puerta del', 'garaje de su prima la mayor', 'delante de la casa vieja']), 'es').map(c => c.t);
   check(t.filter(x => x.startsWith('que') || x.endsWith(' ' + w)), []);
 }
+// A line of 45 letters isn't closed before "que", "y" or "o" that go on with the same phrase.
+const rest = ['la semana que viene', 'sin decir nada a nadie', 'delante de la casa vieja'];
+for (const [x, y] of [['mañana por la tarde mis primos y mi vecina puede', 'que lleguen a la fiesta'], ['el panadero de la esquina nos saluda cada vez', 'que pasamos por delante'], ['en aquella caja tan vieja había más de veinte', 'y cinco cartas antiguas'], ['en la tienda del centro venden manzanas verdes', 'o rojas de su huerta']])
+  check(toSentences(cues([x, y, ...rest]), 'es')[0].t.startsWith(x + ' ' + y.split(' ')[0]), true);
+// "y que", "pero que": the line ends before both, not between them.
+for (const w of ['y', 'pero', 'aunque']) {
+  const t = toSentences(cues(['la directora dijo que el jardinero', `está bastante cansado ${w} que no`, 'piensa volver a cortar el césped', 'de la escuela hasta el verano', 'por culpa del calor']), 'es').map(c => c.t);
+  check(t.filter(x => x.endsWith(' ' + w)), []);
+}
+// A real pause ends a sentence after "para" (parar) and "sobre" (the envelope) too.
+for (const x of ['esa niña corre y no para', 'el dinero estaba dentro del sobre', 'eso depende mucho según']) check(withPause(x, 'mi vecino canta fatal', 'es'), x + '.');
 console.log('Caption grouping passed');

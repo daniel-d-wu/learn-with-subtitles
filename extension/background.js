@@ -359,13 +359,14 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       .catch(() => sendResponse({ available: false }));
     return true;
   }
-  // The sidebar's tab Saved and My Words: today's meanings of each saved word [word, stored short meaning], or null (then the stored one is shown).
+  // The sidebar's tab Saved and My Words: today's meanings of each saved word [word, stored short meaning, gender, text, line] (LombSaved.listKey),
+  // or null (then the stored one is shown).
   // In the order of the dictionary's files, so that each file is read once.
   if (msg && msg.type === 'meaningLines' && /^[a-z]{2}$/.test(msg.lang || '') && Array.isArray(msg.words) && msg.words.length <= 20000) {
     const lists = msg.words.map(() => null), ok = x => Array.isArray(x) && typeof x[0] === 'string' && typeof x[1] === 'string' && x[0].length <= 80 && x[1].length <= 400;
     const todo = msg.words.map((x, i) => [x, i]).filter(([x]) => ok(x)).sort((a, b) => a[0][0].toLowerCase() < b[0][0].toLowerCase() ? -1 : 1);
     (async () => {
-      for (let i = 0; i < todo.length; i += 40) await Promise.all(todo.slice(i, i + 40).map(async ([x, at]) => { lists[at] = await dict.savedList(msg.lang, x[0], x[1]); }));
+      for (let i = 0; i < todo.length; i += 40) await Promise.all(todo.slice(i, i + 40).map(async ([x, at]) => { const [, , gender, text, line] = x.map(y => typeof y === 'string' ? y.slice(0, 600) : ''); lists[at] = await dict.savedList(msg.lang, x[0], x[1], x.length > 2 ? { gender, text, line } : null); }));
       sendResponse({ lists });
     })().catch(() => sendResponse({ lists: [] }));
     return true;

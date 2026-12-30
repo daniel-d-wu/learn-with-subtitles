@@ -75,15 +75,15 @@ export default async function bullets({ c, tab, check, until, setSettings, pop, 
   await shot(y, "de-small");
   await out(y);
 
-  // Saved: one line with the first two. A word saved with an older meaning keeps that one, and nothing stored changes.
+  // Saved: one line with the first two. A word saved with an older meaning has today's (since v0.75.0), and nothing stored changes.
   const rec = (text, short_gloss) => ({ rec: "saved", schema: 4, key: text.toLowerCase(), text, words: [text], lang: "de", phrase: false, entry: text, short_gloss, gloss: short_gloss, save_count: 1,
     first_saved: "2025-11-02T10:00:00.000Z", last_saved: "2025-11-02T10:00:00.000Z", cue_text: text, occurrences: [{ t: "2025-11-02T10:00:00.000Z", vid: "old", cue_text: text }] });
   await pop.ev(`chrome.storage.local.set(${JSON.stringify({ "s:de:abstimmen": rec("abstimmen", "vote; run something by someone"), "s:de:leise": rec("leise", "an older meaning") })})`);
   await y.ev(`[...document.querySelectorAll('.lomb-tabs button')].at(-1).click()`);
   const saved = (k) => `document.querySelector('.lomb-saved-item[data-key*="${k}"] .lomb-saved-gloss')?.textContent`;
   check("Saved: the first two meanings in one line", await until(y, `${saved("abstimmen")}==='to vote; to run something by someone'`));
-  check("Saved: an older meaning stays", await y.ev(`${saved("leise")}==='an older meaning'`));
-  check("the stored word is as it was", (await pop.ev(`chrome.storage.local.get('s:de:abstimmen').then(x=>x['s:de:abstimmen'].short_gloss)`)) === "vote; run something by someone");
+  check("Saved: today's instead of an older one", await until(y, `${saved("leise")}==='quiet, soft, low; slight, faint'`));
+  check("the stored word is as it was", (await pop.ev(`chrome.storage.local.get(['s:de:abstimmen','s:de:leise']).then(x=>x['s:de:abstimmen'].short_gloss+'|'+x['s:de:leise'].short_gloss)`)) === "vote; run something by someone|an older meaning");
   await shot(y, "de-saved");
 
   const e = await open("es", "esbul1");

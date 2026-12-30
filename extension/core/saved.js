@@ -221,24 +221,53 @@
   function meaningHtml(r) {
     const m = localMeaning(r), literal = isLiteral(r) ? small(t('form.literal')) : '';
     if (m) return escHtml(m.short) + (m.short.includes(' + ') ? literal : '') + (m.src === 'mt' ? small(t('box.machine')) : '');
-    return !literal ? escHtml(savedMeaning(r)) : r.parts.map(p => p.gloss ? escHtml(p.gloss) : `<i>${escHtml(p.word)}</i>`).join(' + ') + literal;
+    return !literal ? escHtml(r && r.phrase ? savedMeaning(r) : meaningText(r)) : r.parts.map(p => p.gloss ? escHtml(p.gloss) : `<i>${escHtml(p.word)}</i>`).join(' + ') + literal;
+  }
+
+  // ---------- meanings as they are shown (since v0.75.0, ops/pm/specs/meanings-cleanup.md) ----------
+  // A meaning that only says what the word is made from: "gerund of lernen", "synonym of abadía (“…”)". rest: a real meaning after it.
+  const LABEL = /^(?:an? )?(gerund|agent noun|instance noun|verbal noun|nominali[sz]ation|inflection|synonym|feminine equivalent) of ([\p{L}\p{M}-]+)(?: [mfn])?(?:\s*\(.*?(?:\)|$))?(?:\s*[:;,]\s*(.*))?\.?$/u;
+  const labelOf = text => { const m = LABEL.exec(String(text || '').trim()); return m ? { tag: m[1].replace('nominalisation', 'nominalization'), base: m[2], rest: (m[3] || '').trim() } : null; };
+  // One meaning, short: no explanation in brackets (three words or more; "(a ball)" stays), at most four synonyms, about 80 letters, and never
+  // cut off: the last part goes instead. '' when nothing whole is left.
+  const MANY = 4, WIDE = 80;
+  function tidy(text) {
+    let x = String(text || '');
+    for (let i = 0; i < 3; i++) x = x.replace(/\s*\(([^()]*)\)/g, (all, inside) => /…/.test(inside) || inside.trim().split(/\s+/).length > 2 ? '' : all.replace(/\(/g, '\u0001').replace(/\)/g, '\u0002'));
+    x = x.replace(/\s*[(\[][^()\[\]]*$/, '').replace(/\s+/g, ' ').trim();
+    const cut = /…$/.test(x), parts = [];
+    for (const p of x.split(/(?<=[,;]) /)) if (parts.length && /\u0001[^\u0002]*$/.test(parts[parts.length - 1])) parts[parts.length - 1] += ' ' + p; else parts.push(p);
+    if (cut) parts.pop();
+    if (parts.length > MANY) parts.length = MANY;
+    while (parts.length > 1 && parts.join(' ').length > WIDE) parts.pop();
+    return parts.join(' ').replace(/\u0001/g, '(').replace(/\u0002/g, ')').replace(/[\s.:;,]+$/, '').trim();
+  }
+  // Several, none twice. Are all of them cut off: spare (the short meaning), else the first without its broken end.
+  function tidyAll(list, max = 4, spare = '') {
+    const all = (list || []).map(x => String(x || '').trim()).filter(Boolean), out = [];
+    for (const x of all.map(tidy)) if (x && !out.some(y => y.toLowerCase() === x.toLowerCase())) out.push(x);
+    if (!out.length && spare && !/…/.test(spare)) return tidyAll(spare.split(/;\s+/), max);
+    if (!out.length && all.length) { const x = all[0].replace(/\s*\([^()]*\)/g, y => y.trim().split(/\s+/).length > 2 ? '' : y).trim().replace(/\s*…$/, '').replace(/(\s+(a|an|the|of|or|and|to|in|on|for|with|by|from|which|that|who|is|are|as|at))+$/i, '').replace(/[\s.:;,(]+$/, ''); if (x) out.push(x); }
+    return out.slice(0, max);
   }
 
   // The meanings one by one: r.list (core/dict.js), or in the user's language those of that dictionary. null: they stay one line (compounds).
-  // Phrases and verbs with sich (umziehen, saved as sich umziehen) stay one line too.
+  // Phrases stay one line too. Verbs with sich have bullets like every other word since v0.75.0.
   function meaningList(r) {
     const m = localMeaning(r);
-    if (!r || isLiteral(r) || r.phrase || r.self || (r.verb && r.base && r.verb !== r.base)) return null;
+    if (!r || isLiteral(r) || r.phrase) return null;
     const same = I.lang === String(r.lang || '').split('-')[0];      // definitions in the learned language are kept apart by a dot (core/meanings.js, SEP)
     const parts = m ? (m.src === 'mt' || !m.full ? (same ? [m.short] : m.short.split(/;\s+/)) : m.full.split(same ? ' · ' : /;\s+/)) : r.list || String(r.short_gloss || '').split(/;\s+/);
+    if (m || !r.list) { const out = tidyAll(parts); return out.length ? out : null; }
     const out = [];
     for (const p of parts.map(x => String(x).trim()).filter(Boolean)) if (!out.some(x => x.toLowerCase() === p.toLowerCase())) out.push(p);
     return out.length ? out.slice(0, 4) : null;
   }
   // The same as text: what a My Words row shows, for the CSV and a flag.
   const meaningText = r => { const l = meaningList(r); return l ? l.join('; ') : savedMeaning(r); };
-  // What to ask the dictionary for a saved record: [its base word, the short meaning it was saved with], or null.
-  const listKey = r => r && r.short_gloss && !r.phrase && !isLiteral(r) ? [String(r.base || r.noun_base || r.entry || r.text || ''), r.short_gloss] : null;
+  // What to ask the dictionary for a saved record: [its base word, the short meaning it was saved with, and to find the entry when that meaning is
+  // an old one (since v0.75.0): its gender, the word as saved, its line], or null.
+  const listKey = r => r && r.short_gloss && !r.phrase && !isLiteral(r) ? [String(r.base || r.noun_base || r.entry || r.text || ''), r.short_gloss, String(r.gender || ''), String(r.text || ''), String(r.cue_text || ((r.occurrences || []).slice(-1)[0] || {}).cue_text || '').replace(/\s+/g, ' ').slice(0, 600)] : null;
   // As bullet points, at most max; one meaning has no bullet.
   function bulletsHtml(r, max = 4) {
     const list = meaningList(r), m = localMeaning(r);
@@ -257,7 +286,10 @@
   function baseNote(r, mark) {
     const noun = r.noun_form ? nounParts(r, '', mark).note : '';
     if (noun) return noun;
-    if (!r.base || savedForm(r.base) === savedForm(r.text)) return '';
+    if (!r.base || savedForm(r.base) === savedForm(r.text)) {
+      const label = labelOf(r.short_gloss);                        // "gerund of lernen" is no meaning: it stands here, small
+      return label && !label.rest ? t('form.of', { tag: tag(label.tag), base: mark(label.base) }) : '';
+    }
     if (isVerbSplit(r)) return r.base;                                                // "reinfahren": rein + fahren
     if (r.form_tag === 'infinitive') return mark(r.base);                                    // "mich wehren": sich wehren
     const vars = { tag: tag(r.form_tag), base: mark(r.base) };
@@ -423,6 +455,9 @@
   // ---------- verbs with several pieces ("ziehe mich um") ----------
   // use: a dictionary reading with `pair`, the word indexes of its pieces. The verb as a dictionary says it, and the plain verb.
   const pairName = u => (u.self ? u.self + ' ' : '') + u.base;
+  // The word a flag ⚑ is about (since v0.75.0): of a verb with sich (se) the verb as the dictionary has it, whatever its form was in the line
+  // ("ziehe mich um": umziehen), so it is a word and not a phrase. u: the reading that is shown. Everything else as it is.
+  const flagWord = (text, u) => u && u.pair && (u.self || /^\S+[aeií]rse$/.test(u.base || '')) ? plainVerb(u) : text;
   const plainVerb = u => !u.self && /[aeií]rse$/.test(u.base) ? u.base.slice(0, -2) : u.base;      // acordarse: acordar
   // What Save keeps from a line: { text, words, at }, or null for a word that stands alone. words: the line's words.
   function piecesOf(res, words) {
@@ -474,5 +509,5 @@
       res.found && res.uses ? partFields(res.uses[0]) : {});   // compounds: parts, and the meaning made of them
   }
 
-  g.LombSaved = { occId, infoOf, rowOf, keyOf, pairName, plainVerb, piecesOf, fromOffline, fieldsOf, localMeaning, needsMeaning, withMeaning, hoverText, isLiteral, partsLine, partsFull, partFields, partsUpdate, meaningHtml, meaningList, meaningText, listKey, bulletsHtml, needsParts, fillParts, recheckCompounds, needsFill, nounFields, nounParts, nounHtml, articleOf, elWithF, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formTag: tag, formName, formNoteHtml, formNoteBold };
+  g.LombSaved = { labelOf, tidy, tidyAll, occId, infoOf, rowOf, keyOf, pairName, plainVerb, flagWord, piecesOf, fromOffline, fieldsOf, localMeaning, needsMeaning, withMeaning, hoverText, isLiteral, partsLine, partsFull, partFields, partsUpdate, meaningHtml, meaningList, meaningText, listKey, bulletsHtml, needsParts, fillParts, recheckCompounds, needsFill, nounFields, nounParts, nounHtml, articleOf, elWithF, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formTag: tag, formName, formNoteHtml, formNoteBold };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

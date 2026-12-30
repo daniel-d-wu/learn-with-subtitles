@@ -1487,7 +1487,7 @@
   // "past of gehen": shown once under the word when it is the same for every reading of it. Otherwise
   // (lange = long, or a form of lang, or of langen) each reading's line says it.
   const nounOf = u => Object.assign({ lang: S.audio }, LombSaved.nounFields(u));       // the language decides the article: der / el
-  const useNote = u => LombSaved.formNote(Object.assign({ text: u.word, base: u.base, base_alt: u.orBase, form_tag: u.tag, parts: u.parts }, nounOf(u)));
+  const useNote = u => LombSaved.formNote(Object.assign({ text: u.word, base: u.base, base_alt: u.orBase, form_tag: u.tag, parts: u.parts, short_gloss: u.gloss }, nounOf(u)));
   function sharedNote(res) {
     if (!res.found) return '';
     if (!res.uses) return LombSaved.formNote({ text: res.term, base: res.useLemma ? res.lemma : null, form_tag: res.formTag });
@@ -2052,10 +2052,11 @@
     if (panelSel && spick.items.length) { if (spick.res) syncFlag(panelSel, spickSave()); } else if (panelSel && S.sel && S.selRes) syncFlag(panelSel, selSave()); };
   chrome.storage.local.get('reports').then(r => { reportMap = r.reports || {}; syncBoxes(); }).catch(() => {});
   chrome.storage.onChanged.addListener((changes, area) => { if (area === 'local' && changes.reports) { reportMap = changes.reports.newValue || {}; syncBoxes(); } });
-  const reportFor = o => o && LombReports.inLine(reportMap, S.audio, o.word || o.text, S.vid, sighting(o).cue_text || '');
+  const flagWord = o => LombSaved.flagWord(o.word || o.text, o.res && o.res.uses && o.res.uses[0]);
+  const reportFor = o => { const at = w => LombReports.inLine(reportMap, S.audio, w, S.vid, sighting(o).cue_text || ''); return o && (at(flagWord(o)) || at(o.word || o.text)); };      // flagged as a phrase before v0.75.0
   function syncFlag(root, o) {
     const btn = root.querySelector('.lomb-flag'); if (!btn) return;
-    const on = !!reportFor(o), label = tr(on ? 'box.unreport' : LombReports.isWord(o.word || o.text) ? 'box.report' : 'box.reportPhrase');
+    const on = !!reportFor(o), label = tr(on ? 'box.unreport' : LombReports.isWord(flagWord(o)) ? 'box.report' : 'box.reportPhrase');
     btn.classList.toggle('on', on); btn.title = label; btn.setAttribute('aria-label', label);
   }
   const sendReport = msg => new Promise(done => chrome.runtime.sendMessage(Object.assign({ type: 'report' }, msg), x => done(chrome.runtime.lastError ? null : x)));
@@ -2075,7 +2076,7 @@
     if (old) { await unflag(btn, old); btn.disabled = false; return; }
     const sg = sighting(o), v = getVideo(), line = sg.cue_text || '';
     const at = Number.isInteger(wi) && wi >= 0 ? wi : LombHeard.words(line).findIndex(x => LombHeard.wordKey(x) === LombHeard.wordKey(o.word || o.text));
-    const report = { lang: S.audio, word: o.word || o.text, where: 'box', line, at_word: at >= 0 ? at : null, shown: LombReports.shownOf(o.res, usesMax(o.res, !!btn.closest('.lomb-tip'))),
+    const report = { lang: S.audio, word: flagWord(o), where: 'box', line, at_word: at >= 0 ? at : null, shown: LombReports.shownOf(o.res, usesMax(o.res, !!btn.closest('.lomb-tip'))),
       vid: S.vid, title: sg.title, t: v ? r3(v.currentTime) : sg.vt };
     const r = await sendReport({ op: 'add', report });
     btn.disabled = false;

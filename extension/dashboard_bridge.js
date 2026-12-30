@@ -371,11 +371,14 @@
     if (r) post({ __lomb: 'examTags', lang: m.lang, has: !!r.has, words, tags: r.tags || [] });
   }
 
-  // Today's meanings of saved words, one by one (since v0.68.0). words: [[base word, stored short meaning]] -> { __lomb: 'meaningLists', lang, words, lists: [[meaning] or null] }
+  // Today's meanings of saved words, one by one (since v0.68.0). words: LombSaved.listKey of each, the newest first -> { __lomb: 'meaningLists', lang, words, lists: [[meaning] or null] }
   async function meaningLists(m) {
     if (!LombMyLevel.canLearn(m.lang) || !Array.isArray(m.words)) return;
-    const words = m.words.slice(0, 20000), r = await ask({ type: 'meaningLines', lang: m.lang, words });
-    if (r && Array.isArray(r.lists)) post({ __lomb: 'meaningLists', lang: m.lang, words, lists: r.lists });
+    // The first 100 by themselves (since v0.75.0): they are on the screen, and an old meaning takes longer to look up.
+    for (const words of [m.words.slice(0, 100), m.words.slice(100, 20000)]) {
+      const r = words.length && await ask({ type: 'meaningLines', lang: m.lang, words });
+      if (r && Array.isArray(r.lists)) post({ __lomb: 'meaningLists', lang: m.lang, words, lists: r.lists });
+    }
   }
 
   // ---------- word reports ----------

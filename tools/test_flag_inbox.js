@@ -1,6 +1,8 @@
 // The way of a flag (since v0.37.0): core/flag_send.js in Lomb, server/flag-inbox/worker.js, tools/fetch_flags.js. The real code of all
 // three, with a database in memory. Never the real inbox. Run: deno run --allow-read tools/test_flag_inbox.js
 import '../extension/core/heard.js';
+import '../extension/core/i18n.js';
+import '../extension/core/saved.js';
 import '../extension/core/reports.js';
 import '../extension/core/flag_send.js';
 import worker, { cleanUp, valid } from '../server/flag-inbox/worker.js';
@@ -42,6 +44,13 @@ check('nothing flagged under Saved phrases is sent, not even one word', F.outgoi
   const s = F.sender({ url: BASE, native: () => 'en', change: async fn => { const n = fn(st); st.map = n.map; st.inbox = n.inbox; return n.out; }, fetch: async (u, o) => { posts.push(JSON.parse(o.body).word); return { ok: true, status: 200 }; }, later: () => 1, stop() {} });
   await s.run();
   check('the sender: only the single word goes out', posts.join() === 'Brücke', posts);
+}
+// A verb with sich (since v0.75.0): the box had "ziehe mich um"; what goes out is the dictionary's word, its base form and the meaning, no line.
+{
+  const u = { word: 'umziehen', pos: 'verb', gloss: 'change clothes', base: 'umziehen', self: 'sich', pair: [1, 2, 3], list: ['to change clothes'] }, at = globalThis.LombSaved.flagWord('ziehe mich um', u);
+  const rep = globalThis.LombReports.make({ lang: 'de', word: at, where: 'box', line: 'Ich ziehe mich um.', shown: globalThis.LombReports.shownOf({ found: true, uses: [u] }) }, new Date(), 'a'.repeat(20)), out = globalThis.LombFlags.outgoing(rep, 'en');
+  check('a verb with sich is sent as a word', !!out && valid(out) && out.word === 'umziehen' && out.shown.readings[0].base === 'sich umziehen' && out.shown.meaning === 'to change clothes' && !/ziehe mich|Ich /.test(JSON.stringify(out)), out);
+  check('a phrase still is not', globalThis.LombFlags.outgoing(globalThis.LombReports.make({ lang: 'de', word: 'auf der Hut', where: 'box' }, new Date(), 'b'.repeat(20)), 'en') === null, null);
 }
 check('every report make() lets through is accepted', [word(3, { note: 'n'.repeat(9000), line: 'x'.repeat(9000), shown: null, reason: null }), word(5, { where: 'suggested', at_word: null })].every(r => valid(F.outgoing(r, 'de'))), null);
 

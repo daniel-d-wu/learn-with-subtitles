@@ -1588,7 +1588,7 @@
   function renderCompact(word, res) {
     if (!res.found) return `<div class="lomb-tip-word">${esc(word)}</div>` + missHtml(res);
     const more = `<div class="lomb-def-more" hidden>${definitionDetails(res)}</div>`;
-    if (res.uses) return headWord(word, res) + usesHtml(res) + sourceNote(res) + more;
+    if (res.uses) return (res.chain?.word ? chainHtml(res) : headWord(word, res) + usesHtml(res)) + notHtml(res) + sourceNote(res) + more;
     const senses = (res.useLemma ? res.lemmaGroups : res.groups).flatMap(g => g.defs);
     const meaning = meaningOf(res) || (senses[0] && senses[0].text) || '';
     return `<div class="lomb-tip-word">${esc(word)}</div>` + LombSaved.formNoteHtml(sharedNote(res)) +
@@ -2260,7 +2260,7 @@
       if (reportNoteClick(e)) return;
       const b = e.target.closest('[data-sel]');
       if (!b) return;
-      if (b.dataset.sel === 'flag' && S.sel && !b.disabled && !boxJustOpened()) { reportWord(b, selSave(), null); return; }
+      if (b.dataset.sel === 'flag' && S.sel && !b.disabled && !boxJustOpened()) { reportWord(b, selSave(), S.selRes?.chain?.word ? S.selRes.chain.main : null); return; }
       if (b.dataset.sel === 'clear') clearSel(true);
       if (b.dataset.sel === 'expr' && S.sel && S.sel.expr && S.sel.expr.isConnected) { selectItem(S.sel.expr); return; }
       if (b.dataset.sel === 'save' && S.sel && !b.disabled && !boxJustOpened()) saveAndMark(b, selSave());
@@ -2572,8 +2572,13 @@
     if (res) syncSaveBtn(panelSel.querySelector('[data-sel="save"]'), selSave());
     applyTab();
   }
-  const selSave = () => S.sel && Object.assign({ text: S.sel.text, words: S.sel.words, res: S.selRes, cueIdx: S.sel.cueIdx, source: 'sidebar' },
-    S.selRes && S.cues[S.sel.cueIdx] ? piecesIn(S.selRes, S.cues[S.sel.cueIdx].t, S.sel.text) : {});
+  // "muss … gestrichen werden", muss clicked: Save and the flag are about gestrichen, as in the bubble.
+  const selSave = () => {
+    if (!S.sel) return null;
+    const verb = S.selRes?.chain?.word, text = verb || S.sel.text;
+    return Object.assign({ text, words: verb ? tokenizeRaw(verb) : S.sel.words, res: S.selRes, cueIdx: S.sel.cueIdx, source: 'sidebar' },
+      S.selRes && S.cues[S.sel.cueIdx] ? piecesIn(S.selRes, S.cues[S.sel.cueIdx].t, text) : {});
+  };
 
   function clearSel(resume) {
     if (S.selEl) S.selEl.classList.remove('sel');

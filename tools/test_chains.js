@@ -69,4 +69,58 @@ await all('es', [
   // Not marked: the past of verbs in -r, what something is like, "se", hubiera.
   ['Quería un café.', ''], ['Corría por el parque.', ''], ['Abría la puerta.', ''], ['Se moría de risa.', ''], ['Es complicado.', ''], ['Fue divertido.', ''], ['Es un hecho.', ''], ['Se vende la casa.', ''], ['Se puede hacer.', ''], ['Si tuviera tiempo.', ''], ['Es muy conocido.', ''], ['La casa está vendida.', ''],
 ]);
+// Since the Tester's round (2026-12-30): nouns that look like a participle, "bestimmt", "bekommen wird" = will get, "haberlo", "habría que".
+await all('es', [
+  ['Mi hermana es abogada.', ''],
+  ['Mi hermano es abogado.', ''],
+  ['El pescado es fresco.', ''],
+  ['Eso es pescado.', ''],
+  ['Eso fue comida para todos.', ''],
+  ['Habría comida de sobra.', 'c: habría = there would be | había = there was'],
+  ['Habría pescado fresco.', 'c: habría = there would be | había = there was'],
+  ['Habría pescado un atún.', 'c: habría pescado = would have … | había pescado = had …'],
+  ['La cena será comida italiana.', ''],
+  ['Fue soldado muchos años.', ''],
+  ['El coche fue vendido ayer.', 'w: fue vendido = was …'],
+  ['Ella fue elegida presidenta.', 'w: fue elegida = was …'],
+  ['La carta fue enviada por él.', 'w: fue enviada = was …'],
+  ['El ladrón fue detenido.', 'w: fue detenido = was …'],
+  ['La casa será vendida.', 'w: será vendida = will be …'],
+  ['Debería haberlo sabido.', 'c: debería haberlo sabido = should have …'],
+  ['Tendría que haberte llamado.', 'c: tendría que haberte llamado = should have …'],
+  ['Podría haberse roto.', 'c: podría haberse roto = could have …'],
+  ['Habría que hacerlo.', 'c: habría que hacerlo = one would have to … | había que hacer = one had to …'],
+  ['Habría que llamar al médico.', 'c: habría que llamar = one would have to … | había que llamar = one had to …'],
+  ['No habría que hacerlo.', 'c: habría que hacerlo'],
+  ['Habría que esperar.', 'c: habría que esperar = one would have to … | había que esperar = one had to …'],
+  ['Podría haberlo comprado.', 'c: podría haberlo comprado = could have …'],
+  ['La puerta fue abierta.', 'w: fue abierta = was …'],
+  ['Puede ser abogado.', ''],
+  ['Puede ser reparado.', 'w: puede ser reparado = can be … | puede reparar = can fix'],
+  ['Fue herido en el brazo.', 'w: fue herido = was …']
+]);
+await all('de', [
+  ['Morgen wirst du bestimmt nach Hause fahren.', ''],
+  ['Das wird bestimmt gut.', ''],
+  ['Der Preis wird vom Markt bestimmt.', 'w: wird … bestimmt = is … | wird … bestimmen = will determine'],
+  ['Er wird wiederholt mit dem Zug fahren.', ''],
+  ['Er sagt, dass sie das Paket bekommen wird.', ''],
+  ['Ich glaube, dass er das vergessen wird.', ''],
+  ['Er sagt, dass sie das Haus verlassen wird.', ''],
+  ['Er sagt, dass sie das Paket bekommen werden.', ''],
+  ['Er sagt, dass es repariert wird.', 'w: repariert wird = is … | wird … reparieren = will repair'],
+  ['Er sagt, dass das Haus verlassen wurde.', 'w: verlassen wurde = was …'],
+  ['Er wäre fast ertrunken.', 'c: wäre … ertrunken = would have … | war … ertrunken = had …'],
+  ['Er wäre fast abgestürzt.', 'c: wäre … abgestürzt = would have … | war … abgestürzt = had …'],
+  ['Sie wäre fast erfroren.', 'c: wäre … erfroren = would have … | war … erfroren = had …'],
+  ['Er wäre beinahe gestürzt.', 'c: wäre … gestürzt = would have … | war … gestürzt = had …'],
+  ['Sie wäre eingeschlafen.', 'c: wäre eingeschlafen = would have … | war … eingeschlafen = had …'],
+  ['Das Auto wird in der Werkstatt repariert.', 'w: wird … repariert = is … | wird … reparieren = will repair'],
+  ['Der Tisch wird von Hand gemacht.', 'w: wird … gemacht = is … | wird … machen = will do'],
+  ['Er wird gezwungen zu gehen.', ''],
+  ['Du wirst gebeten zu warten.', ''],
+  ['Die Kinder werden morgen vom Bus abgeholt.', 'w: werden … abgeholt = are … | werden … abholen = will pick up'],
+  ['Er wäre fast ausgerutscht.', 'c: wäre … ausgerutscht = would have … | war … ausgerutscht = had …'],
+  ['Es wäre fast verkauft.', 'c: wäre = would be | war = was']
+]);
 console.log(`${ok} ok, ${bad} failed`); if (bad) Deno.exit(1);

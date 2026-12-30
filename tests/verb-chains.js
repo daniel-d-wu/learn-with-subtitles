@@ -71,6 +71,14 @@ export default (lang) => async function chains({ c, tab, check, until, setSettin
   await until(page, `(${text("[data-save]")}).includes('★')`);
   const rec = await store(pop, b.save);
   check(`${lang}: Save keeps the verb: ${rec && rec.base}, ${rec && rec.occurrences.length} line`, !!rec && rec.base === b.base && rec.occurrences.length === 1 && !JSON.stringify(rec).includes("must be"));
+  // The box above the transcript, from a click on the helper: the same chain, and Save means the same verb (it is saved already).
+  const side = ".lomb-selbox", sideText = (sel) => `document.querySelector('${side} ${sel}')?.textContent||''`;
+  await page.ev(`document.querySelector('.lomb-row[data-i="0"] .lomb-sw[data-wi="${b.at[0]}"]').click()`);
+  await has("side box: the chain", sideText(".lomb-tip-word > span"), b.name);
+  await has("side box: what it does", sideText(".lomb-here"), b.says);
+  await has("side box: the look-alike", sideText(".lomb-not"), b.not);
+  await has("side box: Save is about the verb", `(${sideText("[data-sel=save]")}).includes('★')`, true);
+  await page.ev(`document.querySelector('${side} [data-sel=clear]').click()`);
   await point(1, b.alone[0]);
   await has("alone: the word on top", `document.querySelector('${tip} .lomb-tip-word')?.firstChild.textContent||''`, b.alone[1]);
   await has("alone: what it says", text(".lomb-here"), b.alone[2]);

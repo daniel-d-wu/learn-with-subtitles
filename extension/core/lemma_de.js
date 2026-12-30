@@ -33,14 +33,14 @@
 
   PARTICLES.add('hinzu').add('zurecht');
   // Words that are mostly something else ("Das ist klar.", "Er sitzt unter dem Baum."): a particle only with these verbs.
-  // Left out on purpose, as both readings are common: "Er spricht frei", "Ich komme gleich", "Das Bild liegt schief".
+  // Left out on purpose, as both readings are common: "Ich komme gleich", "Das Bild liegt schief". Some more only with the words that goesWith asks for.
   const ONLY_WITH = { __proto__: null,
     statt: 'finden', teil: 'nehmen haben', kennen: 'lernen', dar: 'stellen bieten legen reichen bringen', kaputt: 'gehen machen',
     unter: 'gehen bringen kommen tauchen kriegen ordnen mischen jubeln schlüpfen stellen',
-    fest: 'halten stellen legen stehen nehmen machen setzen sitzen stecken binden kleben hängen nageln schrauben klammern frieren',
-    frei: 'haben geben lassen nehmen halten machen kommen', fertig: 'machen bringen stellen kriegen', klar: 'machen stellen kommen',
+    fest: 'halten stellen legen stehen nehmen machen setzen sitzen stecken binden kleben hängen nageln schrauben klammern frieren schreiben',
+    frei: 'haben geben lassen nehmen halten machen kommen stellen sprechen', fertig: 'machen bringen stellen kriegen', klar: 'machen stellen kommen',
     fern: 'sehen halten bleiben', schief: 'gehen laufen', still: 'halten stehen sitzen legen', gleich: 'setzen stellen',
-    schwer: 'fallen', leicht: 'fallen', bereit: 'stellen', bekannt: 'geben', übrig: 'bleiben', heim: 'gehen',
+    schwer: 'fallen', leicht: 'fallen', bereit: 'stellen', bekannt: 'geben', übrig: 'bleiben', heim: 'gehen', da: 'stehen',
   };
   for (const p in ONLY_WITH) ONLY_WITH[p] = new Set(ONLY_WITH[p].split(' '));
   // Can this word end a clause as the second piece of a verb, and of this verb? words: of the clause.
@@ -52,10 +52,30 @@
   // Not "am ende heim", "zum essen heim", "mit ihr heim".
   const ADJ = '( (neu|alt|groß|klein|ander|eigen|ganz|erst|zweit|dritt|letzt|nächst|best|größt|kleinst|meist)en)*';
   const AS_NOUN = new RegExp('(^| )((ins|das|dieses|jedes)( \\S+e)*|((k|m|d|s)?ein|unser|euer|in ihr)( \\S+es)*|(im|zum|vom|am|beim|de[mn]|diese[mn]|((k|m|d|s)?ein|unser|eur|ihr)e[mn])' + ADJ + ')$');
+  // "Das Gericht spricht sie frei": is sie the one who is acquitted, or the one who speaks ("Heute spricht sie frei")? It is the object when
+  // something else is clearly the subject. A name or one word alone ("Anna spricht sie frei") looks like an adverb, so that stays open.
+  const NOM = '(ich|du|er|man|wir|wer|jemand|niemand|keiner)', NOUN = '(der|die|das|(k|m|d|s)?eine?|unsere?|eure?|ihre?|diese[rs]?|jede[rs]?|alle)( \\p{L}+){1,3}';
+  const SUBJECT = new RegExp('^(' + NOM + '|' + NOUN + ')$', 'u'), SUBJECT_BEFORE = new RegExp('(^| )' + NOM + '$|(?<!(^| )(für|ohne|gegen|um|durch|über|auf|an))(^| )sie$|^((und|oder|aber|denn|ich (glaube|denke|hoffe|meine|weiß)) )?' + NOUN + '$', 'u');
+  // Not subjects: a time ("die ganze Zeit"), and what can be spoken freely ("das Gedicht spricht sie frei").
+  const NO_SUBJECT = /(zeit|weile|minuten?|nacht|nächte|morgen|abende?|male?|rede|texte?|gedichte?|vortrag|vorträge|rolle|predigt|monolog|dialog|einleitung|begrüßung|sätze?|worte?|wörter|lang|bisschen|hier|dort|nach|danach|später|vorher|gegenüber|entlang|zufolge|zuliebe|oben|unten|hinten|vorne?)$/u;
+  function sieIsObject(words) {
+    const v = words.findIndex(w => /^(spreche?n?|sprichs?t|sprecht|sprach(e?n|s?t)?|spräche?n?)$/.test(w)), sie = words.indexOf('sie', v + 1);
+    if (v < 0 || sie < 0 || some(words, 'sehr so zu ganz völlig')) return false;
+    if (/^(spreche|sprichst|sprecht|sprachst|spracht)$/.test(words[v])) return true;                    // ich, du, ihr
+    const fits = (part, form) => { const last = part[part.length - 1] || ''; return form.test(part.join(' ')) && !NO_SUBJECT.test(last) && !TIME_OFF.test(last.replace(/^(ich|du|er|sie|man|wir)$/, '-')); };
+    if (fits(words.slice(0, v), SUBJECT_BEFORE)) return true;
+    if (sie > v + 1) return fits(words.slice(v + 1, sie), SUBJECT);                                      // "Heute spricht das Gericht sie frei"
+    return words[sie + 1] === 'der' && fits(words.slice(sie + 1), SUBJECT);                              // "Heute spricht sie der Richter frei"
+  }
   function goesWith(particle, base, words) {
     if (PARTICLES.has(particle)) return true;
     if (!ONLY_WITH[particle]?.has(base)) return false;
     if ((particle === 'heim' || particle === 'teil') && AS_NOUN.test(words.join(' ').toLowerCase())) return false;
+    // "Das Gericht spricht ihn frei", not "Er spricht sehr frei". "Man schreibt das fest", not "Er schreibt sehr fest".
+    if (base === 'sprechen' && !some(words, 'mich dich ihn uns euch') && !words.some(w => /^angeklagte/.test(w)) && !sieIsObject(words)) return false;
+    if (base === 'schreiben' && /^(so|sehr|zu)$/.test(words[words.length - 1])) return false;
+    // "Er stand allein da", "Wie stehe ich jetzt da?", not "Das Auto steht noch da", which is there.
+    if (particle === 'da') return !some(words, 'noch schon immer') && some(words, 'wie allein alleine gut besser schlecht dumm blöd doof mit ohne nackt hilflos sprachlos einfach nur bloß starr regungslos plötzlich');
     // "Das fällt mir schwer", "Es fällt leicht": hard, easy for someone. Not "Der Schnee fällt leicht", which comes down.
     if (base === 'fallen') { const v = words.findIndex(w => /^(fall|fäll|fiel)/.test(w)); return some(words, 'mir dir ihm ihnen uns euch es') || words[v + 1] === 'ihr' || words[v - 1] === 'das' || words[v + 1] === 'das' && v + 2 >= words.length; }
     if (particle === 'gleich') return words.includes('mit') && !some(words, 'mich dich sich uns euch');      // equal, not soon
@@ -126,7 +146,7 @@
     function boundary(i) {
       const left = tokens[i], right = tokens[i + 1];
       return /[.,;:!?…–—"„“”()]/u.test(line.slice(left.index + left[0].length, right.index)) ||
-        (PARTICLES.has(words[i]) || left[0] === words[i] && words[i] in ONLY_WITH && (/^(statt|teil|dar|unter)$/.test(words[i]) || /^(ich|du|er|sie|es|wir|ihr|das|der|die|dann)$/.test(words[i + 2]))) &&     // not "stellt es klar und deutlich dar"
+        (PARTICLES.has(words[i]) || left[0] === words[i] && words[i] in ONLY_WITH && (/^(statt|teil|dar|unter)$/.test(words[i]) || words[i] === 'da' && !/^(dort|hier|drüben)$/.test(words[i + 2]) || /^(ich|du|er|sie|es|wir|ihr|das|der|die|dann)$/.test(words[i + 2]))) &&     // not "stellt es klar und deutlich dar"
         /^(und|oder|aber|denn|sondern|weil|dass)$/.test(words[i + 1]);
     }
     let first = at, last = at;

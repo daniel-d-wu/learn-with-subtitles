@@ -1239,10 +1239,10 @@
     return out;
   }
   const clock = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-  const sugCount = () => suggestions().reduce((n, v) => n + v.first, 0);      // never what is behind "Show more"
   let sugShown = [];                   // the videos drawn, with the words drawn, for the buttons
   const sugMoreOf = new Map();         // content_id -> how many words "Show more" has added to the video's own ones
-  const sugLimit = v => v.first + (sugMoreOf.get(v.content_id) || 0);
+  const sugLimit = v => Math.min(v.words.length, v.first + (sugMoreOf.get(v.content_id) || 0));      // the words open on the page
+  const sugCount = () => suggestions().reduce((n, v) => n + sugLimit(v), 0);      // not what is still behind "Show more"
   function drawSuggested() {
     const box = $('sug'), lang = V.lang, level = LombMyLevel.myLevelFor(lang);
     sugShown = [];
@@ -1252,7 +1252,7 @@
     sugShown = vids.slice(0, V.sugVideos).map(v => Object.assign({}, v, { words: v.words.slice(0, sugLimit(v)), more: v.words.length > sugLimit(v) }));
     // The extension listens for this button itself (dashboard_bridge.js): it asks first.
     box.innerHTML = (canAnswer && sug.canClear ? `<div class="sug-clear"><button type="button" class="btn" id="clearSug" data-lang="${esc(lang)}">${esc(t('d.sugClear'))}</button></div>` : '') +
-      sugShown.map((v, vi) => `<section class="sug-video" data-vid="${esc(v.vid)}"><h3>${esc(v.title || v.vid)}<small>${esc(tn('d.sugWords', v.first))}</small></h3>` +
+      sugShown.map((v, vi) => `<section class="sug-video" data-vid="${esc(v.vid)}"><h3>${esc(v.title || v.vid)}<small>${esc(tn('d.sugWords', v.words.length))}</small></h3>` +
         `<div class="sug-cards">${v.words.map((w, wi) => sugCard(v, w, vi, wi)).join('')}</div>${v.more ? `<div class="more"><button class="btn" data-sug-words="${esc(v.content_id)}">${esc(t('d.sugShowMore'))}</button></div>` : ''}</section>`).join('') +
       (vids.length > sugShown.length ? `<div class="more"><button class="btn" data-sug-more>${esc(t('d.sugMore'))}</button></div>` : '');
     askMeanings(lang);

@@ -254,6 +254,7 @@
       return particle === 'aus' ? !(von === 'vom' && base === 'gehen') : particle === 'her';
     }
     const AMBIGUOUS_END = new Set('aus um mit auf an zu vor nach ein bei ab durch über unter'.split(' '));
+    const NEW_CLAUSE = new Set('und oder aber denn sondern wie wann warum wieso weshalb wo wer dann'.split(' '));
     async function separated(lang, word, line, index, continues) {
       const L = g.LombLemmaDe;
       if (lang !== 'de' || !L || !line) return null;
@@ -267,27 +268,33 @@
       if (continues && last === words.length - 1 && AMBIGUOUS_END.has(particle)) return null;
       // Resolve both directions identically. Skip a
       // capitalized mid-clause noun. Avoid guessing when two verbs could fit.
+      // Automatic subtitles have no commas, so a line can hold two clauses: "passt es dir oder wann fängst du damit an". from: where the clause
+      // of a word starts, as far as that can be told.
+      const from = i => { while (i > first && !NEW_CLAUSE.has(words[i])) i--; return i; };
       const found = [];
       for (let i = first; i < last; i++) {
         if (i > first && /^\p{Lu}/u.test(tokens[i][0])) continue;
+        // "Dann geht's zurück": geht + es.
+        const short = /['’]s$/.test(words[i]) || /^g(eht|ing)s$/.test(words[i]), verbWord = short ? words[i].replace(/['’]?s$/, '') : words[i];
         if (/^(ich|du|er|sie|es|wir|ihr|das|der|die|und|oder|aber|nicht|auch|den|dem|ein|eine)$/.test(words[i])) continue;
         // "morgen gleich an", "Das ist halt … hoch": hardly ever a verb; "Halt … hoch!" is one.
         if (g.LombReflexive?.NO_VERB.has(words[i]) && !(words[i] === 'halt' && i === first)) continue;
         if (await nounThere(lang, words[i], words[i - 1], words[i + 1])) continue;
         // "Reise hin?", "Rede ab": the rest of a sentence that began in the line before, and mostly a noun.
         if (i === first && i + 1 === last && /e$/.test(words[i]) && ((await probe(lang, tokens[i][0][0].toUpperCase() + words[i].slice(1))) || []).some(u => u[1] === 'noun')) continue;
-        for (const base of await verbBases(lang, words[i], true)) {
+        for (const base of await verbBases(lang, verbWord, true)) {
           // Infinitives can also be plural finite forms (wir halten ... aus).
           // Before a coordinator they cannot take a particle from the next clause.
-          if (base === words[i] && /^(und|oder|aber|sondern)$/.test(words[i + 1])) continue;
+          if (base === words[i] && (/^(und|oder|aber|sondern)$/.test(words[i + 1]) || words[i - 1] === 'zu')) continue;      // "Ich bringe was zu essen mit"
+          const start = from(i), mine = words.slice(start, last);
           if (base === 'langen' && /^(her|hin)$/.test(particle) && /^lange?$/.test(words[i])) continue;      // "lange her": the adverb
-          if (base === 'gehen' && particle === 'um' && words.slice(first, last).includes('es')) continue;
-          if (base === 'geben' && particle === 'wieder' && thereIs(words.slice(first, last), i - first)) continue;
-          if (!L.goesWith(particle, base, words.slice(first, last)) || last - 2 > first && ownedByVon(words, last, base)) continue;
+          if (base === 'gehen' && particle === 'um' && (short || mine.includes('es'))) continue;
+          if (base === 'geben' && (short || particle === 'wieder' && thereIs(mine, i - start))) continue;
+          if (!L.goesWith(particle, base, mine) || last - 2 > first && ownedByVon(words, last, base)) continue;
           const m = await meaningOf(lang, particle + base, 'verb');
           if (!m || m.pos !== 'verb' || m.word !== particle + base) continue;
           // The form on screen ("zog … an": past); the present has no name.
-          const form = ((await probe(lang, words[i])) || []).find(u => !own(u) && u[1] === 'verb' && u[4] === base);
+          const form = ((await probe(lang, verbWord)) || []).find(u => !own(u) && u[1] === 'verb' && u[4] === base);
           found.push({ word, pos: 'verb', gloss: m.gloss, senses: m.senses, base: m.word, tag: (form && form[5]) || null, pair: [i, last], verb: base });
           break;
         }
@@ -296,6 +303,12 @@
       if (found.length > 1) {
         const list = await levels(lang), main = f => list && list.baseOf && list.baseOf(words[f.pair[0]]);
         for (const f of found.slice()) if (main(f) && main(f) === main(f).toLowerCase() && main(f) !== f.verb) found.splice(found.indexOf(f), 1);
+      }
+      // Two clauses, a verb in each: the last piece belongs to the verb of the last one. An infinitive may be a noun there ("bringe trinken und
+      // essen mit"), so then it isn't clear.
+      if (found.length > 1) {
+        const start = from(found[found.length - 1].pair[0]), later = found.filter(f => f.pair[0] >= start);
+        if (start > first && later.length === 1 && (later[0].verb !== words[later[0].pair[0]] || /^(wir|sie)$/.test(words[later[0].pair[0] - 1]) || /^(wir|sie)$/.test(words[later[0].pair[0] + 1]))) found.splice(0, found.length, later[0]);
       }
       if (found.length !== 1 || !found[0].pair.includes(at)) return null;
       const { verb, ...match } = found[0];

@@ -14,6 +14,10 @@
     de: 'Hefte Lomb an: Klicke oben in Chrome auf das Puzzleteil, dann auf die Nadel. Dort sind Jagd und Chill.',
     es: 'Fija Lomb: haz clic en la pieza de puzle de Chrome, arriba, y en la chincheta. Ahí están Caza y Chill.' } };
   const ENTRIES = [
+    { id: 'appearance', since: '0.69.0', langs: ['de', 'es'], text: {
+      en: 'My Words can be light or dark now: choose it there, under “Settings”.',
+      de: 'Meine Wörter gibt es jetzt hell oder dunkel: Wähle es dort unter „Einstellungen“.',
+      es: 'Mis palabras puede verse ahora en claro o en oscuro: elígelo allí, en «Ajustes».' } },
     { id: 'icon-menu', since: '0.65.0', langs: ['de', 'es'], text: {
       en: 'Hunt and Chill are in the Lomb icon at the top of Chrome now.',
       de: 'Jagd und Chill sind jetzt im Lomb-Symbol oben in Chrome.',

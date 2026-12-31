@@ -32,7 +32,7 @@
     const records = Object.entries(all).filter(([k]) => KEEP.some(p => k.startsWith(p))).map(([, v]) => v);
     const suggest = { known: all.known || {}, later: all.later || {}, cleared: all.sugCleared || {}, canClear: true, stats: LombSuggest.withOthers(all.suggestStats, all.suggestOthers) };
     const reports = { map: all.reports || {} };
-    post({ __lomb: 'data', copy, records, canEdit: true, subLevels: true, canRemoveLanguage: true, canAnswer: true, canReport: true, hasExam: true, reports, suggest, settings: shared(all.settings), translator: translatorOf(all.mt, native) });
+    post({ __lomb: 'data', copy, records, canEdit: true, subLevels: true, canRemoveLanguage: true, canAnswer: true, canReport: true, hasExam: true, translatesPhrases: true, reports, suggest, settings: shared(all.settings), translator: translatorOf(all.mt, native) });
   }
   // Chrome's translator for the user's language: "missing" = not downloaded yet (the popup does that).
   const translatorOf = (mt, native) => mt && (mt.none || mt[native]) ? 'ready' : 'missing';
@@ -412,6 +412,7 @@
     else if (m.__lomb === 'delete') del(m.lang, m.text, m.pieces);
     else if (m.__lomb === 'restore') restore(m.entries);
     else if (m.__lomb === 'setLang') setLang(m.lang);
+    else if (m.__lomb === 'phrases' && LombMyLevel.canLearn(m.lang)) chrome.runtime.sendMessage({ type: 'oldPhrases', lang: m.lang }, () => void chrome.runtime.lastError);
     else if (m.__lomb === 'choose') choose(m.lang, m.x);
     else if (m.__lomb === 'setHover' && typeof m.on === 'boolean') setHover(m.on);
     else if (m.__lomb === 'marks') marks(m.lang, m.lines, m.verbs === true);

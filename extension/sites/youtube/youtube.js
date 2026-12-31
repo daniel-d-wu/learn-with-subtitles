@@ -1994,6 +1994,7 @@
     const rec = LombSaved.upsertSaved(cur, item, sighting(o));
     await chrome.storage.local.set({ [key]: rec });
     if (LombSaved.needsMeaning(rec, settings.nativeLang)) chrome.runtime.sendMessage({ type: 'fillMeanings' }, () => void chrome.runtime.lastError);
+    else if (LombSaved.needsTranslation(rec, settings.nativeLang)) chrome.runtime.sendMessage({ type: 'phraseSaved', key }, () => void chrome.runtime.lastError);
     return rec;
   }
   // Save button: "☆ Save", or "★ Saved · 2×" once the form is saved. If this line is not one of

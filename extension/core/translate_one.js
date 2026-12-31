@@ -1,5 +1,6 @@
 // Translates one sentence the user clicked on in the sidebar (since v0.42.0), through our own small server
 // (server/translate/). Loaded by background.js, the only one that sends.
+// Also asked by core/phrase_meaning.js, for a phrase the user saved.
 // Sent: the two languages and the sentence, nothing else. Nothing is stored here but how many were asked for today.
 (function (g) {
   'use strict';

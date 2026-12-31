@@ -110,6 +110,7 @@
       <button class="btn" id="reset" data-i18n-title="d.newestTip" data-i18n="d.newest" hidden></button>
     </div>
 
+    <p class="note" id="phraseNote" hidden><span data-i18n="d.phraseSent"></span> <button type="button" class="del" id="phraseNoteX" data-i18n-title="box.close" data-i18n-aria="box.close">✕</button></p>
     <p class="note" id="english" hidden></p>
     <p class="note" id="patNote" role="status" hidden></p>
     <div class="wrap" id="tblWrap"><table id="tbl"><thead></thead><tbody></tbody></table></div>
@@ -617,7 +618,7 @@
 
   // A saved phrase (more than one word) or a saved word: each has its own tab.
   // "ziehe mich um" is one word, a verb with its pieces (s.verb, since v0.44.0).
-  const isPhrase = s => !!s.phrase || (!s.verb && /\S\s+\S/.test(String(s.text || '')));
+  const isPhrase = LombSaved.isPhrase;
 
   const SUG_PAGE = 10;               // Suggested words: videos shown at first, and added by "More videos"
   let D = null;                     // computed data
@@ -1282,6 +1283,7 @@
     $('patNote').hidden = true;
     $('tblWrap').hidden = sugTab; $('sug').hidden = !sugTab; $('find').hidden = sugTab;
     if (V.tab !== 'phrases') askExams();
+    drawPhraseNote();
     if (V.tab === 'saved') askMeans();
     if (sugTab) {
       for (const id of ['reset', 'english', 'more']) $(id).hidden = true;
@@ -1327,6 +1329,19 @@
       showCount(V.tab === 'phrases' ? 'd.nPhrases' : 'd.sugWords', r.length);
     }
   }
+
+  // Saved phrases (since v0.81.0): Lomb translates the ones the dictionary doesn't know, and says so once. Asked once for each language while the page is open.
+  let translatesPhrases = false;
+  const phrasesAsked = new Set(), NOTE_SEEN = 'lomb-phrase-note';
+  function drawPhraseNote() {
+    const on = V.tab === 'phrases' && translatesPhrases && source && source.key === 'd.live' && LombMyLevel.canLearn(V.lang) && V.lang !== LombI18n.lang;
+    $('phraseNote').hidden = !on || remembered(NOTE_SEEN) === '1';
+    const pair = V.lang + '|' + LombI18n.lang;
+    if (!on || phrasesAsked.has(pair)) return;
+    phrasesAsked.add(pair);
+    tell({ __lomb: 'phrases', lang: V.lang });
+  }
+  $('phraseNoteX').onclick = () => { keep(NOTE_SEEN, '1'); $('phraseNote').hidden = true; };
 
   // ---------- Suggested words (ops/pm/specs/chill-mode-and-suggested-words.md, since v0.28.0) ----------
   // Picked by core/suggest.js from the viewings (not Hunt ones), the saved words and the answers kept by the extension
@@ -1903,6 +1918,7 @@
     canRemoveLanguage = e.data.canRemoveLanguage === true;
     canEdit = !!e.data.canEdit;       // older extensions don't support deleting from here
     canAnswer = !!e.data.canAnswer;   // nor answering Suggested words (before v0.28.0)
+    translatesPhrases = !!e.data.translatesPhrases;   // nor translating saved phrases (before v0.81.0)
     canReport = !!e.data.canReport;   // nor word reports (before v0.29.0)
     hasExam = !!e.data.hasExam;       // nor exam tags (before v0.30.0)
     reports = e.data.reports && e.data.reports.map && typeof e.data.reports.map === 'object' ? e.data.reports.map : {};

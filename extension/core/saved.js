@@ -165,9 +165,13 @@
 
   // ---------- the meaning in the user's language ----------
   // r.meanings[<the interface language>], or null: then the English meaning is shown.
-  const localMeaning = r => (r && r.meanings && r.meanings[I.lang] && r.meanings[I.lang].short) ? r.meanings[I.lang] : null;
+  // A meaning in English is only there for a phrase the dictionary didn't know (core/phrase_meaning.js); once it does, the dictionary's is shown.
+  const localMeaning = r => (r && r.meanings && r.meanings[I.lang] && r.meanings[I.lang].short && !(I.lang === 'en' && hasMeaning(r))) ? r.meanings[I.lang] : null;
   // Worth looking for a meaning in language `to`? Also in the language of the word itself: then it is a definition.
   const needsMeaning = (r, to) => !!r && !!to && to !== 'en' && !!r.lang && !!(r.short_gloss || r.gloss) && !(r.meanings && r.meanings[to]);
+  // A saved phrase without a meaning: is one in language `to` worth asking for (core/phrase_meaning.js)? Not in the phrase's own language.
+  const isPhrase = r => !!r && (!!r.phrase || !r.verb && /\S\s+\S/.test(String(r.text || '')));
+  const needsTranslation = (r, to) => isPhrase(r) && isMerged(r) && !hasMeaning(r) && !!to && !!r.lang && String(r.lang).split('-')[0].toLowerCase() !== to && !(r.meanings && r.meanings[to]);
   // Adds one meaning { lang, short, src, full? }. A dictionary's replaces a machine translation, not the other way round.
   function withMeaning(rec, m) {
     const old = rec.meanings || {}, had = old[m.lang];
@@ -511,5 +515,5 @@
       res.found && res.uses ? partFields(res.uses[0]) : {});   // compounds: parts, and the meaning made of them
   }
 
-  g.LombSaved = { labelOf, tidy, tidyAll, occId, infoOf, rowOf, keyOf, pairName, plainVerb, flagWord, piecesOf, fromOffline, fieldsOf, localMeaning, needsMeaning, withMeaning, hoverText, isLiteral, partsLine, partsFull, partFields, partsUpdate, meaningHtml, meaningList, meaningText, listKey, bulletsHtml, needsParts, fillParts, recheckCompounds, needsFill, nounFields, nounParts, nounHtml, articleOf, elWithF, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formTag: tag, formName, formNoteHtml, formNoteBold };
+  g.LombSaved = { labelOf, tidy, tidyAll, occId, infoOf, rowOf, keyOf, pairName, plainVerb, flagWord, piecesOf, fromOffline, fieldsOf, localMeaning, needsMeaning, isPhrase, needsTranslation, withMeaning, hoverText, isLiteral, partsLine, partsFull, partFields, partsUpdate, meaningHtml, meaningList, meaningText, listKey, bulletsHtml, needsParts, fillParts, recheckCompounds, needsFill, nounFields, nounParts, nounHtml, articleOf, elWithF, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formTag: tag, formName, formNoteHtml, formNoteBold };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

@@ -79,7 +79,7 @@ You can sign in with Google to have the same words on every computer. Then, and 
 
 You can export your learning records as JSONL and open the file in the dashboard without the extension. The dashboard also offers CSV downloads. Keep exports private because they can reveal what you watched and saved.
 
-When you click the translate button on a sentence in the sidebar, Lomb sends that sentence and the two languages to a small server of ours, which has an AI model at Cloudflare translate it. The video, its title and your name are not sent, and the server stores and logs nothing. Its code is in [`server/translate/`](server/translate/).
+When you click the translate button on a sentence in the sidebar, Lomb sends that sentence and the two languages to a small server of ours, which has an AI model at Cloudflare translate it. When you save a phrase that the dictionary doesn't know, Lomb sends the phrase and the two languages there too, but not the sentence it was in. The video, its title and your name are never sent, and the server stores and logs nothing. Its code is in [`server/translate/`](server/translate/).
 
 ## Repository guide
 

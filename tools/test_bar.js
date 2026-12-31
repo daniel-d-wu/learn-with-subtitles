@@ -78,8 +78,15 @@ check('counts include repeated lines',[...b.pieces[1].counts],[['den',2],['einen
   const wrong = /^(schrob|ries|frug|funden|gewachst|übergesetzt|übergelegt|wiedergeholt|untergeschrieben|rompido|pagan|empfehlt|beritten|gescheht)$/;
   for (const l of ['de', 'es']) for (const v in data[l].verbs) for (const x of data[l].verbs[v].map(group => group.split(' ')[0])) if (wrong.test(x)) bad.push(v + ': ' + x);      // the first of a group is the one shown
   check('forms nobody says', bad, []);
-  for (const [v, i, want] of [['schreiben', 2, 'geschrieben'], ['übersetzen', 2, 'übersetzt'], ['wiederholen', 2, 'wiederholt'], ['öffnen', 0, 'öffnet'], ['herausgehen', 2, 'herausgegangen']]) check('table: ' + v, data.de.verbs[v][i].split(' ')[0], want);
+  for (const [v, i, want] of [['schreiben', 2, 'geschrieben'], ['übersetzen', 2, 'übersetzt'], ['wiederholen', 2, 'wiederholt'], ['öffnen', 0, 'öffnet'], ['herausgehen', 2, 'herausgegangen'], ['durchschneiden', 2, 'durchgeschnitten'], ['überkochen', 2, 'übergekocht'], ['unterkriegen', 2, 'untergekriegt'], ['designen', 0, 'designt']]) check('table: ' + v, data.de.verbs[v][i].split(' ')[0], want);
 }
+// All forms of a participle are recognized, in Spanish the ones for la, los and las too.
+for (const [l, v, words] of [['es', 'abrir', 'abierto abierta abiertos abiertas'], ['es', 'hacer', 'hecho hecha hechos hechas'], ['es', 'cansar', 'cansado cansada cansados cansadas'], ['es', 'ver', 'visto vista vistos vistas'],
+  ['de', 'unterkriegen', 'untergekriegt'], ['de', 'übersetzen', 'übersetzt übergesetzt'], ['de', 'durchschneiden', 'durchgeschnitten']]) {
+  const has = data[l].verbs[v][l === 'es' ? 3 : 2].split(' ');
+  check('participles of ' + v, words.split(' ').filter(w => !has.includes(w)), []);
+}
+check('verzeiht is present only', data.de.verbs.verzeihen[2].split(' ').includes('verzeiht'), false);
 // Since v0.79.0: no verb of the dictionary whose vowel changes (empfehlen, empfiehlt) is missing that form in the table.
 {
   const forms = {}, OLD = /(kommen|fragen|fassen|bellen|mahlen|unterhalten|empfahen)$|scheren$/;                    // kömmt, frägt, fässt: not said today

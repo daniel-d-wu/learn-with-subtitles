@@ -26,6 +26,7 @@ import languages from "./language-controls.js";
 import legacy from "./legacy-example.js";
 import subtitles from "./subtitles.js";
 import translate, { withTranslator } from "./translate.js";
+import phrases from "./phrases.js";
 import news, { withOldVersion } from "./news.js";
 import { both, ending } from "./sync.js";
 import { withGoogle } from "./google.js";
@@ -72,6 +73,7 @@ areas.bullets = bullets;
 areas.bulletswords = bulletsWords;
 areas.subtitles = subtitles;
 areas.translate = translate;
+areas.phrases = phrases;
 areas.news = news;
 areas.sync = both;
 areas.syncend = ending;
@@ -134,7 +136,7 @@ for (const [name, test] of Object.entries(areas)) {
     const visitor = name === "visitor";
     if (name === "flags") inbox = await withInbox(temp);
     // Named inbox for both: a stand-in for one of our servers, on this computer.
-    if (name === "translate") inbox = await withTranslator(temp);
+    if (name === "translate" || name === "phrases") inbox = await withTranslator(temp);
     if (name.startsWith("sync")) inbox = await withGoogle(temp);
     if (name === "news") inbox = await withOldVersion(temp);
     ctx = await setup(temp + "/profile", focus, !visitor, inbox?.folder);

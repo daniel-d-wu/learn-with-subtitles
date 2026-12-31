@@ -219,7 +219,7 @@ Aufwand	noun	m		effort, work involved | expense, cost | fuss, trouble
 Aufwendung	noun	f		expense, spending | effort required
 Aufzeichnung	noun	f		recording | written record, notes
 Aufzug	noun	m		elevator | outfit, getup | act (play)
-Auge	noun	n		eye | eye, bud (on a potato) | dot (on dice) | eye of a storm
+Auge	noun	n		eye | bud (on a potato) | dot (on dice) | eye of a storm
 Augenmerk	noun	n		attention, focus
 Aus	noun	n		end, cancellation | out of bounds | elimination from play
 Ausbau	noun	m		expansion, development, upgrade | removal (of a part)
@@ -282,7 +282,7 @@ Bad	noun	n		bathroom | bath | pool, public baths
 Bafög	noun	n		German student financial aid | German student aid law
 Bahn	noun	f		railroad, rail travel | train, streetcar | path, track, route | orbit
 Balken	noun	m		beam, support beam | bar, stripe | balance beam
-Ball	noun	m		ball | formal dance, ball | pass (sports)
+Ball	noun	m		ball | formal dance | pass (sports)
 Ballen	noun	m		bale, bundle | ball of the foot, pad of the hand | root ball
 Band	noun	m		volume (of a book series)
 Band	noun	n		ribbon, tape, band | ligament | conveyor belt | bond, tie
@@ -2420,7 +2420,7 @@ Team	noun	n		team, group, staff
 Technik	noun	f		technology | technique, skill | equipment
 Teil	noun	m		part, portion, share
 Teil	noun	n		part, piece, component | thing, object | item of clothing
-Teilchen	noun	n		particle, tiny piece
+Teilchen	noun	n		particle, tiny piece | pastry
 Teilhabe	noun	f		participation, inclusion
 Teilstück	noun	n		section, piece | stretch, stage (of a route)
 Teilung	noun	f		division, split, partition | sharing | division (math)
@@ -4782,7 +4782,7 @@ samstags	adverb			on Saturdays, every Saturday
 sanieren	verb			to renovate, to restore | to restore to financial health | to clean up (polluted land)
 satt	adjective			full (after eating) | fed up, sick of | rich, vivid (color) | substantial, ample
 sauber	adjective			clean, neat, tidy | good, well done | honest, fair
-sauer	adjective			sour, acidic | angry, annoyed | spoiled (food)
+sauer	adjective			sour, acidic | angry, annoyed | pickled | spoiled (food)
 saufen	verb			to drink heavily, to booze | to drink (animals) | to guzzle (fuel)
 saugen	verb			to suck, to suck up | to vacuum
 schade	adjective			a shame, a pity, unfortunate | too good for (zu schade für)
@@ -5763,3 +5763,4 @@ zünden	verb			to ignite, to light | to set off (fireworks) | to catch on, to wo
 überziehen	verb			to slip on (clothing) | to cover, to coat | to go over a limit, to run overtime | to overdraw an account
 überzogen	adjective			excessive, over the top | overdrawn (bank account) | coated, covered
 übrig	adjective			remaining, left over, spare
+einig	pronoun			some, a few

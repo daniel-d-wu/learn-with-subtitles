@@ -376,7 +376,7 @@
     'box.failed': ['The dictionary could not be reached. Try again in a moment.', 'Das Wörterbuch ist gerade nicht erreichbar. Versuch es gleich noch einmal.',
       'No se pudo acceder al diccionario. Inténtalo de nuevo en un momento.'],
     'box.missing': ['Not in the dictionary.', 'Nicht im Wörterbuch.', 'No está en el diccionario.'],
-    'box.misheard': ['Possibly a caption error.', 'Vielleicht ein Fehler in den Untertiteln.', 'Puede ser un error de los subtítulos.'],
+    'box.misheard': ['The subtitle may have it wrong.', 'Vielleicht stimmt der Untertitel nicht.', 'Quizá el subtítulo esté mal.'],
     'html.box.meant': ['Did you mean: {list}?', 'Meintest du: {list}?', '¿Quisiste decir: {list}?'],
     'box.or': ['or', 'oder', 'o'],
     'box.inEnglish': ['Meanings in English for now', 'Bedeutungen vorerst auf Englisch', 'Significados en inglés por ahora'],

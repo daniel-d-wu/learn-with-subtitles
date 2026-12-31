@@ -247,10 +247,23 @@
     while (parts.length > 1 && parts.join(' ').length > WIDE) parts.pop();
     return parts.join(' ').replace(/\u0001/g, '(').replace(/\u0002/g, ')').replace(/[\s.:;,]+$/, '').trim();
   }
+  // No meaning twice (since v0.83.0): a line goes when everything in it already stands in another line ("to wind" next to "to wind, coil"), compared
+  // without to, a, an, the. The fuller line takes the place of the first one. Another note in brackets is another meaning: "wall", "wall (social media)".
+  const piecesIn = x => { const out = []; for (const p of String(x).toLowerCase().split(/[,;]/)) if (out.length && /\([^)]*$/.test(out[out.length - 1])) out[out.length - 1] += ',' + p; else out.push(p); return out.map(p => p.trim().replace(/^(to|an?|the) /, '')).filter(Boolean); };
+  function once(list) {
+    const out = [];
+    for (const text of list) {
+      const p = piecesIn(text), inside = (a, b) => a.length > 0 && a.every(x => b.includes(x));
+      if (out.some(o => inside(p, o.p) || !p.length && o.text.toLowerCase() === text.toLowerCase())) continue;
+      const at = out.findIndex(o => inside(o.p, p));
+      if (at < 0) out.push({ text, p }); else { out[at] = { text, p }; for (let i = out.length - 1; i > at; i--) if (inside(out[i].p, p)) out.splice(i, 1); }
+    }
+    return out.map(o => o.text);
+  }
   // Several, none twice. Are all of them cut off: spare (the short meaning), else the first without its broken end.
   function tidyAll(list, max = 4, spare = '') {
     const all = (list || []).map(x => String(x || '').trim()).filter(Boolean), out = [];
-    for (const x of all.map(tidy)) if (x && !out.some(y => y.toLowerCase() === x.toLowerCase())) out.push(x);
+    out.push(...once(all.map(tidy).filter(Boolean)));
     if (!out.length && spare && !/…/.test(spare)) return tidyAll(spare.split(/;\s+/), max);
     if (!out.length && all.length) { const x = all[0].replace(/\s*\([^()]*\)/g, y => y.trim().split(/\s+/).length > 2 ? '' : y).trim().replace(/\s*…$/, '').replace(/(\s+(a|an|the|of|or|and|to|in|on|for|with|by|from|which|that|who|is|are|as|at))+$/i, '').replace(/[\s.:;,(]+$/, ''); if (x) out.push(x); }
     return out.slice(0, max);
@@ -264,8 +277,7 @@
     const same = I.lang === String(r.lang || '').split('-')[0];      // definitions in the learned language are kept apart by a dot (core/meanings.js, SEP)
     const parts = m ? (m.src === 'mt' || !m.full ? (same ? [m.short] : m.short.split(/;\s+/)) : m.full.split(same ? ' · ' : /;\s+/)) : r.list || String(r.short_gloss || '').split(/;\s+/);
     if (m || !r.list) { const out = tidyAll(parts); return out.length ? out : null; }
-    const out = [];
-    for (const p of parts.map(x => String(x).trim()).filter(Boolean)) if (!out.some(x => x.toLowerCase() === p.toLowerCase())) out.push(p);
+    const out = once(parts.map(x => String(x).trim()).filter(Boolean));
     return out.length ? out.slice(0, 4) : null;
   }
   // The same as text: what a My Words row shows, for the CSV and a flag.
@@ -515,5 +527,5 @@
       res.found && res.uses ? partFields(res.uses[0]) : {});   // compounds: parts, and the meaning made of them
   }
 
-  g.LombSaved = { labelOf, tidy, tidyAll, occId, infoOf, rowOf, keyOf, pairName, plainVerb, flagWord, piecesOf, fromOffline, fieldsOf, localMeaning, needsMeaning, isPhrase, needsTranslation, withMeaning, hoverText, isLiteral, partsLine, partsFull, partFields, partsUpdate, meaningHtml, meaningList, meaningText, listKey, bulletsHtml, needsParts, fillParts, recheckCompounds, needsFill, nounFields, nounParts, nounHtml, articleOf, elWithF, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formTag: tag, formName, formNoteHtml, formNoteBold };
+  g.LombSaved = { labelOf, tidy, once, tidyAll, occId, infoOf, rowOf, keyOf, pairName, plainVerb, flagWord, piecesOf, fromOffline, fieldsOf, localMeaning, needsMeaning, isPhrase, needsTranslation, withMeaning, hoverText, isLiteral, partsLine, partsFull, partFields, partsUpdate, meaningHtml, meaningList, meaningText, listKey, bulletsHtml, needsParts, fillParts, recheckCompounds, needsFill, nounFields, nounParts, nounHtml, articleOf, elWithF, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formTag: tag, formName, formNoteHtml, formNoteBold };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

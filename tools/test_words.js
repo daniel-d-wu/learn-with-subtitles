@@ -32,6 +32,14 @@ words('Voy a casa y o tú o yo.', ['Voy', 'a', 'casa', 'y', 'o', 'tú', 'o', 'yo
 words('E-Mail, O’Neill, wie geht\'s, Lehrer- und Schüler', ['E-Mail', 'O’Neill', 'wie', 'geht\'s', 'Lehrer-', 'und', 'Schüler']);
 words('[Musik] äh ja', ['Musik', 'äh', 'ja']);
 words('3.5 Prozent, 1. Mai', ['Prozent', 'Mai']);
+// A letter with a number is one piece and no word (since v0.83.0): not "B", "A", "er".
+words('Mein Kurs ist A2, danach kommt B1.', ['Mein', 'Kurs', 'ist', 'danach', 'kommt']);
+words('Der A380 und die B7', ['Der', 'und', 'die']);
+words('MP3, 3D, 4K, CO2, G20', []);
+words('Musik der 80er, in den 90ern', ['Musik', 'der', 'in', 'den']);
+words('Curso de nivel B2', ['Curso', 'de', 'nivel']);
+words('B1-Prüfung, 5G-Netz, 20jährige, Kapitel3', ['Prüfung', 'Netz', 'jährige', 'Kapitel']);
+words('U-Bahn, Plan B, y 3 o 4', ['U-Bahn', 'Plan', 'B', 'y', 'o']);
 
 // No single letter followed by a dot is left over from an abbreviation.
 for (const line of ['z.B.', 'z. B.', 'd.h.', 'd. h.', 'u.a.', 'u. a.', 'o.ä.', 'o. ä.', 'v.a.', 'v. a.', 'z.T.', 'z. T.'])

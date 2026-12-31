@@ -120,7 +120,7 @@ check('plurals', [F.plurals('küche', ['küchen']), F.plurals('haus', ['häuser'
     [row('Hablo', '01'), row('hablo', '02')]);
   check('saved first, newest hearing and distinct accent', rows.map(r => [r.text, r.n, r.line.at]), [['hablo', 2, '03'], ['habló', 1, '04']]);
   const d = LombDict.create(load, levels);
-  for (const [word, meaning] of [['Medienproduzent', 'media + producer'], ['Berufseinsteiger', 'occupation + beginner'], ['Berufseinsteigern', 'occupation + beginner']]) {
+  for (const [word, meaning] of [['Medienproduzent', 'media producer'], ['Berufseinsteiger', 'professional + beginner'], ['Berufseinsteigern', 'professional + beginner']]) {
     const u = (await d.lookup('de', word, '', false, 5)).uses[0];
     check(word, u.gloss, meaning);
     check('saved as ' + word, label('de', u.nounBase || word, word), word.endsWith('rn') ? word : '');

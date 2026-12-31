@@ -38,7 +38,7 @@ const CASES = [
   ['versuch', 'ich versuch mich ranzuhalten', '"tag":null'],   // spoken "ich versuch(e)": no "imperative" label
   ['hielt', '', 'halten'],
   ["Lehrer", "", "teacher"],                     // "agent noun of lehren: … teacher" keeps its meaning
-  ["Fahrlehrer", "", "Lehrer"],
+  ["Fahrlehrer", "", "driving instructor"],
   ["aussehenden", "die gut aussehenden Autos", "aussehen"],   // participle + ending, not "Aussehen + der"
   ["reinfahren", "", "fahren"],                  // separable verb not in the dictionary
   ["Erste-Hilfe-Kurs", "", "Kurs"],
@@ -46,9 +46,9 @@ const CASES = [
   ["xyzzyq", "", null],
   ['Gabungen', '', null],                        // caption error: not "Gabon + gene"
   ['gabungen', '', null],
-  ['Berlinreise', '', 'Berlin + journey'],       // a name first, a common word of 5+ letters last
+  ['Berlinreise', '', 'Berlin + trip'],       // a name first, a common word of 5+ letters last
   ['Krämerbrücke', '', 'shopkeeper + bridge'],
-  ['Stadtführung', '', 'compound'],
+  ['Stadtführung', '', 'city tour'],
   ['Kaffeemaschinenreparatur', '', 'coffeemaker + repair'],
   ['Dorfbad', '', 'village + bath'],             // short last part, common first part
 ];
@@ -101,7 +101,7 @@ for (const [w, line, want, most] of CASES) {
   console.log(`${pass ? 'ok  ' : 'FAIL'} ${w.padEnd(14)} ${ms.padStart(6)} ms  ${show(r)}`);
 }
 // A compound whose last word is two words gives both, the likelier first (heads_de.json, tools/build_heads_de.js); one if the known ones agree.
-for (const [word, want] of [['Fachbereichsleiter', 'm faculty + leader, f faculty + ladder'], ['Fachbereichsleitern', 'm faculty + leader, f faculty + ladder'], ['Krämerbrücke', 'f shopkeeper + bridge'], ['Vergnügungssteuer', /^f [^,]+$/]]) {
+for (const [word, want] of [['Fachbereichsleiter', 'm department + manager, f department + ladder'], ['Fachbereichsleitern', 'm department + manager, f department + ladder'], ['Krämerbrücke', 'f shopkeeper + bridge'], ['Vergnügungssteuer', /^f [^,]+$/]]) {
   const got = (await D.lookup('de', word, '', false, 5)).uses.map(u => u.gender + ' ' + u.gloss).join(', '), pass = want instanceof RegExp ? want.test(got) : got === want;
   pass ? ok++ : bad++;
   if (!pass) console.log('FAIL', word, 'got', got);

@@ -34,7 +34,7 @@ function levelOf(list, word, res) {
   const base = use && /\s/.test(use.base || '') ? use.word : use && (use.base || use.word);     // "Wiedersehen", short for a phrase: the word itself
   const noun = inDict && use.pos !== 'name' ? use.pos === 'noun' : null;      // die Tat, not tat (tun)
   const level = list.find(word, { noun, base: inDict ? base : null, known: inDict && use.pos !== 'name' && use.pos !== 'numeral' });
-  if (!use && level && level.source === 'compound') return null;            // not a word we know: no guessed level either
+  if ((!use || use.pos === 'name') && level && level.source === 'compound') return null;            // not a word we know, or a town like Blumenberg: no guessed level either
   if (level && base && noun !== null) level.look = base;                    // the reading's own spelling, for the exam tag: der Arm, arm
   return level;
 }
@@ -186,7 +186,7 @@ const runMigration = () => LombSaved.migrateSaved(chrome.storage.local)
   .then(r => { if (r.merged) console.log(`Lomb: merged ${r.merged} saved records into ${r.items} items`); })
   .catch(e => console.warn('Lomb: saved-word migration failed', e))
   // Invented compound meanings saved before v0.20.1 ("Gabungen" = Gabon + gene) are checked again.
-  .then(() => LombSaved.recheckCompounds(chrome.storage.local, dict.lookup, dict.suggest))
+  .then(() => LombSaved.recheckCompounds(chrome.storage.local, dict.lookup, dict.suggest, (to, use) => meanings.ofUse('de', to, use)))
   .then(r => { if (r.changed) console.log(`Lomb: corrected ${r.changed} saved compounds`); })
   .catch(e => console.warn('Lomb: checking saved compounds failed', e))
   // Then the gender of nouns saved before v0.13 (der / die / das).

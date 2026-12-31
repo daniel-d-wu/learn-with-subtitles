@@ -54,8 +54,8 @@ export default async function wordOpens(
   one("de", "Wagen", "Der Wagen ist rot.", { gender: "m", first_saved: "2026-12-02T10:00:00.000Z" });
   one("de", "gewesen", "Hier bin ich gewesen.", { base: "sein", form_tag: "past participle", short_gloss: "be" });
   one("de", "Berufseinsteigern", "Wir helfen Berufseinsteigern.", {
-    gender: "m", noun_base: "Berufseinsteiger", noun_form: "plural", short_gloss: "occupation + beginner",
-    parts: [{ word: "Beruf", gloss: "occupation" }, { word: "Einsteiger", gloss: "beginner" }],
+    gender: "m", noun_base: "Berufseinsteiger", noun_form: "plural", short_gloss: "professional + beginner",
+    parts: [{ word: "Beruf", gloss: "professional" }, { word: "Einsteiger", gloss: "beginner" }],
   });
   one("de", "seinen", "Er sucht seinen Hund.", { base: "sein" });
   one("es", "acuerdo", "Me acuerdo de ti.", { base: "acordarse", verb: "acordarse", words: ["me", "acuerdo"], text: "me acuerdo" });
@@ -172,7 +172,7 @@ export default async function wordOpens(
   await is("the rows are base words", "[...document.querySelectorAll('#tbl tr:not(.fam) td.w')].map(x=>x.firstChild.textContent.trim()).sort().join()", "anrufen,blau,der Berufseinsteiger,der Wagen,die Bank,die Küche,sein,seinen,sich umziehen,umziehen,warten,weil");
   await open("Berufseinsteiger");
   await is("only the saved spelling under the noun", "document.querySelector('tr.open .lomb-form-note').textContent", "saved as Berufseinsteigern");
-  await is("compound parts above the forms", `(${GRAM}).startsWith("Made of: Beruf (occupation) + Einsteiger (beginner)")`, true);
+  await is("compound parts above the forms", `(${GRAM}).startsWith("Made of: Beruf (professional) + Einsteiger (beginner)")`, true);
   await open("weil");
   await is("no note for base spelling", "!!document.querySelector('tr.open .lomb-form-note')", false);
   await is("weil", GRAM, "The verb goes to the end");

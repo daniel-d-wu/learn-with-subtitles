@@ -16,7 +16,7 @@ for (const [w, want, gender, base] of [
   // Swiss spelling, and before 1996
   ['Bussgeld', 'fine', 'n', 'Bußgeld'], ['Fussgängerzone', 'pedestrian zone', 'f', 'Fußgängerzone'], ['Grossmutter', 'grandmother', 'f'], ['schiesst', 'shoot', '', 'schießen'], ['weisst', 'know', '', 'wissen'], ['äussert', 'utter', '', 'äußern'],
   // Names are not taken apart
-  ['Karlsplatz', 'name', ''], ['Winterbach', 'name', ''], ['Blumenberg', 'name', ''], ['Oberstdorf', 'name', ''], ['Kaufland', 'name', ''], ['Kartoffelberg', 'potato + mountain', 'm'], ['Marienkäfer', 'ladybird', 'm'],
+  ['Karlsplatz', 'name', ''], ['Gartenbank', 'garden + bench', 'f'], ['Steinbänke', 'stone + bench', 'f'], ['Staatsbank', 'state + bank', 'f'], ['Kammergericht', 'chamber + court', 'n'], ['Bandkollege', 'band + coworker', 'm'], ['Winterbach', 'name', ''], ['Blumenberg', 'name', ''], ['Oberstdorf', 'name', ''], ['Kaufland', 'name', ''], ['Kartoffelberg', 'potato + mountain', 'm'], ['Marienkäfer', 'ladybird', 'm'],
 ]) {
   const u = await first(w); check(w, u && u.gloss.includes(want) && (u.gender || '') === gender && (base === undefined || (u.nounBase || u.base) === base), u && [u.gloss, u.gender, u.base]);
 }

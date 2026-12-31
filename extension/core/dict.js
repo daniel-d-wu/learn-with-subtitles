@@ -645,7 +645,8 @@
     // Compound nouns: longest known last part, then a known first part. "Krämerbrücke" -> Krämer + Brücke.
     // The last part must be a content word (a 3-letter one a noun: "Bahnhofs-klo", not "aussehen-der"), and it decides what the
     // word is: a noun only if the word is capitalized. "hellblau" may be split, "vestehen" is not "fest + Ehe".
-    async function compound(lang, word) {
+    // why.maybe: a split was refused only by the lists of compounds_de.json, so the word may be a real one (a saved word stays as it is).
+    async function compound(lang, word, why = {}) {
       const L = g.LombLemmaDe, list = await levels(lang);
       const rank = u => (list && list.rankOf(u.base || u.word)) || Infinity;
       const believable = (h, t, tail) => !list ||
@@ -653,7 +654,7 @@
         (tail.length > SPLIT_RULES.shortTail || rank(h) <= SPLIT_RULES.shortTailHeadRank));
       const noun = word[0] !== word[0].toLowerCase(), built = await getBuilt(), sets = built && built.sets;
       const name = [{ word, pos: 'name', gloss: 'name', senses: [] }], splits = L.compoundSplits(word);
-      if (built && sets.foreign.has(word.toLowerCase())) return null;
+      if (built && sets.foreign.has(word.toLowerCase())) { why.maybe = true; return null; }
       if (built && noun) {
         if (sets.names.has(word.toLowerCase())) return name;
         const place = splits.find(x => sets.placeWords.has(x.tail) && word.toLowerCase().length - x.tail.length === x.head.length && sets.givenNames.has(x.head));      // Marienplatz, not Marienkäfer
@@ -671,12 +672,14 @@
       if (whole && (built.c.words[whole][0] === word)) return [ownWord(word, built.c.words[whole])];
       for (const { head, tail } of splits) {
         // "Gabungen" is not Gabon and gene, "Landesamt" no velvet (since v0.84.0).
-        if (built && (Object.hasOwn(built.c.only, tail) && !built.c.only[tail].includes(head) || built.never.first.has(head) || built.never.last.has(tail) || head.length <= 3 && !sets.shortFirst.has(head) || tail.length <= 3 && !sets[noun ? 'shortLast' : 'shortSmall'].has(tail))) continue;
+        const refused = built && (Object.hasOwn(built.c.only, tail) && !built.c.only[tail].includes(head) || built.never.first.has(head) || built.never.last.has(tail) || head.length <= 3 && !sets.shortFirst.has(head) || tail.length <= 3 && !sets[noun ? 'shortLast' : 'shortSmall'].has(tail));
+        if (refused && why.maybe) continue;
         const raw = (await probe(lang, tail)) || [], ends = await expand(lang, raw, cap1(tail));
         const tl = ends.filter(u => CONTENT.has(u.pos) && (u.pos === 'noun') === noun && (tail.length > 3 || noun));
         if (!tl.length || (!noun && tl.every(u => u.pos === 'verb') && ends.some(u => u.pos === 'noun'))) continue;      // "tischlampe": not a form of "lampen"
         const hl = (await expand(lang, (await probe(lang, head)) || [], cap1(head))).filter(u => !FUNCTION.has(u.pos));
         if (!hl.length || !believable(hl[0], tl[0], tail)) continue;
+        if (refused) { why.maybe = true; continue; }
         const last = await lastWords(tl, raw), start = word.slice(0, word.length - tail.length);
         // One of our own words, or a form of one ("Fahrverbote").
         const mine = built && last.map(u => [u, start + String(u.nounBase || u.base || u.word).toLowerCase()]).find(([, w]) => Object.hasOwn(built.c.words, w.toLowerCase()));
@@ -779,7 +782,7 @@
         const r = uses.length && !onlyName ? null : await spanishRules(lang, shown);
         if (r) ({ uses, via } = r);
       }
-      const L = lang === 'de' && g.LombLemmaDe;
+      const L = lang === 'de' && g.LombLemmaDe, why = {};
       if (!uses.length && L) {
         for (const s of L.spoken(shown)) {
           const u = await expand(lang, (await probe(lang, s.word)) || [], s.word);
@@ -801,8 +804,8 @@
       }
       if (!uses.length && L) { const u = await separableLoose(lang, shown); if (u) { uses = u; via = 'separable verb'; } }
       if (!uses.length && L && !inner && shown.includes('-')) { const u = await hyphenated(lang, shown); if (u) { uses = u; via = 'compound'; } }
-      if (!uses.length && L && inner !== 'base') { const u = await compound(lang, shown); if (u) { uses = u; via = 'compound'; } }
-      return { available: true, found: uses.length > 0, word: shown, uses, via };
+      if (!uses.length && L && inner !== 'base') { const u = await compound(lang, shown, why); if (u) { uses = u; via = 'compound'; } }
+      return Object.assign({ available: true, found: uses.length > 0, word: shown, uses, via }, !uses.length && why.maybe ? { maybe: true } : {});
     }
 
     // Words the captions may have meant: known words one small change away (the language's rules in core/lemma_*.js).

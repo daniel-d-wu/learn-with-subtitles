@@ -107,6 +107,23 @@ check('recheck: better parts once', [dish.changed, dish2.changed], [4, 0]);
 check('recheck: a dish, no court', [at('gemüsegericht').short_gloss, at('gemüsegericht').parts[1].gloss, at('nudelgericht').short_gloss, at('nudelgericht').parts, at('nudelgericht').gender], ['vegetables + dish', 'dish', 'pasta dish', undefined, 'n']);
 check('recheck: an own meaning stays', [at('reisegericht').gloss, at('reisegericht').occurrences.length, at('reisegericht').first_saved], ['my own words', 1, occ.t]);
 check('recheck: a town is a name', [at('blumenberg').short_gloss, at('blumenberg').parts, at('blumenberg').gender], ['name', undefined, undefined]);
+// A word that only our own lists refuse stays as it was saved; a translation is made again, or the old one stays; a name's goes.
+for (const k of Object.keys(store)) delete store[k];
+const es = short => ({ meanings: { es: { short, src: 'mt' }, fr: { short: 'vieux', src: 'dict' } } });
+save('Lampenrap', { gender: 'm', ...split(['Lampe', 'lamp'], ['Rap', 'rap']), ...es('lámpara + rap') });
+save('Fragesteller', { gender: 'm', ...split(['Frage', 'question'], ['Steller', 'actuator']), ...es('pregunta + actuador') });
+save('Gemüsegericht', { gender: 'n', ...split(['Gemüse', 'vegetables'], ['Gericht', 'court']), ...es('verdura + tribunal') });
+save('Blumenberg', { gender: 'm', ...split(['Blume', 'flower'], ['Berg', 'mountain']), ...es('flor + montaña') });
+save('Holzbank', { gender: 'f', ...split(['Holz', 'wood'], ['Bank', 'bench']) });
+for (const k of Object.keys(store)) { store['s:de:' + k.toLowerCase()] = store[k]; delete store[k]; }
+const kept = JSON.stringify(at('lampenrap')), renew = async (to, use) => to === 'es' ? { lang: 'es', short: 'nuevo: ' + use.gloss, src: 'mt' } : null;
+const third = await recheckCompounds(fake, G.lookup, G.suggest, renew), third2 = await recheckCompounds(fake, G.lookup, G.suggest, renew);
+check('recheck: refused only by our lists, untouched', [(await G.lookup('de', 'Lampenrap', '')).found, JSON.stringify(at('lampenrap')) === kept], [false, true]);
+check('recheck: a real word has its meaning', [at('fragesteller').not_found, at('fragesteller').short_gloss], [undefined, 'questioner, person asking']);
+check('recheck: translations', [at('gemüsegericht').meanings, at('blumenberg').meanings], [{ es: { short: 'nuevo: vegetables + dish', src: 'mt' }, fr: { short: 'vieux', src: 'dict' } }, undefined]);
+check('recheck: a bench stays a bench', at('holzbank').short_gloss, 'wood + bench');
+check('recheck: nothing the second time', [third.changed, third2.changed], [3, 0]);
+
 // Saving a word again keeps its parts; a first save stores them.
 const k = await first('Krämerbrücke'), saved = upsertSaved(null, { text: k.word, words: [k.word], lang: 'de', base: null, ...nounFields(k), short_gloss: k.gloss, ...partFields(k) }, occ);
 check('save: parts are stored, without the fuller text', [saved.parts, saved.short_gloss], [[{ word: 'Krämer', gloss: 'shopkeeper' }, { word: 'Brücke', gloss: 'bridge' }], 'shopkeeper + bridge']);

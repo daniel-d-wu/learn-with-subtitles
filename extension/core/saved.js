@@ -440,7 +440,9 @@
   // Compounds saved before a split had to be believable ("Gabungen" = Gabon + gene): looked up again. A split the dictionary
   // still makes is kept; otherwise the invented meaning goes, and the word gets what the dictionary says now: another
   // reading, or "not in dictionary" with a suggestion. The word and its occurrences stay. Safe to run again.
-  async function recheckCompounds(store, lookup, suggest) {
+  // Since v0.84.0 a word that only our own lists refuse (res.maybe) stays as it was saved. renew(to, use): the new meaning in language `to`, or null;
+  // then the translation it was saved with stays. A translation of an invented meaning, or of a name's parts, goes.
+  async function recheckCompounds(store, lookup, suggest, renew = async () => null) {
     const all = await store.get(null), names = r => (r.parts || []).map(p => `${p.word}:${p.gloss || ''}`).join('+');     // the meaning of a part too (since v0.84.0): Fleischgericht is no court
     const todo = Object.keys(all).filter(k => k.startsWith('s:') && isMerged(all[k]) && !all[k].phrase && langOf(all[k].lang) === 'de' && !isVerbSplit(all[k]) && (isLiteral(all[k]) || isGlued(all[k])));
     let changed = 0, failed = 0;
@@ -452,8 +454,14 @@
         if (res && res.available && !res.found) meant = await suggest('de', r.text);
       } catch (e) { res = null; }
       if (!res || !res.available) { failed++; continue; }
+      if (!res.found && res.maybe) continue;
       const use = res.found ? res.uses[0] : null;
       if (use && isLiteral(use) && (!r.parts || names(use) === names(r))) continue;       // without parts: fillParts adds them
+      const meanings = {};
+      if (use && res.via === 'compound' && use.pos !== 'name') for (const [to, m] of Object.entries(r.meanings || {})) {
+        const { lang, ...fresh } = await renew(to, use).catch(() => null) || {};
+        meanings[to] = fresh.short ? fresh : m;
+      }
       const now = (await store.get(k))[k];                                                // may have been deleted or saved again meanwhile
       if (!now || names(now) !== names(r) || now.short_gloss !== r.short_gloss) continue;
       const next = Object.assign({}, now), own = now.gloss && !now.gloss.includes(' + ') && !(now.parts || []).some(p => now.gloss.includes(p.word + ': ')) ? now.gloss : '';
@@ -461,6 +469,7 @@
       Object.assign(next, use
         ? Object.assign({ base: use.base || null, form_tag: use.tag && use.tag !== 'compound' ? use.tag : null, short_gloss: use.gloss || '', gloss: own || (use.senses || []).slice(0, 2).join('; ') || use.gloss || null }, nounFields(use), partFields(use), own ? { gloss: own } : {})
         : Object.assign({ base: null, form_tag: null, short_gloss: '', gloss: own || null }, own ? {} : { not_found: true }, !own && meant[0] ? { suggestion: meant[0].word } : {}));
+      if (Object.keys(meanings).length) next.meanings = meanings;
       await store.set({ [k]: next });
       changed++;
     }

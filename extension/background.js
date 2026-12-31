@@ -186,7 +186,7 @@ const runMigration = () => LombSaved.migrateSaved(chrome.storage.local)
   .then(r => { if (r.merged) console.log(`Lomb: merged ${r.merged} saved records into ${r.items} items`); })
   .catch(e => console.warn('Lomb: saved-word migration failed', e))
   // Invented compound meanings saved before v0.20.1 ("Gabungen" = Gabon + gene) are checked again.
-  .then(() => LombSaved.recheckCompounds(chrome.storage.local, dict.lookup, dict.suggest))
+  .then(() => LombSaved.recheckCompounds(chrome.storage.local, dict.lookup, dict.suggest, (to, use) => meanings.ofUse('de', to, use)))
   .then(r => { if (r.changed) console.log(`Lomb: corrected ${r.changed} saved compounds`); })
   .catch(e => console.warn('Lomb: checking saved compounds failed', e))
   // Then the gender of nouns saved before v0.13 (der / die / das).

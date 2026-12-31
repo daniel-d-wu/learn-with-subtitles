@@ -524,7 +524,7 @@
   function loadLists(lang) {
     if (!LISTED.has(lang) || asked.has(lang)) return;
     asked.add(lang);
-    const get = (url, done) => fetch(url).then(r => r.ok ? r.json() : null).then(j => { if (j) { done(j); if (D && V.lang === lang) { showLevels(); render(); } } else listsFailed.add(lang); })
+    const get = (url, done) => fetch(url).then(r => r.ok ? r.json() : null).then(j => { if (j) afterPress(() => { done(j); if (D && V.lang === lang) { showLevels(); render(); } }); else listsFailed.add(lang); })
       .catch(() => listsFailed.add(lang));              // opened as a local file: no levels, and All words without articles
     get('data/bar_' + lang + '.json?v=dev', j => { barData[lang] = { verbs: j.verbs, same: new Set(j.same) }; });
     if (lang === 'es') {
@@ -892,7 +892,7 @@
   function askLost() {
     clearTimeout(open.timer); open.waits.clear();
     open.failed = ++open.tries > 1;
-    if (D && (V.open || !open.failed)) render();
+    if (D && (V.open || !open.failed)) afterPress(render);
   }
   // Another copy of the extension's script answers now: whatever the old one still had to answer is gone.
   function newCopy(copy) {
@@ -1743,19 +1743,20 @@
 
   // The extension's bridge script answers with the records kept in Chrome (this page sends nothing anywhere).
   // Between pressing a button and letting go nothing is drawn anew: the button would be gone, and the click with it (since v0.53.2).
-  // What the extension says in that moment waits until the click is through.
+  // What the extension says in that moment waits until the click is through, and so do this page's own lists (since v0.77.0).
   let pressing = 0;
   const waiting = [];
   addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('main button, main a')) { clearTimeout(pressing); pressing = setTimeout(letGo, 5000); } }, true);
   for (const type of ['pointerup', 'pointercancel', 'blur']) addEventListener(type, () => { if (pressing) { clearTimeout(pressing); pressing = setTimeout(letGo, 100); } }, true);
-  function letGo() { pressing = 0; for (const e of waiting.splice(0)) heard(e); }
+  function letGo() { pressing = 0; for (const f of waiting.splice(0)) f(); }
+  function afterPress(f) { if (pressing) waiting.push(f); else f(); }
   let live = false, translator = '';                  // translator: "missing" = Chrome's translator is not downloaded for this language
   window.addEventListener('message', e => {
     if (EXAMPLE || e.source !== window || !e.data) return;
     receive(e);
   });
   function receive(e) {
-    if (pressing) waiting.push(e); else heard(e);
+    afterPress(() => heard(e));
   }
   // Storage changes normally bring a fresh snapshot after 150 ms.
   function verifyReport(id, present) {

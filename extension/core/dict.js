@@ -247,6 +247,35 @@
       const fx = await getFixes(lang), first = fx && fx.first && fx.first[word.toLowerCase()];
       return first ? first.split(' ') : [];
     }
+    // Can a German noun that is also a plural (our `first`: "Fächer", "Boxen") only be one thing here? Its article says so: "einen Fächer", "beim
+    // Boxen", or "Boxen ist gesund". -> the genders left, or null when it may be the plural: "die Fächer", "die Zahl der Fächer", "mit den Boxen".
+    const ONE = { __proto__: null, das: 'n', dem: 'm n', des: 'm n', im: 'm n', am: 'm n', vom: 'm n', beim: 'm n', zum: 'm n', zur: 'f', ins: 'n', ans: 'n', aufs: 'n', 'fürs': 'n', durchs: 'n', ums: 'n', 'übers': 'n' };
+    const SEVERAL = /^(paar|viele[nr]?|wenige[nr]?|beide[nr]?|mehrere[nr]?|einige[nr]?|alle[nr]?|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf)$/;
+    async function onlyOne(shown, line, index) {
+      const words = [...String(line || '').matchAll(g.LombHeard.WORD_RE)], at = words[index] && words[index][0] === shown ? index : words.findIndex(m => m[0] === shown);
+      if (at < 0) return null;
+      const near = i => !/[.!?…:;,–—()"„“]/.test(line.slice(words[i].index + words[i][0].length, words[i + 1].index));         // no punctuation between this word and the next
+      if ((!at || !near(at - 1)) && at + 1 < words.length && near(at) && /^(ist|war|wird|wurde|macht|kann|hilft|gehört)$/.test(words[at + 1][0])) return ['m', 'f', 'n'];
+      let j = at - 1;
+      while (j >= 0 && j > at - 4 && near(j)) {
+        const w = words[j][0].toLowerCase(), end = (w.match(/^(?:ein|kein|mein|dein|sein|ihr|unser|eur|euer|dies|jen|jed|welch|manch|solch)(e|er|es|em|en|)$/) || [])[1];
+        if (ONE[w]) return ONE[w].split(' ');
+        if (/^ein/.test(w) && end !== undefined || /^jed/.test(w) && end) return { '': ['m', 'n'], e: ['f'], en: ['m'], em: ['m', 'n'], er: /^jed/.test(w) ? ['m', 'f'] : ['f'], es: ['m', 'n'] }[end];
+        if (end === '') return ['m', 'n'];                                                  // mein Fächer
+        if (end === 'es' || end === 'em') return ['m', 'n'];
+        // "den Fächer": several would be "den Fächern". "den Platten flicken" is one, "auf den Platten" several.
+        if (w === 'den' || end === 'en') return /[ns]$/.test(shown) && j && near(j - 1) && /^(aus|bei|mit|nach|seit|von|zu|außer|gegenüber|an|auf|hinter|in|neben|über|unter|vor|zwischen)$/.test(words[j - 1][0].toLowerCase()) ? null : ['m'];
+        // "Der Fächer ist schön", but "die Zahl der Fächer" and "wegen der Fächer".
+        if (w === 'der' || /^(dies|jen|welch|manch)er$/.test(w)) {
+          const to = j && near(j - 1) ? words[j - 1][0] : '', of = to && (/^(wegen|während|trotz|statt|anstatt|aufgrund|innerhalb|außerhalb|dank|bezüglich|k?eine[mnrs]?|jede[mnrs]?|welche[mnrs]?)$/i.test(to) ||
+            to !== to.toLowerCase() && ((await probe('de', to)) || []).some(u => u[0] === to && /^(noun|name)$/.test(u[1])));
+          return of ? null : ['m'];
+        }
+        if (w !== words[j][0] || w === 'die' || end !== undefined || SEVERAL.test(w) || !((await probe('de', w)) || []).some(u => u[1] === 'adjective' || u[1] === 'adverb')) return null;
+        j--;
+      }
+      return null;
+    }
     const MADE = new Set(['diminutive', 'augmentative']);
     // A word's own meanings (optionally of one part of speech) -> { word, pos, gloss, senses } or null.
     // gender: which of several nouns spelled the same ("Bände" -> der Band = volume, not das Band = tape).
@@ -273,7 +302,8 @@
     // word's meaning, one form per part of speech, at most MAX_USES.
     // midSentence: the word is capitalized but not at the start of a sentence, so (in German) a noun.
     // first: the readings to put first (Spanish, from the word before it).
-    async function expand(lang, list, shown, midSentence, first, max = MAX_USES) {
+    // one: the genders of a single thing that its article leaves ("einen Platten"), or null.
+    async function expand(lang, list, shown, midSentence, first, max = MAX_USES, one = null) {
       let l = list.slice();
       const lower = shown === shown.toLowerCase();
       // "lange" (lowercase in the text): not the surname Lange or a noun "Lange".
@@ -287,7 +317,10 @@
       const main = lang === 'es' && await levels(lang).then(list => list && list.baseOf && list.baseOf(shown));
       if (main) { const is = u => (own(u) && !u[4] ? u[0] : u[4]) === main; l.sort((a, b) => (is(a) ? 0 : 1) - (is(b) ? 0 : 1)); }
       // Our own `first` also counts at the start of a sentence, where every word is capitalized ("Wegen des Wetters": not the noun Wege).
-      const [hand, handBase] = await handFirst(lang, shown).then(h => !lower && midSentence && !(h[0] === 'noun' && h[1]) ? [] : h);
+      let [hand, handBase] = await handFirst(lang, shown).then(h => !lower && midSentence && !(h[0] === 'noun' && h[1]) ? [] : h);
+      // A plural put first gives way to an article that is for one thing: "Er liebt das Boxen" is no loudspeakers.
+      const single = u => own(u) && u[1] === 'noun' && !u[4] && u[7] !== 'p' && String(u[6]).split('|').some(x => one.includes(x));
+      if (handBase && one && l.some(single)) { hand = handBase = undefined; l.sort((a, b) => (single(a) ? 0 : 1) - (single(b) ? 0 : 1)); }
       if (hand) { const is = u => u[1] === hand && (!handBase || u[4] === handBase); l.sort((a, b) => (is(a) ? 0 : 1) - (is(b) ? 0 : 1)); }
       if (first) l.sort((a, b) => (first(a) ? 0 : 1) - (first(b) ? 0 : 1));
       if (lang === 'de') await commonBaseFirst(lang, l, shown);
@@ -685,7 +718,8 @@
       const at = line ? String(line).search(new RegExp(`(^|[^\\p{L}])${shown.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'u')) : -1;
       const midSentence = at > 0 && !/(^|[.!?…:"„“–—-])\s*$/.test(String(line).slice(0, at + 1));
       const before = lang === 'es' && line ? g.LombLemmaEs.wordBefore(line, shown) : '';
-      let uses = await expand(lang, (await probe(lang, shown)) || [], shown, midSentence, before ? likely(shown, before) : null, max), via = uses.length ? 'word' : null;
+      let uses = await expand(lang, (await probe(lang, shown)) || [], shown, midSentence, before ? likely(shown, before) : null, max,
+        lang === 'de' && line && (await handFirst(lang, shown))[1] ? await onlyOne(shown, line, index) : null), via = uses.length ? 'word' : null;
       const sep = await separated(lang, shown, line, index, continues);
       if (sep) { uses = [sep].concat(uses.filter(u => u.base !== sep.base)).slice(0, max); via = 'separated'; }
       const refl = await reflexive(lang, shown, line, index, continues);

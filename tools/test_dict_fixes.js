@@ -51,6 +51,13 @@ for (const [word, line, pos] of [['Wegen', 'Wegen des Wetters bleiben wir hier.'
 for (const [w, line, base, next] of [['Finken', 'Im Garten sitzen zwei Finken.', 'Fink', 'slipper'], ['Boxen', 'Die Boxen sind zu laut.', 'Box', 'boxing'], ['Gräber', 'Gräber aus alter Zeit', 'Grab', 'digger'], ['Karten', 'Ich habe zwei Karten.', 'Karte', '']]) {
   const l = (await D.lookup('de', w, line)).uses.filter(u => u.pos === 'noun'); check(`${w} is the plural of ${base}`, l[0].base === base && l[0].tag === 'plural' && (next ? l[1] && l[1].gloss.includes(next) : l.length === 1), l.map(u => u.gloss));
 }
+// But not after an article that is for one thing (since v0.83.0): the main meaning is that of the line.
+for (const [w, line, many] of [['Boxen', 'Ich gehe zum Boxen.', 0], ['Boxen', 'Er liebt das Boxen.', 0], ['Boxen', 'Boxen ist gesund.', 0], ['Boxen', 'Der Ton der Boxen ist gut.', 1], ['Boxen', 'Die Musik kommt aus den Boxen.', 1], ['Boxen', 'Ich habe zwei Boxen gekauft.', 1],
+  ['Fächer', 'Sie kauft einen Fächer.', 0], ['Fächer', 'Der Fächer ist schön.', 0], ['Fächer', 'Ist der Fächer teuer?', 0], ['Fächer', 'Sie nimmt den roten Fächer.', 0], ['Fächer', 'Mein alter Fächer ist kaputt.', 0], ['Fächer', 'Meine Fächer sind schwer.', 1],
+  ['Fächer', 'Die Zahl der Fächer steigt.', 1], ['Fächer', 'Das ist eines der schweren Fächer.', 1], ['Platten', 'Wir hatten unterwegs einen Platten.', 0], ['Platten', 'Ich muss den Platten flicken.', 0], ['Platten', 'Auf den Platten steht Staub.', 1],
+  ['Platten', 'Er sammelt alte Platten.', 1], ['Platten', 'Ein paar Platten fehlen.', 1], ['Häfen', 'Das Boot liegt in einem der Häfen.', 1]]) {
+  const u = await first(w, line); check(`${w} (${line}) is ${many ? 'several' : 'one'}`, u && (u.tag === 'plural') === !!many, u && u.gloss);
+}
 for (const [w, line, want] of [['einiger', 'Nach einiger Zeit ging er.', 'some'], ['uncool', 'Das ist uncool.', 'not cool'], ['ungeplante', 'Eine ungeplante Pause', 'unplanned'], ['Unpünktlichkeit', 'Seine Unpünktlichkeit nervt.', 'lateness'], ['deshalb', 'Deshalb bleibe ich.', 'therefore']]) {
   const u = await first(w, line); check(`${w}: ${want}`, u && u.gloss.includes(want), u && u.gloss);
 }

@@ -120,20 +120,21 @@ export default async function examWords({ c, tab, check, until, setSettings, pop
   await is("in the sidebar", ENTRY, true);
   await is("right under How word levels work", "document.querySelector('#nav [data-view=levels]').nextElementSibling.dataset.view", "exams");
   await click("#nav [data-view=exams]");
-  const SEEN = "(()=>{const r=document.querySelector('.exam-info h2')?.getBoundingClientRect();return !!r&&r.top>=0&&r.bottom<=innerHeight})()";
-  check("it opens at the exam words", await until(d, SEEN));
+  const SEEN = "(()=>{const r=document.querySelector('.exam-info h1')?.getBoundingClientRect();return !!r&&r.top>=0&&r.bottom<=innerHeight})()";
+  check("it opens the exam words", await until(d, SEEN));
+  check("a page of its own, not the word levels", await d.ev("!document.querySelector('#pageLevels .ladder')&&scrollY===0"));
   await is("marked in the sidebar", VIEW, "exams");
   await is("the title of the tab", "document.title.split(' · ')[0]", "Exam words");
   await is("a screen reader starts there", "document.activeElement.textContent", "Exam words");
   const text = await d.ev("document.querySelector('.exam-info').textContent");
-  for (const x of ["On the list:", "Estimated:", "B1 est.", "In the filter you can choose only the words on the list.", "not connected to the Goethe-Institut"]) check("the text: " + x, text.includes(x));
+  for (const x of ["The Goethe-Institut publishes a word list for each exam", "The lowest level counts", "Estimated", "B1 est.", "The harder part counts", "No label", "choose “Exam word” and switch on “" + ONLY + "”", "not connected to the Goethe-Institut"]) check("the text: " + x, text.includes(x));
   await shot("exam-page");
   await d.ev("scrollTo(0,0)");
   await click("#nav [data-view=exams]");
-  check("clicked again: back at the exam words", await until(d, SEEN));
+  check("clicked again: still there", await until(d, SEEN));
   await click("#nav [data-view=levels]");
   await is("How word levels work", VIEW, "levels");
-  check("starts at the top", await until(d, "scrollY===0"));
+  check("starts at the top, nothing about exams", await until(d, "scrollY===0&&!!document.querySelector('#pageLevels .ladder')&&!document.querySelector('.exam-info')"));
   await d.ev("history.back()");
   check("Back: the exam words again", await until(d, SEEN));
 

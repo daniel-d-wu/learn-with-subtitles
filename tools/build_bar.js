@@ -20,9 +20,13 @@ const NOT_SAME = /(?:mangel|handel|wandel|ekel|^(?:beige|geisel|geheiß|mosel|ra
 // Decided by hand: the most common spelling is another word there (die Bande, das Alter – die Alten).
 const PLURAL = { band: 'bänder', floß: 'flöße', bund: 'bünde', alter: 'alter', geisel: 'geiseln', single: 'singles', puzzle: 'puzzles' };
 const PERFECT = { abstreuen: 'abgestreut', bewegen: 'bewegt bewogen', fortbewegen: 'fortbewegt', niesen: 'geniest', rächen: 'gerächt', hängen: 'gehangen gehängt', abhängen: 'abgehangen abgehängt', anhängen: 'angehängt angehangen',
-  überbacken: 'überbacken', überwiegen: 'überwogen', übereinstimmen: 'übereingestimmt', bevormunden: 'bevormundet' };
+  überbacken: 'überbacken', überwiegen: 'überwogen', übereinstimmen: 'übereingestimmt', bevormunden: 'bevormundet', umhinkönnen: 'umhingekonnt' };
 const PAST = { schwören: 'schwor', knien: 'kniete', betreiben: 'betrieb', hängen: 'hing', bellen: 'bellte', bleichen: 'bleichte', kreischen: 'kreischte', küren: 'kürte', saugen: 'saugte', weben: 'webte', rauslassen: 'rausließ' };                                        // der Schwur is a noun
 const SEPARABLE = [...LombFamily.LONG, ...'zurück zusammen weiter fest statt teil fern nach her hin los mit vor weg auf aus bei ab an ein zu da wieder'.split(' ')];
+// Split verbs whose participle has -ge-, by hand: "durchschnitten" is also "we cut", so counting words can't tell (ist durchgeschnitten).
+const GE = new Set(('durchblicken durchessen durchfädeln durchhängen durchklingen durchkoppeln durchkriechen durchkönnen durchlüften durchmüssen durchpausen durchputzen durchrinnen durchscheinen durchschimmern durchschneiden '
+  + 'durchseihen durchsteigen durchtragen durchwursteln durchzappen durchzwicken durchzwängen umblicken umhaben umkleiden umlaufen umlauten umlügen umschlichten umschütten umtragen umtreiben umwenden unterdöppen '
+  + 'unterkriegen untersinken volllaufen vollmachen vollschöpfen widerhallen wiederhaben wiederkehren überbeugen überhelfen überkochen überrinnen überschießen überschäumen').split(' '));
 const STAYS = /^(be|emp|ent|er|ge|miss|ver|zer)/, EITHER = /^(hinter|über|unter|wieder|wider|durch|voll|um)/;
 
 for (const lang of ['de', 'es']) {
@@ -72,6 +76,7 @@ for (const lang of ['de', 'es']) {
       for (const x of made) if (x === v ? !sure : has(v, x)) out.add(x);
       if (!out.size && strong) out.add(v);                                   // vergessen, vergaß, vergessen
     }
+    if (GE.has(v)) { const root = v.slice(either[0].length), of = participles(root); memo.set(v, (of.length ? of : ['ge' + weakT(root)]).map(x => either[0] + x)); return memo.get(v); }
     const words = [...out].sort((a, b) => freq(b) - freq(a)), top = freq(words[0] || '');
     memo.set(v, words.filter(x => freq(x) >= top / 50));
     return memo.get(v);
@@ -84,7 +89,7 @@ for (const lang of ['de', 'es']) {
       const stem = stemOf(base), exists = w => has(base, w), t = weakT(base), regular = exists(t) || !exists(stem + 'et') ? t : stem + 'et', weak = t + 'e';
       // Present: only indicative endings. Untagged forms also include the two subjunctives.
       const change = CHANGE.exec(base), changed = change ? base.slice(0, change.index) + SPECIAL[change[0]] : '';
-      const third = [changed, regular].filter(w => w && exists(w));
+      const third = [changed, regular, stem + 't'].filter(w => w && exists(w));
       for (const w of [...third, stem + 'e', stem + 'st', ...(regular.endsWith('et') ? [stem + 'est'] : []), ...(/e[lr]$/.test(stem) ? [stem.replace(/e([lr])$/, '$1e')] : [])]) if (exists(w)) groups[0].add(w);
       if (exists(changed)) for (const you of [changed.slice(0, -1) + 'st', changed + 'st']) if (exists(you)) groups[0].add(you);
       // Past: what the dictionary calls past, and the regular -te.
@@ -93,17 +98,19 @@ for (const lang of ['de', 'es']) {
       if (regularPast) for (const end of ['', 'n', 'st', 't']) if (!end || exists(regularPast + end) || !past.length) groups[1].add(regularPast + end);
       const he = [...groups[1]].filter(w => ![...groups[1]].some(x => x !== w && ['n', 'st', 't', 'en', 'est', 'et'].some(e => x + e === w)));
       for (const w of he) if (!w.endsWith('e')) for (const end of ['st', 'est', 'en', 't', 'et']) if (exists(w + end)) groups[1].add(w + end);
-      groups[2] = new Set(participles(base));
+      // Every participle the dictionary knows is recognized (untergekriegt), unless it is the present tense too (verzeiht); shown is the usual one.
+      groups[2] = new Set([...participles(base), ...forms.filter(x => x.tag === 'past participle' && !groups[0].has(x.word)).map(x => x.word)]);
       const now = exists(changed) && !/(schrecken|backen|melken)$/.test(base) ? [changed] : third;      // these three also have the regular form
       examples = [now, PAST[base] ? [PAST[base]] : he, participles(base)].map(x => x.filter(freq).sort((a, b) => freq(b) - freq(a))[0] || '');
+      if (GE.has(base)) examples[2] = participles(base)[0];
       if (examples[2] && base.endsWith('essen') && groups[2].has(base.slice(0, -5) + 'gegessen')) examples[2] = base.slice(0, -5) + 'gegessen';
     } else {
       const slots = ['present', 'preterite', 'imperfect', 'past participle', 'subjunctive'], first = slots.map(() => []);
       for (const { word: w, tag, person } of forms) {
         const i = slots.indexOf(tag);
-        if (i < 0 || i === 3 && (!/([dts]|ch)o$/.test(w) || /[ae]ndo$/.test(w))) continue;           // "paga" is no participle
+        if (i < 0 || i === 3 && (!/([dts]|ch)[oa]s?$/.test(w) || /[ae]ndo$/.test(w))) continue;           // "paga" is no participle
         groups[i].add(w);
-        if (i === 3 || String(person).split(/[ ,|]/).includes('3s')) first[i].push(w);
+        if (i === 3 ? w.endsWith('o') : String(person).split(/[ ,|]/).includes('3s')) first[i].push(w);
       }
       const v = base.replace(/se$/, ''), stem = v.slice(0, -2), ar = v.endsWith('ar'), put = (i, w) => { groups[i].add(w); first[i].push(w); };
       const odd = /^(estar|dar|andar|desandar)$/.test(v), strip = i => [...groups[i]].filter(w => w.length > 3 && /[aeiéá][ns]$/.test(w) && !/(mos|[aeé]is)$/.test(w)).map(w => w.slice(0, -1))[0];

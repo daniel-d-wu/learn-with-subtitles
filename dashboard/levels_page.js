@@ -1,9 +1,9 @@
 // The page "How word levels work" of the dashboard (index.html#levels), in the user's language.
 // The names of the levels come from core/i18n.js (freq.*, tier.*), so they are the same here as on the words. The long texts are only here:
 // the extension does not need them. tools/test_levels_page.js checks the numbers against tools/level_bands.js.
-//   LombLevelsPage.html({ learning, mine, yours, exam })   learning: "de" | "es", whose coverage is shown; mine: the user's level "1", "2.1" … "5.3" or null;
+//   LombLevelsPage.html({ learning, mine, yours })   learning: "de" | "es", whose coverage is shown; mine: the user's level "1", "2.1" … "5.3" or null;
 //                                                   yours: HTML of "Your level … Change", at the top right;
-//                                                   exam: true = this user has the exam labels (a private file, see core/exam.js), else they are not mentioned
+//   LombLevelsPage.examHtml()                        the page "Exam words" (index.html#exams), only for a user who has the exam labels
 (function (g) {
   'use strict';
   const { t, num, langName } = g.LombI18n;
@@ -48,14 +48,23 @@
     c6t: [`${m('der')}, ${f('die')}, ${n('das')} in German; ${m('el')}, ${f('la')} in Spanish. Hard to tell apart? On My Words the button with the articles switches the colors off, on the video Noun Hunter does.`,
       `${m('der')}, ${f('die')}, ${n('das')} im Deutschen; ${m('el')}, ${f('la')} im Spanischen. Schwer zu unterscheiden? Auf „Meine Wörter“ schaltet der Knopf mit den Artikeln die Farben aus, im Video die Nomenjagd.`,
       `${m('der')}, ${f('die')}, ${n('das')} en alemán; ${m('el')}, ${f('la')} en español. ¿Te cuesta distinguirlos? En «Mis palabras» los apagas con el botón de los artículos; en el vídeo, con la caza de sustantivos.`],
-    examT: ['Words that learners should know for the A1, A2 and B1 exams. Lomb shows two kinds.', 'Wörter, die man für die Prüfungen A1, A2 und B1 kennen sollte. Lomb zeigt zwei Arten.', 'Palabras que conviene saber para los exámenes A1, A2 y B1. Lomb muestra dos tipos.'],
-    examOn: ['<b>On the list:</b> the word is on the official Goethe word list.', '<b>Auf der Liste:</b> Das Wort steht auf der offiziellen Goethe-Wortliste.', '<b>En la lista:</b> la palabra está en la lista oficial del Goethe-Institut.'],
-    examEst: ['<b>Estimated:</b> it isn’t on the list, but you can work it out from words that are, like <i>Haustür</i> from <i>Haus</i> and <i>Tür</i>.',
-      '<b>Geschätzt:</b> Es steht nicht auf der Liste, lässt sich aber aus Wörtern von der Liste erschließen, zum Beispiel <i>Haustür</i> aus <i>Haus</i> und <i>Tür</i>.',
-      '<b>Estimada:</b> no está en la lista, pero se deduce de palabras que sí están, como <i>Haustür</i> de <i>Haus</i> y <i>Tür</i>.'],
-    examMore: ['In the filter you can choose only the words on the list. Exam levels aren’t Lomb’s levels 1 to 5: those go by how often a word is used.',
-      'Im Filter kannst du nur die Wörter von der Liste wählen. Prüfungsniveaus sind etwas anderes als Lombs Stufen 1 bis 5: Die richten sich danach, wie oft ein Wort vorkommt.',
-      'En el filtro puedes elegir solo las palabras de la lista. Los niveles de examen no son los niveles 1 a 5 de Lomb: estos dependen de lo frecuente que es una palabra.'],
+    // The page "Exam words": where A1, A2 and B1 come from (checked against the private list, see ops/eng/dev_log.md, 0.78.0).
+    examLead: ['A1, A2 and B1 show for which German exam it helps to know a word. This is how each word got its label.', 'A1, A2 und B1 zeigen, für welche Deutschprüfung ein Wort wichtig ist. So hat jedes Wort seine Angabe bekommen.', 'A1, A2 y B1 indican para qué examen de alemán conviene saber una palabra. Así recibió cada palabra su etiqueta.'],
+    examOnH: ['On the list', 'Auf der Liste', 'En la lista'],
+    examOn: ['The Goethe-Institut publishes a word list for each exam: A1, A2 and B1. A word gets the level of the list it is on.', 'Das Goethe-Institut veröffentlicht für jede Prüfung eine Wortliste: A1, A2 und B1. Ein Wort bekommt das Niveau der Liste, auf der es steht.', 'El Goethe-Institut publica una lista de palabras para cada examen: A1, A2 y B1. Una palabra recibe el nivel de la lista en la que está.'],
+    examOn1: ['On more than one list? The lowest level counts.', 'Steht es auf mehreren Listen, zählt das niedrigste Niveau.', '¿Está en varias listas? Cuenta el nivel más bajo.'],
+    examOn2: ['The related words under an entry count too, and so do the word groups, such as days, family and jobs.', 'Verwandte Wörter unter einem Eintrag zählen mit, ebenso die Wortgruppen, zum Beispiel Tage, Familie und Berufe.', 'También cuentan las palabras relacionadas de cada entrada y los grupos de palabras, como los días, la familia y las profesiones.'],
+    examOn3: ['A word that only appears in an example sentence doesn’t count.', 'Ein Wort, das nur in einem Beispielsatz vorkommt, zählt nicht.', 'Una palabra que solo aparece en una frase de ejemplo no cuenta.'],
+    examEstH: ['Estimated', 'Geschätzt', 'Estimada'],
+    examEst: ['The word is not on a list, but you can work it out from words that are. Lomb does this for three kinds of words:', 'Das Wort steht auf keiner Liste, lässt sich aber aus Wörtern von den Listen erschließen. Das macht Lomb bei drei Arten von Wörtern:', 'La palabra no está en ninguna lista, pero se deduce de otras que sí están. Lomb lo hace con tres tipos de palabras:'],
+    examEst1: ['<b>Compounds</b>, like <i>Haustür</i> from <i>Haus</i> and <i>Tür</i>. The harder part counts: an A1 word and a B1 word together make B1.', '<b>Zusammengesetzte Wörter</b> wie <i>Haustür</i> aus <i>Haus</i> und <i>Tür</i>. Der schwerere Teil zählt: Ein A1-Wort und ein B1-Wort ergeben zusammen B1.', '<b>Palabras compuestas</b>, como <i>Haustür</i>, de <i>Haus</i> y <i>Tür</i>. Cuenta la parte más difícil: una palabra de A1 y otra de B1 dan B1.'],
+    examEst2: ['<b>Nouns made from a verb</b> get the level of the verb.', '<b>Nomen, die aus einem Verb gebildet sind,</b> bekommen das Niveau des Verbs.', '<b>Sustantivos formados a partir de un verbo</b>: reciben el nivel del verbo.'],
+    examEst3: ['<b>Words for women with <i>-in</i></b> get the level of the word without <i>-in</i>.', '<b>Weibliche Formen auf <i>-in</i></b> bekommen das Niveau des Wortes ohne <i>-in</i>.', '<b>Formas femeninas en <i>-in</i></b>: reciben el nivel de la palabra sin <i>-in</i>.'],
+    examNoH: ['No label', 'Ohne Angabe', 'Sin etiqueta'],
+    examNo: ['All other words have no exam label. That includes compounds you can’t work out from their parts: <i>Schlüsselbein</i> looks like “key” and “leg”, but it means collarbone.', 'Alle anderen Wörter haben keine Prüfungsangabe. Das gilt auch für zusammengesetzte Wörter, die sich nicht aus ihren Teilen erschließen lassen: Ein <i>Schlüsselbein</i> ist weder ein Schlüssel noch ein Bein.', 'Las demás palabras no tienen etiqueta de examen. Tampoco las compuestas que no se deducen de sus partes: <i>Schlüsselbein</i> parece «llave» y «pierna», pero significa clavícula.'],
+    examMoreH: ['Not the same as word levels', 'Etwas anderes als die Stufen', 'No es lo mismo que los niveles'],
+    examMore: ['Lomb’s levels 1 to 5 go by how often a word is used. Exam labels go by the lists. So a common word can have no exam label, and a B1 word can be rare.', 'Lombs Stufen 1 bis 5 richten sich danach, wie oft ein Wort vorkommt. Die Prüfungsangaben richten sich nach den Listen. Ein häufiges Wort kann also ohne Angabe sein und ein B1-Wort selten.', 'Los niveles 1 a 5 de Lomb dependen de lo frecuente que es una palabra. Las etiquetas de examen dependen de las listas. Por eso, una palabra común puede no tener etiqueta, y una de B1 puede ser poco común.'],
+    examFilter: ['To see only words on the lists, open Filter on All words or Saved words, choose “{name}” and switch on “{only}”.', 'Nur Wörter von den Listen sehen: Öffne „Filter“ bei „Alle Wörter“ oder „Gespeicherte Wörter“, wähle „{name}“ und schalte „{only}“ ein.', 'Para ver solo palabras de las listas, abre «Filtro» en todas las palabras o en las guardadas, elige «{name}» y activa «{only}».'],
     examNot: ['Lomb is not connected to the Goethe-Institut, and the exam can use other words too.', 'Lomb steht in keiner Verbindung zum Goethe-Institut, und in der Prüfung können auch andere Wörter vorkommen.', 'Lomb no tiene relación con el Goethe-Institut, y en el examen pueden aparecer otras palabras.'],
     sources: [`Word frequencies: ${FREQ} (Robyn Speer, CC BY-SA 4.0), built from subtitles, Wikipedia, news and the web up to 2021. Dictionary: ${WIKT} (CC BY-SA 4.0). Our level file is shared under ${CC}.`,
       `Worthäufigkeiten: ${FREQ} (Robyn Speer, CC BY-SA 4.0), aus Untertiteln, Wikipedia, Nachrichten und dem Web bis 2021. Wörterbuch: ${WIKT} (CC BY-SA 4.0). Unsere Stufendatei steht unter ${CC}.`,
@@ -65,7 +74,7 @@
   const x = (key, vars = {}) => TEXTS[key][Math.max(0, CODES.indexOf(g.LombI18n.lang))].replace(/\{(\w+)\}/g, (_, k) => vars[k]);
   const percent = p => new Intl.NumberFormat(LOCALE[g.LombI18n.lang] || 'en-US', { style: 'percent', maximumFractionDigits: 1 }).format(p / 100);
 
-  function html({ learning, mine, yours, exam } = {}) {
+  function html({ learning, mine, yours } = {}) {
     const lang = Object.hasOwn(COVERAGE, learning) ? learning : 'de', steps = Object.keys(TOP).sort();
     const row = (step, i) => {
       const level = step[0], first = !i || steps[i - 1][0] !== level, share = COVERAGE[lang][level - 1], you = mine === step;
@@ -81,8 +90,17 @@
         <p class="lad-rare">${x('rare', { name: esc(t('lv.rare')) })}</p>
         <p class="lad-note">${x('covNote')}</p></section>
       <h2 class="sect">${x('good')}</h2><div class="good">${[1, 2, 3, 4, 5, 6].map(card).join('')}</div>
-      ${exam ? `<section class="panel exam-info" id="exams"><h2 tabindex="-1">${esc(t('d.examWords'))}</h2><p>${x('examT')}</p><ul><li>${x('examOn')} <span class="tag exam">B1</span></li><li>${x('examEst')} <span class="tag exam est">${esc(t('d.examEst', { level: 'B1' }))}</span></li></ul><p>${x('examMore')}</p><p class="fine">${x('examNot')}</p></section>` : ''}
       <p class="note">${x('sources')}</p>`;
   }
-  g.LombLevelsPage = { html, TOP, COVERAGE, TEXTS };
+  // "Exam words", a page of its own since v0.78.0. Shown only to a user who has the exam labels (a private file, see core/exam.js).
+  function examHtml() {
+    const list = keys => `<ul>${keys.map(k => `<li>${x(k)}</li>`).join('')}</ul>`, part = (head, tag, body) => `<section class="panel"><h2>${x(head)}${tag}</h2>${body}</section>`;
+    return `<div class="exam-info"><div class="lead"><h1 tabindex="-1">${esc(t('d.examWords'))}</h1><p>${x('examLead')}</p></div>
+      ${part('examOnH', ' <span class="tag exam">B1</span>', `<p>${x('examOn')}</p>${list(['examOn1', 'examOn2', 'examOn3'])}`)}
+      ${part('examEstH', ` <span class="tag exam est">${esc(t('d.examEst', { level: 'B1' }))}</span>`, `<p>${x('examEst')}</p>${list(['examEst1', 'examEst2', 'examEst3'])}`)}
+      ${part('examNoH', '', `<p>${x('examNo')}</p>`)}
+      ${part('examMoreH', '', `<p>${x('examMore')}</p><p>${x('examFilter', { name: esc(t('d.cExam')), only: esc(t('d.fOnList')) })}</p>`)}
+      <p class="note">${x('examNot')}</p></div>`;
+  }
+  g.LombLevelsPage = { html, examHtml, TOP, COVERAGE, TEXTS };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

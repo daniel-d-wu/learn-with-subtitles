@@ -34,6 +34,9 @@
   // Adjectives that look like a participle: "kann bekannt werden" is to become known.
   const NO_PASSIVE = set('bekannt unbekannt berühmt beliebt verrückt erwachsen betrunken verliebt vertraut bewusst erfahren verheiratet geeignet begeistert interessiert aufgeregt gestresst besorgt entspannt verwirrt frustriert genervt motiviert ' +
     'enttäuscht überzeugt verzweifelt beschäftigt gewohnt befreundet verwandt gesund gerecht gemein gewiss genau besessen bescheiden verschieden verlegen überlegen abgelegen gelegen vollkommen konzentriert kompliziert engagiert gespannt geschickt beeindruckt angespannt gereizt ausgeglichen verschlossen aufgebracht zerstritten angetan angesagt entschlossen deprimiert irritiert distanziert verkrampft verspannt routiniert unverheiratet gelassen');
+  // Of these, the ones that are nearly always the passive after werden: "die Tür wurde verschlossen". After wäre they stay a state.
+  const DONE_TOO = set('verschlossen ausgeglichen aufgebracht angesagt gelassen engagiert überzeugt enttäuscht beeindruckt beschäftigt geschickt gespannt erfahren irritiert');
+  const STILL = w => NO_PASSIVE.has(w) && !DONE_TOO.has(w);
   const WITH_SEIN = set('gehen kommen fahren laufen fliegen reisen bleiben sein werden passieren geschehen sterben fallen steigen springen schwimmen wachsen stehen schlafen wachen verschwinden gelingen begegnen folgen rennen ziehen entstehen platzen explodieren scheitern erscheinen landen wandern flüchten umkommen treten brechen ' +
     'ertrinken stürzen erfrieren verhungern verdursten verbluten ersticken verunglücken sinken versinken eilen klettern kriechen rutschen stolpern tauchen segeln fliehen entkommen entgehen vergehen zerfallen schmelzen genesen gelangen geraten misslingen glücken erschrecken ' +
     'joggen radeln reiten rollen gleiten schleichen flitzen rasen marschieren kippen kentern kollabieren erblinden erkranken verblühen vertrocknen verreisen verwelken einschlafen auftauchen aufwachsen auswandern abhauen ausrasten eintreffen auftreten eintreten');
@@ -46,12 +49,12 @@
     const tokens = [...text.matchAll(g.LombHeard.WORD_RE)], low = tokens.map(m => lc(m[0])), out = [];
     if (!low.some(w => w in DE) || text.length > 12 && text === text.toUpperCase()) return out;
     const memo = new Map(), form = i => { if (!memo.has(i)) memo.set(i, D.helpers.formsOf(tokens[i][0])); return memo.get(i); };
-    const part = async i => { if (NO_PASSIVE.has(low[i]) || low[i] in DE) return null; const f = await form(i); return f.part && !NO_PASSIVE.has(f.part) ? f.part : null; };
+    const part = async i => { if (STILL(low[i]) || low[i] in DE) return null; const f = await form(i); return f.part && !STILL(f.part) ? f.part : null; };
     for (let from = 0; from < low.length;) {
       const { first, last } = g.LombReflexive.clauseOf(text, from), used = new Set();
       from = last + 1;
       const neg = i => { let n = 0; for (let j = first; j <= last; j++) if (TURNS.test(low[j]) || low[j] === 'nicht' && (low[j + 1] === 'nur' || /^(mehr|weniger)$/.test(low[j + 1] || '') && low[j + 2] === 'als')) return 2; else if (low[j] === 'nicht') n = 1; return n; };
-      const add = (kind, key, i, main, base, at) => { at = [...new Set(at)].sort((a, b) => a - b); if (at.some(x => used.has(x))) return; for (const x of at) used.add(x); out.push({ kind, key, i, main, base, at, pl: DE[low[i]][1], neg: neg(i) }); };
+      const add = (kind, key, i, main, base, at) => { at = [...new Set(at)].sort((a, b) => a - b); if (at.some(x => used.has(x))) return; for (const x of at) used.add(x); out.push({ kind, key, i, main, base, at, pl: DE[low[i]][1], neg: neg(i), first }); };
       // A form of these verbs that is small, or the first of its sentence: not "die Würde", "das Können".
       const is = i => i >= first && i <= last && low[i] in DE && (tokens[i][0] === low[i] || i === first) ? DE[low[i]][0] : null;
       // The helper of a chain whose other pieces start at a: right after them ("… repariert werden muss"), or before, with no other in between.
@@ -103,7 +106,7 @@
           if (low[j] === 'bestimmt' && !low.slice(i + 1, last + 1).some(w => /^(von|vom|durch)$/.test(w))) break;       // "wird bestimmt": surely
           if (key === 'wird' && f.inf) break;                                          // "wird vergessen": will forget, or is forgotten
           let other = false;                                                            // "wird … von … bezahlt": only one verb at the end
-          for (let x = j + 1; x <= last && !other; x++) { const y = await form(x); other = !!is(x) || low[x] === tokens[x][0] && !g.LombReflexive.NO_VERB.has(low[x]) && !!(y.part && !NO_PASSIVE.has(low[x]) || key === 'wird' && low[x - 1] !== 'zu' && (y.inf || /^(haben|sein|werden)$/.test(low[x]))); }
+          for (let x = j + 1; x <= last && !other; x++) { const y = await form(x); other = !!is(x) || low[x] === tokens[x][0] && !g.LombReflexive.NO_VERB.has(low[x]) && !!(y.part && !STILL(low[x]) || key === 'wird' && low[x - 1] !== 'zu' && (y.inf || /^(haben|sein|werden)$/.test(low[x]))); }
           if (!other) add('w', key, i, j, base, [i, j]);
           break;
         }
@@ -161,6 +164,11 @@
     'desordenado desorganizado despejado despistado despreocupado desproporcionado despiadado detallado disciplinado indisciplinado disgustado disparatado distinguido distraído divorciado dolido emocionado encantado enfadado engreído enojado enrevesado entendido entrometido equilibrado errado esforzado esmerado espabilado estirado estresado ' +
     'exaltado experimentado fallido fingido fluido frustrado helado hinchado holgado igualado ilusionado indignado inesperado intencionado intrincado jorobado lucido malcriado malogrado mareado mimado moderado muerto nacido nutrido obsesionado osado pausado podrido ponderado porfiado pormenorizado precavido presumido prolongado pronunciado ' +
     'razonado rebuscado refinado relacionado renombrado reñido reposado resentido retorcido retraído retrasado rizado sesgado sobrado soleado sonado sosegado suelto supuesto surtido tarado templado trillado tupido valido versado vivido');
+  // Of these, the ones that something is done to in a story: "la promesa fue cumplida", but "es cumplido" is how somebody is.
+  const DONE_ES = set('abusado aislado alargado alejado acomodado atrasado cumplido entendido estirado fingido frustrado igualado relacionado retrasado preparado decidido dedicado ocupado adelantado nutrido vivido');
+  // With "por" and somebody who does it, these are the passive too: "fue moderado por mi tía", not "fue moderado" or "por la tarde".
+  const BY_ES = set('moderado prolongado pronunciado agotado educado animado reservado equilibrado detallado disciplinado distinguido descuidado refinado templado elevado limitado reducido honrado querido entretenido agitado mimado distraído civilizado supuesto razonado avanzado malcriado disgustado emocionado encantado');
+  const NOT_BY = /^(la|las|lo|el|los|un|una)?(mañana|tarde|noche|día|días|eso|esto|ello|ahí|aquí|allí|fin|suerte|desgracia|supuesto|favor|ejemplo|completo|igual|momentos|ahora|entonces|desgracia|naturaleza|menos|visto|horas|años|meses|semanas|minutos|momento|rato|tiempo|qué|que)$/;
   const STATE = set('considerado conocido llamado utilizado usado hecho vendido fabricado producido dirigido creado formado visto');
   // Nouns that look like a participle: "es abogada" is a lawyer. Also after fue, será, habría …; with "por" it is the passive all the same.
   const NOUN = set('abogado abonado afiliado agregado ahijado asilado becado candado costado criado cuñado delegado diputado doctorado egresado emigrado estado hilado legado mercado obispado pecado pescado predicado principado puñado recorrido rectorado renegado resultado sindicado soldado ' +
@@ -180,8 +188,11 @@
     const done = async (i, many, plain) => {
       if (!near(i)) return null;
       const j = /mente$/.test(low[i + 1]) && near(i + 1) ? i + 2 : i + 1, w = low[j], one = w.replace(/a?s?$/, '').replace(/o$/, '') + 'o';
-      if ((NOUN.has(one) || NOUN.has(w.replace(/s$/, ''))) && !(near(j) && low[j + 1] === 'por')) return null;
-      if (LIKE.has(one) || !/[oa]s?$/.test(w) || many !== null && /s$/.test(w) !== many) return null;
+      const by = near(j) && low[j + 1] === 'por' && near(j + 1) && !NOT_BY.test(low[j + 2]) && !(/^(la|las|lo|el|los|un|una)$/.test(low[j + 2]) && NOT_BY.test(low[j + 3] || 'eso'));
+      const event = /^(fue|fui|fuiste|fuimos|fuisteis|fueron|sido|será|serán)$/.test(low[i]);
+      // "fue criado en Lima", "fue agregado a la lista": these nouns hardly ever follow fue.
+      if ((NOUN.has(one) || NOUN.has(w.replace(/s$/, ''))) && !(near(j) && low[j + 1] === 'por') && !(event && /^(criado|agregado|cercado|listado|cocido|predicado|alumbrado)$/.test(one))) return null;
+      if (LIKE.has(one) && !(by && (BY_ES.has(one) || DONE_ES.has(one)) || event && DONE_ES.has(one)) || !/[oa]s?$/.test(w) || many !== null && /s$/.test(w) !== many) return null;
       const base = await partAt(j);
       if (!base) return null;
       if (plain && !STATE.has(one) && (await D.dict.probe('es', one) || []).some(x => x[1] === 'adjective') && !(near(j) && low[j + 1] === 'por')) return null;
@@ -283,11 +294,20 @@
     deber: ['should', 'sollte', 'had to', 'musste'], gustar: ['would like', 'würde gern', 'liked', 'mochte'], hacer: ['would do; would make', 'würde machen', 'did; used to do', 'machte'], querer: ['would like', 'würde gern', 'wanted', 'wollte'] };
 
   // Who does it, as far as the helper and its neighbor say: ich, du, wir, ihr, or null for the rest.
+  const BETWEEN = /^(selbst|persönlich|auch|allein|alleine|ja|also|aber|jedenfalls)$/;
   function person(lang, w, low, c) {
     if (lang === 'de') {
-      if (/^(bin|habe|werde)$/.test(w) || low[c.i - 1] === 'ich' || low[c.i + 1] === 'ich' || low.slice(0, c.i).includes('ich') && !c.pl && /^(kann|muss|soll|darf|will|konnte|musste|durfte|sollte|wollte|wurde|würde|hatte|hätte|war|wäre|könnte|müsste|dürfte|möchte|bräuchte|wüsste|käme|gäbe|ließe)$/.test(w) && !low.slice(0, c.i).some(x => /^(er|sie|es|man|das)$/.test(x))) return 'ich';
+      // The word right before or after the verb, or, with the verb at the end, the one the clause starts with: "dass ich … verhaftet wurde".
+      // Not one from further up: "Ich denke, unser Nachbar wurde …" is about the neighbor.
+      const does = p => {
+        if (low[c.i - 1] === p || low[c.i + 1] === p || BETWEEN.test(low[c.i - 1] || '') && low[c.i - 2] === p) return true;
+        if (c.at.some(x => x > c.i)) return false;
+        const at = low.lastIndexOf(p, c.i - 1);
+        return at >= (c.first || 0) && at > 0 && (at === (c.first || 0) || SUB.has(low[at - 1])) && !low.slice(at + 1, c.i).some(x => SUB.has(x) && !/^(der|die|das|den|dem|denen|was|indem|damit)$/.test(x));
+      };
+      if (/^(bin|habe|werde)$/.test(w) || !c.pl && does('ich')) return 'ich';
       if (/st$/.test(w) && w !== 'ist' && c.pl) return 'du';
-      if (c.pl && [low[c.i - 1], low[c.i + 1]].includes('wir') || c.pl && low.slice(0, c.i).includes('wir')) return 'wir';
+      if (c.pl && does('wir')) return 'wir';
       return c.pl && (/[^s]t$/.test(w) || /^(müsst|wüsstet|ließet)$/.test(w)) && w !== 'ist' || w === 'seid' ? 'ihr' : null;
     }
     if (/^(soy|fui|seré|he|habré|puedo|pude|debo|tengo|tuve|voy)$/.test(w) || low[c.i - 1] === 'yo') return 'ich';

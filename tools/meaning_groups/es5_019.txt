@@ -1,0 +1,100 @@
+estaño:0#tin|solder#
+máxima:0#high (temperature)|maxim, guiding principle#
+retiro:0#retirement|retreat, refuge|*withdrawal|pension#
+cantero:0#+stonemason|quarry worker|flower bed#heel of a loaf, plot of farmland
+charca:0#pond, pool, large puddle#marshy ground, trend follower
+intrépido:0#fearless, bold, daring#reckless
+grandote:0#huge, big and tall|all grown up#
+aprehender:0#to arrest, to catch|to seize, to confiscate|to grasp, to understand#
+divisoria:0#dividing line, boundary|halfway line#
+dentadura:0#set of teeth|dentures#
+arrollar:0#+to run over|to sweep away|*to crush, to overwhelm|to roll up#stun, rock a baby
+desenterrar:0#to dig up, to unearth|+to bring back up (a past issue)#
+rufián:0#scoundrel, thug|pimp#
+embutido:0#sausage, cold cuts#stuffing, lace insert, inlay
+jirafa:0#giraffe#microphone boom, tall thin person
+despreocupado:0#carefree, relaxed|careless, irresponsible#hands-off
+texano:1#Texan|jeans (texanos)#
+enjambre:0#swarm|crowd, throng#
+zarpar:0#to set sail, to leave port#go too far, weigh anchor
+mechón:0#lock of hair, tuft#college freshman, large wick
+armonioso:0#harmonious, balanced|+pleasant to hear, melodious#
+mulato:0#of mixed Black and white ancestry|dark-skinned#obsolete variant of muleto
+mulato:1#*man of mixed Black and white ancestry#copal tree, ant tree, mockingbird
+prefijo:0#prefix|area code, dialing code#
+pellejo:0#skin, hide|wineskin|*life (in salvar el pellejo)#
+bielorruso:1#Belarusian (person)|Belarusian (language)#
+reescribir:0#to rewrite, to reword#
+palmero:0#flamenco hand clapper|yes-man, die-hard supporter#La Palma native, pilgrim, palm tree, palm grove caretaker
+caparazón:0#shell, protective covering#horse covering
+remolacha:0#beet, sugar beet#
+veraniego:0#summer, summery#trivial, sickly in summer, defective
+vizcaíno:0#from Biscay, Biscayan#
+vizcaíno:1#person from Biscay|Biscayan Basque#
+recámara:0#bedroom|chamber (of a gun)#
+estanco:1#tobacco shop#state monopoly, sealed space
+amiguito:0#+little friend, buddy|boyfriend, lover#
+caviar:0#caviar#wealthy leftist
+distanciamiento:0#distancing, separation|rift, estrangement#
+gallinero:0#chicken coop|+noisy gathering#messy room, chicken dealer
+gentileza:0#kindness, courtesy|+favor, kind gesture#
+materialismo:0#materialism, obsession with possessions|belief that only matter exists#
+osadía:0#boldness, courage|nerve, audacity#
+quicio:0#doorjamb|hinge|*sanity (in sacar de quicio, to drive someone crazy)#
+aventar:0#to throw, to toss|to blow away#fan, snort, winnow
+visor:0#visor|viewfinder|viewer (software)#
+agobiar:0#to overwhelm, to stress out|to bother, to annoy|to wear out|*(se) to feel overwhelmed#humiliate, bend under a load
+cornudo:0#cheated on (by a partner)|horned#
+cuneta:0#roadside ditch, gutter#
+embarazar:0#to get someone pregnant|*(se) to get pregnant#hinder, annoy
+condescendiente:0#condescending, patronizing|accommodating, indulgent#
+aflicción:0#grief, distress, suffering#
+provechoso:0#useful, beneficial, profitable#
+aborrecer:0#to hate, to loathe#abandon offspring
+facturar:0#to bill, to invoice|to check (bags)|+to bring in (revenue)#get revenge
+banqueta:0#sidewalk|stool, small bench, footstool#sewer walkway
+son:0#sound, rhythm, beat|Cuban music style, song in that style#news, pretext
+frívolo:0#frivolous, flippant, shallow#
+néctar:0#nectar (of flowers)|sweet drink, fruit nectar|drink of the gods#
+maquinista:0#train engineer|machinist#
+provinciano:0#provincial, from the provinces|unsophisticated, small-town#
+provinciano:1#person from the provinces|country bumpkin#
+subalterno:0#lower-ranking, subordinate#
+subalterno:1#subordinate, junior employee#junior officer, bullfighter's assistant
+chucho:0#mutt, dog#jail, fish, chill, whip, owl
+pasadizo:0#passageway, corridor|shortcut#pretext
+godo:0#Goth (ancient people)#Spaniard, royalist, mainlander
+imitador:1#imitator, copycat|impersonator, impressionist#
+señalamiento:0#*accusation, allegation|traffic signs#description of a wanted person
+recio:0#strong, sturdy, tough|loud|+harsh, stern#Raetian, thick, arduous
+recio:1#hard, forcefully|loudly#
+junco:0#reed, rush#Chinese sailing ship
+inflamar:0#to cause inflammation|+(se) to swell up|+to stir up (emotions)|to ignite#
+atasco:0#traffic jam|blockage, clog#
+recaudo:0#safekeeping|collection (of money)|+precaution#seasoning sauce, supporting document
+angostura:0#narrow passage|narrowness#bitters, angostura tree
+arraigo:0#roots, deep ties|established tradition#real estate
+calidez:0#warmth, friendliness|heat, warmth#
+cornejo:0#dogwood#
+herpes:0#herpes|cold sore#
+manzanilla:0#chamomile|*chamomile tea|dry sherry#
+palenque:0#arena, fighting ring|wooden fence, stockade#theater walkway
+pastoreo:0#grazing|herding, shepherding#
+renfe:0#commuter rail|train station#
+textualmente:0#word for word, verbatim, literally#
+coleta:0#ponytail#bullfighter's braid, exhaust pipe, glue
+arrimar:0#to move closer|+to lean against|*(se) to come closer|to hit#give up a profession, set aside
+bermejo:0#reddish, auburn#
+pulsación:0#heartbeat, pulse, throbbing|press, keystroke#
+prepotente:0#arrogant, overbearing#
+fregar:0#to wash, to scrub, to mop|to annoy, to bother#
+ánima:0#soul, spirit#gun bore, inner core
+pincho:0#spike, thorn, sharp point|skewer, kebab|*small bar snack#shank, USB drive, enfilade
+reflector:1#spotlight, floodlight|reflector#telescope
+puntualizar:0#to clarify, to specify, to explain in detail#memorize, complete, perfect
+choro:0#cool|bold, tough#rotten egg, friendly, shameless
+choro:1#thief, pickpocket|mussel#vulva, Brazilian music style
+espejismo:0#mirage, illusion|wishful thinking#
+cabro:0#male goat|kid, boy#friend, slur for a gay man, cattle markings
+cabro:1#agile#impertinent
+flipar:0#to be amazed, to freak out|to love, to be crazy about|+to blow someone's mind|to be high#drug someone

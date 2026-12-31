@@ -1,0 +1,100 @@
+naipe:0#playing card|deck of cards (naipes)#miniature oil painting
+plusvalía:0#increase in value, capital gain|surplus value (economics)#
+islandés:0#Icelandic, from Iceland#
+islandés:1#Icelander|Icelandic (language)#
+rugir:0#to roar, to bellow|to rumble, to growl#
+polilla:0#moth|grub, woodworm|+bookworm (person)#gradual cause of destruction
+ceño:0#brow|frown, scowl#hoop, threatening appearance
+concienciar:0#to raise awareness, to make someone aware|(se) to become aware#
+depuración:0#purification, treatment|purge|*debugging (software)#bodily elimination, settling of particles
+enérgicamente:0#vigorously, energetically|*forcefully, emphatically#
+exaltación:0#praise, glorification|excitement, agitation#
+individualismo:0#individualism, self-reliance#
+relatividad:0#relativity, dependence on context|theory of relativity#
+viruela:0#smallpox#individual pock
+corneta:0#bugle, cornet|+car horn#regional vulgar genital reference
+ineludible:0#unavoidable, inescapable|not to be missed#
+ballestero:0#crossbowman|crossbow maker#
+ganga:0#bargain, steal#sandgrouse, waste rock, regional street gang
+raid:0#raid, surprise attack|+spree, string of incidents|endurance race#attempt
+feligrés:0#parishioner, churchgoer|regular customer#
+trinitario:0#of the Trinity|Trinidadian, from Trinidad#
+trinitario:1#Trinidadian man|member of the Trinitarian order#
+capataz:0#foreman, supervisor|+farm manager#
+guagua:0#bus|+baby, little child#trivial thing, regional sweet bread
+estampar:0#to stamp, to print|to slam, to hurl|*(se) to crash into|*to sign (estampar la firma)#metal forming
+cerrojo:0#bolt, latch|bolt (on a gun)#defensive sports strategy, mine junction
+seccional:0#+local branch, local chapter|police precinct#regional party headquarters
+espartano:0#austere, bare-bones|Spartan (from Sparta)#
+vertiginoso:0#dizzying, breathtaking|*extremely fast#suffering from vertigo
+amasar:0#to knead|to amass, to build up (wealth)#arranging circumstances
+virar:0#to turn, to change course#sailing tack, turning people against each other, photo toning
+argumental:0#related to the plot|related to an argument#
+chocante:0#shocking, startling|off-putting, jarring#
+pepita:0#+seed (of a fruit)|pumpkin seed|nugget (of gold)#poultry disease
+testimonial:0#based on testimony|token, symbolic#
+tutoría:0#tutoring, mentoring|tutorial session|guardianship#
+cociente:1#cooking, brewing (as a process)#
+contrapartida:0#+trade-off, offset|*something in return|financial contribution#accounting entry, legal counterparty
+socavar:0#to undermine, to weaken|to dig underneath#
+asediar:0#to besiege, to surround|to pester, to hound#
+fiero:0#fierce, ferocious|wild|searing (pain)#
+rasgar:0#to tear, to rip|to scratch|to strum#
+investir:0#to install in office, to grant authority to|+to endow with#nonstandard financial investment
+compuerta:0#floodgate, sluice gate|hatch#weir, half door, transistor gate, ceremonial fabric
+ballesta:0#crossbow#ballista, leaf spring, bird trap
+sien:0#temple (side of the head)#
+reinante:0#reigning, ruling|prevailing, current#
+listar:0#to list, to register#adding stripes
+lagartija:0#small lizard|push-up#
+peldaño:0#step, stair|rung (of a ladder)#
+puntilla:0#tiptoe (de puntillas)|finishing blow|+lace trim#slaughtering dagger, baby squid, soccer toe kick
+mocho:0#cut short, missing a piece|hornless#regional self-righteous, cropped hair
+escenografía:0#scenery, set|set design#perspective drawing
+aguardiente:0#hard liquor, spirits|brandy|+sugarcane liquor#diluted alcohol
+hélice:0#propeller|helix, spiral#outer ear, snails
+fogata:0#campfire, bonfire#military explosive, warmth after drinking
+acervo:0#heritage|+collection, shared resources#heap
+carmenar:0#to untangle, to comb out#hair pulling, taking valuables
+esperma:0#semen|sperm cell#candle wax, spermaceti
+gratuidad:0#free access, no charge|+lack of justification#promotional gift, free online information
+ímpetu:0#drive, energy, enthusiasm|force, momentum#mechanical momentum
+sometimiento:0#submission, surrender|subjugation, domination#
+confín:0#boundary, edge|*far reaches (confines)#
+bufón:0#jester, court fool|+clown, buffoon#peddler
+incumbir:0#to concern, to be someone's business|to be someone's responsibility#
+chacra:0#small farm, cultivated field#regional loss of seriousness
+exaltado:0#worked up, agitated, angry|passionate, enthusiastic#
+inequívoco:0#unmistakable, clear, unambiguous#
+glóbulo:0#blood cell|tiny sphere, globule#
+artillero:1#gunner, artillery soldier|*goal scorer#regional drunkard
+comprimir:0#to squeeze, to press together|to compress (a file)#
+nítido:0#clear, sharp, distinct#regional entertaining
+pote:0#pot, jar, tub|stew#regional glass of wine, potentiometer, pout
+azafata:0#flight attendant|event hostess, conference assistant#royal attendant
+cachemir:0#cashmere|Kashmiri (language)#
+pava:0#female turkey|kettle#regional bore, girl, bangs, furnace bellows
+campestre:0#rural, rustic|cross-country (sports)#
+envoltura:0#wrapper, wrapping|outer layer, casing#
+morocho:0#dark-haired man|dark-skinned man#regional twin
+morocho:1#dark-haired|dark-skinned#regional twin, hard yellow corn
+señorial:0#stately, elegant, grand|manorial, feudal#
+violentar:0#to violate, to infringe on|to force open, to break into|+to coerce|+(se) to get worked up#distorting words
+aflorar:0#to surface, to emerge, to come to light#sifting
+lucrar:0#to profit, to make money#obtaining one's desires
+bulla:0#noise, racket, uproar|crowd, bustle#regional hurry
+antagonista:1#opponent, adversary|antagonist (in a story)#biochemical antagonist
+tramar:0#to plot, to scheme, to be up to something|+to weave#olive tree flowering
+estría:0#stretch mark|+groove, streak#column fluting
+adaptador:0#adapter (device)|person who adapts a work#
+estupefaciente:0#narcotic, sleep-inducing|+astonishing, stunning#
+trébol:0#clover, shamrock|+clubs (card suit)#heraldic trefoil
+tuna:0#prickly pear (fruit)|prickly pear cactus|student singing group#regional tuna fish, idleness, student songs
+póstumo:0#posthumous, after someone's death|born after the father's death#
+desprevenido:0#unsuspecting, unaware|unprepared, off guard#
+pollito:0#chick, baby chicken|little kid#
+petardo:0#firecracker|boring or annoying person|joint (marijuana cigarette)#scam
+apartheid:0#apartheid, racial segregation#
+braga:0#panties, underwear|bikini bottom|neck gaiter#lifting sling, regional coveralls
+caligrafía:0#handwriting, penmanship|calligraphy#
+dupla:0#duo, pair|doubles team#special school meal

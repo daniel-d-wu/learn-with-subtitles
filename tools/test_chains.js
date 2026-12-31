@@ -213,4 +213,56 @@ await all('de', [
   ['Die Räder werden repariert.', 'w: werden repariert = son … | werden … reparieren = van a reparar'],
   ['Du würdest gesehen werden.', 'b: würdest gesehen werden = serías … | wurdest … gesehen = fuiste …']
 ], 'es');
+// The third round: who does it stands in the same clause; verschlossen and cumplido can be a passive, in a story or with por.
+await all('de', [
+  ['Ich denke, unser Nachbar wurde verhaftet.', 'w: wurde verhaftet = fue …'],
+  ['Ich denke unser Nachbar wurde verhaftet.', 'w: wurde verhaftet = fue …'],
+  ['Ich glaube, dass Tom verhaftet wurde.', 'w: verhaftet wurde = fue …'],
+  ['Ich glaube, dass ich verhaftet wurde.', 'w: verhaftet wurde = fui …'],
+  ['Ich wurde verhaftet.', 'w: wurde verhaftet = fui …'],
+  ['Gestern wurde ich verhaftet.', 'w: wurde … verhaftet = fui …'],
+  ['Als ich ankam, wurde Tom verhaftet.', 'w: wurde … verhaftet = fue …'],
+  ['Weil ich im Park gesehen wurde.', 'w: gesehen wurde = fui …'],
+  ['Ich kenne den Mann, der verhaftet wurde.', 'w: verhaftet wurde = fue …'],
+  ['Ich selbst wurde gewählt.', 'w: wurde gewählt = fui …'],
+  ['Wir denken, die Häuser werden verkauft.', 'w: werden verkauft = son … | werden … verkaufen = van a vender'],
+  ['Wenn ich könnte.', 'c: könnte = podría | konnte = podía'],
+  ['Ich habe gehört, meine Tante müsste operiert werden.', 'b: müsste operiert werden = tendría que ser … | musste … operiert werden = tuvo que ser …'],
+  ['Ich muss operiert werden.', 'w: muss operiert werden = tengo que ser … | muss … operieren = tengo que operar'],
+  ['Obwohl ich nicht eingeladen wurde.', 'w: eingeladen wurde = no fui …'],
+  ['Ich hoffe, der Zaun könnte repariert werden.', 'b: könnte repariert werden = podría ser … | konnte … repariert werden = pudo ser …'],
+  ['Ich weiß nicht, warum mein Rad gestohlen wurde.', 'w: gestohlen wurde = fue …']
+], 'es');
+await all('de', [
+  ['Ich weiß, Tom muss nicht abgeholt werden.', 'w: muss … abgeholt werden = doesn’t have to be …'],
+  ['Ich muss nicht abgeholt werden.', 'w: muss … abgeholt werden = don’t have to be …'],
+  ['Ich glaube, dass der Brief geschickt worden ist.', 'w: geschickt worden ist = has been …'],
+  ['Die Tür wurde verschlossen.', 'w: wurde verschlossen = was …'],
+  ['Der Verlust wird ausgeglichen.', 'w: wird ausgeglichen = is … | wird … ausgleichen = will balance'],
+  ['Ich wurde allein gelassen.', 'w: wurde … gelassen = was …'],
+  ['Er wurde als Trainer engagiert.', 'w: wurde … engagiert = was …'],
+  ['Das Tor wäre verschlossen.', 'c: wäre = would be | war = was'],
+  ['Die Lage wird angespannt.', ''],
+  ['Der Zug wurde angesagt.', 'w: wurde angesagt = was …']
+], 'en');
+await all('es', [
+  ['La promesa fue cumplida.', 'w: fue cumplida = was …'],
+  ['El debate fue moderado por mi tía.', 'w: fue moderado = was …'],
+  ['El debate fue moderado.', ''],
+  ['El niño fue aislado.', 'w: fue aislado = was …'],
+  ['Mi primo es cumplido.', ''],
+  ['La siesta fue relajada por la tarde.', ''],
+  ['La cena fue preparada por mi abuela.', 'w: fue preparada = was …'],
+  ['La cena fue preparada.', 'w: fue preparada = was …'],
+  ['El plan será frustrado.', 'w: será frustrado = will be …'],
+  ['El aumento fue moderado por la mañana.', ''],
+  ['La fiesta ha sido entretenida.', ''],
+  ['El sitio ha sido ocupado.', 'w: ha sido ocupado = has been … | ha ocupado = has …'],
+  ['El discurso fue pronunciado por la alcaldesa.', 'w: fue pronunciado = was …']
+], 'en');
+await all('es', [
+  ['Mi tío fue criado en una granja.', 'w: fue criado = was …'],
+  ['Su nombre fue agregado a la lista.', 'w: fue agregado = was …'],
+  ['Mi tía fue abogada.', '']
+], 'en');
 console.log(`${ok} ok, ${bad} failed`); if (bad) Deno.exit(1);

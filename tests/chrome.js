@@ -29,7 +29,8 @@ export async function start(prof, installed = true, folder = "extension") {
   ).spawn();
   try {
     let v;
-    for (let i = 0; i < 80 && !v; i++) {
+    // Up to 45 seconds: on a fresh machine on GitHub three of them start at once, from a cold disk.
+    for (let i = 0; i < 300 && !v; i++) {
       try {
         const port = parseInt(
           await Deno.readTextFile(prof + "/DevToolsActivePort"),

@@ -32,6 +32,13 @@ for (const lang of ['de', 'es']) {
   const { out, left } = build(read(`tools/meanings_${lang}.tsv`).split(/\r?\n/), dict), all = Object.values(out).flat().map(x => x[4].split(' | '));
   is(lang + ': every line has its word', left, []);
   is(lang + ': the file is the built one', await file(`meanings_${lang}.json`), out);
+  // die Kranke is also the plural and der Kranke with "der": its first line may not be only the woman (since v0.82.0).
+  if (lang === 'de') {
+    const kinds = w => dict.get(w) || [], both = x => kinds(x[0].toLowerCase()).some(u => u[0] === x[0] && u[1] === 'noun' && u[6] === 'm') && kinds(x[0].toLowerCase().replace(/e$/, '')).some(u => u[1] === 'adjective');
+    const wrong = list => list.filter(x => x[1] === 'noun' && x[2] === 'f' && /e$/.test(x[0]) && both(x) && /\b(woman|female|girl|lady)\b/.test(x[4].split(' | ')[0]) && !/\b(person|people)\b/.test(x[4].split(' | ')[0])).map(x => x[0]);
+    is('die Kranke is not only a woman', wrong(Object.values(out).flat()), []);
+    is('the check finds one', wrong([['Kranke', 'noun', 'f', '', 'sick woman'], ['Kranke', 'noun', 'f', '', 'sick person'], ['Autorin', 'noun', 'f', '', 'female author']]), ['Kranke']);
+  }
   is(lang + ': never more than four, none empty, none twice', all.filter(l => l.length > 4 || l.some(x => !x.trim() || /[|#\t]/.test(x)) || new Set(l).size !== l.length), []);
 }
 
@@ -45,6 +52,8 @@ is('a form has the meanings of its base word', (await lists('de', 'ging'))[0], (
 is('our own correction wins', (await lists('de', 'Platz'))[0], ['place', 'seat', 'square']);
 is('a compound keeps its line', (await lists('de', 'Krämerbrücke'))[0], undefined);
 is('Spanish', (await lists('es', 'piloto'))[0], ['pilot', 'race car driver', 'indicator light']);
+is('level 5', [(await lists('de', 'Gleichgesinnte'))[0][0], (await lists('es', 'mordida'))[0], (await lists('es', 'llavero'))[0]],
+  ['like-minded person, kindred spirit', ['bite', 'bribe (Mexico)'], ['keychain, key ring', 'key holder, key rack']]);
 is('Spanish, a form with pronouns', (await lists('es', 'dámelo'))[0][0], 'to give, to hand over');
 is('no line for it: the dictionary, without labels', (await D.withList('de', [{ word: 'Xyz', pos: 'noun', gloss: 'a; b', senses: ['(transitive, colloquial) first thing [with auf]', 'First thing', '(dated): second thing.', '(only a note)'] }]))[0].list, ['first thing', 'second thing']);
 is('no definitions: the short meaning', (await D.withList('de', [{ word: 'Xyz', pos: 'noun', gloss: 'a; b', senses: [] }]))[0].list, ['a', 'b']);

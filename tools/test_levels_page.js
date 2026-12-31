@@ -12,12 +12,12 @@ for (const l of ['de', 'es']) check(l + ': five shares, rising', P.COVERAGE[l].l
 for (const [k, v] of Object.entries(P.TEXTS)) check(k + ': three languages', v.length === 3 && v.every(Boolean), v.length);
 for (const lang of ['en', 'de', 'es']) {
   I.setLang(lang);
-  const page = P.html({ learning: 'de', mine: '3.2', yours: 'YOURS' }), exam = P.html({ learning: 'de', exam: true });
+  const page = P.html({ learning: 'de', mine: '3.2', yours: 'YOURS' }), bare = P.html({ learning: 'de' }), exam = P.examHtml();
   check(lang + ': the names on the words', [1, 2, 3, 4, 5].every(n => page.includes(`<b>${n} ${I.t('freq.' + n)}</b>`)), null);
   check(lang + ': no text missing', !/undefined|\{\w+\}/.test(page + exam), null);
-  check(lang + ': one level is marked as yours', page.split(' mine"').length === 2 && /mine"[^]*?<b>3\.2<\/b>/.test(page) && !exam.includes(' mine"') && page.includes('YOURS') && !exam.includes('your-level'), null);
+  check(lang + ': one level is marked as yours', page.split(' mine"').length === 2 && /mine"[^]*?<b>3\.2<\/b>/.test(page) && !bare.includes(' mine"') && page.includes('YOURS') && !bare.includes('your-level'), null);
   check(lang + ': a row for each sub-level, none for 1.1', [...page.matchAll(/lad-sub"><b>([\d.]+)</g)].map(m => m[1]).join(' ') === '1 2.1 2.2 3.1 3.2 4.1 4.2 5.1 5.2 5.3', null);
-  check(lang + ': exam labels only with the exam list, with their source', !/goethe|A1/i.test(page) && /Goethe-Institut/.test(exam) && /A1/.test(exam), null);
+  check(lang + ': exam labels only on their own page, with their source and the three rules', !/goethe|A1/i.test(page) && /Goethe-Institut/.test(exam) && /A1/.test(exam) && exam.split('<li>').length === 7 && !/ladder|1,000/.test(exam), null);
 }
 I.setLang('en');
 check('the range of 3.2', P.html({ learning: 'de' }).includes('2,801 to 4,000') && P.html({ learning: 'de' }).includes('>1 to 1,000'), null);

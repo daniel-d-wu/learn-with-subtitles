@@ -47,6 +47,20 @@ for (const [word, line, pos] of [['Wegen', 'Wegen des Wetters bleiben wir hier.'
   ['gespannt', 'Ich bin gespannt, was passiert.', 'adjective'], ['aufgeregt', 'Ich bin total aufgeregt.', 'adjective'], ['geeignet', 'Das ist nicht geeignet.', 'adjective'], ['eh', 'Das weiß ich eh.', 'adverb'], ['solange', 'Solange du hier bist, ist alles gut.', 'conjunction'], ['erklärt', 'Sie hat mir alles erklärt.', 'verb']]) {
   const u = await first(word, line); check(`${word} (${line}) is a ${pos}`, u && u.pos === pos, u && u.pos);
 }
+// The plural of a common noun before a rare noun spelled like it, anywhere in a sentence; the rare one still comes after it (since v0.83.0).
+for (const [w, line, base, next] of [['Finken', 'Im Garten sitzen zwei Finken.', 'Fink', 'slipper'], ['Boxen', 'Die Boxen sind zu laut.', 'Box', 'boxing'], ['Gräber', 'Gräber aus alter Zeit', 'Grab', 'digger'], ['Karten', 'Ich habe zwei Karten.', 'Karte', '']]) {
+  const l = (await D.lookup('de', w, line)).uses.filter(u => u.pos === 'noun'); check(`${w} is the plural of ${base}`, l[0].base === base && l[0].tag === 'plural' && (next ? l[1] && l[1].gloss.includes(next) : l.length === 1), l.map(u => u.gloss));
+}
+// But not after an article that is for one thing (since v0.83.0): the main meaning is that of the line.
+for (const [w, line, many] of [['Boxen', 'Ich gehe zum Boxen.', 0], ['Boxen', 'Er liebt das Boxen.', 0], ['Boxen', 'Boxen ist gesund.', 0], ['Boxen', 'Der Ton der Boxen ist gut.', 1], ['Boxen', 'Die Musik kommt aus den Boxen.', 1], ['Boxen', 'Ich habe zwei Boxen gekauft.', 1],
+  ['Fächer', 'Sie kauft einen Fächer.', 0], ['Fächer', 'Der Fächer ist schön.', 0], ['Fächer', 'Ist der Fächer teuer?', 0], ['Fächer', 'Sie nimmt den roten Fächer.', 0], ['Fächer', 'Mein alter Fächer ist kaputt.', 0], ['Fächer', 'Meine Fächer sind schwer.', 1],
+  ['Fächer', 'Die Zahl der Fächer steigt.', 1], ['Fächer', 'Das ist eines der schweren Fächer.', 1], ['Platten', 'Wir hatten unterwegs einen Platten.', 0], ['Platten', 'Ich muss den Platten flicken.', 0], ['Platten', 'Auf den Platten steht Staub.', 1],
+  ['Platten', 'Er sammelt alte Platten.', 1], ['Platten', 'Ein paar Platten fehlen.', 1], ['Häfen', 'Das Boot liegt in einem der Häfen.', 1]]) {
+  const u = await first(w, line); check(`${w} (${line}) is ${many ? 'several' : 'one'}`, u && (u.tag === 'plural') === !!many, u && u.gloss);
+}
+for (const [w, line, want] of [['einiger', 'Nach einiger Zeit ging er.', 'some'], ['uncool', 'Das ist uncool.', 'not cool'], ['ungeplante', 'Eine ungeplante Pause', 'unplanned'], ['Unpünktlichkeit', 'Seine Unpünktlichkeit nervt.', 'lateness'], ['deshalb', 'Deshalb bleibe ich.', 'therefore']]) {
+  const u = await first(w, line); check(`${w}: ${want}`, u && u.gloss.includes(want), u && u.gloss);
+}
 // Spanish
 for (const [word, line, pos, want] of [['cara', 'La falda es muy cara.', 'adjective', 'expensive'], ['cara', 'Tienes la cara roja.', 'noun', 'face'], ['dado', 'Me ha dado un beso.', 'verb', 'give'], ['dado', 'El dado es rojo.', 'noun', 'dice'],
   ['solo', 'Solo quiero dormir.', 'adverb', 'only'], ['cuenta', '¿Nos trae la cuenta, por favor?', 'noun', 'bill'], ['cuenta', 'Mi abuela me cuenta historias.', 'verb', 'tell'], ['bajo', 'Mi hermano es muy bajo.', 'adjective', 'short']]) {
@@ -71,7 +85,7 @@ for (const [k, m] of Object.entries(fx.meanings)) {
 }
 for (const [k, l] of Object.entries(fx.readings)) check(`readings "${k}"`, k === k.toLowerCase() && l.length && l.every(u => u[0].toLowerCase() === k && POS.has(u[1]) && (u[2] || u[4])));
 for (const [k, v] of Object.entries(fx.first)) check(`first "${k}"`, k === k.toLowerCase() && ((await D.probe('de', k)) || []).some(u => u[1] === v.split(' ')[0] && (!v.split(' ')[1] || u[4] === v.split(' ')[1])), v);
-for (const [k, v] of Object.entries(fx.hide)) check(`hide "${k}"`, k === k.toLowerCase() && v.every(p => { const [pos, one, more] = p.split(" "); return POS.has(pos) && (one === undefined || pos === "noun" && /^[mfn]$/.test(one)) && more === undefined; }) && ((await D.probe('de', k)) || []).length > 0);
+for (const [k, v] of Object.entries(fx.hide)) check(`hide "${k}"`, k === k.toLowerCase() && v.every(p => { const [pos, one, more] = p.split(" "); return POS.has(pos) && (one === undefined || pos === "noun" && /^([mfn]|own)$/.test(one)) && more === undefined; }) && ((await D.probe('de', k)) || []).length > 0);
 // Another dictionary, or none of our corrections: the word box still works, and the corrections do not depend on the data behind them.
 check('works without the corrections file', (await first('Haus', 'Das ist ein Haus.', bare)).gloss.startsWith('house'));
 const other = globalThis.LombDict.create(async p => p === 'de/index.json' ? { chunks: ['a'] } : p === 'de/000.json' ? { platz: [['Platz', 'noun', 'plaza', ['plaza'], 0, 0, 'm']], haus: [['Haus', 'noun', 'building', ['building'], 0, 0, 'n']] } : file(p), async () => L);

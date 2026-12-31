@@ -88,7 +88,10 @@
   // ("z.B.", "d.h.", "u.a.", "i.d.R.", "EE.UU."), or two single letters (or doubled capitals) with a space ("z. B.", "d. h.",
   // "EE. UU."). A single word with a dot ("usw.", "bzw.") stays a word without it: its dot can also end a sentence.
   const ABBR = '(?:\\p{L}{1,3}\\.){2,}|(?:\\p{L}|\\p{Lu}{2})\\.\\s(?:\\p{L}|\\p{Lu}{2})\\.';
-  const WORD_RE = new RegExp(ABBR + '|[\\p{L}\\p{M}][\\p{L}\\p{M}\'’\\-]*', 'gu');
+  // A letter with a number is one piece and no word (since v0.83.0): "B1", "A380", "MP3", "3D", "90er" were "B", "A", "MP", "D", "er" (he).
+  // Up to two letters before a number, up to three after one; "Kapitel3" and "20jährige" still have their word.
+  const R = '[\\p{L}\\p{M}]', PIECE = `(?!${R}{1,2}\\p{N})(?<!\\p{N}(?=${R}{1,3}(?!${R}))|\\p{N}${R}(?=${R}{1,2}(?!${R}))|\\p{N}${R}{2}(?=${R}(?!${R})))`;
+  const WORD_RE = new RegExp(ABBR + '|' + PIECE + '[\\p{L}\\p{M}][\\p{L}\\p{M}\'’\\-]*', 'gu');
   const words = text => [...String(text || '').matchAll(WORD_RE)].map(m => m[0]);
   const wordKey = w => String(w).toLowerCase().replace(/\s+/g, '');      // "z. B." and "z.B." are one word
   // The same words with what their capital says in German: noun = true (a capital inside a sentence: "der Grad"), false (lower

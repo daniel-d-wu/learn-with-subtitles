@@ -67,9 +67,11 @@
       // "Die Fachbereichsleiter": one ladder or several managers. Der and das words on -er, -el, -en are the same in the plural.
       if (r.via === 'compound' && r.uses.length > 1) for (const c of all.filter(c => c.own && !c.plural && !c.bent && /e[rln]$/.test(word) && !c.genders.includes('f'))) all.push({ base: c.base, genders: c.genders, plural: true, bent: false, own: true, same: true });
       if (!all.length && main) all.push({ base: lc(word), genders: [main], plural: true, bent: false, own: true });
+      const first = fx && fx.first && Object.hasOwn(fx.first, lc(word)) ? fx.first[lc(word)] : '';
+      if (/^noun ./.test(first)) for (const c of all) if (c.plural && 'noun ' + c.base === lc(first)) c.usual = true;          // the dictionary puts the plural first (core/dict.js)
       // "das Schöne", "die Kranke", "Groß und Klein": made from an adjective, any gender.
       const adjective = (raw || []).some(u => u[1] === 'adjective' && u[0] === lc(u[0])), counted = list && list.find(word, { noun: true });
-      if (adjective && !main && (new Set(all.flatMap(c => c.genders)).size > 1 || counted && counted.base === lc(counted.base))) return null;
+      if (adjective && !main && (new Set((all.some(c => c.usual) ? all.filter(c => c.usual) : all).flatMap(c => c.genders)).size > 1 || counted && counted.base === lc(counted.base))) return null;
       // "Zwecke": counted as the plural of der Zweck, not as die Zwecke, a rare word of its own.
       const usual = list && list.find(word, { noun: true });
       if (usual && usual.form && usual.source === 'rank' && all.length && all.every(c => c.own && !c.plural) && !(raw || []).some(u => u[1] === 'verb' && u[0] === lc(word) && !u[4])) {      // das Kegeln

@@ -29,13 +29,15 @@
 // entries come from: a new one can replace the chunk files and the corrections stay. Its parts (all by hand):
 //   meanings { "Platz noun": "place; seat" }            the short meaning of a word and part of speech ("See noun f": of one gender)
 //   readings { "mir": [entry, …] }                       entries in the format above; they replace those of the same part of speech
-//   first    { "aus": "preposition" }                    the reading to list first ("verb", or "verb gehören" with its base word); the line can still choose another
+//   first    { "aus": "preposition" }                    the reading to list first ("verb", or "verb gehören" with its base word); the line can still choose another.
+//                                                     "platten": "noun Platte": the plural before the rare noun spelled like it, everywhere in a sentence
 //   reflexive { "anschauen": [0, "look at; watch"] }     the meaning with mich / with mir (0 = the dictionary's own); 0 for the whole verb:
 //                                                     never as a reflexive verb ("sich schicken" = be befitting)
 //   reflexiveIn { "es": { "umziehen": ["cambiarse de ropa"] } }   the same in the user's language (core/meanings.js)
 //   needsSelf { "a": ["umziehen"], "d": ["vorstellen"] }    verbs that need mich / mir, or mean something else with it: underlined in Hunt mode
 //   gender   { "Teil": "m" }                             the gender people mean when nothing in the line decides (core/marks.js); "": none, it varies
-//   hide     { "paar": ["adjective"], "pläne": ["noun f"] }   readings nobody means today ("noun f": only that gender)
+//   hide     { "paar": ["adjective"], "pläne": ["noun f"] }   readings nobody means today ("noun f": only that gender; "noun own": not
+//                                                     the forms: "Freunde" is the plural of Freund, its own entry only says "friends")
 //
 // withList(lang, uses): adds list to each reading: its meanings one by one, most common first, at most 4 (since v0.68.0). They come from
 // extension/dict/meanings_<lang>.json (tools/build_meaning_groups.js) if the entry still has the short meaning that file was made for, so a
@@ -108,12 +110,14 @@
       if (!lists.has(lang)) lists.set(lang, lang.length !== 2 ? null : loadJson(`meanings_${lang}.json`).catch(() => null));
       return lists.get(lang);
     }
+    // Is this short meaning our correction of this very word? "therefore" is ours for ergo and the dictionary's for deshalb.
+    const isOurs = (M, word, pos, gloss) => !!M && ['', ' m', ' f', ' n'].some(x => M[`${word} ${pos}${x}`] === gloss);
     // pos: '' for any. Only next to the short meaning the line was made for.
     async function listOf(lang, word, gloss, pos = '') {
       const all = await getLists(lang), key = String(word || '').toLowerCase(), hit = gloss && all && (all[key] || []).find(x => x[3] === gloss && (!pos || x[1] === pos));
       if (!hit) return null;
       const fx = await getFixes(lang), M = fx && fx.meanings || {};
-      return M[`${hit[0]} ${hit[1]} ${hit[2]}`] || M[`${hit[0]} ${hit[1]}`] ? null : hit[4].split(' | ').slice(0, MAX_LIST);
+      return M[`${hit[0]} ${hit[1]} ${hit[2]}`] || M[`${hit[0]} ${hit[1]}`] ? null : g.LombSaved.once(hit[4].split(' | ')).slice(0, MAX_LIST);
     }
     // more: what the record still knows: { gender, text, line }, its gender, the word as it was saved and the subtitle line.
     async function savedList(lang, word, gloss, more) {
@@ -133,7 +137,7 @@
     // "bench", saved for one sentence with die Bank: still one of its meanings, so not an old one. It stays, it says which one was meant.
     const pieces = x => String(x || '').toLowerCase().replace(/\s*\([^()]*\)/g, '').split(/[,;]/).map(y => y.trim().replace(/^(to|an?|the) /, '')).filter(Boolean);
     async function stillThere(lang, u, gloss) {
-      const fx = await getFixes(lang), own = Object.values(fx && fx.meanings || {}).includes(u[2]) ? [] : u[3] || [];         // where we corrected the dictionary, its other text no longer counts
+      const fx = await getFixes(lang), own = isOurs(fx && fx.meanings, u[0], u[1], u[2]) ? [] : u[3] || [];         // where we corrected the dictionary, its other text no longer counts
       const have = new Set(pieces([u[2], ...own, ...await listOf(lang, u[0], u[2], u[1]) || []].join('; '))), stored = pieces(gloss);
       return stored.length > 0 && stored.every(x => have.has(x));
     }
@@ -164,7 +168,7 @@
     async function entryList(lang, u, deep) {
       const list = await listOf(lang, u[0], u[2], u[1]);
       if (list) return list;
-      const fx = await getFixes(lang), made = await real(lang, listFrom(Object.values(fx && fx.meanings || {}).includes(u[2]) ? null : u[3], u[2]), deep);
+      const fx = await getFixes(lang), made = await real(lang, listFrom(isOurs(fx && fx.meanings, u[0], u[1], u[2]) ? null : u[3], u[2]), deep);
       return made.length ? made : null;
     }
     // "nominalization of altes: something old" -> something old; only "synonym of abadía" -> the meanings of abadía.
@@ -182,7 +186,7 @@
       const all = await getLists(lang), key = base.toLowerCase(), own = lang === 'es';
       for (const [k, only] of own ? [[key, false], [key.slice(0, -2), true]] : [[key, true]]) {
         const lines = (all && all[k] || []).filter(x => x[1] === 'verb').flatMap(x => x[4].split(' | ')).filter(x => !only || /^\((sich|se)\)/.test(x)).map(x => x.replace(/^\((sich|se)\)\s*/, ''));
-        if (lines.length) return [...new Set(lines)].slice(0, MAX_LIST);
+        if (lines.length) return g.LombSaved.once(lines).slice(0, MAX_LIST);
       }
       // No line of ours: its short meaning, today's when the stored one is an old one and there is only one.
       const today = [...new Set(((await probe(lang, base)) || []).filter(u => u[1] === 'verb').flatMap(u => own ? [u[2]] : Array.isArray(u[6]) ? u[6].map(x => x && x[0]) : []).filter(Boolean))];
@@ -196,7 +200,7 @@
         if (!u.gloss || (u.tag === 'compound' && u.parts)) return u;
         const self = u.pos === 'verb' && (u.self ? u.base : lang === 'es' && selfOf(lang, u.base || u.word));
         if (self) { const list = await selfList(lang, self, u.gloss); return list ? Object.assign({}, u, { list }) : u; }
-        const word = String(u.base || u.word).split(' + ').pop(), ours = Object.values(M).includes(u.gloss);
+        const word = String(u.base || u.word).split(' + ').pop(), ours = isOurs(M, word, u.pos, u.gloss) || isOurs(M, u.word, u.pos, u.gloss);
         const list = await listOf(lang, word, u.gloss, u.pos) || await real(lang, listFrom(ours ? null : u.senses, u.gloss));
         return list.length ? Object.assign({}, u, { list }) : u;
       }));
@@ -204,7 +208,7 @@
     function corrected(list, k, fx) {
       const readings = fx.readings && fx.readings[k], hide = fx.hide && fx.hide[k], first = fx.first && fx.first[k], M = fx.meanings || {};
       let l = list || [];
-      if (hide) l = l.filter(u => !hide.includes(u[1]) && !hide.includes(u[1] + ' ' + u[6]));
+      if (hide) l = l.filter(u => !hide.includes(u[1]) && !hide.includes(u[1] + ' ' + u[6]) && !(u[2] && hide.includes(u[1] + ' own')));
       if (readings) l = readings.concat(l.filter(u => !readings.some(r => r[1] === u[1])));
       // reflexive { "anschauen": [accusative, dative] }: short meanings of the verb with sich, or 0 (see build_dict_de.js, field 6).
       const self = fx.reflexive && fx.reflexive[k];
@@ -243,6 +247,35 @@
       const fx = await getFixes(lang), first = fx && fx.first && fx.first[word.toLowerCase()];
       return first ? first.split(' ') : [];
     }
+    // Can a German noun that is also a plural (our `first`: "Fächer", "Boxen") only be one thing here? Its article says so: "einen Fächer", "beim
+    // Boxen", or "Boxen ist gesund". -> the genders left, or null when it may be the plural: "die Fächer", "die Zahl der Fächer", "mit den Boxen".
+    const ONE = { __proto__: null, das: 'n', dem: 'm n', des: 'm n', im: 'm n', am: 'm n', vom: 'm n', beim: 'm n', zum: 'm n', zur: 'f', ins: 'n', ans: 'n', aufs: 'n', 'fürs': 'n', durchs: 'n', ums: 'n', 'übers': 'n' };
+    const SEVERAL = /^(paar|viele[nr]?|wenige[nr]?|beide[nr]?|mehrere[nr]?|einige[nr]?|alle[nr]?|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf)$/;
+    async function onlyOne(shown, line, index) {
+      const words = [...String(line || '').matchAll(g.LombHeard.WORD_RE)], at = words[index] && words[index][0] === shown ? index : words.findIndex(m => m[0] === shown);
+      if (at < 0) return null;
+      const near = i => !/[.!?…:;,–—()"„“]/.test(line.slice(words[i].index + words[i][0].length, words[i + 1].index));         // no punctuation between this word and the next
+      if ((!at || !near(at - 1)) && at + 1 < words.length && near(at) && /^(ist|war|wird|wurde|macht|kann|hilft|gehört)$/.test(words[at + 1][0])) return ['m', 'f', 'n'];
+      let j = at - 1;
+      while (j >= 0 && j > at - 4 && near(j)) {
+        const w = words[j][0].toLowerCase(), end = (w.match(/^(?:ein|kein|mein|dein|sein|ihr|unser|eur|euer|dies|jen|jed|welch|manch|solch)(e|er|es|em|en|)$/) || [])[1];
+        if (ONE[w]) return ONE[w].split(' ');
+        if (/^ein/.test(w) && end !== undefined || /^jed/.test(w) && end) return { '': ['m', 'n'], e: ['f'], en: ['m'], em: ['m', 'n'], er: /^jed/.test(w) ? ['m', 'f'] : ['f'], es: ['m', 'n'] }[end];
+        if (end === '') return ['m', 'n'];                                                  // mein Fächer
+        if (end === 'es' || end === 'em') return ['m', 'n'];
+        // "den Fächer": several would be "den Fächern". "den Platten flicken" is one, "auf den Platten" several.
+        if (w === 'den' || end === 'en') return /[ns]$/.test(shown) && j && near(j - 1) && /^(aus|bei|mit|nach|seit|von|zu|außer|gegenüber|an|auf|hinter|in|neben|über|unter|vor|zwischen)$/.test(words[j - 1][0].toLowerCase()) ? null : ['m'];
+        // "Der Fächer ist schön", but "die Zahl der Fächer" and "wegen der Fächer".
+        if (w === 'der' || /^(dies|jen|welch|manch)er$/.test(w)) {
+          const to = j && near(j - 1) ? words[j - 1][0] : '', of = to && (/^(wegen|während|trotz|statt|anstatt|aufgrund|innerhalb|außerhalb|dank|bezüglich|k?eine[mnrs]?|jede[mnrs]?|welche[mnrs]?)$/i.test(to) ||
+            to !== to.toLowerCase() && ((await probe('de', to)) || []).some(u => u[0] === to && /^(noun|name)$/.test(u[1])));
+          return of ? null : ['m'];
+        }
+        if (w !== words[j][0] || w === 'die' || end !== undefined || SEVERAL.test(w) || !((await probe('de', w)) || []).some(u => u[1] === 'adjective' || u[1] === 'adverb')) return null;
+        j--;
+      }
+      return null;
+    }
     const MADE = new Set(['diminutive', 'augmentative']);
     // A word's own meanings (optionally of one part of speech) -> { word, pos, gloss, senses } or null.
     // gender: which of several nouns spelled the same ("Bände" -> der Band = volume, not das Band = tape).
@@ -269,7 +302,8 @@
     // word's meaning, one form per part of speech, at most MAX_USES.
     // midSentence: the word is capitalized but not at the start of a sentence, so (in German) a noun.
     // first: the readings to put first (Spanish, from the word before it).
-    async function expand(lang, list, shown, midSentence, first, max = MAX_USES) {
+    // one: the genders of a single thing that its article leaves ("einen Platten"), or null.
+    async function expand(lang, list, shown, midSentence, first, max = MAX_USES, one = null) {
       let l = list.slice();
       const lower = shown === shown.toLowerCase();
       // "lange" (lowercase in the text): not the surname Lange or a noun "Lange".
@@ -283,7 +317,10 @@
       const main = lang === 'es' && await levels(lang).then(list => list && list.baseOf && list.baseOf(shown));
       if (main) { const is = u => (own(u) && !u[4] ? u[0] : u[4]) === main; l.sort((a, b) => (is(a) ? 0 : 1) - (is(b) ? 0 : 1)); }
       // Our own `first` also counts at the start of a sentence, where every word is capitalized ("Wegen des Wetters": not the noun Wege).
-      const [hand, handBase] = !lower && midSentence ? [] : await handFirst(lang, shown);
+      let [hand, handBase] = await handFirst(lang, shown).then(h => !lower && midSentence && !(h[0] === 'noun' && h[1]) ? [] : h);
+      // A plural put first gives way to an article that is for one thing: "Er liebt das Boxen" is no loudspeakers.
+      const single = u => own(u) && u[1] === 'noun' && !u[4] && u[7] !== 'p' && String(u[6]).split('|').some(x => one.includes(x));
+      if (handBase && one && l.some(single)) { hand = handBase = undefined; l.sort((a, b) => (single(a) ? 0 : 1) - (single(b) ? 0 : 1)); }
       if (hand) { const is = u => u[1] === hand && (!handBase || u[4] === handBase); l.sort((a, b) => (is(a) ? 0 : 1) - (is(b) ? 0 : 1)); }
       if (first) l.sort((a, b) => (first(a) ? 0 : 1) - (first(b) ? 0 : 1));
       if (lang === 'de') await commonBaseFirst(lang, l, shown);
@@ -291,7 +328,7 @@
       const out = [], ownPos = new Set(l.filter(own).map(u => u[1])), formPos = new Set();
       // "Mäuse": the plural of Maus is listed before the plural-only slang "money"; show both.
       const firstNoun = l.find(u => u[1] === 'noun');
-      if (firstNoun && !own(firstNoun) && l.some(u => own(u) && u[1] === 'noun' && u[6] === 'pl')) ownPos.delete('noun');
+      if (firstNoun && !own(firstNoun) && (hand === 'noun' && firstNoun[4] === handBase || l.some(u => own(u) && u[1] === 'noun' && u[6] === 'pl'))) ownPos.delete('noun');
       let nounForm = null;
       for (const u of l) {
         if (out.length >= max) break;
@@ -681,7 +718,8 @@
       const at = line ? String(line).search(new RegExp(`(^|[^\\p{L}])${shown.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'u')) : -1;
       const midSentence = at > 0 && !/(^|[.!?…:"„“–—-])\s*$/.test(String(line).slice(0, at + 1));
       const before = lang === 'es' && line ? g.LombLemmaEs.wordBefore(line, shown) : '';
-      let uses = await expand(lang, (await probe(lang, shown)) || [], shown, midSentence, before ? likely(shown, before) : null, max), via = uses.length ? 'word' : null;
+      let uses = await expand(lang, (await probe(lang, shown)) || [], shown, midSentence, before ? likely(shown, before) : null, max,
+        lang === 'de' && line && (await handFirst(lang, shown))[1] ? await onlyOne(shown, line, index) : null), via = uses.length ? 'word' : null;
       const sep = await separated(lang, shown, line, index, continues);
       if (sep) { uses = [sep].concat(uses.filter(u => u.base !== sep.base)).slice(0, max); via = 'separated'; }
       const refl = await reflexive(lang, shown, line, index, continues);

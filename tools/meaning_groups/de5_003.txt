@@ -1,0 +1,100 @@
+untertan:0#subject (of a ruler)|blind follower#
+vorbeigehen:0#to walk past, to go by|to pass, to come to an end|to stop by|+to miss the target#
+waffenstillstand:0#ceasefire, truce, armistice#
+cockpit:0#cockpit (aircraft)|driver's area (car)#boat cockpit
+krumm:0#crooked, bent|+shady, illegal#limping
+kürzung:0#cut, reduction|shortening, abbreviation#
+vokal:0#vowel (sound or letter)#
+rumpf:0#torso, trunk|hull (ship)|fuselage (airplane)|+core, main part#
+unsinnig:0#absurd, unreasonable#
+unsinnig:1#senselessly, unreasonably|+extremely, excessively#
+föderation:0#federation, alliance|federal state#
+rätselhaft:0#mysterious, puzzling#
+fußboden:0#floor, flooring#
+widersprüchlich:0#contradictory, inconsistent#
+neuerlich:0#another, further|recent#
+neuerlich:1#again, once more|recently#
+beispielhaft:0#exemplary, outstanding|illustrative, serving as an example#
+pendeln:0#to commute|to swing back and forth, to fluctuate#
+scheinwerfer:0#headlight|spotlight, floodlight#
+stemmen:0#*to handle, to pull off|to lift, to hoist|to press against, to brace|(sich) to push back against, to resist#to chisel a hole
+magistrat:0#city council, city administration|+city official#office of magistrate
+seemann:0#sailor, seaman#
+teilchen:0#particle, tiny piece#sweet pastry
+unbestimmt:0#unspecified, undecided|+vague, uncertain#indefinite in grammar
+zeichner:0#artist, illustrator, draftsman#underwriter, bondholder
+koks:0#coke (fuel)|cash#nonsense
+erzeugung:0#production, generation, creation#
+abwerfen:0#to drop, to throw down|to throw off, to shed|+to yield, to bring in|+to hit someone with a ball#
+außenseiter:0#outsider, outcast, loner|+underdog#
+gewinnung:0#extraction, production|+obtaining, acquiring|*recruitment (of staff)#land reclamation
+ineinander:0#into each other, inside one another#
+mittlerer:0#middle, central|average, medium#
+radius:0#radius (of a circle)|+range, surrounding area#forearm bone
+hergeben:0#to hand over, to give up|to offer, to provide|+to make an impression|+(sich) to let oneself be used for#
+kranz:0#wreath, garland|ring, circle#gear, poetry collection
+akademiker:0#college graduate|academic, scholar#
+verdrängen:0#to push aside, to displace, to replace|to suppress, to block out#
+bestechen:0#to bribe|to impress, to win over#
+hemmen:0#to hinder, to hold back, to slow down#
+stapel:0#stack, pile|batch#slipway, cellar storage
+bedürftig:0#needy, poor|in need of#
+gutmensch:0#do-gooder (mocking)#
+ameise:0#ant#electric pallet jack
+zucht:0#breeding, cultivation|breed, strain|breeding farm|+discipline, obedience#tedious process
+schlichten:0#to settle a dispute, to mediate#to smooth a surface, to stack
+muschel:0#seashell|mussel, clam#snail shell, shell-shaped object
+ader:0#vein, blood vessel|talent, natural inclination|vein of ore#leaf vein
+niedergang:0#decline, downfall#ship's stairway
+blinken:0#to flash, to blink|to signal a turn#
+herausgabe:0#publication, release|handing over, return|disclosure#
+schlepper:0#migrant smuggler|tugboat|+tractor#ski lift, mine worker
+stadtzentrum:0#city center, downtown#
+gegenüberstehen:0#to face, to stand opposite|*to have an opinion about, to view|(sich) to be at odds|(sich) to compete against each other#
+einweihung:0#grand opening, dedication|initiation|+letting someone in on a secret#
+gläsern:0#made of glass, glasslike|transparent|*exposed to scrutiny#
+schriftzug:0#lettering, inscription, logo|+handwriting#
+kakao:0#cocoa powder|hot chocolate, cocoa|cacao plant, cocoa bean#
+übergeordnet:0#higher-ranking, superior|overarching, broader|more important#
+sinnen:0#to ponder, to think about|to plan, to intend#
+obliegen:0#to be someone's responsibility#to devote oneself to
+langwierig:0#lengthy, time-consuming, drawn-out#
+hinsetzen:0#(sich) to sit down|to put down, to place#
+abreißen:0#to tear off|to demolish, to tear down|+to snap, to break|+to stop abruptly, to be cut off#
+verneinen:0#to say no, to deny|to negate#
+schmied:0#blacksmith, metalworker#
+verfügbarkeit:0#availability#legal right to dispose of something
+verschollen:0#missing, long-lost#legally presumed dead
+gottheit:0#+god, goddess, deity|divinity#
+schachtel:0#box, pack, carton|old hag (insulting)#unfinished violin body
+umsehen:0#(sich) to look around, to browse|(sich) to look back|*(sich) to look for#
+kollegium:0#teaching staff, faculty|board, committee#
+begrenzen:0#to limit, to restrict|to mark the boundary of, to border#
+betonung:0#emphasis|stress (on a syllable)#
+neuheit:0#new product, innovation|novelty, newness#
+ausdauer:0#stamina, endurance|perseverance, persistence#
+hu:0#eek (fear)|ugh (disgust)|brr (cold)#
+schwelle:0#doorstep, threshold|threshold, minimum level|+brink, beginning|railroad tie#
+vermarktung:0#marketing, promotion|commercialization#
+rückschlag:0#setback, blow|return (in sports)#recoil, stock market drop
+piste:0#ski slope|runway|racetrack|+dirt road#
+bedrängen:0#to pressure, to harass|to crowd, to press against#
+seuche:0#infectious disease, plague|epidemic|streak of bad luck#
+verschlafen:0#to oversleep|to sleep through|+to miss an opportunity#
+blickwinkel:0#perspective, point of view|viewing angle#
+einlösen:0#to redeem, to cash in|to keep a promise, to deliver on#
+protestant:0#Protestant#protester
+schar:0#+crowd, flock, troop#mathematical family
+knecht:0#farmhand|servant, subordinate#mercenary
+manifest:1#manifesto, statement of principles|cargo list#
+offenkundig:0#obvious, clear, blatant#
+spoiler:0#plot spoiler|spoiler (on a car)#aircraft spoiler
+rücksichtslos:0#inconsiderate, reckless, ruthless#
+abrechnen:0#to settle up, to balance the books|to bill, to charge|to subtract, to deduct|+to settle a score#
+idol:0#idol, role model|object of worship#
+schilderung:0#description, account, portrayal#
+mindern:0#to reduce, to lessen|to lower the value of#
+umfallen:0#to fall over, to topple|+to collapse, to faint|to cave in, to switch sides#to lose out on something
+enthüllung:0#revelation, disclosure|unveiling#
+krönung:0#coronation|high point, crowning achievement#
+hinterkopf:0#back of the head|back of one's mind#

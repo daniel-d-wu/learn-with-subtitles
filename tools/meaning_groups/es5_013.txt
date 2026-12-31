@@ -1,0 +1,100 @@
+churro:1#handsome, attractive#coarse-wooled sheep, regional speech
+encoger:0#to shrink, to contract|+to draw in, to tuck up|*to shrug (shoulders)|to intimidate, to discourage#
+pulir:0#to polish, to buff|+to refine, to fine-tune#beating up, overspending
+arrebatado:0#+impulsive, hotheaded|passionate, intense|flushed#
+amenazante:0#threatening, menacing#
+persiana:0#window blind, shutter#flowered silk
+prospecto:0#medication leaflet|brochure, prospectus|promising candidate, prospect|+potential customer#
+sandía:0#watermelon#
+discordia:0#conflict, disagreement, discord#judicial deadlock
+provocador:0#provocative, inflammatory|argumentative, confrontational|*suggestive, sexy#
+naco:0#tacky, vulgar, low-class#ethnic slur
+naco:1#uncultured person (insult)#ethnic slur, regional mashed potatoes, chewing tobacco
+foso:0#+pit|ditch, trench|moat#shooting trap
+hilera:0#row, line#windrow, knitting row, ridge beam, metalworking and spinning tools
+estribillo:0#chorus, refrain|repeated phrase, catchphrase#
+conector:1#plug, connector|socket, outlet|linking word, connecting phrase#
+oxidado:0#rusty, rusted|+oxidized#rare out of practice
+moldear:0#to mold, to shape|to influence, to guide#
+jota:0#letter J|tiny bit, iota|jota (Spanish folk dance)|+music for the jota#
+entrañable:0#dear, close, deeply loved|endearing, lovable#
+ojete:0#asshole (body part)|eyelet, grommet#regional insult and good luck
+hoz:0#sickle|gorge, ravine#
+patinar:0#to skate|to slip, to skid|*to mess up#applying a patina, street prostitution
+encrucijada:0#crossroads, intersection|difficult choice, dilemma#ambush
+cisco:0#+commotion, uproar|coal dust, charcoal bits#regional small fragment
+esquizofrenia:0#schizophrenia#internet slang for nonsense
+facturación:0#billing, invoicing|+sales revenue|airport check-in, baggage check#shipping a package
+padrastro:0#stepfather, stepdad|hangnail#
+pulpa:0#fruit pulp, flesh|meat, flesh|+wood pulp#botanical pith
+salvavidas:1#life preserver, life ring, life jacket|*lifesaver (a big help)#tram guard, roll of fat, lifeboat
+señalización:0#signs, road signs|putting up signs|signaling#
+bucal:0#oral, of the mouth#
+custodio:0#guard, guardian, keeper#Franciscan official
+tenue:0#faint, dim, soft|thin, wispy|weak, slight#plain literary style
+parpadear:0#to blink, to flutter one's eyelids|to flicker, to flash#
+torcido:0#crooked, bent, twisted|+dishonest, corrupt#unlucky, misaligned printing, mechanical torque
+imperar:0#to prevail, to dominate|to rule, to reign#holding the title of emperor
+tártaro:0#*Tatar man|Tatar (language)#wine deposits, poetic hell, mythological abyss, tartaric acid, dental tartar
+pericia:0#skill, expertise|*expert examination, expert report#
+rabioso:0#furious, enraged|rabid (with rabies)|fanatical, intense#
+torpeza:0#clumsiness, awkwardness|blunder, foolish mistake#
+varado:0#stranded, stuck|beached, aground|+stalled (a process)#ship launch
+conjuro:0#magic spell, incantation#exorcism, earnest plea
+cochera:0#+garage, parking space|carport|bus depot, train depot#coachman's wife
+atascado:0#stuck, jammed|blocked, clogged#regional stubborn, sealing a boat
+suéter:0#sweater, pullover#regional T-shirt
+talle:0#clothing size|waist, waistline|figure, build#cut of a dress
+schop:0#draft beer|beer glass#
+bastidor:0#frame, framework|embroidery hoop|+vehicle frame, chassis|+stage wings, backstage area#window sash, cart frame
+perdiz:0#partridge#tinamou
+caduco:0#+outdated, obsolete|expired|+decrepit|short-lived#deciduous leaves
+furtivo:0#secret, stealthy|illegal (hunting or fishing)#
+escaparate:0#store window|display case|+showcase (for talent or products)#regional cupboard
+derroche:0#waste, extravagance|*lavish display (of talent or energy)#
+napolitano:1#man from Naples|Neapolitan (language)#
+espeluznante:0#creepy, terrifying, horrifying#
+kiosco:0#kiosk, newsstand#
+perplejo:0#puzzled, baffled, bewildered#
+collado:0#mountain pass|small hill#
+cercado:0#fence, stockade|fenced area, enclosure#board game Go
+cortante:0#sharp, cutting|curt, abrupt#
+escarabajo:0#beetle|Volkswagen Beetle#
+insinuación:0#hint, insinuation, innuendo|+romantic advance, sexual advance#rhetorical opening, historical legal approval
+anglo:0#English, English-speaking#historical Anglian and Anglo-Saxon
+anglo:1#Englishman|*English-speaking American#ancient Angle, Old English
+alejamiento:0#distance, separation|estrangement, growing apart#
+conque:0#so, therefore|so (expressing surprise)#
+denominador:1#denominator (bottom of a fraction)|*shared trait (común denominador)#one who names, divisor
+magnesio:0#magnesium#climbing chalk, native of ancient Magnesia
+reclusión:0#imprisonment, confinement|seclusion|+prison#
+inadmisible:0#unacceptable, inexcusable|inadmissible (in court)#
+copo:0#flake, snowflake|+tuft, puff#fishing net, partially ordered set
+arbitrar:0#to referee, to umpire|to settle a dispute, to arbitrate|*to devise (measures)#
+alentado:0#+in good spirits, energetic|healthy, strong#
+iceberg:0#iceberg#online chart of increasingly obscure facts
+eslovaco:0#Slovak, from Slovakia#
+eslovaco:1#Slovak man|Slovak (language)#
+recluir:0#to lock up, to imprison|to isolate, to shut away|*(se) to withdraw from others#
+estantería:0#shelving, shelving unit, bookcase#
+narciso:0#daffodil, narcissus|+vain man, narcissist#
+bóxer:0#boxer shorts|boxer (dog)#Boxer Rebellion participant, adhesive
+triplicar:0#to triple, to multiply by three|to make three copies of|+to do three times#
+piropo:0#compliment, flattering remark|catcall, pickup line#pyrope garnet, ancient alloy
+rotativo:0#rotating, revolving|*alternating (shifts)#
+rotativo:1#newspaper#rotary printing press
+toser:0#to cough|to measure up to, to compete with#mocking
+ventilar:0#to air out, to ventilate|+to discuss openly, to air in public|*(se) to polish off, to finish quickly#waving in the air
+bobina:0#spool, reel, bobbin|electrical coil#
+tácito:0#unspoken, implied, unwritten#quiet person
+prodigio:0#prodigy, gifted person|miracle, marvel#
+prófugo:0#fugitive, runaway#draft dodger
+entorpecer:0#to hinder, to slow down|to dull (the senses), to make sluggish#
+borrachera:0#drunkenness|drinking binge, bender#dwarf elder plant
+matador:0#bullfighter, matador|killer#high card in ombre
+iluso:1#gullible man, fool|dreamer#
+onza:0#ounce (weight)|+fluid ounce|*square of chocolate#traditional Spanish ounce, wild cat
+espanto:0#fright, terror, horror|ghost|+something awful, disaster#
+veda:0#ban, prohibition|closed season (hunting or fishing)#
+exprimir:0#to squeeze, to juice|+to get the most out of, to exploit#archaic express
+toscano:1#man from Tuscany|Tuscan dialect#Tuscan cigar

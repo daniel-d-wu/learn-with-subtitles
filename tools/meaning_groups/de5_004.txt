@@ -1,0 +1,100 @@
+auszahlung:0#payment, payout|+cash withdrawal|payoff, return#buyout of a partner
+bebauung:0#construction, development|+buildings in an area#cultivation
+aneignen:0#(sich) to learn, to acquire|(sich) to take for oneself#
+aufschrei:0#outcry, uproar|scream, cry#
+spieß:0#skewer, roasting spit|spear, pike#chess tactic, company sergeant
+kran:0#crane (lifting machine)#faucet, tap, gas valve
+kalk:0#limescale, calcium buildup|lime (for building or gardening)|+calcium#chalk, carbonate
+trinkgeld:0#tip, gratuity|tiny amount of money#
+vorenthalten:0#to withhold, to keep from someone#
+einschreiben:1#(sich) to enroll, to sign up|to enter in a register|to send by registered mail#
+ruck:0#jolt, sudden jerk|+push (to get going)|+sudden political shift#rate of change of acceleration
+getto:0#ghetto, segregated neighborhood|+isolated social circle#
+glücksspiel:0#gambling, game of chance|gamble, risky bet#
+vordringen:0#to advance, to push through|+to spread#
+anrechnen:0#to count toward|to give someone credit for|to hold something against someone#
+sexismus:0#sexism, sexist behavior#
+lautstärke:0#volume, loudness#
+tango:0#tango (dance)#beer mixed with syrup or soda
+begleichen:0#to pay, to settle a bill#to settle a dispute
+kahn:0#small boat, barge|old ship#jail
+horde:0#horde, unruly crowd|troop of monkeys#wicker frame
+märkisch:0#from Brandenburg|from the Mark region#
+weilen:0#to be somewhere, to stay, to linger#
+baumwolle:0#cotton, cotton fabric|cotton plant#
+nachhilfe:0#tutoring, extra lessons#extra help in general
+neutralität:0#neutrality, impartiality#logical contingency, chemical neutrality
+vereinbar:0#compatible, consistent with#
+zurückhaltung:0#restraint, reserve|+hesitation, reluctance#retention
+finsternis:0#darkness|eclipse#
+quark:0#quark (fresh cheese)|nonsense, baloney#trivial matter
+umständlich:0#complicated, cumbersome|long-winded#
+mittelgroß:0#medium-sized|of average height#
+relief:0#relief (raised sculpture)|shape of the terrain#scale model of terrain
+ausblenden:0#to ignore, to block out|+to hide (on a screen)|to fade out#
+kratzer:0#scratch, scrape#scar, scraper, parasitic worm
+falter:0#butterfly, moth#folded leaflet, adult insect stage
+schütze:0#shooter, marksman, rifleman|archer|+goal scorer|+Sagittarius#military rank
+anführen:0#to lead, to head|to cite, to give as a reason|+to fool, to trick#to instruct
+krampf:0#cramp, muscle spasm|convulsion|struggle, ordeal#
+färbung:0#color, shade, tint|coloring, dyeing|+slant, bias#
+baujahr:0#year built, year of manufacture#year spent on construction
+labyrinth:0#maze, labyrinth#inner ear
+stiel:0#stem, stalk|handle, stick#technical name for a mushroom stem
+verschleppen:0#to abduct, to kidnap|to delay, to drag out|+to let an illness go untreated#
+dynastie:0#dynasty, ruling family, influential family|+dominant team over many seasons#
+votum:0#vote, decision by vote|+opinion, assessment#solemn vow
+widersetzen:0#(sich) to resist, to defy, to oppose#
+todesopfer:0#person killed, fatality#
+gau:0#worst-case scenario, disaster|worst accident a nuclear plant is designed to handle#
+gau:1#region, district|Nazi Party district#ancient Egyptian province, tribal division, land by water
+abhören:0#to eavesdrop on, to wiretap|to listen with a stethoscope|+to play back (a recording)|+to quiz someone#
+rudern:0#to row|to flail one's arms#
+anfällig:0#prone to, susceptible, vulnerable#
+wortschatz:0#vocabulary#
+ausschlag:0#rash|+deciding factor|swing (of a needle)#pendulum amplitude, new tree shoots
+neustart:0#fresh start, restart|reboot#
+expertise:0#expert knowledge, skill|expert opinion, report#
+verschleiern:0#to conceal, to cover up|to cover with a veil|to cloud, to blur#
+hoheit:0#sovereignty, authority|Highness (royal title)#personal dignity
+anwachsen:0#to grow, to increase|to take root|+to grow back together (tissue)#
+fortschreiten:0#to progress, to advance#
+gierig:0#greedy|eager, hungry for#
+gabel:0#fork|pitchfork|+fork in a tree|+bicycle fork#chess tactic, single prong
+laub:0#leaves, foliage#suit in German playing cards
+mittelständisch:0#small to midsize (business)|middle-class#
+berufsausbildung:0#job training, apprenticeship#
+hosten:0#to host (a website or server)#to host an event
+ablösen:0#to replace, to take over from|to detach, to peel off|+(sich) to come loose|*to pay off a loan#
+bestrebung:0#effort, attempt|aim, aspiration#
+anreisen:0#to travel to a destination, to arrive#
+ui:0#wow, ooh|uh-oh|hmm#
+vorsorge:0#precaution, prevention|planning ahead, provision for the future|*preventive health care#
+raffiniert:0#clever, ingenious, cunning|sophisticated|refined (sugar or oil)#
+querschnitt:0#cross section|+representative sample, overview#
+rundgang:0#walking tour, walk around|rounds (of inspection)#circular gallery
+passion:0#passion, favorite pursuit|+suffering and death of Jesus#Passion play
+wrack:0#wreck, wreckage|physical or emotional wreck#
+festland:0#mainland|dry land#
+umgestalten:0#to redesign, to reshape, to transform#
+längen:0#to lengthen, to stretch|(sich) to get longer|to drag out, to delay#
+unerlaubt:0#unauthorized, forbidden, illegal#
+aufwärmen:0#to heat up, to reheat|(sich) to warm up before exercise|+(sich) to get warm again|+to bring up again, to rehash#
+trophäe:0#trophy, prize#ancient victory monument, decorative display of weapons
+mündung:0#mouth of a river|muzzle of a gun#
+vorderseite:0#front, face#obverse of a coin
+coaching:0#coaching, guidance, coaching session#
+trasse:0#route (road, rail or utility line)#train timetable slot
+praktizieren:0#to practice, to put into practice|to practice medicine#to do an internship, to maneuver something into place
+hausen:0#to live in poor conditions#to wreak havoc, to save money
+distanzieren:0#(sich) to distance oneself from, to disavow|to leave an opponent far behind#
+pochen:0#to insist on|to pound, to throb|+to knock#to crush ore, to bid in a card game
+zahllos:0#countless, too many to count#
+zuschneiden:0#to cut to size, to crop|to tailor, to customize#
+pfote:0#paw|hand (informal)#messy handwriting, signature
+isolation:0#isolation, separation|+insulation#
+vermehren:0#to increase, to multiply|to breed|+(sich) to reproduce#
+einarbeiten:0#to incorporate, to work in|to train a new employee|+(sich) to learn the ropes, to get up to speed#
+oll:0#old, shabby|+dumb, annoying#
+abenteuerlich:0#adventurous|risky, daring|*far-fetched, outlandish#
+aufwendung:0#expense, spending|+effort required#legal expense on another's behalf

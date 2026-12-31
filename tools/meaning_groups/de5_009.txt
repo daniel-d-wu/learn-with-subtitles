@@ -1,0 +1,100 @@
+blamieren:0#(sich) to make a fool of oneself|to embarrass, to humiliate#
+hochburg:0#stronghold, heartland|hilltop fortress#
+lau:0#lukewarm, tepid|mild, pleasantly warm|*halfhearted#cushy
+schleuse:0#canal lock|floodgate|+airlock|+security checkpoint#
+loslegen:0#to get started, to get going|+to launch into a rant#to take a turn
+verhören:0#to interrogate, to question|(sich) to mishear#
+exemplarisch:0#representative, typical|exemplary, worth imitating|+intended as a warning#
+zelebrieren:0#to celebrate, to make a ceremony of|to conduct a religious service#
+verwahren:0#to keep safe, to store|(sich) to object strongly, to reject#
+zunft:0#craft guild|profession, trade#
+reaktionär:1#reactionary, opposed to change#opposed to a particular ideology
+statut:0#charter, bylaws, rules#municipal law, conflict of laws
+bekanntmachung:0#public announcement, notice|publication, disclosure#
+muse:0#muse, source of inspiration|Greek goddess of the arts#
+grausamkeit:0#cruelty, brutality|+atrocity, cruel act#
+schwingung:0#vibration, oscillation|*vibe, feeling#decorative curve
+pott:0#pot, container|large mug|+big ship|*trophy, cup#toilet
+stube:0#room, living room, parlor#barracks room
+accessoire:0#accessory (fashion)|unnecessary extra#
+zumuten:0#to expect a lot of, to ask of|to put someone through an ordeal|(sich) to take on#
+konjunktur:0#state of the economy, business cycle|economic boom#
+notieren:0#to write down, to jot down|to trade at (a price)#
+sowjet:0#Soviet citizen|Soviet council#
+sirene:0#siren, alarm|siren (mythical creature)#sea cow
+abfluss:0#drain, outlet|+outflow, runoff#
+ausstatten:0#to equip, to furnish, to provide with#
+aussagekräftig:0#informative, meaningful, revealing|convincing#
+stromnetz:0#power grid, electricity supply#
+entschädigen:0#+to compensate, to reimburse|+to make up for#
+krach:0#loud noise, racket, crash|fight, argument#
+auffliegen:0#to get caught, to be exposed|to fly up|to fly open#to blow up
+lacher:0#laugh, burst of laughter|+joke, funny line#person who laughs
+hausnummer:0#house number|rough estimate, ballpark figure|*big deal, serious challenge#statute number
+aufschlag:0#+extra charge, markup|serve (sports)|impact, hard landing#lapel, cuff
+dumpf:0#muffled, hollow|dull, vague|+numb, apathetic|+musty, stale#
+steigung:0#slope, incline, grade#derivative
+fracht:0#cargo, freight|shipping cost#
+geschäftsführend:0#managing, executive|acting, interim#
+städtebaulich:0#related to city planning or urban development#
+vertiefung:0#deepening|dent, hollow, recess|+in-depth study#
+schenkel:0#thigh, leg#side of an angle or triangle, mechanical arm
+ermessen:0#to gauge, to assess, to appreciate#
+regelfall:0#usual case, norm#
+unentgeltlich:0#free of charge, unpaid#without legal consideration
+schimmer:0#glimmer, faint glow|clue, idea#
+verehrung:0#admiration, reverence|worship#
+kaugummi:0#chewing gum, piece of gum#
+plädoyer:0#plea, argument in favor|closing argument (in court)#
+biker:0#motorcyclist|cyclist, mountain biker#
+ausmalen:0#to color in, to paint|(sich) to imagine, to picture#
+mau:0#disappointing, meager|queasy, unwell#
+mau:1#poorly, sluggishly#
+gilde:0#guild, association, club#prestigious group, mining partnership
+wittern:0#+to sense, to suspect|to smell, to pick up a scent#
+schlitten:0#sled, sleigh|fancy car#machine slide, ship launching cradle
+energieversorgung:0#energy supply, power supply#
+erkennung:0#recognition, identification|detection#cognition
+vergebung:0#forgiveness, pardon#awarding a contract or prize
+vorweg:0#beforehand, in advance, first|out in front#
+outen:0#(sich) to come out|(sich) to admit something about oneself|to out someone#
+schwarm:0#swarm, flock, school of fish|crush (person)#enthusiasm
+spaßig:0#fun, funny, amusing#
+schimmel:0#mold, mildew|+white or gray horse#
+hort:0#after-school care center|haven, refuge|+center of activity#treasure
+zehnjährig:0#ten years old|lasting ten years#
+dürr:0#skinny, scrawny|dry, brittle, barren|+brief, sparse#intellectually barren
+abzeichnen:0#+(sich) to become apparent, to take shape|(sich) to stand out against|to sign off on, to initial|to copy a drawing#
+gegenspieler:0#opponent, rival, antagonist#
+kamel:0#camel#fool
+zecke:0#tick (parasite)|insult for a leftist#
+anordnen:0#to order, to mandate|to arrange, to put in order#
+abspaltung:0#split, breakaway, secession#physical dissociation, chemical elimination
+kassette:0#cassette tape|+lockbox, cash box|+protective case#recessed ceiling panel
+sparte:0#division, branch, sector|section (of a publication)#underground conduit
+krawall:0#commotion, uproar|riot#
+hering:0#herring|tent stake#skinny person
+kelch:0#chalice, goblet#flower calyx
+sinngemäß:0#+paraphrased, faithful to the meaning|corresponding, similar#with the necessary changes
+abfragen:0#to ask for information|to quiz, to test|to retrieve data, to look up#
+glatze:0#bald head, bald spot|skinhead#
+verkehren:0#to run (of trains or buses)|to associate with, to socialize|to turn into the opposite|*to have sex#
+willig:0#willing, ready|sexually receptive#
+beschenken:0#to give someone a gift#
+abrupt:0#sudden, abrupt|jerky, disjointed#
+peak:0#+peak, high point#peak amplitude, signal
+hemmung:0#inhibition, hesitation|scruple, qualm|hindrance, obstacle#clock mechanism
+heiligtum:0#shrine, sanctuary, sacred place|sacred object#
+unwürdig:0#undignified, disgraceful|unworthy, undeserving#
+verdauen:0#to digest food|to process, to come to terms with#
+dotiert:0#endowed, carrying prize money|+paid (job)#doped semiconductor
+herausbringen:0#to release, to publish, to launch|to bring outside|to get a word out#
+mähen:0#to mow, to cut grass|to bleat (sheep)#
+büßen:0#to pay for, to suffer the consequences|to make amends, to do penance#to fine
+quittung:0#receipt|payback, consequences#
+hinterland:0#surrounding region, hinterland|remote area, backcountry#area behind the front
+buchung:0#booking, reservation|accounting entry, transaction#
+prügel:0#beating, blows|club, stick#penis
+fechten:0#to fence, to fight with swords#to fight (literary), to beg
+murmeln:0#murmuring, muttering#
+überschreiben:0#to overwrite|to sign over, to transfer ownership|to give a title to#

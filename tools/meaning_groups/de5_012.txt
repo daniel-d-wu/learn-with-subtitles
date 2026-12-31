@@ -1,0 +1,100 @@
+landeskirche:0#regional church|national church#Swiss cantonal organization
+flirt:0#flirting, flirtation|+fling|flirt (person)#
+tummeln:0#(sich) to romp around|(sich) to gather in large numbers, to swarm#regional hurry
+anstrich:0#coat of paint, paint job|+air, appearance, hint#vehicle livery
+hecht:0#pike (fish)|impressive guy, hotshot#diving leap
+gefälle:0#downhill slope, grade|gap, disparity#historical levy, personal tendency
+umriss:0#outline, silhouette|overview, rough description#
+vorangehen:0#to move forward, to make progress|+to go ahead, to lead the way|to come before#
+freispruch:0#acquittal, not guilty verdict#religious absolution
+fünfjährig:0#five years old|+lasting five years#every five years
+messias:0#Messiah, savior#
+erfurter:1#from Erfurt, of Erfurt#
+sägen:0#to saw, to cut with a saw|to snore#
+seidel:0#beer mug, stein#regional liquid measure
+vergeltung:0#revenge, retaliation, payback#reward for a good deed
+abscheulich:0#disgusting, hideous|despicable, hateful#
+einliefern:0#to admit (to a hospital), to commit (to an institution)|to hand over, to deliver#
+pascha:0#male chauvinist, man who expects to be waited on#Ottoman official
+mittelschicht:0#middle class|+middle layer#middle work shift
+fixen:0#to fix, to repair|to shoot up (drugs)#regional scheduling, financial trades
+schlosser:0#metalworker, fitter|locksmith#
+polster:0#padding, cushion, upholstery|reserve, financial cushion#regional bed pillow
+kies:0#gravel, pebbles|+cash, money#mineral ore
+fichte:0#spruce, spruce wood#
+injektion:0#injection, shot#mathematical mapping
+austreten:0#to leave, to quit (a group)|+to leak out, to escape|to stomp out (a fire)|to use the bathroom#
+sperre:0#ban, suspension|barrier, roadblock|cutoff, block#
+rücklage:0#savings, reserve#backward lean
+systematik:0#classification, system of categories|+method, organized approach#biological systematics
+luder:0#slut, hussy|+scheming woman#hunting bait
+tüchtig:0#capable, competent, hardworking|hefty, substantial#dated well-made
+verleugnen:0#to deny, to reject|to disown|(sich) to have someone say you're out (with lassen)#
+katalysator:0#catalyst, trigger|catalytic converter#
+einschlag:0#impact, strike|*hint, touch (of something)#wrapping, hem, logging
+auflaufen:0#+to pile up, to accumulate|*to take the field (in sports)|to run aground|to crash into#sprouting
+rundfahrt:0#sightseeing tour, round trip|+stage race (cycling)#
+abkaufen:0#to buy from someone, to buy out|to believe, to buy (a story)#
+schnuppern:0#to sniff, to smell|to get a taste of, to try out#
+freistellen:0#to release from duty, to exempt|to leave up to someone|+to put on leave#
+loop:0#loop, repeating sequence|+infinity scarf#algebraic loop, nuclear test circuit
+glut:0#embers, glowing coals|intense heat|+burning passion#
+toppen:0#to top, to beat, to outdo#raising a spar, golf mishit, oil refining
+veranschlagen:0#to estimate, to budget for#
+abhaken:0#to check off|to put something behind you, to consider done|+to unhook#
+abmelden:0#(sich) to log out|to cancel|+to deregister|+(sich) to announce one's departure#
+sprit:0#gas, fuel|booze, liquor#
+sternchen:0#asterisk|little star|starlet#term of endearment
+abtun:0#to dismiss, to brush off#waive, regional kill, remove clothing, finish
+amerikanerin:0#American woman (from the US)|woman from the Americas#
+fahrwerk:0#suspension, running gear|landing gear#
+verschreiben:0#to prescribe|(sich) to devote oneself|+(sich) to make a writing mistake#dated sign over
+besinnen:0#(sich) to think over, to reflect on|(sich) to remember|(sich) to come to one's senses#
+rechnerisch:0#mathematical, based on calculations|computational#calculating personality
+gewissenhaft:0#thorough, conscientious, careful#pedantic
+außenbereich:0#outdoor area, exterior|outskirts#
+mitgeben:0#to give someone something to take along|to pass on, to teach#parting blow
+volkstümlich:0#folksy, traditional|popular|+easy to understand#
+ausbeute:0#haul, yield, return#chemical yield
+himmelfahrt:0#ascension to heaven, assumption into heaven|+Ascension Day#
+servus:0#hi, hello|bye, goodbye#toast
+startschuss:0#starting signal, starting shot|kickoff, go-ahead#
+straight:0#straight, heterosexual|direct, straightforward#conventional art, strict musical rendition
+verhütung:0#birth control, contraception|prevention#
+achtziger:0#the eighties|man in his eighties#
+tiergarten:0#zoo#historical deer park
+lästern:0#to gossip, to bad-mouth|to blaspheme#
+spirale:0#spiral, coil|IUD (birth control)#
+erstehen:0#to buy, to pick up#literary arise, rise again
+glühen:1#glow, glowing heat#
+entbinden:0#to give birth|+to relieve of a duty#dated assist in childbirth
+berühmtheit:0#celebrity, star|fame#
+manufaktur:0#workshop, small factory#historical manufacturing process
+erbschaft:0#inheritance, estate|heritage, legacy#
+marionette:0#puppet, marionette#
+schiss:0#fear, the jitters|shit, poop|taking a dump#
+ebnen:0#to pave (the way)|to level, to flatten#
+mulde:0#dip, hollow, depression|trough, bin#geological basin
+niederschlagen:0#to knock down|to put down, to crush (a revolt)|+(sich) to be reflected in, to show up in|*(sich) to condense, to settle#
+kontrahent:0#opponent, rival#contracting party
+binder:0#necktie|binding agent|+chest binder#structural beam, cooper, person who binds
+stagnieren:0#to stall, to stop growing|to become stagnant (water)#
+ausnahmezustand:0#state of emergency|extraordinary situation, turmoil#philosophical state of exception
+verfechter:0#advocate, strong supporter, champion|stickler#
+reproduktion:0#copy, reproduction|copying, duplication|+reproduction (having offspring)#memory recall
+domäne:0#field, area of expertise, turf|+internet domain#state farm, taxonomic rank
+sucht:0#addiction, dependence|craving, obsession#archaic disease
+ansammlung:0#collection, buildup|crowd, gathering#
+rausbringen:0#to release, to put out|to take outside|*to get out (words)|*to throw someone off track#
+wühlen:0#to rummage, to dig through|to dig, to burrow#political agitation
+dunkelblau:0#dark blue, navy blue#
+einweisen:0#to instruct, to brief|to admit to a hospital, to commit|+to direct to a spot, to guide into a parking space#
+zuzüglich:0#plus, with an extra charge for#
+gewahrsam:0#custody, detention|possession, control (of an object)#detention center
+wimper:0#eyelash#biological cilium
+zopf:0#braid, ponytail|braided bread#treetop, outdated custom, slight intoxication
+sagenhaft:0#amazing, incredible|legendary, mythical#
+abschleppen:0#to tow away|to pick up (for sex)|+(sich) to struggle with a heavy load#steal
+aufschieben:0#to put off, to postpone|to slide open#
+mehren:0#to increase, to expand|(sich) to grow in number#
+vorhalten:0#to hold against someone, to reproach|to hold in front of|to keep available, to stock|*to last, to hold out#leading a moving target

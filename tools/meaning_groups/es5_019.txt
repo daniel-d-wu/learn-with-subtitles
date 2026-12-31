@@ -1,0 +1,100 @@
+estaño:0#tin|solder#
+máxima:0#maxim, principle, motto|maximum, high (temperature)#old musical note
+retiro:0#retirement|retreat, refuge|*withdrawal, removal|pension#
+cantero:0#stonemason, quarry worker|flower bed, garden plot#crust of bread
+charca:0#pond, pool|large puddle#person who follows trends
+intrépido:0#fearless, bold, adventurous#
+grandote:0#huge, big, hulking#grown-up
+aprehender:0#to seize, to arrest, to confiscate|to grasp, to understand#
+divisoria:0#dividing line, divide|halfway line (on a sports field)#
+dentadura:0#teeth, set of teeth|dentures, false teeth#
+arrollar:0#+to run over|to sweep away, to carry off|*to crush, to defeat easily|to roll up#to dumbfound, to rock a child to sleep
+desenterrar:0#to dig up, to unearth|to exhume (a body)|+to bring back, to rediscover#
+rufián:0#scoundrel, villain, thug|pimp#
+embutido:0#sausage, cold cuts#inlay, lace insert, stuffing
+jirafa:0#giraffe|boom microphone#tall thin person
+despreocupado:0#carefree, unworried|careless, negligent#hands-off
+texano:1#Texan#jeans
+enjambre:0#swarm|crowd, throng#
+zarpar:0#to set sail, to depart (by ship)#(reflexive) to go too far (Argentina, Uruguay)
+mechón:0#lock, strand, tuft (of hair)#freshman (Chile)
+armonioso:0#harmonious, balanced#
+mulato:0#of mixed Black and white descent|dark-skinned#
+mulato:1#*person of mixed Black and white descent#copal tree, ant tree, mockingbird
+prefijo:0#prefix (in grammar)|area code, dialing code#
+pellejo:0#skin, hide (of an animal)|+(piece of) loose skin|*one's neck, one's life (jugarse el pellejo)#wineskin
+bielorruso:1#Belarusian (person)|Belarusian (language)#
+reescribir:0#to rewrite, to reword#
+palmero:0#person from La Palma|flamenco clapper|yes-man, blind supporter#pilgrim, palm grove keeper
+caparazón:0#shell, carapace#horse covering
+remolacha:0#beet, beetroot|sugar beet#
+veraniego:0#summer, summery#trivial, sickly in summer
+vizcaíno:0#Biscayan, from Biscay (Spain)#
+vizcaíno:1#person from Biscay (Spain)#Basque dialect of Biscay
+recámara:0#bedroom|chamber (of a gun)#
+estanco:1#tobacco shop, tobacconist's#state monopoly
+amiguito:0#+little friend, buddy|boyfriend, lover#
+caviar:0#caviar#wealthy leftist
+distanciamiento:0#distancing, distance|rift, estrangement#alienation effect in theater
+gallinero:0#henhouse, chicken coop|+madhouse, noisy place|*cheap seats (in a theater)#poultry dealer
+gentileza:0#kindness, courtesy#
+materialismo:0#materialism (love of possessions)|materialism (in philosophy)#
+osadía:0#boldness, daring|audacity, nerve#
+quicio:0#doorjamb, door frame|*(sacar de quicio) to drive someone crazy#hinge
+aventar:0#to throw, to toss, to chuck|to winnow, to fan#to blow away, to snort
+visor:0#viewfinder|viewer (software)|visor#
+agobiar:0#to overwhelm, to stress out|to bother, to pester#to bend under a load, to humiliate
+cornudo:0#cheated on, cuckolded|horned#
+cuneta:0#roadside ditch, gutter#fortification drain
+embarazar:0#to get (someone) pregnant|to hinder, to hamper#
+condescendiente:0#condescending, patronizing|accommodating, obliging, indulgent#
+aflicción:0#grief, sorrow, affliction#
+provechoso:0#beneficial, useful|profitable#healthy
+aborrecer:0#to hate, to detest, to loathe#to abandon its young
+facturar:0#to bill, to invoice|to check in (luggage)|+to turn over, to make (sales)#to take revenge
+banqueta:0#stool, footstool|sidewalk (Mexico)|small bench#sewer walkway
+son:0#sound|son (Cuban or Mexican music)|+manner, spirit (en son de)#news, pretext
+frívolo:0#frivolous, superficial#
+néctar:0#nectar (of flowers)|nectar (fruit drink, drink of the gods)#
+maquinista:0#train driver, engineer|machinist, machine operator#
+provinciano:0#provincial, from the provinces|narrow-minded, small-town#
+provinciano:1#person from the provinces|country bumpkin#
+subalterno:0#subordinate, lower-ranking#
+subalterno:1#subordinate|low-ranking officer|+bullfighter's assistant#auxiliary staff in public offices
+chucho:0#mutt, dog#shiver, whip, jail, a fish, an owl
+pasadizo:0#passage, passageway, corridor#shortcut, excuse
+godo:0#Goth|Spaniard (derogatory)#mainland Spaniard in the Canary Islands
+imitador:1#imitator, copycat|impersonator, impressionist#
+señalamiento:0#road signs, signage|*accusation|*pointing out, remark|*scheduling (of a court hearing)#description of a wanted person
+recio:0#strong, sturdy, tough|loud|+harsh, severe#Rhaetian
+recio:1#hard, vigorously|loudly, out loud#
+junco:0#reed, rush|junk (Chinese ship)#cane
+inflamar:0#to inflame, to swell|to ignite, to set on fire|+to stir up, to arouse#
+atasco:0#traffic jam|blockage, clog#
+recaudo:0#(a buen recaudo) in a safe place|collection (of money)#caution, sauce, receipt
+angostura:0#narrow passage, narrows|narrowness|Angostura bitters#Angostura tree
+arraigo:0#roots, ties (to a place)|rooting, taking root#real estate
+calidez:0#warmth, friendliness|warmth, heat#
+cornejo:0#dogwood#
+herpes:0#herpes|cold sore#
+manzanilla:0#chamomile, chamomile tea|manzanilla (dry sherry)|+manzanilla olive#
+palenque:0#arena, cockfighting ring|palisade, wooden fence|+hitching post#theater walkway
+pastoreo:0#grazing|herding, shepherding#
+renfe:0#commuter train|train station#
+textualmente:0#literally, word for word#textually
+coleta:0#ponytail, pigtail|bullfighter's pigtail#exhaust pipe, hair tie
+arrimar:0#to bring closer, to move closer|to deal, to give (a blow)#to give up a profession, to put aside
+bermejo:0#reddish, red|auburn, ginger#
+pulsación:0#beat, pulse, heartbeat|keystroke, press (of a button)#fluid motion
+prepotente:0#arrogant, overbearing#
+fregar:0#to wash (dishes), to scrub|+to mop|to annoy, to bother|+to ruin, to mess up#
+ánima:0#soul, spirit|bore (of a gun)#core of an object
+pincho:0#*small snack, tapa (on a stick)|skewer, kebab|spike, thorn|+USB stick, flash drive#shank
+reflector:1#spotlight, floodlight|reflector#telescope
+puntualizar:0#to clarify, to point out, to specify#to memorize, to complete
+choro:0#cool|brave, cheeky, bold#rotten (egg)
+choro:1#mussel|thief, pickpocket#vulgar word for vulva
+espejismo:0#mirage|illusion, wishful thinking#
+cabro:0#kid, boy|billy goat, male goat#friend, gay man (derogatory), cattle coat
+cabro:1#agile|impertinent#
+flipar:0#to be amazed, to be blown away|to love, to be crazy about|to be high (on drugs)#

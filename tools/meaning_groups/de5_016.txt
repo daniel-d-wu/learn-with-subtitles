@@ -1,0 +1,100 @@
+missen:0#to do without, to lack#rare miss or lose
+verspielen:0#to squander, to throw away|to gamble away|to lose someone's trust|+(sich) to play a wrong note#spending time playing
+sims:0#ledge, windowsill#architectural cornice
+weben:0#to weave, to intertwine#
+spross:0#shoot, sprout|descendant, offspring#
+morgenstern:0#morning star (Venus)|spiked club#
+derb:0#crude, vulgar|rough, coarse|sturdy, tough#
+verdrängung:0#displacement, pushing out|repression, denial|replacement#water displacement
+unmissverständlich:0#unmistakable, clear, unambiguous#
+sensibilisieren:0#to raise awareness, to make aware|to make sensitive#
+grat:0#ridge, crest|edge|*fine line (schmaler Grat)#metal burr, roof intersection, weave pattern
+melone:0#melon|bowler hat#slang breasts, whale organ
+aufblasen:0#to inflate, to blow up|(sich) to show off, to act important|*to exaggerate, to blow out of proportion#
+wandlung:0#change, transformation#Catholic consecration, contract rescission
+knusprig:0#crispy, crunchy|in one's right mind (noch knusprig)#new-looking
+strohhalm:0#drinking straw|stalk of straw|*last hope (letzter Strohhalm)#
+verzierung:0#decoration, ornament, embellishment#musical flourish
+wegfahren:0#to drive off, to leave|+to go away on a trip|to take away by car#
+entbehren:0#to do without, to spare|to lack, to be missing#
+clique:0#group of friends, crowd|clique, exclusive group#mathematical clique
+stauen:0#(sich) to back up, to build up|to dam up, to block#stowing cargo
+nachstellen:0#to reenact, to recreate|+to stalk, to pursue|+to readjust|to turn back (a clock)#grammar placement
+automatik:0#+automatic transmission|automatic mode, automatic control#automation theory
+philharmonie:0#philharmonic orchestra|concert hall#
+fortfahren:0#to continue, to go on|to drive away|to take away by car#
+zärtlichkeit:0#tenderness, affection|caress, affectionate gesture#luxury
+schreibe:0#writing style, writing#writing instrument
+bekanntheit:0#fame, recognition|celebrity (person)#
+sichtbarkeit:0#visibility#astronomical viewing period
+typus:0#type, kind#theatrical stock character
+unterwerfung:0#submission, surrender|subjugation, conquest#
+gemeindehaus:0#parish hall, church hall|community center|town hall#
+überrollen:0#to run over|*to overwhelm, to catch off guard|to overrun#
+vierer:0#number four|group of four, foursome|+sex involving four people#four-person boat
+teilstück:0#section, piece|stretch, stage (of a route)#
+widerwärtig:0#disgusting, repulsive, vile#
+widerwärtig:1#disgustingly, repulsively, horribly#
+fremdwort:0#foreign word, borrowed word|unfamiliar concept#
+zischen:0#to hiss, to sizzle|to whiz by, to zoom|+to whisper sharply|+to knock back (a beer)#
+erzeuger:0#producer, manufacturer|grower|+biological father#
+indizieren:0#to indicate, to suggest|to index, to catalog|to put on a restricted list|+to warrant (a treatment)#
+translation:0#shift without rotation|translation (protein synthesis)|+translation between languages#transfer of relics
+anheuern:0#to hire, to recruit|to sign on, to start work#
+erklimmen:0#to climb, to scale|to reach, to achieve#
+absitzen:0#to serve (time in prison)|*to sit through|to get off a horse#
+vornehm:0#elegant, refined, upscale|aristocratic, noble#foremost duty
+joch:0#yoke (for animals)|oppression, burden|mountain pass#cheekbone, historical land measure, architectural bay
+pathologisch:0#pathological, abnormal|*compulsive#legal problem case
+aufschneiden:0#to cut open|to slice up|to brag, to boast#
+aufbereitung:0#processing, preparation|+presentation (of information)|*treatment (of water)|*detailing (a car)#
+windig:0#windy|shady, unreliable#
+pöbel:0#mob, unruly crowd|riffraff#
+knick:0#bend, kink, crease|*sudden dip, setback#regional hedgerow
+tappen:0#to feel one's way, to stumble along|to feel around|*to walk into (a trap)#stomping
+scooter:0#scooter, motor scooter|bumper car#water scooter, diving aid
+nomen:0#noun#broader categories of words that change form
+inanspruchnahme:0#use (of a service)|claim, demand|strain, burden#wear and tear
+verwertet:0#used, put to use|recycled#
+dreißigjährig:0#thirty years old|lasting thirty years#
+gewölbt:0#curved, arched, domed|vaulted (ceiling)#
+verkleiden:0#(sich) to dress up, to wear a costume|to disguise someone|to cover, to panel#
+zeiger:0#hand (on a clock)|pointer, needle#programming pointer
+säumen:0#to line, to border|to hem (clothing)#dated delay, carrying loads on animals
+beigefügt:0#attached, enclosed#
+zugespitzt:0#escalating, increasingly serious|pointed, sharpened|exaggerated, overstated#
+hinhalten:0#to stall, to keep someone waiting|to hold out, to offer#
+hauptwerk:0#major work, masterpiece|+main factory#organ division
+anrühren:0#to touch|+to move emotionally|to mix, to stir together|+to eat or drink (usually negative)#hydrating ingredients
+deut:0#bit, slightest amount#old Dutch coin
+gulden:0#guilder, florin#historical gold and silver coins
+ausschüttung:0#payout, distribution, dividend|*release (of hormones)#
+cache:0#cache (temporary storage)|geocache (hidden container)#
+soda:0#soda water, club soda|+washing soda#
+wachs:0#wax#bird's cere
+genugtuung:0#satisfaction, vindication#legal compensation, Swiss damages for distress
+sanieren:0#to renovate, to restore|to restore to financial health|*to clean up (polluted land)#
+abgeschlagen:0#+exhausted, run-down|+far behind|+chipped|cut off, severed#repelled, rejected
+durchgreifen:0#to crack down, to take firm action|to reach through and grab#
+verweigerung:0#refusal, denial#
+saat:0#seed|sowing, planting|young crop#
+isolierung:0#insulation|isolation, separation#
+entnahme:0#removal, taking a sample|withdrawal#
+tarnen:0#to camouflage, to conceal, to disguise|+(sich) to disguise oneself#science fiction cloaking
+synchron:0#in sync, simultaneous#synchronic linguistics
+zurückfahren:0#to go back, to drive back|+to back up (a vehicle)|to drive someone back|*to scale back, to reduce#
+rinnen:0#to trickle, to flow, to run|to leak#
+rückruf:0#return call, callback|product recall#
+doppelpack:0#two-pack, pair|two goals by one player#
+erstattung:0#refund, reimbursement|+filing (a report)#formal performance of duties
+kränken:0#to hurt someone's feelings, to offend, to insult#
+verschmutzen:0#to pollute, to contaminate|to get something dirty|+to get dirty#
+austeilen:0#to hand out, to distribute|to deal cards|to deliver blows|+to dish out criticism#
+unterbau:0#base, foundation, support#bridge and road substructures
+motorisch:0#motor (body movement)|motorized, engine-driven#musical rhythm
+erleuchtung:0#sudden insight, revelation|spiritual enlightenment|illumination#
+kalkulation:0#calculation|cost estimate#
+eigenheit:0#quirk, peculiar feature, mannerism#
+klatsch:0#gossip, rumors|gossip session|smacking sound#
+phönix:0#phoenix (mythical bird)#constellation, heraldic bird, grape variety
+bestie:0#wild beast, monster|cruel person#

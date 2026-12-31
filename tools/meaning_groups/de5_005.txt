@@ -1,0 +1,100 @@
+abhauen:0#to take off, to run away|to chop off#to crack up laughing
+antreffen:0#to find, to come across, to meet#
+einigkeit:0#unity|agreement, consensus#
+jugendarbeit:0#+youth programs, work with young people|youth employment#work created in one's youth
+pumpe:0#pump|heart#
+spinne:0#spider#insult for a woman, multiway intersection
+zusage:0#*acceptance, positive reply|promise, commitment#covenant
+elektron:0#electron#gold and silver alloy
+ausschöpfen:0#+to make full use of, to exhaust|to scoop out, to bail out#
+marmelade:0#jam, marmalade#traffic jam
+seltenheit:0#rarity, rare find|scarcity#
+veteran:0#veteran (former soldier)|+old hand, experienced person#vintage vehicle
+absichern:0#to secure, to protect|+to back up with facts|to hedge against risk#
+grundlos:0#unfounded, baseless, for no reason#bottomless, without firm ground
+strike:0#strike (in sports)|warning for a violation#
+sportwagen:0#sports car|stroller#
+belegschaft:0#staff, workforce, employees#
+aufstocken:0#to increase, to build up|to add a floor#
+herausgeben:0#to hand over, to give back, to disclose|to publish, to release, to issue|+to give change|to hand something out through an opening#
+reichhaltig:0#rich, plentiful, substantial#
+einberufen:0#to call a meeting, to convene|to draft, to call up#
+freisprechen:0#to acquit, to clear of blame#to certify a skilled worker
+schwenken:0#to wave, to brandish|to turn, to swivel|to pan a camera|*to toss (in a pan)#
+dezentral:0#decentralized, spread out|off-center, away from the center#
+mikrowelle:0#microwave oven|microwave (radiation)#
+eindringlich:0#urgent, insistent, emphatic#
+eingespielt:0#well coordinated, in sync|+well established, familiar#
+winden:0#to wind, to twist|(sich) to squirm, to writhe|+to wrench away|+(sich) to dodge a question#
+vertreibung:0#expulsion, forced displacement, eviction#
+großraum:0#metropolitan area, surrounding region|large room#
+inspektion:0#inspection, checkup|servicing (of a car)|+inspection office#military training unit, formal review
+wacker:0#brave, determined#diligent, honorable
+urne:0#urn (for ashes)|ballot box#
+schneien:0#to snow|to shower down|to drop in unexpectedly#
+beilegen:0#to settle, to resolve|to enclose, to include|to attach importance to#to give a name to
+undenkbar:0#unthinkable, unimaginable#
+bruchteil:0#fraction, small part#broken piece
+unverbindlich:0#nonbinding, with no obligation|noncommittal#
+gewandt:0#skillful, nimble|eloquent, articulate#
+bratwurst:0#bratwurst, sausage for grilling#smoked raw sausage
+kaution:0#security deposit|bail#caution
+zumachen:0#to close, to shut|to lock#to hurry
+verworfen:0#rejected, discarded, overruled|depraved, wicked#
+nativ:0#native|virgin (oil), unprocessed#inborn
+abfinden:0#(sich) to come to terms with, to settle for|to compensate, to pay off#
+ausgestaltung:0#design, arrangement|development, working out the details#
+erlösung:0#relief, release|redemption, salvation#buying someone's freedom
+schlechthin:0#absolutely, simply|in the truest sense, the ultimate example#
+verantwortungsvoll:0#responsible, conscientious|involving a lot of responsibility#
+ersparnis:0#savings, reduction in cost|money saved up#
+zähler:0#counter, meter|point (in sports)|numerator (top of a fraction)|+person who counts#
+kundschaft:0#customers, clientele#scouting, information
+busen:0#breasts, bust#chest of a garment, seat of feelings, bay
+entzug:0#withdrawal (from drugs)|revocation, removal#
+merklich:0#noticeable, distinct#
+schwindel:0#dizziness, vertigo|scam, fraud|+lie, fib#
+slalom:0#slalom (race)|zigzag course#
+erraten:0#to guess correctly, to figure out#to determine through advice
+füllung:0#filling, stuffing|dental filling|+act of filling#
+paprika:0#paprika (spice)|bell pepper#pepper plant genus
+erlegen:0#to kill while hunting, to shoot#to make succumb, to cull livestock, to pay
+inventar:0#inventory, stock|+furnishings, equipment#
+langweilen:0#to bore|(sich) to be bored#
+hingabe:0#devotion, dedication, commitment#
+diözese:0#diocese (a bishop's district)#Roman administrative district
+rost:0#rust#fungal plant disease
+rost:1#grate, grill, rack#
+korpus:1#frame (of furniture)|body (of an instrument)#figure of Christ on a cross
+schminken:0#to apply makeup, to do someone's makeup|to paint someone's face#
+funktionell:0#functional, practical#relating to organ function
+schauer:0#shower (rain or snow)|shiver, shudder|sudden burst#
+unkontrolliert:0#uncontrolled, unchecked|erratic#
+bestücken:0#to equip, to fit out, to stock#to populate a circuit board
+kanadier:0#Canadian person#Canadian canoe
+kätzchen:0#kitten, little cat#catkin
+swing:0#swing music, swing rhythm|+swing dancing#credit line
+unmut:0#discontent, annoyance, resentment#
+wegfall:0#elimination, loss, discontinuation#
+prägung:0#+shaping influence, formative experience|+embossing, stamped design|minting coins#animal imprinting
+abhilfe:0#remedy, solution, relief#
+turnen:1#gymnastics#school PE
+franke:0#person from Franconia|Frank (tribe member)#medieval Western European Christian
+wels:0#catfish, wels catfish#
+einsparung:0#savings, cutback, reduction#
+imam:0#imam, Muslim prayer leader#Twelver Shia title, scholarly honorific, Yemeni ruler
+bestärken:0#to encourage, to support|to reinforce, to confirm#
+kegel:0#cone, cone-shaped pile|bowling pin#type size, formal language class
+baseball:0#baseball (sport)|baseball (ball)#
+darbietung:0#performance, act, skit|+presentation#
+hautfarbe:0#skin color, complexion|light peach color#
+seide:0#silk#dodder vine
+druckerei:0#print shop, printing company#art of printing, printed item
+putz:0#plaster, stucco|+cleaning#finery, military decorations
+wehtun:0#to hurt, to cause pain#
+klippe:0#cliff, steep coast|rock near the water's surface|*obstacle, pitfall#square coin, geological formation
+pfeife:0#whistle|smoking pipe|*loser, idiot#glassblower's pipe
+wache:0#guard, sentry|watch, guard duty, vigil|+police station, fire station#
+zusammenbringen:0#+to bring people together, to match up|to gather, to raise (money)|to manage, to pull off|+to piece together from memory#
+gerede:0#gossip, rumors|idle talk, chatter#
+verkleidung:0#disguise, costume|covering, paneling, siding#aircraft fairing

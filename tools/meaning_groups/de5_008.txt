@@ -1,0 +1,100 @@
+ohnmacht:0#fainting, loss of consciousness|helplessness, powerlessness#
+schraube:0#screw, bolt|propeller|+twist (in gymnastics)#helix, simple machine
+reichsbürger:0#member of a movement denying modern Germany's legitimacy|citizen of the German Reich#Austrian imperial citizen, Nazi citizenship category
+überlaufen:0#to overflow, to spill over|to switch sides, to defect|+to overrun, to crowd#
+kicken:0#to kick|to play soccer|to kick someone out online#to make a faint sound
+so'n:0#such a, that kind of|a, an, some#
+luftballon:0#balloon#obsolete constellation
+abwärts:0#down, downhill|downstream#
+bitteschön:0#you're welcome|here you go|what would you like?#thank you
+wirr:0#confused, incoherent|messy, tangled, chaotic#
+irdisch:0#earthly, of Earth|worldly, mundane#
+erliegen:0#to succumb to, to give in to|to die from|to be under an illusion#to be deposited
+entgegengesetzt:0#opposite, opposing, contrary#
+schaft:0#shaft, handle|upper part of a boot or shoe#leafless stem
+weisung:0#order, instruction, directive#court ruling, hint
+wiederbeleben:0#to resuscitate, to bring back to life|to revive, to bring back#
+symbolik:0#symbolism, symbolic meaning#study of symbols, branch of theology
+zusammentreffen:0#to meet, to come together|to coincide, to happen at the same time#
+werdegang:0#career path, background|development, evolution#
+rückgrat:0#spine, backbone|main support, foundation|courage, strength of character#molecular chain
+gleichgesinnte:0#like-minded person, kindred spirit|like-minded people#
+ratlos:0#at a loss, unsure what to do#
+aufschluss:0#insight, information, explanation#rock outcrop, chemical breakdown, digestion
+mahnung:0#reminder, payment notice|warning#
+therme:0#spa, thermal baths|+boiler, water heater#hot spring, Roman bathhouse
+imbiss:0#snack, quick bite|food stand, snack bar#
+bescheinigen:0#to certify, to confirm|+to credit someone with#
+entfachen:0#to start a fire, to ignite|to spark, to stir up#
+eindämmen:0#to contain, to curb, to hold back#
+eintauchen:0#to dive in, to plunge into|to dip, to immerse|+to get absorbed in#
+ausräumen:0#to empty, to clear out|to clear up, to dispel|+to rob, to clean out#geological erosion
+angeboren:0#inborn, innate, present at birth#
+verleiten:0#to tempt, to lead someone to do something#to seduce
+machthaber:0#ruler, person in power#
+coup:0#bold move, surprising success|seizure of power#
+ausstrahlen:0#to broadcast, to air|to radiate, to give off|+to give the impression of#to floodlight
+begehren:0#to desire, to long for|to request, to demand#to beg
+collage:0#collage, mashup#
+pinsel:0#paintbrush, brush#fool
+vertieft:0#absorbed, engrossed|recessed, sunken|+in-depth, more detailed#depressed, lowered neckline
+vorläufer:0#predecessor, forerunner|+pioneer#prequel, race course tester, fabric strip
+korridor:0#hallway, corridor|+narrow strip of land, passage#foyer, wildlife corridor
+abkühlung:0#cooling, drop in temperature|slowdown, slump|+cooling of emotions#
+lachs:0#salmon#loin, penis
+fahrstuhl:0#elevator#wheelchair
+einsatzbereit:0#ready for use, ready for action|fit to play#
+schleier:0#veil|haze, mist#surface discoloration
+grauen:0#to dread, to be terrified of|+to dawn|+to turn gray#
+stolperstein:0#obstacle, stumbling block|memorial stone for a victim of Nazism|uneven paving stone#
+inspektor:0#inspector#civil service rank
+gelassenheit:0#calm, composure, peace of mind#detachment
+germanistik:0#German language and literature, German studies#broader Germanic studies
+promille:0#parts per thousand|blood alcohol level#
+schnelligkeit:0#speed, quickness#
+trommel:0#drum (instrument)|drum (machine part)#revolver cylinder
+wirtschaftlichkeit:0#cost-effectiveness, profitability|thrift, economy#
+visitenkarte:0#business card, calling card|+distinctive feature, trademark#
+auslassen:0#to skip, to leave out|*to take out frustration on|*(sich) to go on at length|to let out clothing#rendering fat, draining liquid, releasing from a cage
+glücken:0#to succeed, to work out#
+rückhalt:0#support, backing#reservation
+todestag:0#anniversary of someone's death|date of death#
+revidieren:0#to revise, to correct|to review, to check#to overhaul
+lade:0#drawer#chest, Ark of the Covenant, loom opening
+geraum:0#considerable, fairly long (time)#spacious
+diamant:0#diamond#billiard table marker, diamond stylus
+höflichkeit:0#politeness, courtesy|polite gesture#
+schwalbe:0#swallow (bird)|dive (faking a foul)#fighter jet, gymnastics pose, scooter
+lilie:0#lily#fleur-de-lis, Scout emblem
+spielplan:0#game schedule|theater program, repertoire|game board#
+zigeuner:0#offensive term for a Romani person#other traveling minorities, stereotypes, mushroom names
+hotspot:0#Wi-Fi access point|*popular spot|*center of intense activity#volcanic hot spot, genetic hot spot, web link
+marschall:0#field marshal, marshal#court official, Polish regional official
+causa:0#case, controversy, dispute#legal basis, cause, purpose
+mitgehen:0#to go along, to accompany|+to get caught up in|*to go along with an idea#to come loose
+arbeitsstelle:0#job, position|*workplace#road construction site
+prognostizieren:0#to predict, to forecast#to give a medical prognosis
+raushauen:0#*to blurt out|to churn out, to crank out|to blow money|*to bail someone out#to quarry, to knock out
+letze:0#border fortification (historical)#farewell gift
+mechaniker:0#mechanic, auto mechanic|machinist, fitter#
+verschlagen:0#to land someone in an unexpected place|to take away (speech or breath)|+to board up#to lose one's page
+verschlagen:1#sly, cunning, devious#slightly warmed
+verständigung:0#communication, mutual understanding|agreement, settlement|+notification#
+untermauern:0#to back up, to support with evidence|to support from below#
+unhöflich:0#rude, impolite#
+denkweise:0#mindset, way of thinking#
+ausrasten:0#to freak out, to lose it|to unlatch, to come loose#to take a rest
+abflug:0#departure, takeoff|+scheduled departure time#bird migration
+kurator:0#curator#board member, guardian, education official, trustee
+dämmerung:0#twilight, dusk, dawn#
+konvertieren:0#to convert a file, to change formats|to change religions|to exchange currency#to copy data
+synchronisieren:0#to sync, to coordinate|to dub a movie#
+höschen:0#panties|+little pair of pants#men's briefs, pollen on bees
+rütteln:0#to shake, to rattle, to jolt|to challenge, to call into question#hovering bird, turning wine bottles
+elfe:0#female elf|fairy, pixie#
+flüchtlingskrise:0#refugee crisis, European refugee crisis of 2015#
+feierlichkeit:0#celebration, ceremony|solemnity#
+dirigieren:0#to conduct an orchestra or choir|to direct, to guide#
+entladen:0#to unload|to drain a battery|to discharge, to release|+(sich) to erupt, to burst out#
+ziegel:0#brick|roof tile#
+entpuppen:0#(sich) to turn out to be|(sich) to emerge from a cocoon#

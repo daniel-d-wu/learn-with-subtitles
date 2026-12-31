@@ -1,0 +1,19 @@
+verwüstung:0#devastation, destruction, havoc|desertification#emotional shock
+binnenmarkt:0#single market (as in the EU)|domestic market#
+veilchen:0#violet (flower)|black eye#
+pardon:0#forgiveness, mercy#military quarter, Breton procession
+stutzen:0#to pause in surprise, to stop short|to trim, to cut back#archaic showing off
+stutzen:1#long sports sock, soccer sock|+short connecting pipe#regional stub, traditional leg warmer, hunting rifle
+aufspielen:0#(sich) to show off, to act important|to play music, to perform|+to play (in sports)|*to install (software)#
+viech:0#animal, critter, pest|+brute (person)#regional livestock
+kuschelig:0#cozy, snug|cuddly#
+beiwohnen:0#to attend, to be present at#dated sexual intercourse
+ausläufer:0#+outer reaches, fringe|+foothills|offshoot, runner (plant)#messenger
+überragen:0#to tower over|to outshine, to surpass|+to extend beyond#
+mappe:0#folder|portfolio|briefcase#
+weltoffen:0#open-minded, cosmopolitan#
+ansturm:0#rush, surge of people|onslaught, assault#
+herzblut:0#passion, heart and soul|lifeblood#
+sehne:0#tendon, sinew|+bowstring#geometric chord
+sündenbock:0#scapegoat, person who takes the blame#ritual goat
+beamer:0#projector, video projector#science fiction transporter

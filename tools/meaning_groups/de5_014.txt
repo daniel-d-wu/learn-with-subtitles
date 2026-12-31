@@ -1,0 +1,100 @@
+verursacher:0#person responsible, cause#
+durchdrehen:0#to freak out, to snap|+to spin without traction (wheels)|to grind (meat)#
+erhellen:0#to light up, to brighten|+to clarify, to shed light on|(sich) to brighten up#formal follow as a consequence
+engpass:0#shortage, shortfall|bottleneck|narrow passage#
+rinde:0#tree bark|cheese rind|bread crust#organ cortex
+leitbild:0#guiding ideal, model|mission statement#
+abrutschen:0#to slip off, to slide down|to decline, to slip into trouble#
+kolonne:0#convoy, line of vehicles|column of troops|work crew#distillation column, table column
+vorlauf:0#lead time, advance notice|qualifying heat|fast-forward#normal playback, accounting and shipping terms
+beule:0#bump, lump|dent#
+augenblicklich:0#current, present|immediate#
+unerhört:0#outrageous, scandalous|enormous, tremendous|*unheard, unanswered#
+hitzig:0#heated, intense|hotheaded, quick-tempered#feverish
+abschwächen:0#to weaken, to soften, to tone down|+(sich) to die down, to ease up#
+dosierung:0#dosage, dose|measuring out, metering#
+zweijährig:0#two years old|lasting two years#biennial plant
+betreuter:0#person receiving care|person under supervision#
+bestechung:0#bribery#
+festmachen:0#to fasten, to secure|to moor, to dock|+to finalize (plans)|+to base on, to pin down#
+verspotten:0#to mock, to make fun of#
+unbedenklich:0#safe, harmless, acceptable#dated unhesitating or unscrupulous
+voreilig:0#hasty, rash, premature#
+hähnchen:0#chicken (food)|young rooster#leaf beetle names
+höhenmeter:0#meter of elevation gain or loss|+meter above sea level#aviation altimeter
+ablagerung:0#deposit, buildup, sediment|+dumping (waste)#storage, aging of food
+vorsorglich:0#precautionary, preventive|forward-thinking#
+erregung:0#agitation, excitement|sexual arousal#electromagnetic and nerve excitation
+pfahl:0#post, stake#heraldic stripe
+endung:0#ending, suffix|+file extension, domain ending#
+trollen:0#+to troll, to provoke online|(sich) to go away, to get lost#slow walking, trotting
+verwischen:0#to smudge, to smear|to blur, to obscure|+to cover up (tracks)#regional catch
+twist:0#twist, surprise turn|the twist (dance)#embroidery thread, sail twist
+kluft:0#gap, divide, rift|crack, crevice|+outfit, uniform#
+ermuntern:0#to encourage, to urge|to cheer up#awakening
+stranden:0#to get stranded|to run aground|to fail#
+anwärter:0#candidate, contender, applicant#historical Nazi rank
+ermahnen:0#to warn, to scold|to urge, to remind firmly#
+donnerstags:0#on Thursdays, every Thursday#regional single Thursday
+elle:0#ulna (forearm bone)#historical ell, cloth measuring stick
+hieraus:0#from this, out of this#
+kaufkraft:0#purchasing power, spending power#
+männlichkeit:0#masculinity, manhood|male genitals|+virility#
+zehnmal:0#ten times|over and over#
+vorrichtung:0#device, mechanism, contraption#workshop jig, mine development, regional preparation
+zeppelin:0#zeppelin, airship#
+umstrukturierung:0#restructuring, reorganization, reshuffle#
+skat:0#skat (three-player card game)#two face-down cards
+gebilde:0#structure, formation|shape, figure#
+reinfallen:0#to fall for, to get fooled|to fall in, to fall into#
+beschneidung:0#circumcision|+restriction, curtailment|+female genital cutting#horticultural pruning
+hagel:0#hail|barrage, shower (of blows or criticism)#historical ammunition
+unsäglich:0#indescribable, unspeakable|+awful, unbearable#
+festtag:0#holiday, day of celebration|religious feast day#festival schedule
+tyrann:0#tyrant, dictator|bully#tyrant flycatcher
+rangieren:0#to rank|+to maneuver (a vehicle)|to move railcars around#
+zurückliegend:0#past, previous|+trailing, behind#lying on one's back
+schleusen:0#to smuggle|+to guide through, to usher through|to guide a boat through a lock#
+trieb:0#urge, drive, impulse|shoot, sprout#power transmission, small gear
+ohnmächtig:0#unconscious, passed out|powerless, helpless#
+feminin:0#feminine, womanly|feminine (grammar)#biological sex
+macke:0#quirk, odd habit|flaw, defect, ding#
+aushilfe:0#temp, fill-in worker|temporary help#
+papieren:0#made of paper, papery|+written on paper|dry, stiff, dull#
+leak:0#leak (of private information)#internet slang for a personal photo
+kartenspiel:0#card game|deck of cards#
+bedecken:0#to cover, to cover up#animal breeding, hooding a falcon
+gesuch:0#formal request, application, petition#
+kolleg:0#adult education school#dated university course
+arztpraxis:0#doctor's office, medical practice#
+rekrut:0#military recruit#regional military rank
+wasserleitung:0#water pipe, water line#slang urinary tract
+zerlegen:0#to take apart, to dismantle|to cut up, to dissect|to analyze, to break down#
+kinderspiel:0#piece of cake, child's play|children's game#
+ungenügend:0#insufficient, inadequate|failing (grade)#
+untertauchen:0#to go into hiding, to disappear|to dive under, to submerge|+to dunk#
+lederhose:0#leather pants|lederhosen (traditional leather shorts)#insult for a Bavarian
+rezeptor:0#receptor (cell or protein)#
+verstärker:0#amplifier, amp|+booster#behavioral reinforcer
+avancieren:0#to become, to rise to the position of|to move up in rank#launch an attack
+tagebau:0#open-pit mining|open-pit mine#
+riemen:0#strap|drive belt|+oar#
+drucksache:0#printed material, circular|*parliamentary document#business letter, reduced postage category
+eingeboren:0#indigenous, native|inborn, innate|+only-begotten (Son of God)#
+impressum:0#legal notice (website)|publisher information, masthead#
+dienstags:0#on Tuesdays, every Tuesday#regional single Tuesday
+folklore:0#folklore, folk traditions|+folk music|tradition kept up for show#academic folklore studies
+klammer:0#clip, clamp, staple|parenthesis, bracket|braces (for teeth)#
+zeche:0#tab, restaurant bill|mine, coal mine#
+geschwätz:0#nonsense, idle talk|gossip#
+verabredung:0#date, appointment, plans to meet|+date (person)|+agreement, arrangement#
+austrocknen:0#drying out, drying up|dehydration|draining#
+dürftig:0#meager, inadequate, scant|poor, impoverished#frail build
+belastbar:0#resilient, able to handle pressure|reliable, well supported|able to bear weight#
+zurückfallen:0#to fall behind, to slip in rank|to fall backward|to slip back into, to relapse#property reverting to a former owner
+verbiegen:0#to bend out of shape|(sich) to become bent|+(sich) to change oneself to fit in#
+einwerfen:0#to drop in, to insert|to interject, to chime in|to smash (a window) by throwing something|*(sich) to pop (a pill)#
+konvoi:0#convoy, line of vehicles#protective escort, cycling support crew
+klebrig:0#sticky, gooey|+clingy#
+heranziehen:0#+to draw on, to consult, to call on|to approach, to draw near|to pull closer|to raise, to train, to grow#
+ausschlagen:0#to turn down, to refuse|to knock out (a tooth)|+to kick with the hind legs|*to spike (on a gauge)#beating out a fire, lining, sprouting

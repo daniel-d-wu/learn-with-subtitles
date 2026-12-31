@@ -1,0 +1,100 @@
+demente:0#crazy, insane#
+inmaduro:0#immature, childish|unripe#
+gaucho:0#brave, noble, generous#helpful, crafty
+desinformación:0#misinformation, disinformation|lack of information#
+atraso:0#delay, lateness|overdue payments, back pay|*backwardness, lack of progress#offensive term for intellectual disability
+emirato:0#emirate#office or reign of an emir
+aplastado:0#crushed, flattened, squashed|badly beaten#
+hídrico:0#water-related#containing water
+apéndice:0#appendix (organ)|appendix (in a book)|+appendage#constant follower
+matadero:0#slaughterhouse|killing ground#cheap hotel
+desilusión:0#disappointment, letdown|disillusionment#
+chingón:0#awesome, badass|highly skilled, capable#fond of practical jokes
+chingón:1#badass|expert, ace|tough guy#
+dual:0#dual, twofold#grammatical dual
+indeciso:0#undecided, hesitant, indecisive|unresolved#
+desembarco:0#landing, going ashore|unloading|arrival#stair landing, docking
+escoba:0#broom#shrub, card game and scoring move
+resaca:0#hangover|undertow, backwash|+aftermath#debris on shore, rip current
+carnicero:0#butcher#carnivorous mammal
+fugar:0#(se) to escape, to run away#to drive away
+ponente:0#speaker, presenter|sponsor of a proposal#rapporteur
+adversidad:0#hardship, adversity, misfortune#hostility
+arrendamiento:0#lease, rental agreement|renting, leasing#
+lila:0#lilac flower|lilac bush#wool fabric
+lila:1#lilac (color)#idiot
+larva:0#larva#freeloader
+mecha:0#wick|fuse|lock of hair|highlights (in hair)#surgical packing, lighter fabric
+cuchilla:0#blade|knife, cleaver#low ridge
+vigilia:0#vigil|wakefulness|watchfulness#eve of a feast, nighttime work
+jubilar:0#(se) to retire|to make someone retire|to get rid of#to rejoice
+revelador:0#revealing, telling, eye-opening#
+heladera:0#refrigerator, fridge|ice cream maker#
+acreditación:0#accreditation, certification|pass, ID badge#
+deidad:0#deity, god, goddess#something excellent
+cóndor:0#condor, Andean condor#
+ejido:0#common land, communal land#Mexican cooperative farm
+acortar:0#to shorten, to cut short|+to take a shortcut#
+perezoso:1#sloth (animal)|lazy person#
+confort:0#comfort, ease#toilet paper
+desesperadamente:0#desperately|hopelessly#
+facción:0#faction, group|facial feature#military action
+malta:0#malt|malt drink#malt sugar, whiskey
+pereza:0#laziness|a drag, a hassle#sloth (animal)
+solano:0#east wind|nightshade#house lot, field
+desmayar:0#*(se) to faint, to pass out|to make someone faint|+to lose heart#to fade, to discourage
+oprimir:0#to press, to squeeze|to oppress|+to weigh on#
+fragata:0#frigate (warship)#frigatebird
+caminante:1#walker, hiker, traveler on foot#servant, Chilean bird
+ático:0#penthouse, top-floor apartment|attic, loft#person from Attica, Greek dialect
+desistir:0#to give up, to stop trying#to waive a right
+apache:0#Apache person|+Apache language#jaguarundi, gangster
+tailandés:1#Thai person|Thai language#
+decepcionante:0#disappointing, underwhelming, anticlimactic#
+inciso:1#aside, passing comment|subsection, clause#
+métrica:0#metric, measure|meter (in poetry or music)#study of verse, stress patterns
+sacro:0#sacred, holy#relating to the sacrum
+tentativa:0#attempt, try#university exam
+carnal:0#carnal, sexual|related by blood#worldly
+lagarto:0#lizard#upper arm muscle, beer, crocodile, pinch
+soga:0#rope|noose#cunning person
+vicario:0#vicar, priest acting for another#substitute, church judge
+aterrar:0#to terrify, to scare#to bring down, to cover with earth, to land
+pelotón:0#platoon, squad|group, pack#heap, tangled ball
+coto:0#hunting preserve, enclosed land|*limit, restraint#goiter, fixed price, hand measure, fish
+adoptivo:0#adopted|adoptive#foster care
+afianzar:0#to strengthen, to reinforce|to secure, to clinch|to fasten, to tighten#to post bail
+pasarela:0#runway (fashion), catwalk|footbridge, pedestrian overpass|gangway#
+apresar:0#to capture, to seize|to arrest, to imprison#
+chamo:0#kid, boy, young guy#Venezuelan immigrant
+fichar:0#*to sign a player, to recruit|to clock in, to clock out|to record, to put on file|to book a suspect#domino move, tallying orders
+asentir:0#to nod|to agree, to consent#
+chota:0#+young female goat|+snitch, informer#semen, police, idiot, female calf, penis
+molido:0#ground, powdered, minced|exhausted, worn out#
+recarga:0#recharge, top-up|refill|reloading#
+sostén:0#support, prop|bra|livelihood, sustenance#
+pillado:0#caught, busted|head over heels in love#conceited
+mae:0#dude, guy|girl, gal#
+basílica:0#basilica#palace, Roman public hall
+lona:0#canvas, sailcloth|+mat (in a ring)|*tarp#coffee sack, beach blanket
+divorciar:0#(se) to get divorced|to dissolve a marriage#
+páramo:0#wasteland, barren land|moor, high grassland#cold drizzle
+rascar:0#to scratch, to scrape#to play a violin badly, to get drunk, to itch
+chapo:0#short man#Ecuadorian barley dish
+cloro:0#chlorine|bleach#
+seguidamente:0#next, immediately afterward#
+vainilla:0#vanilla#vanilla sex, ladyfinger, green bean
+coronar:0#to crown|to reach the summit of|+to cap off, to finish#
+pique:0#*rivalry|+resentment, hard feelings|plunge, dive#spade in cards, leap, fishing prospects, flea
+balsa:0#raft|ferry|+pond, reservoir|balsa tree#
+bocina:0#horn (on a car)|speaker, loudspeaker|+megaphone#
+planilla:0#form|list, roster|payroll|+spreadsheet#
+abonado:0#subscriber|*season ticket holder#spreading fertilizer
+brujería:0#witchcraft, sorcery|spell#
+retablo:0#altarpiece|tableau, depicted scene#puppet stage
+citación:0#summons, subpoena|quotation, citation#
+mediar:0#to mediate, to intervene|+to come between|*to elapse (time)#to average, to reach the midpoint
+vibrante:0#vibrant, lively|vibrating#trilled sound
+fundir:0#to melt, to smelt|to cast (metal)|to fuse, to merge|to fade (on screen)#
+tirón:0#tug, yank, jerk|muscle strain|+growth spurt|*appeal, drawing power#skill, rate of change of acceleration
+retorcido:0#twisted, bent|*devious, warped|kinky#

@@ -1,0 +1,100 @@
+weihnachtsmann:0#Santa Claus|fool, idiot#
+völkisch:0#based on ethnic nationalism#older sense of national or related to a people
+laterne:0#lantern|streetlight#roof lantern, white marking on a horse
+verbleib:0#whereabouts, what became of someone or something|+staying on#
+abfallen:0#to fall off, to come loose|+to slope downward|to drop off, to decline|+to be left over#to renounce a faith, to secede, to break an agreement
+zuwendung:0#affection, loving attention|financial support, donation#
+dämpfen:0#to reduce, to tone down, to muffle|to steam (food)|+to iron with steam#
+aufschrift:0#label, inscription, writing on something#
+biathlon:0#biathlon (skiing and shooting)#
+vorbeischauen:0#to stop by, to drop in|to look past#
+heikel:0#delicate, tricky, sensitive#picky
+ausbreitung:0#spread, expansion#
+anstoßen:0#to toast, to clink glasses|*to bump into something|to start, to set in motion|to nudge#
+aufgebot:0#contingent, squad, lineup|array, large selection#marriage announcement, public court notice
+mehrwert:0#added value, extra benefit|profit#Marxist surplus value
+unverschämt:0#rude, shameless|outrageous, excessive#
+senkung:0#reduction, drop, cut|sinking, lowering#organ prolapse, crustal movement, unstressed syllable
+anhieb:0#first try, right away (auf Anhieb)#setting a fishing hook
+bundespolizei:0#federal police#
+random:0#random, arbitrary|unexpected, out of nowhere#
+beschwören:0#to summon, to conjure up|+to beg, to plead with|to swear to#
+heroin:1#heroine, female hero|female lead#
+komfortabel:0#comfortable, well-equipped|ample, generous#
+kiosk:0#newsstand, small store|self-service kiosk#open pavilion
+übergewicht:0#excess weight, being overweight|dominance, greater influence#loss of balance
+quatschen:0#to chat, to talk|to babble, to talk nonsense#
+sichtlich:0#obvious, noticeable#
+sichtlich:1#visibly, clearly#
+erpressen:0#to blackmail someone|to extort money#
+verschmelzen:0#to merge, to blend, to fuse#
+wendung:0#turn, twist, change of direction|expression, phrase#turning a fetus
+blutung:0#bleeding, hemorrhage|+period, menstrual bleeding#
+kodex:0#code of conduct, set of rules|legal code#manuscript book, wax tablets
+sekundär:0#secondary, less important|indirect, derived#
+plastisch:0#vivid, graphic|three-dimensional, sculptural|+plastic (as in plastic surgery)|*moldable#
+schreibweise:0#spelling|notation|writing style#
+freilassung:0#release, setting someone free#legal freeing of an enslaved person
+schmutz:0#dirt, grime, filth#obscene literature, fat, beer mixed with cola
+vorrang:0#priority, precedence|right of way#
+angesicht:0#face|in the face of (im Angesicht)#
+wichser:0#asshole, jerk (vulgar)|guy who jerks off#shoe polisher
+vertiefen:0#to deepen, to intensify|(sich) to get absorbed in, to delve into#to lower a neckline
+joker:0#joker, wild card|lifeline (in a game)|+secret weapon|late-game substitute#
+erschließung:0#development (of land)|+opening up new markets|indexing#building access routes
+überholen:0#to pass, to overtake|to surpass|+to overhaul, to tune up#to ferry across, to tilt to one side
+einjährig:0#one year old|lasting one year#annual plant
+klemmen:0#to stick, to jam|to clamp, to wedge|+to pinch, to trap#to steal, to apply oneself
+abgefahren:0#awesome, wild|weird, bizarre|already gone, departed|+worn down (tires)#
+abwehren:0#to fend off, to repel|to reject, to turn down|to block, to deflect#
+stocken:0#to stall, to come to a halt|*to falter (speech or breathing)|to set, to thicken#to roughen stone, to get damp and moldy
+sonde:0#+space probe|measuring probe|medical tube, probe#dental probe
+versicherer:0#insurer, insurance company|underwriter#
+angeschlagen:0#under the weather, weakened|struggling, under pressure|chipped#fastened in place
+attraktion:0#tourist attraction, highlight|amusement park ride|appeal, attraction#bestseller, linguistic assimilation
+vorwand:0#excuse, pretext#
+lounge:0#lounge, waiting area|laid-back bar#
+einstecken:0#to pocket, to take along|+to insert, to plug in|to take a hit, to put up with#to pin in place
+prompt:2#prompt, instruction for an AI|command prompt#
+erbrechen:0#to throw up, to vomit#to force open
+erbrechen:1#vomiting, throwing up#forced opening
+doll:0#strong, intense|great, impressive#
+schmieden:0#to forge metal|to make plans, to devise#
+vorstandsvorsitzender:0#CEO, chair of the executive board#
+blitzen:0#to flash (lightning)|to sparkle, to gleam|+to use a camera flash|+to catch a speeding driver on camera#to play speed chess
+empire:0#+British Empire|French Empire|Empire style#
+touch:0#touch, hint|touch input#
+bösartig:0#malicious, vicious|malignant (tumor)#
+entgegenwirken:0#to counteract, to work against#
+gescheit:0#smart, sensible|decent, proper#
+expansion:0#expansion, growth|+game expansion pack#syntactic expansion, substitution rule
+wohnungsbau:0#housing construction#
+simulieren:0#to simulate, to recreate|to fake, to pretend#to ponder
+zutreffend:0#accurate, correct|applicable, relevant#
+ballen:0#to clench a fist|+to form into a ball|(sich) to cluster, to gather#to bale, to play ball
+ballen:1#bale, bundle|ball of the foot, pad of the hand|+root ball#
+mitspieler:0#teammate, fellow player|fellow actor, co-star#
+flugplatz:0#airfield, small airport#seat on a plane
+brigade:0#brigade, military unit#kitchen staff, East German work group
+verkleinern:0#to reduce, to shrink, to make smaller|(sich) to get smaller|to downplay#
+missachten:0#to ignore, to disregard, to defy|+to treat with disrespect#
+ausprägung:0#form, characteristic|degree, intensity#minting coins
+holländer:0#Dutchman, man from Holland#rabbit breed, children's vehicle
+ausleben:0#to live out, to express freely|(sich) to live life to the fullest#
+fernhalten:0#to keep away, to keep out|(sich) to stay away from#
+mücke:0#mosquito, gnat#fly, insignificant person, broader insect group
+verschwiegen:0#discreet, good at keeping secrets|quiet, tight-lipped|+secluded#
+zusammenhalten:0#to stick together, to stand by each other|to hold together, to keep together#
+neuartig:0#new, innovative, unlike anything before#
+leiblich:0#biological (family)|physical, bodily|related to food and drink#
+arrangement:0#agreement, deal|arrangement, layout|musical arrangement#
+verdreht:0#twisted, turned around|distorted, misrepresented|warped, perverse#film used up
+mechanik:0#mechanism, moving parts|mechanics (physics)|how a system works#
+anatomie:0#anatomy, study of the body|body structure|+inner workings#dissection
+niederlegen:0#to lay down, to put down|+to resign, to step down|(sich) to lie down|to put in writing#
+attribut:0#attribute, trait, feature#word modifying a noun
+zerfallen:0#to fall apart, to crumble|+to be divided into sections#radioactive decay
+küren:0#to name the winner, to crown|to choose, to elect#
+zerren:0#to tug, to yank|to drag|to strain a muscle#
+durchsetzung:0#enforcement, implementation|assertion (of rights)|+widespread acceptance#infiltration, intermingling
+hockey:0#field hockey|hockey in general#

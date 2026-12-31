@@ -1,0 +1,100 @@
+hormiguero:0#anthill, ant nest|ant colony|bustling place#burned grass fertilizer
+hormiguero:1#ant-eating|ant-like, related to ants#
+cascabel:0#jingle bell, sleigh bell|+rattle (on a snake's tail)#regional baby rattle, cannon knob, printing defect
+piramidal:0#pyramid-shaped, pyramidal#carpal bone
+ahorcar:0#to hang by the neck|to strangle|*(se) to hang oneself#domino strategy
+espinar:0#thorn thicket, hawthorn grove#
+espinar:1#to prick, to pierce|to hurt with words#thorn covering, military formation
+mote:0#nickname#heraldic motto, regional boiled grain, verbal mistake
+jeta:0#face, mug|snout|*nerve, shamelessness#regional sleep
+acotar:0#+to narrow down, to limit|to mark off, to enclose|to annotate|*to add a comment#pruning, mathematical bounds
+colmar:0#to fulfill, to satisfy|to fill to the brim|to shower with, to heap on#
+ardor:0#+burning sensation|intense heat|passion, fervor#
+ebullición:0#boiling|turmoil, excitement#
+fisco:0#+tax authorities|public treasury#general government, regional small amount, historical coin
+índico:0#of the Indian Ocean|Indian, from India#
+máxime:0#especially, all the more#
+noviazgo:0#romantic relationship, dating|engagement#
+conserje:0#concierge|custodian, janitor|doorman#
+aluvión:0#barrage, sudden influx|+flash flood#river sediment
+rejilla:0#grate, grille|grid, lattice#dishcloth, foot warmer
+rumba:0#rumba (dance)|+rumba music|party#
+ninfa:0#nymph (mythical spirit)|cockatiel#literary young woman, water lily, derogatory uses
+malecón:0#waterfront promenade, boardwalk|seawall, breakwater|levee#
+platónico:0#platonic, nonsexual|*idealized, unattainable (love)|relating to Plato#selfless
+mareado:0#dizzy, lightheaded|queasy, seasick, carsick|+tipsy#sailing and cooking uses
+consumar:0#to carry out, to complete, to commit|to consummate (a marriage)#
+asolar:0#to devastate, to destroy#parching crops
+chocho:0#lupin bean|*vulva (vulgar)#regional cinnamon candy, drug addict, insects, soapberry tree
+chocho:1#+delighted, thrilled|senile, doddering|sentimental#regional Nicaraguan
+asno:0#donkey|idiot, jackass#
+andante:0#walking, wandering|moderately slow (music)#
+andante:2#moderately slow tempo|piece played at that tempo#
+cabellera:0#hair, head of hair#comet's tail
+clavel:0#carnation#
+prescrito:0#prescribed, required|expired, past the legal time limit#
+bretón:1#man from Brittany|Breton (language)#cabbage
+ocioso:0#idle, unoccupied, unused|pointless, useless#
+pugna:0#struggle, rivalry, conflict#
+quimera:0#pipe dream, illusion|chimera (mythical creature)#fish, quarrel
+trino:1#threefold, three in one|of the Holy Trinity#
+zafar:0#to loosen, to untie|to dodge, to get out of|*(se) to break free#decorating
+poza:0#pool, puddle|+deep spot in a river#fiber soaking pond
+ciruela:0#plum#regional mombin
+granadero:0#grenadier (soldier)#fish, tall person, historical cavalry
+esgrimir:0#to put forward (an argument)|to brandish, to wield|to fence (with swords)#
+clasificatorio:0#qualifying (sports)|used for classification#
+galápago:0#turtle|giant tortoise#Roman formation, siege machine
+cornisa:0#ledge, cornice|crown molding#
+cundir:0#to spread, to catch on|+to be productive|*to go a long way (supplies)#seasoning food
+desilusionado:0#disappointed, disillusioned#
+ínfimo:0#tiny, extremely low|dirt cheap#
+fichado:0#signed (by a team)|on file with the police|*on someone's radar#dominoes, clocking in, counting tokens
+morisco:1#Morisco (Spanish Muslim converted to Christianity)|Moor#
+raspar:0#to scrape, to sand down|to scratch, to irritate the skin#harsh taste of alcohol
+delinquir:0#to commit a crime, to break the law#
+arzobispado:0#archdiocese|office of archbishop#
+astucia:0#cunning, cleverness|+trick, ploy#
+chusma:0#riffraff, mob#regional gossip or rude person, galley crew, historical noncombatants
+descaradamente:0#shamelessly, blatantly, brazenly#
+discernir:0#to tell apart, to distinguish|+to see clearly, to understand#conferring an honor
+glorieta:0#traffic circle, roundabout|+circular plaza|gazebo, garden pavilion#
+incienso:0#incense, frankincense#tree species, insincere flattery
+jodidamente:0#fucking, damn (for emphasis)#
+liza:0#fight, contest|+mullet (fish)#historical combat arena, joust, weaving terms
+maravillosamente:0#wonderfully, beautifully#
+ovario:0#ovary|guts, courage (ovarios)#architectural molding
+paralización:0#standstill, shutdown|paralysis#
+puntería:0#aim, accuracy, marksmanship#
+sensatez:0#common sense, good judgment#
+significación:0#meaning, sense|importance, significance#
+vagamente:0#vaguely, faintly#lazily
+golondrina:0#swallow (bird)#tour boat, fish, creeping plant
+vándalo:0#vandal, hooligan#ancient Germanic people, Vandalic language
+pavada:0#nonsense, silly thing|+piece of cake (easy task)#flock of turkeys, children's game
+machacar:0#to crush, to pound|+to harp on, to keep repeating|*to defeat badly#basketball dunk
+intrusión:0#intrusion, encroachment#geological intrusion
+inviable:0#unworkable, impractical, not feasible#
+fleco:0#fringe, tassel|bangs (hair)|loose end, unresolved detail#
+influjo:0#influence, sway#inward flow, incoming tide
+lirio:0#lily|iris (flower)#
+decantar:0#(se) to opt for, to lean toward|to decant, to pour off#straying from a path, praising
+fruncir:0#to frown, to furrow one's brow|to wrinkle, to pucker|to gather (fabric)#distorting the truth
+desprendimiento:0#landslide, rockfall|separation, detachment|generosity, selflessness#
+viaducto:0#viaduct, long elevated bridge#Mexico City expressway
+pastelería:0#pastry shop, bakery|+pastry making|pastries, cakes#
+denegar:0#to deny, to turn down, to refuse#
+amplificar:0#to amplify, to boost|to enlarge, to magnify#rhetorical elaboration
+casal:0#farmhouse, country house#regional animal pair, poetic hearth, vacant lot
+potencialidad:0#potential, capacity#philosophical potentiality, equivalence
+alfajor:0#filled sandwich cookie|honey and nut confection#regional coconut candy
+acusador:1#accuser, complainant|prosecutor#
+rifa:0#raffle, prize drawing#quarrel
+boa:0#boa constrictor|feather boa#
+mojón:0#boundary marker, milestone|+turd#pile, piece of bread for dipping
+cítrico:0#citrus, citrusy|citric (acid)#greenish yellow
+cítrico:1#citrus fruit#greenish yellow
+inculto:0#uneducated, ignorant|+ill-mannered, uncultured|uncultivated (land)#
+dicotomía:0#division into two, dichotomy#formal logic, plant branching, medical fee splitting
+bróker:0#broker, stockbroker|real estate agent#
+alarde:0#boasting, showing off|*display (of skill or strength)#military parade, inspection

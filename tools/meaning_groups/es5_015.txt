@@ -1,0 +1,100 @@
+litera:0#bunk bed, bunk|berth (on a train or ship)#historical litter
+tablón:0#plank, thick board|bulletin board, signboard#regional drunkenness, plot of land, dining table
+palmar:0#of the palm of the hand|of a palm tree|obvious, clear#
+palmar:2#to die, to kick the bucket|to lose (a game)#killing, forced surrender of property
+obviar:0#to skip, to ignore|to avoid, to get around#hindering
+mosquero:0#flypaper|place full of flies|fly fisherman#
+obstinado:0#stubborn, headstrong#regional fed up or angry
+secador:0#drying, moisture-removing#
+secador:1#hair dryer, blow dryer|dryer#regional floor squeegee and dish towel
+desconcertante:0#puzzling, baffling|unsettling, unnerving#
+imperante:0#prevailing, dominant, ruling#astrological sign
+estaca:0#stake, tent peg|+plant cutting#church district, iron spike
+quitarse:0#(se) to take off (clothes)|(se) to get rid of|*(se) to get out of the way|(se) to come off#
+estéreo:1#stereo (sound system)|stereo sound#obsolete unit of wood volume
+bobada:0#nonsense, silly thing|trifle, little thing#
+mástil:0#mast (of a ship)|+pole, flagpole|neck (of a guitar)#crane mast
+pórtico:0#covered entrance, porch, portico|+covered walkway#
+aplazar:0#to postpone, to put off#regional failing a student, summoning
+flexión:0#push-up|+bending, flexing|curl (exercise)|inflection (word change)#structural bending
+bonanza:0#prosperity, boom|calm weather at sea#rich mineral vein
+colación:0#snack, light meal|*mention (traer a colación)|awarding a degree#text comparison, church appointment, monastic talk, book description
+consonancia:0#agreement, consistency|harmony (of sounds)#poetic rhyme
+dengue:0#dengue fever|+dengue virus#putting on an act, traditional shawl
+dorso:0#back (of the body)|+reverse side#regional backstroke
+electro:0#EKG, electrocardiogram|*electro (music genre)#electrum alloy, amber, amber color
+encubrimiento:0#cover-up, concealment|helping someone hide a crime#technical cloaking
+enjuiciamiento:0#prosecution, trial|*judgment, assessment#formal indictment
+granizo:0#hail, hailstone|+barrage#
+medianamente:0#moderately, somewhat, fairly|+so-so#physical midpoint
+perdición:0#downfall, ruin, undoing|*weakness, irresistible temptation|damnation#debauchery
+soya:0#soy, soybeans|soy sauce#
+arrebato:0#outburst, fit of anger|+sudden impulse#
+canónigo:0#canon (cathedral priest)|lamb's lettuce#
+maleza:0#weeds|underbrush#
+picadura:0#bite, sting|puncture wound#decorative slits
+desnivel:0#change in elevation, height difference|unevenness|inequality, imbalance#
+billar:0#pool, billiards|pool hall#
+recelo:0#distrust, suspicion|+uneasiness, apprehension#aversion
+capitanía:0#captaincy, command|*harbormaster's office (de puerto)#military company, anchorage fee
+aprieto:0#tight spot, trouble, bind#button press
+orbe:0#world, globe|orb, sphere#globefish, Roman battle formation
+minúsculo:0#tiny, very small|lowercase#
+esquivo:0#elusive, evasive|aloof, unfriendly#
+acometer:0#to tackle, to take on|to attack, to charge at|to strike suddenly (illness or emotion)#
+animarse:0#(se) to work up the courage, to go for it|(se) to cheer up, to liven up#regional doing a favor
+triunfador:0#successful, victorious, winning#
+triunfador:1#winner, champion|*successful person#
+transbordador:0#ferry|shuttle (spacecraft)#
+incursionar:0#to venture into, to try out|to make inroads|to carry out a raid#sports attack
+lícito:0#legal, allowed|fair, legitimate#
+desgarrador:0#heartbreaking, harrowing#
+lavabo:0#bathroom sink, washbasin|bathroom, restroom#
+matorral:0#brush, scrub, thicket#
+salvamento:0#rescue, lifesaving|salvage#refuge, nautical port and rigging call
+surtir:0#to supply, to stock|+to produce (an effect)|to gush out#regional hitting
+tirante:1#shoulder strap|suspender#harness strap, lumber size, roof tie
+soldadura:0#welding|soldering|+weld, welded joint|+solder#
+sujetador:0#+bra|fastener, clip, holder#bikini top
+reñido:0#close, hotly contested|at odds, incompatible#
+haba:0#fava bean, broad bean|bean (coffee or cocoa)#skin welt, voting ball
+diapositiva:0#presentation slide|photo slide, transparency#
+rayar:0#to scratch|to draw lines on, to mark|to border on#regional obsessing, stopping a horse, daybreak
+tributar:0#to pay taxes|to pay tribute, to honor#
+agravante:1#aggravating factor, added complication#
+llaga:0#sore, open wound, ulcer|+sore spot (emotional)#brick joint
+menear:0#to shake, to wiggle, to wag|*(se) to get moving#hobbling a horse
+expositor:0#speaker, presenter|exhibitor|display stand, display case#
+moño:0#bun (hairstyle)|bow (ribbon)|+hair tie|+bow tie#head pad, bird crest
+apropiadamente:0#appropriately, properly#
+burdeos:1#burgundy (color)|Bordeaux wine#
+cinema:0#movie theater|cinema, filmmaking#
+desuso:0#disuse, obsolescence#legal suspension
+encontrarse:0#(se) to meet, to run into|(se) to be located|(se) to feel, to be doing|+(se) to find oneself, to end up#
+ponele:0#let's say, suppose|about, roughly|maybe#ironic disbelief
+poronga:0#dick, cock|+piece of junk#regional water jar, bowl
+pudor:0#modesty, reserve|shame, embarrassment#foul odor
+tula:0#tag (game)#regional vulgar term for penis, travel bag
+ahorcado:0#hangman (game)|hanged man#
+derrama:0#special assessment, shared expense|+economic benefits (derrama económica)#washout, horse marking
+trompada:0#punch, smack|beating#elephant trunk blow, ship collision, commotion
+renglón:0#line (of text)|product line|*line item, category#
+primar:0#to take precedence, to prevail|to give priority to#
+alucinar:0#to hallucinate|to be amazed, to be blown away|to amaze, to blow someone's mind#
+rehacer:0#to redo, to remake|+to rebuild, to restore|*(se) to recover, to pull oneself together#
+cabreado:0#pissed off, angry|fed up#
+heroísmo:0#heroism, bravery|heroic deed#
+tazón:0#bowl|large mug#fountain basin, washbasin
+descompuesto:0#broken, out of order|spoiled, rotten|*sick, queasy|*visibly upset, distraught#impolite
+baza:0#advantage, trump card|trick (in cards)#cuckoo-hawk
+rizado:0#curly|rippling, wavy|crinkled, wrinkled#
+rizado:1#curls, curliness#shirring, electrical ripple
+aguinaldo:0#+year-end bonus, extra month's pay|Christmas gift|Christmas carol#other gifts
+alumbrar:0#to light up, to illuminate|to shed light on, to clarify|to give birth to#alum treatment of fabric
+hamaca:0#hammock#regional lounge chair, swing, rocking chair
+orco:0#+orc (fantasy creature)#Orcus, poetic afterlife, male killer whale
+turbulencia:0#turbulence (in flight)|turmoil, unrest#fluid dynamics
+coñazo:0#pain in the ass, bore|+extreme boredom#regional hard hit
+lavadero:0#laundry room, washhouse|laundry sink|washboard#ore washing, gold panning
+triunfal:0#triumphant, victorious#
+oruga:0#caterpillar|+track (on a tank or tractor)#arugula, sauce

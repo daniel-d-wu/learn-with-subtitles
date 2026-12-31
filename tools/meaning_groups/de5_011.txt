@@ -1,0 +1,100 @@
+konsul:0#consul, diplomatic representative|Roman consul#French historical office
+spatz:0#sparrow|+sweetheart, little darling#noodles
+einwirken:0#to affect, to influence|to take effect, to soak in#to weave in
+glorreich:0#glorious, illustrious#
+neuordnung:0#reorganization, rearrangement, realignment#
+innehaben:0#to hold a position, to occupy an office|to possess, to have#to master a skill
+zusetzen:0#+to take a toll on, to wear down|to add, to mix in|(sich) to get clogged|+to pester, to pressure#to spend reserves, to lose money
+mörderisch:0#murderous, deadly|brutal, extreme#
+abtragen:0#to remove, to strip away|to tear down, to dismantle|+to pay off a debt|+to wear out clothes#surgical removal
+mittig:0#centered, in the middle#concentric
+sackgasse:0#dead-end street|dead end, impasse#
+abschuss:0#launch, firing|shooting down an aircraft|+shooting game animals#steep slope
+rocker:0#motorcycle gang member|rock musician|rock fan#
+verwandlung:0#transformation, metamorphosis#scene change
+schärfen:0#to sharpen a blade|to heighten, to sharpen awareness|+to bring into focus#to spice up
+blaulicht:0#flashing emergency light|+blue light|emergency vehicles#
+atmosphärisch:0#related to the atmosphere|evocative, moody#
+empfindung:0#physical sensation|feeling, emotion#
+verzaubert:0#charmed, spellbound|transformed by magic#
+betäuben:0#to numb, to dull|to anesthetize, to knock out#to deafen
+überführen:0#to prove someone's guilt|to transfer, to transport|to convert, to transform#
+bebauungsplan:0#zoning plan, development plan#
+unterstellung:0#insinuation, unfounded accusation|subordination#sheltered storage
+schlitz:0#slit, slot, narrow opening|groove|*fly (on pants)#vagina, woodworking joint
+wirkungsgrad:0#efficiency, effectiveness#coefficient
+geisteskrank:0#mentally ill, insane|incredible, wild#furious
+wegkommen:0#to get away, to leave|to break away from a habit|to fare, to come off|+to go missing#
+abfahren:0#to leave, to depart|to be crazy about|+to drive along a route|to haul away#to knock off while driving
+eichel:0#acorn|+head of the penis#card suit, clitoral glans
+logistisch:0#logistical, related to supply and transport#mathematical and statistical uses, logic
+tilgen:0#to pay off, to repay|to erase, to wipe out#
+schall:0#sound, resounding noise#
+aufstrebend:0#up-and-coming, rising|ambitious#towering
+ananas:0#pineapple#garden strawberry, plant genus
+mittwochs:0#on Wednesdays, every Wednesday#next or last Wednesday
+beige:2#beige (color)#beige object
+abbild:0#image, likeness, reflection#
+anspielen:0#to hint at, to allude to|to pass the ball to|+to play the beginning of#to lead in cards
+durchspielen:0#to play through, to finish a game|to run through a scenario, to rehearse#
+professorin:0#female professor#professor's wife
+koller:0#fit of anger, tantrum|bout of frustration#neurological disorder in animals
+pushen:0#to boost, to promote|to encourage, to motivate#gaming assistance, sham bidding, drug dealing
+ausklingen:0#to wind down, to draw to a close|to fade away (sound)#
+panel:0#discussion panel, group of experts|comic strip frame#
+unbrauchbar:0#unusable, useless, unsuitable#
+domina:0#dominatrix#head of a convent
+aufgebraucht:0#used up, depleted#
+herrichten:0#to prepare, to get ready|to fix up, to decorate#
+biest:0#beast, pest|nasty person#
+züchter:0#animal breeder|plant grower, plant breeder#
+durchschlagen:0#to break through, to pierce|+(sich) to get by, to scrape by|+(sich) to fight one's way through|*to have a noticeable impact#to smash in two, to sift
+vorspiel:0#foreplay|musical prelude|+lead-up, prelude to an event|recital, audition#
+cluster:0#+cluster, group of similar things#star group, computer network, consonant sequence, molecular group
+nippel:0#nipple|small bump, protrusion#pipe connector
+referieren:0#+to give a presentation|to report, to summarize|to refer to#
+gerichtsbarkeit:0#jurisdiction, judicial authority|+court system#
+nachforschung:0#investigation, inquiry#
+unterlaufen:0#to happen by mistake, to creep in (of errors)|to bypass, to undermine#to undercut a jumping player
+stadtbild:0#cityscape, appearance of a city|city streets and public spaces#picture of a city
+schamlos:0#shameless, brazen, indecent#
+krankheitsbild:0#set of symptoms, clinical picture|illness, disorder#
+bonbon:0#hard candy|+extra treat, bonus#filled chocolate
+selektion:0#selection, screening|natural selection#medical triage
+carbon:0#carbon fiber#carbon element
+maser:0#wood grain|knot in wood#
+ballern:0#to shoot, to fire away|to bang, to blast|to kick hard|+to hit someone#
+reell:0#real, realistic|fair, honest#real number
+einfrieren:0#to freeze, to freeze solid|to freeze prices or wages|+to freeze access to funds|*to freeze up (computer)#
+potenz:0#sexual potency, virility|power, capacity|power (math)#homeopathic dilution
+pflücken:0#to pick, to pluck#
+unhaltbar:0#indefensible, unjustifiable|unacceptable, unbearable|+impossible to save (shot)#military position
+durchfahren:0#to drive through, to cross|+to travel nonstop|to surge through someone (of a feeling)|to flash through one's mind#to break through by driving
+spitzenreiter:0#leader, front-runner|bestseller, chart-topper#top equestrian
+beieinander:1#togetherness, being together|coexistence#
+erschöpfung:0#exhaustion, extreme fatigue|depletion#
+fürsorge:0#care, concern|welfare, public assistance#
+klientel:0#clientele, customer base|+constituency, supporters#
+nächstenliebe:0#love for others, compassion, charity#
+bankrott:1#bankruptcy, financial ruin#bankruptcy offense
+plakette:0#sticker, tag|plaque#
+unberechenbar:0#unpredictable|impossible to calculate#
+überfluss:0#abundance, plenty|surplus, excess#
+klinge:0#blade|sword#
+mine:0#mine (for minerals)|explosive mine|pencil lead|pen refill#ancient Greek currency
+eitel:0#vain, conceited#futile, pure
+herumlaufen:0#to walk around, to wander, to run around|+to go around dressed a certain way#to circle something
+unwissend:0#unaware, ignorant, unsuspecting|inexperienced#
+proband:0#study participant, test subject#first identified family member in genetics
+anfallend:0#arising, incurred, due#contingent, attacking
+burka:0#burqa, full-body veil#felt cloak from the Caucasus
+vormachen:0#to show how, to demonstrate|to fool, to deceive|+(sich) to kid oneself#to attach in front
+direktion:0#management, administration|board of directors#direction
+unwirksam:0#ineffective|legally invalid, void#
+auffangen:0#to catch, to intercept|+to collect liquid|to absorb, to cushion, to block|*to support someone emotionally#to regain control of a vehicle
+väterlich:0#fatherly, caring|on the father's side, paternal#
+versunken:0#sunken, submerged|absorbed, lost in thought#
+aufmarsch:0#+march, rally|military parade|troop deployment#
+hausherr:0#head of the household|landlord, homeowner|home team#
+skorpion:0#scorpion|Scorpio (person)|+Scorpio (zodiac sign)#constellation, siege weapon
+angelsächsisch:0#Anglo-Saxon|English-speaking#

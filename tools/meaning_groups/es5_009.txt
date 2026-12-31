@@ -1,0 +1,100 @@
+torpedo:0#torpedo (weapon)#electric ray, cheat sheet
+chicha:0#chicha (corn or fruit drink)|*substance, real content#meat, breast
+tibetano:1#Tibetan person|Tibetan language#
+burdo:0#crude, clumsy, unrefined|rough, coarse#
+escalofriante:0#chilling, creepy, terrifying#
+alcántara:0#protective cover on a velvet loom#water jug, bridge
+víbora:0#viper, venomous snake|malicious person, backstabber#
+planteo:0#suggestion, proposal|*approach, way of framing a problem|protest#
+lucero:0#bright star|morning star, Venus#brilliance, window shutter
+confinado:0#confined, under lockdown|imprisoned#exiled
+piquete:0#+protest blockade, picket line|+insect bite, sting|prick, jab, injection#hole in clothing, military unit
+descomponer:0#(se) to break down, to stop working|to decompose, to rot|+to break into parts|to upset, to unsettle#to damage a relationship
+caimán:0#caiman, alligator#crafty person, temporary replacement
+estrofa:0#stanza, verse#part of a Greek choral ode
+lacra:0#scourge, social evil|+scumbag#scar, aftereffect of illness, miser
+ensueño:0#dream, daydream, fantasy#
+carroza:0#carriage, coach|*parade float|hearse#
+azulejo:0#bluish, blue#horse coat coloring
+disgustar:0#to displease, to bother|to disgust|to upset, to anger|+(se) to fall out with someone#
+champán:0#champagne#Chinese riverboat
+sensacional:0#fantastic, amazing|attention-grabbing, sensational#
+ramal:0#branch line, spur|exit ramp|branch (of an organization)#rope strand, lead rope, flight of stairs
+cañada:0#ravine, narrow valley#livestock trail, bone marrow, wine measure
+apogeo:0#peak, high point, heyday#farthest point from Earth
+lactancia:0#breastfeeding, nursing|nursing period#
+secretamente:0#secretly, in private#
+subsuelo:0#subsoil, ground below the surface|basement#mining rights
+candela:0#+fire, flame|candle#unit of light intensity, fuel, Roman candle
+match:0#match, game|match (pairing)#
+mordaza:0#gag (over the mouth)|clamp#horse restraint
+escondite:0#hiding place, hideout|hide-and-seek#
+coso:0#thingy, thingamajig|+what's-his-name|+bullring#woodworm, penis
+pela:0#beating#peseta, money, whipping with a belt
+cagón:0#cowardly, chicken#defecating frequently, stingy
+cagón:1#coward, chicken#frequent defecator, nativity figurine
+nostálgico:0#nostalgic, wistful|homesick#
+difuso:0#+vague, blurry|diffuse, spread out#fuzzy in mathematics
+deslizamiento:0#sliding, slipping|*landslide#
+cata:0#tasting, sampling|sample, taste#parakeet, slingshot
+blanquear:0#to whiten, to bleach|*to launder money|to whitewash, to cover up|*to blanch vegetables#to clarify
+jarabe:0#syrup|liquid medicine, cough syrup#juice, Mexican dance
+diplomado:1#+certificate program|graduate, diploma holder#
+vibrar:0#to vibrate, to shake|+to tremble with emotion#to roll an R, to brandish
+alcantarilla:0#sewer, storm drain|manhole#
+fichero:0#computer file|file box, card index#
+gemir:0#to moan, to groan, to wail#
+virreinato:0#territory ruled by a viceroy|office of a viceroy#viceroy's term
+calda:0#heating, stoking|hot springs#beating
+forrado:0#rich, loaded|covered, lined#stretched tight
+extensivo:0#extensive, wide-ranging|applicable to others#
+desafiante:1#challenger, defiant person|difficult person#
+remolque:0#trailer|towing#towrope
+bambú:0#bamboo#
+acelerador:1#gas pedal, accelerator#chemical accelerator
+multitudinario:0#drawing a huge crowd, large-scale#
+bocadillo:0#sandwich|snack, bite to eat|+speech bubble#guava jelly, narrow ribbon, small acting role
+operacional:0#related to operations|working, ready for use#
+volátil:0#unstable, unpredictable|quick to evaporate#able to fly
+destilar:0#to distill|to give off, to exude#to filter
+riel:0#rail, track#metal ingot, Cambodian currency
+inflexión:0#turn, change of direction|change in tone of voice#grammatical inflection, curve inflection
+venirse:0#(se) to come over, to come along|+(se) to move here|(se) to have an orgasm#fermentation
+anclado:0#anchored, secured|+stuck, rooted|+pinned (on a screen)#fixed market value
+cofre:0#chest, trunk|safe|car hood#car trunk, disk enclosure
+acosador:0#harassing, intimidating#
+acosador:1#harasser, bully|+stalker#
+atraco:0#robbery, mugging, holdup|+rip-off#assault, sexual touching
+hurto:0#theft, shoplifting#stolen item
+agüero:0#omen, sign|prediction#divination from birds
+estomagar:0#to sicken, to annoy|to cause indigestion#
+largamente:0#for a long time|at length, thoroughly|widely#freely
+shopping:0#shopping mall|shopping#
+golazo:0#spectacular goal#great news, lucky break
+golazo:1#What a goal!#That's incredible!
+esclavizar:0#to enslave, to restrict someone's freedom|+to take up all of someone's time#
+milenario:0#thousand-year-old, ancient#relating to a thousand, millenarian beliefs
+sepultura:0#burial|grave, burial place#family offering site
+envenenar:0#to poison|to make bitter#to interpret maliciously, to tune an engine
+contratiempo:0#setback, unexpected problem#musical offbeat
+escudero:0#squire, shield bearer|*loyal sidekick#shield maker, nobleman, lady's attendant, young boar
+cava:0#wine cellar|digging#vena cava, cave, moat
+coloquio:0#discussion, debate|conference, panel discussion#literary dialogue
+labial:0#related to the lips#speech sound made with lips, dental orientation
+labial:1#consonant made with the lips#lipstick (usually masculine)
+extinto:0#extinct, no longer in existence|deceased, late|+extinguished#
+nata:0#cream|skin on milk|elite, the best#film on liquor, mining waste
+cáliz:0#chalice, goblet#flower calyx, suffering
+sustrato:0#underlying layer|growing medium|+foundation (of an idea)#enzyme substrate, photographic coating
+virgo:0#Virgo (zodiac sign or constellation)#hymen
+virgo:1#+born under Virgo|having never had sex#funny and vulgar
+cuajar:0#to set, to thicken, to curdle|to work out, to catch on#to set fruit, to overdecorate
+gestar:0#to develop, to create|(se) to take shape|to carry a baby#
+travesura:0#mischief, prank, naughty trick#
+retrógrado:0#backward, opposed to progress|moving backward#
+elevador:1#elevator|forklift|car lift#
+reposición:0#replacement, restocking|*rerun, repeat broadcast|recovery#makeup exam
+tamal:0#tamale#bundle, tangled situation, overweight person, thief
+hez:0#feces, excrement|dregs, sediment|scum (people)#
+bajista:1#bass player#investor betting on falling prices
+aleación:0#alloy, mixture of metals|alloying#

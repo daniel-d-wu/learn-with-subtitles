@@ -1,0 +1,100 @@
+descalificación:0#disqualification|discrediting, personal attack#demerit
+plantón:0#*standing someone up (dar plantón)|sit-in, protest|sapling#
+plausible:0#believable, plausible|praiseworthy#
+varita:0#wand, magic wand|+small stick#sexual euphemism
+acorazado:0#armored, heavily protected#
+acorazado:1#battleship#historical dreadnought
+cardinal:0#main, crucial|+cardinal (compass direction)|cardinal (counting number)#
+garbanzo:0#chickpea, garbanzo bean#slang money
+parábola:0#parable|parabola (curve)#
+papelera:0#wastebasket, trash can|trash folder, recycle bin|paper mill#
+formador:0#formative, shaping|educational#
+formador:1#trainer, instructor|person or thing that gives shape#
+montura:0#+saddle|eyeglass frame|mount (support)|riding animal#harness
+villancico:0#Christmas carol#historical folk song and verse form
+pitufo:0#Smurf|little kid#local police officer
+nabo:0#turnip|+dick (vulgar)#regional fool, thick root
+insensato:0#foolish, reckless, senseless#
+pirar:0#+(se) to leave, to take off|+to skip school#uncouth behavior, shirking, hallucinating
+bacalao:0#cod, salt cod, dried cod#Spanish electronic music genre
+barbilla:0#chin#bird's wattle, pull-up, carpentry cut
+calentura:0#fever|sexual arousal|+anger, rage|cold sore#sensation of heat
+desconcierto:0#confusion, bewilderment|disorder, chaos#mechanical breakdown
+elasticidad:0#elasticity, stretchiness|+flexibility, adaptability#
+enfriamiento:0#cooling, cooldown|+cold (illness)#
+esparcimiento:0#recreation, leisure, relaxation|+scattering, spreading#frankness
+liturgia:0#liturgy, religious ritual#
+solvencia:0#ability to pay, creditworthiness|*competence, credibility#clearance certificate, financial analysis
+vislumbrar:0#to glimpse, to make out|+to foresee, to sense#
+retorcer:0#to twist|to wring out|(se) to squirm, to writhe#
+menar:0#to turn a jump rope#herding, gathering silk, preparing dough
+factoría:0#factory, industrial plant#historical trading post, regional auto shop
+listón:0#*bar (standard to meet)|wooden strip, slat|+ribbon#decorative molding
+durmiente:0#sleeping, asleep|*dormant, inactive#heraldic pose
+durmiente:1#sleeper, sleeping person|railroad tie#support beam
+mueca:0#grimace, funny face#
+suboficial:0#noncommissioned officer|petty officer (navy)#
+cuadrar:0#to fit, to make sense|+to balance (accounts)|+to agree on, to arrange|to square (a number)#regional pleasing
+penado:1#convict, convicted criminal#
+manicomio:0#mental asylum (dated)|madhouse, chaotic place#
+inerte:0#lifeless, motionless|inactive, inert#
+farándula:0#show business|+celebrity scene#traveling theater companies
+mica:0#mica (mineral)|+clear protective cover#regional tag, shirt, drunkenness
+paracaidista:0#skydiver, parachutist|paratrooper#gatecrasher
+rociar:0#to spray, to sprinkle, to douse|to drizzle#scattering objects, gambling tip
+pichón:0#young pigeon, squab|sweetheart#
+desaprobar:0#to disapprove of#regional failing an exam
+traste:0#fret (on a guitar)|useless thing, piece of junk|*ruin (al traste)#regional dishes, tasting glass, furniture, vulgar genital reference
+arbitrariedad:0#arbitrariness|arbitrary decision, unjust act#
+guarida:0#den, lair|hideout, hiding place#
+tapete:0#rug, mat, carpet|table covering, tablecloth#roulette betting layout
+progre:0#progressive, liberal (often mocking)|woke#
+matizar:0#to clarify, to be more specific|to qualify, to add nuance to|to blend colors#subtle musical variation
+propulsor:1#*thruster, propulsion unit|propellant|driving force, promoter#spear thrower
+profano:0#secular, nonreligious|disrespectful of sacred things|unfamiliar with a subject#debauched
+preludio:0#prelude, introduction#musical warmup
+quiosco:0#kiosk, newsstand|+gazebo, bandstand#
+penuria:0#hardship, poverty|shortage, scarcity#
+alcaide:0#prison warden#castle commander, royal estate administrator
+auricular:0#related to the ear or hearing#heart chamber, bird anatomy
+auricular:1#earpiece, earbud, headphones|phone receiver, handset#little finger
+becerra:0#female calf, heifer#weasel's snout plant
+bosta:0#dung, cow manure|+crap, junk#regional soccer insults
+chéster:0#*Chesterfield sofa|Cheshire cheese#dated regional cigarette
+confinamiento:0#lockdown|confinement, detention#court-ordered exclusion from home
+escorial:0#slag heap|lava field#
+mella:0#impact, toll (hacer mella)|nick, dent|+gap (missing tooth)#
+tino:0#good judgment, common sense|+good aim, accuracy#
+recortado:0#trimmed, cropped, cut short|sawed-off (shotgun)#regional short stature
+canguro:0#kangaroo|hoodie|+baby carrier#regional hangover
+canguro:1#babysitter#slang Australian
+confluir:0#to converge, to come together, to flow together#
+plebeyo:1#commoner#Roman plebeian, regional finch
+troyano:1#Trojan horse (malware)|man from Troy#
+asiduo:0#regular, frequent|diligent, dedicated#
+velero:0#sailboat|sailmaker|+candle maker|+glider (aircraft)#sailmaking
+pando:0#bent, bowed|shallow (water)|slow-moving#horse with weak ankles
+chango:0#monkey#regional boy, shopping cart, stroller, Indigenous group
+demoníaco:0#demonic, devilish|possessed by a demon#ancient Greek spirit
+nebulosa:0#nebula|mental fog, confusion#
+tifón:0#typhoon, tropical cyclone#waterspout
+espiga:0#ear of grain, wheat head|*herringbone pattern#wooden dowel, blade tang, jewelry pin
+enredo:0#mess, confusion|+tangle, knot|scheme, plot|*romantic entanglement#wraparound skirt
+charlatán:1#fraud, quack|chatterbox|+street vendor, pitchman#laughingthrush
+candente:0#hot, controversial|red-hot (metal)#
+despojo:0#dispossession, plunder|remains (despojos)|+spoils, loot|*wreck (of a person)#scourge, offal
+recado:0#message|errand#regional sauce, groceries, regards
+oxigenar:0#to supply oxygen to|to revitalize, to breathe new life into#oxide formation
+melena:0#+long hair, flowing hair|mane#medical black stools
+alfiler:0#straight pin#regional clothespin, chess bishop, tree
+justiciero:1#vigilante#historical court official
+murga:0#street band, carnival troupe|nuisance, pain in the neck|+carnival musical theater#olive mill wastewater
+forrar:0#to cover, to wrap|to line (the inside)|*(se) to get rich#
+carnero:0#ram, male sheep|mutton#sheepskin, burial place
+carrete:0#spool, reel|roll of film|*camera roll (on a phone)#regional party, electrical coil
+parcialidad:0#bias, favoritism|+faction, group of supporters#close friendship
+cuco:0#cuckoo (bird)|boogeyman|bassinet#caterpillar, card game, clever person
+cuco:1#cute, charming|clever, crafty#
+rallado:0#grated, shredded#scratched (usually rayado), regional cheeky
+objetar:0#to object, to challenge, to take issue with#
+alberca:0#swimming pool|water tank, reservoir#

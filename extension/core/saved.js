@@ -441,7 +441,7 @@
   // still makes is kept; otherwise the invented meaning goes, and the word gets what the dictionary says now: another
   // reading, or "not in dictionary" with a suggestion. The word and its occurrences stay. Safe to run again.
   // Since v0.84.0 a word that only our own lists refuse (res.maybe) stays as it was saved. renew(to, use): the new meaning in language `to`, or null;
-  // then the translation it was saved with stays. A translation of an invented meaning, or of a name's parts, goes.
+  // then the translation it was saved with stays. It goes when the word isn't found any more, or is a name.
   async function recheckCompounds(store, lookup, suggest, renew = async () => null) {
     const all = await store.get(null), names = r => (r.parts || []).map(p => `${p.word}:${p.gloss || ''}`).join('+');     // the meaning of a part too (since v0.84.0): Fleischgericht is no court
     const todo = Object.keys(all).filter(k => k.startsWith('s:') && isMerged(all[k]) && !all[k].phrase && langOf(all[k].lang) === 'de' && !isVerbSplit(all[k]) && (isLiteral(all[k]) || isGlued(all[k])));
@@ -458,7 +458,7 @@
       const use = res.found ? res.uses[0] : null;
       if (use && isLiteral(use) && (!r.parts || names(use) === names(r))) continue;       // without parts: fillParts adds them
       const meanings = {};
-      if (use && res.via === 'compound' && use.pos !== 'name') for (const [to, m] of Object.entries(r.meanings || {})) {
+      if (use && use.pos !== 'name') for (const [to, m] of Object.entries(r.meanings || {})) {
         const { lang, ...fresh } = await renew(to, use).catch(() => null) || {};
         meanings[to] = fresh.short ? fresh : m;
       }

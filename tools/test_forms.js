@@ -123,6 +123,17 @@ check('recheck: a real word has its meaning', [at('fragesteller').not_found, at(
 check('recheck: translations', [at('gemüsegericht').meanings, at('blumenberg').meanings], [{ es: { short: 'nuevo: vegetables + dish', src: 'mt' }, fr: { short: 'vieux', src: 'dict' } }, undefined]);
 check('recheck: a bench stays a bench', at('holzbank').short_gloss, 'wood + bench');
 check('recheck: nothing the second time', [third.changed, third2.changed], [3, 0]);
+// Now one word with a meaning of its own, from our list (Nudelgericht) or straight from the dictionary (Krankenhaus), and no new translation to be had.
+for (const k of Object.keys(store)) delete store[k];
+for (const [w, a, b, gender] of [['Nudelgericht', ['Nudel', 'noodle'], ['Gericht', 'court'], 'n'], ['Krankenhaus', ['Kranke', 'sick female'], ['Haus', 'house'], 'n']])
+  store['s:de:' + w.toLowerCase()] = { ...upsertSaved(upsertSaved(null, { text: w, words: [w], lang: 'de', gender, ...split(a, b), gloss: 'my own words' }, occ), { text: w, words: [w], lang: 'de' }, { ...occ, id: 'o2', t: '2026-12-05T10:00:00Z' }), ...es('viejo') };
+const was = JSON.parse(JSON.stringify(store)), whole = await recheckCompounds(fake, G.lookup, G.suggest, async () => null), end = JSON.stringify(store), whole2 = await recheckCompounds(fake, G.lookup, G.suggest, async () => null);
+check('recheck: one word now', [(await G.lookup('de', 'Krankenhaus', '')).via, at('krankenhaus').parts, at('krankenhaus').short_gloss, at('nudelgericht').parts, at('nudelgericht').short_gloss], ['word', undefined, 'hospital', undefined, 'pasta dish']);
+for (const w of ['nudelgericht', 'krankenhaus']) {
+  const keep = r => [r.meanings, r.gloss, r.occurrences, r.save_count, r.first_saved, r.last_saved], a = keep(at(w)), b = keep(was['s:de:' + w]);
+  check('recheck: translation, own meaning, lines, counts and dates stay: ' + w, a, b);
+}
+check('recheck: and nothing the second time', [whole.changed, whole2.changed, JSON.stringify(store) === end], [2, 0, true]);
 
 // Saving a word again keeps its parts; a first save stores them.
 const k = await first('Krämerbrücke'), saved = upsertSaved(null, { text: k.word, words: [k.word], lang: 'de', base: null, ...nounFields(k), short_gloss: k.gloss, ...partFields(k) }, occ);

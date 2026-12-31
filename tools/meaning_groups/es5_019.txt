@@ -14,7 +14,7 @@ rufián:0#scoundrel, villain, thug|pimp#
 embutido:0#sausage, cold cuts#inlay, lace insert, stuffing
 jirafa:0#giraffe|boom microphone#tall thin person
 despreocupado:0#carefree, unworried|careless, negligent#hands-off
-texano:1#Texan#jeans
+texano:1#Texan|jeans (texanos)#
 enjambre:0#swarm|crowd, throng#
 zarpar:0#to set sail, to depart (by ship)#(reflexive) to go too far (Argentina, Uruguay)
 mechón:0#lock, strand, tuft (of hair)#freshman (Chile)
@@ -37,26 +37,26 @@ amiguito:0#+little friend, buddy|boyfriend, lover#
 caviar:0#caviar#wealthy leftist
 distanciamiento:0#distancing, distance|rift, estrangement#alienation effect in theater
 gallinero:0#henhouse, chicken coop|+madhouse, noisy place|*cheap seats (in a theater)#poultry dealer
-gentileza:0#kindness, courtesy#
+gentileza:0#kindness, courtesy|+favor, kind gesture#
 materialismo:0#materialism (love of possessions)|materialism (in philosophy)#
 osadía:0#boldness, daring|audacity, nerve#
-quicio:0#doorjamb, door frame|*(sacar de quicio) to drive someone crazy#hinge
+quicio:0#doorjamb, door frame|*self-control (sacar de quicio means “to drive crazy”)#hinge
 aventar:0#to throw, to toss, to chuck|to winnow, to fan#to blow away, to snort
 visor:0#viewfinder|viewer (software)|visor#
-agobiar:0#to overwhelm, to stress out|to bother, to pester#to bend under a load, to humiliate
+agobiar:0#to overwhelm, to stress out|to bother, to pester|*(se) to feel overwhelmed, to stress out#to bend under a load, to humiliate
 cornudo:0#cheated on, cuckolded|horned#
 cuneta:0#roadside ditch, gutter#fortification drain
-embarazar:0#to get (someone) pregnant|to hinder, to hamper#
+embarazar:0#to get (someone) pregnant|*(se) to get pregnant|to hinder, to hamper#
 condescendiente:0#condescending, patronizing|accommodating, obliging, indulgent#
 aflicción:0#grief, sorrow, affliction#
 provechoso:0#beneficial, useful|profitable#healthy
 aborrecer:0#to hate, to detest, to loathe#to abandon its young
-facturar:0#to bill, to invoice|to check in (luggage)|+to turn over, to make (sales)#to take revenge
+facturar:0#to bill, to invoice|to check in (luggage)|+to bring in (revenue)#to take revenge
 banqueta:0#stool, footstool|sidewalk (Mexico)|small bench#sewer walkway
 son:0#sound|son (Cuban or Mexican music)|+manner, spirit (en son de)#news, pretext
 frívolo:0#frivolous, superficial#
 néctar:0#nectar (of flowers)|nectar (fruit drink, drink of the gods)#
-maquinista:0#train driver, engineer|machinist, machine operator#
+maquinista:0#train engineer, train driver|machinist, machine operator#
 provinciano:0#provincial, from the provinces|narrow-minded, small-town#
 provinciano:1#person from the provinces|country bumpkin#
 subalterno:0#subordinate, lower-ranking#
@@ -69,9 +69,9 @@ señalamiento:0#road signs, signage|*accusation|*pointing out, remark|*schedulin
 recio:0#strong, sturdy, tough|loud|+harsh, severe#Rhaetian
 recio:1#hard, vigorously|loudly, out loud#
 junco:0#reed, rush|junk (Chinese ship)#cane
-inflamar:0#to inflame, to swell|to ignite, to set on fire|+to stir up, to arouse#
+inflamar:0#to inflame|*(se) to swell up|to ignite, to set on fire|+to stir up, to arouse#
 atasco:0#traffic jam|blockage, clog#
-recaudo:0#(a buen recaudo) in a safe place|collection (of money)#caution, sauce, receipt
+recaudo:0#safe place (a buen recaudo)|collection (of money)#caution, sauce, receipt
 angostura:0#narrow passage, narrows|narrowness|Angostura bitters#Angostura tree
 arraigo:0#roots, ties (to a place)|rooting, taking root#real estate
 calidez:0#warmth, friendliness|warmth, heat#
@@ -82,8 +82,8 @@ palenque:0#arena, cockfighting ring|palisade, wooden fence|+hitching post#theate
 pastoreo:0#grazing|herding, shepherding#
 renfe:0#commuter train|train station#
 textualmente:0#literally, word for word#textually
-coleta:0#ponytail, pigtail|bullfighter's pigtail#exhaust pipe, hair tie
-arrimar:0#to bring closer, to move closer|to deal, to give (a blow)#to give up a profession, to put aside
+coleta:0#ponytail, pigtail#bullfighter's pigtail, exhaust pipe, hair tie
+arrimar:0#to move closer, to bring closer|*(se) to come closer|to deal, to give (a blow)#to give up a profession, to put aside
 bermejo:0#reddish, red|auburn, ginger#
 pulsación:0#beat, pulse, heartbeat|keystroke, press (of a button)#fluid motion
 prepotente:0#arrogant, overbearing#

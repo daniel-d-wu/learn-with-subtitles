@@ -69,4 +69,39 @@ const got = LombFamily.collect({lang:'de',base:'koffer',noun:true,bar:b,baseOf:w
   refs:['den Koffer','einen Koffer','den Koffer','mein Koffer'].map((text,i)=>({text,at:String(i)}))});
 check('rows per article',got.forms.map(f=>[f.text,f.n]),[['den Koffer',3],['der Koffer',1]]);
 check('counts include repeated lines',[...b.pieces[1].counts],[['den',2],['einen',1]]);
+// Since v0.79.0: the word table. Verbs with herunter-, heraus-, hinein- … split at the long particle.
+{
+  const LONG = 'heran heraus herein herauf herunter herüber herum herbei hervor hinaus hinein hinauf hinunter hinüber hinzu hinweg hindurch vorbei voraus voran vorüber vorweg vorher einher zuvor'.split(' ').sort((a, b) => b.length - a.length);
+  const verbs = data.de.verbs, has = v => Object.hasOwn(verbs, v), off = [], bad = [];
+  for (const v in verbs) { const p = LONG.find(x => v.startsWith(x) && has(v.slice(x.length))); if (p && LombFamily.separable(v, has) !== v.slice(p.length) + ' … ' + p) off.push(v); }
+  check('split at the long particle', off, []);
+  const wrong = /^(schrob|ries|frug|funden|gewachst|übergesetzt|übergelegt|wiedergeholt|untergeschrieben|rompido|pagan|empfehlt|beritten|gescheht)$/;
+  for (const l of ['de', 'es']) for (const v in data[l].verbs) for (const x of data[l].verbs[v].map(group => group.split(' ')[0])) if (wrong.test(x)) bad.push(v + ': ' + x);      // the first of a group is the one shown
+  check('forms nobody says', bad, []);
+  for (const [v, i, want] of [['schreiben', 2, 'geschrieben'], ['übersetzen', 2, 'übersetzt'], ['wiederholen', 2, 'wiederholt'], ['öffnen', 0, 'öffnet'], ['herausgehen', 2, 'herausgegangen'], ['durchschneiden', 2, 'durchgeschnitten'], ['überkochen', 2, 'übergekocht'], ['unterkriegen', 2, 'untergekriegt'], ['designen', 0, 'designt']]) check('table: ' + v, data.de.verbs[v][i].split(' ')[0], want);
+}
+// All forms of a participle are recognized, in Spanish the ones for la, los and las too.
+for (const [l, v, words] of [['es', 'abrir', 'abierto abierta abiertos abiertas'], ['es', 'hacer', 'hecho hecha hechos hechas'], ['es', 'cansar', 'cansado cansada cansados cansadas'], ['es', 'ver', 'visto vista vistos vistas'],
+  ['de', 'unterkriegen', 'untergekriegt'], ['de', 'übersetzen', 'übersetzt übergesetzt'], ['de', 'durchschneiden', 'durchgeschnitten']]) {
+  const has = data[l].verbs[v][l === 'es' ? 3 : 2].split(' ');
+  check('participles of ' + v, words.split(' ').filter(w => !has.includes(w)), []);
+}
+check('verzeiht is present only', data.de.verbs.verzeihen[2].split(' ').includes('verzeiht'), false);
+// Since v0.79.0: no verb of the dictionary whose vowel changes (empfehlen, empfiehlt) is missing that form in the table.
+{
+  const forms = {}, OLD = /(kommen|fragen|fassen|bellen|mahlen|unterhalten|empfahen)$|scheren$/;                    // kömmt, frägt, fässt: not said today
+  for (const { name } of Deno.readDirSync('extension/dict/de')) if (/^\d+\.json$/.test(name))
+    for (const [w, entries] of Object.entries(JSON.parse(Deno.readTextFileSync('extension/dict/de/' + name))))
+      for (const x of entries) if (x[1] === 'verb' && x[4] && Object.hasOwn(data.de.verbs, x[4])) (forms[x[4]] ??= new Set()).add(w.toLowerCase());
+  const missing = [];
+  for (const v in forms) {
+    const m = !OLD.test(v) && /^(.*?)(au|[eao])([^aeiouäöü]*)en$/.exec(v);
+    if (!m) continue;
+    for (const vowel of { e: ['i', 'ie'], a: ['ä'], au: ['äu'], o: ['ö'] }[m[2]]) {
+      const stem = m[1] + vowel + m[3], w = stem + 't';
+      if (forms[v].has(w) && (forms[v].has(stem + 'st') || /[sßz]$/.test(stem)) && !data.de.verbs[v].some(g => g.split(' ').includes(w))) missing.push(v + ': ' + w);
+    }
+  }
+  check('verbs without their changed vowel', missing, []);
+}
 console.log(n + ' forms bar checks passed');

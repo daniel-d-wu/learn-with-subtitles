@@ -1,20 +1,21 @@
 // deno run --allow-read tools/test_bar.js
 for (const path of ['extension/core/heard', 'dashboard/family', 'dashboard/forms_bar']) await import('../' + path + '.js');
-const data = {};
+const data = {}, genders = {};
 for (const l of ['de','es']) {
   const d = JSON.parse(Deno.readTextFileSync('dashboard/data/bar_' + l + '.json'));
-  data[l] = { verbs: d.verbs, same: new Set(d.same) };
+  data[l] = { ...d, same: new Set(d.same), other: new Set(d.other) };
+  genders[l] = JSON.parse(Deno.readTextFileSync('dashboard/data/genders_' + l + '.json')).words;
 }
 let n = 0;
 const check = (what, actual, expected) => {
   if (JSON.stringify(actual) !== JSON.stringify(expected)) throw Error(what + ': ' + JSON.stringify(actual) + ' expected ' + JSON.stringify(expected));
   n++;
 };
-const bar = (base, gender = '', plurals = [], l = 'de', split = '') => LombBar.create(l, base, gender, plurals, data[l], split);
+const bar = (base, gender = '', plurals = [], l = 'de', split = '') => LombBar.create(l, base, gender, plurals, data[l], split, genders[l]);
 function hear(b, line, word) {
   const words = LombHeard.words(line).map(w => w.toLowerCase());
   const at = word.toLowerCase().split(' ').map(w => words.indexOf(w));
-  b.hit(word, words, at, true, line.slice(0, line.indexOf(word)));
+  b.hit(word, words, at, true, line.slice(0, line.indexOf(word)), line);
   return b.pieces.filter(p => p.counts.size).map(p => p.key).join();
 }
 for (const [article, slot] of [['der','der'],['ein','der'],['den','den'],['einen großen','den'],["'nen",'den'],['keinen sehr großen','den'],['meinen','den'],['im','dem'],['diesem','dem'],['nem','dem'],['die','plural'],['viele','plural'],['meine','plural'],['3','plural'],['','']]) {
@@ -26,7 +27,7 @@ for (const [base, gender, word, want] of [['küche','f','zur','der'],['küche','
 check('dative plural', hear(bar('tisch','m',['tische']), 'den Tischen', 'Tischen'), 'plural');
 for (const [base, word, line, slot] of [
   ['junge','Jungen','Mit dem Jungen reden.','dem'], ['name','Namen','Ich habe deinen Namen vergessen.','den'],
-  ['student','Studenten','Ich kenne den Studenten.',''], ['student','Studenten','Mit den Studenten','plural'],
+  ['student','Studenten','Ich kenne den Studenten.','den'], ['student','Studenten','Ich helfe den Studenten.',''], ['student','Studenten','Mit den Studenten','plural'],
   ['junge','Jungen','die Jungen','plural'], ['junge','Jungen','Jungen lesen','plural'],
   ['kunde','Kunden','zum Kunden','dem'], ['zimmer','Zimmern','In den Zimmern','plural']
 ]) check(line, hear(bar(base,base === 'zimmer' ? 'n' : 'm',[base === 'zimmer' ? 'zimmer' : word.toLowerCase()]),line,word),slot);
@@ -69,7 +70,29 @@ const got = LombFamily.collect({lang:'de',base:'koffer',noun:true,bar:b,baseOf:w
   refs:['den Koffer','einen Koffer','den Koffer','mein Koffer'].map((text,i)=>({text,at:String(i)}))});
 check('rows per article',got.forms.map(f=>[f.text,f.n]),[['den Koffer',3],['der Koffer',1]]);
 check('counts include repeated lines',[...b.pieces[1].counts],[['den',2],['einen',1]]);
-// Since v0.79.0: the word table. Verbs with herunter-, heraus-, hinein- … split at the long particle.
+// Since v0.80.0: every verb with herunter-, heraus-, hinein- … splits at the long particle, and its forms fill the bar, also spoken with raus- and runter-.
+{
+  const LONG = 'heran heraus herein herauf herunter herüber herum herbei hervor hinaus hinein hinauf hinunter hinüber hinzu hinweg hindurch vorbei voraus voran vorüber vorweg vorher einher zuvor'.split(' ');
+  const verbs = data.de.verbs, has = v => Object.hasOwn(verbs, v), empty = [];
+  let seen = 0;
+  for (const v in verbs) {
+    const p = LONG.filter(x => v.startsWith(x) && has(v.slice(x.length))).sort((a, b) => b.length - a.length)[0];
+    if (!p) continue;
+    const root = v.slice(p.length);
+    check('separable ' + v, LombFamily.separable(v, has), root + ' … ' + p);
+    for (const [key, i] of [['present', 0], ['past', 1]]) {
+      const form = (verbs[root][i] || '').split(' ')[0];
+      if (!form || verbs[root].filter(x => (' ' + x + ' ').includes(' ' + form + ' ')).length > 1) continue;
+      for (const said of /^her(an|aus|ein|auf|unter|über|um)$/.test(p) ? [p, p.slice(2)] : [p]) { seen++; if (hear(bar(v), 'weil er ' + said + form, said + form) !== key) empty.push(said + form); }
+    }
+  }
+  // Left: old forms of verbs that are regular today (herumfrug, herausschrob).
+  if (seen < 800 || empty.length > 25) throw Error('forms of split verbs that fill nothing: ' + empty.length + ' of ' + seen + ': ' + empty.slice(0, 10).join(', '));
+  check('raussticht', hear(bar('herausstechen'), 'Der Turm raussticht', 'raussticht'), 'present');
+  check('rausgegangen', hear(bar('herausgehen'), 'Sie ist rausgegangen', 'rausgegangen'), 'perfect');
+  check('ranking is no heran-', LombFamily.full('ranking', 'laufen'), 'ranking');
+}
+// Since v0.80.0: the word table. Verbs with herunter-, heraus-, hinein- … split at the long particle.
 {
   const LONG = 'heran heraus herein herauf herunter herüber herum herbei hervor hinaus hinein hinauf hinunter hinüber hinzu hinweg hindurch vorbei voraus voran vorüber vorweg vorher einher zuvor'.split(' ').sort((a, b) => b.length - a.length);
   const verbs = data.de.verbs, has = v => Object.hasOwn(verbs, v), off = [], bad = [];
@@ -103,5 +126,241 @@ check('verzeiht is present only', data.de.verbs.verzeihen[2].split(' ').includes
     }
   }
   check('verbs without their changed vowel', missing, []);
+  for (const [v, line, word] of [['empfehlen', 'Sie empfiehlt den Kuchen', 'empfiehlt'], ['bewerben', 'Er bewirbt sich', 'bewirbt'], ['geschehen', 'Das geschieht oft', 'geschieht'], ['stechen', 'Die Biene sticht', 'sticht']]) check(word, hear(bar(v), line, word), 'present');
+}
+// Since v0.80.0: whole sentences. word | gender | sentence | piece ("-" = not sure, no piece) | form, if it isn't the word itself
+const pluralKeys = (l, b) => Object.keys(genders[l]).filter(k => (/\+([^?]+)/.exec(genders[l][k]) || [])[1]?.toLowerCase() === b);
+const real = (b, g, l = 'de') => bar(b, g, g ? LombFamily.plurals(b, pluralKeys(l, b)) : [], l);
+for (const row of `bekommen||Ich habe es bekommen|perfect
+verstehen||Ich habe das verstanden|perfect|verstanden
+vergessen||Ich habe es vergessen|perfect
+vergessen||Das darfst du nicht vergessen|base
+vergessen||Das wurde vergessen|perfect
+verlassen||Er hat das Haus verlassen|perfect
+erhalten||Wir erhalten morgen Post|present
+bekommen||Du musst das bekommen haben|perfect
+entstehen||Hier ist ein See entstanden|perfect|entstanden
+entstehen||Hier entstanden viele Häuser|past|entstanden
+student|m|Ich kenne den Studenten|den|Studenten
+student|m|mit dem Studenten|dem|Studenten
+student|m|die Studenten lernen|plural|Studenten
+präsident|m|Sie begrüßt den Präsidenten|den|Präsidenten
+mädchen|n|Die Mädchen spielen|plural|Mädchen
+brötchen|n|Wir kaufen die Brötchen|plural|Brötchen
+machen||Die Kinder machen Lärm|present
+spielen||Die Hunde spielen im Garten|present
+erzählen||Er erzählt, dass er Hunger hat|present|erzählt
+übersetzen||Er hat es übersetzt|perfect|übersetzt
+übersetzen||Sie übersetzt den Brief|present|übersetzt
+öffnen||Er öffnete die Tür|past|öffnete
+besuchen||Peter besucht uns|present|besucht
+haben||Ich hab keine Zeit|present|hab
+kaffee|m|Ich trinke jeden Morgen Kaffee|-|Kaffee
+geld|n|Er gibt dem Bruder Geld|-|Geld
+kaffee|m|Ich gebe ihr Kaffee|-|Kaffee
+kaffee|m|Ich trinke den Tee, aber Kaffee mag ich nicht|-|Kaffee
+kaffee|m|ich trinke jeden morgen kaffee|-|kaffee
+geld|n|er gibt dem bruder geld|-|geld
+empfehlen||Er empfiehlt den Film|present|empfiehlt
+sammeln||Ich sammle Briefmarken|present|sammle
+besuchen||Das ist toll. Er besucht uns|present|besucht
+begegnen||Ich bin ihm gestern begegnet|perfect|begegnet
+gehören||Das hat mir gehört|perfect|gehört
+gehören||Das gehört mir|present|gehört
+sich freuen||Ich habe mich gefreut|perfect|gefreut
+besuchen||Sein Bruder besucht uns|present|besucht
+koffer|m|ein richtig guter Koffer|der|Koffer
+koffer|m|einen sehr großen alten Koffer|den|Koffer
+koffer|m|mit seinem kleinen Koffer|dem|Koffer
+wort|n|Mir fehlen die Wörter|plural|Wörter
+kuchen|m|Ich esse den Kuchen|den|Kuchen
+kuchen|m|Die Kuchen sind fertig|plural|Kuchen
+mensch|mn|Er ist ein guter Mensch|der|Mensch
+kunde|mf|Der Kunde wartet|der|Kunde
+fragen||Weil die Leute immer fragen|present
+kochen||Er ist zu müde und will kochen|base
+kochen||Wir gehen heute kochen|base
+kochen||Nicht kochen|-
+kochen||Um besser zu kochen|base
+vergessen||hast du den Schlüssel vergessen|perfect
+gefallen||das Lied hat mir sehr gefallen|perfect
+gefallen||die neuen Schuhe gefallen mir|present
+erfahren||wir haben gestern davon erfahren|perfect
+verlieren||die Mannschaft hat schon wieder verloren|perfect|verloren
+beschließen||sie haben beschlossen zu bleiben|perfect|beschlossen
+beschließen||sie beschlossen dann zu gehen|past|beschlossen
+wiederholen||kannst du das wiederholen|base
+wiederholen||er wiederholt den Satz|present|wiederholt
+wiederholen||ich habe den Satz wiederholt|perfect|wiederholt
+verkaufen||meine Eltern verkaufen das Haus|present
+verkaufen||das Haus wurde verkauft|perfect|verkauft
+verkaufen||das Haus wird bald verkauft|perfect|verkauft
+verkaufen||wer verkauft hier Brot|present|verkauft
+bezahlen||der Mann hat noch nicht bezahlt|perfect|bezahlt
+bezahlen||meine Chefin bezahlt das Essen|present|bezahlt
+warten||wir müssen noch warten|base
+warten||alle warten auf dich|present
+kommen||kommen Sie bitte rein|present
+lachen||die Leute lachen laut|present
+schlafen||ich will nur noch schlafen|base
+schlafen||lass ihn doch schlafen|base
+schlafen||die Kinder können hier schlafen|base
+schlafen||weil die Kinder schon schlafen|present
+schwimmen||er lernt gerade schwimmen|base
+helfen||um dir zu helfen|base
+helfen||und dann helfen wir dir|present
+essen||mein Bruder und ich essen Suppe|-
+gewinnen||hoffentlich gewinnen wir das Spiel|present
+gewinnen||sie hat das Spiel gewonnen|perfect|gewonnen
+brauchen||ich brauch eine Pause|present|brauch
+glauben||das glaub ich dir nicht|present|glaub
+unterschreiben||haben Sie schon unterschrieben|perfect|unterschrieben
+versuchen||ich hab es versucht|perfect|versucht
+versuchen||sie versucht es noch mal|present|versucht
+hund|m|mein kleiner Hund bellt|der|Hund
+hund|m|ich sehe deinen Hund|den|Hund
+hund|m|sie spielt mit ihrem Hund|dem|Hund
+hund|m|ihr Hund ist weg|der|Hund
+hund|m|das ist ihr Hund|der|Hund
+hund|m|er gibt ihr Hund und Katze|-|Hund
+hund|m|der schwarze Hund da|der|Hund
+auto|n|mit dem alten auto|dem|auto
+auto|n|er kauft seiner frau ein auto|das|auto
+auto|n|ein neues auto|das|auto
+auto|n|ich leihe dem nachbarn ein paar autos|plural|autos
+tasche|f|in der kleinen Tasche|der|Tasche
+tasche|f|eine rote Tasche|die|Tasche
+tasche|f|die Frau mit Tasche|-|Tasche
+tasche|f|der Mann ohne Tasche|-|Tasche
+lehrer|m|die Lehrer streiken|plural|Lehrer
+lehrer|m|der Lehrer wartet|der|Lehrer
+zimmer|n|in den Zimmern|plural|Zimmern
+zimmer|n|das ist ein schönes Zimmer|das|Zimmer
+kollege|m|ich frage meinen Kollegen|den|Kollegen
+kollege|m|zwei Kollegen sind krank|plural|Kollegen
+kollege|m|ein Kollege von mir|der|Kollege
+herr|m|kennst du den Herrn da|den|Herrn
+name|m|ich habe deinen Namen vergessen|den|Namen
+brot|n|jeden Tag frisches Brot|-|Brot
+fenster|n|mach bitte das Fenster zu|das|Fenster
+fenster|n|am offenen Fenster|dem|Fenster
+wasser|n|ich gebe den Blumen Wasser|-|Wasser
+stadt|f|sie wohnt in einer sehr schönen Stadt|der|Stadt`.split('\n')) {
+  const [b, g, line, want, form] = row.split('|');
+  check(line + ' (' + (form || b) + ')', hear(real(b, g), line, form || b) || '-', want);
+}
+for (const [b, g, line, form, want] of [['pagar', '', 'Él paga la cuenta', 'paga', 'present'], ['ser', '', 'Quiero ser feliz', 'ser', 'base'], ['comer', '', 'Ella come pan', 'come', 'present'], ['romper', '', 'El vaso está roto', 'roto', 'perfect'],
+  ['vez', 'f', 'muchas veces', 'veces', 'plural'], ['luz', 'f', 'dos luces', 'luces', 'plural'], ['estudiante', 'mf', 'los estudiantes', 'estudiantes', 'plural']]) check(line, hear(real(b, g, 'es'), line, form), want);
+// What the gray pieces show.
+for (const [b, g, want, l] of [['student', 'm', 'der Student, den Studenten, dem Studenten, die Studenten'], ['herr', 'm', 'der Herr, den Herrn, dem Herrn, die Herren'], ['mensch', 'mn', 'der Mensch, den Menschen, dem Menschen, die Menschen'],
+  ['wagen', 'm', 'der Wagen, den Wagen, dem Wagen, die Wagen'], ['mädchen', 'n', 'das Mädchen, dem Mädchen, die Mädchen'], ['monat', 'm', 'der Monat, den Monat, dem Monat, die Monate'], ['staat', 'm', 'der Staat, den Staat, dem Staat, die Staaten'],
+  ['sich freuen', '', 'sich freuen, freut sich, freute sich, sich gefreut'], ['levantarse', '', 'levantarse, se levanta, se levantó, se levantaba, levantado, se levante', 'es'], ['bekommen', '', 'bekommen, bekommt, bekam, bekommen'],
+  ['schreiben', '', 'schreiben, schreibt, schrieb, geschrieben'], ['öffnen', '', 'öffnen, öffnet, öffnete, geöffnet'], ['wiederholen', '', 'wiederholen, wiederholt, wiederholte, wiederholt'], ['romper', '', 'romper, rompe, rompió, rompía, roto, rompa', 'es'],
+  ['vez', 'f', 'vez, veces', 'es']]) check('pieces of ' + b, real(b, g, l).pieces.map(p => p.example).join(', '), want);
+check('two plurals, each its own', real('wort', 'n').hit('Wörter', ['die', 'wörter'], [1], false, 'die ', 'die Wörter'), 'die Wörter');
+check('also an adjective: only as a verb', [data.de.other.has('modern'), data.es.other.has('militar'), data.de.other.has('vergessen')], [true, true, false]);
+// Common verbs have all their pieces, and none shows a form nobody says.
+for (const [l, words] of [['de', 'öffnen rechnen zeichnen regnen atmen begegnen gehen fahren geben nehmen empfehlen sammeln klingeln verstehen bestehen entstehen verlieren beschließen bekommen vergessen erhalten verlassen erfahren gefallen übersetzen überlegen wiederholen unterschreiben anfangen einladen vorschlagen ausprobieren funktionieren begleiten bereiten verlaufen'],
+  ['es', 'ser estar tener hacer decir poder querer comer vivir deber buscar pagar conocer romper escribir abrir volver elegir dar jugar automatizar sudar construir pedir dormir']])
+  for (const v of words.split(' ')) check('no example in ' + v, bar(v, '', [], l).pieces.filter(p => !p.example).map(p => p.key), []);
+{
+  const wrong = /^(schrob|ries|frug|funden|gewachst|übergesetzt|übergelegt|wiedergeholt|untergeschrieben|rompido|pagan|empfehlt|beritten|gescheht)$/, shown = [];
+  for (const l of ['de', 'es']) for (const v in data[l].verbs) for (const p of bar(v, '', [], l).pieces) if (wrong.test(p.example)) shown.push(v + ': ' + p.example);
+  check('forms nobody says', shown, []);
+}
+// Read in 500 random examples (2026-12-30): the seam of split verbs, der-nouns with -en, adjectives used as nouns, two genders, amigo / amigas.
+const shown = (b, g, l, from = 1) => real(b, g, l).pieces.slice(from).map(p => p.example).join(', ');
+for (const [b, g, want, l] of [
+  ['herabsetzen', '', 'setzt … herab, setzte … herab, herabgesetzt'], ['darstellen', '', 'stellt … dar, stellte … dar, dargestellt'], ['kennenlernen', '', 'lernt … kennen, lernte … kennen, kennengelernt'], ['entlangfahren', '', 'fährt … entlang, fuhr … entlang, entlanggefahren'],
+  ['übereinstimmen', '', 'stimmt … überein, stimmte … überein, übereingestimmt'], ['bevormunden', '', 'bevormundet, , bevormundet'], ['bewegen', '', 'bewegt, bewegte, bewegt'], ['hängen', '', 'hängt, hing, gehängt'], ['überwiegen', '', 'überwiegt, überwog, überwogen'], ['saugen', '', 'saugt, saugte, gesaugt'],
+  ['therapeut', 'm', 'den Therapeuten, dem Therapeuten, die Therapeuten'], ['automat', 'm', 'den Automaten, dem Automaten, die Automaten'], ['doktorand', 'm', 'den Doktoranden, dem Doktoranden, die Doktoranden'], ['zeuge', 'm', 'den Zeugen, dem Zeugen, die Zeugen'], ['glaube', 'm', 'den Glauben, dem Glauben'],
+  ['doktor', 'm', 'den Doktor, dem Doktor, die Doktoren'], ['mast', 'm', 'den Mast, dem Mast, die Masten'], ['see', 'mf', 'den See, dem See, die Seen'], ['bundesstaat', 'm', 'den Bundesstaat, dem Bundesstaat, die Bundesstaaten'],
+  ['vermisste', 'f', 'der Vermissten, die Vermissten'], ['härte', 'f', 'der Härte, die Härten'], ['geisel', 'mf', 'der Geisel, die Geiseln'], ['konsulat', 'mn', 'dem Konsulat, die Konsulate'], ['klimawandel', 'm', 'den Klimawandel, dem Klimawandel'],
+  ['amigo', 'm', 'amigos', 'es'], ['muchacho', 'm', 'muchachos', 'es'], ['cliente', 'm', 'clientes', 'es'], ['anfitrión', 'm', 'anfitriones', 'es'], ['robot', 'm', 'robots', 'es']])
+  check('pieces of ' + b, shown(b, g, l), want);
+for (const [line, want] of [['Die Vermisste ist wieder da.', 'die'], ['Wir helfen der Vermissten.', 'der'], ['Die Vermissten sind wieder da.', 'plural'], ['Wir suchen nach den Vermissten.', 'plural'], ['Der Vermisste ist wieder da.', '']])
+  check(line, hear(real('vermisste', 'f'), line, line.match(/Vermisst\w+/)[0]), want);
+// Since v0.80.0: the base form after "und", with a helper before it or without. word | sentence | piece ("-" = not sure; "a/b" = both fine)
+for (const row of `abholen|Ich muss einkaufen und die Kinder abholen.|base
+schließen|Kannst du aufstehen und die Fenster schließen?|base
+kaufen|Ich will in die Stadt und neue Schuhe kaufen.|base
+lesen|Am liebsten im Bett liegen und Bücher lesen.|-
+abholen|Wir müssen kochen oder die Kinder abholen.|base
+lesen|Ich will nicht schlafen, sondern Bücher lesen.|base
+trinken|Ich will aufstehen, die Fenster öffnen und Kaffee trinken.|base
+öffnen|Ich will aufstehen, die Fenster öffnen und Kaffee trinken.|base/-
+umarmen|Ich will sie sehen und sie umarmen.|base
+abholen|Morgen die Kinder abholen.|-/base
+lesen|Am liebsten Bücher lesen.|-/base
+spielen|Die Kinder spielen im Garten und die Eltern kochen.|present
+kochen|Die Kinder spielen im Garten und die Eltern kochen.|present/-
+spielen|Ich koche und die Kinder spielen im Garten.|present
+schlafen|Ich muss los, weil es regnet und die Kinder schlafen.|present
+schlafen|Es ist ruhig, weil die Kinder schlafen.|present
+schlafen|Es ist ruhig, wenn die Eltern lesen und die Kinder schlafen.|present
+schlafen|Ich kann nicht raus, weil die Kinder schlafen.|present
+vergessen|Ich habe gegessen und die Schlüssel vergessen.|perfect
+vergessen|Sie hat den Termin und die Schlüssel vergessen.|perfect
+lachen|Wir tanzen und sie lachen.|present
+helfen|Ich gehe einkaufen und die Nachbarn helfen mir.|present
+kommen|Ich will feiern und die Freunde kommen um acht.|present
+gefallen|Die neuen Schuhe gefallen mir.|present
+gefallen|Diese drei Lieder gefallen mir.|present
+brauchen|Kinder brauchen Liebe.|present
+fragen|Viele Leute fragen mich das.|present
+fragen|Weil viele Leute immer fragen.|present
+wohnen|Ich kenne die Leute, die hier wohnen.|present
+wohnen|Das sind Leute, die in Berlin wohnen.|present
+abholen|Du sollst die Wäsche waschen und die Pakete abholen und kochen.|base
+kochen|Du sollst die Wäsche waschen und die Pakete abholen und kochen.|base
+kaufen|Lass uns losgehen und Blumen kaufen.|base
+kaufen|Ich würde gern bleiben und Blumen kaufen.|base
+kaufen|Wir kaufen Blumen.|present
+kaufen|Heute kaufen wir ein und morgen kaufen die Kinder Eis.|present
+essen|Wir sitzen im Park und essen Äpfel.|present/-
+warten|Du musst hier bleiben und warten.|base
+warten|Die Männer stehen da und warten.|present/-
+arbeiten|Die Nachbarn arbeiten viel.|present
+arbeiten|Meine beiden Brüder arbeiten hier.|present
+verkaufen|Er will umziehen, aber die Eltern verkaufen das Haus nicht.|present
+schlafen|Ich will reden, aber die Kinder schlafen.|present/-
+putzen|Wir können kochen und die Fenster putzen.|base
+essen|Man soll früh aufstehen und viele Äpfel essen.|base
+malen|Den ganzen Tag im Garten sitzen und Bilder malen.|-
+sammeln|Die Kinder wollen am Strand spielen und Muscheln sammeln.|base
+backen|Zum Geburtstag Freunde einladen und Kuchen backen.|-
+schreiben|Er muss noch arbeiten und ein paar Briefe schreiben.|base
+schreiben|Ich werde zu Hause bleiben und Briefe schreiben.|base
+holen|Könntest du bitte aufstehen und die Teller holen?|base
+bellen|Der Mann schläft und die Hunde bellen.|present/-
+bellen|Der Mann schläft und die Hunde bellen laut.|present
+bellen|Nachts bellen die Hunde.|present
+bellen|Die Hunde bellen.|present
+bellen|Ich höre die Hunde bellen.|base
+bringen|Er will die Kinder in die Schule bringen.|base
+bringen|Die Eltern bringen die Kinder in die Schule.|present
+gießen|Kannst du die Blumen gießen und die Katzen füttern?|base
+füttern|Kannst du die Blumen gießen und die Katzen füttern?|base
+füttern|Heute Abend noch die Katzen füttern.|-/base
+füttern|Vergiss nicht, die Katzen zu füttern.|base
+lernen|Sie will nach Köln ziehen und dort Sprachen lernen.|base
+lernen|Alle Schüler lernen Sprachen.|present
+lernen|Weil alle Schüler Sprachen lernen.|present
+trinken|Die Gäste trinken Tee und essen Kuchen.|present
+essen|Die Gäste trinken Tee und essen Kuchen.|present/-
+bekommen|Ich habe angerufen und die Karten bekommen.|perfect
+bekommen|Du kannst anrufen und die Karten bekommen.|base
+verlassen|Sie haben gepackt und die Häuser verlassen.|perfect
+singen|Die Vögel singen und die Sonne scheint.|present
+singen|Morgens singen die Vögel.|present
+suchen|Wenn die Kinder die Schuhe suchen, wird es spät.|present
+suchen|Ich muss jetzt gehen und meine Schuhe suchen.|base
+suchen|Ob ich kommen und die Schuhe suchen kann?|base
+zahlen|Dass wir bleiben und Steuern zahlen, ist klar.|present/-
+zahlen|Ich finde, dass man hier wohnen und Steuern zahlen soll.|base`.split('\n')) {
+  const [word, line, want] = row.split('|'), b = bar(word), words = LombHeard.words(line).map(w => w.toLowerCase());
+  b.hit(word, words, [words.lastIndexOf(word)], true, '', line);
+  const got = b.pieces.filter(p => p.counts.size).map(p => p.key).join() || '-';
+  check(line + ' (' + word + ')', want.split('/').includes(got) ? want : got, want);
 }
 console.log(n + ' forms bar checks passed');

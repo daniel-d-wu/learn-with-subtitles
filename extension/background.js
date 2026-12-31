@@ -34,7 +34,7 @@ function levelOf(list, word, res) {
   const base = use && /\s/.test(use.base || '') ? use.word : use && (use.base || use.word);     // "Wiedersehen", short for a phrase: the word itself
   const noun = inDict && use.pos !== 'name' ? use.pos === 'noun' : null;      // die Tat, not tat (tun)
   const level = list.find(word, { noun, base: inDict ? base : null, known: inDict && use.pos !== 'name' && use.pos !== 'numeral' });
-  if (!use && level && level.source === 'compound') return null;            // not a word we know: no guessed level either
+  if ((!use || use.pos === 'name') && level && level.source === 'compound') return null;            // not a word we know, or a town like Blumenberg: no guessed level either
   if (level && base && noun !== null) level.look = base;                    // the reading's own spelling, for the exam tag: der Arm, arm
   return level;
 }

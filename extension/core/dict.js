@@ -94,6 +94,7 @@
     const index = new Map();                   // lang -> Promise(index) | null
     const fixes = new Map();                   // lang -> Promise(our corrections) | null
     const lists = new Map();                   // lang -> Promise(meanings_<lang>.json) | null
+    let builtOf = null;                        // Promise(compounds_de.json), what we wrote by hand about words put together from two
     const chunks = new Map();                  // "lang/NNN" -> Promise(object), most recently used last
 
     function getIndex(lang) {
@@ -112,6 +113,11 @@
     }
     // Is this short meaning our correction of this very word? "therefore" is ours for ergo and the dictionary's for deshalb.
     const isOurs = (M, word, pos, gloss) => !!M && ['', ' m', ' f', ' n'].some(x => M[`${word} ${pos}${x}`] === gloss);
+    // Its lists as sets, once. Without the file: nothing by hand, no part is refused.
+    const getBuilt = () => builtOf = builtOf || loadJson('compounds_de.json').then(c => {
+      const sets = {}; for (const k of ['shortFirst', 'shortLast', 'shortSmall', 'givenNames', 'placeWords', 'names', 'foreign']) sets[k] = new Set(c[k]);
+      return { c, sets, never: { first: new Set(c.never.first), last: new Set(c.never.last), swiss: new Set(c.never.swiss) } };
+    }).catch(() => null);
     // pos: '' for any. Only next to the short meaning the line was made for.
     async function listOf(lang, word, gloss, pos = '') {
       const all = await getLists(lang), key = String(word || '').toLowerCase(), hit = gloss && all && (all[key] || []).find(x => x[3] === gloss && (!pos || x[1] === pos));
@@ -197,7 +203,7 @@
     async function withList(lang, uses) {
       const fx = await getFixes(lang), M = fx && fx.meanings || {};
       return Promise.all((uses || []).map(async u => {
-        if (!u.gloss || (u.tag === 'compound' && u.parts)) return u;
+        if (!u.gloss || u.list || (u.tag === 'compound' && u.parts)) return u;
         const self = u.pos === 'verb' && (u.self ? u.base : lang === 'es' && selfOf(lang, u.base || u.word));
         if (self) { const list = await selfList(lang, self, u.gloss); return list ? Object.assign({}, u, { list }) : u; }
         const word = String(u.base || u.word).split(' + ').pop(), ours = isOurs(M, word, u.pos, u.gloss) || isOurs(M, u.word, u.pos, u.gloss);
@@ -532,7 +538,7 @@
         const bases = rest.startsWith('zu') && rest.length > 4 ? [rest.slice(2)] : await verbBases(lang, rest);
         for (const b of bases) {
           const m = await meaningOf(lang, b, 'verb');
-          if (m) return [{ word, pos: 'verb', gloss: m.gloss, senses: m.senses, base: `${prefix} + ${m.word}`, tag: null, parts: [{ word: prefix, gloss: '', full: '' }, part(m.word, m)] }];
+          if (m) return [{ word, pos: 'verb', gloss: m.gloss, senses: m.senses, base: `${prefix} + ${m.word}`, tag: null, parts: [{ word: prefix, gloss: '', full: '' }, await part(m.word, m)] }];
         }
       }
       return null;
@@ -619,12 +625,17 @@
       return gender && (u => u[1] === 'noun' && String(u[6] || '').split('|').includes(gender));
     }
 
-    // One part of a split word. gloss = its first meaning phrase, whole ("exam"): the short line (u.gloss) may be
-    // cut with "…", then the phrase is read from the full definitions. full = its first two definitions.
-    function part(word, u) {
-      let gloss = String(u.gloss || '').split(/[;,]\s*/)[0].trim();
-      if (gloss.endsWith('…')) gloss = (u.senses || []).map(phraseOf).find(p => p.startsWith(gloss.slice(0, -1))) || gloss;
-      return { word, gloss, full: (u.senses || []).slice(0, 2).join('; ') || u.gloss || '' };
+    // One part of a split word: { word, gloss, full }. gloss = its first meaning, at most three words, without notes in brackets ("exam"); '' when it
+    // has none that short. Since v0.84.0 from our own lines (meanings_de.json) like the word by itself; what a part means only as a part ("Haupt-":
+    // main) comes from compounds_de.json, by its spelling in the word. side: 'first' or 'last', written: that spelling. full = its first two meanings.
+    const brief = x => { const p = phraseOf(x).replace(/^(an?|the) /, ''); return p.split(' ').length > 3 ? '' : p; };
+    async function part(word, u, side, written = '', head = '') {
+      const built = side && await getBuilt(), key = String(written).toLowerCase(), at = String(word).toLowerCase(), by = built ? built.c[side] : {};
+      const pair = side === 'last' && built && Object.hasOwn(built.c.pairs, at) ? built.c.pairs[at] : null;
+      const hit = pair && (pair[2].includes(head) || pair[2].includes(head.replace(/s$/, ''))) ? pair : [key, side === 'first' ? head : '', `${word} ${u.gender}`, at].map(k => Object.hasOwn(by, k) && by[k]).find(Boolean);
+      if (hit) return Object.assign({ word: hit[0] || word, gloss: hit[1], full: hit[1] }, hit === pair && pair[3] ? { gender: pair[3] } : {});
+      const list = await listOf('de', word, u.gloss, u.pos) || [], all = list.length ? list : [u.gloss, ...u.senses || []];
+      return { word, gloss: all.filter(x => !/…$/.test(x || '')).map(brief).find(Boolean) || '', full: list.slice(0, 2).join('; ') || (u.senses || []).slice(0, 2).join('; ') || u.gloss || '' };
     }
     const partsGloss = parts => parts.map(p => p.gloss || p.word).join(' + ');
     const CONTENT = new Set(['noun', 'verb', 'adjective', 'adverb']);
@@ -640,21 +651,54 @@
       const believable = (h, t, tail) => !list ||
         ((h.pos !== 'name' || (tail.length >= SPLIT_RULES.nameTailLetters && rank(t) <= SPLIT_RULES.nameTailRank)) && t.pos !== 'name' &&
         (tail.length > SPLIT_RULES.shortTail || rank(h) <= SPLIT_RULES.shortTailHeadRank));
-      const noun = word[0] !== word[0].toLowerCase();
-      for (const { head, tail } of L.compoundSplits(word)) {
+      const noun = word[0] !== word[0].toLowerCase(), built = await getBuilt(), sets = built && built.sets;
+      const name = [{ word, pos: 'name', gloss: 'name', senses: [] }], splits = L.compoundSplits(word);
+      if (built && sets.foreign.has(word.toLowerCase())) return null;
+      if (built && noun) {
+        if (sets.names.has(word.toLowerCase())) return name;
+        const place = splits.find(x => sets.placeWords.has(x.tail) && word.toLowerCase().length - x.tail.length === x.head.length && sets.givenNames.has(x.head));      // Marienplatz, not Marienkäfer
+        if (place) return name;
+        // "Blumenberg", "Winterbach": on -berg, -bach, -mann and a few more only the listed ones are things.
+        const end = splits.find(x => Object.hasOwn(built.c.nameEnds, x.tail) && word.toLowerCase().length - x.tail.length === x.head.length);
+        if (end && !built.c.nameNot.some(x => word.toLowerCase().endsWith(x)) && !splits.some(x => x.tail === end.tail && built.c.nameEnds[end.tail].includes(x.head)) && !Object.hasOwn(built.c.words, word.toLowerCase())) return name;
+      }
+      // "Lehrerinnen": several of a Lehrerin, not teaching and grooves.
+      if (noun && /[a-zäöüß]innen$/.test(word)) {
+        const one = await lookup(lang, word.slice(0, -3), '', true), u = one.found && one.uses.find(u => u.pos === 'noun' && u.gender === 'f');
+        if (u) return [Object.assign({}, u, { word, base: u.word, tag: u.parts ? 'compound' : 'plural', nounForm: 'plural', nounBase: u.word })];
+      }
+      const whole = built && Object.hasOwn(built.c.words, word.toLowerCase()) ? word.toLowerCase() : null;
+      if (whole && (built.c.words[whole][0] === word)) return [ownWord(word, built.c.words[whole])];
+      for (const { head, tail } of splits) {
+        // "Gabungen" is not Gabon and gene, "Landesamt" no velvet (since v0.84.0).
+        if (built && (Object.hasOwn(built.c.only, tail) && !built.c.only[tail].includes(head) || built.never.first.has(head) || built.never.last.has(tail) || head.length <= 3 && !sets.shortFirst.has(head) || tail.length <= 3 && !sets[noun ? 'shortLast' : 'shortSmall'].has(tail))) continue;
         const raw = (await probe(lang, tail)) || [], ends = await expand(lang, raw, cap1(tail));
         const tl = ends.filter(u => CONTENT.has(u.pos) && (u.pos === 'noun') === noun && (tail.length > 3 || noun));
         if (!tl.length || (!noun && tl.every(u => u.pos === 'verb') && ends.some(u => u.pos === 'noun'))) continue;      // "tischlampe": not a form of "lampen"
         const hl = (await expand(lang, (await probe(lang, head)) || [], cap1(head))).filter(u => !FUNCTION.has(u.pos));
         if (!hl.length || !believable(hl[0], tl[0], tail)) continue;
-        return (await lastWords(tl, raw)).map(u => {
-          const parts = [hl[0], u].map(x => part(x.base || x.word, x));
-          if (head.toLowerCase() === 'medien') parts[0] = { word: 'Medien', gloss: 'media', full: 'media' };
-          return Object.assign({ word, pos: u.pos, gloss: partsGloss(parts), senses: [], parts, tag: 'compound' },
-            tailGender(u, b => word.slice(0, word.length - tail.length) + b.toLowerCase()));
-        });
+        const last = await lastWords(tl, raw), start = word.slice(0, word.length - tail.length);
+        // One of our own words, or a form of one ("Fahrverbote").
+        const mine = built && last.map(u => [u, start + String(u.nounBase || u.base || u.word).toLowerCase()]).find(([, w]) => Object.hasOwn(built.c.words, w.toLowerCase()));
+        if (mine) {
+          const [base, kind, text] = built.c.words[mine[1].toLowerCase()];
+          return [kind === 'm' && mine[0].gender === 'f' && /in$/.test(word) ? ownWord(word, [word, 'f', text]) : ownWord(word, [base, kind, text], mine[0])];      // Sportlehrerin
+        }
+        return Promise.all(last.map(async u => {
+          const parts = [await part(hl[0].base || hl[0].word, hl[0], 'first', start, head), await part(u.base || u.word, u, 'last', tail, head)];
+          const { gender } = parts[1]; delete parts[1].gender;                                  // die Coverband
+          return Object.assign({ word, pos: u.pos, gloss: partsGloss(parts), senses: [], parts, tag: 'compound' }, gender ? { gender } :
+            /ende(r|n|s|m)?$/.test(tail) && /ender$/.test(parts[1].word) ? {} : tailGender(u, b => start + b.toLowerCase()));      // Bahnreisende: men and women
+        }));
       }
       return null;
+    }
+    // A common word of this kind with a meaning of its own (compounds_de.json, words). form: its last part, when the word is written as a form of it.
+    function ownWord(word, [base, kind, meanings], form) {
+      const senses = meanings.split(' | '), noun = /^(m|f|n|pl)$/.test(kind), use = { word, pos: noun ? 'noun' : kind, gloss: senses[0], senses, list: senses };
+      if (word === base) return Object.assign(use, noun ? { gender: kind } : {});
+      const plural = form && form.nounForm === 'plural';
+      return Object.assign(use, { base, tag: plural ? 'plural' : null }, noun ? { gender: kind, nounForm: plural ? 'plural' : 'case', nounBase: base } : {});
     }
     // A compound noun has the gender of its last word ("Krämerbrücke": die, like Brücke). Some last words are two words: die Leiter (ladder),
     // der Leiter (manager). heads_de.json (tools/build_heads_de.js) knows which one the known compounds have: "-kunde" is die, for certain.
@@ -698,12 +742,12 @@
         if (last) others = last.slice(1);
         if (!u) parts.push({ word: p, gloss: '', full: '' });
         else if (u.tag === 'compound') parts.push(...u.parts);               // a part that is a compound itself
-        else parts.push(part(u.parts ? p : u.base || u.word, u));
+        else parts.push(await part(u.parts ? p : u.base || u.word, u, i < pieces.length - 1 ? 'first' : 'last', p, pieces[0].toLowerCase()));
       }
       if (!parts.some(p => p.gloss)) return null;
       const whole = (all, u) => Object.assign({ word, pos: 'noun', gloss: partsGloss(all), senses: [], parts: all, tag: 'compound' },
         u ? tailGender(u, b => word.slice(0, word.lastIndexOf('-') + 1) + b) : {});
-      return [whole(parts, lastUse), ...others.map(u => whole([...parts.slice(0, -1), part(u.base || u.word, u)], u))];
+      return [whole(parts, lastUse), ...await Promise.all(others.map(async u => whole([...parts.slice(0, -1), await part(u.base || u.word, u, 'last')], u)))];
     }
 
     // inner: a part of a hyphenated word (no hyphen rule again), or "base": only the base word is wanted, so a word is not split into its
@@ -741,6 +785,11 @@
           const u = await expand(lang, (await probe(lang, s.word)) || [], s.word);
           if (u.length) { uses = u.map(x => Object.assign(x, asForm(x), { word: shown, base: x.base || x.word })); via = s.via; break; }
         }
+      }
+      // Swiss spelling, and before 1996: "Bussgeld" is Bußgeld (since v0.84.0).
+      if (!uses.length && L && /ss/.test(shown) && !((await getBuilt())?.never.swiss.has(shown.toLowerCase()))) for (const m of shown.matchAll(/ss/g)) {
+        const w = shown.slice(0, m.index) + 'ß' + shown.slice(m.index + 2), u = await expand(lang, (await probe(lang, w)) || [], w);
+        if (u.length) { uses = u.map(x => Object.assign(x, asForm(x), { word: shown, base: x.base || x.word })); via = 'spelling'; break; }
       }
       if (!uses.length && L) { const u = await separable(lang, shown); if (u) { uses = u; via = 'separable verb'; } }
       if (!uses.length && L) {

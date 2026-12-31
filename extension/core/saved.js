@@ -441,7 +441,7 @@
   // still makes is kept; otherwise the invented meaning goes, and the word gets what the dictionary says now: another
   // reading, or "not in dictionary" with a suggestion. The word and its occurrences stay. Safe to run again.
   async function recheckCompounds(store, lookup, suggest) {
-    const all = await store.get(null), names = r => (r.parts || []).map(p => p.word).join('+');
+    const all = await store.get(null), names = r => (r.parts || []).map(p => `${p.word}:${p.gloss || ''}`).join('+');     // the meaning of a part too (since v0.84.0): Fleischgericht is no court
     const todo = Object.keys(all).filter(k => k.startsWith('s:') && isMerged(all[k]) && !all[k].phrase && langOf(all[k].lang) === 'de' && !isVerbSplit(all[k]) && (isLiteral(all[k]) || isGlued(all[k])));
     let changed = 0, failed = 0;
     for (const k of todo) {
@@ -459,7 +459,7 @@
       const next = Object.assign({}, now), own = now.gloss && !now.gloss.includes(' + ') && !(now.parts || []).some(p => now.gloss.includes(p.word + ': ')) ? now.gloss : '';
       for (const f of ['parts', 'base', 'base_alt', 'form_tag', 'gender', 'noun_form', 'noun_base', 'meanings', 'not_found', 'suggestion']) delete next[f];
       Object.assign(next, use
-        ? Object.assign({ base: use.base || null, form_tag: use.tag && use.tag !== 'compound' ? use.tag : null, short_gloss: use.gloss || '', gloss: own || (use.senses || []).slice(0, 2).join('; ') || use.gloss || null }, nounFields(use), partFields(use))
+        ? Object.assign({ base: use.base || null, form_tag: use.tag && use.tag !== 'compound' ? use.tag : null, short_gloss: use.gloss || '', gloss: own || (use.senses || []).slice(0, 2).join('; ') || use.gloss || null }, nounFields(use), partFields(use), own ? { gloss: own } : {})
         : Object.assign({ base: null, form_tag: null, short_gloss: '', gloss: own || null }, own ? {} : { not_found: true }, !own && meant[0] ? { suggestion: meant[0].word } : {}));
       await store.set({ [k]: next });
       changed++;

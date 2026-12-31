@@ -58,7 +58,7 @@ for (const [w, html, line, csv] of [
 }
 check('hover text of a compound', partsFull([{ word: 'Krämer', gloss: 'shopkeeper', full: 'shopkeeper, small trader' }, { word: 'Social', gloss: '' }, { word: 'Brücke', gloss: 'bridge' }]), 'Krämer: shopkeeper, small trader · Brücke: bridge');
 const long = await first('Erste-Hilfe-Missgeburt');       // its short line in the dictionary is cut with "…"
-check('a long part meaning is whole', [long.gloss.includes('…'), long.parts[2].gloss], [false, 'a creature born with severe birth defects / deformities']);
+check('a part meaning of more than three words is left out (since v0.84.0)', [long.gloss.includes('…'), long.parts[2].gloss], [false, '']);
 
 // Saved before the parts were stored: filled in from the dictionary; real meanings are kept.
 const occ = { t: '2026-12-01T10:00:00Z', vid: 'v', cue_text: '' }, store = {}, save = (text, more) => { store[text] = upsertSaved(null, { text, words: [text], lang: 'de', ...more }, occ); };
@@ -95,9 +95,21 @@ check('recheck: vestehen', [at('vestehen').short_gloss, at('vestehen').not_found
 check('recheck: the lines it was saved from stay', [at('gabungen').occurrences.length, at('gabungen').save_count, at('gabungen').first_saved], [1, 1, occ.t]);
 check('recheck: real compounds and verbs are untouched', JSON.stringify([at('krämerbrücke'), at('reinfahren')]) === before, true);
 check('recheck: without a dictionary nothing is removed', await (async () => { store['s:de:x'] = { ...at('krämerbrücke'), text: 'Gabungen' }; const r = await recheckCompounds(fake, async () => ({ available: false }), G.suggest); delete store['s:de:x']; return [r.changed, r.failed > 0]; })(), [0, true]);
+// Since v0.84.0 also when a part got a better meaning; an own meaning, the lines and the date stay, a town loses its parts.
+for (const k of Object.keys(store)) delete store[k];
+save('Gemüsegericht', { gender: 'n', ...split(['Gemüse', 'vegetables'], ['Gericht', 'court']) });
+save('Nudelgericht', { gender: 'n', ...split(['Nudel', 'noodle'], ['Gericht', 'court']) });
+save('Reisegericht', { gender: 'n', ...split(['Reise', 'trip'], ['Gericht', 'court']), gloss: 'my own words' });
+save('Blumenberg', { gender: 'm', ...split(['Blume', 'flower'], ['Berg', 'mountain']) });
+for (const k of Object.keys(store)) { store['s:de:' + k.toLowerCase()] = store[k]; delete store[k]; }
+const dish = await recheckCompounds(fake, G.lookup, G.suggest), dish2 = await recheckCompounds(fake, G.lookup, G.suggest);
+check('recheck: better parts once', [dish.changed, dish2.changed], [4, 0]);
+check('recheck: a dish, no court', [at('gemüsegericht').short_gloss, at('gemüsegericht').parts[1].gloss, at('nudelgericht').short_gloss, at('nudelgericht').parts, at('nudelgericht').gender], ['vegetables + dish', 'dish', 'pasta dish', undefined, 'n']);
+check('recheck: an own meaning stays', [at('reisegericht').gloss, at('reisegericht').occurrences.length, at('reisegericht').first_saved], ['my own words', 1, occ.t]);
+check('recheck: a town is a name', [at('blumenberg').short_gloss, at('blumenberg').parts, at('blumenberg').gender], ['name', undefined, undefined]);
 // Saving a word again keeps its parts; a first save stores them.
 const k = await first('Krämerbrücke'), saved = upsertSaved(null, { text: k.word, words: [k.word], lang: 'de', base: null, ...nounFields(k), short_gloss: k.gloss, ...partFields(k) }, occ);
-check('save: parts are stored, without the fuller text', [saved.parts, saved.short_gloss], [at('krämerbrücke').parts, 'shopkeeper + bridge']);
+check('save: parts are stored, without the fuller text', [saved.parts, saved.short_gloss], [[{ word: 'Krämer', gloss: 'shopkeeper' }, { word: 'Brücke', gloss: 'bridge' }], 'shopkeeper + bridge']);
 
 // A word the dictionary does not have: marked, and unmarked once it has a meaning.
 const miss = upsertSaved(null, { text: 'Gabungen', words: ['Gabungen'], lang: 'de', short_gloss: '', not_found: true, suggestion: 'Begabungen' }, occ);

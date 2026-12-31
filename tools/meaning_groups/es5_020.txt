@@ -1,0 +1,85 @@
+llavero:0#keychain, key ring|key rack|person in charge of the keys#
+estribo:0#stirrup|+running board (on a vehicle)#middle ear bone, mountain spur
+pompa:0#bubble|pomp, showiness#billow in clothing
+proeza:0#feat, heroic deed|bravery#
+valerse:0#(se) to use, to rely on|(se) to manage on one's own#be allowed
+manchego:1#Manchego cheese|person from La Mancha#
+apretón:0#squeeze, tight grip|pressure|+sudden urge to use the bathroom#conflict, crush of people, dark brushstroke
+aturdido:0#dazed, confused, stunned#reckless
+loza:0#dishes, dinnerware|earthenware, china#
+charro:0#*gaudy, flashy|coarse, rustic|from Salamanca#funny
+charro:1#Mexican horseman, cowboy|person from Salamanca#country bumpkin
+capitulación:0#surrender|marriage agreement (capitulaciones)#
+bestial:0#amazing, awesome|huge, massive|brutal, savage#
+inaudito:0#unheard of, unprecedented|outrageous#
+untar:0#to spread, to smear, to rub on|to bribe#
+paisa:0#*fellow countryman|+buddy|*person from the Paisa region of Colombia#country dweller, Chinese immigrant, currency unit, unaffiliated inmate
+facilitador:0#facilitator, organizer|enabler#
+capar:0#to castrate, to neuter|+to limit, to restrict|to cut off#shirk, prune tobacco
+calentador:0#heater, water heater|+leg warmer#
+nivelar:0#to level, to smooth out|to balance, to even out#survey land
+arcada:0#gagging, retching|row of arches, covered walkway#
+expansivo:0#outgoing, expressive|expanding, spreading|wide-ranging#
+disparatado:0#absurd, ridiculous, crazy|+outrageously large#eclectic
+regañar:0#to scold, to tell off|to grumble, to complain#bare one's teeth
+comodín:1#wild card, joker|+lifeline (in a game)|*all-purpose substitute#
+gasa:0#gauze, gauze pad|chiffon, sheer fabric#mourning veil
+restaurador:0#restorer|restaurant owner#
+garrote:0#club, heavy stick|strangling device, garrote#tourniquet
+joderse:0#(se) to get screwed|(se) to break down, to get ruined|+(se) to have to put up with it#feel intensely
+injerto:0#graft (skin or plant tissue)|grafting#
+adiestramiento:0#training, practice, animal training#dressage
+buró:0#nightstand|writing desk|+bureau, governing committee#
+contrapunto:0#contrast, counterpoint|counterpoint (in music)#artistic showdown
+destierro:0#exile, banishment#wilderness
+filiación:0#parentage, ancestry|affiliation, membership|personal details#
+merlo:0#blackbird#brown wrasse
+pedacito:0#little piece, bit, chip#
+trecho:0#stretch, distance, span|path, trail#
+murmullo:0#murmur, mumbling|rustling, low hum#
+radiador:0#radiator, heater|radiator (in a car)#
+envoltorio:0#wrapper, packaging|bundle, package|+outward appearance#
+escasear:0#to be scarce, to be hard to find|to run low, to dwindle#economize, give sparingly
+fenicio:1#Phoenician (person)|Phoenician (language)#
+menester:0#necessity, requirement|duties, tasks|+occupation#
+pastizal:0#grassland, pasture|a fortune (money)#
+grabador:0#recorder|engraver#
+bocha:0#ball (in bocce)|bocce (bochas)#canary clover, marble, scoop of ice cream, head
+flete:0#freight, cargo|+shipping charge|charter#fling, deep cleaning
+retransmitir:0#to broadcast, to air|to rebroadcast, to relay#
+tergiversar:0#to twist, to distort, to misrepresent#evade the truth
+carnívoro:0#meat-eating, carnivorous|flesh-eating#
+cubeta:0#bucket, pail|*tray, basin#lab cuvette, part of a harp, barometer reservoir
+riojano:0#from La Rioja (Spain or Argentina)#
+riojano:1#person from La Rioja (Spain or Argentina)#local dialect
+ruin:0#vile, cruel, despicable|stingy#unruly, stunted
+montículo:0#mound, small hill|pitcher's mound#heap data structure
+piñón:0#pine nut|+small gear, sprocket#Araucaria nut, pine sapling, wing feathers, gable
+tacha:0#flaw, blemish|cross-out mark#sugar boiling pan, small nail, mop bucket
+medallón:0#medallion|locket|+thick round slice (of meat)#
+sustraer:0#to steal|to take away, to remove|to subtract#
+ahumado:0#smoked, smoky|tinted (glass)#
+rodillo:0#roller|rolling pin#cleaning cloth
+costal:1#large sack#historical dry measure
+estropeado:0#broken, out of order, damaged|spoiled, rotten#
+vigía:0#lookout point, watchtower#reef
+inquisidor:0#probing, questioning, curious#
+aglomeración:0#crowd, crush|cluster, mass|+metropolitan area#
+cortador:1#cutter, cutting tool|person who cuts|butcher#incisor
+lejanía:0#distance, remoteness|faraway place#
+palito:0#little stick, twig|*chopstick (palitos)#cinnamon drink, ice pop, snack stick
+propulsión:0#propulsion, thrust#
+secretariado:0#secretarial staff, secretariat|secretary's position|secretarial studies#
+violinista:0#violinist|third wheel#chaperone
+bohemio:0#bohemian, unconventional|from Bohemia#
+bohemio:1#free spirit, bohemian artist|person from Bohemia#Czech dialect
+noria:0#Ferris wheel|waterwheel#well
+cebar:0#to feed, to fatten up|to bait|to prime, to load|*(se) to take it out on, to pick on#take hold, fuel a fire
+crujir:0#to creak, to crack, to crunch|to rustle, to crackle#beat up, kill
+inverosímil:0#implausible, hard to believe|+astonishing#
+habanero:1#habanero pepper|person from Havana#
+triunfante:0#triumphant, victorious#
+pesquisa:0#investigation, inquiry, research#secret police
+arrendatario:0#tenant, renter, lessee#lessor (opposite role)
+anteponer:0#to put first, to give priority to|to place in front of#attach a prefix
+superfluo:0#unnecessary, extra, superfluous#

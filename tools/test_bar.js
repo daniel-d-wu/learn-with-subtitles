@@ -280,4 +280,87 @@ for (const [b, g, want, l] of [
   check('pieces of ' + b, shown(b, g, l), want);
 for (const [line, want] of [['Die Vermisste ist wieder da.', 'die'], ['Wir helfen der Vermissten.', 'der'], ['Die Vermissten sind wieder da.', 'plural'], ['Wir suchen nach den Vermissten.', 'plural'], ['Der Vermisste ist wieder da.', '']])
   check(line, hear(real('vermisste', 'f'), line, line.match(/Vermisst\w+/)[0]), want);
+// Since v0.80.0: the base form after "und", with a helper before it or without. word | sentence | piece ("-" = not sure; "a/b" = both fine)
+for (const row of `abholen|Ich muss einkaufen und die Kinder abholen.|base
+schließen|Kannst du aufstehen und die Fenster schließen?|base
+kaufen|Ich will in die Stadt und neue Schuhe kaufen.|base
+lesen|Am liebsten im Bett liegen und Bücher lesen.|-
+abholen|Wir müssen kochen oder die Kinder abholen.|base
+lesen|Ich will nicht schlafen, sondern Bücher lesen.|base
+trinken|Ich will aufstehen, die Fenster öffnen und Kaffee trinken.|base
+öffnen|Ich will aufstehen, die Fenster öffnen und Kaffee trinken.|base/-
+umarmen|Ich will sie sehen und sie umarmen.|base
+abholen|Morgen die Kinder abholen.|-/base
+lesen|Am liebsten Bücher lesen.|-/base
+spielen|Die Kinder spielen im Garten und die Eltern kochen.|present
+kochen|Die Kinder spielen im Garten und die Eltern kochen.|present/-
+spielen|Ich koche und die Kinder spielen im Garten.|present
+schlafen|Ich muss los, weil es regnet und die Kinder schlafen.|present
+schlafen|Es ist ruhig, weil die Kinder schlafen.|present
+schlafen|Es ist ruhig, wenn die Eltern lesen und die Kinder schlafen.|present
+schlafen|Ich kann nicht raus, weil die Kinder schlafen.|present
+vergessen|Ich habe gegessen und die Schlüssel vergessen.|perfect
+vergessen|Sie hat den Termin und die Schlüssel vergessen.|perfect
+lachen|Wir tanzen und sie lachen.|present
+helfen|Ich gehe einkaufen und die Nachbarn helfen mir.|present
+kommen|Ich will feiern und die Freunde kommen um acht.|present
+gefallen|Die neuen Schuhe gefallen mir.|present
+gefallen|Diese drei Lieder gefallen mir.|present
+brauchen|Kinder brauchen Liebe.|present
+fragen|Viele Leute fragen mich das.|present
+fragen|Weil viele Leute immer fragen.|present
+wohnen|Ich kenne die Leute, die hier wohnen.|present
+wohnen|Das sind Leute, die in Berlin wohnen.|present
+abholen|Du sollst die Wäsche waschen und die Pakete abholen und kochen.|base
+kochen|Du sollst die Wäsche waschen und die Pakete abholen und kochen.|base
+kaufen|Lass uns losgehen und Blumen kaufen.|base
+kaufen|Ich würde gern bleiben und Blumen kaufen.|base
+kaufen|Wir kaufen Blumen.|present
+kaufen|Heute kaufen wir ein und morgen kaufen die Kinder Eis.|present
+essen|Wir sitzen im Park und essen Äpfel.|present/-
+warten|Du musst hier bleiben und warten.|base
+warten|Die Männer stehen da und warten.|present/-
+arbeiten|Die Nachbarn arbeiten viel.|present
+arbeiten|Meine beiden Brüder arbeiten hier.|present
+verkaufen|Er will umziehen, aber die Eltern verkaufen das Haus nicht.|present
+schlafen|Ich will reden, aber die Kinder schlafen.|present/-
+putzen|Wir können kochen und die Fenster putzen.|base
+essen|Man soll früh aufstehen und viele Äpfel essen.|base
+malen|Den ganzen Tag im Garten sitzen und Bilder malen.|-
+sammeln|Die Kinder wollen am Strand spielen und Muscheln sammeln.|base
+backen|Zum Geburtstag Freunde einladen und Kuchen backen.|-
+schreiben|Er muss noch arbeiten und ein paar Briefe schreiben.|base
+schreiben|Ich werde zu Hause bleiben und Briefe schreiben.|base
+holen|Könntest du bitte aufstehen und die Teller holen?|base
+bellen|Der Mann schläft und die Hunde bellen.|present/-
+bellen|Der Mann schläft und die Hunde bellen laut.|present
+bellen|Nachts bellen die Hunde.|present
+bellen|Die Hunde bellen.|present
+bellen|Ich höre die Hunde bellen.|base
+bringen|Er will die Kinder in die Schule bringen.|base
+bringen|Die Eltern bringen die Kinder in die Schule.|present
+gießen|Kannst du die Blumen gießen und die Katzen füttern?|base
+füttern|Kannst du die Blumen gießen und die Katzen füttern?|base
+füttern|Heute Abend noch die Katzen füttern.|-/base
+füttern|Vergiss nicht, die Katzen zu füttern.|base
+lernen|Sie will nach Köln ziehen und dort Sprachen lernen.|base
+lernen|Alle Schüler lernen Sprachen.|present
+lernen|Weil alle Schüler Sprachen lernen.|present
+trinken|Die Gäste trinken Tee und essen Kuchen.|present
+essen|Die Gäste trinken Tee und essen Kuchen.|present/-
+bekommen|Ich habe angerufen und die Karten bekommen.|perfect
+bekommen|Du kannst anrufen und die Karten bekommen.|base
+verlassen|Sie haben gepackt und die Häuser verlassen.|perfect
+singen|Die Vögel singen und die Sonne scheint.|present
+singen|Morgens singen die Vögel.|present
+suchen|Wenn die Kinder die Schuhe suchen, wird es spät.|present
+suchen|Ich muss jetzt gehen und meine Schuhe suchen.|base
+suchen|Ob ich kommen und die Schuhe suchen kann?|base
+zahlen|Dass wir bleiben und Steuern zahlen, ist klar.|present/-
+zahlen|Ich finde, dass man hier wohnen und Steuern zahlen soll.|base`.split('\n')) {
+  const [word, line, want] = row.split('|'), b = bar(word), words = LombHeard.words(line).map(w => w.toLowerCase());
+  b.hit(word, words, [words.lastIndexOf(word)], true, '', line);
+  const got = b.pieces.filter(p => p.counts.size).map(p => p.key).join() || '-';
+  check(line + ' (' + word + ')', want.split('/').includes(got) ? want : got, want);
+}
 console.log(n + ' forms bar checks passed');

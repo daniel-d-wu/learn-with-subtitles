@@ -29,7 +29,15 @@
     let from = i, to = i;
     while (from > 0 && !START.test(words[from]) && !sign(from - 1)) from--;
     while (to < words.length - 1 && !START.test(words[to + 1]) && !sign(to)) to++;
-    return { c: words.slice(from, to + 1), p: i - from, from, cut: to === words.length - 1 && !sign(to), raw: same ? at.map(m => m[0]) : null };
+    return { c: words.slice(from, to + 1), p: i - from, from, cut: to === words.length - 1 && !sign(to), raw: same ? at.map(m => m[0]) : null, open: before(from, sign, words, line, at, same) };
+  }
+  // What came before the clause in the same sentence, back to a word like "weil": "ich muss einkaufen (und die Kinder abholen)".
+  const JOIN = /^(?:und|oder|sondern)$/, MAIN = /^(?:und|oder|sondern|aber|denn)$/;
+  function before(from, sign, words, line, at, same) {
+    let k = from;
+    const ends = j => same && /[.!?…\n:;]/.test(line.slice(at[j].index + at[j][0].length, at[j + 1]?.index ?? line.length));
+    while (k > 0 && !ends(k - 1)) { k--; if (START.test(words[k]) && !MAIN.test(words[k])) break; }
+    return words.slice(k, from);
   }
   const HAVE = new Set(('habe hab hast hat haben habt hatte hattest hatten hattet hätte hättest hätten hättet bin bist ist sind seid war warst waren wart wäre wär wärst wärest wären').split(' '));
   const PASSIVE = /^(?:worden|wurde|wurdest|wurden|wurdet|wird|wirst|werde|werdet|werden)$/;
@@ -68,20 +76,30 @@
       return !code.endsWith('?') || MANY.test(c[k - 1] || '') || MANY.test(c[k - 2] || '');
     };
     function german(w, words, at, i, line) {
-      const { c, p, cut } = clauseOf(line, words, i);
+      const { c, p, cut, open } = clauseOf(line, words, i);
       const mine = new Set(at), start = i - p, rest = c.filter((x, k) => !mine.has(k + start)), before = c.slice(0, p), after = c.slice(p + 1).filter((x, k) => !mine.has(start + p + 1 + k));
       const last = !after.length, one = rest.some(x => /^(?:ich|du|er|es|man|wer|jemand|niemand)$/.test(x));
       // "sein Bruder" is no helper; "muss gewesen sein" ends with it.
       const have = rest.some(x => HAVE.has(x)) || rest.at(-1) === 'sein' && rest.some(helper), modal = rest.some(x => helper(x) && !/^(?:wurde|wurdest|wurden|wurdet)$/.test(x));
       const isPart = sets[2].has(w), plain = w === v || w === base || w === root;
+      // A plural noun right before the verb is who does it: always after "weil"; else only as the first thing said ("die Kinder spielen", not "morgen die Kinder abholen").
+      const sub = START.test(before[0] || '') && !MAIN.test(before[0]), lead = START.test(before[0] || '') ? before.slice(1) : before;
+      const first = plural(c, p - 1) && (sub || lead.slice(0, -1).every(x => MANY.test(x) || /(?:e|en)$/.test(x) && !/^(?:heute|gerne|morgen|zusammen|zwischen|neben|ohne|mitten)$/.test(x)) && (lead.length > 1 || !last));
       const we = rest.includes('wir') || !one && (after[0] === 'sie' || before.at(-1) === 'sie' && (p === 1 || START.test(before[0])) || START.test(before[0] || '') && before.includes('sie') && last)
-        || !one && (plural(c, p - 1) || plural(c, p + 1) || plural(c, p + 2) && MANY.test(c[p + 1]) || MANY.test(before[0] || '') && /^(?:die|alle|viele|beide|einige|manche)$/.test(before[0]) && (p === 1 || last && before[0] === 'die')
+        || !one && (first || plural(c, p + 1) || plural(c, p + 2) && MANY.test(c[p + 1]) || MANY.test(before[0] || '') && /^(?:die|alle|viele|beide|einige|manche)$/.test(before[0]) && (p === 1 || last && before[0] === 'die')
           || START.test(before[0] || '') && last && before.some((x, k) => plural(c, k)));
       if (particle && w === particle + 'zu' + root || plain && before.at(-1) === 'zu') return 'base';
       if (plain) {
         // Looks like the base form: bekommen, vergessen.
         if (isPart && (rest.some(x => /^(?:worden|wurde|wurdest|wurden|wurdet)$/.test(x)) || have && (!modal || /^(?:haben|sein)$/.test(after[0] || '')))) return 'perfect';
         if (modal) return 'base';
+        // "Ich muss einkaufen und die Kinder abholen": the helper stands before "und". Without one it stays open who does it: "im Bett liegen und Bücher lesen".
+        if (last && !have && !rest.includes('wir') && open.length && !sub) {
+          const joined = JOIN.test(before[0] || ''), helped = open.some(x => helper(x) && !/^(?:wurde|wurdest|wurden|wurdet)$/.test(x));
+          if (isPart && open.some(x => HAVE.has(x)) && !helped) return joined ? 'perfect' : '';
+          if (helped) return joined ? 'base' : '';
+          if (joined && before.at(-1) !== 'sie' && !(START.test(open[0]) && !MAIN.test(open[0]))) return '';
+        }
         if (have) return !isPart && last && rest.some(x => /^(?:bin|bist|ist|sind|seid|war|waren)$/.test(x)) ? 'base' : '';      // "er ist einkaufen"
         if (last && p > 0 && rest.some(x => GO.test(x))) return 'base';
         return we ? 'present' : '';                                           // not sure: no piece

@@ -12,8 +12,9 @@ concurrency:
 permissions:
   contents: read
 
+# The browser tests run in four parts side by side (tests/run.js --part), next to the unit tests: together they took over 8 minutes.
 jobs:
-  checks:
+  unit:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -25,7 +26,6 @@ jobs:
           deno-version: 2.9.8
 
       - name: Unit tests
-        id: unit
         shell: bash
         run: |
           shopt -s failglob
@@ -37,21 +37,44 @@ jobs:
           done
           exit "$result"
 
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: 2.9.8
+
       - name: Browser tests
         id: browser
-        if: ${{ !cancelled() && (steps.unit.outcome == 'success' || steps.unit.outcome == 'failure') }}
         env:
           LOMB_FAILURE_DIR: ${{ runner.temp }}/lomb-failures
         run: |
           mkdir -p "$LOMB_FAILURE_DIR"
           google-chrome --version
-          deno run -A tests/run.js
+          deno run -A tests/run.js --part=${{ matrix.part }}/4
 
       - name: Save failure screenshots
         if: failure() && steps.browser.outcome == 'failure'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: browser-failures
+          name: browser-failures-${{ matrix.part }}
           path: ${{ runner.temp }}/lomb-failures/*.png
           if-no-files-found: warn
           retention-days: 7
+
+  # Green only when every part is. The name is the one the tests had before.
+  checks:
+    needs: [unit, browser]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: test "${{ needs.unit.result }} ${{ needs.browser.result }}" = "success success"

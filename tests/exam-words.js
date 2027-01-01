@@ -36,8 +36,8 @@ export default async function examWords({ c, tab, check, until, setSettings, pop
   const BUTTON = "document.getElementById('filterBtn').textContent", ENTRY = "!!document.querySelector('#nav [data-view=exams]').offsetParent";
   const SWITCH = "document.querySelector('.f-switch input')", ONLY = "Only words on the official list";
   const VIEW = "[...document.querySelectorAll('#nav [aria-current=page]')].map(x=>x.dataset.view).join()";
-  // The words of the page Exam words, with invented labels; the word level of Einzelzimmer comes with them.
-  const examples = (level = "{band:'Rare',group:'Rare',source:'rank',rank:30000,base:'Einzelzimmer'}") => d.ev(`postMessage({__lomb:'examTags',lang:'de',has:true,level:${level},words:LombLevelsPage.EXAM_WORDS,tags:[['Haus',{level:'Q1'}],['Tür',{level:'Q2'}],['Haustür',{level:'Q2',est:true}],['bestellen',{level:'Q1'}],['Bestellung',{level:'Q1',est:true}],['Arzt',{level:'Q1'}],['Ärztin',{level:'Q1',est:true}],['Schlüssel',{level:'Q1'}],['Bein',{level:'Q1'}],['Einzelzimmer',{level:'Q2'}]]},'*')`);
+  // The words of the page Exam words, with invented labels; the word level of Fundbüro comes with them.
+  const examples = (level = "{band:'Rare',group:'Rare',source:'rank',rank:30000,base:'Fundbüro'}") => d.ev(`postMessage({__lomb:'examTags',lang:'de',has:true,level:${level},words:LombLevelsPage.EXAM_WORDS,tags:[['Haus',{level:'Q1'}],['Tür',{level:'Q2'}],['Haustür',{level:'Q2',est:true}],['bestellen',{level:'Q1'}],['Bestellung',{level:'Q1',est:true}],['Arzt',{level:'Q1'}],['Ärztin',{level:'Q1',est:true}],['Schlüssel',{level:'Q1'}],['Bein',{level:'Q1'}],['Fundbüro',{level:'Q2'}]]},'*')`);
   const tags = () => d.ev("postMessage({__lomb:'examTags',lang:'de',has:true,words:['Hund','Katze','Tisch','Lampe','anrufen','warten','Nachbar'],tags:[['Hund',{level:'Q1'}],['Katze',{level:'Q2',est:true}],['Tisch',{level:'Q2'}],['anrufen',{level:'Q1'}],['warten',{level:'Q1',est:true}]]},'*')");
   await lang("de");
 

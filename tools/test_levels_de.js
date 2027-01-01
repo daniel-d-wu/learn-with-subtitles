@@ -38,7 +38,9 @@ check('hover card: ranked', card(lamp).startsWith('Conversational Rank #' + lamp
 check('hover card: a form names its base word', /Base word gehen, all forms together/.test(card(at('ging'))) && !/Base word/.test(card(at('gehen'))), card(at('ging')));
 check('hover card: basic words above the first ranks', /Range everyday word, always “Essential”/.test(card(at('desto'))), card(at('desto')));
 // The steps above Tier 4: a word of each rank.
-const atRank = n => at(Object.keys(data.bases).sort((a, b) => Math.abs(data.bases[a].rank - n) - Math.abs(data.bases[b].rank - n))[0]), shown = l => badge(l).replace(/<[^>]+>/g, '');
+// The first word from this rank on whose level wasn't made easier by hand.
+const byRank = Object.entries(data.bases).filter(([, x]) => x.group === data.cutoffs.find(([, max]) => max == null || x.rank <= max)[0]).sort((a, b) => a[1].rank - b[1].rank);
+const atRank = n => at(byRank.find(([, x]) => x.rank >= n)[0]), shown = l => badge(l).replace(/<[^>]+>/g, '');
 for (const [n, group, text] of [[8000, '4.2', 'Fluent'], [8001, '5.1', 'Proficient'], [9000, '5.1', 'Proficient'], [12000, '5.2', 'Proficient'], [15000, '5.3', 'Proficient'], [18500, '5.3', 'Proficient'], [20000, 'Rare', 'Rare']]) {
   const l = atRank(n); check(`rank ${n}: badge ${text}, hover ${group}`, l.group === group && shown(l) === text && card(l).startsWith(text + ' ') && card(l).includes('Range words '), [l, card(l)]);
 }
@@ -62,7 +64,7 @@ check('the base word from the dictionary helps', (at('xging', { base: 'gehen' })
 const fn = JSON.parse(read('levels_overrides_de.json')).function_words;
 const notA1 = Object.entries(fn).flatMap(([b, f]) => [b, ...f.split(' ').filter(Boolean)]).filter(w => (at(w) || {}).group !== '1.1');
 check('every function word is step 1.1', !notA1.length, notA1);
-const over = JSON.parse(read('levels_overrides_de.json')), everyday = new Set([over.basic_topics, over.everyday].flatMap(t => Object.values(t)).flatMap(s => s.split(' ')).map(w => at(w).base));
+const over = JSON.parse(read('levels_overrides_de.json')), everyday = new Set([over.basic_topics, over.everyday, over.simple].flatMap(t => Object.values(t)).flatMap(s => s.split(' ')).flatMap(w => [at(w).base, at(w, { noun: /^[A-ZÄÖÜ]/.test(w) }).base]));
 const wrong = Object.entries(data.bases).filter(([b, x]) => !(b.toLowerCase() in fn) && !everyday.has(b) && x.group !== data.cutoffs.find(([, max]) => max == null || x.rank <= max)[0]);
 check('every other group follows the cutoffs', !wrong.length, wrong.slice(0, 5));
 const lost = Object.values(data.forms).filter(b => !data.bases[b]);

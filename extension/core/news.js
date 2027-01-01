@@ -14,6 +14,10 @@
     de: 'Hefte Lomb an: Klicke oben in Chrome auf das Puzzleteil, dann auf die Nadel. Dort sind Jagd und Chill.',
     es: 'Fija Lomb: haz clic en la pieza de puzle de Chrome, arriba, y en la chincheta. Ahí están Caza y Chill.' } };
   const ENTRIES = [
+    { id: 'simple-words', since: '0.94.0', langs: ['de'], text: {
+      en: 'Word levels: almost 500 simple German words, such as “Zahnpasta”, now have an easier level.',
+      de: 'Wortstufen: Fast 500 einfache deutsche Wörter wie „Zahnpasta“ haben jetzt eine niedrigere Stufe.',
+      es: 'Niveles: casi 500 palabras sencillas del alemán, como «Zahnpasta», tienen ahora un nivel más bajo.' } },
     { id: 'verb-tenses', since: '0.92.0', langs: ['de', 'es'], text: {
       en: 'Saved words: a verb now shows commands too, and in German its rarer forms, such as “had taken”.',
       de: 'Gespeicherte Wörter: Ein Verb zeigt jetzt auch den Imperativ und seltenere Formen wie „hatte genommen“.',

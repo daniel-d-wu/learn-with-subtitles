@@ -13,7 +13,7 @@
 // Order: the form's base word; the word itself; opts.base (the base word the dictionary found); a compound by the
 // longest known word it ends with, one step higher (from Tier 1 or 2: the start of the next tier); opts.known = the word is in the dictionary but not in the
 // frequency list -> the last group, Rare; otherwise no level. Names, numbers and foreign words ("German") have no level.
-// Everyday words (polnisch, Suppe, Strand) are Tier 1 or at most Tier 2 whatever their rank: see tools/level_guards.js.
+// Everyday words (polnisch, Suppe, Strand, Igel) are Tier 1, or at most Tier 2 or 3, whatever their rank: see tools/level_guards.js.
 (function (g) {
   'use strict';
   const { t, num, langName } = g.LombI18n;     // texts in the user's language (core/i18n.js, loaded before this file)

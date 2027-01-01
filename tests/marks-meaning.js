@@ -42,7 +42,7 @@ export default async function marksMeaning({ c, tab, check, until, setSettings, 
     focus(d);
     const is = async (what, js, want) => check(`${lang} ${what}: ${JSON.stringify(want)}, but: ${JSON.stringify(await d.ev(js))}`, await until(d, `(${js})===${JSON.stringify(want)}`));
     const names = "[...document.querySelectorAll('#marks h3,#marks .hunt-row > div > b,#marks .tints b')].map(x=>x.textContent).join('|')";
-    const cls = (x) => `[...document.querySelectorAll('#marks .${x}')].map(x=>x.textContent).join('|')`;
+    const cls = (x) => `[...document.querySelectorAll('#marks .hunt-body .${x}')].map(x=>x.textContent).join('|')`;
     const size = async (width, dark) => {
       await c.send("Emulation.setDeviceMetricsOverride", { width, height: 800, deviceScaleFactor: 1, mobile: false }, d.sessionId);
       await c.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }] }, d.sessionId);
@@ -51,8 +51,8 @@ export default async function marksMeaning({ c, tab, check, until, setSettings, 
     await is("Modes", "[...document.querySelectorAll('#nav [aria-current=page]')].map(x=>x.dataset.view).join()", "modes");
     await is("guide outside Settings", "!!document.querySelector('#pageModes #marks') && document.getElementById('pageSettings').hidden", true);
     await is("video language", "document.querySelector('#modeLangs [aria-pressed=true]').dataset.study", lang);
-    await is("the lines", names, lang === "de" ? "Vocabulary Hunter|Verb Hunter|Separable verbs|Reflexive verbs|Verb + preposition|hätte, wäre, könnte|Passive|Article Hunter|der Kurs|die Küche|das Haus|★ Saved words"
-      : "Vocabulary Hunter|Verb Hunter|Reflexive verbs|Verb + preposition|sería, podría|Passive|Article Hunter|el viaje|la noticia|★ Saved words");
+    await is("the lines", names, lang === "de" ? "Vocabulary Hunter|Verb Hunter|Separable verbs|Reflexive verbs|Verb + preposition|hätte, wäre, könnte|Passive|Article Hunter|der Kurs|die Küche|das Haus|Saved words"
+      : "Vocabulary Hunter|Verb Hunter|Reflexive verbs|Verb + preposition|sería, podría|Passive|Article Hunter|el viaje|la noticia|Saved words");
     await is("my level", "document.querySelector('#marks .own').dataset.pick", lang === "de" ? "3.1" : "2.1");
     check(lang + ": it is in view", await until(d, "(()=>{const r=document.getElementById('marks').getBoundingClientRect();return r.top<innerHeight*.75&&r.bottom>0})()"));
     await is("usual look of verbs", cls("lomb-hl-underline"), lang === "de" ? "ruft|an|freue mich|warten auf|hätte" : "Me levanto|Sueño con");
@@ -73,9 +73,9 @@ export default async function marksMeaning({ c, tab, check, until, setSettings, 
       for (const [width, dark] of [[375, true], [760, false], [1100, false]]) {
         await size(width, dark);
         await is("selected language has contrasting colors", "(()=>{const s=getComputedStyle(document.querySelector('#modeLangs [aria-pressed=true]'));return s.color!==s.backgroundColor})()", true);
-        await is("both mode titles and descriptions", "[...document.querySelectorAll('.mode-cards h2,.mode-cards p')].filter(e=>e.textContent.trim() && e.textContent!==e.dataset.i18n).length", 4);
+        await is("both mode titles and descriptions", "[...document.querySelectorAll('.mode-name,.mode-says')].filter(e=>e.textContent.trim()).length", 4);
         await sleep(150);
-        check(`${lang} ${native} ${width}: nothing sticks out`, await d.ev("document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('#marks *')].every(x=>x.getBoundingClientRect().right<=innerWidth)"));
+        check(`${lang} ${native} ${width}: nothing sticks out`, await d.ev("document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('#marks *:not(.hill)')].every(x=>x.getBoundingClientRect().right<=innerWidth)"));
         const dir = Deno.env.get("LOMB_SHOTS");
         if (dir) await Deno.writeFile(`${dir}/marks-${lang}-${native}-${width}.png`, Uint8Array.fromBase64((await c.send("Page.captureScreenshot", {}, d.sessionId)).result.data));
       }

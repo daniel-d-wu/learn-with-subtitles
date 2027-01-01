@@ -135,7 +135,7 @@ for (const lang of ['de', 'es']) {
   is(lang + ': the menu, one color and two', [menu(S), menu(each)].map(x => [(x.match(/<i /g) || []).length, x.replace(/<[^>]+>/g, '')]), [[1, '3.1 and 3.2'], [2, '3.1 3.2']]);
 }
 check('the way back only after a pick', !html({}).includes('data-usual') && html({ colors: { hl: 'blue' } }).includes('data-usual'));
-is('the levels as headings', [...html({}).matchAll(/<h4>(.*?)<\/h4>/g)].map(m => m[1]), ['Level 1', 'Level 2', 'Level 3', 'Level 4']);
+is('the level of each pattern, easiest first', [...html({}).matchAll(/<small>· (.*?)<\/small>/g)].map(m => m[1]), ['Level 1', 'Level 2', 'Level 2', 'Level 3', 'Level 4']);
 check('an easy and a hard verb', html({}).includes('einschüchtern') && (html({}).match(/hunt-hard/g) || []).length === 5);
 check('no small numbers', !/lomb-hlv/.test(html({}) + H.aboutHtml(on, 'de')));
 console.log(`${ok} ok, ${bad} bad`);

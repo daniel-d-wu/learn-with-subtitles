@@ -295,7 +295,33 @@
   }
 
   // ---------- the page Modes on My Words (since v0.64.0): the same explanations, and here the levels and looks are chosen ----------
-  // One card for Hunt mode, in it a part per hunter (since v0.74.0, ops/pm/specs/modes-page.md). Its buttons: data-pick, data-mine, data-look="sep:color", data-look="sep:" = off. Nothing
+  // ---------- the page Modes (since v0.87.0: two big cards, a card for each hunter) ----------
+  // The sample subtitle on the card of Hunt mode, in the looks of today: { level } = the first words of the levels picked, { key, text } = a verb pattern or a gender.
+  const LINES = {
+    de: ['Ich ', { refl: 'freue mich' }, ' ', { prep: 'auf' }, ' ', { m: 'den Kurs' }, '.\n', 'Er ', { sep: 'fängt' }, ' mit ', { level: [['„', '“'], ' und '] }, ' ', { sep: 'an' }, '.'],
+    es: [{ refl: 'Me alegro' }, ' de ver ', { f: 'la casa' }, '.\n', 'Hoy aprendemos ', { level: [['«', '»'], ' y '] }, '.'] };
+  const firstWords = (lang, x, n) => WORDS[lang][x].split(' · ').slice(0, n);
+  function lineHtml(s, lang, level) {
+    const on = huntsOf(s, lang), look = on.includes('word') ? lookOf(s, lang, CONCEPTS[0]) : null, levels = levelsOf(s, lang, level);
+    return LINES[lang].map(x => {
+      if (typeof x === 'string') return esc(x).replace('\n', '<br>');
+      const [key, text] = Object.entries(x)[0];
+      if (key === 'level') return (levels.length ? levels : ['1']).slice(0, 2).map(l => firstWords(lang, l, 1)[0]).map((w, i) => text[0][0] + (look && levels.length ? mark(s, w, look, 'word', levels[i]) : esc(w)) + text[0][1]).join(text[1]);
+      if (key.length === 1) return on.includes('gender') ? `<i class="lomb-hn-${key}">${esc(text)}</i>` : esc(text);
+      const wears = on.includes('verb') && lookOf(s, lang, CONCEPTS.find(c => c.id === key));
+      return wears ? mark(s, text, wears, 'verb', key) : esc(text);
+    }).join('');
+  }
+  const SCENE = '<i class="sun"></i><i class="hill"></i><i class="hill b"></i>';
+  const cardsHtml = (s, lang, level, shows) => {
+    const card = (id, name, says, picture) => `<button type="button" class="mode-card" data-shows="${id}" aria-pressed="${shows === id}">${picture}<span class="mode-name">${esc(t(name))}</span><span class="mode-says">${esc(t(says))}</span></button>`;
+    const words = firstWords(lang, levelsOf(s, lang, level)[0] || '1', 3).map(w => `<span lang="${lang}">${esc(w)}</span>`).join('');
+    return '<div class="mode-two">' + card('hunt', 'd.modeHunt', 'd.modeHuntLine', `<span class="tv" aria-hidden="true">${SCENE}<span class="sub" lang="${lang}">${lineHtml(s, lang, level)}</span></span>`) +
+      card('chill', 'd.modeChill', 'd.modeChillLine', `<span class="flow" aria-hidden="true"><span class="tv">${SCENE}</span><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h17M13 2l6 6-6 6"/></svg><span class="list"><b>${esc(t('d.tabSuggested'))}</b>${words}</span></span>`) + '</div>';
+  };
+  const chillHtml = () => `<section class="panel chill-part"><h2>${esc(t('d.modeChill'))}</h2><p>${esc(t('choose.chill'))}</p><ol>${[['chill.watch', 'chill.watchIs'], ['chill.listen', 'chill.listenIs'], ['chill.later', 'chill.laterIs']].map(([a, b]) => `<li><b>${esc(t(a))}</b>${esc(t(b))}</li>`).join('')}</ol></section>`;
+
+  // A card for each hunter: what it is on the left, its settings on the right. shows: the mode whose part is open, data-shows="chill". The buttons: data-pick, data-mine, data-look="sep:color", data-look="sep:" = off. Nothing
   // looks chosen in a hunter that is off, and a choice switches it on; its part says so.
   // dots (since v0.74.0): colors can be picked, data-dot="m:red", since v0.86.0 "hl:3.2:blue" and data-same, and data-usual; data-tint="f": which article the dots of Article Hunter are for (tint).
   const dotVars = (part, c) => { const C = g.LombColors, solid = a => `rgb(${C.HIGHLIGHTS[c].split(', ').map(v => Math.round(v * a + 255 * (1 - a))).join(', ')})`;
@@ -315,32 +341,36 @@
       (part ? dotsHtml(s, part + ':' + x, t('hunt.level', { n: x })) : '') + '</div>').join('') +
       (part && levels.length > 1 ? `<p class="own-colors"><button type="button" data-same="1">${esc(t(oneColor(s, lang, level, part) ? 'choose.each' : 'choose.same'))}</button></p>` : '');
   }
-  function chooseHtml(s, lang, { level, colors = true, dots = false, tint = 'm' } = {}) {
+  function chooseHtml(s, lang, { level, colors = true, dots = false, tint = 'm', shows = 'hunt' } = {}) {
     if (!LANGS.includes(lang)) return '';
     const on = huntsOf(s, lang);
     const show = (x, look, h, key) => `<span lang="${lang}">${example(x, look, h, colors, s, key)}</span>`;
-    const part = (h, says, body) => `<div class="hunt-part" data-hunter="${h}"><h3>${esc(nameOf(h)).replace('★', '<i class="lomb-hstar" aria-hidden="true">★</i>')}</h3><p>${esc(t(says))}</p>${body}</div>`;
+    // Left: a sample in the look of today, as on the video.
+    const first = levelsOf(s, lang, level)[0], levelLook = on.includes('word') && first ? lookOf(s, lang, CONCEPTS[0]) : null;
+    const sample = { word: levelLook ? mark(s, 'Aa', levelLook, 'word', first) : 'Aa', verb: `<span lang="${lang}">${sampleHtml(s, lang, 'verb', level)}</span>`,
+      gender: ARTICLES[lang].map(a => `<i class="dot${on.includes('gender') ? ' lomb-hn-' + a[1] : ''}"></i>`).join(''), saved: '<i class="lomb-hstar">★</i>' };
+    const part = (h, says, body) => `<section class="panel hunt-part" data-hunter="${h}"><header><span class="hunt-sample" aria-hidden="true">${sample[h]}</span><h3>${esc(nameOf(h).replace('★ ', ''))}</h3>${says.map(x => `<p>${esc(t(x))}</p>`).join('')}</header><div class="hunt-body">${body}</div></section>`;
     const row = (c, name, body, more = '') => {
       const is = on.includes(c.hunter), now = is ? lookOf(s, lang, c) : null;
       const button = (look, text) => `<button type="button" data-look="${c.id}:${look || ''}" aria-pressed="${now === look && (is || c.hunter === 'verb')}">${esc(text)}</button>`;
       return `<div class="hunt-row"><div>${body}</div><div class="hunt-look"><div class="seg" role="group" aria-label="${esc(name)}">${c.looks.map(l => button(l, lookName(l))).join('')}${c.hunter === 'verb' ? button(null, t('hunt.off')) : ''}</div>${more}</div></div>`;
     };
     const nameIn = c => t(c.about[lang][0][0]);                                  // per language: "hätte, wäre, könnte", "sería, podría"
-    const verb = c => row(c, nameIn(c), `<b>${esc(nameIn(c))}</b><p class="about-ex">${show(c.about[lang][0][2], on.includes('verb') ? lookOf(s, lang, c) : lookOf(s, lang, c) || c.usual, 'verb', c.id)}</p>` +
+    const verb = c => row(c, nameIn(c), `<b>${esc(nameIn(c))}</b> <small>· ${esc(t('hunt.level', { n: c.levels[lang] }))}</small><p class="about-ex">${show(c.about[lang][0][2], on.includes('verb') ? lookOf(s, lang, c) : lookOf(s, lang, c) || c.usual, 'verb', c.id)}</p>` +
       `<p class="hunt-hard">${t('choose.hard', { a: `<span lang="${lang}">${esc(c.hard[lang][0])}</span>`, b: `<span lang="${lang}">${esc(c.hard[lang][1])}</span>` })}</p>`, dots && on.includes('verb') && lookOf(s, lang, c) === 'color' ? dotsHtml(s, 'verb:' + c.id, nameIn(c)) : '');
     const off = h => on.includes(h) ? '' : `<p class="hunt-off">${esc(t('choose.off'))}</p>`;
-    const byLevel = {}, at = ARTICLES[lang].some(a => a[1] === tint) ? tint : 'm';
-    for (const c of conceptsOf('verb', lang)) (byLevel[c.levels[lang]] = byLevel[c.levels[lang]] || []).push(c);
+    const at = ARTICLES[lang].some(a => a[1] === tint) ? tint : 'm';
+    const verbs = conceptsOf('verb', lang).map((c, i) => [c, i]).sort((a, b) => a[0].levels[lang] - b[0].levels[lang] || a[1] - b[1]).map(x => x[0]);      // the easier ones first
     const { boxes, note } = NOUNS[lang];
     const nouns = boxes.map(([one, more], i) => { const x = ARTICLES[lang][i][1], text = `<b>${example(one, 'color', 'gender', colors)}</b><small>${example(more, 'color', 'gender', colors)}</small>`;
       return dots ? `<button type="button" lang="${lang}" data-tint="${x}" aria-pressed="${x === at}">${text}</button>` : `<div lang="${lang}">${text}</div>`; }).join('');
-    return `<section class="panel hunt-mode"><h2>${esc(t('d.modeHunt'))}</h2><p>${esc(t('d.modeHuntLine') + ' ' + t('choose.hunt'))}</p>` +
-      part('word', 'choose.level', (level ? '' : `<p class="hunt-need"><a href="#settings:${lang}">${esc(t('hunt.noLevel'))}</a></p>`) + off('word') + levelsHtml(s, lang, level, on.includes('word'), dots) +
+    return cardsHtml(s, lang, level, shows) + (shows === 'chill' ? chillHtml() : `<div class="hunt-mode"><h2>${esc(t('choose.hunters'))}</h2><p>${esc(t('choose.hunt'))}</p>` +
+      part('word', ['choose.level'], (level ? '' : `<p class="hunt-need"><a href="#settings:${lang}">${esc(t('hunt.noLevel'))}</a></p>`) + off('word') + levelsHtml(s, lang, level, on.includes('word'), dots) +
         row(CONCEPTS[0], t('choose.look'), esc(t('choose.look'))) + wordsHtml(s, lang, level, dots)) +
-      part('verb', 'choose.verb', off('verb') + Object.keys(byLevel).sort().map(n => `<h4>${esc(t('hunt.level', { n }))}</h4>` + byLevel[n].map(verb).join('')).join('')) +
-      part('gender', 'choose.gender', `<div class="tints" role="group" aria-label="${esc(t('hunt.gender'))}">${nouns}</div>` + (dots ? dotsHtml(s, at, ARTICLES[lang].find(a => a[1] === at)[0]) + `<p>${esc(t('choose.grayToo'))}</p>` : '') + `<p class="hunt-note">${t(note[0], { w: `<b lang="${lang}">${example(note[1], 'color', 'gender', colors)}</b>` })}</p>`) +
-      part('saved', SAVED[lang][0][1], `<p class="about-ex">${show(SAVED[lang][0][2])}</p>`) +
-      (dots && g.LombColors.changed(s) ? `<p class="own-colors"><button type="button" data-usual="1">${esc(t('choose.usual'))}</button></p>` : '') + '</section>';
+      part('verb', ['choose.verb', 'choose.verbMore'], off('verb') + verbs.map(verb).join('')) +
+      part('gender', ['choose.gender', 'choose.genderMore'], `<div class="tints" role="group" aria-label="${esc(t('hunt.gender'))}">${nouns}</div>` + (dots ? dotsHtml(s, at, ARTICLES[lang].find(a => a[1] === at)[0]) + `<p>${esc(t('choose.grayToo'))}</p>` : '') + `<p class="hunt-note">${t(note[0], { w: `<b lang="${lang}">${example(note[1], 'color', 'gender', colors)}</b>` })}</p>`) +
+      part('saved', ['choose.saved'], `<p class="about-ex">${show(SAVED[lang][0][2])}</p>`) +
+      (dots && g.LombColors.changed(s) ? `<p class="own-colors"><button type="button" data-usual="1">${esc(t('choose.usual'))}</button></p>` : '') + '</div>');
   }
 
   g.LombHunters = { MODES, LOOKS, CONCEPTS, WORDS, NOUNS, HUNTERS, modeOf, modeSettings, huntsOf, conceptsOf, lookOf, looksOf, active, toggle, pick, LEVELS, usualLevels, levelsOf, stepsOf, levelOfStep, huntsOwn, pickLevel, backToMine, upgrade, fresh, movedText, switchesHtml, PAGE, aboutOf, aboutHtml, choose, chooseHtml };

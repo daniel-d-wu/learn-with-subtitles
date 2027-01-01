@@ -182,7 +182,8 @@
     if (TIME.test(many && plural ? base : w) || TIME.test(base)) return open();
 
     // The verbs of the clause. Only one may be finite; the others are its participle or infinitive.
-    const verbAt = [...lemmas].filter(([k, l]) => auxOf.has(words[k]) || MODAL.test(words[k]) || l.length && !article(words[k]) && !PREP.has(words[k]) && !ADVERB.test(words[k]) && !WHO.has(words[k]) && !MAYBE.has(words[k]) && !SMALL.has(words[k])).map(([k]) => k);
+    // A word that opens the clause ("sondern") is never its verb.
+    const verbAt = [...lemmas].filter(([k, l]) => !(k === c.from && c.open) && (auxOf.has(words[k]) || MODAL.test(words[k]) || l.length && !article(words[k]) && !PREP.has(words[k]) && !ADVERB.test(words[k]) && !WHO.has(words[k]) && !MAYBE.has(words[k]) && !SMALL.has(words[k]))).map(([k]) => k);
     const isAux = k => auxOf.has(words[k]), isHelp = k => isAux(k) || MODAL.test(words[k]);
     const kinds = k => new Set((lemmas.get(k) || []).map(([, kind]) => kind));
     const helps = verbAt.filter(isHelp), others = verbAt.filter(k => !isHelp(k));
@@ -210,6 +211,9 @@
     const plain = v.replace(/['’]s$/, ''), isPl = /(?:en|ern|eln|n)$/.test(plain) && plain !== 'bin', isSg = isHelp(verb) ? !/(?:st|en|bin|habe|hab|seid|habt)$/.test(plain) && !/^(?:sind|werde|könnt|wollt|müsst|dürft|sollt)$/.test(plain) : !/(?:st|en|n)$/.test(plain) && !/^.*[^t]e$/.test(plain);
     if (!(plain === 'sind' ? many : many ? isPl : isSg && plain !== 'sind')) return open();
     if (joins && verb !== i + 1) return open();
+    // "wenn man nur Ruhe und Entspannung will": the second of two things, not who wants them.
+    const earlier = c.from > 0 ? clauseOf(line, words, c.from - 1) : null;
+    if (/^(?:und|oder|sowie|aber|sondern)$/.test(c.open) && at - 1 === c.from && verb === i + 1 && !lonely && (verb === c.to || SUB.test(earlier.open))) return open();
     for (const k of inside) {
       if (k === verb || main.includes(k)) continue;
       const x = words[k];
@@ -240,7 +244,9 @@
       return done(nom);
     }
     // The verb first: a question, or "Mach die Tür zu" and "… und macht die Tür zu".
-    if (isHelp(verb)) return done(nom);
+    // "Es ist klein und hat eine große Auswahl", "Hat eine große Auswahl.": who does it is left out. Sure only in a question, or after a clause like "Wenn es regnet, …".
+    const leads = verb === c.from || verb === c.from + 1 && !!c.open, asks = !c.open && !c.comma && /^[^.!…]*\?/.test(c.gap(c.to)), after = !c.open && c.comma && SUB.test(earlier.open) && earlier.from === 0;
+    if (isHelp(verb)) return leads && !asks && !after ? open() : done(nom);
     if (verb === c.from || verb === c.from + 1 && !!c.open) return open();
     return many || lonely ? done(nom) : open();
   }

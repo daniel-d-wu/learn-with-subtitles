@@ -4,7 +4,7 @@ import { sleep } from "./chrome.js";
 export default async function pickLevels({ c, tab, check, until, setSettings, pop, focus, exposures, popupFor }) {
   const ALL = ["1", "2.1", "2.2", "3.1", "3.2", "4.1", "4.2", "5.1", "5.2", "5.3"];
   const WORDS = {
-    de: ["Zwiebel", "Brücke", "Wolke", "Hafen", "Geduld", "Zaun", "Lappen", "Pinsel", "Besen", "Pfütze"],
+    de: ["Zwiebel", "Brücke", "Wolke", "Hafen", "Geduld", "Mühle", "Anker", "Laterne", "Kompass", "Pfütze"],
     es: ["cocina", "lluvia", "nube", "tesoro", "paciencia", "valla", "tijeras", "charco", "cojín", "regadera"],
   };
   const base = { overlay: true, sidebar: true, nativeLang: "en", mode: "hunt", hunters: 2, hunts: { de: ["word"], es: ["word"] }, looks: null, huntLevels: null, hunt: null, panelFloat: false, askLevel: false };

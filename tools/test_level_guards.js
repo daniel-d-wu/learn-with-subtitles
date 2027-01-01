@@ -1,4 +1,4 @@
-// The guardrails of the word levels (tools/level_guards.js): everyday words never above Tier 1 or 2, English words without a level.
+// The guardrails of the word levels (tools/level_guards.js): everyday words never above Tier 1, 2 or 3, English words without a level.
 //   deno run --allow-read tools/test_level_guards.js
 import '../extension/core/i18n.js';
 import '../extension/core/levels.js';
@@ -14,8 +14,12 @@ for (const lang of ['de', 'es']) {
   const above = (topics, allowed) => words(topics).filter(w => { const l = L.find(w); return !l || l.source !== 'rank' || !allowed.includes(l.group); });
   check(`${lang}: basic topics are Tier 1`, !above(over.basic_topics, ['1.1', '1.2']).length, above(over.basic_topics, ['1.1', '1.2']));
   check(`${lang}: everyday words are Tier 2 at most`, !above(over.everyday, ['1.1', '1.2', '2.1', '2.2']).length, above(over.everyday, ['1.1', '1.2', '2.1', '2.2']));
-  const both = words(over.everyday).filter(w => words(over.basic_topics).includes(w));
-  check(`${lang}: no word in both lists`, !both.length, both);
+  const simple = words(over.simple || {}), high = simple.filter(w => !(+(L.find(w, { noun: /^[A-ZÄÖÜ]/.test(w) }) || {}).band <= 3));
+  check(`${lang}: simple words are Tier 3 at most`, !high.length && (lang === 'es' || simple.length === 299), high);
+  const all = [over.basic_topics, over.everyday, over.simple || {}].flatMap(x => [...new Set(words(x))]), both = all.filter((w, i) => all.indexOf(w) !== i);
+  check(`${lang}: no word in two lists`, !both.length, both);
+  const order = data.cutoffs.map(([s]) => s), harder = Object.entries(data.bases).filter(([, x]) => order.indexOf(x.group) > data.cutoffs.findIndex(([, max]) => max == null || x.rank <= max)).map(([b]) => b);
+  check(`${lang}: no word is harder than its rank says`, !harder.length, harder.slice(0, 5));
   const levelled = over.no_level.filter(w => L.find(w));
   check(`${lang}: foreign words and names have no level`, !levelled.length, levelled);
   const again = applyGuards(structuredClone(data), over);
@@ -25,9 +29,12 @@ for (const lang of ['de', 'es']) {
 
 const de = create(read('../extension/dict/levels_de.json'), 'de'), es = create(read('../extension/dict/levels_es.json'), 'es');
 const g = (L, w) => (L.find(w) || {}).group || null;
-for (const [L, w, want] of [[de, 'polnisch', '1.2'], [de, 'polnische', '1.2'], [de, 'Mittag', '1.2'], [de, 'Suppe', '1.2'], [de, 'Strand', '2.2'], [de, 'Kirschen', '2.2'], [de, 'Tabletten', '2.2'],
+for (const [L, w, want] of [[de, 'polnisch', '1.2'], [de, 'polnische', '1.2'], [de, 'Mittag', '1.2'], [de, 'Suppe', '1.2'], [de, 'Strand', '2.2'], [de, 'Kirschen', '2.2'], [de, 'Tabletten', '2.2'], [de, 'Zahnpasta', '2.2'], [de, 'Einzelzimmer', '2.2'], [de, 'Igel', '3.2'], [de, 'Besen', '3.2'], [de, 'Fundbüro', 'Rare'],
   [de, 'German', null], [de, 'First', null], [de, 'me', null], [de, 'Brücke', '2.1'], [es, 'polaco', '1.2'], [es, 'playa', '2.1'], [es, 'flores', '2.2'], [es, 'like', null], [es, 'friend', null]])
   check(`${w}: ${want || 'no level'}`, g(L, w) === want, g(L, w));
+// Words that only look like a compound get no estimate from the wrong part; real compounds keep theirs.
+for (const w of ['scheckig', 'opponieren', 'laminieren', 'dreizeilig', 'mehrteilig', 'Rüdesheimer', 'umklappen']) check(`${w}: not from its end`, de.find(w, { known: true })?.source !== 'compound', de.find(w, { known: true }));
+for (const [w, base] of [['mittrainieren', 'trainieren'], ['Plastikeimer', 'Eimer'], ['Schneebesen', 'Besen'], ['achteckig', 'eckig']]) check(`${w}: from ${base}`, de.find(w, { known: true })?.base === base, de.find(w, { known: true }));
 // Real words that look English keep their level.
 for (const w of ['Rock', 'Fee', 'Last', 'Wand', 'Stock', 'Hut', 'Handy', 'also', 'bald', 'Computer', 'Baby']) check(`${w} keeps a level`, !!g(de, w), g(de, w));
 for (const w of ['pan', 'red', 'sin', 'once', 'actual', 'cesar', 'pie']) check(`${w} keeps a level`, !!g(es, w), g(es, w));

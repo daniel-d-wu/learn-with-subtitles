@@ -38,8 +38,10 @@
     c1t: ['A level says how common a word is, not how hard it is for you.', 'Eine Stufe sagt, wie häufig ein Wort ist, nicht, wie schwer es für dich ist.', 'Un nivel dice lo común que es una palabra, no lo difícil que es para ti.'],
     c2: ['Forms count together', 'Formen zählen zusammen', 'Las formas cuentan juntas'],
     c2t: ['<i>gehe</i>, <i>ging</i> and <i>gegangen</i> all have the level of <i>gehen</i>.', '<i>gehe</i>, <i>ging</i> und <i>gegangen</i> haben alle die Stufe von <i>gehen</i>.', '<i>gehe</i>, <i>ging</i> y <i>gegangen</i> tienen todas el nivel de <i>gehen</i>.'],
-    c3: ['Beginner words stay low', 'Anfängerwörter bleiben unten', 'Las palabras básicas van abajo'],
-    c3t: ['Words every beginner learns, like <i>Suppe</i> and <i>Strand</i>, are {1} or {2}, even if they are rare in writing.', 'Wörter, die alle am Anfang lernen, wie <i>Suppe</i> und <i>Strand</i>, sind „{1}“ oder „{2}“, auch wenn sie in Texten selten sind.', 'Las palabras que se aprenden al principio, como <i>Suppe</i> y <i>Strand</i>, son «{1}» o «{2}», aunque sean poco comunes en los textos.'],
+    c3: ['We adjust some words by hand', 'Manche Wörter passen wir von Hand an', 'Ajustamos algunas palabras a mano'],
+    c3t: ['The levels come from a list of how often words appear in texts. Simple everyday words can look rarer there than they are. So we make some of them easier by hand: <i>Suppe</i> is {1}, <i>Zahnpasta</i> is {2} and <i>Igel</i> is {3}. We never make a word harder.',
+      'Die Stufen kommen aus einer Liste, die zeigt, wie oft Wörter in Texten stehen. Einfache Alltagswörter wirken dort manchmal seltener, als sie sind. Einige davon stufen wir deshalb von Hand niedriger ein: <i>Suppe</i> ist „{1}“, <i>Zahnpasta</i> „{2}“ und <i>Igel</i> „{3}“. Höher stufen wir kein Wort ein.',
+      'Los niveles salen de una lista que muestra con qué frecuencia aparecen las palabras en los textos. Allí, algunas palabras sencillas del día a día parecen menos comunes de lo que son. Por eso bajamos algunas a mano: <i>Suppe</i> es «{1}», <i>Zahnpasta</i> es «{2}» e <i>Igel</i> es «{3}». Nunca subimos el nivel de una palabra.'],
     c4: ['A dashed label is an estimate', 'Gestrichelt heißt geschätzt', 'Borde discontinuo: estimación'],
     c4t: ['We estimate the level of a long German word from its parts when it is not in our list.', 'Steht ein langes deutsches Wort nicht in unserer Liste, schätzen wir seine Stufe nach seinen Teilen.', 'Si una palabra alemana larga no está en nuestra lista, estimamos su nivel a partir de sus partes.'],
     c5: ['Some words have no level', 'Manche Wörter haben keine Stufe', 'Algunas palabras no tienen nivel'],
@@ -89,7 +91,7 @@
         <td class="lad-sub"><b>${step}</b></td><td>${x('range', { from: num(i ? TOP[steps[i - 1]] + 1 : 1), to: num(TOP[step]) })}${you ? ` <span class="lad-you">${x('yours')}</span>` : ''}</td>${first ? `
         <td class="lad-cov" rowspan="${steps.filter(s => s[0] === level).length}"><span class="meter" aria-hidden="true"><i style="width:${share}%"></i></span><b>${percent(share)}</b></td>` : ''}</tr>`;
     };
-    const card = i => `<div class="panel"><h3>${x('c' + i)}</h3><p>${x('c' + i + 't', { 1: esc(t('freq.1')), 2: esc(t('freq.2')) })}</p></div>`;
+    const card = i => `<div class="panel"><h3>${x('c' + i)}</h3><p>${x('c' + i + 't', { 1: esc(t('freq.1')), 2: esc(t('freq.2')), 3: esc(t('freq.3')) })}</p></div>`;
     return `<div class="lead">${yours ? `<p class="your-level">${yours}</p>` : ''}<h1>${esc(t('d.howLevels'))}</h1><p>${x('lead')}</p></div>
       <section class="panel"><div class="panel-top"><div><h2>${x('five')}</h2><p>${x('fiveSub')}</p></div>
         <div class="seg" role="group" aria-label="${x('coverage')}">${Object.keys(COVERAGE).map(l => `<button type="button" data-cov="${l}" aria-pressed="${l === lang}">${esc(langName(l))}</button>`).join('')}</div></div>
@@ -104,8 +106,8 @@
   // bear out is left out. word -> [parts, the sentence's text]; meanings [English, Spanish], none on a German page.
   const EXAMPLES = { Haus: [[], 'whyOn'], Haustür: [['Haus', 'Tür'], 'whyTwo'], Bestellung: [['bestellen'], 'whyVerb'], Ärztin: [['Arzt'], 'whyIn'], Schlüsselbein: [['Schlüssel', 'Bein'], 'whyNot'] };
   const MEANS = { Haus: ['house', 'casa'], Tür: ['door', 'puerta'], Haustür: ['front door', 'puerta de casa'], bestellen: ['to order', 'pedir'], Bestellung: ['order', 'pedido'], Arzt: ['doctor', 'médico'], Ärztin: ['doctor (woman)', 'médica'],
-    Schlüssel: ['key', 'llave'], Bein: ['leg', 'pierna'], Schlüsselbein: ['collarbone', 'clavícula'], Einzelzimmer: ['single room', 'habitación individual'] };
-  const RARE = 'Einzelzimmer', EXAM_WORDS = Object.keys(MEANS);
+    Schlüssel: ['key', 'llave'], Bein: ['leg', 'pierna'], Schlüsselbein: ['collarbone', 'clavícula'], Fundbüro: ['lost and found', 'oficina de objetos perdidos'] };
+  const RARE = 'Fundbüro', EXAM_WORDS = Object.keys(MEANS);
   // Which part decides: [index of each part with the word's own label]; null when the data says something else than the sentence.
   function examCase(word, tagOf) {
     const [parts, why] = EXAMPLES[word], own = tagOf(word), tags = parts.map(tagOf);
@@ -124,7 +126,7 @@
     const [parts, why] = EXAMPLES[word], box = (w, tag, win, cls) => `<span class="ex-word${cls}"><b lang="de">${w}</b>${meanOf(w)}${tagHtml(tag, win)}</span>`, op = (sign, label) => `<span class="ex-op"${label ? ` role="img" aria-label="${label}"` : ''}>${sign}</span>`;
     return { picture: parts.map((w, i) => box(w, c.tags[i], c.wins.includes(i), '')).join(op('+')) + (parts.length ? `<span class="ex-to">${c.own ? op('→', x('examMakes')) : op('≠', x('examMakesNot'))}` : '') + box(word, c.own, false, c.own ? ' res' : ' off') + (parts.length ? '</span>' : ''), why: x(why, { level: c.own ? esc(c.own.level) : '' }) };
   }
-  // tagOf(word) -> { level, est } or null; rare: the word level of Einzelzimmer (LombLevels) or null; badge: its HTML; pick: the word that is open; small: the small print is open.
+  // tagOf(word) -> { level, est } or null; rare: the word level of Fundbüro (LombLevels) or null; badge: its HTML; pick: the word that is open; small: the small print is open.
   function examHtml({ tagOf = () => null, rare = null, badge = '', pick = null, small = false } = {}) {
     const words = Object.keys(EXAMPLES).filter(w => examCase(w, tagOf)), open = words.includes(pick) ? pick : words.includes('Haustür') ? 'Haustür' : words[0], stage = open && examStage(open, tagOf), rareTag = tagOf(RARE);
     const card = (tag, k) => `<section class="panel">${tag}<h2>${x(k + 'H')}</h2><p>${x(k)}</p></section>`;

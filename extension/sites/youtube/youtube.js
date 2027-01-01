@@ -695,12 +695,20 @@
   const VERBS = [['sep', 's'], ['refl', 'r'], ['prep', 'p'], ['would', 'c'], ['passive', 'w'], ['passive', 'b'], ['would', 'b', 'passive']];
   function markWord(w, i, on = looks()) {
     freshMarks();
-    const wi = Number(w.dataset.wi), m = S.cues[i] ? marksOf.get(lineKey(i)) : null, want = new Set();
-    if (on.level && !w.dataset.sound && huntGroup(w.textContent, NOUN[w.dataset.n])) want.add(lookClass(on.level, 'word'));
+    const wi = Number(w.dataset.wi), m = S.cues[i] ? marksOf.get(lineKey(i)) : null, want = new Set(), tones = [];
+    const group = on.level && !w.dataset.sound && huntGroup(w.textContent, NOUN[w.dataset.n]);
+    if (group) {
+      want.add(lookClass(on.level, 'word'));
+      if (on.level !== 'underline') tones.push((on.level === 'color' ? 'word:' : 'hl:') + LombHunters.levelOfStep(group));
+    }
     if (on.gender && m && m.g.has(wi)) want.add('lomb-hg-' + m.g.get(wi));
-    for (const [c, k, not] of VERBS) if (on[c] && !on[not] && m && m.k[k] && m.k[k].has(wi)) want.add(lookClass(on[c], 'verb'));
+    for (const [c, k, not] of VERBS) if (on[c] && !on[not] && m && m.k[k] && m.k[k].has(wi)) {
+      want.add(lookClass(on[c], 'verb'));
+      if (on[c] === 'color' && !tones.some(x => x.startsWith('verb:'))) tones.push('verb:' + c);      // two patterns on one word: the first one's color
+    }
     if (on.saved && S.cues[i] && starsOf(i).has(wi)) want.add('lomb-hs');
     for (const c of MARKS) if (w.classList.contains(c) !== want.has(c)) w.classList.toggle(c);
+    LombColors.paintMark(w, settings, tones);                     // the color of the level, of the verb pattern (since v0.86.0)
   }
   // Marks the words already on the page: no redraw, so an open word box or a selection stays. keys: only these lines.
   function paintHunt(keys) {

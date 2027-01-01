@@ -72,12 +72,14 @@ async function popup({ c, tab, pop, check, until, store, setSettings, focus, pop
   await is(y, "Vocabulary Hunter off", LEVEL, false);
   await press("[data-hunt=word]");
   await is(y, "Vocabulary Hunter on again", LEVEL, true);
-  // Two hunters never share a look: the popup says what moved.
-  await setSettings(pop, { hunts: { [lang]: ["verb"] }, looks: { [lang]: { sep: "color", refl: "color", prep: "color" } } });
-  await is(pop, "verbs in color", SAMPLE("verb"), (de ? "rufe … an" : "me acuerdo") + "|lomb-hc-verb");
+  // Verbs and nouns can both wear a color (since v0.86.0); otherwise two hunters never share a look, and the popup says what moved.
+  await setSettings(pop, { hunts: { [lang]: ["verb"] }, looks: { [lang]: { level: "underline", sep: "underline", refl: "underline", prep: "underline" } } });
+  await is(pop, "verbs underlined", SAMPLE("verb"), (de ? "rufe … an" : "me acuerdo") + "|lomb-hl-underline");
+  await press("[data-hunt=word]");
+  await is(pop, "the line", "document.getElementById('moved').textContent", "Verb Hunter moved to Color, so each look means one thing.");
+  await is(pop, "its sample moved too", SAMPLE("verb"), (de ? "rufe … an" : "me acuerdo") + "|lomb-hc-verb");
   await press("[data-hunt=gender]");
-  await is(pop, "the line", "document.getElementById('moved').textContent", "Verb Hunter moved to Underline, so each look means one thing.");
-  await is(pop, "its sample moved too", SAMPLE("verb"), (de ? "rufe … an" : "me acuerdo") + "|lomb-hl-underline");
+  await is(pop, "nouns next to it: nothing moves", "document.getElementById('moved').textContent+'|'+" + SAMPLE("verb"), "|" + (de ? "rufe … an" : "me acuerdo") + "|lomb-hc-verb");
   // Fast clicks: what is stored is what the popup shows.
   await setSettings(pop, base);
   await is(pop, "as at first", ON, NEW.join());

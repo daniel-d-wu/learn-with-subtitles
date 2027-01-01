@@ -70,7 +70,7 @@ export default async function news(
   const st = await store(p2, "settings");
   check(
     "Standard becomes Hunt with everything off, kept by the update itself: " + JSON.stringify([st.mode, st.hunts]),
-    st.mode === "hunt" && st.hunters === 2 && JSON.stringify(st.hunts) === '{"de":[],"es":[]}' && st.nativeLang === "en",
+    st.mode === "hunt" && st.hunters === 3 && JSON.stringify(st.hunts) === '{"de":[],"es":[]}' && st.nativeLang === "en",
   );
   // From here on always the same three, whatever later versions add.
   await p2.ev(

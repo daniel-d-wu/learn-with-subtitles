@@ -345,8 +345,8 @@ html[dark] .lomb-panel .lomb-g-n { color: var(--lomb-n-d, #5fd38a); }
 :where(.lomb-sw).lomb-hg-m { color: var(--lomb-m, #2563eb); } :where(.lomb-sw).lomb-hg-f { color: var(--lomb-f, #dc2626); } :where(.lomb-sw).lomb-hg-n { color: var(--lomb-n, #15803d); }
 :where(.lomb-w).lomb-hg-m, :where(html[dark] .lomb-sw).lomb-hg-m { color: var(--lomb-m-d, #7ab0ff); }
 /* Level and verbs as a color (since v0.58.0) */
-:where(.lomb-sw).lomb-hc-word { color: var(--lomb-word, #a34700); } :where(.lomb-sw).lomb-hc-verb { color: var(--lomb-verb, #7c3aed); }
-:where(.lomb-w).lomb-hc-word, :where(html[dark] .lomb-sw).lomb-hc-word { color: var(--lomb-word-d, #ffb74d); }
+:where(.lomb-sw).lomb-hc-word { color: var(--lomb-word, #c2410c); } :where(.lomb-sw).lomb-hc-verb { color: var(--lomb-verb, #7c3aed); }
+:where(.lomb-w).lomb-hc-word, :where(html[dark] .lomb-sw).lomb-hc-word { color: var(--lomb-word-d, #ffa06b); }
 :where(.lomb-w).lomb-hc-verb, :where(html[dark] .lomb-sw).lomb-hc-verb { color: var(--lomb-verb-d, #c9adff); }
 :where(.lomb-w).lomb-hg-f, :where(html[dark] .lomb-sw).lomb-hg-f { color: var(--lomb-f-d, #ff8a80); }
 :where(.lomb-w).lomb-hg-n, :where(html[dark] .lomb-sw).lomb-hg-n { color: var(--lomb-n-d, #5fd38a); }

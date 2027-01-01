@@ -53,12 +53,16 @@
     const { patch } = LombHunters.choose(settings, lang, x, LombMyLevel.myLevelFor(lang));
     if (Object.keys(patch).length) await chrome.storage.local.set({ settings: Object.assign({ enabled: true }, settings, patch) });
   });
-  // The other settings that the page can change (since v0.64.0): { hover, flags }. flags null: this Lomb has no inbox. No answer: an older Lomb,
+  // The other settings that the page can change (since v0.64.0): { hover, flags, punctuation (since v0.96.0) }. flags null: this Lomb has no inbox. No answer: an older Lomb,
   // and the page shows none of it.
   async function sendPrefs() {
     const { settings, flagInbox } = await chrome.storage.local.get(['settings', 'flagInbox']);
-    post({ __lomb: 'prefs', prefs: { hover: !settings || settings.hoverDict !== false, flags: LombFlags.URL ? LombFlags.stateOf(flagInbox).on === true : null } });
+    post({ __lomb: 'prefs', prefs: { hover: !settings || settings.hoverDict !== false, punctuation: !!settings && settings.punctuation === true, flags: LombFlags.URL ? LombFlags.stateOf(flagInbox).on === true : null } });
   }
+  const setPunctuation = on => serial(async () => {
+    const settings = LombHunters.upgrade((await chrome.storage.local.get('settings')).settings);
+    await chrome.storage.local.set({ settings: Object.assign({ enabled: true }, settings, { punctuation: on }) });
+  });
   const setHover = on => serial(async () => {
     const settings = LombHunters.upgrade((await chrome.storage.local.get('settings')).settings);
     await chrome.storage.local.set({ settings: Object.assign({ enabled: true }, settings, { hoverDict: on }) });
@@ -414,6 +418,7 @@
     else if (m.__lomb === 'setLang') setLang(m.lang);
     else if (m.__lomb === 'phrases' && LombMyLevel.canLearn(m.lang)) chrome.runtime.sendMessage({ type: 'oldPhrases', lang: m.lang }, () => void chrome.runtime.lastError);
     else if (m.__lomb === 'choose') choose(m.lang, m.x);
+    else if (m.__lomb === 'setPunctuation' && typeof m.on === 'boolean') setPunctuation(m.on);
     else if (m.__lomb === 'setHover' && typeof m.on === 'boolean') setHover(m.on);
     else if (m.__lomb === 'marks') marks(m.lang, m.lines, m.verbs === true);
     else if (m.__lomb === 'bases' && !m.bases) bases(m.lang, m.words);        // with bases it is our own answer: until v0.57.3 it was answered again, without end

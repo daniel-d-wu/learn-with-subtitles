@@ -81,6 +81,8 @@ You can export your learning records as JSONL and open the file in the dashboard
 
 When you click the translate button on a sentence in the sidebar, Lomb sends that sentence and the two languages to a small server of ours, which has an AI model at Cloudflare translate it. When you save a phrase that the dictionary doesn't know, Lomb sends the phrase and the two languages there too, but not the sentence it was in. The video, its title and your name are never sent, and the server stores and logs nothing. Its code is in [`server/translate/`](server/translate/).
 
+Some automatic subtitles have no periods or commas. If you turn on “Add missing punctuation” in Settings (it is off at first), Lomb sends the subtitle text around the place you are watching, and its language, to another small server of ours, which has the same AI model add them. The video, its title and your name are not sent, and the server stores and logs nothing. Lomb takes only punctuation and capitals from the answer and keeps them on your computer. Its code is in [`server/punctuate/`](server/punctuate/).
+
 ## Repository guide
 
 | Location | What you’ll find |

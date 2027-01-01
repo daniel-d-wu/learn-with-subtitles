@@ -146,7 +146,7 @@ export default async function wordOpens(
   await d.ev(`${RARE}.focus();${RARE}.click()`);
   await is("rarer forms", BOXES, "base form,present,perfect,command,past,past perfect,would");
   await is("still the same count", summary, "1 of 4 heard");
-  await is("in one row, its words gone", `new Set([...document.querySelectorAll('.bar-piece')].map(b=>Math.round(b.getBoundingClientRect().top/20))).size+' '+${RARE}.innerText.trim()`, "1 ");
+  await is("in one row, its words gone", `(t=>Math.max(...t)-Math.min(...t)<10?1:t.join())([...document.querySelectorAll('.bar-piece')].map(b=>b.getBoundingClientRect().top))+' '+${RARE}.innerText.trim()`, "1 ");
   await shot("verb-rare");
   await c.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 800, deviceScaleFactor: 1, mobile: true }, d.sessionId);
   await sleep(300);

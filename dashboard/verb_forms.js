@@ -39,9 +39,13 @@
     return out;
   }
 
+  // What one does to oneself: "Setz dich" is a command. With any other verb "dich" and "dir" may be somebody else, "ich" left out: "Rufe dich später an", "Danke dir".
+  const DICH = set('setzen hinsetzen beeilen entscheiden konzentrieren anziehen ausziehen umziehen entspannen beruhigen umdrehen vorbereiten melden trauen hinlegen ausruhen kümmern bewegen benehmen waschen erinnern anstrengen anmelden verstecken anschnallen bedienen hinstellen zusammenreißen gedulden verabschieden schämen fernhalten');
+  const DIR = set('holen merken vorstellen nehmen anschauen ansehen anhören angucken überlegen gönnen suchen aussuchen putzen waschen anziehen ausziehen ausdenken aufschreiben mitnehmen');
   const LEAD = set('und aber oder dann bitte komm los also so jetzt ja na ach hey he oh nein okay ok gut nun und sonst'), I = /^(?:ich|er|man|wer|jemand|niemand)$/;
-  const YOU = /^(?:dir|dich|dein|deine|deinen|deinem|deiner|deins|bitte)$/, NOW = /^(?:gerade|seit|schon|noch|heute|morgen|gestern|auch|gern|gerne|nur)$/;
+  const YOU = /^(?:dir|dich|dein|deine|deinen|deinem|deiner|deins|bitte)$/, NOW = /^(?:gerade|seit|schon|noch|heute|morgen|gestern|auch|gern|gerne|nur)$/, SOON = /^(?:gleich|später|nachher|nochmal|dann|bald|sofort|immer|nie|nicht|kein|keine|keinen)$/;
   // c: the words of the clause, p: the verb's place, raw: as written, caps: this line uses capitals, ask: "?" ends the sentence, sign: what ends it, open: what stands before in the sentence
+  const self = (v, after) => after.includes('dich') ? DICH.has(v) : after.includes('dir') ? DIR.has(v) : null;
   function command({ w, c, p, raw, caps, open, sign, f, v, root, particle, reflex }) {
     if (MODAL.has(root) || !f) return null;
     const isDu = f.sure.has(w) || f.spoken.has(w), isIhr = w === f.ihr, isSie = (w === root || w === v || root === 'sein' && w === 'seien') && c[p + 1] === 'sie';
@@ -49,7 +53,8 @@
     if (c.slice(0, p).some(x => !LEAD.has(x))) return null;
     const after = c.slice(p + 1), next = after[0] || '', joined = /^(?:und|oder)$/.test(c[0]) && p > 0, ask = sign === '?', you = after.some(x => YOU.test(x));
     if (isSie) {
-      if (ask || SAYS_I.has(root) || root === 'werden') return null;
+      if (ask || root === 'werden') return null;
+      if (SAYS_I.has(root)) return after.includes('bitte') && sign && (!caps || raw?.[p + 1] === 'Sie') ? 'command' : null;
       if (caps && raw && raw[p + 1] !== 'Sie') return null;                 // "Kommen sie morgen": they
       return after.includes('bitte') || (sign === '.' || sign === '!') && !joined ? 'command' : '';
     }
@@ -62,7 +67,13 @@
       if (reflex && /^(?:mich|mir)$/.test(next)) return '';
       if (root === 'haben') return /^(?:angst|geduld|mut|vertrauen)$/.test(after.at(-1)) || after.includes('bitte') ? 'command' : '';
       if (root === 'halten' && !/^(?:die|den|das|dich|dir|mal|es|ihn|sie|bitte|deine|deinen|an|durch|still|kurz)$/.test(next)) return '';
-      if (you) return ask && !after.includes('bitte') ? '' : 'command';
+      if (you) {
+        if (after.includes('bitte')) return 'command';
+        const own = reflex && after.includes('dich') || self(v, after);
+        if (ask || own === false) return '';
+        if (own && after.includes('dich')) return 'command';
+        return (w === f.du || !/e$/.test(w)) && !after.some(x => NOW.test(x) || SOON.test(x)) || after.includes('mal') ? 'command' : '';
+      }
       if (ask || joined || SAYS_I.has(root)) return '';
       if (after.some(x => NOW.test(x)) && !after.includes('mal')) return '';
       // "mache" is mostly said with "ich" left out; "mach", "warte", "öffne" is how the command sounds.
@@ -74,6 +85,7 @@
     if (after.some(x => /^(?:bitte|eure|euren|eurem|eurer|euer)$/.test(x))) return 'command';
     if (/^(?:es|er|man|dies|wer|jemand)$/.test(next)) return null;
     if (!particle && /^(?:gefallen|schmecken|passen|helfen|fehlen|reichen|gehören|gehen|stören|interessieren)$/.test(root)) return null;
+    if (next === 'mal') return '';
     if (next === 'euch') return /^(?:das|es|der|dies|er|sie)$/.test(after[1] || '') ? '' : 'command';
     // With "!" it may be a command, or "Macht nichts!".
     if (sign === '.' && /^(?:die|das|den|eine?|einen|deine?|meine?|unsere?)$/.test(next)) return '';

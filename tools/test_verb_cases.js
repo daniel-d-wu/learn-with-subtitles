@@ -164,6 +164,56 @@ denken|Denk mir nichts dabei.|Denk|
 treten|Tritt er zurück?|Tritt|
 `;
 const FRESH = `
+danken|Danke dir!|Danke|
+schicken|Schicke dir gleich den Link.|Schicke|
+schicken|Schick dir gleich den Link.|Schick|
+sagen|Sage dir Bescheid.|Sage|
+sagen|Sag dir morgen Bescheid.|Sag|
+anrufen|Rufe dich später an.|Rufe an|
+anrufen|Ruf dich später an.|Ruf an|
+schreiben|Schreibe dir morgen.|Schreibe|
+glauben|Glaube dir kein Wort.|Glaube|
+zeigen|Zeige dir jetzt die Küche.|Zeige|
+bringen|Bringe dir einen Tee mit.|Bringe|
+helfen|Helfe dir gern.|Helfe|present
+geben|Gebe dir morgen Bescheid.|Gebe|present
+kochen|Koche dir eine Suppe.|Koche|
+kochen|Koch mir bitte eine Suppe.|Koch|command
+lieben|Liebe dich!|Liebe|
+treffen|Treffe dich um drei.|Treffe|present
+fragen|Frag deine Mutter.|Frag|command
+fragen|Frage dich später noch mal.|Frage|
+sich beruhigen|Beruhige dich!|Beruhige dich|command
+sich anschauen|Schau dir das an.|Schau dir an|command
+anschauen|Schau dir das an.|Schau an|command
+mitbringen|Bring dir was Schönes mit.|Bring mit|
+sich überlegen|Überleg dir was.|Überleg dir|command
+abholen|Hole dich um acht ab.|Hole ab|
+holen|Hole dir gleich einen Stuhl.|Hole|
+holen|Hol dir einen Stuhl.|Hol|command
+vermissen|Vermisse dich so sehr.|Vermisse|
+besuchen|Besuche dich im Sommer.|Besuche|
+wünschen|Wünsche dir viel Glück.|Wünsche|
+hören|Höre dich kaum.|Höre|
+verstehen|Verstehe dich gut.|Verstehe|
+leihen|Leihe dir mein Rad.|Leihe|
+reparieren|Repariere dein Rad morgen.|Repariere|
+machen|Mach deine Aufgaben.|Mach|command
+merken|Merk dir die Nummer.|Merk|command
+sich merken|Merk dir die Nummer.|Merk dir|command
+sich melden|Melde dich bald.|Melde dich|command
+melden|Melde dich bald.|Melde|command
+sich konzentrieren|Konzentriere dich!|Konzentriere dich|command
+geben|Gib dir Mühe.|Gib|command
+nehmen|Nimm dir Zeit.|Nimm|command
+sich vorstellen|Stell dir das mal vor.|Stell dir vor|command
+antworten|Antworte mir bitte.|Antworte|command
+antworten|Antworte dir morgen.|Antworte|
+aufmachen|Macht mal die Tür auf.|Macht auf|
+aufmachen|Macht bitte die Tür auf.|Macht auf|command
+haben|Haben Sie bitte Geduld.|Haben|command
+haben|Haben Sie bitte einen Stift?|Haben|present
+wissen|Wissen Sie das?|Wissen|present
 bleiben|Bleib hier.|Bleib|command
 bleiben|Bleibt alle hier!|Bleibt|command
 bleiben|Bleibt alles beim Alten.|Bleibt|present

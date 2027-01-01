@@ -12,6 +12,7 @@
 //     seconds (step 5 then makes long ones readable).
 //  4. A tiny sentence ("Ja.", under MIN_SECONDS) is joined with the next one, if that follows right away.
 //  5. A sentence that is still long (many clauses) is cut at clause breaks (see splitLong).
+// whole(cues, lang) -> the same without step 5, with `parts` = [{ a, b, s, e, i }]: which characters come from which line (since v0.90.0, My Words).
 // Sparse sections use pauses and local clause cues. The original timed track is never edited.
 (() => {
   const MAX_SECONDS = 25, MAX_CHARS = 300, MAX_GAP = 2, MIN_SECONDS = 1;
@@ -206,7 +207,7 @@
     return '';
   }
 
-  function toSentences(cues, lang = '') {
+  function whole(cues, lang = '') {
     lang = String(lang || '').split('-')[0];
     const pieces = [];
     cues.forEach((c, i) => splitLine(c).forEach(p => pieces.push(Object.assign(p, { i }))));
@@ -253,9 +254,13 @@
       }
       merged.push(a);
     }
-    // Long sentences -> clauses; then drop the bookkeeping.
-    return merged.flatMap(c => splitLong(c, lang)).map(({ s, e, t, from, to, whole }) => whole ? { s, e, t, from, to, whole } : { s, e, t, from, to });
+    return merged;
+  }
+  // Long sentences -> clauses; then drop the bookkeeping.
+  function toSentences(cues, lang = '') {
+    lang = String(lang || '').split('-')[0];
+    return whole(cues, lang).flatMap(c => splitLong(c, lang)).map(({ s, e, t, from, to, whole }) => whole ? { s, e, t, from, to, whole } : { s, e, t, from, to });
   }
 
-  globalThis.LombSentences = { toSentences, endsSentence, splitLine, splitLong };
+  globalThis.LombSentences = { toSentences, whole, endsSentence, splitLine, splitLong };
 })();

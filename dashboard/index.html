@@ -155,6 +155,9 @@
 <script src="hunters.js?v=dev"></script>
 <script>if (!window.LombHunters) document.write('<script src="../extension/core/hunters.js"><\/script>');</script>
 <script src="levels_page.js?v=dev"></script>
+<script src="sentences.js?v=dev"></script>
+<script>if (!window.LombSentences) document.write('<script src="../extension/core/sentences.js"><\/script>');</script>
+<script src="lines.js?v=dev"></script>
 <script src="family.js?v=dev"></script>
 <script src="forms_bar.js?v=dev"></script>
 <script src="example.js?v=dev"></script>
@@ -829,7 +832,8 @@
     tell({ __lomb: 'marks', lang: V.lang, lines: lines.map(l => ({ t: l, c: goesOn(l) })) });
   }
   // A sentence with its marks. hits: [from, to] of what the row is about, shown as <mark>.
-  function lineHtml(line, hits) {
+  // max: at most so many characters, with the hits in it, and a capital at the start (a whole sentence, dashboard/lines.js).
+  function lineHtml(line, hits, max = 0) {
     linesDrawn.add(line);
     const m = lineMarks.get(lineKey(V.lang, line)), cuts = [];
     if (m && isOn('gender')) {
@@ -837,16 +841,17 @@
         if (/^[mfnx]$/.test(m.g.get(i))) cuts.push([w.index, w.index + w[0].length, 'lomb-g-' + m.g.get(i)]);
       });
     }
-    const at = [...new Set([0, line.length, ...cuts.flatMap(c => c.slice(0, 2)), ...hits.flat()])].sort((a, b) => a - b);
-    let out = '';
+    const [begin, end] = max ? LombLines.cut(line, hits, max) : [0, line.length], big = max && !begin ? line.match(/^[^\p{L}]*(?=\p{Ll})/u)?.[0].length ?? -1 : -1;
+    const at = [...new Set([begin, end, ...cuts.flatMap(c => c.slice(0, 2)), ...hits.flat()])].filter(x => x >= begin && x <= end).sort((a, b) => a - b);
+    let out = begin ? '… ' : '';
     at.forEach((from, k) => {
       if (hits.some(h => h[1] === from)) out += '</mark>';
       if (hits.some(h => h[0] === from)) out += '<mark>';
       if (k === at.length - 1) return;
-      const text = esc(line.slice(from, at[k + 1])), c = cuts.find(x => x[0] <= from && from < x[1]);
+      const part = line.slice(from, at[k + 1]), text = esc(big >= from && big < at[k + 1] ? part.slice(0, big - from) + part[big - from].toUpperCase() + part.slice(big - from + 1) : part), c = cuts.find(x => x[0] <= from && from < x[1]);
       out += c ? `<span class="${c[2]}">${text}</span>` : text;
     });
-    return out;
+    return end < line.length ? out.replace(/[\s,;:–—-]+$/, '') + ' …' : out;
   }
   // A verb with several pieces: each piece at its place in the line.
   function piecesAt(s) {
@@ -864,21 +869,21 @@
   // A word stays in one piece; only a very long one may go to the next line, with a hyphen where its language has one (since v0.75.0).
   const longWord = (s, html) => /[\p{L}\p{M}]{23,}/u.test(s.text || '') ? `<span class="long" lang="${esc(baseLang(s.lang))}">${html}</span>` : html;
   const savedHtml = s => LombSaved.nounHtml(s.text, savedNoun(s), true);
-  function highlight(text, word, more = []) {
+  function highlight(text, word, more = [], max = 0) {
     const t = String(text || '');
-    if (!word) return lineHtml(t, []);
+    if (!word) return lineHtml(t, [], max);
     const re = new RegExp('(^|[^\\p{L}])(' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![\\p{L}])', 'giu');
     const hits = [...more];
     let m;
     while ((m = re.exec(t))) { const h = [m.index + m[1].length, m.index + m[0].length]; if (!hits.some(x => x[0] === h[0])) hits.push(h); }
-    return lineHtml(t, hits);
+    return lineHtml(t, hits, max);
   }
 
   // ---------- a saved word opens (ops/pm/specs/bring-together.md, part B, since v0.47.0; since v0.57.3 only in Saved words) ----------
   // It shows the sentence it was saved from and everything heard of it, before and after the save, in all its forms.
   // V.open: { id: the row, base: its standard form, more }. The logic is in family.js. The base words of what was heard come
   // from the extension as soon as Saved words is shown; the verbs in pieces of a verb's lines when they are needed.
-  const FAM_LINES = 5, FAM_MARKS = 3000, VERB_END = new Set(['weil', 'dass', 'wenn', 'ob']);
+  const FAM_LINES = 5, FAM_MARKS = 3000, FAM_CHARS = 120000, VERB_END = new Set(['weil', 'dass', 'wenn', 'ob']);
   const baseMap = new Map(), verbMap = new Map(), linePairs = new Map();                    // "de|zieht" -> ziehen; "es|acuerdo" -> [acordar]
   const baseIn = (lang, word, noun) => {
     const k = lang + '|' + word, end = noun === true ? '#n' : noun === false ? '#l' : '';
@@ -933,6 +938,14 @@
     for (const w of Object.keys(verbs || {})) verbMap.set(lang + '|' + w, verbs[w]);
     answered(words.map(w => 'b|' + lang + '|' + w));
   }
+  // The sentences of all videos, while nothing else is going on: then a word that stands in many of them opens at once.
+  let aheadOf = null;
+  function readAhead() {
+    if (aheadOf === D.heardLines.get(V.lang) || !window.requestIdleCallback) return;
+    const lines = aheadOf = D.heardLines.get(V.lang), lang = V.lang, tracks = [...new Set((lines || []).map(l => l.track).filter(Boolean))];
+    const next = time => { while (tracks.length && time.timeRemaining() > 4) LombLines.of(tracks.pop(), lang); if (tracks.length && aheadOf === lines) requestIdleCallback(next); };
+    requestIdleCallback(next);
+  }
   function askBases() {
     if (open.failed || basesReady()) return;
     const words = missing().filter(w => !open.waits.has('b|' + V.lang + '|' + w));
@@ -969,9 +982,11 @@
         : D.list.some(w => w.lang === V.lang && (verbMap.get(w.key) || []).includes(base))));
       const kind = w => LombFamily.sameKind(V.lang, base, verb, w, verbMap.get(V.lang + '|' + w));
       const forms = D.list.filter(w => w.lang === V.lang && kind(w.lower) && (ends.some(n => want.has(baseIn(V.lang, w.lower, n))) || isVerb && (verbMap.get(w.key) || []).some(b => want.has(b))));
-      const refs = [...new Set(forms.flatMap(w => w.refs))].sort((a, b) => String(b.at).localeCompare(String(a.at)));
+      // The whole sentence, as while watching: a form, its article and its verb often stand in two captions (since v0.90.0).
+      const refs = LombLines.join(new Set(forms.flatMap(w => w.refs)), V.lang).sort((a, b) => String(b.at).localeCompare(String(a.at)));
       if (isVerb && canAsk()) {
-        const need = [...new Set(refs.map(x => x.text))].slice(0, FAM_MARKS).filter(l => l.length <= 600 && !linePairs.has(lineKey(V.lang, l)) && !lineMarks.has(lineKey(V.lang, l)));
+        let room = FAM_CHARS;                                                                // the newest ones, as much text as before v0.90.0
+        const need = [...new Set(refs.map(x => x.text))].slice(0, FAM_MARKS).filter(l => (room -= l.length) > 0).filter(l => l.length <= 600 && !linePairs.has(lineKey(V.lang, l)) && !lineMarks.has(lineKey(V.lang, l)));
         const ask = open.failed ? [] : need.filter(l => !open.waits.has('v|' + lineKey(V.lang, l)));
         if (ask.length) { asks(ask.map(l => 'v|' + lineKey(V.lang, l))); tell({ __lomb: 'marks', verbs: true, lang: V.lang, lines: ask.map(l => ({ t: l, c: goesOn(l) })) }); }
         if (need.length) return null;
@@ -984,7 +999,7 @@
         // "modern", "militar": also a verb in the dictionary. Only if it was saved or heard as one.
         const really = !barData[V.lang]?.other.has(base) || !!r.verb || forms.some(w => !w.lower.startsWith(base) && (verbMap.get(w.key) || []).includes(base));
         const split = r.verb && V.lang === 'de' && r.words?.length > 1 && r.verb === LombFamily.plain(base) && r.verb.startsWith(r.words.at(-1)) ? ' … ' + r.words.at(-1) : '';
-        if (noun || (isVerb || verb) && really) bar = LombBar.create(V.lang, base, noun ? gender.replace('p', '') || '?' : '', noun ? pluralForms(base, true) : [], barData[V.lang], split, genders[V.lang]);
+        if (noun || (isVerb || verb) && really) bar = LombBar.create(V.lang, base, noun ? gender.replace('p', '') || '?' : '', noun ? pluralForms(base, true, gender) : [], barData[V.lang], split, genders[V.lang]);
       }
       return LombFamily.collect({ bar, lang: V.lang, base, noun: own.noun, refs, baseOf: (w, n) => kind(w) ? baseIn(V.lang, w, n) : null, marksOf: l => linePairs.get(lineKey(V.lang, l)) || (lineMarks.get(lineKey(V.lang, l)) || {}).p });
     };
@@ -994,14 +1009,17 @@
     // Include saves from videos missing from the viewing history.
     const from = mine.flatMap(s => (s.occurrences?.length ? s.occurrences : [s]).map(o => ({
       text: s.text, name: formOf(withNoun(s)),
-      line: o.cue_text ? { text: o.cue_text, at: o.t || s.last_saved, s: o.vt, hits: o.at || null, vid: o.vid, x: { title: o.title, content_id: o.content_id } } : null
+      line: o.cue_text ? LombLines.find(D.tracks[o.content_id] || D.tracks['youtube:' + o.vid], { text: o.cue_text, at: o.t || s.last_saved, s: o.vt, hits: o.at || null, vid: o.vid, x: { title: o.title, content_id: o.content_id } }, V.lang) : null
     })));
+    // The form it was saved in counts too, also when that line played less than half or without sound. Once for each sentence.
+    const counted = new Set(got.forms.flatMap(f => f.lines.map(l => l.text)));
     if (bar?.noun) for (const s of from) {
       const words = LombHeard.words(s.line?.text || '').map(w => w.toLowerCase());
       const i = s.line?.hits?.[0] ?? words.indexOf(s.text.toLowerCase());
       if (i >= 0) {
         const offset = [...s.line.text.matchAll(LombHeard.WORD_RE)][i]?.index;
-        s.text = bar.hit(s.text, words, [i], false, s.line.text.slice(0, offset), s.line.text);
+        s.text = bar.hit(s.text, words, [i], !counted.has(s.line.text), s.line.text.slice(0, offset), s.line.text);
+        counted.add(s.line.text);
         s.line.hits = [i];
       }
     }
@@ -1026,14 +1044,20 @@
     return out;
   }
   const pluralOf = new Map();                                                              // language -> base -> its plural forms, from the list of genders
-  function pluralForms(base, all) {                                                        // all: also the ones not heard yet
+  function pluralForms(base, all, gender) {                                                        // all: also the ones not heard yet
     if (!genders[V.lang]) return [];
     if (!pluralOf.has(V.lang)) {
       const list = new Map();
       for (const [k, v] of Object.entries(genders[V.lang])) { const m = String(v).match(/\+([^?]+)/); if (m) { const b = m[1].toLowerCase(); (list.get(b) || list.set(b, []).get(b)).push(k); } }
       pluralOf.set(V.lang, list);
     }
-    const own = LombFamily.plurals(base, pluralOf.get(V.lang).get(base) || []);
+    const of = w => LombFamily.plurals(w, pluralOf.get(V.lang).get(w) || []), own = of(base), data = barData[V.lang], words = genders[V.lang];
+    const fixed = w => data?.pl && Object.hasOwn(data.pl, w) ? [data.pl[w]] : data?.same.has(w) ? [w] : null, code = w => Object.hasOwn(words, w) ? words[w].replace('?', '') : '';
+    if (!own.length && V.lang === 'de' && data && !fixed(base)) {
+      const made = LombFamily.compoundPlural({ base, gender: code(base) || gender || '', genderOf: code, pluralsOf: w => { const all = of(w); return all.length > 1 ? all : fixed(w) || all; },
+        known: w => Object.hasOwn(words, w) || levels?.find(w)?.source === 'rank' });
+      return made ? [made] : [];
+    }
     return own.length < 2 || all ? own : own.filter(k => D.byKey.has(V.lang + '|' + k));           // more than one ("Banken", "Bänke"): the ones the user heard
   }
   function grammarOf(f) {
@@ -1041,7 +1065,7 @@
     const gender = genders[V.lang] && Object.hasOwn(genders[V.lang], f.base) ? genders[V.lang][f.base] : '';
     if (f.noun === true || V.lang === 'es' && /^[mf]+$/.test(gender)) {
       const cap = w => V.lang === 'de' ? w[0].toUpperCase() + w.slice(1) : w, article = V.lang === 'de' ? 'die ' : gender[0] === 'f' && gender.length === 1 || f.base === 'mano' ? 'las ' : 'los ';
-      const all = pluralForms(f.base).map(p => article + cap(p));
+      const all = pluralForms(f.base, false, (f.mine[0] || {}).gender).map(p => article + cap(p));
       return all.length ? [t('open.plural', { forms: all.join(', ') })] : [];
     }
     if (!LombFamily.isVerbName(V.lang, f.base)) return [];
@@ -1058,9 +1082,9 @@
   }
   const lineVideo = l => videoLink(l.vid || (l.x || {}).content_id, l.s, (l.x || {}).title);
   // A sentence with the form marked, linked to its moment in the video: the rows of the filter Grammar.
-  function lineMarked(line, text) {
+  function lineMarked(line, text, max = 0) {
     const words = [...line.text.matchAll(LombHeard.WORD_RE)], hits = (line.hits || []).map(i => words[i] && [words[i].index, words[i].index + words[i][0].length]).filter(Boolean);
-    return hits.length ? lineHtml(line.text, hits) : highlight(line.text, text);
+    return hits.length ? lineHtml(line.text, hits, max) : highlight(line.text, text, [], max);
   }
   function famLine(line, text) {
     const html = lineMarked(line, text);
@@ -1118,18 +1142,23 @@
     if (ask.length) tell({ __lomb: 'meanings', lang: V.lang, words: ask });
     return html;
   }
+  // How many characters two lines of a sentence hold: at least these, so that the word in it is never cut off.
+  const lineRoom = () => { const w = $('tbl').clientWidth; return Math.max(44, Math.floor((Math.min(980, w - (w < 700 ? 20 : 58)) - 50) / 8) * 2 - 10); };
+  let roomNow = 0;
+  new ResizeObserver(() => { if (V.open && opens() && Math.abs(lineRoom() - roomNow) > 6) afterPress(render); }).observe($('tbl'));
   function famHtml(r) {
     const f = family(r);
     if (!f) return open.failed ? `<p class="fam-gram" role="status">${esc(t('open.failed'))} <button class="btn" data-fam-again>${esc(t('side.tryAgain'))}</button></p>` : `<p class="fam-gram">${esc(t('open.wait'))}</p>`;
     const gram = grammarOf(f), other = f.base !== f.first || V.open.base;
     if (f.made) gram.unshift(t('open.made', { parts: f.made }));
     let out = other || gram.length ? `<p class="fam-gram">${other ? `<b>${esc(f.base)}</b> ` : ''}${gram.map(esc).join(' · ')}</p>` : '';
+    const fits = roomNow = lineRoom();
     const star = `<span class="fam-star" role="img" aria-label="${esc(t('open.saved'))}" title="${esc(t('open.saved'))}">★</span> `;
     const rows = LombFamily.heardRows(f.forms, f.from), shown = V.open.more ? rows : rows.slice(0, FAM_LINES);
     // The sentence, and small below it: what it counted for, how often, the day, the video.
     const heard = rows.length ? '<ul class="fam-heard">' + shown.map(x => {
       const about = [esc(countedFor(f.bar, x) || x.name || ''), x.n ? esc(tn('d.times', x.n)) : '', x.line?.at ? esc(shortDate(x.line.at)) : '', x.line ? lineVideo(x.line) : ''].filter(Boolean).join(' · ');
-      return `<li data-form="${esc(x.text)}">${x.saved ? star : ''}<span class="fam-ex">${x.line ? lineMarked(x.line, x.text) : `<b>${esc(x.text)}</b>`}</span><small class="fam-n">${about}</small></li>`;
+      return `<li data-form="${esc(x.text)}">${x.saved ? star : ''}<span class="fam-ex">${x.line ? lineMarked(x.line, x.text, fits) : `<b>${esc(x.text)}</b>`}</span><small class="fam-n">${about}</small></li>`;
     }).join('') + '</ul>' + (rows.length > shown.length ? `<button class="btn" data-fam-more>${esc(t('d.more'))}</button>` : '') : `<p class="fam-none">${esc(t('open.none'))}</p>`;
     out += f.bar ? sectionHtml('forms', t('open.forms'), (f.bar.noun ? '' : t('bar.tense') + ' ') + barCount(f.bar), barHtml(f.bar) + `<div><h3>${esc(t('open.where'))}</h3>${heard}</div>`) : sectionHtml('forms', t('open.where'), '', `<div>${heard}</div>`);
     const meaning = meaningsOf(f, r);
@@ -1296,6 +1325,7 @@
     const at = document.activeElement, row = at && at.closest && at.closest('#tbl tbody tr'), was = row && at.matches('[data-open],[data-fam-more],[data-fam-base],[data-section],.mean-note') && V.open, again = was && (at.dataset.section ? `[data-section="${at.dataset.section}"]` : at.dataset.note ? `.mean-note[data-note="${CSS.escape(at.dataset.note)}"]` : '');
     try {
       checkFilter(); drawFilter(); draw(); askLineMarks();
+      if (opens()) readAhead();
       if (opens() && canAsk() && open.copy) askBases();                                      // so that the first word opens at once; not with an extension from before v0.57.3, which would then never stop working
       if (was) { const b = again && document.querySelector('#tbl .fam ' + again) || document.querySelector('#tbl tr.open [data-open]'); if (b) b.focus({ preventScroll: true }); }        // drawn anew: keep the keyboard focus
     } catch (e) {

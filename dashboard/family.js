@@ -6,6 +6,7 @@
 //     o: { lang, base, noun, refs, baseOf(word, noun), marksOf(text) }
 //       noun    German: true = the noun (das Essen), false = not the noun (essen), null = either
 //       refs    heard lines [{ text, at, … }], one object for each line and day
+//       A ref with `own` ([[a, b], …], dashboard/lines.js) is a whole sentence, heard only at these places.
 //       marksOf [{ base, at }] = the verbs in several pieces in a line, or null = not known
 //     forms: the most often heard first; n = how often; lines = different sentences with it, the newest first
 //     others: verbs in several pieces that took the word with them ("ziehe … um" is no "ziehen")
@@ -14,6 +15,7 @@
 //   start(saves)           -> { save, line }: the earliest save of a word and the sentence it was saved from (since v0.57.3)
 //   separable(base, isVerb)  "rufen … an" for a verb that is surely separable, else ''
 //   plurals(base, keys)      the ones that are the word's own plural (not "manitos" for "mano")
+//   compoundPlural(o)        the plural of a word made of two parts, from its last one: Gartenstuhl, Gartenstühle (since v0.90.0)
 //   related(base, others)    other standard forms to link to
 (g => {
   'use strict';
@@ -42,32 +44,34 @@
     const want = lc(base), forms = new Map(), others = new Map(), splits = new Map(), read = new Map();
     // What each line has of it is worked out once per text: the same line comes back on other days.
     const inLine = ref => {
-      const text = ref.text, old = !ref.x || g.LombHeard.countsLabels(ref.x), key = (old ? '-' : '+') + text;       // old: words in a sound label still count
+      const text = ref.text, old = !ref.x || g.LombHeard.countsLabels(ref.x), mine = ref.own && (x => ref.own.some(([a, b]) => x >= a && x < b)), key = (old ? '-' : '+') + (ref.own ? ref.own.join() : '') + text;       // old: words in a sound label still count
       if (read.has(key)) return read.get(key);
-      const words = g.LombHeard.tokens(text), pairs = marksOf(text) || [], out = [], taken = new Set();
+      const words = g.LombHeard.tokens(text, mine), matches = [...text.matchAll(g.LombHeard.WORD_RE)], pairs = marksOf(text) || [], out = [], taken = new Set();
       for (const p of pairs) {
         for (const i of p.at) taken.add(i);
         const b = lc(p.base), pieces = p.at.map(i => words[i] && words[i].word);
         if (!pieces.every(Boolean)) continue;
-        if (b === want && noun !== true) out.push({ text: lc(pieces.join(' ')), at: p.at }); else out.push({ other: b });
+        if (b === want && noun !== true) out.push({ text: lc(pieces.join(' ')), at: p.at }); else out.push({ other: b, at: p.at });
         const v = plain(b), last = lc(pieces[pieces.length - 1]);       // "sticht … raus" too
         if (b === want && lang === 'de' && pieces.length > 1 && v.startsWith(full(last, v))) { const s = lc(pieces.find(x => !/^(mich|mir|dich|dir|sich|uns|euch)$/i.test(x))) + ' … ' + last; out[out.length - 1].split = s; }
       }
       words.forEach((w, i) => {
-        if (w.sound && !old) return;
+        if (w.sound && !old || mine && !mine(matches[i].index)) return;
         if (taken.has(i) || lang === 'de' && noun !== null && w.noun !== null && w.noun !== noun) return;
         if (baseOf(g.LombHeard.wordKey(w.word), lang === 'de' ? w.noun : null) === want) out.push({ text: lang === 'de' && (noun === true || w.noun) ? w.word : lc(w.word), at: [i] });
       });
       if (bar) {
         const lower = words.map(w => lc(w.word));
-        const matches = [...text.matchAll(g.LombHeard.WORD_RE)];
         for (const x of out) if (!x.other) {
           const prefix = text.slice(0, matches[x.at[0]].index);
           x.observe = () => bar.hit(x.text, lower, x.at, true, prefix, text);
         }
       }
-      read.set(key, out);
-      return out;
+      // Where its main word stands: in a whole sentence only what was heard counts.
+      for (const x of out) x.place = matches[x.at.find(i => !/^(?:mich|mir|dich|dir|sich|uns|euch|me|te|se|nos|os)$/i.test(words[i].word)) ?? x.at[0]].index;
+      const here = mine ? out.filter(x => mine(x.place)) : out;
+      read.set(key, here);
+      return here;
     };
     for (const ref of new Set(refs)) for (const x of inLine(ref)) {
       if (x.other) { others.set(x.other, (others.get(x.other) || 0) + 1); continue; }
@@ -127,6 +131,19 @@
   const bare = s => lc(s).normalize('NFD').replace(/\p{M}/gu, '');
   // Longer than the word (Küche, Küchen), or with another ending of the same length (Datum, Daten).
   const plurals = (base, keys) => keys.filter(k => base.endsWith('z') && bare(k) === bare(base).slice(0, -1) + 'ces' || bare(k).startsWith(bare(base)) || k.length <= base.length + 1 && bare(k).startsWith(bare(base).slice(0, Math.max(2, base.length - 2))));
+  // The dictionary has no plural for most words made of two parts. The last part gives it, when its gender is the same and it has only one.
+  // o: { base, gender, genderOf(word), pluralsOf(word), known(word) }. Not: words nobody uses in the plural, and ones that only look like two parts.
+  const LINKS = ['', 's', 'es', 'n', 'en', 'e', 'er', 'ns'], MASS = /(?:verkehr|besitz|wasser|geschmack|schmerz|politik|technik|wetter|sinn|milch|fleisch|leben|hunger|liebe)$/;
+  const SHORT = new Set('neu alt tee bad see tag ehe hof rad ohr arm eis tür uhr weg zug tor hut not rat bau öko bio auf aus vor bei mit rot tal tod'.split(' '));
+  function compoundPlural({ base, gender, genderOf, pluralsOf, known }) {
+    if (/^[mfn]$/.test(gender) && !MASS.test(base) || /kopfschmerz$/.test(base)) for (let i = 3; i <= base.length - 4; i++) {
+      const head = base.slice(0, i), tail = base.slice(i);
+      if (genderOf(tail) !== gender || i === 3 && !SHORT.has(head) || !LINKS.some(x => head.endsWith(x) && head.length - x.length > 2 && known(head.slice(0, head.length - x.length)))) continue;
+      const all = pluralsOf(tail);                                         // the longest last part decides
+      return all.length === 1 ? head + all[0] : '';
+    }
+    return '';
+  }
   // umziehen and sich umziehen; from "ziehen" also umziehen, anziehen …, heard as "ziehe … um".
   function related(base, others) {
     const b = lc(base), v = plain(b);
@@ -170,5 +187,5 @@
     return [...rows.values()].sort((a, b) => Number(!!b.saved) - Number(!!a.saved) || newest(a.line, b.line));
   }
 
-  g.LombFamily = { LONG, displayParts, savedAs, heardRows, rowBase, sameKind, stems, collect, start, separable, full, plurals, related, plain, isVerbName };
+  g.LombFamily = { LONG, displayParts, savedAs, heardRows, rowBase, sameKind, stems, collect, start, separable, full, plurals, compoundPlural, related, plain, isVerbName };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

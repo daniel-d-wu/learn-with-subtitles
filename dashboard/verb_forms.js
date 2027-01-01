@@ -7,7 +7,12 @@
   const set = s => new Set(s.split(' '));
   const MODAL = set('können müssen dürfen sollen wollen mögen');
   const FIXED = { sein: ['sei', 'seid'], haben: ['hab', 'habt'], werden: ['werde', 'werdet'], wissen: ['wisse', 'wisst'], tun: ['tu', 'tut'] };
-  const SEIN = set('gehen kommen fahren laufen fliegen fallen steigen sinken springen rennen reisen wandern klettern kriechen schleichen schreiten folgen begegnen passieren geschehen sterben wachsen werden sein bleiben gelingen misslingen entstehen entkommen verschwinden erscheinen aufstehen auferstehen aufwachen erwachen einschlafen schmelzen platzen scheitern explodieren landen stürzen rutschen stolpern flüchten fliehen entfliehen umziehen einziehen wegziehen auftauchen untertauchen eintreffen eintreten zurücktreten aufbrechen zusammenbrechen zerbrechen verreisen vergehen ertrinken verhungern entgehen verkommen zerfallen verfallen entfallen');
+  const SEIN = set('gehen kommen fahren laufen fliegen fallen steigen sinken springen rennen reisen wandern klettern kriechen schleichen schreiten folgen begegnen passieren geschehen sterben wachsen werden sein bleiben gelingen misslingen entstehen entkommen verschwinden erscheinen aufstehen auferstehen aufwachen erwachen einschlafen schmelzen platzen scheitern explodieren landen stürzen rutschen stolpern flüchten fliehen entfliehen umziehen einziehen wegziehen auftauchen untertauchen eintreffen eintreten zurücktreten aufbrechen zusammenbrechen zerbrechen verreisen vergehen ertrinken verhungern entgehen verkommen zerfallen verfallen entfallen ' +
+    'treten geraten gleiten rasen eilen sausen schweben strömen fließen tropfen dringen schwimmen tauchen segeln rudern reiten joggen marschieren spazieren bummeln huschen hüpfen pilgern radeln paddeln kehren kippen schwellen stranden kentern auswandern einwandern emigrieren ' +
+    'immigrieren glücken missglücken widerfahren zustoßen unterlaufen verlaufen verarmen verrosten verschimmeln verwelken versinken ersticken erfrieren erblinden erkranken erfolgen entspringen entwischen entweichen ausweichen abweichen zurückweichen weichen eskalieren ' +
+    'kollabieren kollidieren mutieren altern reifen schrumpfen starten abbiegen einbiegen durchdrehen ausrasten ausflippen einnicken abhauen ausziehen losziehen weiterziehen vorbeiziehen verunglücken gedeihen genesen verdunsten rollen wegrollen losrollen stoßen umknicken');
+  // With a part in front these are no longer a movement: "ist aufgerollt", "ist abgestoßen".
+  const ALONE = set('rollen stoßen weichen reifen kehren starten');
   // "ich" is often left out with these: "Glaub schon", "Find gut", "Freu mich", "Brauch ich".
   const SAYS_I = set('glauben denken finden hoffen meinen wissen brauchen haben freuen wollen vermuten schätzen lieben hassen mögen kennen');
   const umlaut = s => s.replace(/(au|a|o|u)(?=[^aeiouäöü]*$)/, x => ({ au: 'äu', a: 'ä', o: 'ö', u: 'ü' })[x]);
@@ -51,6 +56,8 @@
     const isDu = f.sure.has(w) || f.spoken.has(w), isIhr = w === f.ihr, isSie = (w === root || w === v || root === 'sein' && w === 'seien') && c[p + 1] === 'sie';
     if (!isDu && !isIhr && !isSie) return null;
     if (c.slice(0, p).some(x => !LEAD.has(x))) return null;
+    // "Jetzt kriegen Sie den Schlüssel", "Wenn Sie klingeln, öffnen Sie …": with Sie only when nothing stands before it in the sentence.
+    if (isSie && (p > 0 || open.length)) return '';
     const after = c.slice(p + 1), next = after[0] || '', joined = /^(?:und|oder)$/.test(c[0]) && p > 0, ask = sign === '?', you = after.some(x => YOU.test(x));
     if (isSie) {
       if (ask || root === 'werden') return null;
@@ -105,6 +112,6 @@
     return null;
   }
   const spanishExample = (v, present) => { const x = irregular(v); return x === null ? present : x; };
-  const usesSein = (v, root, particle) => SEIN.has(v) || !!particle && SEIN.has(root);
+  const usesSein = (v, root, particle) => SEIN.has(v) || !!particle && SEIN.has(root) && !ALONE.has(root) || /^zurückkehren$|^heimkehren$|^einkehren$|^wiederkehren$/.test(v);
   g.LombVerb = { forms, command, spanishCommand, spanishExample, usesSein, MODAL };
 })(globalThis);

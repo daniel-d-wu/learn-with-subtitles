@@ -88,8 +88,22 @@
       for (let j = k - 1; j >= 0 && j >= k - 3; j--) if (PREP.test(c[j]) || /^(?:den|der|dem)$/.test(c[j])) return false;
       return !code.endsWith('?') || MANY.test(c[k - 1] || '') || MANY.test(c[k - 2] || '');
     };
+    // "die mit Häusern bebaute Insel", "renovierte Häuser sind teuer": the participle tells more about the noun behind it. "Anna besuchte Freunde" stays the past.
+    const noun = (c, k, raw, from) => !!c[k] && !HAVE.has(c[k]) && !helper(c[k]) && (k > 0 && raw && raw[from + k] !== c[k] && /^\p{Lu}/u.test(raw[from + k]) || !!nouns && Object.hasOwn(nouns, c[k]) && !PREP.test(c[k]) && !g.LombCase.article(c[k]));
+    function describes(w, c, p, raw, from) {
+      if (!(all?.[2] || '').split(' ').some(x => x && (w === x + 'e' || w === x + 'en'))) return false;
+      let k = p + 1;
+      while (k < c.length && k < p + 4 && !noun(c, k, raw, from) && /(?:e|en)$/.test(c[k]) && !g.LombCase.article(c[k])) k++;
+      if (!noun(c, k, raw, from) || /^(?:ich|du|er|sie|es|wir|ihr|man|wer)$/.test(c[p - 1] || '')) return false;
+      if (c.some((x, j) => j !== p && g.LombCase.finite(x, data.verbs) && !noun(c, j, raw, from))) return true;      // another verb already says what happens
+      for (let j = p - 1; j >= 0; j--) {
+        if (PREP.test(c[j]) || /^(?:im|am|zum|zur|vom|beim|ins|ans)$/.test(c[j])) { if (j === p - 1 || !c.slice(j + 1, p).some((x, n) => noun(c, j + 1 + n, raw, from))) return true; continue; }
+        if (g.LombCase.article(c[j])) return !noun(c, p - 1, raw, from) || PREP.test(c[j + 1]);
+      }
+      return p === 0;
+    }
     function german(w, words, at, i, line) {
-      const { c, p, cut, open } = clauseOf(line, words, i);
+      const { c, p, cut, open, from, raw } = clauseOf(line, words, i), next = !cut && /^(?:damit|da)$/.test(words[from + c.length] || '') && !/[,;:.!?…]\s*$/.test(line.slice(0, [...line.matchAll(g.LombHeard.WORD_RE)][from + c.length]?.index));
       const mine = new Set(at), start = i - p, rest = c.filter((x, k) => !mine.has(k + start)), before = c.slice(0, p), after = c.slice(p + 1).filter((x, k) => !mine.has(start + p + 1 + k));
       const last = !after.length, one = rest.some(x => /^(?:ich|du|er|es|man|wer|jemand|niemand)$/.test(x));
       // "sein Bruder" is no helper; "muss gewesen sein" ends with it.
@@ -103,14 +117,19 @@
           || START.test(before[0] || '') && last && before.some((x, k) => plural(c, k)));
       if (particle && w === particle + 'zu' + root || plain && before.at(-1) === 'zu') return 'base';
       if (plain) {
+        // "Der Turm bleibt erhalten", "soll erhalten bleiben": how it is.
+        if (isPart && rest.some(x => /^(?:ge)?bl(?:ei|ie)b/.test(x))) return '';
         // Looks like the base form: bekommen, vergessen.
         if (isPart && (rest.some(x => /^(?:worden|wurde|wurdest|wurden|wurdet)$/.test(x)) || have && (!modal || /^(?:haben|sein)$/.test(after[0] || '')))) return 'perfect';
         if (modal) return rest.some(x => /^würde(?:st|n|t)?$/.test(x)) ? rest.filter(helper).length === 1 ? 'would' : 'base' : 'base';
         // "Ich muss einkaufen und die Kinder abholen": the helper stands before "und". Without one it stays open who does it: "im Bett liegen und Bücher lesen".
+        // "Wir sparen und erhalten damit den Turm": "damit" without a comma goes on with the same sentence, so this isn't the end.
+        if (next && open.length && JOIN.test(before[0] || '')) return '';
         if (last && !have && !rest.includes('wir') && open.length && !sub) {
           const joined = JOIN.test(before[0] || ''), helped = open.some(x => helper(x) && !/^(?:wurde|wurdest|wurden|wurdet)$/.test(x));
           if (isPart && open.some(x => HAVE.has(x)) && !helped) return joined ? 'perfect' : '';
-          if (helped) return joined && !open.some(x => /^würde/.test(x)) ? 'base' : '';
+          // "Wir lassen alles liegen und gehen": lassen alone says nothing about what follows.
+          if (helped) return joined && !open.some(x => /^würde/.test(x)) && open.some(x => helper(x) && !/^l(?:asse|äss|ieß)/.test(x)) ? 'base' : '';
           if (joined && before.at(-1) !== 'sie' && !(START.test(open[0]) && !MAIN.test(open[0]))) return '';
         }
         if (have) return !isPart && last && rest.some(x => /^(?:bin|bist|ist|sind|seid|war|waren)$/.test(x)) ? 'base' : '';      // "er ist einkaufen"
@@ -119,7 +138,7 @@
       }
       const match = keys.filter((k, j) => sets[j].has(w));
       if (!match.length && rest.includes('ich') && sets[0].has(w + 'e')) return 'present';                       // "ich hab", "ich geh"
-      if (match.length < 2) return match[0] || '';
+      if (match.length < 2) return match[0] === 'past' && describes(w, c, p, raw, from) ? '' : match[0] || '';
       if (match.includes('perfect')) {
         if (have || rest.some(x => PASSIVE.test(x))) return 'perfect';
         if (match.includes('past')) return we ? 'past' : '';
@@ -146,9 +165,11 @@
         if (!key && more.own.has(w)) key = 'would';
         // hatte or war with the participle. "War geschlossen" says how it was, "hätte gemacht" is neither: no piece.
         if (key === 'perfect') {
-          const has = rest.filter(y => HAVE.has(y)), had = has.filter(y => /^(?:hatte|war)/.test(y));
+          const has = rest.filter(y => HAVE.has(y)), is = /^(?:bin|bist|ist|sind|seid|sein)$/, had = has.filter(y => /^(?:hatte|war)/.test(y));
           if (rest.some(y => /^würde/.test(y)) || has.some(y => /^(?:hätt|wär)/.test(y))) key = '';
           else if (had.length) key = has.length > had.length ? '' : had.every(y => y.startsWith('hatte')) || rest.includes('worden') || g.LombVerb.usesSein(v, root, particle) ? 'pluperfect' : '';
+          // "Der Laden ist geschlossen", "muss geschlossen sein": how it is. Only "ist gegangen" and "ist gebaut worden" say what happened.
+          else if ((has.length ? has.every(y => is.test(y)) : rest.at(-1) === 'sein') && !rest.includes('worden') && !g.LombVerb.usesSein(v, root, particle)) key = '';
         }
       } else if ((key = g.LombVerb.spanishCommand({ w, c: x.c, p: x.p, sign, v, present: (simple[0] || '').split(' ')[0], subjunctive: sets[4] || new Set() }))) { /* said as a command */ }
       else if (w === v || w === base) key = 'base';

@@ -385,6 +385,64 @@ zuhören|Hört bitte zu.|Hört zu|command
 sich anziehen|Zieh dich warm an.|Zieh dich an|command
 sich anziehen|Zieht euch warm an.|Zieht euch an|command
 sich anziehen|Sie hatte sich warm angezogen.|sich angezogen|pluperfect
+lösen|Das ist klug gelöst.|gelöst|
+lösen|Das Rätsel ist gelöst.|gelöst|
+lösen|Das Rätsel ist gelöst worden.|gelöst|perfect
+lösen|Er hat das Rätsel gelöst.|gelöst|perfect
+schließen|Der Laden ist geschlossen.|geschlossen|
+schließen|Der Laden muss geschlossen sein.|geschlossen|
+schließen|Der Laden hat geschlossen.|geschlossen|perfect
+öffnen|Die Fenster sind geöffnet.|geöffnet|
+interessieren|Wir sind sehr interessiert.|interessiert|
+kochen|Die Eier sind gekocht.|gekocht|
+entstehen|Hier ist ein Park entstanden.|entstanden|perfect
+wachsen|Der Baum ist schnell gewachsen.|gewachsen|perfect
+ankommen|Der Zug ist angekommen.|angekommen|perfect
+zurückkehren|Sie sind gestern zurückgekehrt.|zurückgekehrt|perfect
+auftreten|Die Band ist hier aufgetreten.|aufgetreten|perfect
+auswandern|Seine Tante ist ausgewandert.|ausgewandert|perfect
+aufrollen|Der Teppich ist aufgerollt.|aufgerollt|
+einweichen|Die Bohnen sind eingeweicht.|eingeweicht|
+erhalten|Wir lassen den Zaun offen und erhalten damit die Ruhe.|erhalten|
+erhalten|Wir lassen den Zaun offen und erhalten die Ruhe.|erhalten|
+erhalten|Der alte Turm bleibt erhalten.|erhalten|
+erhalten|Der alte Turm soll erhalten bleiben.|erhalten|
+erhalten|Wir wollen den Turm erhalten.|erhalten|base
+erhalten|Sie hat einen Brief erhalten.|erhalten|perfect
+gehen|Wir lassen alles liegen und gehen.|gehen|
+putzen|Ich muss einkaufen und putzen.|putzen|base
+bebauen|Die mit Hütten bebaute Insel ist klein.|bebaute|
+bebauen|Die bebaute Insel ist klein.|bebaute|
+bebauen|Auf der dicht bebauten Insel ist es laut.|bebauten|
+renovieren|Renovierte Häuser sind teuer.|Renovierte|
+renovieren|Wir wohnen in einem frisch renovierten Haus.|renovierten|
+renovieren|Das renovierte alte Haus ist schön.|renovierte|
+renovieren|Der Nachbar renovierte Häuser.|renovierte|past
+besuchen|Anna besuchte Freunde.|besuchte|past
+besuchen|Sie besuchte Freunde in Köln.|besuchte|past
+besuchen|Die viel besuchte Stadt ist laut.|besuchte|
+besuchen|Ich besuchte Freunde.|besuchte|past
+verkaufen|Viele verkaufte Karten waren falsch.|verkaufte|
+erzählen|Ich mag gut erzählte Geschichten.|erzählte|
+erzählen|Die von Opa erzählte Geschichte war lang.|erzählte|
+erzählen|In der Küche erzählte Opa Geschichten.|erzählte|past
+erzählen|Der Freund meiner Oma erzählte Witze.|erzählte|past
+verkaufen|Gestern verkaufte Anna Blumen.|verkaufte|past
+verkaufen|Die Firma verkaufte Autos.|verkaufte|past
+verkaufen|Die Kinder verkauften Blumen.|verkauften|past
+verkaufen|Wegen der verkauften Karten gab es Streit.|verkauften|
+warten|Warten Sie hier.|Warten|command
+warten|Sonst warten Sie lange.|warten|
+putzen|Er lässt uns kochen und putzen.|putzen|
+putzen|Lass uns kochen und putzen.|putzen|base
+bezahlen|Der Mann bezahlte das Bier.|bezahlte|past
+bezahlen|Das von Anna bezahlte Bier schmeckt.|bezahlte|
+kriegen|Jetzt kriegen Sie den Schlüssel.|kriegen|
+kriegen|Dann kriegen Sie den Schlüssel.|kriegen|
+kriegen|Wenn Sie klingeln, kriegen Sie den Schlüssel.|kriegen|
+nehmen|Jetzt nehmen Sie den Bus.|nehmen|
+nehmen|Nehmen Sie den Bus.|Nehmen|command
+öffnen|Öffnen Sie die Tür!|Öffnen|command
 `;
 const ES = `
 hablar|Hablad más despacio.|Hablad|command

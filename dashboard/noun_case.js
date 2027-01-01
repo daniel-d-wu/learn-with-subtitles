@@ -250,5 +250,7 @@
     if (verb === c.from || verb === c.from + 1 && !!c.open) return open();
     return many || lonely ? done(nom) : open();
   }
-  g.LombCase = { read, article, clauseOf };
+  // Is w a finite form of some verb ("spielt", "ging"; not "heute")?
+  const finite = (w, verbs) => auxOf.has(w) || MODAL.test(w) || !SMALL.has(w) && !ADVERB.test(w) && (tableOf(verbs).get(w) || []).some(([, kind]) => kind === 'fin');
+  g.LombCase = { read, article, clauseOf, finite };
 })(globalThis);

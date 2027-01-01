@@ -638,7 +638,7 @@
     freshMarks();
     if (hunts('saved') && !savedAsked) refreshSaved();           // without the sidebar, nothing else loads the saved words
     if (asking || !S.cues.length || !['gender', 'verb', 'saved'].some(hunts)) return;
-    const here = Math.max(0, S.curIdx - 5), order = [...S.cues.keys()].sort((a, b) => (a < here) - (b < here) || a - b), keys = [];
+    const here = Math.max(0, hereNow() - 5), order = [...S.cues.keys()].sort((a, b) => (a < here) - (b < here) || a - b), keys = [];
     for (const i of order) { const k = lineKey(i); if (!marksOf.has(k) && !keys.includes(k)) { keys.push(k); if (keys.length === LINES_AT_ONCE) break; } }
     if (keys.length) {
       askMark({ type: 'marks', lines: keys.map(k => ({ t: k.slice(1), c: k[0] === '+' })) }, r => {
@@ -725,13 +725,23 @@
     painting = false;
     const on = looks(), end = performance.now() + (document.hidden ? 50 : STEP_MS);   // a tab in the background gets only one step a second
     for (const i of toPaint) { toPaint.delete(i); if (panelRows[i]) paintRow(panelRows[i], i, on); if (performance.now() > end) break; }
+    if (!toPaint.size) keepInView();
     paintLater();
+  }
+  // The line being watched, before the list knows it too: a film is often opened in the middle.
+  const hereNow = () => { if (S.curIdx >= 0) return S.curIdx; const v = getVideo(); return Math.max(0, v ? lastStartedAt(v.currentTime) : 0); };
+  // Marks make words wider: lines above the one being watched grow while the list is on its way to it (since v0.94.3).
+  function keepInView() {
+    const row = panelRows[S.curIdx];
+    if (!row || !panelList || panelList.matches(':hover')) return;
+    const r = row.getBoundingClientRect(), l = panelList.getBoundingClientRect();
+    if (r.top < l.top || r.bottom > l.bottom) panelList.scrollTo({ top: row.offsetTop - panelList.clientHeight / 3 });
   }
   function paintLater() { if (!painting && toPaint.size) { painting = true; setTimeout(paintNext, 4); } }
   function paintHunt(keys) {
     const on = looks();
     if (keys) for (const k of keys) starMemo.delete(k); else starMemo = new Map();
-    const mine = i => !S.cues[i] || !keys || keys.has(lineKey(i)), here = Math.max(0, S.curIdx);
+    const mine = i => !S.cues[i] || !keys || keys.has(lineKey(i)), here = hereNow();
     if (ovMain && mine(Number(ovMain.dataset.cue))) paintRow(ovMain, Number(ovMain.dataset.cue), on);
     for (let i = 0; i < panelRows.length; i++) if (mine(i)) { if (Math.abs(i - here) <= NEAR) { toPaint.delete(i); paintRow(panelRows[i], i, on); } else toPaint.add(i); }
     paintLater();

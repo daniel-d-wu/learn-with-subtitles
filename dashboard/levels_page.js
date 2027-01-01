@@ -91,14 +91,14 @@
         <td class="lad-sub"><b>${step}</b></td><td>${x('range', { from: num(i ? TOP[steps[i - 1]] + 1 : 1), to: num(TOP[step]) })}${you ? ` <span class="lad-you">${x('yours')}</span>` : ''}</td>${first ? `
         <td class="lad-cov" rowspan="${steps.filter(s => s[0] === level).length}"><span class="meter" aria-hidden="true"><i style="width:${share}%"></i></span><b>${percent(share)}</b></td>` : ''}</tr>`;
     };
-    const card = i => `<div class="panel"><h3>${x('c' + i)}</h3><p>${x('c' + i + 't', { 1: esc(t('freq.1')), 2: esc(t('freq.2')), 3: esc(t('freq.3')) })}</p></div>`;
+    const about = i => `<div><h3>${x('c' + i)}</h3><p>${x('c' + i + 't', { 1: esc(t('freq.1')), 2: esc(t('freq.2')), 3: esc(t('freq.3')) })}</p></div>`;
     return `<div class="lead">${yours ? `<p class="your-level">${yours}</p>` : ''}<h1>${esc(t('d.howLevels'))}</h1><p>${x('lead')}</p></div>
       <section class="panel"><div class="panel-top"><div><h2>${x('five')}</h2><p>${x('fiveSub')}</p></div>
         <div class="seg" role="group" aria-label="${x('coverage')}">${Object.keys(COVERAGE).map(l => `<button type="button" data-cov="${l}" aria-pressed="${l === lang}">${esc(langName(l))}</button>`).join('')}</div></div>
         <table class="ladder"><thead><tr><th>${esc(t('d.cLevel'))}</th><th>${x('sub')}</th><th>${x('byHow')}</th><th>${x('coverage')}</th></tr></thead><tbody>${steps.map(row).join('')}</tbody></table>
         <p class="lad-rare">${x('rare', { name: esc(t('lv.rare')) })}</p>
         <p class="lad-note">${x('covNote')}</p></section>
-      <h2 class="sect">${x('good')}</h2><div class="good">${[1, 2, 3, 4, 5, 6].map(card).join('')}</div>
+      <h2 class="sect">${x('good')}</h2><div class="panel good">${[1, 2, 3, 4, 5, 6].map(about).join('')}</div>
       <p class="note">${x('sources')}</p>`;
   }
   // "Exam words", a page of its own since v0.78.0, in this form since v0.89.0. Shown only to a user who has the exam labels (a private file,

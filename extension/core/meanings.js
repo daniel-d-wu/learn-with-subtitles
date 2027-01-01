@@ -100,14 +100,14 @@
       const dictOnly = update ? create({ dict, translate: async () => null }) : null;
       let filled = 0, failed = false;
       for (const k of todo) {
-        const r = all[k], lang = String(r.lang).split('-')[0].toLowerCase(), latest = r.occurrences[r.occurrences.length - 1] || {};
+        const r = all[k], lang = String(r.lang).split('-')[0].toLowerCase(), latest = S.lookupOf(r.occurrences[r.occurrences.length - 1]);
         const again = hasOne(r), by = again ? dictOnly : { ofUse, ofWord };
         let local = null;
         try {
           // The reading it was saved with has the same English meaning.
           // A verb with several pieces ("ziehe mich um"): by its first piece, at its place in the line.
-          const res = r.phrase || (r.verb && !latest.at) ? null : r.verb ? await dict.lookup(lang, r.words[0], latest.cue_text || '', false, undefined, latest.at[0])
-            : await dict.lookup(lang, r.text, latest.cue_text || '');
+          const res = r.phrase || (r.verb && !latest.at) ? null : r.verb ? await dict.lookup(lang, r.words[0], latest.text, false, undefined, latest.at[0])
+            : await dict.lookup(lang, r.text, latest.text);
           const use = res && res.found && res.uses.find(u => u.gloss === r.short_gloss);
           local = use ? await by.ofUse(lang, to, use) : await by.ofWord(lang, to, r.base || r.entry || r.text, r.gender ? 'noun' : '', r.short_gloss, r.gender);
         } catch (e) { failed = true; continue; }

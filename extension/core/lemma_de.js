@@ -156,6 +156,24 @@
     return { at, first, last, words, tokens };
   }
 
+  // "Sie ruft ihren Bruder, der am See wohnt, heute an.": the line without a relative clause in the middle, once for each one.
+  // from, to: its first and last word; end: its last word, which has to be a verb (core/dict.js looks).
+  const RELATIVE = /^(der|die|das|den|dem|deren|dessen|denen|welche[rsnm]?|wo)$/, BEFORE_RELATIVE = /^(an|auf|aus|bei|für|hinter|in|mit|nach|neben|über|um|unter|von|vor|zu|zwischen|durch|gegen|ohne)$/;
+  function withoutRelative(line) {
+    const t = [...line.matchAll(g.LombHeard?.WORD_RE || /[\p{L}\p{M}][\p{L}\p{M}'’-]*/gu)], out = [];
+    const gap = i => t[i + 1] ? line.slice(t[i].index + t[i][0].length, t[i + 1].index) : '.';
+    for (let a = 1; a < t.length - 2; a++) {
+      if (!/^,\s*$/.test(gap(a - 1)) || !(RELATIVE.test(t[a][0]) || BEFORE_RELATIVE.test(t[a][0]) && RELATIVE.test(t[a + 1][0]))) continue;
+      let b = a;
+      while (b < t.length - 1 && !/[.,;:!?…–—"„“”()]/u.test(gap(b))) b++;
+      if (b - a < 2 || b >= t.length - 1 || !/^,\s*$/.test(gap(b)) || t[b][0] !== t[b][0].toLowerCase()) continue;
+      // A clause of its own, or a second verb later on.
+      if (/^(der|die|das|sie|dann|als)$/.test(t[b + 1][0]) || t.slice(b + 1).some((x, i, all) => /^(und|oder|aber|denn|sondern|weil|dass|wenn|ob|damit|ich|du|er|es|wir|ihr|man)$/.test(x[0]) && i < all.length - 1)) continue;
+      out.push({ line: line.slice(0, t[a - 1].index + t[a - 1][0].length) + ' ' + line.slice(t[b + 1].index), from: a, to: b, end: t[b][0] });
+    }
+    return out;
+  }
+
   // Spellings a caption error may stand for: a missing prefix, one letter off, umlaut or ß written differently.
   const LOST_PREFIXES = ['be', 'ge', 'ver', 'er', 'zer', 'ent', 'emp', 'miss'];
   const LETTERS = 'abcdefghijklmnopqrstuvwxyzäöüß';
@@ -173,5 +191,5 @@
     return [...out];
   }
 
-  g.LombLemmaDe = { similar, SPOKEN, PREFIXES, CLIPPED, PARTICLES, endsClause, goesWith, splitPrefix, spoken, stems, deUmlaut, compoundSplits, verbClause };
+  g.LombLemmaDe = { similar, SPOKEN, PREFIXES, CLIPPED, PARTICLES, endsClause, goesWith, splitPrefix, spoken, stems, deUmlaut, compoundSplits, verbClause, withoutRelative };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

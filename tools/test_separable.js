@@ -25,6 +25,10 @@ const YES = [
   ['Er setzt das eine mit dem anderen gleich.', 'setzt gleich', 'gleichsetzen'], ['Ich habe morgen frei.', 'habe frei', 'freihaben'], ['Er hat zwei Tage frei.', 'hat frei', 'freihaben'],  ['Er hat heute Überstunden frei.', 'hat frei', 'freihaben'], ['Am Montag haben wir alle frei.', 'haben frei', 'freihaben'],
   ['Wir fangen von vorne an.', 'fangen an', 'anfangen'], ['Sie ruft von unterwegs an.', 'ruft an', 'anrufen'], ['Er nimmt die Hälfte frei.', 'nimmt frei', 'freinehmen'],
   // von and vom before the last noun
+  // around a relative clause (since v0.95.0)
+  ['Wir holen die Kinder, die noch im Garten spielen, gleich ab.', 'holen ab', 'abholen'], ['Er macht das Fenster, an dem der Hund sitzt, wieder zu.', 'macht zu', 'zumachen'],
+  ['Meine Tante ruft ihre alte Freundin, die seit Jahren am Meer wohnt und dort arbeitet, heute nach dem Essen noch an.', 'ruft an', 'anrufen'],
+  ['Ich kenne den Mann, der dort steht, und rufe ihn an.', 'rufe an', 'anrufen'],
   ['Das hängt vom Wetter ab.', 'hängt ab', 'abhängen'], ['Es hängt von dir ab.', 'hängt ab', 'abhängen'], ['Er holt mich vom Bahnhof ab.', 'holt ab', 'abholen'],
   ['Er kommt vom Arzt zurück.', 'kommt zurück', 'zurückkommen'], ['Sie steht vom Stuhl auf.', 'steht auf', 'aufstehen'], ['Ich gehe vom Gegenteil aus.', 'gehe aus', 'ausgehen'],
   ['Ich habe eine Jacke an.', 'habe an', 'anhaben'], ['Was hast du heute an?', 'hast an', 'anhaben'],
@@ -55,7 +59,7 @@ for (const [line, pieces, base, after = 0] of YES) {      // after: a word is th
 }
 
 // The same words where they are no piece of a verb. "+": the line goes on in the next one.
-const NO = ['Am Anfang der Sitzung spricht sie frei.', 'Eine Stunde lang spricht sie frei.', 'Der Reihe nach spricht sie frei.', 'Ein bisschen spricht sie frei.', 'Das hier spricht sie frei.', 'Das ganze Jahr spricht sie frei.', 'Vor ihr spricht sie frei.', 'Für sie spricht sie frei.', 'Mit der Zeit spricht sie frei.', 'Das erste Mal spricht sie frei.', 'Seit der Schule spricht sie frei.', 'Während der Vorlesung spricht sie frei.', 'Der Lehrer sagt, heute spricht sie frei.', 'der lehrer sagt heute spricht sie frei', 'Zu Beginn eines Vortrags spricht sie frei.',
+const NO = ['Sie sieht den Zug, der aus Wien kommt, schon.', 'Er ruft, das ist klar, morgen an.', 'Wir sehen das Haus, das alt ist, und warten schon.', 'Am Anfang der Sitzung spricht sie frei.', 'Eine Stunde lang spricht sie frei.', 'Der Reihe nach spricht sie frei.', 'Ein bisschen spricht sie frei.', 'Das hier spricht sie frei.', 'Das ganze Jahr spricht sie frei.', 'Vor ihr spricht sie frei.', 'Für sie spricht sie frei.', 'Mit der Zeit spricht sie frei.', 'Das erste Mal spricht sie frei.', 'Seit der Schule spricht sie frei.', 'Während der Vorlesung spricht sie frei.', 'Der Lehrer sagt, heute spricht sie frei.', 'der lehrer sagt heute spricht sie frei', 'Zu Beginn eines Vortrags spricht sie frei.',
   'Sie spricht frei.', 'Sie spricht sehr frei.', 'Heute spricht sie frei.', 'heute spricht sie frei', 'Spricht sie frei?', 'Sprechen Sie frei!', 'Bitte sprechen Sie frei.', 'Auf der Bühne spricht sie frei.', 'In der Rede spricht sie frei.', 'Vor Gericht spricht sie frei.', 'Die ganze Zeit spricht sie frei.', 'Jeden Abend spricht sie frei.', 'Das Gedicht spricht sie frei.', 'Die Rede spricht sie frei.', 'Heute spricht sie das Gedicht frei.', 'Das spricht sie frei.', 'Diese Woche spricht sie frei.', 'Das nächste Mal spricht sie frei.', 'ich glaube in der schule spricht sie frei', 'Wie spricht sie frei?',
   'Er spricht heute sehr frei.', 'Heute spricht er frei.', 'Er schreibt sehr fest.', 'Er steht da.', 'Das Auto steht noch da.', 'Er steht da und wartet.', 'Das hier und das da.', 'Wir setzen uns gleich.', 'Wir setzen uns alle gleich.', 'Ich stelle das gleich.',
   "Wie geht's dir?", "Worum geht's?", "Das gibt's wieder.", "Da gibt's noch was ab.", 'ich bringe trinken und essen mit',

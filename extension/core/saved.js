@@ -30,6 +30,8 @@
 // s:<lang>:<form>|verb. Older rows ("ziehe", or a phrase with the same words) stay.
 // Each occurrence may also have (since v0.44.0): meant { base, form_tag, short_gloss, gender?, noun_form?, noun_base? }, what the word
 // meant in that line (die Bank has two meanings), and at, the places of the pieces in the line (word indexes).
+// sentence (since v0.95.0): { text, from, at? }, only when cue_text is a piece of a long sentence: the whole one, how many of its words come before
+// cue_text, and the places of a verb's pieces in it (some can be outside cue_text). cue_text stays what was on screen: occId needs it. See wholeOf.
 //
 // Before schema 4, every click on Save wrote a new s:<uuid> record. migrateSaved() folds those in.
 (function (g) {
@@ -55,7 +57,18 @@
     const o = {};
     for (const f of OCC_FIELDS) o[f] = r[f] === undefined ? null : r[f];
     if (Array.isArray(r.at)) o.at = r.at;
+    if (r.sentence && r.sentence.text) o.sentence = r.sentence;
     return o;
+  }
+  // Captions without punctuation: where a sentence ends is a guess there, and a guess must not decide what a word means.
+  const isSure = text => /[.!?…]["'“”»)\]]*\s*$/.test(String(text || ''));
+  // The line a meaning is looked up with: the whole sentence if it is a sure one.
+  const lookupOf = o => { const w = wholeOf(o); return isSure(w.text) ? w : { text: String((o && o.cue_text) || ''), at: (o && o.at) || null }; };
+  // The whole sentence of a sighting, and the places of the pieces of a verb in it. One from before v0.95.0, or a line that is a sentence: the line.
+  function wholeOf(o) {
+    const s = o && o.sentence;
+    if (!s || !s.text) return { text: String((o && o.cue_text) || ''), at: (o && o.at) || null };
+    return { text: String(s.text), at: s.at || (o.at ? o.at.map(i => i + (s.from || 0)) : null) };
   }
 
   // What a saved item meant in the line it is saved from; kept with that occurrence.
@@ -110,7 +123,7 @@
     out.first_saved = occs[0].t;
     out.last_saved = occs[occs.length - 1].t;
     Object.assign(out, occurrenceOf(occs[occs.length - 1]));   // latest sighting, at the top level
-    delete out.at;
+    delete out.at; delete out.sentence;
     out.t = out.last_saved;
     out.saved_on = localDate(out.last_saved) || out.saved_on || null;
     return out;
@@ -297,7 +310,8 @@
   const meaningText = r => { const l = meaningList(r); return l ? l.join('; ') : savedMeaning(r); };
   // What to ask the dictionary for a saved record: [its base word, the short meaning it was saved with, and to find the entry when that meaning is
   // an old one (since v0.75.0): its gender, the word as saved, its line], or null.
-  const listKey = r => r && r.short_gloss && !r.phrase && !isLiteral(r) ? [String(r.base || r.noun_base || r.entry || r.text || ''), r.short_gloss, String(r.gender || ''), String(r.text || ''), String(r.cue_text || ((r.occurrences || []).slice(-1)[0] || {}).cue_text || '').replace(/\s+/g, ' ').slice(0, 600)] : null;
+  const lineFor = r => { const last = (r.occurrences || []).slice(-1)[0] || {}; return r.line || (!r.cue_text || r.cue_text === last.cue_text ? lookupOf(last).text : r.cue_text); };
+  const listKey = r => r && r.short_gloss && !r.phrase && !isLiteral(r) ? [String(r.base || r.noun_base || r.entry || r.text || ''), r.short_gloss, String(r.gender || ''), String(r.text || ''), lineFor(r).replace(/\s+/g, ' ').slice(0, 600)] : null;
   // As bullet points, at most max; one meaning has no bullet.
   function bulletsHtml(r, max = 4) {
     const list = meaningList(r), m = localMeaning(r);
@@ -422,7 +436,7 @@
       const r = all[k], latest = r.occurrences[r.occurrences.length - 1] || {};
       const lang = String(r.lang).split('-')[0].toLowerCase();        // "de-DE" -> "de"
       let res = null;
-      try { res = await lookup(lang, r.text, latest.cue_text || ''); } catch (e) { failed++; continue; }
+      try { res = await lookup(lang, r.text, lookupOf(latest).text); } catch (e) { failed++; continue; }
       const f = res && res.found ? nounFields(nounReading(r, res.uses)) : {};
       if (!f.gender) continue;
       const now = (await store.get(k))[k];       // may have been deleted or saved again meanwhile
@@ -445,7 +459,7 @@
       const r = all[k], latest = r.occurrences[r.occurrences.length - 1] || {};
       let use = null;
       try {
-        const res = await lookup(String(r.lang).split('-')[0].toLowerCase(), r.text, latest.cue_text || '');
+        const res = await lookup(String(r.lang).split('-')[0].toLowerCase(), r.text, lookupOf(latest).text);
         use = res && res.found ? res.uses[0] : null;
       } catch (e) { failed++; continue; }
       const now = use && (await store.get(k))[k];          // may have been deleted or saved again meanwhile
@@ -471,7 +485,7 @@
       const r = all[k], latest = r.occurrences[r.occurrences.length - 1] || {};
       let res = null, meant = [];
       try {
-        res = await lookup('de', r.text, latest.cue_text || '');
+        res = await lookup('de', r.text, lookupOf(latest).text);
         if (res && res.available && !res.found) meant = await suggest('de', r.text);
       } catch (e) { res = null; }
       if (!res || !res.available) { failed++; continue; }
@@ -557,5 +571,5 @@
       res.found && res.uses ? partFields(res.uses[0]) : {});   // compounds: parts, and the meaning made of them
   }
 
-  g.LombSaved = { labelOf, tidy, once, tidyAll, occId, infoOf, rowOf, keyOf, pairName, plainVerb, flagWord, piecesOf, fromOffline, fieldsOf, localMeaning, needsMeaning, isPhrase, needsTranslation, withMeaning, hoverText, isLiteral, partsLine, partsFull, partFields, partsUpdate, meaningHtml, meaningList, meaningText, listKey, bulletsHtml, meaningsHtml, noteFor, needsParts, fillParts, recheckCompounds, needsFill, nounFields, nounParts, nounHtml, articleOf, elWithF, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formTag: tag, formName, formNoteHtml, formNoteBold };
+  g.LombSaved = { labelOf, tidy, once, tidyAll, occId, wholeOf, lookupOf, isSure, infoOf, rowOf, keyOf, pairName, plainVerb, flagWord, piecesOf, fromOffline, fieldsOf, localMeaning, needsMeaning, isPhrase, needsTranslation, withMeaning, hoverText, isLiteral, partsLine, partsFull, partFields, partsUpdate, meaningHtml, meaningList, meaningText, listKey, bulletsHtml, meaningsHtml, noteFor, needsParts, fillParts, recheckCompounds, needsFill, nounFields, nounParts, nounHtml, articleOf, elWithF, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formTag: tag, formName, formNoteHtml, formNoteBold };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

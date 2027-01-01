@@ -658,9 +658,11 @@
   let starMemo = new Map(), savedSet = null;
   function savedForms() {
     if (savedSet) return savedSet;
-    savedSet = { forms: new Map(), bases: new Map(), verbs: new Set(), phrases: new Set() };
+    savedSet = { forms: new Map(), bases: new Map(), verbs: new Set(), phrases: new Set(), here: new Map() };
     for (const { rec: r } of savedItems) {
       if (String(r.lang || '').split('-')[0] !== S.audio || r.not_found) continue;
+      // A verb whose pieces are in two lines: its first piece in the line it was saved from.
+      if (r.verb) for (const o of r.occurrences || []) if (o.sentence && o.vid === S.vid && o.at && o.at.length && o.at.length < (o.sentence.at || []).length) savedSet.here.set(o.cue_text, o.at[0]);
       const text = clean(r.text).toLowerCase(), base = String(r.base || r.text).toLowerCase(), several = /\s/.test(text);
       const kind = r.gender ? 'n' : /^\p{Lu}/u.test(r.text) ? '' : 'l';       // der Arm is not arm
       if (r.verb || !r.phrase) savedSet.verbs.add(base);
@@ -683,6 +685,7 @@
       const base = baseOf.get(baseKey(t[x].word, t[x].noun)) || w;
       if (!used.has(x) && !t[x].sound && (s.forms.has(w) && fits(s.forms.get(w), t[x].noun) || s.bases.has(base) && fits(s.bases.get(base), t[x].noun))) out.add(x);
     });
+    if (s.here.has(S.cues[i].t)) out.add(s.here.get(S.cues[i].t));
     for (const p of s.phrases) { const words = LombHeard.words(p).map(x => x.toLowerCase()); for (let x = 0; words.length && x + words.length <= low.length; x++) if (words.every((w, y) => low[x + y] === w)) out.add(x); }
     if (m) starMemo.set(k, out);
     return out;
@@ -1011,7 +1014,10 @@
   // Each surface owns its marks. Scope by rendered cue and token index, never
   // by spelling (the same particle can occur twice in different roles).
   // muss … repariert werden, wird … machen, warte … auf, or the verb's own pieces
-  const lit = res => res.chain ? { pair: res.chain.at } : res.here && res.here.pair.length > 1 ? res.here : res.needs && res.needs.pair ? res.needs : res.uses?.[0];
+  // The places count from the start of the whole sentence (res.sent, see ctxOf): inLine counts them from the start of the line on screen.
+  const inLine = (res, i) => res.sent ? i - res.sent.from : i;
+  const lit = res => { const x = allLit(res); return x?.pair && res.sent ? { pair: x.pair.map(i => inLine(res, i)) } : x; };
+  const allLit = res => res.chain ? { pair: res.chain.at } : res.here && res.here.pair.length > 1 ? res.here : res.needs && res.needs.pair ? res.needs : res.uses?.[0];
   function markVerbPair(owner, use) {
     for (const el of owner.marks || []) el.classList.remove('lomb-verb-pair');
     owner.marks = [];
@@ -1019,8 +1025,8 @@
     if (!use?.pair || !span?.isConnected || !use.pair.includes(Number(span.dataset.wi))) return;
     const row = span.closest('.lomb-row, .lomb-ov-main');
     if (!row) return;
-    const marks = use.pair.map(i => row.querySelector(`[data-wi="${i}"]`));
-    if (!marks.includes(span) || marks.some(el => !el)) return;
+    const marks = use.pair.map(i => row.querySelector(`[data-wi="${i}"]`)).filter(Boolean);           // the others are in the next piece of the sentence
+    if (!marks.includes(span) || marks.length < 2) return;
     owner.marks = marks;
     for (const el of marks) el.classList.add('lomb-verb-pair');
   }
@@ -1050,7 +1056,7 @@
         const flag = e.target.closest('[data-flag]');
         if (flag && hover.save && !flag.disabled) {
           hover.pinned = true; if (hover.span) hover.span.classList.add('picked');            // the bubble stays open for the note
-          reportWord(flag, hover.save, hover.save.res.chain && hover.save.res.chain.word ? hover.save.res.chain.main : hover.span ? Number(hover.span.dataset.wi) : null);
+          reportWord(flag, hover.save, hover.save.res.chain && hover.save.res.chain.word ? inLine(hover.save.res, hover.save.res.chain.main) : hover.span ? Number(hover.span.dataset.wi) : null);
           return;
         }
         if (reportNoteClick(e)) return;
@@ -1093,7 +1099,7 @@
   }
 
   // Save keeps all the pieces that lit up ("ziehe mich um"); the flag stays with the word under the mouse.
-  const piecesIn = (res, line, word) => { const p = LombSaved.piecesOf(res, LombHeard.words(line)); return p ? Object.assign(p, { word }) : {}; };
+  const piecesIn = (res, line, word) => { const p = LombSaved.piecesOf(res, LombHeard.words(res.sent ? res.sent.text : line)); return p ? Object.assign(p, { word, sent: res.sent }) : {}; };
 
   // A "Did you mean…?" word was clicked: the bubble shows that word, and Save saves it (with the line as it was written).
   function openSuggested(word) {
@@ -1315,10 +1321,11 @@
   // res: { found, term, groups, lemma, lemmaGroups, useLemma, formLine, formTag, short, uses? }
   //   uses (offline only): [{ word, pos, gloss, senses, base?, tag?, parts? }], one line each in the boxes
   async function lookup(word, lang, line, ctx = {}) {
-    const key = 'off|' + !!ctx.continues + '|' + lang + '|' + word + '|' + (line || '') + '|' + (ctx.at ?? '') + '|' + (ctx.expr || '');
+    const key = 'off|' + !!ctx.continues + '|' + lang + '|' + word + '|' + (line || '') + '|' + (ctx.at ?? '') + '|' + (ctx.expr || '') + (ctx.sent ? '|' + ctx.sent.from + '|' + ctx.sent.text : '');
     if (dictCache.has(key)) return dictCache.get(key);
     const off = await offlineLookup(word, lang, line, ctx);
     const res = off && off.found ? fromOffline(off) : Object.assign({}, await lookupLive(word, lang));
+    res.sent = off && off.found && ctx.sent || null;
     res.level = (off && off.level) || null;    // how common the word is (core/levels.js)
     if (!res.found) res.suggest = (off && off.suggest) || [];      // "Did you mean…?" words: [{ word, gloss }]
     res.late = !!(off && off.late);              // a translation was not ready: ask again next time
@@ -1365,11 +1372,14 @@
     if (cue.whole && cue.whole === next.whole) return true;
     return next.s - cue.e <= 2 && !/^\s*(?:\[|♪|♫|[-–—]|(?:und|aber|oder|denn|sondern)\s)/iu.test(next.t);
   }
-  const ctxOf = (span, cueIdx, exprEl) => ({ continues: continuesAt(cueIdx), at: Number(span.dataset.wi), expr: exprEl && exprEl.isConnected ? exprEl.dataset.title || '' : '' });
+  const wholeAt = i => { const x = LombSentences.around(S.cues, i); return x && LombSaved.isSure(x.text) ? { ...x, goesOn: continuesAt(x.last) } : null; };
+  // sent: the line is a piece of a long sentence: the dictionary gets the whole one (since v0.95.0), if its end is a real one, "ruft … | … an" is anrufen.
+  const ctxOf = (span, cueIdx, exprEl) => ({ sent: wholeAt(cueIdx), continues: continuesAt(cueIdx), at: Number(span.dataset.wi), expr: exprEl && exprEl.isConnected ? exprEl.dataset.title || '' : '' });
   const offlineLookup = (word, lang, line, ctx = {}) => new Promise(done => {
     if (!lang) { done(null); return; }
     try {
-      chrome.runtime.sendMessage({ type: 'dict', lang, word, continues: !!ctx.continues, line: line || '', at: Number.isInteger(ctx.at) ? ctx.at : null, expr: ctx.expr || '' }, r => {
+      const s = ctx.sent, at = Number.isInteger(ctx.at) ? ctx.at + (s ? s.from : 0) : null;
+      chrome.runtime.sendMessage({ type: 'dict', lang, word, continues: s ? s.goesOn : !!ctx.continues, line: s ? s.text : line || '', at, expr: ctx.expr || '' }, r => {
         if (chrome.runtime.lastError) { done(null); return; }
         done(r || null);
       });
@@ -1970,17 +1980,30 @@
   // o: { text, words, res, cueIdx, cueEnd?, source }. A phrase picked across lines has cueEnd
   // (its last line); its cue_text is the lines from first to last, joined.
   function sighting(o) {
-    const ci = o.cueIdx;
+    const ci = o.cueIdx, s = ci != null && S.cues[ci] ? sentenceOf(ci, o.cueEnd) : null;
+    // The pieces of a verb, counted in the sentence -> those in the line on screen.
+    const same = s && o.sent && o.sent.text === s.text, n = same ? LombHeard.words(S.cues[ci].t).length : 0;
+    const at = same ? o.at.map(i => i - s.from).filter(i => i >= 0 && i < n) : o.at;
     return {
       t: new Date().toISOString(), source: o.source,
       content_id: S.exp ? S.exp.content_id : 'youtube:' + S.vid, vid: S.vid,
       title: (S.exp && S.exp.title) || document.title.replace(/^\(\d+\)\s*/, '').replace(/\s*-\s*YouTube$/, ''),
       exp_id: S.exp ? S.exp.exp_id : null,
-      vt: ci != null && S.cues[ci] ? r3(S.cues[ci].s) : null, at: o.at,
+      vt: ci != null && S.cues[ci] ? r3(S.cues[ci].s) : null, at, ...(s ? { sentence: same ? { ...s, at: o.at } : s } : {}),
       cue_idx: ci, cue_text: ci != null && S.cues[ci] ? linesText(ci, o.cueEnd) : null,
     };
   }
   const MAX_CUE_LINES = 4;
+  // The whole sentence of a line (of both, for a phrase over two), when the line is only a piece of it: { text, from }, else null.
+  function sentenceOf(first, last) {
+    const a = LombSentences.around(S.cues, first), own = a && { text: a.text, from: a.from };
+    if (last == null || last <= first || a && a.last >= last) return own;
+    const whole = i => { const x = LombSentences.around(S.cues, i); return x ? { t: x.text, next: x.last + 1 } : { t: S.cues[i] ? S.cues[i].t : '', next: i + 1 }; };
+    const all = [];
+    if (last - first < MAX_CUE_LINES) for (let i = first; i <= last;) { const x = whole(i); all.push(x.t); i = x.next; }
+    const text = all.length ? all.join(' ') : whole(first).t + ' … ' + whole(last).t;
+    return text === linesText(first, last) ? null : { text, from: a ? a.from : 0 };
+  }
   function linesText(first, last) {
     if (last == null || last <= first) return S.cues[first].t;
     const t = i => (S.cues[i] ? S.cues[i].t : '');
@@ -2269,7 +2292,7 @@
       if (reportNoteClick(e)) return;
       const b = e.target.closest('[data-sel]');
       if (!b) return;
-      if (b.dataset.sel === 'flag' && S.sel && !b.disabled && !boxJustOpened()) { reportWord(b, selSave(), S.selRes?.chain?.word ? S.selRes.chain.main : null); return; }
+      if (b.dataset.sel === 'flag' && S.sel && !b.disabled && !boxJustOpened()) { reportWord(b, selSave(), S.selRes?.chain?.word ? inLine(S.selRes, S.selRes.chain.main) : null); return; }
       if (b.dataset.sel === 'clear') clearSel(true);
       if (b.dataset.sel === 'expr' && S.sel && S.sel.expr && S.sel.expr.isConnected) { selectItem(S.sel.expr); return; }
       if (b.dataset.sel === 'save' && S.sel && !b.disabled && !boxJustOpened()) saveAndMark(b, selSave());

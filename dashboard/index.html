@@ -620,7 +620,7 @@
     const ask = s => { const k = LombSaved.listKey(LombFamily.displayParts(s)), id = k && meanId(V.lang, k); if (id && !means.has(id)) { means.set(id, null); words.set(id, k); } };
     for (const s of D.saved) if (baseLang(s.lang) === V.lang) {
       ask(s);
-      for (const o of s.occurrences || []) if (o.meant && o.meant.short_gloss && o.meant.short_gloss !== s.short_gloss) ask(Object.assign({}, s, { short_gloss: o.meant.short_gloss, cue_text: o.cue_text || s.cue_text }));
+      for (const o of s.occurrences || []) if (o.meant && o.meant.short_gloss && o.meant.short_gloss !== s.short_gloss) ask(Object.assign({}, s, { short_gloss: o.meant.short_gloss, line: LombSaved.lookupOf(o).text }));
     }
     if (words.size) tell({ __lomb: 'meaningLists', lang: V.lang, words: [...words.values()] });      // D.saved: the newest first
   }
@@ -862,7 +862,13 @@
     const words = [...line.matchAll(LombHeard.WORD_RE)];
     return at.length && at.map(i => words[i] && words[i][0]).join(' ') === s.text ? { at, hits: at.map(i => [words[i].index, words[i].index + words[i][0].length]) } : { at: [], hits: [] };
   }
-  const savedLine = s => s.verb ? highlightPieces(s) : highlight(s.cue_text, s.text);
+  // With the whole sentence when it was saved with it (since v0.95.0).
+  const savedLine = s => {
+    const o = (s.occurrences || []).slice(-1)[0];
+    if (!o || !o.sentence) return s.verb ? highlightPieces(s) : highlight(s.cue_text, s.text);
+    const x = LombLines.find([], { text: o.cue_text, sentence: o.sentence, hits: o.at || null }, V.lang), words = [...x.text.matchAll(LombHeard.WORD_RE)];
+    return s.verb ? lineHtml(x.text, (x.hits || []).map(i => [words[i].index, words[i].index + words[i][0].length])) : highlight(x.text, s.text);
+  };
   const highlightPieces = s => lineHtml(String(s.cue_text || ''), piecesAt(s).hits);
   function savedNote(s) {
     if (!s.group) return LombSaved.formNoteBold(withNoun(s));
@@ -1012,7 +1018,7 @@
     // Include saves from videos missing from the viewing history.
     const from = mine.flatMap(s => (s.occurrences?.length ? s.occurrences : [s]).map(o => ({
       text: s.text, name: formOf(withNoun(s)),
-      line: o.cue_text ? LombLines.find(D.tracks[o.content_id] || D.tracks['youtube:' + o.vid], { text: o.cue_text, word: s.text, at: o.t || s.last_saved, s: o.vt, hits: o.at || null, vid: o.vid, x: { title: o.title, content_id: o.content_id } }, V.lang) : null
+      line: o.cue_text ? LombLines.find(D.tracks[o.content_id] || D.tracks['youtube:' + o.vid], { text: o.cue_text, sentence: o.sentence, word: s.text, at: o.t || s.last_saved, s: o.vt, hits: o.at || null, vid: o.vid, x: { title: o.title, content_id: o.content_id } }, V.lang) : null
     })));
     // The form it was saved in counts too, also when that line played less than half or without sound. Once for each sentence.
     const counted = new Set(got.forms.flatMap(f => f.lines.map(l => l.text)));
@@ -1036,7 +1042,7 @@
     const meant = new Map();
     for (const s of mine) for (const o of s.occurrences || []) {
       const m = o.meant || (s.occurrences.length === 1 ? s : null);
-      if (m && m.short_gloss && !meant.has(m.short_gloss)) meant.set(m.short_gloss, { en: m.short_gloss, key: LombSaved.listKey(Object.assign({}, s, { short_gloss: m.short_gloss })) || ['', m.short_gloss], word: s.words && s.words[0] || s.text, line: o.cue_text || '', at: o.at ? o.at[0] : undefined });
+      if (m && m.short_gloss && !meant.has(m.short_gloss)) meant.set(m.short_gloss, { en: m.short_gloss, key: LombSaved.listKey(Object.assign({}, s, { short_gloss: m.short_gloss })) || ['', m.short_gloss], word: s.words && s.words[0] || s.text, line: LombSaved.lookupOf(o).text, at: (LombSaved.lookupOf(o).at || [])[0] });
     }
     // "See also" leads only to other saved words.
     const others = new Map();
@@ -1246,7 +1252,7 @@
         const base = s.verb ? String(s.base || '').toLowerCase() : '', last = String((s.words || []).slice(-1)[0] || '').toLowerCase();
         if (!base || rows.has(base) || !(kind === 'r' ? base !== LombFamily.plain(base) : V.lang === 'de' && (s.words || []).length > 1 && LombFamily.plain(base).startsWith(last))) continue;
         const o = (s.occurrences || []).slice(-1)[0] || {};
-        rows.set(base, { pat: kind, key: base, base, noun: V.lang === 'de' ? false : null, text: base, n: 0, saved: true, line: { text: String(o.cue_text || ''), at: String(o.t || ''), s: o.vt, vid: o.vid, hits: o.at || null, x: { title: o.title, content_id: o.content_id } } });
+        rows.set(base, { pat: kind, key: base, base, noun: V.lang === 'de' ? false : null, text: base, n: 0, saved: true, line: LombLines.find([], { text: String(o.cue_text || ''), sentence: o.sentence, at: String(o.t || ''), s: o.vt, vid: o.vid, hits: o.at || null, x: { title: o.title, content_id: o.content_id } }, V.lang) });
       }
       const out = [...rows.values()].sort((a, b) => b.saved - a.saved || b.n - a.n || String(b.line.at).localeCompare(String(a.line.at)));
       patMemo = { key, out };

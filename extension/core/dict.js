@@ -421,6 +421,18 @@
     const AMBIGUOUS_END = new Set('aus um mit auf an zu vor nach ein bei ab durch über unter'.split(' '));
     const NEW_CLAUSE = new Set('und oder aber denn sondern wie wann warum wieso weshalb wo wer dann'.split(' '));
     async function separated(lang, word, line, index, continues) {
+      const near = await separatedNear(lang, word, line, index, continues);
+      if (near || lang !== 'de' || !g.LombLemmaDe || !line || !line.includes(',')) return near;
+      // The pieces are on both sides of a relative clause.
+      for (const { line: short, from, to, end } of g.LombLemmaDe.withoutRelative(line)) {
+        if (Number.isInteger(index) && index >= from && index <= to) continue;
+        const n = to - from + 1, u = await separatedNear(lang, word, short, Number.isInteger(index) && index > to ? index - n : index, continues);
+        if (!u || u.pair[0] >= from || u.pair[1] < from || !(await verbForms(end)).some(f => f.form === 'finite' || f.form === 'infinitive')) continue;
+        return { ...u, pair: u.pair.map(i => i < from ? i : i + n) };
+      }
+      return null;
+    }
+    async function separatedNear(lang, word, line, index, continues) {
       const L = g.LombLemmaDe;
       if (lang !== 'de' || !L || !line) return null;
       const clause = L.verbClause(line, word, index);
@@ -784,9 +796,10 @@
       const shown = String(word || '').replace(/^[-'’"„“]+|[-'’"“”]+$/g, '').replace(/^(?:\p{L}{1,5}\.\s*)+$/u, m => m.replace(/\s+/g, ''));   // "z. B." = "z.B."
       if (!shown) return { available: true, found: false };
       // Capitalized after other words in its sentence ("ich bin zu Hause"), not at a sentence start.
-      const at = line ? String(line).search(new RegExp(`(^|[^\\p{L}])${shown.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'u')) : -1;
+      const own = line && Number.isInteger(index) ? [...String(line).matchAll(g.LombHeard.WORD_RE)][index] : null;              // the same word can stand in it twice
+      const at = own && own[0].includes(shown) ? own.index - 1 : line ? String(line).search(new RegExp(`(^|[^\\p{L}])${shown.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'u')) : -1;
       const midSentence = at > 0 && !/(^|[.!?…:"„“–—-])\s*$/.test(String(line).slice(0, at + 1));
-      const before = lang === 'es' && line ? g.LombLemmaEs.wordBefore(line, shown) : '';
+      const before = lang === 'es' && line ? g.LombLemmaEs.wordBefore(line, shown, index) : '';
       let uses = await expand(lang, (await probe(lang, shown)) || [], shown, midSentence, before ? likely(shown, before) : null, max,
         lang === 'de' && line && (await handFirst(lang, shown))[1] ? await onlyOne(shown, line, index) : null), via = uses.length ? 'word' : null;
       const sep = await separated(lang, shown, line, index, continues);

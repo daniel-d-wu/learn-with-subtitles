@@ -83,8 +83,10 @@ is('verbs in Lomb’s purple stay purple', verbsOf(up({ looks: { es: { refl: 'co
 is('verbs in a picked color keep it, also blue', verbsOf(up({ looks: { de: { sep: 'color' } }, colors: { verb: 'blue', m: 'pink' } })), Array(5).fill('blue').join());
 is('the genders stay', C.colorOf(up({ colors: { verb: 'blue', m: 'pink' } }), 'm'), 'pink');
 is('verbs were never in color: each pattern has its own', [verbsOf(up({})), up({}).colors], [Object.values(C.VERBS).join(), undefined]);
+is('blue on the verbs that nobody saw was only a swap with der', [verbsOf(up({ colors: { verb: 'blue', m: 'purple' } })), C.colorOf(up({ colors: { verb: 'blue', m: 'purple' } }), 'm')], [Object.values(C.VERBS).join(), 'purple']);
 is('once', up(up({ colors: { verb: 'pink' } })), up({ colors: { verb: 'pink' } }));
-is('a level color from before, also red', [C.colorOf(up({ colors: { word: 'red' } }), 'word:3.1'), up({ colors: { word: 'red' } }).colors], ['red', { word: 'red' }]);
+is('a level color from before, also red', [C.colorOf(up({ looks: { de: { level: 'color' } }, colors: { word: 'red' } }), 'word:3.1'), up({ looks: { de: { level: 'color' } }, colors: { word: 'red' } }).colors], ['red', { word: 'red' }]);
+is('red that nobody saw on a level was only a swap', up({ colors: { word: 'red', verb: 'pink', f: 'orange' } }).colors, { f: 'orange', ...Object.fromEntries(V.filter(x => C.VERBS[x] !== 'pink').map(x => ['verb:' + x, 'pink'])) });
 is('blue is still shown where somebody has it, and only there', ['blue', 'pink'].map(x => (H.chooseHtml({ hunts: { de: ['verb'] }, looks: { de: { sep: 'color' } }, colors: { 'verb:sep': x } }, 'de', { dots: true }).match(/data-dot="verb:sep:/g) || []).length), [6, 5]);
 
 // ---------- a click on the page Modes ----------
@@ -113,6 +115,16 @@ for (const lang of ['de', 'es']) {
   is(lang + ': a new level takes the first free color', see(go(each, { level: '5.1' })), '3.1 yellow,3.2 green,5.1 blue');
   is(lang + ': out and in again: the color it had', see(go(each, { level: '5.1' }, { tint: 'hl:5.1', color: 'purple' }, { level: '5.1' }, { level: '5.1' })), '3.1 yellow,3.2 green,5.1 purple');
   is(lang + ': all have one color: a new one takes it too', see(go(S, { tint: 'hl:3.1', color: 'pink' }, { tint: 'hl:3.2', color: 'pink' }, { level: '5.1' })), '3.1 pink,3.2 pink,5.1 pink');
+  // One color stays common until somebody gives levels different ones, however many are picked.
+  const one = (colors, ...steps) => see(go({ ...S, huntLevels: { [lang]: ['3.1'] }, colors }, ...steps));
+  is(lang + ': one level in blue, another one: both blue', one({ hl: 'blue' }, { level: '3.2' }), '3.1 blue,3.2 blue');
+  is(lang + ': one level, no color picked, another one: both yellow', one({}, { level: '3.2' }), '3.1 yellow,3.2 yellow');
+  is(lang + ': one level, its color picked, another one: the same', one({}, { tint: 'hl:3.1', color: 'pink' }, { level: '3.2' }), '3.1 pink,3.2 pink');
+  is(lang + ': two in blue, one out and in again', see(go({ ...S, colors: { hl: 'blue' } }, { level: '3.2' }, { level: '3.2' })), '3.1 blue,3.2 blue');
+  is(lang + ': two given pink one by one, one out, another in', see(go(S, { tint: 'hl:3.1', color: 'pink' }, { tint: 'hl:3.2', color: 'pink' }, { level: '3.2' }, { level: '4.1' })), '3.1 pink,4.1 pink');
+  is(lang + ': all out and in again', one({ hl: 'blue' }, { level: '3.1' }, { level: '5.1' }, { level: '5.2' }).split(',').every(x => x.endsWith('blue')), true);
+  is(lang + ': nothing is stored that nobody asked for', go({ ...S, huntLevels: { [lang]: ['3.1'] }, colors: { hl: 'blue' } }, { level: '3.2' }).colors, { hl: 'blue' });
+  is(lang + ': own highlights, the color of the letters stays common', go(each, { level: '5.1' }).colors['word:5.1'], undefined);
   is(lang + ': one for all again', [see(go(each, { tint: 'hl:3.1', color: 'blue' }, { same: true })), go(each, { tint: 'hl:3.1', color: 'blue' }, { same: true }).colors], ['3.1 blue,3.2 blue', { hl: 'blue' }]);
   is(lang + ': the same color twice is allowed', see(go(each, { level: '5.1' }, { tint: 'hl:5.1', color: 'green' })), '3.1 yellow,3.2 green,5.1 green');
   is(lang + ': as a color of the letters, each its own too', see(go(each, { id: 'level', look: 'color' }), 'word'), '3.1 orange,3.2 purple');

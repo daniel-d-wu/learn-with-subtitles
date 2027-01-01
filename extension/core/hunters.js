@@ -164,24 +164,33 @@
     if (!part) return { patch: {}, moved: [] };
     return { patch: { colors: oneColor(settings, lang, own, part) ? eachItsOwn(settings, lang, own, part) : g.LombColors.put(settings, { [part]: levelColors(settings, lang, own, part)[0] }) }, moved: [] };
   }
+  // The levels with a color of their own, also ones not picked now. None: one color for all, until somebody gives them different ones.
+  const ownLevels = (s, part) => Object.keys(s.colors || {}).filter(k => k.startsWith(part + ':'));
   // A level is picked: where all have one color it takes that, else the color it had before, or the first free one.
   function colorNew(settings, lang, own, x) {
-    const C = g.LombColors, now = levelsOf(settings, lang, own), picks = {};
+    const C = g.LombColors, picks = {};
     for (const part of ['hl', 'word']) {
-      const had = levelColors(settings, lang, own, part), at = part + ':' + x;
-      if (now.length > 1 && oneColor(settings, lang, own, part)) picks[at] = had[0];
-      else if (!Object.hasOwn(settings.colors || {}, at)) picks[at] = C.choices(part).find(c => !had.includes(c)) || C.choices(part)[0];
+      const at = part + ':' + x;
+      if (!ownLevels(settings, part).length || Object.hasOwn(settings.colors, at)) continue;
+      const had = levelColors(settings, lang, own, part);
+      picks[at] = C.choices(part).find(c => !had.includes(c)) || C.choices(part)[0];
     }
     return C.put(settings, picks);
   }
+  // The same color for every level picked, one after the other, or for the only one: that is one color for all again.
+  function gather(settings, lang, own, part) {
+    const all = levelColors(settings, lang, own, part), same = all.length && ownLevels(settings, part).every(k => g.LombColors.colorOf(settings, k) === all[0]) && oneColor(settings, lang, own, part);
+    return same ? g.LombColors.put(settings, { [part]: all[0] }) : settings.colors;
+  }
   // A color is picked (since v0.74.0). moved: the gender that had it.
-  function pickColor(settings, lang, part, color) {
-    const { colors, swapped } = g.LombColors.pick(settings, part, color), next = Object.assign({}, settings, { colors });
+  function pickColor(settings, lang, part, color, own) {
+    const { colors, swapped } = g.LombColors.pick(settings, part, color), next = Object.assign({}, settings, { colors }), [kind, level] = part.split(':');
+    if (level && (kind === 'hl' || kind === 'word')) return { patch: { colors: gather(next, lang, own, kind) }, moved: [] };
     const article = ARTICLES[lang].find(a => a[1] === swapped);
     return { patch: { colors }, moved: article ? [{ hunter: 'gender', name: article[0], color: g.LombColors.colorOf(next, swapped) }] : [] };
   }
   // What a click on that page asks for: { mine } · { level } · { id, look } · { tint: "m" or "hl:3.2", color } · { same } · { usual }. own: the user's level in this language, or null.
-  const choose = (settings, lang, x, own) => !LANGS.includes(lang) ? { patch: {}, moved: [] } : x.usual ? { patch: { colors: {} }, moved: [] } : x.tint ? pickColor(settings, lang, String(x.tint), x.color) : x.same ? sameColor(settings, lang, own) : x.mine ? backToMine(settings, lang) : x.level ? pickLevel(settings, lang, x.level, own) : set(settings, lang, x.id, x.look, own);
+  const choose = (settings, lang, x, own) => !LANGS.includes(lang) ? { patch: {}, moved: [] } : x.usual ? { patch: { colors: {} }, moved: [] } : x.tint ? pickColor(settings, lang, String(x.tint), x.color, own) : x.same ? sameColor(settings, lang, own) : x.mine ? backToMine(settings, lang) : x.level ? pickLevel(settings, lang, x.level, own) : set(settings, lang, x.id, x.look, own);
 
   // A button with a level: in or out. In a hunter that is off nothing looks picked, so the click picks just this one and switches it on.
   // The last one out switches the hunter off, and the next time it starts again with the user's own level.
@@ -214,9 +223,13 @@
   }
   // Until v0.86.0 all verbs had one color, purple or the picked one. Who saw it keeps it for every pattern; for the others each has its own.
   function perPattern(s) {
-    const { verb, ...colors } = s.colors || {}, saw = LANGS.some(l => conceptsOf('verb', l).some(c => lookOf(s, l, c) === 'color'));
+    const { verb, ...colors } = s.colors || {}, inColor = hunter => LANGS.some(l => conceptsOf(hunter, l).some(c => lookOf(s, l, c) === 'color')), saw = inColor('verb');
+    // Blue, red or green that nobody saw on a verb or a word of a level: only left there by a swap with der, die, das.
+    const swap = ['blue', 'red', 'green'], left = !saw && swap.includes(verb) || !inColor('word') && swap.includes(colors.word);
+    if (!inColor('word') && swap.includes(colors.word)) delete colors.word;
     const next = Object.assign({}, s, { hunters: 3 });
-    if (verb || saw) next.colors = g.LombColors.put({ colors }, Object.fromEntries(Object.keys(g.LombColors.VERBS).map(id => ['verb:' + id, verb || 'purple'])));
+    if (left) next.colors = colors;
+    if (saw || verb && !swap.includes(verb)) next.colors = g.LombColors.put({ colors }, Object.fromEntries(Object.keys(g.LombColors.VERBS).map(id => ['verb:' + id, verb || 'purple'])));
     return next;
   }
   const fresh = () => ({ mode: 'hunt', hunts: Object.fromEntries(LANGS.map(l => [l, [...NEW]])), hunters: 3 });

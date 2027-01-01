@@ -14,6 +14,10 @@
     de: 'Hefte Lomb an: Klicke oben in Chrome auf das Puzzleteil, dann auf die Nadel. Dort sind Jagd und Chill.',
     es: 'Fija Lomb: haz clic en la pieza de puzle de Chrome, arriba, y en la chincheta. Ahí están Caza y Chill.' } };
   const ENTRIES = [
+    { id: 'each-color', since: '0.86.0', langs: ['de', 'es'], text: {
+      en: 'Each level and each verb pattern can have its own color now. Pick them on My Words, under “Modes”.',
+      de: 'Jede Stufe und jedes Verbmuster kann jetzt eine eigene Farbe haben. Wähle sie auf Meine Wörter unter „Modi“.',
+      es: 'Cada nivel y cada patrón verbal puede tener su propio color. Elígelos en Mis palabras, en «Modos».' } },
     { id: 'verb-chains', since: '0.76.0', langs: ['de'], text: {
       en: 'New for Verb Hunter: hätte, wäre, könnte and the passive. Choose them on My Words, under “Modes”.',
       de: 'Neu für die Verbjagd: hätte, wäre, könnte und das Passiv. Wähle sie auf Meine Wörter unter „Modi“.',

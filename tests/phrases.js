@@ -25,7 +25,12 @@ export default async function phrases({ c, pop, tab, until, store, setSettings, 
     if (dir) await Deno.writeFile(`${dir}/${name}.png`, Uint8Array.fromBase64((await c.send("Page.captureScreenshot", {}, p.sessionId)).result.data));
   };
   const click = async (p, sel, modifiers = 0) => {
-    const at = await p.ev(`(()=>{const x=${sel};if(!x)return null;x.scrollIntoView({block:'nearest'});const r=x.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()`);
+    const where = () => p.ev(`(()=>{const x=${sel};if(!x)return null;x.scrollIntoView({block:'nearest'});const r=x.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()`);
+    // The word box above the lines grows when its meaning arrives: wait until the word stays where it is, like a person does.
+    // The mouse waits beside the lines: resting on a word it would open that word's box over the others.
+    await c.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 5, y: 5, button: "none" }, p.sessionId);
+    let at = await where();
+    for (let i = 0, same = 0; at && same < 3 && i < 60; i++) { await sleep(60); const now = await where(); same = String(now) === String(at) ? same + 1 : 0; at = now; }
     if (!at) throw Error("nothing to click: " + sel);
     for (const type of ["mouseMoved", "mousePressed", "mouseReleased"]) {
       await c.send("Input.dispatchMouseEvent", { type, modifiers, x: at[0], y: at[1], button: type === "mouseMoved" ? "none" : "left", clickCount: type === "mouseMoved" ? 0 : 1 }, p.sessionId);

@@ -121,15 +121,15 @@ async function chooseMarks({ c, tab, pop, check, until, store, setSettings, focu
     await kept(lang + ": a choice switches it on", (s) => [s.hunts[lang], s.looks[lang].refl], [["word", "verb", "saved"], "color"]);
     await has("the card doesn't say it anymore", "!!document.querySelector('.hunt-off')", false);
     const beside = "(([a,b])=>Math.abs(a.top-b.top)<a.height&&b.left>=a.right)([...document.querySelector('[data-hunter=word] .hunt-row').children].map(x=>x.getBoundingClientRect()))";
-    await has("two levels: the looks beside the words", beside, true);
+    await has("the looks beside their name", beside, true);
     await click(p, "#marks [data-pick='4.1']");
     await has("one level: its five words", WORDS, sep ? "4.2 schimpfen versehentlich Vorort Leichtigkeit vielversprechend" : "4.2 dulzura desmentir implacable arraigado complicidad");
     await has("the focus stays on the level", "document.activeElement.dataset.pick", "4.1");
     const all = ["1", "2.1", "2.2", "3.1", "3.2", "4.1", "5.1", "5.2", "5.3"];
     for (const x of all.slice(0, 3)) await click(p, `#marks [data-pick='${x}']`);
-    await has("four levels: the looks below, the rows side by side", beside + "+'|'+new Set([...document.querySelectorAll('.hunt-words p')].map(x=>x.offsetLeft)).size", "false|2");
+    await has("four levels: a row each", beside + "+'|'+document.querySelectorAll('.hunt-words').length", "true|4");
     for (const x of all.slice(3)) await click(p, `#marks [data-pick='${x}']`);
-    await has("all ten stay small", "document.querySelectorAll('.hunt-words p').length+'|'+(document.querySelector('.hunt-words').offsetHeight<260)", "10|true");
+    await has("all ten: each row stays small", "document.querySelectorAll('.hunt-words').length+'|'+[...document.querySelectorAll('.hunt-words')].every(x=>x.offsetHeight<80)", "10|true");
     for (const x of all.filter((x) => x !== "4.1")) await click(p, `#marks [data-pick='${x}']`);
     // The last level out: off, and the user's own when it comes back.
     for (const x of ["4.1", "4.2"]) await click(p, `#marks [data-pick='${x}']`);

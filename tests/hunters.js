@@ -52,24 +52,24 @@ export default async function hunters({ c, tab, check, until, setSettings, store
     // Two looks in one hunter.
     await set({ hunts: { de: ["verb"], es: ["verb"] }, looks: { [lang]: { refl: "color" } } });
     await both(p, lang + ": reflexive in color", ".lomb-hc-verb", FIRST[lang].refl);
-    // Nouns want color: the verbs move.
+    // Nouns wear a color too: theirs are other ones, so the verbs stay (since v0.86.0).
     await press("gender");
-    await has(pop, lang + ": Noun on, verbs move", say, "Verb Hunter moved to Underline, so each look means one thing.");
-    await both(p, lang + ": no verb in color", ".lomb-hc-verb", "");
+    await has(pop, lang + ": Noun on, nothing moves", say, "");
+    await both(p, lang + ": the verb stays in color", ".lomb-hc-verb", FIRST[lang].refl);
     await both(p, lang + ": genders", ".lomb-hg-m,.lomb-hg-f,.lomb-hg-n", FIRST[lang].gender);
-    // Vocabulary Hunter chose underline before, color is taken: Verb Hunter goes off.
+    // Vocabulary Hunter chose underline before: Verb Hunter goes over to color, next to the nouns.
     await set({ hunts: { de: ["verb", "gender"], es: ["verb", "gender"] }, looks: { [lang]: { level: "underline" } } });
     await press("word");
-    await has(pop, lang + ": Verb goes off", say, "Verb Hunter is off now, so each look means one thing.");
-    await has(pop, lang + ": switches", on, "word,gender");
+    await has(pop, lang + ": Verb moves", say, "Verb Hunter moved to Color, so each look means one thing.");
+    await has(pop, lang + ": switches", on, "word,verb,gender");
     const st = await store(pop, "settings");
     check(lang + ": the other language is untouched", JSON.stringify(st.hunts[lang === "de" ? "es" : "de"]) === '["verb","gender"]');
-    await both(p, lang + ": no underline for verbs", ".lomb-hc-verb", "");
+    await both(p, lang + ": no underline for verbs", ".lomb-hv", "");
 
     // Colors on the light and on the dark page; the video always has the light shades.
     for (const [hunter, look, cls, light, dark] of [
       ["verb", { refl: "color" }, ".lomb-hc-verb", "rgb(124, 58, 237)", "rgb(201, 173, 255)"],
-      ["word", { level: "color" }, ".lomb-hc-word", "rgb(163, 71, 0)", "rgb(255, 183, 77)"],
+      ["word", { level: "color" }, ".lomb-hc-word", "rgb(194, 65, 12)", "rgb(255, 160, 107)"],
     ]) {
       await set({ myLevel: { de: "1", es: "2" }, hunts: { de: [hunter], es: [hunter] }, looks: { de: look, es: look } });
       await until(p, `!!document.querySelector('.lomb-row ${cls}')`);

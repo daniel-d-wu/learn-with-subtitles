@@ -1,6 +1,6 @@
 // Hunt and Chill, the hunters and their looks (extension/core/hunters.js, since v0.58.0): what is marked, two hunters that want the same
 // look, and settings from before. Run: deno run --allow-read tools/test_hunters.js
-await import('../extension/core/i18n.js'); await import('../extension/core/hunters.js'); await import('../extension/core/heard.js'); await import('../extension/core/levels.js'); await import('../extension/core/my_level.js'); await import('../extension/core/suggest.js');
+await import('../extension/core/i18n.js'); await import('../extension/core/colors.js'); await import('../extension/core/hunters.js'); await import('../extension/core/heard.js'); await import('../extension/core/levels.js'); await import('../extension/core/my_level.js'); await import('../extension/core/suggest.js');
 const H = globalThis.LombHunters, I = globalThis.LombI18n;
 let ok = 0, bad = 0;
 const is = (what, got, want) => { if (JSON.stringify(got) === JSON.stringify(want)) ok++; else { bad++; console.log('FAIL', what, '\n   got', JSON.stringify(got), '\nwanted', JSON.stringify(want)); } };
@@ -37,15 +37,17 @@ for (const lang of ['de', 'es']) {
   const colored = play(none, lang, 'verb', ...ids.map(id => id + ':color'));
   is(lang + ': verbs in color', colored.is, verbs(lang, 'color'));
   const noun = play(colored.s, lang, 'gender');
-  is(lang + ': Noun on: verbs move', [noun.is, noun.say], [{ ...VERBS[lang], gender: 'color' }, 'Verb Hunter moved to Underline, so each look means one thing.']);
+  is(lang + ': Noun on: verbs keep their colors, they are other ones (since v0.86.0)', [noun.is, noun.say], [{ ...verbs(lang, 'color'), gender: 'color' }, '']);
   const off = play(none, lang, 'verb', 'gender', 'level:underline');
-  is(lang + ': Level takes underline, color is taken: Verb goes off', [off.on, off.is, off.say], [['word', 'gender'], { level: 'underline', gender: 'color' }, 'Verb Hunter is off now, so each look means one thing.']);
+  is(lang + ': Level takes underline, verbs wear colors next to the nouns', [off.on, off.is, off.say], [['word', 'verb', 'gender'], { level: 'underline', ...verbs(lang, 'color'), gender: 'color' }, 'Verb Hunter moved to Color, so each look means one thing.']);
   const free = play(none, lang, 'verb', 'level:underline');
   is(lang + ': Level takes underline, color is free', [free.is, free.say], [{ level: 'underline', ...verbs(lang, 'color') }, 'Verb Hunter moved to Color, so each look means one thing.']);
   const back = play(none, lang, 'level:underline', 'verb');
   is(lang + ': Verb on: Level goes back to its usual look', back.is, { level: 'highlight', ...VERBS[lang] });
   const taken = play(none, lang, 'gender', 'refl:color');
-  is(lang + ': color has no other place for nouns: Noun goes off', [taken.on, taken.say], [['verb'], 'Article Hunter is off now, so each look means one thing.']);
+  is(lang + ': a verb in color next to the nouns', [taken.on, taken.say], [['verb', 'gender'], '']);
+  const level = play(none, lang, 'gender', 'level:color');
+  is(lang + ': levels in color: Noun has no other place and goes off', [level.on, level.say], [['word'], 'Article Hunter is off now, so each look means one thing.']);
   const mixed = play(none, lang, 'verb', 'refl:color', 'level:color');
   is(lang + ': only the concepts in that look move', mixed.is, { level: 'color', ...VERBS[lang] });
   // Whatever is clicked: never one look for two hunters.
@@ -53,10 +55,10 @@ for (const lang of ['de', 'es']) {
   let s = none, shared = 0, seed = 7;
   for (let n = 0; n < 3000; n++) {
     seed = seed * 48271 % 2147483647; s = play(s, lang, clicks[seed % clicks.length]).s;
-    const used = H.huntsOf(s, lang).flatMap(h => H.looksOf(s, lang, h));
+    const on = H.huntsOf(s, lang), used = on.flatMap(h => H.looksOf(s, lang, h).map(l => l === 'color' && h === 'gender' && !(on.includes('word') && H.looksOf(s, lang, 'word').includes('color')) ? 'nouns' : l));
     if (new Set(used).size !== used.length || H.huntsOf(s, lang).some(h => h !== 'saved' && !H.looksOf(s, lang, h).length)) shared++;
   }
-  is(lang + ': 3000 clicks: no look twice, no hunter on without a look', shared, 0);
+  is(lang + ': 3000 clicks: no look twice (but color for verbs and nouns), no hunter on without a look', shared, 0);
 }
 is('each language has its own', play(start(['word']), 'es', 'verb').s.hunts.de, ['word']);
 is('Spanish has no separable verbs', [H.conceptsOf('verb', 'es').map(c => c.id), H.pick(start([], null, 'es'), 'es', 'sep', 'color').patch.hunts.es], [['refl', 'prep', 'would', 'passive'], []]);
@@ -92,7 +94,7 @@ I.setLang('en');
 is('a language without levels: no switches', H.switchesHtml(H.fresh(), 'fr', null), '');
 for (const lang of ['de', 'es']) {
   const all = start(H.HUNTERS, null, lang), noneOn = start([], null, lang), verb = (looks, on = ['verb']) => sample(start(on, looks, lang), lang, 'verb');
-  is(lang + ': samples in their looks', H.HUNTERS.map(h => sample(all, lang, h).match(/lomb-[\w-]+/g).join()), ['lomb-hl-highlight', 'lomb-hl-underline', lang === 'de' ? 'lomb-hn-m,lomb-hn-f,lomb-hn-n' : 'lomb-hn-m,lomb-hn-f', 'lomb-hstar']);
+  is(lang + ': samples in their looks', H.HUNTERS.map(h => [...sample(all, lang, h).matchAll(/class="(lomb-[\w-]+)/g)].map(m => m[1]).join()), ['lomb-hl-highlight', 'lomb-hl-underline', lang === 'de' ? 'lomb-hn-m,lomb-hn-f,lomb-hn-n' : 'lomb-hn-m,lomb-hn-f', 'lomb-hstar']);
   is(lang + ': off, no look', H.HUNTERS.some(h => /lomb-/.test(sample(noneOn, lang, h))), false);
   is(lang + ': the words', H.HUNTERS.map(h => text(sample(noneOn, lang, h))), ['3.1 and 3.2', lang === 'de' ? 'rufe … an' : 'me acuerdo', lang === 'de' ? 'der die das' : 'el la', '★']);
   is(lang + ': the verb shown is one that is marked', text(verb(lang === 'de' ? { sep: null, refl: null, prep: 'color' } : { refl: null, prep: 'color' })), lang === 'de' ? '|warte auf|' : '|sueño con|');
@@ -126,7 +128,7 @@ for (const lang of ['de', 'es']) {
   is(lang + ': the other language stays', press({ ...more, huntLevels: { ...more.huntLevels, xx: ['1'] } }, '3.1', 'back').huntLevels, { xx: ['1'] });
   is(lang + ': when a video counts as hunt', [H.huntsOwn(on(), lang, '3.1'), H.huntsOwn(on(['5.1']), lang, '3.1'), H.huntsOwn(on(['3.1', '5.1']), lang, '3.1'), H.huntsOwn(on(['3.2']), lang, '3.1'), H.huntsOwn(on(['5.1']), lang, null), H.huntsOwn({ ...on(), hunts: { [lang]: [] } }, lang, '3.1'), H.huntsOwn(on(['1']), lang, '1')],
     [true, false, true, false, false, false, true]);
-  const buttons = html => [...html.matchAll(/data-pick="([\d.]+)" aria-pressed="(\w+)"( class="own")?/g)].map(m => m[1] + (m[2] === 'true' ? '*' : '') + (m[3] ? '!' : '')).join(' ');
+  const buttons = html => [...html.matchAll(/data-pick="([\d.]+)" aria-pressed="(\w+)"(?: class="(own)?[^"]*")?/g)].map(m => m[1] + (m[2] === 'true' ? '*' : '') + (m[3] ? '!' : '')).join(' ');
   is(lang + ': the ten buttons', buttons(H.chooseHtml(on(), lang, { level: '3.1' })), '1 2.1 2.2 3.1*! 3.2* 4.1 4.2 5.1 5.2 5.3');
   is(lang + ': the ten buttons, no level', buttons(H.chooseHtml(on(), lang, { level: null })), H.LEVELS.join(' '));
   is(lang + ': the ten buttons, off', buttons(H.chooseHtml({ ...more, hunts: { [lang]: [] } }, lang, { level: '3.1' })), '1 2.1 2.2 3.1! 3.2 4.1 4.2 5.1 5.2 5.3');

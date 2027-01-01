@@ -248,7 +248,7 @@
   // a language that has no words here yet.
   // choosing (since v0.64.0): the levels and looks can be chosen here. true: the extension says so (settings.canChoose), or there is none and it
   // is only to try, nothing is kept. false: an older extension, the page only explains. null: not known yet, nothing is shown for a moment.
-  let hunting = {}, choosing = EXAMPLE || null, prefs = null;      // hunting: { hunts, looks, huntLevels, colors } · prefs: { hover, flags }
+  let eachColor = false, hunting = {}, choosing = EXAMPLE || null, prefs = null;      // hunting: { hunts, looks, huntLevels, colors } · prefs: { hover, flags }
   let marksShown = '', marksLang = null, noColors = theme === 'none', toMarks = false, tint = 'm';      // tint: der, die or das, whose color the dots of Article Hunter change
   function languageButtons(id, langs, current) {
     const box = $(id);
@@ -275,12 +275,12 @@
     const lang = [marksLang, V.lang].find(l => l === 'de' || l === 'es') || 'de';
     if (V.view === 'modes') languageButtons('modeLangs', ['de', 'es'], lang);
     if (V.view === 'stats' && D) languageButtons('statsLangs', D.langs, V.lang);
-    const level = LombMyLevel.myLevelFor(lang), box = $('marksList'), more = { level, colors: !noColors, tint, dots: !hasExtension || !!hunting.colors };
+    const level = LombMyLevel.myLevelFor(lang), box = $('marksList'), more = { level, colors: !noColors, tint, dots: !hasExtension || eachColor };
     LombColors.paint(hunting);
     const html = choosing === null ? '' : choosing ? LombHunters.chooseHtml(hunting, lang, more) : LombHunters.aboutHtml(hunting, lang, more);
     if (html !== marksShown) {
       const at = box.contains(document.activeElement) ? document.activeElement : null;
-      const had = at && ['look', 'pick', 'mine', 'tint', 'dot'].filter(x => at.dataset[x] !== undefined).map(x => `[data-${x}="${at.dataset[x]}"]`)[0];
+      const had = at && ['look', 'pick', 'mine', 'tint', 'dot', 'same'].filter(x => at.dataset[x] !== undefined).map(x => `[data-${x}="${at.dataset[x]}"]`)[0];
       box.innerHTML = marksShown = html;
       const again = had && (box.querySelector(had) || box.querySelector('[data-pick].own'));       // drawn anew: keep the keyboard focus
       if (again) again.focus({ preventScroll: true });
@@ -294,7 +294,7 @@
     const b = e.target.closest('button'), lang = [marksLang, V.lang].find(l => l === 'de' || l === 'es') || 'de';
     if (!b || !choosing) return;
     if (b.dataset.tint) { tint = b.dataset.tint; showMarks(); return; }
-    const [id, look] = (b.dataset.look || '').split(':'), [part, color] = (b.dataset.dot || '').split(':'), x = b.dataset.usual ? { usual: true } : part ? { tint: part, color } : b.dataset.mine ? { mine: true } : b.dataset.pick ? { level: b.dataset.pick } : { id, look: look || null };
+    const [id, look] = (b.dataset.look || '').split(':'), [, part, color] = /^(.+):(.+)$/.exec(b.dataset.dot || '') || [], x = b.dataset.usual ? { usual: true } : b.dataset.same ? { same: true } : part ? { tint: part, color } : b.dataset.mine ? { mine: true } : b.dataset.pick ? { level: b.dataset.pick } : { id, look: look || null };
     const { patch, moved } = LombHunters.choose(hunting, lang, x, LombMyLevel.myLevelFor(lang));
     hunting = Object.assign({}, hunting, patch);
     if (hasExtension) tell({ __lomb: 'choose', lang, x });
@@ -1793,7 +1793,7 @@
         setShows(SHOWS.filter(isOn));
         showTexts();
       }
-      const { hunts, looks = {}, huntLevels, colors, canChoose } = e.data.settings, known = choosing;
+      const { hunts, looks = {}, huntLevels, colors, canChoose } = e.data.settings, known = choosing; eachColor = e.data.settings.eachColor === true;
       hunting = { hunts, looks, huntLevels, colors }; choosing = canChoose === true;
       noColors = e.data.settings.colorTheme === 'none'; showMarks();
       if (known !== choosing) showSource();

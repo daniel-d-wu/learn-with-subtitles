@@ -65,11 +65,13 @@
   function clauseOf(line, words, i) {
     const at = [...line.matchAll(g.LombHeard.WORD_RE)], gap = k => line.slice(at[k].index + at[k][0].length, at[k + 1]?.index ?? line.length);
     const sign = k => /[,;:.!?…\n–—()"„“”«»¿¡]/.test(gap(k));
+    // "Wo hast du denn den Kuchen gekauft?": inside a question "denn" opens nothing.
+    const opens = k => OPENS.test(words[k]) && !(words[k] === 'denn' && k > 0 && !sign(k - 1) && /^[^.!…]*?\?/.test(line.slice(at[i].index)));
     let from = i, to = i;
     // "als die Mutter": the word before the noun's own article opens the clause.
-    while (from > 0 && !sign(from - 1) && !(from < i && OPENS.test(words[from]))) from--;
-    while (to < words.length - 1 && !sign(to) && !OPENS.test(words[to + 1])) to++;
-    return { from, to, raw: at.map(m => m[0]), comma: from > 0 && /,/.test(gap(from - 1)), gap, open: OPENS.test(words[from]) ? words[from] : '' };
+    while (from > 0 && !sign(from - 1) && !(from < i && opens(from))) from--;
+    while (to < words.length - 1 && !sign(to) && !opens(to + 1)) to++;
+    return { from, to, raw: at.map(m => m[0]), comma: from > 0 && /,/.test(gap(from - 1)), gap, open: opens(from) ? words[from] : '' };
   }
 
   function read({ line, words, i, gender, forms, nouns, verbs }) {

@@ -27,6 +27,8 @@
     const starts = data.cutoffs.map((_, i) => i ? data.cutoffs[i - 1][1] + 1 : 1);     // first rank of each group
     const bases = new Map(Object.entries(data.bases).map(([base, b]) => [base.toLowerCase(), Object.assign({ base }, b)]));
     const none = new Set(data.none || []);
+    // Words that only look like they end with another one: scheckig (eckig), and with "-nieren" opponieren (Niere), but still mittrainieren (trainieren).
+    const falseEnd = (w, tail) => (data.alone || []).some(x => x[0] === '-' ? w.endsWith(x.slice(1)) && tail.length < x.length : w === x);
 
     // German: one spelling can be a noun and another word (Grad / grad). data.nouns has the noun's base word where the list
     // takes the other one, data.lower the other one where it takes the noun. noun: true, false, or null = not known.
@@ -54,7 +56,7 @@
       if (b) return exact(b, w);
       for (let i = MIN_HEAD; lang === 'de' && i <= w.length - MIN_TAIL; i++) {      // only German builds words this way
         b = known(w.slice(i));
-        if (!b) continue;
+        if (!b || falseEnd(w, w.slice(i))) continue;
         const at = groups.findIndex((x, j) => j > groups.indexOf(b.group) && (b.group >= '3' || x[0] > b.group[0])), up = at < 0 ? groups.length - 1 : at;
         return { group: groups[up], band: bandOf(groups[up]), base: b.base, look: String(word), rank: b.rank, source: 'compound', sort: Math.max(b.rank, starts[up]), lang };
       }

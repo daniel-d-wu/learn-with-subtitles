@@ -26,9 +26,11 @@
   function clauseOf(line, words, i) {
     const at = [...line.matchAll(g.LombHeard.WORD_RE)], same = at.length === words.length;
     const sign = k => same && /[,;:.!?…\n–—()"„“”«»¿¡]/.test(line.slice(at[k].index + at[k][0].length, at[k + 1]?.index ?? line.length));
+    // "Wo hast du denn den Kuchen gekauft?": inside a question "denn" opens nothing.
+    const opens = k => START.test(words[k]) && !(words[k] === 'denn' && k > 0 && !sign(k - 1) && endOf(line, words, i) === '?');
     let from = i, to = i;
-    while (from > 0 && !START.test(words[from]) && !sign(from - 1)) from--;
-    while (to < words.length - 1 && !START.test(words[to + 1]) && !sign(to)) to++;
+    while (from > 0 && !opens(from) && !sign(from - 1)) from--;
+    while (to < words.length - 1 && !opens(to + 1) && !sign(to)) to++;
     return { c: words.slice(from, to + 1), p: i - from, from, cut: to === words.length - 1 && !sign(to), raw: same ? at.map(m => m[0]) : null, open: before(from, sign, words, line, at, same) };
   }
   // What came before the clause in the same sentence, back to a word like "weil": "ich muss einkaufen (und die Kinder abholen)".
@@ -118,6 +120,8 @@
           || START.test(before[0] || '') && last && before.some((x, k) => plural(c, k)));
       if (particle && w === particle + 'zu' + root || plain && before.at(-1) === 'zu') return 'base';
       if (plain) {
+        // "Mein Bruder und ich machen Pizza", "Ich und mein Bruder machen Pizza".
+        if (g.LombPerson.pair('ich', before, open) && !have && !modal && !open.some(helper)) return 'present';
         // "Der Turm bleibt erhalten", "soll erhalten bleiben": how it is.
         if (isPart && rest.some(x => /^(?:ge)?bl(?:ei|ie)b/.test(x))) return '';
         // Looks like the base form: bekommen, vergessen.

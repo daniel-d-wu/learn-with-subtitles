@@ -15,9 +15,9 @@
     es: 'Fija Lomb: haz clic en la pieza de puzle de Chrome, arriba, y en la chincheta. Ahí están Caza y Chill.' } };
   const ENTRIES = [
     { id: 'simple-words', since: '0.94.0', langs: ['de'], text: {
-      en: 'Word levels: almost 500 simple German words, such as “Zahnpasta”, now have an easier level.',
-      de: 'Wortstufen: Fast 500 einfache deutsche Wörter wie „Zahnpasta“ haben jetzt eine niedrigere Stufe.',
-      es: 'Niveles: casi 500 palabras sencillas del alemán, como «Zahnpasta», tienen ahora un nivel más bajo.' } },
+      en: 'Word levels: 700 simple German words, such as “Zahnpasta”, now have an easier level.',
+      de: 'Wortstufen: 700 einfache deutsche Wörter wie „Zahnpasta“ haben jetzt eine niedrigere Stufe.',
+      es: 'Niveles: 700 palabras sencillas del alemán, como «Zahnpasta», tienen ahora un nivel más bajo.' } },
     { id: 'verb-persons', since: '0.93.0', langs: ['de', 'es'], text: {
       en: 'Saved words: a verb now shows who does it, too: I, you, we … and which of them you have heard.',
       de: 'Gespeicherte Wörter: Ein Verb zeigt jetzt auch, wer es tut: ich, du, wir … und was du schon gehört hast.',

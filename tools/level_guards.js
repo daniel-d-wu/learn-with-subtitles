@@ -7,6 +7,7 @@
 //                 family, food, colors, …). Always Tier 1, however rare the word is in the frequency list (polnisch, lila, Suppe).
 //   everyday      { topic: "word word …" }: more everyday words (Strand, Koffer, regnen). At most Tier 2.
 //   simple        { topic: "word word …" }: simple words of daily life (Igel, Besen). At most Tier 3. German only so far.
+//   not_compound  "word word …": words that only look like they end with another one (scheckig: eckig), "-nieren" = every word with this end. No level is estimated from it. German only.
 //   no_level      names and foreign words: no level. The list also counts English words in German and Spanish texts ("German",
 //                 "First"), and the dictionary may know the same spelling as something else (German = germane). Also blocks a
 //                 wrong link of a form ("me" = Mieteinnahmen).
@@ -44,6 +45,7 @@ export function applyGuards(data, over) {
   const spellings = new Set(Object.keys(data.bases).map(b => b.toLowerCase()));
   for (const map of [data.nouns, data.lower]) for (const [f, b] of Object.entries(map || {})) if (!spellings.has(b.toLowerCase()) || none.has(f)) delete map[f];
   data.none = [...none].sort();
+  if (over.not_compound) data.alone = over.not_compound.split(' ');
   return { missing, moved, other };
 }
 

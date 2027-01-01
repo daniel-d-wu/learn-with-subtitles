@@ -107,9 +107,9 @@ machen|Ich versuche, das zu machen.|machen|
 machen|Er lässt mich das machen.|machen|
 machen|Ich lasse ihn das machen.|machen|
 machen|Das macht ihr Angst.|macht|
-machen|Ich und meine Freunde machen Musik.|machen|
-machen|Du und ich machen Musik.|machen|
-machen|Anna und ich haben Musik gemacht.|gemacht|
+machen|Ich und meine Freunde machen Musik.|machen|wir
+machen|Du und ich machen Musik.|machen|wir
+machen|Anna und ich haben Musik gemacht.|gemacht|wir
 machen|Die Kinder machen Sie müde.|machen|
 machen|Und macht das Licht aus.|macht|
 machen|Musik machen ist schön.|machen|
@@ -135,6 +135,38 @@ warten|Und warten auf den Bus.|warten|
 warten|Warten auf den Bus.|Warten|
 `;
 const FRESH = `
+machen|Was macht ihr heute Abend?|macht|ihr
+machen|Was macht ihr Vater?|macht|
+machen|Was macht ihr große Angst?|macht|er
+machen|Dann machen sie die Aufgaben.|machen|sie
+machen|Dann machen Sie die Aufgaben.|machen|
+machen|dann machen sie die aufgaben|machen|
+zumachen|Morgen machen sie den Laden zu.|machen zu|sie
+machen|Mein Vater und ich machen Pizza.|machen|wir
+machen|Ich und mein Vater machen Pizza.|machen|wir
+machen|Mit meinem Vater kann ich Pizza machen.|machen|ich
+machen|Der Vater kocht und ich mache Musik.|mache|ich
+machen|Wir spielen und ich mache Musik.|mache|ich
+kommen|Du und Anna kommt mit.|kommt|ihr
+kommen|Anna und du kommt mit.|kommt|ihr
+kommen|Er bleibt und du kommst mit.|kommst|du
+kaufen|Wo hast du denn gestern den Kuchen gekauft?|gekauft|du
+backen|Hat er denn einen Kuchen gebacken?|gebacken|er
+machen|Was machst du denn da?|machst|du
+machen|Was macht ihr denn heute?|macht|ihr
+bleiben|Ich gehe, denn du bleibst.|bleibst|du
+bleiben|Gehst du, denn er bleibt?|bleibt|er
+kaufen|sie hat ein Fahrrad das haben wir gekauft|gekauft|
+kaufen|er hat ein Auto die haben sie gekauft|gekauft|
+merken|Wenn ihr gut zuhört und euch das merkt, hilft es.|merkt|
+merken|Wenn ihr das hört und euch das merkt, ist es gut.|merkt|
+einprägen|Wenn ihr das lest und euch das einprägt, ist es gut.|einprägt|
+einprägen|Ich will, dass ihr euch das einprägt.|einprägt|ihr
+einprägen|Ich will, dass er sich das einprägt.|einprägt|er
+machen|Das macht euch Spaß.|macht|er
+kaufen|Was kauft ihr den Kindern?|kauft|ihr
+kochen|Kocht ihr heute Nudeln?|Kocht|ihr
+sagen|Er sagte, er hätte das Buch gelesen und nichts gesagt.|gesagt|
 kaufen|Heute kaufe ich Brot.|kaufe|ich
 kaufen|Mein Vater kauft Brot.|kauft|er
 kaufen|Kauft ihr Brot?|Kauft|ihr
@@ -290,7 +322,7 @@ machen|Das haben Sie für die Kinder gemacht.|gemacht|Sie
 machen|Leute, macht das nicht!|macht|
 machen|Anna, machst du das?|machst|du
 machen|Ihnen macht das nichts.|macht|er
-machen|Deine Freunde und du macht das gut.|macht|
+machen|Deine Freunde und du macht das gut.|macht|ihr
 machen|Ich will, dass ihr das macht.|macht|ihr
 machen|Ich will, dass ihr Bruder das macht.|macht|er
 machen|Wir wollen, dass die Kinder das machen.|machen|sie
@@ -339,7 +371,7 @@ finden|Das Mädchen hat ihn gefunden.|gefunden|er
 finden|Eines der Kinder hat ihn gefunden.|gefunden|er
 finden|Keines der Kinder will ihn finden.|finden|er
 finden|Anna und Tom haben ihn gefunden.|gefunden|
-finden|Ich und Tom haben ihn gefunden.|gefunden|
+finden|Ich und Tom haben ihn gefunden.|gefunden|wir
 finden|Tom und die Kinder haben ihn gefunden.|gefunden|sie
 finden|Ich bleibe hier und die Kinder gehen.|bleibe|
 trinken|Trinkst du Kaffee oder trinken Sie Tee?|trinken|Sie
@@ -383,9 +415,9 @@ kochen|Das wurde lange gekocht.|gekocht|
 kochen|Das kann gekocht werden.|gekocht|
 kochen|Die Eier sind gekocht.|gekocht|
 kochen|Anna und Tom kochen.|kochen|
-kochen|Mein Bruder und ich kochen.|kochen|
-kochen|Ich und er kochen.|kochen|
-kochen|Er und ich haben gekocht.|gekocht|
+kochen|Mein Bruder und ich kochen.|kochen|wir
+kochen|Ich und er kochen.|kochen|wir
+kochen|Er und ich haben gekocht.|gekocht|wir
 kochen|Nicht kochen!|kochen|
 kochen|Erst kochen, dann essen.|kochen|
 kochen|Ob sie kochen?|kochen|
@@ -414,7 +446,7 @@ fahren|Mit dem Rad fahren ist gesund.|fahren|
 fahren|Langsam fahren!|fahren|
 fahren|Zu fahren wäre besser.|fahren|
 fahren|Du und er fahren morgen.|fahren|
-fahren|Meine Mutter und ich fuhren nach Bonn.|fuhren|
+fahren|Meine Mutter und ich fuhren nach Bonn.|fuhren|wir
 wollen|Sie wollen das nicht.|wollen|
 wollen|Will das nicht.|Will|
 wollen|Und wollte das nicht.|wollte|

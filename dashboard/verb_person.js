@@ -102,8 +102,8 @@
 
     // 4. er, sie, es, and every noun in the singular.
     if (/3/.test(who)) {
-      // "wenn ihr das übt und euch das einprägt": er or ihr. Sure is "und meine Mutter holt euch ab", and "ich helfe ihr und Papa kocht" (ihr is her).
-      const named = c.slice(0, f).some((_, k) => subject(k)), other = Object.hasOwn(SURE, open[0] || '') && !open.some(y => OPEN.test(y));
+      // "wenn ihr das übt und euch das einprägt": er or ihr. Sure is "und meine Mutter holt euch ab", "und sie holt euch ab" (but "und das merkt euch!" is ihr), and "ich helfe ihr und Papa kocht" (ihr is her).
+      const named = c.slice(0, f).some((_, k) => subject(k)) || f === 2 && c[1] === 'sie' && rawAt(1) === 'sie' && c.includes('euch'), other = Object.hasOwn(SURE, open[0] || '') && !open.some(y => OPEN.test(y));
       if (/5/.test(who) && MAIN.test(c[0]) && (c.includes('euch') || open.includes('ihr')) && !(named && (f < N - 1 || other))) return '';
       for (let k = 0; k < N; k++) {
         if (c[k] === 'sie' && !(rawAt(k) === 'Sie' && !starts(k)) || ONE.has(c[k]) && said(k)) return 'er';

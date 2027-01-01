@@ -15,11 +15,14 @@ export default async function longVideo({ tab, check, until, setSettings, pop })
   const saved = Object.fromEntries([...WORDS.map((w) => rec(w)), ...PHRASES.map((p) => rec(p)), ...Array.from({ length: 120 }, (_, i) => rec("Muster" + String.fromCharCode(97 + i % 26, 97 + (i / 26 | 0), 97 + i % 7) + "wort"))].map((r) => [`s:de:${r.key}`, r]));
   await pop.ev(`chrome.storage.local.set(${JSON.stringify(saved)})`);
   const y = await tab("https://www.youtube.com/watch?v=delong1");
-  await y.ev(`document.querySelector("video").muted=true;document.querySelector("video").pause();window.__long=[];new PerformanceObserver(l=>{for(const e of l.getEntries())window.__long.push(Math.round(e.duration))}).observe({type:'longtask'})`);
-  const body = JSON.stringify({ events: lines.map((utf8, i) => ({ tStartMs: i * 4000, dDurationMs: 3900, segs: [{ utf8 }] })) });
+  await y.ev(`document.querySelector("video").muted=true;document.querySelector("video").pause();document.querySelector("video").currentTime=${(1500 * 7 + 3) / 1000};window.__long=[];new PerformanceObserver(l=>{for(const e of l.getEntries())window.__long.push(Math.round(e.duration))}).observe({type:'longtask'})`);
+  const body = JSON.stringify({ events: lines.map((utf8, i) => ({ tStartMs: i * 7, dDurationMs: 6, segs: [{ utf8 }] })) });
+  // All lines fit into the 14 seconds of the test video. It is opened at line 1500, as YouTube does when one goes on watching a film.
   const started = Date.now();
   await y.ev(`window.postMessage({__lomb:true,type:"timedtext",url:location.origin+"/api/timedtext?v=delong1&lang=de&fmt=json3",body:${JSON.stringify(body)}},"*")`);
-  check("all lines are there", await until(y, `document.querySelectorAll('.lomb-row').length===${ROWS}`, 60000));
+  const LAST = "[...document.querySelectorAll('.lomb-row')].at(-1)", END = lines.at(-1).split(" ").slice(-3).join(" ");
+  check("all lines are there", await until(y, `${LAST}?.textContent.endsWith(${JSON.stringify(END)})&&document.querySelectorAll('.lomb-row').length>${ROWS - 100}`, 60000));
+  check("in order, each once", await y.ev("[...document.querySelectorAll('.lomb-row')].every((r,i)=>Number(r.dataset.i)===i)"));
   // 20 saved words change, one by one, while the lines are still being marked.
   const some = Object.keys(saved).slice(0, 20);
   for (const k of some) await pop.ev(`chrome.storage.local.get(${JSON.stringify(k)}).then(x=>{const r=Object.values(x)[0];r.short_gloss='changed';return chrome.storage.local.set({${JSON.stringify(k)}:r})})`);
@@ -30,7 +33,8 @@ export default async function longVideo({ tab, check, until, setSettings, pop })
   const long = await y.ev("window.__long"), worst = Math.max(0, ...long);
   console.log(`long video: longest freeze ${worst} ms, all over 50 ms: ${long.reduce((a, b) => a + b, 0)} ms in ${long.length}; ${last} marks after ${Math.round((Date.now() - started) / 100) / 10} s`);
   // Every row has the marks that its words call for, also the last one.
-  check("the last line is marked", await y.ev(`!!document.querySelector('.lomb-row[data-i="${ROWS - 1}"] .lomb-hs')`));
-  check("the same line has the same marks at the start and far down " + last, await y.ev(`(()=>{const by=new Map();for(const r of document.querySelectorAll('.lomb-row')){const k=r.querySelector('.lomb-x').textContent,m=[...r.querySelectorAll('.lomb-sw')].map(w=>w.className).join('|');if(by.has(k)&&by.get(k)!==m)return false;by.set(k,m)}return by.size>100})()`));
+  check("the last line is marked", await y.ev(`!!${LAST}.querySelector('.lomb-hs')`));
+  check("the same line has the same marks at the start and far down " + last, await y.ev(`(()=>{const by=new Map();for(const r of document.querySelectorAll('.lomb-row')){const k=r.querySelector('.lomb-x').textContent,m=[...r.querySelectorAll('.lomb-sw')].map(w=>[...w.classList].sort().join(' ')).join('|');if(by.has(k)&&by.get(k)!==m)return false;by.set(k,m)}return by.size>100})()`));
+  check("the line being watched is marked in the list and in view", await until(y, `(()=>{const r=document.querySelector('.lomb-row.cur'),l=r&&r.parentElement.getBoundingClientRect(),b=r&&r.getBoundingClientRect();return r&&r.dataset.i>1400&&r.dataset.i===document.querySelector('.lomb-ov-main').dataset.cue&&b.top>=l.top&&b.bottom<=l.bottom})()`, 15000));
   check(`the page never stands still for ${LIMIT} ms: ${worst}`, worst < LIMIT);
 }

@@ -367,8 +367,8 @@
   async function exams(m) {
     if (!Array.isArray(m.words)) return;
     const words = m.words.filter(w => typeof w === 'string' && w.length <= 80).slice(0, 20000);
-    const r = await ask({ type: 'exams', lang: m.lang, words });
-    if (r) post({ __lomb: 'examTags', lang: m.lang, has: !!r.has, words, tags: r.tags || [] });
+    const r = await ask({ type: 'exams', lang: m.lang, words, level: typeof m.level === 'string' ? m.level : undefined });
+    if (r) post({ __lomb: 'examTags', lang: m.lang, has: !!r.has, words, tags: r.tags || [], level: r.level || null });
   }
 
   // Today's meanings of saved words, one by one (since v0.68.0). words: LombSaved.listKey of each, the newest first -> { __lomb: 'meaningLists', lang, words, lists: [[meaning] or null], notes: [{ meaning: explanation } or null] (since v0.88.0) }

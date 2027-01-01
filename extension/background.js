@@ -408,7 +408,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
   // My Words: the exam tags of the words in its list, for the Exam word column. has: the private file is there.
   if (msg && msg.type === 'exams' && Array.isArray(msg.words)) {
-    examsFor(msg.lang).then(x => sendResponse({ has: !!x, tags: x ? msg.words.slice(0, 20000).filter(w => typeof w === 'string' && w.length <= 80).map(w => [w, x.tagOf(w)]).filter(([, e]) => e) : [] }));
+    // level: one word whose word level the page Exam words wants too (since v0.89.0).
+    const one = typeof msg.level === 'string' && msg.level.length <= 80 ? levelsFor(msg.lang).then(l => l && l.find(msg.level)) : null;
+    Promise.all([examsFor(msg.lang), one]).then(([x, level]) => sendResponse({ has: !!x, level: x && level || null, tags: x ? msg.words.slice(0, 20000).filter(w => typeof w === 'string' && w.length <= 80).map(w => [w, x.tagOf(w)]).filter(([, e]) => e) : [] }));
     return true;
   }
   // My Words: the exam tag of the word whose card is open (core/exam.js; null without the private file).

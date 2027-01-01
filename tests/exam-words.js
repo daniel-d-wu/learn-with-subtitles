@@ -36,6 +36,8 @@ export default async function examWords({ c, tab, check, until, setSettings, pop
   const BUTTON = "document.getElementById('filterBtn').textContent", ENTRY = "!!document.querySelector('#nav [data-view=exams]').offsetParent";
   const SWITCH = "document.querySelector('.f-switch input')", ONLY = "Only words on the official list";
   const VIEW = "[...document.querySelectorAll('#nav [aria-current=page]')].map(x=>x.dataset.view).join()";
+  // The words of the page Exam words, with invented labels; the word level of Einzelzimmer comes with them.
+  const examples = (level = "{band:'Rare',group:'Rare',source:'rank',rank:30000,base:'Einzelzimmer'}") => d.ev(`postMessage({__lomb:'examTags',lang:'de',has:true,level:${level},words:LombLevelsPage.EXAM_WORDS,tags:[['Haus',{level:'Q1'}],['Tür',{level:'Q2'}],['Haustür',{level:'Q2',est:true}],['bestellen',{level:'Q1'}],['Bestellung',{level:'Q1',est:true}],['Arzt',{level:'Q1'}],['Ärztin',{level:'Q1',est:true}],['Schlüssel',{level:'Q1'}],['Bein',{level:'Q1'}],['Einzelzimmer',{level:'Q2'}]]},'*')`);
   const tags = () => d.ev("postMessage({__lomb:'examTags',lang:'de',has:true,words:['Hund','Katze','Tisch','Lampe','anrufen','warten','Nachbar'],tags:[['Hund',{level:'Q1'}],['Katze',{level:'Q2',est:true}],['Tisch',{level:'Q2'}],['anrufen',{level:'Q1'}],['warten',{level:'Q1',est:true}]]},'*')");
   await lang("de");
 
@@ -127,11 +129,55 @@ export default async function examWords({ c, tab, check, until, setSettings, pop
   await is("the title of the tab", "document.title.split(' · ')[0]", "Exam words");
   await is("a screen reader starts there", "document.activeElement.textContent", "Exam words");
   const text = await d.ev("document.querySelector('.exam-info').textContent");
-  for (const x of ["The Goethe-Institut publishes a word list for each exam", "The lowest level counts", "Estimated", "B1 est.", "The harder part counts", "No label", "choose “Exam word” and switch on “" + ONLY + "”", "not connected to the Goethe-Institut"]) check("the text: " + x, text.includes(x));
+  for (const x of ["See which German exam", "On the official list", "Our estimate", "B1 est.", "No label", "The small print", "The easiest exam counts", "not connected to the Goethe-Institut"]) check("the text: " + x, text.includes(x));
+  check("no labels for the examples: none shown", await d.ev("!document.querySelector('.ex-pick,.ex-rare')"));
+  await examples();
+  const PRESSED = "[...document.querySelectorAll('.ex-pick button')].map(b=>b.textContent+(b.getAttribute('aria-pressed')==='true'?'*':'')).join()";
+  const STAGE = "[...document.querySelectorAll('.ex-word b,.ex-op,.ex-word .tag')].map(x=>x.textContent+(x.matches('.win')?'!':'')).join(' ')+' | '+document.querySelector('.ex-stage p').textContent";
+  await is("five words, Haustür is open", PRESSED, "Haus,Haustür*,Bestellung,Ärztin,Schlüsselbein");
+  for (const [w, want] of [
+    ["Haustür", "Haus Q1 + Tür Q2! → Haustür Q2 est. | Two words in one. The harder one decides."],
+    ["Haus", "Haus Q1 | It’s on the official Q1 list. That’s all."],
+    ["Bestellung", "bestellen Q1! → Bestellung Q1 est. | A noun made from a verb gets the verb’s label."],
+    ["Ärztin", "Arzt Q1! → Ärztin Q1 est. | The word for a woman gets the same label as the word for a man."],
+    ["Schlüsselbein", "Schlüssel Q1 + Bein Q1 ≠ Schlüsselbein No label | Key + leg? No, it means collarbone. You can’t guess that, so it gets no label."],
+  ]) {
+    await d.ev(`{const b=document.querySelector('[data-exam="${w}"]');b.focus();b.click()}`);
+    await is("the picture of " + w, STAGE, want);
+    await is(w + ": pressed, and the focus stays", `document.activeElement.dataset.exam+' '+document.activeElement.getAttribute('aria-pressed')+' '+document.querySelectorAll('.ex-pick [aria-pressed=true]').length`, w + " true 1");
+  }
+  check("the sentence is read out", await d.ev("document.querySelector('.ex-stage p').getAttribute('aria-live')==='polite'"));
+  await is("the rare word with both labels", "[...document.querySelectorAll('.ex-rare :is(.lomb-lv,.tag)')].map(x=>x.textContent).join()", "Rare,Q2");
+  await d.ev("scrollTo(0,0);document.querySelector('[data-exam=Haustür]').click()");
   await shot("exam-page");
+  await click("[data-exam=Schlüsselbein]");
+  await is("the small print is closed", "document.querySelector('.ex-small').open", false);
+  await click(".ex-small summary");
+  await tags();
+  await sleep(200);
+  await is("more labels arrive: the word and the small print stay open", `${PRESSED}+document.querySelector('.ex-small').open`, "Haus,Haustür,Bestellung,Ärztin,Schlüsselbein*true");
+  // Headings are bigger than what stands below them.
+  await is("sizes", "['h1','.panel h2','.ex-three h2','.ex-word b','.ex-stage p','.ex-three p'].map(x=>parseFloat(getComputedStyle(document.querySelector('.exam-info '+x)).fontSize)).join()", "28,20,17,17,16,15");
   await d.ev("scrollTo(0,0)");
   await click("#nav [data-view=exams]");
   check("clicked again: still there", await until(d, SEEN));
+  // The button: All words, only the list, whatever was filtered before. Back returns here.
+  await click("#tab-words");
+  await tick(d, "heard", "2");
+  await d.ev("{const q=document.getElementById('q');q.value='zzz';q.dispatchEvent(new Event('input',{bubbles:true}))}");
+  await d.ev("location.hash='exams'");
+  await until(d, SEEN);
+  await click("[data-exam-go]");
+  await is("the button opens All words", VIEW, "words");
+  await is("only the list, no other filter", BUTTON, ONLY);
+  await is("the search is empty", "document.getElementById('q').value", "");
+  await is("only solid labels", TAGS, "Q1,Q2");
+  await d.ev("history.back()");
+  check("Back: this page again", await until(d, SEEN));
+  await d.ev("location.hash='words'");
+  await click("#filterOff");
+  await d.ev("location.hash='exams'");
+  await until(d, SEEN);
   await click("#nav [data-view=levels]");
   await is("How word levels work", VIEW, "levels");
   check("starts at the top, nothing about exams", await until(d, "scrollY===0&&!!document.querySelector('#pageLevels .ladder')&&!document.querySelector('.exam-info')"));
@@ -156,7 +202,7 @@ export default async function examWords({ c, tab, check, until, setSettings, pop
     await setSettings(pop, { nativeLang: l });
     await is(l + ": the entry", "document.querySelector('#nav [data-view=exams] span').textContent", name);
     check(l + ": the column", await until(d, `${TAGS}.includes('${est}')`));
-    for (const w of [1100, 375]) {
+    for (const w of [1100, 390]) {
       await size(w);
       await tick(d, "exam");
       await is(`${l}, ${w}: the menu`, fieldValues, [only, "Q1", "Q2", none].join("|"));
@@ -167,7 +213,11 @@ export default async function examWords({ c, tab, check, until, setSettings, pop
     await d.ev("location.hash='exams'");
     check(l + ", phone: the page opens at the exam words", await until(d, SEEN));
     check(l + ", phone: nothing sticks out", await d.ev("(()=>{const s=document.querySelector('.exam-info');return s.scrollWidth<=s.clientWidth+1&&s.getBoundingClientRect().right<=innerWidth})()"));
-    await shot(`exam-page-${l}-375`);
+    for (const w of ["Haustür", "Schlüsselbein"]) {
+      await click(`[data-exam="${w}"]`);
+      check(`${l}, phone: ${w} fits`, await d.ev("document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('.ex-word')].every(x=>{const r=x.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})"));
+    }
+    await shot(`exam-page-${l}-390`);
     await size(1100);
     await d.ev("location.hash='words'");
   }

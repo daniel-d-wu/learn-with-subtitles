@@ -107,10 +107,12 @@
   // What was counted before v0.60.3 stays counted. view: a viewing record.
   const countsLabels = view => { const v = String((view && view.ext_ver) || '0').split('.').map(Number); return (v[0] - 0 || v[1] - 60 || (v[2] || 0) - 3) < 0; };
   const INSIDE = /[\p{L}\p{N},;]["“”»)]*\s+["„“»(]*$/u;       // the text before a word: not a sentence start
-  function tokens(text) {
+  // at(place): only these words are looked at closely, the others are just words (a long sentence of which one caption counts).
+  function tokens(text, at) {
     const s = String(text || ''), shout = s === s.toUpperCase(), label = labels(s);
     return [...s.matchAll(WORD_RE)].map(m => {
       const word = m[0], first = word[0];
+      if (at && !at(m.index)) return { word, noun: null };
       const noun = first === first.toLowerCase() ? false : !shout && INSIDE.test(s.slice(0, m.index)) ? true : null;
       return label(m.index) ? { word, noun, sound: true } : { word, noun };
     });

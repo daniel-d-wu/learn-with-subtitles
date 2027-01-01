@@ -1,3 +1,4 @@
+import wholeSentences from "./whole-sentences.js";
 import verbPairs from "./verb-pairs.js";
 import reflexive from "./reflexive.js";
 import hunt from "./hunt.js";
@@ -59,6 +60,7 @@ areas.hunters = hunters;
 areas.sounds = soundLabels;
 areas.show = showRow;
 areas.opens = wordOpens;
+areas.sentences = wholeSentences;
 areas.openagain = openAgain;
 areas.pattern = patternFilter;
 areas.filter = filter;

@@ -1,7 +1,7 @@
 // deno run --allow-read tools/test_verb_cases.js
 // Which tense box a sentence fills (dashboard/forms_bar.js, verb_forms.js): sentences of our own, whole and split over two captions. A wrong box is worse
 // than an empty one. CLEAR says its form, OPEN can be read in two ways: no box. FRESH was written after the rules, and only counted.
-for (const p of ['extension/core/heard', 'extension/core/sentences', 'dashboard/lines', 'dashboard/family', 'dashboard/noun_case', 'dashboard/verb_forms', 'dashboard/forms_bar']) await import('../' + p + '.js');
+for (const p of ['extension/core/heard', 'extension/core/sentences', 'dashboard/lines', 'dashboard/family', 'dashboard/noun_case', 'dashboard/verb_forms', 'dashboard/verb_person', 'dashboard/forms_bar']) await import('../' + p + '.js');
 const load = l => { const d = JSON.parse(Deno.readTextFileSync(`dashboard/data/bar_${l}.json`)); return { ...d, same: new Set(d.same), none: new Set((d.none || '').split(' ')), other: new Set(d.other) }; };
 const data = { de: load('de'), es: load('es') }, genders = Object.fromEntries(['de', 'es'].map(l => [l, JSON.parse(Deno.readTextFileSync(`dashboard/data/genders_${l}.json`)).words]));
 // verb | sentence | the words of the verb | box

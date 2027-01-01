@@ -1,5 +1,5 @@
 // deno run --allow-read tools/test_bar.js
-for (const path of ['extension/core/heard', 'dashboard/family', 'dashboard/noun_case', 'dashboard/verb_forms', 'dashboard/forms_bar']) await import('../' + path + '.js');
+for (const path of ['extension/core/heard', 'dashboard/family', 'dashboard/noun_case', 'dashboard/verb_forms', 'dashboard/verb_person', 'dashboard/forms_bar']) await import('../' + path + '.js');
 const data = {}, genders = {};
 for (const l of ['de','es']) {
   const d = JSON.parse(Deno.readTextFileSync('dashboard/data/bar_' + l + '.json'));

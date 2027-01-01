@@ -23,6 +23,10 @@
   const TO_HER = set('gefallen schmecken fehlen passen gehen gelingen helfen reichen gehören tun leidtun wehtun folgen danken glauben passieren schaden nützen stehen geben sagen bringen zeigen schicken schenken erzählen erklären'), FEEL = set('angst spaß freude sorgen mut kummer mühe ärger stress hoffnung lust eindruck probleme nichts');
   const PREP = set('mit von aus bei zu nach seit gegenüber für ohne durch gegen um in an auf vor über unter neben zwischen hinter wegen trotz ab außer statt im am zum zur vom beim ins ans aufs fürs durchs ums');
 
+  // "Mein Bruder und ich", "ich und mein Bruder": before: the words of the clause up to the verb, open: the ones before the clause.
+  const pair = (me, before, open) => before[0] === 'und' && (before.length === 2 && before[1] === me && open.length > 0 || open.length === 1 && open[0] === me && before.length > 1);
+  const NOW = set('heute morgen gerade jetzt immer oft hier da dort gern gerne lieber wieder eigentlich denn so eben dann danach abends morgens noch schon auch alle beide nachher später am im in zu zum zur mit den einen');
+
   // o: the verb's place i among the words of the line, its clause { c, p, from, raw, open }, key: the tense it was read as, more: LombVerb.forms, sets: its present and past forms, plural(c, k)
   function german({ w, line, words, x, key, v, root, more, sets, part, sign, nouns, verbs, plural }) {
     const { c, p, from, raw, open } = x, N = c.length;
@@ -39,7 +43,7 @@
       if (c[p - 1] === 'zu' || key === 'base' && w !== v && w !== root) return '';
       if (part && c.some(y => /^(?:w[ie]rd|wurd|worden)/.test(y))) return '';                       // "wird gefragt": somebody else does it
       let help = c.map((y, k) => k !== p && HELP.has(y) ? k : -1).filter(k => k >= 0);
-      if (help.length > 1) help = help.filter(k => !LATE.has(c[k]) || k < p && !help.some(j => j !== k && !LATE.has(c[j])));
+      if (help.length > 1) help = help.filter(k => !LATE.has(c[k]) || /^(?:wir|sie)$/.test(c[k + 1] || '') || k < p && !help.some(j => j !== k && !LATE.has(c[j])));
       if (help.length !== 1) return '';
       f = help[0]; who = HELP.get(c[f]);
       if (c.some((y, k) => k !== p && /^(?:lass|läss|ließ|hör|seh|sieh)/.test(y))) return '';        // "er lässt mich kochen": who cooks?
@@ -50,6 +54,10 @@
     const caps = /\p{Ll} \p{Lu}/u.test(line), rawAt = k => raw[from + k];
     const starts = k => from + k === 0 || /[.!?…:„“"»«\n]/.test(gapBefore(line, from + k));
     const noun = k => k >= 0 && k < N && k !== f && k !== p && !HELP.has(c[k]) && (caps && !starts(k) ? /^\p{Lu}\p{L}/u.test(rawAt(k)) && !/^(?:Sie|Ihr|Ihre|Ihren|Ihrem|Ihrer|Ihnen)$/.test(rawAt(k)) : Object.hasOwn(nouns, c[k]) && !g.LombCase.starter(c[k]) && !g.LombCase.article(c[k]) && !PREP.has(c[k]) && !SOME.has(c[k]) && !ONE.has(c[k]));
+
+    // "Mein Bruder und ich machen …": wir. "Du und Anna kommt mit": ihr.
+    if (pair('ich', c.slice(0, f), open)) return who === '4' ? 'wir' : /1/.test(who) && c[1] === 'ich' ? 'ich' : '';
+    if (pair('du', c.slice(0, f), open)) return /5/.test(who) ? 'ihr' : /2/.test(who) && c[1] === 'du' ? 'du' : '';
 
     // 2. ich, du, er, wir, man, wer: nothing else than who does it.
     const sure = c.map((y, k) => k !== p && Object.hasOwn(SURE, y) ? k : -1).filter(k => k >= 0);
@@ -71,12 +79,13 @@
     const ihr = c.indexOf('ihr');
     if (ihr >= 0 && /5/.test(who)) {
       if (who === '5') return noun(ihr + 1) && ihr !== f + 1 ? '' : 'ihr';
-      if (noun(ihr + 1) || noun(ihr + 2) && /(?:e|er|es|en)$/.test(c[ihr + 1])) { if (ihr > f) return ''; }
+      const now = NOW.has(c[ihr + 1]);                                                             // "Was macht ihr heute Abend?"
+      if (noun(ihr + 1) || !now && noun(ihr + 2) && /(?:e|er|es|en)$/.test(c[ihr + 1])) { if (ihr > f) return ''; }
       else {
         if (TO_HER.has(root) || TO_HER.has(v) || c.some(y => FEEL.has(y))) return '';
         const rest = c.some((y, k) => k !== ihr && /^(?:sie|der|die|das|es)$/.test(y) && k < ihr);
         if (ihr === f - 1 || ihr === 1 && OPEN.test(c[0]) && f === N - 1) return rest ? '' : 'ihr';
-        return ihr === f + 1 && (ASKS.test(c[0]) || sign === '?' && f === 0) && !c.some((y, k) => k > ihr && noun(k)) ? 'ihr' : '';
+        return ihr === f + 1 && (ASKS.test(c[0]) || sign === '?' && f === 0) && (now || !c.some((y, k) => k > ihr && noun(k))) ? 'ihr' : '';
       }
     } else if (who === '5') return '';
 
@@ -93,6 +102,8 @@
 
     // 4. er, sie, es, and every noun in the singular.
     if (/3/.test(who)) {
+      // "wenn ihr das übt und euch das einprägt": er or ihr.
+      if (/5/.test(who) && MAIN.test(c[0]) && (c.includes('euch') || open.includes('ihr'))) return '';
       for (let k = 0; k < N; k++) {
         if (c[k] === 'sie' && !(rawAt(k) === 'Sie' && !starts(k)) || ONE.has(c[k]) && said(k)) return 'er';
         if (!subject(k)) continue;
@@ -123,6 +134,8 @@
   function ending(w, kind, { v, root, more, sets }) {
     if (kind === 'present') {
       if (w === v || w === root) return '4';
+      const before = v.slice(0, v.length - root.length);
+      if (before && w.startsWith(before)) w = w.slice(before.length);                               // einprägt: prägt
       if (w === more.ihr) return more.changed ? '5' : /[sßzx]t$/.test(w) ? '235' : '35';
       if (/e$/.test(w)) return '1';
       const first = [...sets[0]][0] || '';
@@ -203,5 +216,5 @@
   }
   const span = (line, a, b) => { const at = [...line.matchAll(g.LombHeard.WORD_RE)]; return at[a] && at[b] ? [at[a].index, at[b].index] : [0, 0]; };
 
-  g.LombPerson = { DE, ES, german, spanish };
+  g.LombPerson = { DE, ES, german, spanish, pair };
 })(globalThis);

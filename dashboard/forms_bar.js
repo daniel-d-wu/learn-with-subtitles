@@ -75,6 +75,7 @@
     })];
     // Since v0.92.0: command, past perfect and would for every verb, in this order. Rare ones don't count, and wait behind "Rarer forms".
     const by = Object.fromEntries(made.map(p => [p.key, p])), tail = particle ? ' … ' + particle : '', part = (all?.[2] || '').split(' ')[0];
+    const people = (de ? g.LombPerson.DE : g.LombPerson.ES).map(k => make(k, k));
     const pieces = !de ? [...made, make('command', reflex ? '' : g.LombVerb.spanishExample(v, (simple[0] || '').split(' ')[0]))] : [
       by.base, by.present, ...(PAST_MAIN.has(v) ? [by.past] : []), by.perfect,
       ...(g.LombVerb.MODAL.has(v) ? [] : [make('command', more.du + tail)]), ...(by.would ? [by.would] : []),
@@ -167,7 +168,8 @@
         if (key === 'perfect') {
           const has = rest.filter(y => HAVE.has(y)), is = /^(?:bin|bist|ist|sind|seid|sein)$/, had = has.filter(y => /^(?:hatte|war)/.test(y));
           const would = has.filter(y => /^(?:hätt|wär)/.test(y));
-          if (rest.some(y => /^würde/.test(y))) key = '';
+          // "Er hätte gelesen und nichts gesagt": the helper stands before "und".
+          if (rest.some(y => /^würde/.test(y)) || !has.length && JOIN.test(c[0]) && open.some(y => /^(?:hätt|wär|würd)/.test(y))) key = '';
           else if (would.length) key = has.length === would.length && !rest.some(helper) && (would.every(y => y.startsWith('hätt')) || rest.includes('worden') || g.LombVerb.usesSein(v, root, particle)) ? 'would' : '';
           else if (had.length) key = has.length > had.length ? '' : had.every(y => y.startsWith('hatte')) || rest.includes('worden') || g.LombVerb.usesSein(v, root, particle) ? 'pluperfect' : '';
           // "Der Laden ist geschlossen", "muss geschlossen sein": how it is. Only "ist gegangen" and "ist gebaut worden" say what happened.
@@ -180,9 +182,13 @@
       if (de && key === 'present' && w.endsWith('e') && /^(er|sie|es|man)$/.test(words[i-1])) return;
       const piece = pieces.find(p => p.key === key);
       if (count) record(piece, text);
-      return { text, box: piece ? key : '' };
+      // Who does it (since v0.93.0), also where the tense stays open (hablamos).
+      const o = { w, line: full, words, i, x, key: piece ? key : '', v, root, more, sets, sign, nouns: nouns || {}, verbs: data.verbs };
+      const who = de ? g.LombPerson.german({ ...o, part: sets[2].has(w) && key !== 'base', plural }) : g.LombPerson.spanish(o);
+      if (count) record(people.find(p => p.key === who), text);
+      return { text, box: piece ? key : '', who };
     }
-    return { pieces, hit };
+    return { pieces, people, hit };
   }
 
   // der-nouns that take -n or -en in den and dem: den Studenten, dem Herrn. By their ending and a list; the plural has to end the same way.

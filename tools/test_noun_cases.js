@@ -1,7 +1,7 @@
 // deno run --allow-read tools/test_noun_cases.js
 // Which box of a noun's two bars a sentence fills (dashboard/noun_case.js). A wrong box is worse than an empty one: 200 sentences of our own, whole and
 // split over two captions, and 143 more. The first half says its case, the second half doesn't (or only in a way we don't read): there no box may be filled.
-for (const p of ['extension/core/heard', 'extension/core/sentences', 'dashboard/lines', 'dashboard/family', 'dashboard/noun_case', 'dashboard/verb_forms', 'dashboard/forms_bar']) await import('../' + p + '.js');
+for (const p of ['extension/core/heard', 'extension/core/sentences', 'dashboard/lines', 'dashboard/family', 'dashboard/noun_case', 'dashboard/verb_forms', 'dashboard/verb_person', 'dashboard/forms_bar']) await import('../' + p + '.js');
 const d = JSON.parse(Deno.readTextFileSync('dashboard/data/bar_de.json')), set = x => new Set((x || '').split(' ')), genders = JSON.parse(Deno.readTextFileSync('dashboard/data/genders_de.json')).words;
 const data = { ...d, same: new Set(d.same), none: set(d.none), other: new Set(d.other) }, list = {};
 for (const [k, v] of Object.entries(genders)) { const m = v.match(/\+([^?]+)/); if (m) (list[m[1].toLowerCase()] ??= []).push(k); }

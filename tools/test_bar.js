@@ -1,5 +1,5 @@
 // deno run --allow-read tools/test_bar.js
-for (const path of ['extension/core/heard', 'dashboard/family', 'dashboard/forms_bar']) await import('../' + path + '.js');
+for (const path of ['extension/core/heard', 'dashboard/family', 'dashboard/noun_case', 'dashboard/forms_bar']) await import('../' + path + '.js');
 const data = {}, genders = {};
 for (const l of ['de','es']) {
   const d = JSON.parse(Deno.readTextFileSync('dashboard/data/bar_' + l + '.json'));
@@ -18,30 +18,30 @@ function hear(b, line, word) {
   b.hit(word, words, at, true, line.slice(0, line.indexOf(word)), line);
   return b.pieces.filter(p => p.counts.size).map(p => p.key).join();
 }
-for (const [article, slot] of [['der','der'],['ein','der'],['den','den'],['einen großen','den'],["'nen",'den'],['keinen sehr großen','den'],['meinen','den'],['im','dem'],['diesem','dem'],['nem','dem'],['die','plural'],['viele','plural'],['meine','plural'],['3','plural'],['','']]) {
+for (const [article, slot] of [['der','s.nom'],['ein','s.nom'],['den','s.acc'],['einen großen','s.acc'],["'nen",'s.acc'],['keinen sehr großen','s.acc'],['meinen','s.acc'],['im','s.dat'],['diesem','s.dat'],['nem','s.dat'],['die',''],['viele',''],['meine',''],['3',''],['','']]) {
   check(article, hear(bar('koffer','m'), article + ' Koffer', 'Koffer'), slot);
 }
-for (const [base, gender, word, want] of [['küche','f','zur','der'],['küche','f','ne','die'],['haus','n','ans','das'],['haus','n','beim','dem'],['milch','f','ner','der']]) {
+for (const [base, gender, word, want] of [['küche','f','zur','s.dat'],['küche','f','ne',''],['haus','n','ans','s.acc'],['haus','n','beim','s.dat'],['milch','f','ner','']]) {
   check(base + word, hear(bar(base, gender), word + ' ' + base, base), want);
 }
-check('dative plural', hear(bar('tisch','m',['tische']), 'den Tischen', 'Tischen'), 'plural');
+check('dative plural', hear(bar('tisch','m',['tische']), 'den Tischen', 'Tischen'), 'p.dat');
 for (const [base, word, line, slot] of [
-  ['junge','Jungen','Mit dem Jungen reden.','dem'], ['name','Namen','Ich habe deinen Namen vergessen.','den'],
-  ['student','Studenten','Ich kenne den Studenten.','den'], ['student','Studenten','Ich helfe den Studenten.',''], ['student','Studenten','Mit den Studenten','plural'],
-  ['junge','Jungen','die Jungen','plural'], ['junge','Jungen','Jungen lesen','plural'],
-  ['kunde','Kunden','zum Kunden','dem'], ['zimmer','Zimmern','In den Zimmern','plural']
+  ['junge','Jungen','Mit dem Jungen reden.','s.dat'], ['name','Namen','Ich habe deinen Namen vergessen.','s.acc'],
+  ['student','Studenten','Ich kenne den Studenten.','s.acc'], ['student','Studenten','Ich helfe den Studenten.',''], ['student','Studenten','Mit den Studenten','p.dat'],
+  ['junge','Jungen','die Jungen',''], ['junge','Jungen','Jungen lesen',''],
+  ['kunde','Kunden','zum Kunden','s.dat'], ['zimmer','Zimmern','In den Zimmern','p.dat']
 ]) check(line, hear(bar(base,base === 'zimmer' ? 'n' : 'm',[base === 'zimmer' ? 'zimmer' : word.toLowerCase()]),line,word),slot);
 for (const [line, slot] of [
   ['Du musst sie fragen','base'], ['Da können wir heute noch fragen','base'],
   ['Würde ich sie jetzt fragen','base'], ['Wir wollen gehen, aber wir fragen','present'],
   ['Wir fragen morgen.','present'], ['Wir fragen','present'], ['Wir lassen sie lieber fragen','base']
 ]) check(line, hear(bar('fragen'), line, 'fragen'), slot);
-check('Milk', bar('milch','f').pieces.length, 2);
+check('Milk', bar('milch','f').pieces.length, 4);
 check('plural only', bar('leute','p'), null);
 check('adjective', bar('schön'), null);
 check('Spanish adjective', bar('bonito','',[],'es'), null);
 check('Spanish noun', hear(bar('mano','f',['manos'],'es'),'dos manos','manos'), 'plural');
-check('German plural', hear(bar('küche','f',['küchen']),'Küchen','Küchen'), 'plural');
+check('German plural', hear(bar('küche','f',['küchen']),'Küchen','Küchen'), '');
 for (const [v, line, word, expected] of [
   ['abonnieren','Sie abonniert das.','abonniert','present'], ['abonnieren','Sie hat das abonniert.','abonniert','perfect'],
   ['abonnieren','Schon abonniert?', 'abonniert',''], ['machen','Er machte es.','machte','past'],
@@ -141,12 +141,12 @@ erhalten||Wir erhalten morgen Post|present
 bekommen||Du musst das bekommen haben|perfect
 entstehen||Hier ist ein See entstanden|perfect|entstanden
 entstehen||Hier entstanden viele Häuser|past|entstanden
-student|m|Ich kenne den Studenten|den|Studenten
-student|m|mit dem Studenten|dem|Studenten
-student|m|die Studenten lernen|plural|Studenten
-präsident|m|Sie begrüßt den Präsidenten|den|Präsidenten
-mädchen|n|Die Mädchen spielen|plural|Mädchen
-brötchen|n|Wir kaufen die Brötchen|plural|Brötchen
+student|m|Ich kenne den Studenten|s.acc|Studenten
+student|m|mit dem Studenten|s.dat|Studenten
+student|m|die Studenten lernen|-|Studenten
+präsident|m|Sie begrüßt den Präsidenten|s.acc|Präsidenten
+mädchen|n|Die Mädchen spielen|-|Mädchen
+brötchen|n|Wir kaufen die Brötchen|p.acc|Brötchen
 machen||Die Kinder machen Lärm|present
 spielen||Die Hunde spielen im Garten|present
 erzählen||Er erzählt, dass er Hunger hat|present|erzählt
@@ -155,11 +155,11 @@ erzählen||Er erzählt, dass er Hunger hat|present|erzählt
 öffnen||Er öffnete die Tür|past|öffnete
 besuchen||Peter besucht uns|present|besucht
 haben||Ich hab keine Zeit|present|hab
-kaffee|m|Ich trinke jeden Morgen Kaffee|-|Kaffee
+kaffee|m|Ich trinke jeden Morgen Kaffee|s.acc|Kaffee
 geld|n|Er gibt dem Bruder Geld|-|Geld
 kaffee|m|Ich gebe ihr Kaffee|-|Kaffee
-kaffee|m|Ich trinke den Tee, aber Kaffee mag ich nicht|-|Kaffee
-kaffee|m|ich trinke jeden morgen kaffee|-|kaffee
+kaffee|m|Ich trinke den Tee, aber Kaffee mag ich nicht|s.acc|Kaffee
+kaffee|m|ich trinke jeden morgen kaffee|s.acc|kaffee
 geld|n|er gibt dem bruder geld|-|geld
 empfehlen||Er empfiehlt den Film|present|empfiehlt
 sammeln||Ich sammle Briefmarken|present|sammle
@@ -169,14 +169,14 @@ gehören||Das hat mir gehört|perfect|gehört
 gehören||Das gehört mir|present|gehört
 sich freuen||Ich habe mich gefreut|perfect|gefreut
 besuchen||Sein Bruder besucht uns|present|besucht
-koffer|m|ein richtig guter Koffer|der|Koffer
-koffer|m|einen sehr großen alten Koffer|den|Koffer
-koffer|m|mit seinem kleinen Koffer|dem|Koffer
-wort|n|Mir fehlen die Wörter|plural|Wörter
-kuchen|m|Ich esse den Kuchen|den|Kuchen
-kuchen|m|Die Kuchen sind fertig|plural|Kuchen
-mensch|mn|Er ist ein guter Mensch|der|Mensch
-kunde|mf|Der Kunde wartet|der|Kunde
+koffer|m|ein richtig guter Koffer|s.nom|Koffer
+koffer|m|einen sehr großen alten Koffer|s.acc|Koffer
+koffer|m|mit seinem kleinen Koffer|s.dat|Koffer
+wort|n|Mir fehlen die Wörter|p.nom|Wörter
+kuchen|m|Ich esse den Kuchen|s.acc|Kuchen
+kuchen|m|Die Kuchen sind fertig|p.nom|Kuchen
+mensch|mn|Er ist ein guter Mensch|s.nom|Mensch
+kunde|mf|Der Kunde wartet|s.nom|Kunde
 fragen||Weil die Leute immer fragen|present
 kochen||Er ist zu müde und will kochen|base
 kochen||Wir gehen heute kochen|base
@@ -217,47 +217,47 @@ glauben||das glaub ich dir nicht|present|glaub
 unterschreiben||haben Sie schon unterschrieben|perfect|unterschrieben
 versuchen||ich hab es versucht|perfect|versucht
 versuchen||sie versucht es noch mal|present|versucht
-hund|m|mein kleiner Hund bellt|der|Hund
-hund|m|ich sehe deinen Hund|den|Hund
-hund|m|sie spielt mit ihrem Hund|dem|Hund
-hund|m|ihr Hund ist weg|der|Hund
-hund|m|das ist ihr Hund|der|Hund
+hund|m|mein kleiner Hund bellt|s.nom|Hund
+hund|m|ich sehe deinen Hund|s.acc|Hund
+hund|m|sie spielt mit ihrem Hund|s.dat|Hund
+hund|m|ihr Hund ist weg|s.nom|Hund
+hund|m|das ist ihr Hund|-|Hund
 hund|m|er gibt ihr Hund und Katze|-|Hund
-hund|m|der schwarze Hund da|der|Hund
-auto|n|mit dem alten auto|dem|auto
-auto|n|er kauft seiner frau ein auto|das|auto
-auto|n|ein neues auto|das|auto
-auto|n|ich leihe dem nachbarn ein paar autos|plural|autos
-tasche|f|in der kleinen Tasche|der|Tasche
-tasche|f|eine rote Tasche|die|Tasche
-tasche|f|die Frau mit Tasche|-|Tasche
-tasche|f|der Mann ohne Tasche|-|Tasche
-lehrer|m|die Lehrer streiken|plural|Lehrer
-lehrer|m|der Lehrer wartet|der|Lehrer
-zimmer|n|in den Zimmern|plural|Zimmern
-zimmer|n|das ist ein schönes Zimmer|das|Zimmer
-kollege|m|ich frage meinen Kollegen|den|Kollegen
-kollege|m|zwei Kollegen sind krank|plural|Kollegen
-kollege|m|ein Kollege von mir|der|Kollege
-herr|m|kennst du den Herrn da|den|Herrn
-name|m|ich habe deinen Namen vergessen|den|Namen
+hund|m|der schwarze Hund da|s.nom|Hund
+auto|n|mit dem alten auto|s.dat|auto
+auto|n|er kauft seiner frau ein auto|s.acc|auto
+auto|n|ein neues auto|-|auto
+auto|n|ich leihe dem nachbarn ein paar autos|-|autos
+tasche|f|in der kleinen Tasche|s.dat|Tasche
+tasche|f|eine rote Tasche|-|Tasche
+tasche|f|die Frau mit Tasche|s.dat|Tasche
+tasche|f|der Mann ohne Tasche|s.acc|Tasche
+lehrer|m|die Lehrer streiken|-|Lehrer
+lehrer|m|der Lehrer wartet|s.nom|Lehrer
+zimmer|n|in den Zimmern|p.dat|Zimmern
+zimmer|n|das ist ein schönes Zimmer|s.nom|Zimmer
+kollege|m|ich frage meinen Kollegen|s.acc|Kollegen
+kollege|m|zwei Kollegen sind krank|p.nom|Kollegen
+kollege|m|ein Kollege von mir|s.nom|Kollege
+herr|m|kennst du den Herrn da|s.acc|Herrn
+name|m|ich habe deinen Namen vergessen|s.acc|Namen
 brot|n|jeden Tag frisches Brot|-|Brot
-fenster|n|mach bitte das Fenster zu|das|Fenster
-fenster|n|am offenen Fenster|dem|Fenster
+fenster|n|mach bitte das Fenster zu|-|Fenster
+fenster|n|am offenen Fenster|s.dat|Fenster
 wasser|n|ich gebe den Blumen Wasser|-|Wasser
-stadt|f|sie wohnt in einer sehr schönen Stadt|der|Stadt`.split('\n')) {
+stadt|f|sie wohnt in einer sehr schönen Stadt|s.dat|Stadt`.split('\n')) {
   const [b, g, line, want, form] = row.split('|');
   check(line + ' (' + (form || b) + ')', hear(real(b, g), line, form || b) || '-', want);
 }
 for (const [b, g, line, form, want] of [['pagar', '', 'Él paga la cuenta', 'paga', 'present'], ['ser', '', 'Quiero ser feliz', 'ser', 'base'], ['comer', '', 'Ella come pan', 'come', 'present'], ['romper', '', 'El vaso está roto', 'roto', 'perfect'],
   ['vez', 'f', 'muchas veces', 'veces', 'plural'], ['luz', 'f', 'dos luces', 'luces', 'plural'], ['estudiante', 'mf', 'los estudiantes', 'estudiantes', 'plural']]) check(line, hear(real(b, g, 'es'), line, form), want);
 // What the gray pieces show.
-for (const [b, g, want, l] of [['student', 'm', 'der Student, den Studenten, dem Studenten, die Studenten'], ['herr', 'm', 'der Herr, den Herrn, dem Herrn, die Herren'], ['mensch', 'mn', 'der Mensch, den Menschen, dem Menschen, die Menschen'],
-  ['wagen', 'm', 'der Wagen, den Wagen, dem Wagen, die Wagen'], ['mädchen', 'n', 'das Mädchen, dem Mädchen, die Mädchen'], ['monat', 'm', 'der Monat, den Monat, dem Monat, die Monate'], ['staat', 'm', 'der Staat, den Staat, dem Staat, die Staaten'],
+for (const [b, g, want, l] of [['student', 'm', 'der Student, den Studenten, dem Studenten, des Studenten, die Studenten, die Studenten, den Studenten, der Studenten'], ['herr', 'm', 'der Herr, den Herrn, dem Herrn, des Herrn, die Herren, die Herren, den Herren, der Herren'], ['mensch', 'mn', 'der Mensch, den Menschen, dem Menschen, des Menschen, die Menschen, die Menschen, den Menschen, der Menschen'],
+  ['wagen', 'm', 'der Wagen, den Wagen, dem Wagen, des Wagens, die Wagen, die Wagen, den Wagen, der Wagen'], ['mädchen', 'n', 'das Mädchen, das Mädchen, dem Mädchen, des Mädchens, die Mädchen, die Mädchen, den Mädchen, der Mädchen'], ['monat', 'm', 'der Monat, den Monat, dem Monat, des Monats, die Monate, die Monate, den Monaten, der Monate'], ['staat', 'm', 'der Staat, den Staat, dem Staat, des Staats, die Staaten, die Staaten, den Staaten, der Staaten'],
   ['sich freuen', '', 'sich freuen, freut sich, freute sich, sich gefreut'], ['levantarse', '', 'levantarse, se levanta, se levantó, se levantaba, levantado, se levante', 'es'], ['bekommen', '', 'bekommen, bekommt, bekam, bekommen'],
   ['schreiben', '', 'schreiben, schreibt, schrieb, geschrieben'], ['öffnen', '', 'öffnen, öffnet, öffnete, geöffnet'], ['wiederholen', '', 'wiederholen, wiederholt, wiederholte, wiederholt'], ['romper', '', 'romper, rompe, rompió, rompía, roto, rompa', 'es'],
   ['vez', 'f', 'vez, veces', 'es']]) check('pieces of ' + b, real(b, g, l).pieces.map(p => p.example).join(', '), want);
-check('two plurals, each its own', real('wort', 'n').hit('Wörter', ['die', 'wörter'], [1], false, 'die ', 'die Wörter'), 'die Wörter');
+check('two plurals, each its own', real('wort', 'n').hit('Wörter', ['die', 'wörter'], [1], false, 'die ', 'die Wörter'), { text: 'Wörter', box: 'p.?' });
 check('also an adjective: only as a verb', [data.de.other.has('modern'), data.es.other.has('militar'), data.de.other.has('vergessen')], [true, true, false]);
 // Common verbs have all their pieces, and none shows a form nobody says.
 for (const [l, words] of [['de', 'öffnen rechnen zeichnen regnen atmen begegnen gehen fahren geben nehmen empfehlen sammeln klingeln verstehen bestehen entstehen verlieren beschließen bekommen vergessen erhalten verlassen erfahren gefallen übersetzen überlegen wiederholen unterschreiben anfangen einladen vorschlagen ausprobieren funktionieren begleiten bereiten verlaufen'],
@@ -273,12 +273,12 @@ const shown = (b, g, l, from = 1) => real(b, g, l).pieces.slice(from).map(p => p
 for (const [b, g, want, l] of [
   ['herabsetzen', '', 'setzt … herab, setzte … herab, herabgesetzt'], ['darstellen', '', 'stellt … dar, stellte … dar, dargestellt'], ['kennenlernen', '', 'lernt … kennen, lernte … kennen, kennengelernt'], ['entlangfahren', '', 'fährt … entlang, fuhr … entlang, entlanggefahren'],
   ['übereinstimmen', '', 'stimmt … überein, stimmte … überein, übereingestimmt'], ['bevormunden', '', 'bevormundet, , bevormundet'], ['bewegen', '', 'bewegt, bewegte, bewegt'], ['hängen', '', 'hängt, hing, gehängt'], ['überwiegen', '', 'überwiegt, überwog, überwogen'], ['saugen', '', 'saugt, saugte, gesaugt'],
-  ['therapeut', 'm', 'den Therapeuten, dem Therapeuten, die Therapeuten'], ['automat', 'm', 'den Automaten, dem Automaten, die Automaten'], ['doktorand', 'm', 'den Doktoranden, dem Doktoranden, die Doktoranden'], ['zeuge', 'm', 'den Zeugen, dem Zeugen, die Zeugen'], ['glaube', 'm', 'den Glauben, dem Glauben'],
-  ['doktor', 'm', 'den Doktor, dem Doktor, die Doktoren'], ['mast', 'm', 'den Mast, dem Mast, die Masten'], ['see', 'mf', 'den See, dem See, die Seen'], ['bundesstaat', 'm', 'den Bundesstaat, dem Bundesstaat, die Bundesstaaten'],
-  ['vermisste', 'f', 'der Vermissten, die Vermissten'], ['härte', 'f', 'der Härte, die Härten'], ['geisel', 'mf', 'der Geisel, die Geiseln'], ['konsulat', 'mn', 'dem Konsulat, die Konsulate'], ['klimawandel', 'm', 'den Klimawandel, dem Klimawandel'],
+  ['therapeut', 'm', 'den Therapeuten, dem Therapeuten, des Therapeuten, die Therapeuten, die Therapeuten, den Therapeuten, der Therapeuten'], ['automat', 'm', 'den Automaten, dem Automaten, des Automaten, die Automaten, die Automaten, den Automaten, der Automaten'], ['doktorand', 'm', 'den Doktoranden, dem Doktoranden, des Doktoranden, die Doktoranden, die Doktoranden, den Doktoranden, der Doktoranden'], ['zeuge', 'm', 'den Zeugen, dem Zeugen, des Zeugen, die Zeugen, die Zeugen, den Zeugen, der Zeugen'], ['glaube', 'm', 'den Glauben, dem Glauben, des Glaubens'],
+  ['doktor', 'm', 'den Doktor, dem Doktor, des Doktors, die Doktoren, die Doktoren, den Doktoren, der Doktoren'], ['mast', 'm', 'den Mast, dem Mast, des Masts, die Masten, die Masten, den Masten, der Masten'], ['see', 'mf', 'den See, dem See, des Sees, die Seen, die Seen, den Seen, der Seen'], ['bundesstaat', 'm', 'den Bundesstaat, dem Bundesstaat, des Bundesstaats, die Bundesstaaten, die Bundesstaaten, den Bundesstaaten, der Bundesstaaten'],
+  ['vermisste', 'f', 'die Vermisste, der Vermissten, der Vermissten, die Vermissten, die Vermissten, den Vermissten, der Vermissten'], ['härte', 'f', 'die Härte, der Härte, der Härte, die Härten, die Härten, den Härten, der Härten'], ['geisel', 'mf', 'die Geisel, der Geisel, der Geisel, die Geiseln, die Geiseln, den Geiseln, der Geiseln'], ['konsulat', 'mn', 'das Konsulat, dem Konsulat, des Konsulats, die Konsulate, die Konsulate, den Konsulaten, der Konsulate'], ['klimawandel', 'm', 'den Klimawandel, dem Klimawandel, des Klimawandels'],
   ['amigo', 'm', 'amigos', 'es'], ['muchacho', 'm', 'muchachos', 'es'], ['cliente', 'm', 'clientes', 'es'], ['anfitrión', 'm', 'anfitriones', 'es'], ['robot', 'm', 'robots', 'es']])
   check('pieces of ' + b, shown(b, g, l), want);
-for (const [line, want] of [['Die Vermisste ist wieder da.', 'die'], ['Wir helfen der Vermissten.', 'der'], ['Die Vermissten sind wieder da.', 'plural'], ['Wir suchen nach den Vermissten.', 'plural'], ['Der Vermisste ist wieder da.', '']])
+for (const [line, want] of [['Die Vermisste ist wieder da.', 's.nom'], ['Wir helfen der Vermissten.', 's.dat'], ['Die Vermissten sind wieder da.', 'p.nom'], ['Wir suchen nach den Vermissten.', 'p.dat'], ['Der Vermisste ist wieder da.', '']])
   check(line, hear(real('vermisste', 'f'), line, line.match(/Vermisst\w+/)[0]), want);
 // Since v0.80.0: the base form after "und", with a helper before it or without. word | sentence | piece ("-" = not sure; "a/b" = both fine)
 for (const row of `abholen|Ich muss einkaufen und die Kinder abholen.|base

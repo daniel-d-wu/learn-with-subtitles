@@ -159,6 +159,7 @@
 <script>if (!window.LombSentences) document.write('<script src="../extension/core/sentences.js"><\/script>');</script>
 <script src="lines.js?v=dev"></script>
 <script src="family.js?v=dev"></script>
+<script src="noun_case.js?v=dev"></script>
 <script src="forms_bar.js?v=dev"></script>
 <script src="example.js?v=dev"></script>
 <script>
@@ -1018,7 +1019,7 @@
       const i = s.line?.hits?.[0] ?? words.indexOf(s.text.toLowerCase());
       if (i >= 0) {
         const offset = [...s.line.text.matchAll(LombHeard.WORD_RE)][i]?.index;
-        s.text = bar.hit(s.text, words, [i], !counted.has(s.line.text), s.line.text.slice(0, offset), s.line.text);
+        Object.assign(s, bar.hit(s.text, words, [i], !counted.has(s.line.text), s.line.text.slice(0, offset), s.line.text));
         counted.add(s.line.text);
         s.line.hits = [i];
       }
@@ -1097,21 +1098,24 @@
   const barLabels = {
     base: 'bar.base', present: 'bar.present', past: 'bar.past', perfect: 'bar.perfect', would: 'bar.would',
     imperfect: 'bar.imperfect', subjunctive: 'bar.subjunctive', singular: 'bar.singular', plural: 'bar.plural',
-    nom: 'bar.nom', acc: 'bar.acc', dat: 'bar.dat', nomAcc: 'bar.nomAcc'
+    nom: 'bar.nom', acc: 'bar.acc', dat: 'bar.dat', gen: 'bar.gen'
   };
-  const barCount = bar => t('bar.total', { n: bar.pieces.filter(p => p.counts.size).length, total: bar.pieces.length });
+  // A German noun has two bars, each with its own count: "Singular 1 of 3 heard · Plural 0 of 3 heard". The genitive doesn't count.
+  const barPart = (pieces, name) => { const all = pieces.filter(p => !p.minor), count = t('bar.total', { n: all.filter(p => p.counts.size).length, total: all.length }); return (name ? t(barLabels[name]).replace(/^./, c => c.toUpperCase()) + ' ' : '') + count; };
+  const barCount = bar => bar.groups ? bar.groups.map(x => barPart(bar.pieces.filter(p => p.group === x), x)).join(' · ') : barPart(bar.pieces);
   // The boxes: the form, and small below it what it is.
-  function barHtml(bar) {
-    const buttons = bar.pieces.map(p => {
-      const label = barLabels[p.key] ? t(barLabels[p.key]) : p.key;
+  const barHtml = bar => (bar.groups || ['']).map(x => barPartHtml(bar, x, x ? bar.pieces.filter(p => p.group === x) : bar.pieces)).join('');
+  function barPartHtml(bar, group, pieces) {
+    const buttons = pieces.map(p => {
+      const label = t(barLabels[p.case || p.key]);
       const detail = [...p.counts].map(([word, n]) => bar.noun ? word + ' ' + n : word + ': ' + tn('bar.heard', n)).join(' · ');
-      const hint = p.hint ? ' (' + t(barLabels[p.hint]) + ')' : '';
-      const tip = detail ? (bar.noun ? p.example + ': ' : '') + detail : t('bar.missing') + (p.example ? ': ' + p.example + hint : '');
+      const tip = detail ? (bar.noun && p.example ? p.example + ': ' : '') + detail : t('bar.missing') + (p.example ? ': ' + p.example : '');
       // A German noun's box says its article; the noun itself stands on top.
-      const form = bar.noun && V.lang === 'de' ? p.example.split(' ')[0] : p.example, name = p.hint ? t(barLabels[p.hint]) : label;
-      return `<button type="button" class="bar-piece${detail ? ' filled' : ''}" aria-label="${esc(label + ', ' + tip)}" data-tip="${esc(tip)}"><b>${esc(form || name)}</b>${form ? `<small>${esc(name)}</small>` : ''}</button>`;
+      const form = p.the || p.example, name = label;
+      return `<button type="button" class="bar-piece${detail ? ' filled' : ''}${p.minor ? ' minor' : ''}" aria-label="${esc(label + ', ' + tip)}" data-tip="${esc(tip)}"><b>${esc(form || name)}</b>${form ? `<small>${esc(name)}</small>` : ''}</button>`;
     });
-    return `<div class="bar-part"><h3>${esc((bar.noun ? '' : t('bar.tense') + ' · ') + barCount(bar))}</h3><div class="forms-bar" role="group" aria-label="${esc(barCount(bar))}">${buttons.join('')}<div class="bar-tip" aria-hidden="true"></div></div></div>`;
+    const title = barPart(pieces, group);
+    return `<div class="bar-part"><h3>${esc((bar.noun ? '' : t('bar.tense') + ' · ') + title)}</h3><div class="forms-bar${group ? ' cases' : ''}" role="group" aria-label="${esc(title)}">${buttons.join('')}<div class="bar-tip" aria-hidden="true"></div></div></div>`;
   }
   // An opened word has two sections (since v0.88.0), both closed at first. Which ones were left open is remembered for all words, in this browser.
   let sections = [];
@@ -1124,7 +1128,14 @@
     btn.setAttribute('aria-expanded', on); $('sec-' + id).hidden = !on;
   }
   // What a sentence counted for in the bar: only when every time it was heard is in one box.
-  const countedFor = (bar, x) => { const p = !bar ? [] : bar.noun ? bar.pieces.filter(p => p.example === x.text) : bar.pieces.filter(p => p.counts.has(x.text)); return p.length === 1 && (bar.noun || p[0].counts.get(x.text) === x.n) ? t(barLabels[p[0].hint || p[0].key] || p[0].key) : ''; };
+  const countedFor = (bar, x) => {
+    if (bar?.groups) {                                                                     // "plural · accusative", or "plural · case unclear"
+      const [number, c] = (x.box || '').split('.');
+      return !x.box ? '' : [number && t(number === 's' ? 'bar.singular' : 'bar.plural'), t(barLabels[c] || 'bar.unclear')].filter(Boolean).join(' · ');
+    }
+    const p = !bar ? [] : bar.pieces.filter(p => bar.noun ? p.key === x.box : p.counts.has(x.text));
+    return p.length === 1 && (bar.noun || p[0].counts.get(x.text) === x.n) ? t(barLabels[p[0].key]) : '';
+  };
   function meaningsOf(f, r) {
     const native = LombI18n.lang, ask = [];
     if (!f.meanings.length) {

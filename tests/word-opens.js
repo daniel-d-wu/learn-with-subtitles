@@ -166,7 +166,7 @@ export default async function wordOpens(
   await is("anrufen", FORMS, "rufen an 1, ★ ruft an 3");
   await is("anrufen, grammar", GRAM, "Separable: ruft … an");
   await open("Küche");
-  await is("Küche, complete", summary, "3 of 3 heard");
+  await is("Küche, two bars", "[...document.querySelectorAll('.forms-bar')].map(x=>x.getAttribute('aria-label')).join(' | ')", "Singular 2 of 3 heard | Plural 1 of 3 heard");
   await is("Küche", FORMS, "die Küche 1, ★ der Küche 1, ★ die Küchen 1");
   await is("Küche, plural", GRAM, "Plural: die Küchen");
   await is("Küche and Küchen are one row, each form with its sentence", "[...document.querySelectorAll('.fam-heard li')].map(l=>(l.querySelector('.fam-star')?'★ ':'')+l.dataset.form+': '+l.querySelector('.fam-ex').textContent).sort().join(' | ')", "die Küche: Unsere Küche ist alt. | ★ der Küche: In der Küche ist es warm. | ★ die Küchen: Die Küchen sind klein.");

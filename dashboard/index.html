@@ -163,7 +163,7 @@
   'use strict';
   const PAGE = 300;
   const TABS = ['words', 'saved', 'suggested', 'phrases'], PAGES = ['stats', 'levels', 'modes', 'settings'];
-  const { t, tn, num: fmt, date: showDate, langName } = LombI18n;
+  const { t, tn, num: fmt, date: showDate, shortDate, langName } = LombI18n;
   const baseLang = c => String(c || '').split('-')[0].toLowerCase();      // "de-DE" and "de" are one language
   const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const $ = id => document.getElementById(id);
@@ -591,7 +591,7 @@
   // Today's meanings of the saved words, one by one, most common first (since v0.68.0). The table does not wait for them: until they come, and
   // when it is not clear which entry an older meaning was, it shows the stored one. Nothing stored changes. A row can stand for several
   // saved forms, so an answer is kept under the word, the stored meaning and the gender, not under the line.
-  const means = new Map(), meanId = (lang, k) => [lang, ...k.slice(0, 3)].join('\n');
+  const means = new Map(), meanNotes = new Map(), meanId = (lang, k) => [lang, ...k.slice(0, 3)].join('\n');
   const withMeans = s => { const r = LombFamily.displayParts(s), k = LombSaved.listKey(LombFamily.displayParts(s.group && s.group.find(x => x.short_gloss === s.short_gloss) || s)), list = k && means.get(meanId(baseLang(r.lang), k)); return list ? Object.assign({}, r, { list }) : r; };
   function askMeans() {
     if (!hasExtension) return;
@@ -605,10 +605,10 @@
   }
   // Only the cells that change, so that the focus and the place on the page stay.
   function showMeans() {
+    for (const el of $('tbl').querySelectorAll('.fam [data-mean]')) { const k = el.dataset.mean.split('\n'), id = meanId(V.lang, k), list = means.get(id); if (list) { const x = document.createElement('div'); x.innerHTML = LombSaved.meaningsHtml({ short_gloss: 'x', list }, meanNotes.get(id) || {}); if (x.innerHTML !== el.innerHTML) el.innerHTML = x.innerHTML; } }
     const cells = $('tbl').querySelectorAll('td.mean'), rows = rowsSaved('saved');
     if (cells.length !== rows.length) return;
     rows.forEach((s, i) => { const html = LombSaved.bulletsHtml(withMeans(s)); if (cells[i].innerHTML !== html) cells[i].innerHTML = html; });
-    for (const el of $('tbl').querySelectorAll('.fam [data-mean]')) { const list = means.get(meanId(V.lang, el.dataset.mean.split('\n'))); if (list) el.innerHTML = LombSaved.bulletsHtml({ short_gloss: 'x', list }); }
   }
   // A1 first (dir 1) or last (dir -1), an estimated one after the listed ones of its level; words without a tag always at the end.
   const byExam = (a, b, dir) => { const v = x => x.level + (x.est ? 1 : 0); return a && b ? v(a).localeCompare(v(b)) * dir : (a ? 0 : 1) - (b ? 0 : 1); };
@@ -666,7 +666,7 @@
           const key = lang + '|' + LombHeard.wordKey(raw);
           let w = words.get(key);
           if (!w) {
-            w = { key, lang, lower: LombHeard.wordKey(raw), forms: {}, heard: 0, rules: new Set(), vids: new Set(), first: day, last: day, at, sec: s,
+            w = { key, lang, lower: LombHeard.wordKey(raw), forms: {}, heard: 0, rules: new Set(), vids: new Set(), first: day, last: day, at, sec: s, cid: x.content_id,
                   example: text, exampleTitle: x.title || '', looked: 0, saved: false, inside: false, refs: [] };
             words.set(key, w);
           }
@@ -676,7 +676,7 @@
           w.vids.add(x.content_id);
           if (day && (!w.first || day < w.first)) w.first = day;
           if (day && (!w.last || day > w.last)) w.last = day;
-          if (at > w.at || (at === w.at && s >= w.sec)) { w.at = at; w.sec = s; w.example = text; w.exampleTitle = x.title || ''; }
+          if (at > w.at || (at === w.at && s >= w.sec)) { w.at = at; w.sec = s; w.cid = x.content_id; w.example = text; w.exampleTitle = x.title || ''; }
         }
       }
     }
@@ -712,16 +712,17 @@
     ['first', 'd.cFirst'], ['last', 'd.cLast'], ['looked', 'd.cLooked', 'n'], ['example', 'd.cExample'],
   ];
   // How often a word was saved is only in the CSV (times_saved), not in the tables (words since v0.23.0, phrases since v0.52.1).
-  const savedCols = (name, ...not) => [['text', name], ['level', 'd.cLevel'], ['exam', 'd.cExam'], ['gloss', 'd.cMeaning'],
-    ['saved_on', 'd.cLastSaved'], ['cue_text', 'd.cLine']].filter(([k]) => !not.includes(k));
-  const COLS = { words: WCOLS, saved: savedCols('d.cWord'), phrases: savedCols('d.cPhrase', 'level', 'exam') };
+  // Saved words: clean since v0.88.0. The meaning and the sentences are in the opened word, the table has one link to the video.
+  const COLS = { words: WCOLS, saved: [['text', 'd.cWord'], ['level', 'd.cLevel'], ['exam', 'd.cExam'], ['saved_on', 'd.cSaved'], ['video', 'd.cVideo']],
+    phrases: [['text', 'd.cPhrase'], ['gloss', 'd.cMeaning'], ['saved_on', 'd.cLastSaved'], ['cue_text', 'd.cLine']] };
 
   // ---------- sorting ----------
   // Every list starts newest first (last heard / last saved). A click on a header sorts up, a second click down,
   // a third click (or "Newest first") goes back. Rows that are equal stay newest first; empty cells come last.
   const NEWEST = { words: 'last', saved: 'saved_on', phrases: 'saved_on' };                 // the column that shows it
   const cellValue = (tab, k, r) => tab === 'words'
-    ? { display: r.display, last: r.last }[k] ?? r[k]
+    ? { display: r.display, last: r.last, example: r.exampleTitle + ' ' + String(Math.floor(r.sec)).padStart(6, '0') }[k] ?? r[k]
+    : k === 'video' ? (r.title || '') + ' ' + String(Math.floor(lastOf(r).vt || 0)).padStart(6, '0')
     : k === 'gloss' ? LombSaved.savedMeaning(r) : k === 'saved_on' ? r.last_saved : r[k];
   function sortRows(tab, rows) {
     const { k, dir } = V.sorts[tab];
@@ -758,7 +759,7 @@
   function rowsSaved(tab) {
     const q = V.q.trim().toLowerCase();
     if (tab === 'phrases') return sortRows(tab, savedOf(tab).filter(s => !q || String(s.text).toLowerCase().includes(q)));
-    return sortRows(tab, savedRows().filter(r => (!q || [r, ...r.group].some(s => String(s.text).toLowerCase().includes(q))) && fits(r)));
+    return sortRows(tab, savedRows().filter(r => (!q || [r, ...r.group].some(s => String(s.text).toLowerCase().includes(q)) || LombSaved.meaningText(withMeans(r)).toLowerCase().includes(q)) && fits(r)));
   }
   // Saved words, one row per base word (since v0.61.0): "aufgeladen" and "lädt … auf" are the row aufladen. The records stay as they are;
   // group: the records of the row, the last saved one first (latest). Its sentence is the one in the table.
@@ -796,11 +797,8 @@
   const lineMarks = new Map(), marksAsked = new Set(), linesDrawn = new Set();
   const lineKey = (lang, line) => lang + '|' + line;
   const goesOn = line => V.lang === 'de' && !/[.,;:!?…]["”“»«]?\s*$/.test(line);                          // a subtitle that ends in the middle
-  // Verbs in several pieces that Verb Hunter underlines too: [[the verb, …its other pieces]], without a preposition ("freue mich", not "auf").
-  const PRONOUN = /^(mich|dich|sich|uns|euch|mir|dir|me|te|se|nos|os)$/i;
-  const wholeVerbs = m => (Array.isArray(m.p) ? m.p : []).map(p => p.at).filter(at => m.v.some(v => at.every(i => v.includes(i))));
   function gotMarks(lang, lines, marks) {
-    lines.forEach((line, i) => { const m = marks[i]; lineMarks.set(lineKey(lang, line), m && Array.isArray(m.g) && Array.isArray(m.v) ? { g: new Map(m.g), p: Array.isArray(m.p) ? m.p : [], whole: wholeVerbs(m) } : null); });
+    lines.forEach((line, i) => { const m = marks[i]; lineMarks.set(lineKey(lang, line), m && Array.isArray(m.g) && Array.isArray(m.v) ? { g: new Map(m.g), p: Array.isArray(m.p) ? m.p : [] } : null); });
     answered(lines.map(l => 'v|' + lineKey(lang, l)));                                     // an extension from before v0.57.3 answers an opened verb like this
   }
   // The answer for an opened verb: only the verbs in pieces.
@@ -851,12 +849,6 @@
   // A word stays in one piece; only a very long one may go to the next line, with a hyphen where its language has one (since v0.75.0).
   const longWord = (s, html) => /[\p{L}\p{M}]{23,}/u.test(s.text || '') ? `<span class="long" lang="${esc(baseLang(s.lang))}">${html}</span>` : html;
   const savedHtml = s => LombSaved.nounHtml(s.text, savedNoun(s), true);
-  // All words: "fängt … an", when the row's word is the verb (not its pronoun or the piece at the end).
-  function highlightVerb(line, word) {
-    const m = lineMarks.get(lineKey(V.lang, line)), words = [...String(line || '').matchAll(LombHeard.WORD_RE)], low = String(word).toLowerCase();
-    const more = (m ? m.whole : []).filter(at => { const verb = at.find(i => words[i] && !PRONOUN.test(words[i][0])); return verb !== undefined && words[verb][0].toLowerCase() === low; }).flat();
-    return highlight(line, word, more.map(i => [words[i].index, words[i].index + words[i][0].length]));
-  }
   function highlight(text, word, more = []) {
     const t = String(text || '');
     if (!word) return lineHtml(t, []);
@@ -1014,7 +1006,7 @@
     if (base !== first && !also.includes(first)) also.push(first);
     const compound = mine.map(LombFamily.displayParts).find(s => LombSaved.partsLine(s));
     const made = compound && (compound.parts?.length ? compound.parts.map(p => p.word + (p.gloss ? ' (' + p.gloss + ')' : '')).join(' + ') : LombSaved.partsLine(compound));
-    const out = { base, first, made, bar, noun: own.noun, from, forms, split, meanings: meant.size > 1 ? [...meant.values()] : [], also: also.slice(0, 6) };
+    const out = { base, first, made, bar, noun: own.noun, mine, from, forms, split, meanings: meant.size > 1 ? [...meant.values()] : [], also: also.slice(0, 6) };
     famMemo = { key, out };
     return out;
   }
@@ -1043,32 +1035,73 @@
     const need = preps[V.lang] && Object.hasOwn(preps[V.lang], f.base) ? preps[V.lang][f.base] : null;
     return [need && LombPreps.text(need), split && t('open.separable', { form: split }), f.base !== LombFamily.plain(f.base) && t('open.reflexive', { form: f.base })].filter(Boolean);
   }
-  // A sentence with the form marked, linked to its moment in the video. In an opened word its video stands on a line of its own.
-  function famLine(line, text, below) {
+  // The one link to a video, in the tables and below a sentence (since v0.88.0): "YouTube 11:32", to that second. Its title is the video's.
+  const lastOf = s => ((s.latest || s).occurrences || []).slice(-1)[0] || {};
+  function videoLink(id, s, title) {
+    const vid = (String(id || '').match(/^(?:youtube:)?([\w-]{5,20})$/) || [])[1];
+    return !vid ? esc(title || '') : `<a class="yt" href="https://www.youtube.com/watch?v=${esc(vid)}${Number.isFinite(s) ? '&amp;t=' + Math.max(0, Math.floor(s)) + 's' : ''}" target="_blank" rel="noopener" title="${esc([title, t('open.video')].filter(Boolean).join('\n'))}">YouTube${Number.isFinite(s) ? ' ' + clock(s) : ''} <span aria-hidden="true">↗</span></a>`;
+  }
+  const lineVideo = l => videoLink(l.vid || (l.x || {}).content_id, l.s, (l.x || {}).title);
+  // A sentence with the form marked, linked to its moment in the video: the rows of the filter Grammar.
+  function lineMarked(line, text) {
     const words = [...line.text.matchAll(LombHeard.WORD_RE)], hits = (line.hits || []).map(i => words[i] && [words[i].index, words[i].index + words[i][0].length]).filter(Boolean);
-    const html = hits.length ? lineHtml(line.text, hits) : highlight(line.text, text);
+    return hits.length ? lineHtml(line.text, hits) : highlight(line.text, text);
+  }
+  function famLine(line, text) {
+    const html = lineMarked(line, text);
     const vid = line.vid || (String(line.x && line.x.content_id || '').match(/^youtube:([\w-]{5,20})$/) || [])[1];
     const link = vid && /^[\w-]{5,20}$/.test(vid) && String(line.x && line.x.content_id || 'youtube:').startsWith('youtube:');
     return (link ? `<a href="https://www.youtube.com/watch?v=${esc(vid)}${Number.isFinite(line.s) ? '&amp;t=' + Math.max(0, Math.floor(line.s)) + 's' : ''}" target="_blank" rel="noopener" title="${esc(t('open.video'))}">${html}</a>` : html) +
-      (line.x && line.x.title ? ` <span class="${below ? 'fam-src' : 'tag'}">${esc(line.x.title)}${below && Number.isFinite(line.s) ? ' · ' + clock(line.s) : ''}</span>` : '');
+      (line.x && line.x.title ? ` <span class="tag">${esc(line.x.title)}</span>` : '');
   }
   const barLabels = {
     base: 'bar.base', present: 'bar.present', past: 'bar.past', perfect: 'bar.perfect', would: 'bar.would',
     imperfect: 'bar.imperfect', subjunctive: 'bar.subjunctive', singular: 'bar.singular', plural: 'bar.plural',
     nom: 'bar.nom', acc: 'bar.acc', dat: 'bar.dat', nomAcc: 'bar.nomAcc'
   };
+  const barCount = bar => t('bar.total', { n: bar.pieces.filter(p => p.counts.size).length, total: bar.pieces.length });
+  // The boxes: the form, and small below it what it is.
   function barHtml(bar) {
-    if (!bar) return '';
-    const count = bar.pieces.filter(p => p.counts.size).length;
-    const summary = t('bar.total', { n: count, total: bar.pieces.length });
     const buttons = bar.pieces.map(p => {
       const label = barLabels[p.key] ? t(barLabels[p.key]) : p.key;
       const detail = [...p.counts].map(([word, n]) => bar.noun ? word + ' ' + n : word + ': ' + tn('bar.heard', n)).join(' · ');
       const hint = p.hint ? ' (' + t(barLabels[p.hint]) + ')' : '';
       const tip = detail ? (bar.noun ? p.example + ': ' : '') + detail : t('bar.missing') + (p.example ? ': ' + p.example + hint : '');
-      return `<button type="button" class="bar-piece${detail ? ' filled' : ''}" aria-label="${esc(label + ', ' + tip)}" data-tip="${esc(tip)}">${esc(label)}</button>`;
+      // A German noun's box says its article; the noun itself stands on top.
+      const form = bar.noun && V.lang === 'de' ? p.example.split(' ')[0] : p.example, name = p.hint ? t(barLabels[p.hint]) : label;
+      return `<button type="button" class="bar-piece${detail ? ' filled' : ''}" aria-label="${esc(label + ', ' + tip)}" data-tip="${esc(tip)}"><b>${esc(form || name)}</b>${form ? `<small>${esc(name)}</small>` : ''}</button>`;
     });
-    return `<div class="forms-bar" role="group" aria-label="${esc(summary)}">${buttons.join('')}<span>${esc(summary)}</span><div class="bar-tip" aria-hidden="true"></div></div>`;
+    return `<div class="bar-part"><h3>${esc((bar.noun ? '' : t('bar.tense') + ' · ') + barCount(bar))}</h3><div class="forms-bar" role="group" aria-label="${esc(barCount(bar))}">${buttons.join('')}<div class="bar-tip" aria-hidden="true"></div></div></div>`;
+  }
+  // An opened word has two sections (since v0.88.0), both closed at first. Which ones were left open is remembered for all words, in this browser.
+  let sections = [];
+  if (!EXAMPLE) try { const x = JSON.parse(remembered('lomb-sections')); if (Array.isArray(x)) sections = x.filter(s => s === 'forms' || s === 'meaning'); } catch (e) {}
+  const sectionHtml = (id, name, count, body) => { const on = sections.includes(id); return `<section class="word-sec"><button type="button" class="sec-head" data-section="${id}" aria-expanded="${on}" aria-controls="sec-${id}">${esc(name)}${count ? `<span>${esc(count)}</span>` : ''}</button><div class="sec-body" id="sec-${id}"${on ? '' : ' hidden'}>${body}</div></section>`; };
+  function toggleSection(btn) {
+    const id = btn.dataset.section, on = !sections.includes(id);
+    sections = on ? [...sections, id] : sections.filter(s => s !== id);
+    keep('lomb-sections', JSON.stringify(sections));
+    btn.setAttribute('aria-expanded', on); $('sec-' + id).hidden = !on;
+  }
+  // What a sentence counted for in the bar: only when every time it was heard is in one box.
+  const countedFor = (bar, x) => { const p = !bar ? [] : bar.noun ? bar.pieces.filter(p => p.example === x.text) : bar.pieces.filter(p => p.counts.has(x.text)); return p.length === 1 && (bar.noun || p[0].counts.get(x.text) === x.n) ? t(barLabels[p[0].hint || p[0].key] || p[0].key) : ''; };
+  function meaningsOf(f, r) {
+    const native = LombI18n.lang, ask = [];
+    if (!f.meanings.length) {
+      const s = r.group && f.base === f.first ? r : f.mine[0], k = s && LombSaved.listKey(LombFamily.displayParts(s.group && s.group.find(x => x.short_gloss === s.short_gloss) || s)), id = k && meanId(V.lang, k);
+      if (!s || !LombSaved.savedMeaning(s)) return '';
+      // A meaning in the user's language has no data-mean: today's English lines don't take its place.
+      return `<div${k && !LombSaved.localMeaning(s) ? ` data-mean="${esc(k.join('\n'))}"` : ''} title="${esc(LombSaved.hoverText(LombFamily.displayParts(s)))}">${LombSaved.meaningsHtml(withMeans(s), id && meanNotes.get(id))}</div>`;
+    }
+    const html = '<ul class="mean-each">' + f.meanings.map(m => {
+      const k = meanKey(V.lang, m.word, m.line), got = sugMeaning.get(k);
+      if (native !== 'en' && !sugMeaning.has(k) && !sugAsked.has(k) && hasExtension) { sugAsked.add(k); ask.push({ word: m.word, line: m.line, at: m.at ?? atOf({ line: m.line, form: m.word }) }); }
+      const own = native !== 'en' && got && got.short_gloss === m.en && got.meanings && got.meanings[native];
+      const id = meanId(V.lang, m.key);
+      return `<li><div${own ? '' : ` data-mean="${esc(m.key.join('\n'))}"`}>${LombSaved.meaningsHtml(own ? got : { short_gloss: m.en, list: means.get(id) }, meanNotes.get(id))}</div><span class="fam-ex">${highlight(m.line, m.word)}</span></li>`;
+    }).join('') + '</ul>';
+    if (ask.length) tell({ __lomb: 'meanings', lang: V.lang, words: ask });
+    return html;
   }
   function famHtml(r) {
     const f = family(r);
@@ -1076,27 +1109,16 @@
     const gram = grammarOf(f), other = f.base !== f.first || V.open.base;
     if (f.made) gram.unshift(t('open.made', { parts: f.made }));
     let out = other || gram.length ? `<p class="fam-gram">${other ? `<b>${esc(f.base)}</b> ` : ''}${gram.map(esc).join(' · ')}</p>` : '';
-    if (f.meanings.length) {
-      const native = LombI18n.lang, ask = [];
-      out += `<h3>${esc(t('open.meanings'))}</h3><ul>` + f.meanings.map(m => {
-        const k = meanKey(V.lang, m.word, m.line), got = sugMeaning.get(k);
-        if (native !== 'en' && !sugMeaning.has(k) && !sugAsked.has(k) && hasExtension) { sugAsked.add(k); ask.push({ word: m.word, line: m.line, at: m.at ?? atOf({ line: m.line, form: m.word }) }); }
-        const own = native !== 'en' && got && got.short_gloss === m.en && got.meanings && got.meanings[native];
-        const list = means.get(meanId(V.lang, m.key));
-        return `<li><b${own ? '' : ` data-mean="${esc(m.key.join('\n'))}"`}>${LombSaved.bulletsHtml(own ? got : { short_gloss: m.en, list })}</b><span class="fam-ex">${highlight(m.line, m.word)}</span></li>`;
-      }).join('') + '</ul>';
-      if (ask.length) tell({ __lomb: 'meanings', lang: V.lang, words: ask });
-    }
     const star = `<span class="fam-star" role="img" aria-label="${esc(t('open.saved'))}" title="${esc(t('open.saved'))}">★</span> `;
-    // One entry: its number, the form, the sentence with its video, the day.
-    const entry = (no, form, more, line, text, day) => `<li><span class="fam-no">${no}</span><b>${form}</b>${more}<span class="fam-ex">${line ? famLine(line, text, true) : ''}</span><span class="fam-day">${day ? esc(showDate(day)) : ''}</span></li>`;
-    const rows = LombFamily.heardRows(f.forms, f.from);
-    const shown = V.open.more ? rows : rows.slice(0, FAM_LINES);
-    out += rows.length || f.bar ? `<div class="forms-title"><h3>${esc(t('open.seen'))}</h3>${barHtml(f.bar)}</div><ol class="fam-list fam-heard">` + shown.map((x, i) => {
-      const about = [x.n ? tn('d.times', x.n) : '', x.name].filter(Boolean).join(' · ');
-      return entry(i + 1, (x.saved ? star : '') + esc(x.text), about ? ` <span class="fam-n">${esc(about)}</span>` : '', x.line, x.text, x.line?.at);
-    }).join('') + '</ol>' : `<p class="fam-none">${esc(t('open.none'))}</p>`;
-    if (rows.length > shown.length && !V.open.more) out += `<button class="btn" data-fam-more>${esc(t('d.more'))}</button>`;
+    const rows = LombFamily.heardRows(f.forms, f.from), shown = V.open.more ? rows : rows.slice(0, FAM_LINES);
+    // The sentence, and small below it: what it counted for, how often, the day, the video.
+    const heard = rows.length ? '<ul class="fam-heard">' + shown.map(x => {
+      const about = [esc(countedFor(f.bar, x) || x.name || ''), x.n ? esc(tn('d.times', x.n)) : '', x.line?.at ? esc(shortDate(x.line.at)) : '', x.line ? lineVideo(x.line) : ''].filter(Boolean).join(' · ');
+      return `<li data-form="${esc(x.text)}">${x.saved ? star : ''}<span class="fam-ex">${x.line ? lineMarked(x.line, x.text) : `<b>${esc(x.text)}</b>`}</span><small class="fam-n">${about}</small></li>`;
+    }).join('') + '</ul>' + (rows.length > shown.length ? `<button class="btn" data-fam-more>${esc(t('d.more'))}</button>` : '') : `<p class="fam-none">${esc(t('open.none'))}</p>`;
+    out += f.bar ? sectionHtml('forms', t('open.forms'), (f.bar.noun ? '' : t('bar.tense') + ' ') + barCount(f.bar), barHtml(f.bar) + `<div><h3>${esc(t('open.where'))}</h3>${heard}</div>`) : sectionHtml('forms', t('open.where'), '', `<div>${heard}</div>`);
+    const meaning = meaningsOf(f, r);
+    if (meaning) out += sectionHtml('meaning', t('open.meaning'), '', `<div>${meaning}</div>`);
     if (f.also.length) out += `<p class="fam-also">${esc(t('open.seeAlso'))} ${f.also.map(b => `<button data-fam-base="${esc(b)}">${esc(b)}</button>`).join(' ')}</p>`;
     return out;
   }
@@ -1256,11 +1278,11 @@
 
   // If a list cannot be drawn, say so: never leave the other tab's rows under this tab's name.
   function render() {
-    const at = document.activeElement, row = at && at.closest && at.closest('#tbl tbody tr'), was = row && at.matches('[data-open],[data-fam-more],[data-fam-base]') && V.open;
+    const at = document.activeElement, row = at && at.closest && at.closest('#tbl tbody tr'), was = row && at.matches('[data-open],[data-fam-more],[data-fam-base],[data-section],.mean-note') && V.open, again = was && (at.dataset.section ? `[data-section="${at.dataset.section}"]` : at.dataset.note ? `.mean-note[data-note="${CSS.escape(at.dataset.note)}"]` : '');
     try {
       checkFilter(); drawFilter(); draw(); askLineMarks();
       if (opens() && canAsk() && open.copy) askBases();                                      // so that the first word opens at once; not with an extension from before v0.57.3, which would then never stop working
-      if (was) { const b = document.querySelector('#tbl tr.open [data-open]'); if (b) b.focus({ preventScroll: true }); }        // drawn anew: keep the keyboard focus
+      if (was) { const b = again && document.querySelector('#tbl .fam ' + again) || document.querySelector('#tbl tr.open [data-open]'); if (b) b.focus({ preventScroll: true }); }        // drawn anew: keep the keyboard focus
     } catch (e) {
       console.error(e);
       document.querySelector('#tbl thead').innerHTML = '';
@@ -1295,7 +1317,8 @@
     $('reset').hidden = !V.sorts[V.tab].k;
     $('english').hidden = true;
     const head = document.querySelector('#tbl thead'), body = document.querySelector('#tbl tbody');
-    if (patternOn()) { $('reset').hidden = true; drawPattern(head, body); return; }
+    if (patternOn()) { $('reset').hidden = true; $('tbl').className = ''; drawPattern(head, body); return; }
+    $('tbl').className = V.tab === 'phrases' ? '' : 'clean ' + V.tab;
     const lv = hasLevels() && V.tab !== 'phrases';
     const head2 = headHtml(V.tab, lv);
     if (V.tab === 'words') {
@@ -1305,10 +1328,10 @@
         <td class="w">${LombSaved.nounHtml(w.display, wordNoun(w), true)}${flagHtml('words', i, w.lang, w.display)}${openBtn(w)}${knownTag(w)}${LombSaved.formNoteBold(Object.assign({ text: w.display }, wordNoun(w)))}</td>${lv ? levelCell(wordLevel(w), w, w.lower) : ''}${ex ? examCell(wordExam(w)) : ''}
         <td class="n">${fmt(w.heard)}</td>
         <td class="n">${fmt(w.videos)}</td>
-        <td class="date">${esc(showDate(w.first))}</td>
-        <td class="date">${esc(showDate(w.last))}</td>
+        <td class="date">${esc(shortDate(w.first))}</td>
+        <td class="date">${esc(shortDate(w.last))}</td>
         <td class="n">${w.looked ? fmt(w.looked) : ''}</td>
-        <td class="ex">${highlightVerb(w.example, w.display)}</td></tr>${openRow(w, 7 + (lv ? 1 : 0) + (ex ? 1 : 0))}`).join('')
+        <td class="video">${videoLink(w.cid, w.sec, w.exampleTitle)}</td></tr>${openRow(w, 7 + (lv ? 1 : 0) + (ex ? 1 : 0))}`).join('')
         : `<tr><td colspan="${7 + (lv ? 1 : 0) + (ex ? 1 : 0)}" class="empty">${esc(t('d.noWords'))}</td></tr>`;
       $('more').hidden = r.length <= V.shown;
       showCount('d.sugWords', r.length);
@@ -1320,10 +1343,10 @@
       $('english').hidden = LombI18n.lang === 'en' || !r.some(s => LombSaved.savedMeaning(s) && !LombSaved.localMeaning(s));
       body.innerHTML = r.length ? r.map((s, i) => `<tr${rowAttrs(s)}>
         <td class="w">${longWord(s, savedHtml(s))}${flagHtml(V.tab, i, baseLang(s.lang), flagRec(s).verb || flagRec(s).text)}${openBtn(s)}${s.not_found ? `<span class="tag miss">${esc(t('d.missing'))}</span>` : ''}${savedNote(s)}</td>${lv ? levelCell(savedLevel(s), heardWord(s) || s.latest && heardWord(s.latest), s.verb || s.text) : ''}${ex ? examCell(savedExam(s)) : ''}
-        <td class="mean" title="${esc(LombSaved.hoverText(LombFamily.displayParts(s)))}">${LombSaved.bulletsHtml(withMeans(s))}</td>
+        ${V.tab === 'saved' ? `<td class="date">${esc(shortDate(s.saved_on))}</td><td class="video">${videoLink(lastOf(s).vid || lastOf(s).content_id, lastOf(s).vt, s.title)}</td>` : `<td class="mean" title="${esc(LombSaved.hoverText(LombFamily.displayParts(s)))}">${LombSaved.bulletsHtml(withMeans(s))}</td>
         <td class="date">${esc(showDate(s.saved_on))}</td>
-        <td class="ex">${savedLine(s.latest || s)}${s.title ? `<br><span class="tag">${esc(s.title)}</span>` : ''}</td>` +
-        (canEdit ? `<td class="act"><button class="del" data-del="${i}" title="${esc(t('deleteTip', { text: s.text }))}">✕</button></td>` : '') + `</tr>${openRow(s, 4 + (lv ? 1 : 0) + (ex ? 1 : 0) + (canEdit ? 1 : 0))}`).join('')
+        <td class="ex">${savedLine(s.latest || s)}${s.title ? `<br><span class="tag">${esc(s.title)}</span>` : ''}</td>`}` +
+        (canEdit ? `<td class="act"><button class="del" data-del="${i}" title="${esc(t('deleteTip', { text: s.text }))}">✕</button></td>` : '') + `</tr>${openRow(s, 3 + (lv ? 1 : 0) + (ex ? 1 : 0) + (canEdit ? 1 : 0))}`).join('')
         : `<tr><td colspan="${COLS[V.tab].length + (canEdit ? 1 : 0)}" class="empty">${esc(t(V.tab === 'phrases' ? (V.q ? 'd.noPhrases' : 'd.emptyPhrases') : filterOn() || V.q ? 'd.noSaved' : 'd.emptySaved'))}</td></tr>`;
       $('more').hidden = true;
       showCount(V.tab === 'phrases' ? 'd.nPhrases' : 'd.sugWords', r.length);
@@ -1656,6 +1679,7 @@
       e.target.closest('.forms-bar').querySelector('.bar-tip').textContent = '';
   }, true);
   $('tbl').addEventListener('keydown', e => {
+    if (e.key === 'Escape' && e.target.matches('.mean-note')) e.target.blur();
     if (e.key === 'Escape' && e.target.matches('.bar-piece')) e.target.closest('.forms-bar').querySelector('.bar-tip').textContent = '';
   });
   document.querySelector('#tbl tbody').addEventListener('click', e => {
@@ -1673,6 +1697,10 @@
   document.querySelector('#tbl tbody').addEventListener('click', e => {
     if (e.target.closest('[data-fam-more]')) { V.open.more = true; render(); return; }
     if (e.target.closest('[data-fam-again]')) { open.tries = 0; open.failed = false; render(); return; }
+    const note = e.target.closest('.mean-note');
+    if (note) { note.focus(); return; }                                                     // a tap on an iPhone gives no focus by itself
+    const sec = e.target.closest('[data-section]');
+    if (sec) { toggleSection(sec); return; }
     const b = e.target.closest('[data-fam-base]');
     if (b) { V.open.base = b.dataset.famBase; V.open.more = false; render(); return; }
     const row = e.target.closest('tr.opens'), other = e.target.closest('button, a, input');
@@ -1856,8 +1884,8 @@
     if (e.data.__lomb === 'meaningLists') {
       if (!Array.isArray(e.data.words) || !Array.isArray(e.data.lists)) return;
       let some = false;
-      e.data.words.forEach((k, i) => { const l = e.data.lists[i]; if (Array.isArray(k) && Array.isArray(l) && l.length && l.every(x => typeof x === 'string')) { means.set(meanId(e.data.lang, k), l.slice(0, 4)); some = true; } });
-      if (some && D && V.tab === 'saved' && e.data.lang === V.lang) showMeans();
+      e.data.words.forEach((k, i) => { const l = e.data.lists[i]; if (Array.isArray(k) && Array.isArray(l) && l.length && l.every(x => typeof x === 'string')) { means.set(meanId(e.data.lang, k), l.slice(0, 4)); some = true; const n = (e.data.notes || [])[i]; if (n && typeof n === 'object' && Object.values(n).every(x => typeof x === 'string')) meanNotes.set(meanId(e.data.lang, k), n); } });
+      if (some && D && V.tab === 'saved' && e.data.lang === V.lang) { if (V.q) render(); else showMeans(); }        // the search looks into the meanings too
       return;
     }
     if (e.data.__lomb === 'marks') {

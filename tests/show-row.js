@@ -42,24 +42,33 @@ export default async function showRow(
   await d.ev("document.getElementById('tab-saved').click()");
   const on = `[...document.querySelectorAll('#show [aria-pressed=true]')].map(x=>x.dataset.show).join()`;
   const rowOf = (word) => `[...document.querySelectorAll('#tbl tbody tr')].find(r=>r.querySelector('td.w')?.textContent.includes('${word}'))`;
-  const words = (word, cell, cls) => `[...(${rowOf(word)}?.querySelectorAll('${cell} ${cls}')||[])].map(x=>x.textContent).join(' ')`;
   const is = async (what, js, want) =>
     check(`${what}: "${want}", but: "${await d.ev(js)}"`, await until(d, `${js}===${JSON.stringify(want)}`));
   const click = (id) => d.ev(`document.querySelector('#show [data-show="${id}"]').click()`);
   const color = (word, sel) => `getComputedStyle(${rowOf(word)}.querySelector('${sel}')).color`;
 
+  // The sentences stand in the opened word (since v0.88.0).
+  const open = async (word) => {
+    await until(d, `!!${rowOf(word)}`);
+    await d.ev(`{const r=${rowOf(word)};if(!r.matches('.open'))r.querySelector('[data-open]').click()}`);
+    check(word + " opens", await until(d, "!!document.querySelector('.fam .fam-ex')"));
+  };
+  const inLine = (cls) => `[...document.querySelectorAll('.fam-ex ${cls}')].map(x=>x.textContent).join(' ')`;
   await is("at first only the genders", on, "gender");
-  await is("genders in the sentence", words("Auto", "td.ex", ".lomb-g-n"), "das Auto");
-  await is("genders in another one", words("ziehe", "td.ex", ".lomb-g-f"), "der Küche");
+  await open("Auto");
+  await is("genders in the sentence", inLine(".lomb-g-n"), "das Auto");
+  await open("umziehen");
+  await is("genders in another one", inLine(".lomb-g-f"), "der Küche");
   await is("only gender", "[...document.querySelectorAll('#show [data-show]')].map(x=>x.dataset.show).join()", "gender");
-  await is("the word is marked as before", words("ziehe", "td.ex", "mark"), "ziehe mich um");
-  await is("my level off", words("ziehe", "td.ex", ".mk-lv"), "");
+  await is("the word is marked as before", inLine("mark"), "ziehe mich um");
+  await is("my level off", inLine(".mk-lv"), "");
+  await open("Auto");
   await click("gender");
   check(
     "der die das off: no colors, the article stays",
     await until(d, `${rowOf("Auto")}.querySelector('td.w').textContent.startsWith('das Auto')&&${color("Auto", "td.w")}==='rgb(28, 26, 23)'||${color("Auto", "td.w .lomb-g-n")}===${color("Auto", "td.w")}`),
   );
-  await is("no gender in the sentence", words("Auto", "td.ex", ".lomb-g-n"), "");
+  await is("no gender in the sentence", inLine(".lomb-g-n"), "");
 
   // Remembered, and apart from the videos' switches and the popup's colors.
   // A choice from before v0.53.4, with verbs in it, still works.
@@ -76,7 +85,8 @@ export default async function showRow(
   await d.ev("(()=>{const x=document.getElementById('lang');x.value='es';x.dispatchEvent(new Event('change',{bubbles:true}))})()");
   await is("el la for Spanish", "document.querySelector('#show button').textContent.trim()", "el la");
   await click("gender");
-  await is("Spanish gender", words("agua", "td.ex", ".lomb-g-f"), "agua");
+  await open("agua");
+  await is("Spanish gender", inLine(".lomb-g-f"), "agua");
   await d.ev("document.getElementById('tab-suggested').click()");
   check("nothing at my level in Suggested words", await d.ev("!document.querySelector('#sug .mk-lv')"));
 
@@ -104,15 +114,16 @@ export default async function showRow(
   // The example words bring their marks along.
   const x = await tab(HOME + "?example");
   focus(x);
-  await until(x, "!!document.querySelector('#tbl tbody td.ex')");
-  check("example: genders in the sentences", await until(x, "document.querySelectorAll('#tbl td.ex .lomb-g-f').length>5"));
+  await until(x, "!!document.querySelector('#tbl tr.opens')");
+  // The first saved nouns, one after the other, until a sentence has a feminine one.
+  const nouns = await x.ev("document.querySelectorAll('#tbl tr.opens').length");
+  let found = false;
+  for (let i = 0; i < Math.min(nouns, 12) && !found; i++) {
+    await x.ev(`{const r=document.querySelectorAll('#tbl tr.opens')[${i}];if(!r.matches('.open'))r.querySelector('[data-open]').click()}`);
+    found = await until(x, "document.querySelectorAll('.fam-ex .lomb-g-f').length>0", 700);
+  }
+  check("example: genders in the sentences", found);
   check("example: no button for verbs", await x.ev("document.querySelectorAll('#show button').length===1"));
-  await x.ev("document.getElementById('tab-words').click()");
-  check(
-    "example: a verb in pieces is marked whole",
-    await until(x, "[...document.querySelectorAll('#tbl td.ex')].some(e=>e.querySelectorAll('mark').length>1)"),
-  );
-  check("example: no level marks", await until(x, "document.querySelectorAll('#tbl td.ex .mk-lv').length===0"));
   await x.ev("document.getElementById('tab-phrases').click()");
   await sleep(300);
   await x.ev("document.getElementById('tab-words').click()");

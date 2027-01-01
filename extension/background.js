@@ -397,11 +397,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   // or null (then the stored one is shown).
   // In the order of the dictionary's files, so that each file is read once.
   if (msg && msg.type === 'meaningLines' && /^[a-z]{2}$/.test(msg.lang || '') && Array.isArray(msg.words) && msg.words.length <= 20000) {
-    const lists = msg.words.map(() => null), ok = x => Array.isArray(x) && typeof x[0] === 'string' && typeof x[1] === 'string' && x[0].length <= 80 && x[1].length <= 400;
+    const lists = msg.words.map(() => null), notes = msg.words.map(() => null), ok = x => Array.isArray(x) && typeof x[0] === 'string' && typeof x[1] === 'string' && x[0].length <= 80 && x[1].length <= 400;
     const todo = msg.words.map((x, i) => [x, i]).filter(([x]) => ok(x)).sort((a, b) => a[0][0].toLowerCase() < b[0][0].toLowerCase() ? -1 : 1);
     (async () => {
-      for (let i = 0; i < todo.length; i += 40) await Promise.all(todo.slice(i, i + 40).map(async ([x, at]) => { const [, , gender, text, line] = x.map(y => typeof y === 'string' ? y.slice(0, 600) : ''); lists[at] = await dict.savedList(msg.lang, x[0], x[1], x.length > 2 ? { gender, text, line } : null); }));
-      sendResponse({ lists });
+      for (let i = 0; i < todo.length; i += 40) await Promise.all(todo.slice(i, i + 40).map(async ([x, at]) => { const [, , gender, text, line] = x.map(y => typeof y === 'string' ? y.slice(0, 600) : ''); lists[at] = await dict.savedList(msg.lang, x[0], x[1], x.length > 2 ? { gender, text, line } : null); const own = lists[at] || x[1].includes(';') ? null : [x[1]];            // no list: the saved meaning itself, when its explanation is known
+        notes[at] = await dict.notesOf(msg.lang, x[0], lists[at] || own); if (own && notes[at]) lists[at] = own; }));
+      sendResponse({ lists, notes });
     })().catch(() => sendResponse({ lists: [] }));
     return true;
   }

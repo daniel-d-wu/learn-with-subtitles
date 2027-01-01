@@ -144,5 +144,14 @@ if (I.lang === 'es') {
 // The flag says what was on the screen.
 is('flag', globalThis.LombReports.shownOf({ found: true, uses: [{ pos: 'noun', gloss: 'old', list: ['a', 'b'] }] }).meaning, 'a; b');
 is('flag from the small box', globalThis.LombReports.shownOf({ found: true, uses: [{ pos: 'noun', gloss: 'old', list: ['a', 'b', 'c'] }, { pos: 'verb', gloss: 'x' }] }, 2).readings.map(r => r.gloss), ['a; b', 'x']);
+// ---------- an opened word on My Words (since v0.88.0) ----------
+is('the explanation a short line leaves out', S.noteFor('stadium', ['(informal) stadium (a venue for sporting events)']), 'a venue for sporting events');
+is('only of the same meaning', S.noteFor('stadium', ['sports hall (a large hall for indoor sports)']), '');
+is('the first definition with this meaning decides', S.noteFor('bus', ['bus (vehicle)', 'bus (on a computer mainboard)']), '');
+is('a short one stays in the line, no sign', S.noteFor('court (law)', ['court (law)']), '');
+is('a cut one says nothing', S.noteFor('stadium', ['stadium (a venue for sporting …)']), '');
+I.setLang('en');
+is('one meaning has a dot too', S.meaningsHtml({ text: 'x', lang: 'de', short_gloss: 'fire department' }), '<ul class="lomb-means"><li>fire department</li></ul>');
+is('the sign, with safe text', S.meaningsHtml({ text: 'x', lang: 'de', short_gloss: 'x' , list: ['tip', 'top'] }, { top: 'a "very" <b>high</b> place' }), '<ul class="lomb-means"><li>tip</li><li>top <button type="button" class="mean-note" data-note="a &quot;very&quot; &lt;b&gt;high&lt;/b&gt; place" aria-label="Explanation: a &quot;very&quot; &lt;b&gt;high&lt;/b&gt; place">i</button></li></ul>');
 console.log(`${n - bad} of ${n} passed`);
 if (bad) Deno.exit(1);

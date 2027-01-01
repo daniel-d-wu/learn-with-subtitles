@@ -1,13 +1,13 @@
 /* My Words: the look of the page (index.html). Loaded before the shared levels.css (the card on a level badge), so that one wins where both
    set the same thing. The colors of nouns follow data-lomb-colors on <html>, and the picked ones --lomb-m …, see extension/core/colors.js. */
 :root {
-  --bg: #f7f7f5; --card: #fff; --ink: #1d1d1b; --muted: #6b6b66; --line: #e4e4df;
+  --bg: #f7f7f5; --card: #fff; --ink: #1d1d1b; --muted: #6b6b66; --line: #e4e4df; --track: #dededa;
   --accent: #e8590c; --accent-text: #b4430a; --accent-soft: #fff1e6; --star: #f59f00;
   --g-m: var(--lomb-m, #2563eb); --g-f: var(--lomb-f, #dc2626); --g-n: var(--lomb-n, #15803d);   /* der, die, das (two genders: the first one's color) */
 }
 /* data-dark: set by the script at the top of index.html, from the computer or from Settings */
 :root[data-dark] {
-  --bg: #161615; --card: #1f1f1d; --ink: #ecece8; --muted: #9a9a93; --line: #33332f;
+  --bg: #161615; --card: #1f1f1d; --ink: #ecece8; --muted: #9a9a93; --line: #33332f; --track: #45453f;
   --accent: #ff8a3d; --accent-text: #ff8a3d; --accent-soft: #3a2616; --star: #ffc94d;
   --g-m: var(--lomb-m-d, #7ab0ff); --g-f: var(--lomb-f-d, #ff8a80); --g-n: var(--lomb-n-d, #5fd38a);
 }
@@ -99,23 +99,31 @@ td.ex > a { color: inherit; text-decoration: none; } td.ex > a:hover, td.ex > a:
 tr.opens { cursor: pointer; } tr.opens:hover td { background: var(--hover, rgba(127,127,127,.06)); } tr.open td { border-bottom: 0; }
 .opener { margin-left: 4px; padding: 4px; border: 0; background: none; color: var(--muted); cursor: pointer; line-height: 1; border-radius: 4px; vertical-align: middle; }
 .opener::before { content: ''; display: block; width: 6px; height: 6px; margin: 1px 3px 1px 1px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); } .open .opener::before { transform: rotate(45deg); }
-tr.fam > td { padding: 0 12px 14px; } tr.fam > td > div { border-left: 3px solid var(--accent-soft); padding: 2px 0 2px 14px; max-width: 900px; }
-.fam h3 { margin: 10px 0 4px; font-size: 12px; font-weight: 600; color: var(--muted); } .fam p { margin: 4px 0; } .fam :is(ul, ol) { list-style: none; margin: 0; padding: 0; }
-.fam li { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; gap: 2px 14px; padding: 4px 0; } .fam li > b { grid-column: 1; } .fam-n { grid-column: 1; grid-row: 2; font-size: 12px; color: var(--muted); }
-.fam-ex { grid-column: 2; grid-row: 1 / span 2; color: var(--muted); } .fam-ex a { color: inherit; text-decoration: none; } .fam-ex a:hover, .fam-ex a:focus-visible { text-decoration: underline; }
+/* Saved words and All words: a clean table with one link to the video (since v0.88.0) */
+.clean :is(th, td) { padding: 12px 10px; } .clean th { padding-block: 9px; } .clean :is(th, td):first-child { padding-left: 18px; } .clean :is(th, td):last-child { padding-right: 18px; } .clean.saved td.w { width: 45%; font-size: 16px; } .clean.saved td:not(.w) { padding-top: 14px; }
+td.video { color: var(--muted); } .yt { color: var(--muted); text-decoration: none; white-space: nowrap; font-variant-numeric: tabular-nums; } .yt:hover, .yt:focus-visible { color: var(--ink); text-decoration: underline; } .clean td.date { color: var(--muted); }
+/* an opened word: what it is, then two sections; what is in them stands on light gray fields */
+tr.fam > td, .clean tr.fam > td:first-child { padding: 0 18px 16px 40px; } tr.fam > td > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; max-width: 980px; }
+.fam p { margin: 0; } .fam-gram, .fam-also, .fam-none { color: var(--muted); } .fam-gram b { color: var(--ink); } .fam ul { list-style: none; margin: 0; padding: 0; } .fam h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.word-sec { border: 1px solid var(--line); border-radius: 12px; }
+.sec-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 9px; width: 100%; min-height: 42px; padding: 6px 14px; border: 0; border-radius: 12px; background: none; color: var(--muted); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.sec-head::before { content: ''; flex: none; width: 6px; height: 6px; margin: 0 3px 0 1px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .15s; } .sec-head[aria-expanded=true]::before { transform: rotate(45deg); }
+.sec-head span { font-size: 13px; font-weight: 400; } .sec-head[aria-expanded=true] { color: var(--ink); } .sec-head[aria-expanded=true] span { display: none; } .sec-head:hover { color: var(--accent-text); } .sec-head:focus-visible { outline: 2px solid var(--accent-text); outline-offset: -2px; }
+.sec-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 0 10px 10px; } .sec-body > div { min-width: 0; padding: 12px 14px; border-radius: 8px; background: var(--bg); }
+.fam-heard li { padding: 9px 0; overflow-wrap: anywhere; } .fam-heard li + li, .mean-each li + li { border-top: 1px solid var(--line); } .fam-heard li:first-child { padding-top: 0; } .fam-heard li:last-child { padding-bottom: 0; } .fam-heard .fam-n { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); } .fam .btn { margin-top: 8px; }
+.fam-ex { color: var(--muted); } .fam-ex b { color: var(--ink); } .mean-each > li { padding: 8px 0; } .mean-each .fam-ex { display: block; padding-left: 12px; font-size: 13px; }
 .fam-ex mark, td.ex mark { background: none; color: var(--ink); font-weight: 700; } .fam-star { color: var(--star); }
 .fam-also button { border: 0; background: none; padding: 2px 4px; font: inherit; color: var(--accent-text); text-decoration: underline; cursor: pointer; }
-/* the entries of an opened word: number, form, sentence, day, all on one line; how often and the video below */
-.fam h3 span { font-weight: 400; } .fam .fam-list li { grid-template-columns: 22px minmax(110px, 170px) 1fr auto; gap: 1px 12px; align-items: baseline; padding: 7px 0; } .fam .fam-list li + li { border-top: 1px solid var(--line); }
-.fam-list .fam-no { grid-column: 1; grid-row: 1; text-align: right; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; } .fam-list li > b { grid-column: 2; grid-row: 1; } .fam-list .fam-n { grid-column: 2; grid-row: 2; }
-.fam-list .fam-ex { grid-column: 3; grid-row: 1 / span 2; } .fam-list .fam-day { grid-column: 4; grid-row: 1; font-size: 12px; color: var(--muted); white-space: nowrap; } .fam-src { display: block; margin-top: 1px; font-size: 12px; }
+/* the explanation of a meaning: a small sign, the text above it when it is pointed at, tapped or reached with the keyboard */
+.mean-note { display: inline-grid; place-items: center; width: 16px; height: 16px; margin: 0 2px; padding: 0; border: 1px solid var(--muted); border-radius: 50%; background: none; color: var(--muted); font: italic 600 11px/1 Georgia, serif; vertical-align: 1px; cursor: help; } .mean-note:is(:hover, :focus) { color: var(--ink); border-color: var(--ink); }
+.mean-note:is(:hover, :focus)::after { content: attr(data-note); position: absolute; z-index: 3; bottom: calc(100% + 4px); left: 0; width: max-content; max-width: min(100%, 420px); padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); box-shadow: 0 3px 9px #0002; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; text-align: left; white-space: normal; }
 td.date { white-space: nowrap; }
 .tag.exam { color: inherit; } .tag.exam.est { border: 1px dashed var(--muted); background: none; }      /* Exam word column; dashed = estimated */
 .lomb-g-m { color: var(--g-m); } .lomb-g-f { color: var(--g-f); }
 .lomb-g-n { color: var(--g-n); }
 html[data-lomb-colors="none"] :is(.lomb-g-m, .lomb-g-f, .lomb-g-n) { color: inherit; }   /* "No colors", see core/colors.js */
 .lomb-g-note { font-size: 11px; font-weight: 400; color: var(--muted); }
-.fam-list li > b, .fam-gram, .lomb-form-note { overflow-wrap: anywhere; }
+.fam-gram, .lomb-form-note { overflow-wrap: anywhere; }
 .lomb-form-note { white-space: normal; max-width: 240px; } .lomb-form-note b { font-weight: 700; color: var(--ink); }                      /* its own line under the word: "past of gehen" */
 .lomb-literal { margin-left: 3px; padding: 0 6px; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; }   /* after a compound's meaning */
 .tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 999px; background: var(--bg);
@@ -224,7 +232,11 @@ th.act, td.act { width: 1%; padding-left: 4px; padding-right: 8px; text-align: c
   .tabbar a { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 52px; border-radius: 10px; color: var(--ink); font-size: 12px; text-decoration: none; } .tabbar a[aria-current] { background: var(--accent-soft); font-weight: 600; }
   .toast { bottom: 84px; width: max-content; max-width: calc(100vw - 32px); } #show .btn, .set .btn, .set select, #reset { min-height: 44px; }
   .example-bar p { padding: 10px 16px; } .example-bar a { margin: 0 12px 0 0; }
-  th, td { padding: 8px; } td.ex { min-width: 260px; } td.w { padding-left: 12px; } .fam li { grid-template-columns: 1fr; } .fam-n, .fam-ex { grid-column: 1; grid-row: auto; } .fam .fam-list li { grid-template-columns: 22px 1fr auto; } .fam-list .fam-ex { grid-column: 2 / -1; grid-row: 3; } .fam-list .fam-day { grid-column: 3; } tr.fam > td > div { width: calc(100vw - 72px); }      /* else the line, off to the right, makes every row tall */
+  th, td { padding: 8px; } td.ex { min-width: 260px; } td.w { padding-left: 12px; }
+  /* Saved words: a row is two lines, the word and its level, below them the link and the day */
+  .clean.saved, .clean.saved :is(thead, tbody, tr.fam, tr.fam > td) { display: block; } .clean.saved thead tr { display: flex; flex-wrap: wrap; padding: 0 6px; } .clean.saved th { padding: 8px 6px; border: 0; } .clean.saved thead { border-bottom: 1px solid var(--line); } .clean.saved th.act { display: none; }
+  .clean.saved tr:has(> td.w) { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 2px 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); } .clean.saved tr.open { border-bottom: 0; } .clean.saved tr:has(> td.w) > td { width: auto; padding: 0; border: 0; } .clean.saved tr:has(> td.w) > td.w { grid-area: 1 / 1 / 2 / 4; padding-right: 38px; white-space: normal; } .clean.saved td.w + td:not(.date) { grid-area: 1 / 4; justify-self: end; } .clean.saved td.date { grid-area: 2 / 1; } .clean.saved td.video { grid-area: 2 / 2; } .clean.saved td:nth-child(3):not(.date) { grid-area: 2 / 3; } .clean.saved td.act { grid-area: 2 / 4; justify-self: end; }
+  tr.fam > td, .clean.saved tr.fam > td:first-child { padding: 0 10px 14px; } .sec-head { min-height: 44px; } .bar-piece { flex-grow: 1 !important; min-width: 90px !important; }
   .panel { padding: 16px; }
   .page-head .your-level, .lead .your-level { float: none; width: fit-content; margin: 0 52px 10px 0; } .lvl-in { padding-left: 16px; }
   #pageStats .tiles { grid-template-columns: repeat(2, 1fr); }
@@ -281,13 +293,9 @@ input.toggle:checked { background:var(--accent-text); } input.toggle:checked::af
 @media (max-width: 760px) { .page-head .study-langs { float:none; margin:0 52px 10px 0; } .lomb-hlevels { grid-template-columns:repeat(5,minmax(0,1fr)); } .lomb-hlevels button, .seg button { min-height:44px; } }
 
 /* The open word's forms bar. Keep its detail inside the table even at phone widths. */
-.forms-title { display: flex; align-items: baseline; gap: 6px 20px; flex-wrap: wrap; margin: 8px 0; }
-.forms-bar { position: relative; display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 3px; max-width: 100%; color: var(--muted); font-size: 12px; }
-.forms-bar > span { margin-inline-start: 6px; font-variant-numeric: tabular-nums; }
-.forms-bar .bar-piece { flex: 1 0 auto; min-width: 46px; padding: 4px 3px 6px; color: inherit; background: none; border: 0; border-top: 7px solid var(--line); font: inherit; cursor: help; }
-.forms-bar .filled { border-color: var(--accent); color: var(--ink); }
-.bar-piece:first-child { border-top-left-radius: 4px; }
-.bar-piece:last-of-type { border-top-right-radius: 4px; }
+.forms-bar { position: relative; display: flex; flex-wrap: wrap; gap: 4px; max-width: 100%; }
+.forms-bar .bar-piece { flex: 0 1 auto; min-width: 104px; max-width: 200px; padding: 6px 6px 4px; color: var(--muted); background: none; border: 0; border-top: 7px solid var(--track); border-radius: 3px 3px 0 0; font: inherit; line-height: 1.3; text-align: center; cursor: help; } .bar-piece b { display: block; font-weight: 600; overflow-wrap: anywhere; } .bar-piece small { font-size: 12px; }
+.forms-bar .filled { border-color: var(--accent); } .filled b { color: var(--ink); } .bar-piece:is(:hover, :focus-visible) { background-color: var(--accent-soft); }
 .bar-piece:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 1px; }
 .bar-tip:not(:empty) { position: absolute; top: 100%; inset-inline: 0; z-index: 3; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); box-shadow: 0 3px 9px #0002; white-space: normal; overflow-wrap: anywhere; pointer-events: none; }
 @media (forced-colors: active) { .forms-bar .bar-piece:not(.filled) { border-top-style: dotted; } }

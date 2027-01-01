@@ -20,6 +20,7 @@ export default async function bulletsWords({ c, tab, check, until, setSettings, 
   saved("de", "Rindfleischetikettierungsgesetz", "a law", { gender: "n" });
   saved("de", "Bewerbungsunterlagen", "application documents", { gender: "pl" });
   saved("de", "Käsebrücke", "cheese + bridge", { gender: "f", parts: [{ word: "Käse", gloss: "cheese" }, { word: "Brücke", gloss: "bridge" }] });
+  saved("de", "Ohr", "ear", { gender: "n", gloss: "ear" });
   saved("de", "auf der Hut", "careful; on guard", { phrase: true });
   saved("es", "sacar", "put out; take out");
   // Words of the user's level with several meanings, each heard twice: Suggested words has them.
@@ -45,18 +46,31 @@ export default async function bulletsWords({ c, tab, check, until, setSettings, 
   const pick = (id, value) => d.ev(`{const x=document.getElementById('${id}');x.value='${value}';x.dispatchEvent(new Event('change',{bubbles:true}))}`);
   await pick("lang", "de");
   await d.ev("location.hash='saved'");
+  // Saved words (since v0.88.0): the meanings are in the opened word. Both sections are left open here; the page remembers it.
+  await d.ev("localStorage.setItem('lomb-sections','[\"forms\",\"meaning\"]');location.reload()");
+  await sleep(800);
+  await until(d, "!document.getElementById('app').hidden");
+  const rowWith = (w) => `[...document.querySelectorAll('#tbl tbody tr.opens')].find(r=>r.querySelector('.w').textContent.includes('${w}'))`;
+  const MEAN = "document.querySelector('.fam #sec-meaning')", ITEMS = `[...(${MEAN}?.querySelectorAll('.lomb-means li')||[])].map(x=>x.firstChild.textContent.trim()).join('|')`;
+  const openWord = async (w) => {
+    await until(d, `!!(${rowWith(w)})`);
+    await d.ev(`{const r=${rowWith(w)};if(!r.matches('.open'))r.querySelector('[data-open]').click()}`);
+    check(w + " opens", await until(d, `(${rowWith(w)}).matches('.open')&&!!document.querySelector('.fam .word-sec')`));
+  };
+  // Saved phrases keep their column.
   const cell = (w) => `[...document.querySelectorAll('#tbl tbody tr:not(.fam)')].find(r=>r.querySelector('.w')?.textContent.includes('${w}'))?.querySelector('td[title]')`;
-  const items = (w) => `[...(${cell(w)}?.querySelectorAll('.lomb-means li')||[])].map(x=>x.textContent).join('|')`;
   const VOTE = "to vote|to run something by someone|to adjust, to match|(sich) to coordinate, to agree";
   const is = async (what, js, want) => check(`${what}: wanted ${want}, got ${await d.ev(js)}`, await until(d, `(${js})===${JSON.stringify(want)}`));
-  await is("four meanings", items("abstimmen"), VOTE);
-  await is("one meaning, no bullet", `${cell("Feuerwehr")}.innerHTML`, "fire department, firefighters");
-  await is("das Band has its own", items("Band"), "ribbon, tape, band|ligament|conveyor belt|bond, tie");
-  await is("our own correction", items("Platz"), "place|seat|square");
-  await is("saved with an older meaning: today's", `!!${cell("leise")}&&!${cell("leise")}.textContent.includes('older')`, true);
-  await is("not clear which one it was: the old one stays", `${cell("laut")}.textContent`, "a meaning from long ago");
-  await is("a verb with sich: its own meaning", `${cell("bewirbt")}?.textContent||${cell("sich bewerben")}.textContent`, "to apply");
-  await is("saved as a gerund: the meanings of the verb", items("Wandern"), "to hike, to go trekking|to wander, to migrate, to move spontaneously, to end up (somewhere)");
+  const means = async (what, w, want) => { await openWord(w); await is(what, ITEMS, want); };
+  await means("four meanings", "abstimmen", VOTE);
+  await means("one meaning has a dot too", "Feuerwehr", "fire department, firefighters");
+  await means("das Band has its own, die Band below it", "Band", "ribbon, tape, band|ligament|conveyor belt|bond, tie|modern music band");
+  await means("our own correction", "Platz", "place|seat|square");
+  await openWord("leise");
+  await is("saved with an older meaning: today's", `(${ITEMS}).length>0&&!(${ITEMS}).includes('older')`, true);
+  await means("not clear which one it was: the old one stays", "laut", "a meaning from long ago");
+  await means("a verb with sich: its own meaning", "sich bewerben", "to apply");
+  await means("saved as a gerund: the meanings of the verb", "Wandern", "to hike, to go trekking|to wander, to migrate, to move spontaneously, to end up (somewhere)");
   await is("… and gerund of it is the small label", "[...document.querySelectorAll('#tbl td.w')].find(x=>x.textContent.includes('Wandern')).querySelector('.lomb-form-note')?.textContent", "gerund of wandern");
   await is("no label for the others", "document.querySelectorAll('#tbl td.w .lomb-form-note').length", 2);
   const lines = (w) => `(()=>{const td=[...document.querySelectorAll('#tbl td.w')].find(x=>x.textContent.includes('${w}')),i=document.createTreeWalker(td,4);let t;while((t=i.nextNode())&&!t.data.includes('${w}'));const at=t.data.indexOf('${w}'),r=document.createRange();r.setStart(t,at);r.setEnd(t,at+${w.length});return new Set([...r.getClientRects()].map(x=>Math.round(x.top))).size})()`;
@@ -66,13 +80,33 @@ export default async function bulletsWords({ c, tab, check, until, setSettings, 
   }
   await is("a very long one has its language, for the hyphen", "document.querySelector('#tbl td.w .long')?.lang+' '+document.querySelectorAll('#tbl td.w .long').length", "de 1");
   await size(d, 1180, false);
-  check("a compound stays one line", await d.ev(`${cell("Käsebrücke")}.textContent.includes('cheese + bridge')&&!${cell("Käsebrücke")}.querySelector('li')`));
+  await openWord("Käsebrücke");
+  await is("a compound stays one line", `${MEAN}.querySelectorAll('li').length+' '+${MEAN}.textContent.includes('cheese + bridge')`, "1 true");
+  // The explanation in brackets: behind a small sign, above it when pointed at, with the keyboard and on a tap.
+  await openWord("Ohr");
+  await is("an explanation has its sign", `${ITEMS}+' / '+${MEAN}.querySelector('.mean-note')?.dataset.note`, "ear / the auditory organ");
+  const TIP = `getComputedStyle(${MEAN}.querySelector('.mean-note'),'::after').content`;
+  await is("closed at first", TIP, "none");
+  await d.ev(`${MEAN}.querySelector('.mean-note').focus()`);
+  await is("the keyboard opens it", TIP, '"the auditory organ"');
+  await shot(d, "words-note");
+  await d.ev(`document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
+  await is("Escape closes it", TIP, "none");
+  await d.ev(`${MEAN}.querySelector('.mean-note').click()`);
+  await is("a tap opens it", TIP, '"the auditory organ"');
+  await openWord("Feuerwehr");
+  await is("no sign without an explanation", `!!${MEAN}.querySelector('.mean-note')`, false);
+  // The search finds a word by its meaning.
+  const search = (q) => d.ev(`{const q=document.getElementById('q');q.value=${JSON.stringify("")}+'${q}';q.dispatchEvent(new Event('input',{bubbles:true}))}`);
+  await search("conveyor");
+  await is("found by a meaning", "[...document.querySelectorAll('#tbl td.w')].map(x=>x.firstChild.textContent).join()", "das Band");
+  await search("");
   await shot(d, "words-light");
   await d.ev("document.querySelector('#tbl td.w .long').scrollIntoView({block:'center'})");
   await shot(d, "words-long");
   await d.ev("scrollTo(0,0)");
-  await d.ev(`${cell("Band")}.closest('tr').querySelector('[data-open]').click()`);
-  await is("opened word: each saved meaning, its own lines", `[...document.querySelectorAll('.fam .lomb-means')].map(u=>u.children.length).join()`, "4");
+  await openWord("Band");
+  await is("opened word: each saved meaning, its own lines", `[...document.querySelectorAll('.fam .lomb-means')].map(u=>u.children.length).join()`, "4,1");
   check("the bullets are lines below each other", await d.ev(`(()=>{const y=[...document.querySelectorAll('.fam .lomb-means li')].map(x=>x.getBoundingClientRect().top);return y.every((v,i)=>!i||v>y[i-1]+8)})()`));
   await shot(d, "words-open");
   await size(d, 390, true);
@@ -94,12 +128,13 @@ export default async function bulletsWords({ c, tab, check, until, setSettings, 
   // Spanish, and meanings in the user's language.
   await pick("lang", "es");
   await d.ev("location.hash='saved'");
-  await is("Spanish", items("sacar"), "to take out, to remove, to pull out|to get, to obtain|to take (a photo)|to release, to put out");
+  await means("Spanish", "sacar", "to take out, to remove, to pull out|to get, to obtain|to take (a photo)|to release, to put out");
   check("nothing stored has changed", await kept() === before);
   await setSettings(pop, { nativeLang: "es" });
   await pop.ev("chrome.runtime.sendMessage({type:'fillMeanings'})");      // as the popup does when the language is changed
   await pick("lang", "de");
-  check("in Spanish: that dictionary's meanings", await until(d, `(${items("abstimmen")}).includes('votar')&&!(${items("abstimmen")}).includes('to vote')`, 15000));
+  await openWord("abstimmen");
+  check("in Spanish: that dictionary's meanings", await until(d, `(${ITEMS}).includes('votar')&&!(${ITEMS}).includes('to vote')`, 15000));
 
   // 1,000 saved words: the table is there first, the meanings follow.
   await setSettings(pop, { nativeLang: "en" });
@@ -114,11 +149,16 @@ export default async function bulletsWords({ c, tab, check, until, setSettings, 
   // Drawn in the page's own clock: from the click on the tab until the rows are there.
   await b.ev("window.__t=performance.now();new MutationObserver((x,o)=>{if(document.querySelectorAll('#tbl tbody tr').length>999){window.__took=Math.round(performance.now()-window.__t);o.disconnect()}}).observe(document.getElementById('tbl'),{childList:true,subtree:true});location.hash='saved'");
   check("1,000 words: the rows are there", await until(b, "window.__took>0"));
-  const OLD = "[...document.querySelectorAll('#tbl td.mean')].filter(x=>x.textContent==='an older meaning').length";
-  const took = await b.ev("window.__took"), start = Date.now();
-  check("1,000 words: the ones on the screen first", await until(b, OLD+'<250'));
-  const first = Date.now() - start;
-  check("1,000 words: their meanings follow", await until(b, "document.querySelectorAll('#tbl .lomb-means').length>600&&[...document.querySelectorAll('#tbl .lomb-means li')].some(x=>x.textContent.startsWith('to '))&&"+OLD+"<25", 15000));
-  console.log(`1,000 rows: drawn in ${took} ms, the first lists came ${first} ms later, all after ${Date.now() - start} ms`);
+  // Opening one: as fast as before, and with today's meaning.
+  await b.ev("localStorage.setItem('lomb-sections','[\"meaning\"]')");
+  await until(b, "!!document.querySelector('#tbl tr.opens')");
+  await sleep(2500);
+  const times = [];
+  for (const n of [1, 5, 9, 13, 17]) {
+    times.push(await b.ev(`(()=>{const t=performance.now();document.querySelectorAll('#tbl tr.opens')[${n}].querySelector('[data-open]').click();return Math.round(performance.now()-t)})()`));
+    await sleep(300);
+  }
+  check("1,000 words: one opens with its meaning", await until(b, "!!document.querySelector('.fam .lomb-means li')&&!document.querySelector('.fam').textContent.includes('an older meaning')"));
+  console.log(`1,000 rows: drawn in ${await b.ev("window.__took")} ms, a word opens in ${times.join(", ")} ms`);
   await sleep(50);
 }

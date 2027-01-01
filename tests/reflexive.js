@@ -206,7 +206,7 @@ export default async function reflexive(
 
   // My Words: under Saved words, under its base word (since v0.61.0), with a level and the pieces marked in the line. Opened: the form, with its name in the user's language.
   const rows =
-    `[...document.querySelectorAll('tbody tr')].map(r=>({word:r.querySelector('.w')?.firstChild?.textContent,note:r.querySelector('.lomb-form-note')?.textContent,level:!!r.querySelector('.lomb-lv'),marks:[...r.querySelectorAll('mark')].map(m=>m.textContent).join(' ')}))`;
+    `[...document.querySelectorAll('tbody tr:not(.fam)')].map(r=>({word:r.querySelector('.w')?.firstChild?.textContent,note:r.querySelector('.lomb-form-note')?.textContent,level:!!r.querySelector('.lomb-lv')}))`;
   const NOTES = {
     en: ["form of sich umziehen", "form of umziehen", "sich wehren", "present of acordarse"],
     de: ["Form von sich umziehen", "Form von umziehen", "sich wehren", "Präsens von acordarse"],
@@ -233,8 +233,14 @@ export default async function reflexive(
           `My Words in ${native}: ${word}, ${note}`,
           await until(
             d,
-            `${rows}.some(r=>r.word==='${base}'&&r.note?.replaceAll(" … "," ").toLowerCase().includes('${word.toLowerCase()}')&&r.level&&r.marks==='${word}')`,
+            `${rows}.some(r=>r.word==='${base}'&&r.note?.replaceAll(" … "," ").toLowerCase().includes('${word.toLowerCase()}')&&r.level)`,
           ),
+        );
+        // Its sentence stands in the opened word (since v0.88.0), the pieces marked in it.
+        await d.ev(`{const r=[...document.querySelectorAll('tbody tr.opens')].find(r=>r.querySelector('.w').firstChild.textContent==='${base}');if(!r.matches('.open'))r.querySelector('[data-open]').click()}`);
+        check(
+          `My Words in ${native}: ${word}, marked in its sentence`,
+          await until(d, `[...document.querySelectorAll('.fam-ex')].some(x=>[...x.querySelectorAll('mark,b')].map(m=>m.textContent).join(' ')==='${word}')`),
         );
       }
       if (native === "en" && lang === "de") {

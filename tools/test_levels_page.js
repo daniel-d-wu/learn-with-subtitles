@@ -22,7 +22,7 @@ for (const lang of ['en', 'de', 'es']) {
 }
 I.setLang('en');
 // The five words: the picture follows the data, and what the data does not bear out is left out. Invented labels.
-const Q = { Haus: 'Q1', Tür: 'Q2', Haustür: 'Q2 est', bestellen: 'Q1', Bestellung: 'Q1 est', Arzt: 'Q1', Ärztin: 'Q1 est', Schlüssel: 'Q1', Bein: 'Q1', Einzelzimmer: 'Q1' };
+const Q = { Haus: 'Q1', Tür: 'Q2', Haustür: 'Q2 est', bestellen: 'Q1', Bestellung: 'Q1 est', Arzt: 'Q1', Ärztin: 'Q1 est', Schlüssel: 'Q1', Bein: 'Q1', Fundbüro: 'Q1' };
 const of = more => w => { const x = { ...Q, ...more }[w]; return x ? { level: x.slice(0, 2), est: x.endsWith('est') } : null; }, words = more => [...P.examHtml({ tagOf: of(more) }).matchAll(/data-exam="([^"]+)"/g)].map(m => m[1]).join();
 const plain = h => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), stage = (w, more) => { const s = P.examStage(w, of(more)); return s && plain(s.picture) + ' | ' + s.why; };
 const same = (name, got, want) => check(name, got === want, got);
@@ -35,11 +35,12 @@ same('a part without a label: left out', words({ Tür: '' }), 'Haus,Bestellung,�
 same('on a list itself, or another label than its verb: left out', words({ Haustür: 'Q2', Bestellung: 'Q2 est' }), 'Haus,Ärztin,Schlüsselbein');
 same('a label after all: left out', words({ Schlüsselbein: 'Q1 est' }), 'Haus,Haustür,Bestellung,Ärztin');
 const rare = (level, more) => P.examHtml({ tagOf: of(more), rare: level, badge: 'BADGE' }).includes('ex-rare');
-check('the rare word: only while it is rare and on a list', rare({ band: 'Rare' }) && !rare({ band: '5' }) && !rare(null) && !rare({ band: 'Rare' }, { Einzelzimmer: 'Q1 est' }), null);
+check('the rare word: only while it is rare and on a list', rare({ band: 'Rare' }) && !rare({ band: '5' }) && !rare(null) && !rare({ band: 'Rare' }, { Fundbüro: 'Q1 est' }), null);
 I.setLang('de');
 check('German: no translations', !P.examHtml({ tagOf: of(), rare: { band: 'Rare' } }).includes('<small>'), null);
 I.setLang('en');
 check('the range of 3.2', P.html({ learning: 'de' }).includes('2,801 to 4,000') && P.html({ learning: 'de' }).includes('>1 to 1,000'), null);
+check('words adjusted by hand: the names of three levels', P.html().includes('<i>Suppe</i> is Essential, <i>Zahnpasta</i> is Everyday and <i>Igel</i> is Conversational.'), null);
 check('Spanish coverage', P.html({ learning: 'es' }).includes('99.7%') && !P.html({ learning: 'de' }).includes('99.7%'), null);
 check('unknown language: German', P.html({ learning: 'fr' }) === P.html({ learning: 'de' }), null);
 console.log(`${ok} ok, ${bad} failed`);

@@ -209,7 +209,7 @@ schlafen||weil die Kinder schon schlafen|present
 schwimmen||er lernt gerade schwimmen|base
 helfen||um dir zu helfen|base
 helfen||und dann helfen wir dir|present
-essen||mein Bruder und ich essen Suppe|-
+essen||mein Bruder und ich essen Suppe|present
 gewinnen||hoffentlich gewinnen wir das Spiel|present
 gewinnen||sie hat das Spiel gewonnen|perfect|gewonnen
 brauchen||ich brauch eine Pause|present|brauch

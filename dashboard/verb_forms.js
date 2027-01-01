@@ -57,7 +57,8 @@
     if (!isDu && !isIhr && !isSie) return null;
     if (c.slice(0, p).some(x => !LEAD.has(x))) return null;
     // "Jetzt kriegen Sie den Schlüssel", "Wenn Sie klingeln, öffnen Sie …": with Sie only when nothing stands before it in the sentence.
-    if (isSie && (p > 0 || open.length)) return '';
+    // "Dann machen sie die Aufgaben": they, by the small letter.
+    if (isSie && (p > 0 || open.length)) return caps && raw && raw[p + 1] === 'sie' ? null : '';
     const after = c.slice(p + 1), next = after[0] || '', joined = /^(?:und|oder)$/.test(c[0]) && p > 0, ask = sign === '?', you = after.some(x => YOU.test(x));
     if (isSie) {
       if (ask || root === 'werden') return null;

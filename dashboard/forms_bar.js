@@ -43,11 +43,10 @@
   const PASSIVE = /^(?:worden|wurde|wurdest|wurden|wurdet|wird|wirst|werde|werdet|werden)$/;
   // These take a plain infinitive at the end: "wir gehen essen", "ich höre sie singen".
   const GO = /^(?:geh(?:e|st|t|en)?|ging(?:st|en|t)?|komm(?:e|st|t|en)?|fähr(?:st|t)|fahren?|bleib(?:e|st|t|en)?|blieb(?:en)?|lern(?:e|st|t|en)|h[öi]lf(?:t|st|e|en)?|helfen?|hör(?:e|st|t|en)|sehen?|sieht|siehst|sah(?:en)?)$/;
-  const DATIVE = /^(?:mit|von|aus|bei|zu|nach|seit|gegenüber)$/;
   const PREP = /^(?:mit|von|aus|bei|zu|nach|seit|gegenüber|für|ohne|durch|gegen|um|in|an|auf|vor|über|unter|neben|zwischen|hinter|wegen|trotz)$/;
   const MANY = /^(?:die|diese|alle|viele|beide|einige|manche|mehrere|welche|keine|meine|deine|seine|ihre|unsere|eure|andere|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|zwanzig|hundert|\d+)$/;
 
-  const make = (key, example, hint) => ({ key, example, hint, counts: new Map() });
+  const make = (key, example) => ({ key, example, counts: new Map() });
   function record(piece, label) {
     if (piece) piece.counts.set(label, (piece.counts.get(label) || 0) + 1);
   }
@@ -133,18 +132,6 @@
     return { pieces, hit };
   }
 
-  const pluralCue = /^(die|diese|welche|keine|meine|deine|seine|ihre|unsere|eure|viele|mehrere|einige|alle|beide|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|zwanzig|hundert|[2-9]|[1-9]\d+)$/;
-  const contractions = { im:'dem', am:'dem', zum:'dem', vom:'dem', beim:'dem', zur:'der', ins:'das', ans:'das', aufs:'das', fürs:'das', durchs:'das' };
-  const endings = { m: { '':'der', er:'der', en:'den', em:'dem' }, f: { e:'die', er:'der' }, n: { '':'das', es:'das', em:'dem' } };
-  const short = { n:'ein', ne:'eine', nen:'einen', nem:'einem', ner:'einer' };
-  function article(gender, token) {
-    if (Object.hasOwn(contractions, token)) return contractions[token];
-    if (/^(der|die|das|den|dem)$/.test(token)) return token;
-    const w = Object.hasOwn(short, token) ? short[token] : token;
-    const m = w.match(/^(ein|kein|mein|dein|sein|ihr|unser|euer|eur|dies|jed|welch)(e|em|er|en|es)?$/);
-    return m && endings[gender][m[2] || ''];
-  }
-
   // der-nouns that take -n or -en in den and dem: den Studenten, dem Herrn. By their ending and a list; the plural has to end the same way.
   const WEAK = /(?:e|ent|ant|ist|loge|[ts]at|omat|dat|krat|kat|iat|rat|naut|oid|peut|and|ast|lyst|path|holik|kadett|kalif|leopard|rekrut|vasall|barbar|zar|depp|jeck|schultheiß|mohr|et|it|ot|oph|nom|graph|graf|ekt|urg|arch|mensch|herr|bär|held|nachbar|bauer|fürst|prinz|narr|christ|spatz|hirt|kamerad|tyrann|ungar|bayer|elefant|diamant|rebell|veteran)$/;
   // The dictionary has no plural for these: den Zeugen, die Zeugen. And three without one: den Glauben.
@@ -160,10 +147,6 @@
     const w = base + (base.endsWith('e') || /(?:nachbar|bauer|ungar|bayer)$/.test(base) ? 'n' : 'en');
     return w === plural && WEAK.test(base) && !/(?:see$|mast$|staat|salat|zitat|format|apparat)$/.test(base) ? w : '';
   }
-  // The ending of an adjective between the article and the noun: ein guter, der gute, den guten. "Bruder" in "dem Bruder Geld" doesn't fit.
-  const between = (a, key, gender) => /^(?:n|ein|kein|mein|dein|sein|ihr|unser|euer)$/.test(a) ? gender === 'm' ? 'er' : 'es' : key === 'den' || key === 'dem' || key === 'der' && gender === 'f' ? 'en' : 'e';
-  const ADVERB = /^(?:sehr|ganz|wirklich|richtig|echt|total|besonders|so|ziemlich|recht|wahnsinnig|unglaublich|extrem|absolut|zu|unheimlich|furchtbar|schön|relativ|wunderbar)$/;
-
   // amigo has amigas and amigos: its own is amigos. californio, with only californias in the list, gets none.
   const bare = w => w.normalize('NFD').replace(/\u0301/g, '');
   function spanishPlural(base, plurals) {
@@ -171,65 +154,38 @@
     return plurals.find(p => bare(p) === want) || plurals.find(p => !/as$/.test(p) || /as?$/.test(base)) || '';
   }
 
+  const CASES = ['nom', 'acc', 'dat', 'gen'], THE = { m: 'der den dem des', f: 'die die der der', n: 'das das dem des', p: 'die die den der' };
+  // German: two bars, singular and plural, each with its cases (since v0.91.0). The genitive is rare: it doesn't count. Which box a line fills says dashboard/noun_case.js.
   function noun(lang, base, gender, plurals, data, nouns) {
     const de = lang === 'de', cap = w => de ? w[0].toUpperCase() + w.slice(1) : w, name = cap(base);
-    const same = data.same.has(base) && !(data.none?.has(base) && !plurals.length), plural = data.pl && Object.hasOwn(data.pl, base) ? data.pl[base] : (de ? plurals[0] : spanishPlural(base, plurals)) || (same ? base : de && gender === 'm' && ALONE.has(base) ? weakForm(base, '').replace(/herrn$/, 'herren') : ''), alike = de && (same || plural === base);
-    const adj = de && gender !== 'm' && ADJ.test(base), oblique = adj ? base + 'n' : de && gender === 'm' ? weakForm(base, plural) : '';
-    const labels = { m:['der','den','dem'], f:['die','der'], n:['das','dem'] };
-    const cases = { m:['nom','acc','dat'], f:['nomAcc','dat'], n:['nomAcc','dat'] };
-    const pieces = de ? labels[gender].map((k,i) => make(k, k + ' ' + (oblique && i ? cap(oblique) : name), cases[gender][i])) : [make('singular', name)];
-    if (plural) pieces.push(make('plural', de ? 'die ' + cap(plural) : plural));
-    if (pieces.length < 2) return null;
-    // The article that belongs to the noun at i, looking left inside the clause.
-    function find(text, words, i, line, many) {
-      const { c, p, from, raw } = clauseOf(line, words, i);
-      const capitals = raw && /^\p{Lu}/u.test(raw[i]) || raw && raw.some((x, k) => k && /^\p{Lu}/u.test(x));
-      const skipped = [];
-      for (let j = p - 1; j >= 0 && j >= p - 5; j--) {
-        const a = c[j], n = raw ? raw[from + j] : a, first = from + j === 0;
-        if (many && pluralCue.test(a) && !skipped.some(x => !x.endsWith('en') && !x.endsWith('e'))) return { key: 'plural', cue: a };
-        const key = article(gender, a);
-        if (key) {
-          if (/^(?:n|ein|kein|mein|dein|sein|ihr|unser|euer|eur)$/.test(a) && gender === 'f') return null;
-          if (!skipped.every(x => x.endsWith(between(a, key, gender)))) return null;
-          // "Ich gebe ihr Kaffee": her, not the article.
-          if (a === 'ihr' && j > 0 && !START.test(c[j - 1]) && !HAVE.has(c[j - 1]) && !PREP.test(c[j - 1])) return null;
-          return { key, cue: a, prep: c[j - 1] || '' };
-        }
-        if (ADVERB.test(a)) continue;
-        const isNoun = !first && capitals ? /^\p{Lu}/u.test(n) : nouns && Object.hasOwn(nouns, a) && !/\?$/.test(nouns[a]);
-        if (isNoun || !/(?:e|en|em|er|es)$/.test(a) || a.length < 4 || /^(?:haben|werden|waren|sind|heute|morgen|gestern|immer|wieder|gerne|ihnen|unter|über|aber|oder|ohne|wegen|neben|zwischen|hinter)$/.test(a)) return null;
-        skipped.push(a);
-      }
-      return null;
+    const same = data.same.has(base) && !(data.none?.has(base) && !plurals.length), plural = data.pl && Object.hasOwn(data.pl, base) ? data.pl[base] : (de ? plurals[0] : spanishPlural(base, plurals)) || (same ? base : de && gender === 'm' && ALONE.has(base) ? weakForm(base, '').replace(/herrn$/, 'herren') : '');
+    if (!de) {
+      const pieces = [make('singular', name), ...(plural ? [make('plural', plural)] : [])];
+      const hit = (text, words, at, count = true) => {
+        const w = text.toLowerCase(), own = plurals.find(p => p === w) || w === plural && plural !== base, piece = pieces.find(p => p.key === (own ? 'plural' : w === base ? 'singular' : ''));
+        if (count) record(piece, text);
+        return { text: typeof own === 'string' && own !== plural ? own : piece ? piece.example : text, box: piece?.key || '' };
+      };
+      return pieces.length < 2 ? null : { pieces, hit, noun: true };
     }
+    const adj = gender !== 'm' && ADJ.test(base), weak = gender === 'm' ? weakForm(base, plural) : '';
+    const gens = new Set(gender === 'f' || !nouns ? [] : ['s', 'es', 'ses', 'ns', 'ens'].map(x => base + x).filter(w => Object.hasOwn(nouns, w) && (nouns[w].split('-')[1] || '').replace('?', '').toLowerCase() === base));
+    // des Glaubens, des Namens; and for a word whose genitive isn't in the list: -s, but not after s, x or z (Rhythmus, Bus: left open).
+    const genitive = gender === 'f' ? base : weak ? weak + (/(?:name|glaube|gedanke|buchstabe|friede|wille|funke|same|haufe)$/.test(base) ? 's' : '') : [...gens][0] || (/[sxzß]$/.test(base) ? '' : base + 's');
+    const dat = p => p + (/[ns]$/.test(p) || /[aiou]$/.test(p) ? '' : 'n');
+    const box = (number, c, k, form) => Object.assign(make(number[0] + '.' + c, form && THE[number === 'plural' ? 'p' : gender].split(' ')[k] + ' ' + cap(form)), { group: number, case: c, the: THE[number === 'plural' ? 'p' : gender].split(' ')[k], minor: c === 'gen' });
+    const pieces = CASES.map((c, k) => box('singular', c, k, adj && k > 1 ? base + 'n' : k === 3 ? genitive : weak && k ? weak : base));
+    if (plural) pieces.push(...CASES.map((c, k) => box('plural', c, k, k === 2 ? dat(plural) : plural)));
     function hit(text, words, at, count = true, prefix = '', line = '') {
-      const i = at[0], w = text.toLowerCase(), full = line || (prefix || words.slice(0, i).join(' ') + ' ') + text;
-      const own = plurals.find(p => p === w) || de && plurals.find(p => p + 'n' === w), weak = oblique && w === oblique;
-      let key = !weak && (own || de && plural && (w === plural || w === plural + 'n') && plural !== base || alike && w === base + 'n') ? 'plural' : !de && w === base ? 'singular' : '', cue = '';
-      if (!key && de && i >= 0) {
-        const number = prefix.match(/(?:^|\s)(\d+)\s*$/);
-        if ((alike || weak) && number && Number(number[1]) > 1) { key = 'plural'; cue = number[1]; }
-        else {
-          const got = find(text, words, i, full, alike || weak);
-          if (got) {
-            ({ key, cue } = got);
-            // "mit den Studenten" is the plural, "ich helfe den Studenten" can be: only "den" without either is sure.
-            // der Vermisste is a man; die, der and den Vermissten: the woman in the dative, or several.
-            if (adj && (weak ? cue === 'den' : key !== labels[gender][0])) key = weak ? 'plural' : '';
-            else if (cue === 'den' && (weak || alike && gender === 'n')) key = DATIVE.test(got.prep) ? 'plural' : weak && words.some(x => /^(?:helf|hilf|half|dank|gefall|gefäll|gehör|folg|antwort|zeig|geb|gib|gab|erklär|erzähl|sag)/.test(x)) ? '' : weak ? 'den' : 'plural';
-            if (weak && !adj && key === 'der') key = '';
-          } else if (weak && w !== plural) key = '';
-          else if (weak && (i === 0 || !/^(?:des|der|eines|jeden)$/.test(words[i - 1]) && !/en$|er$|em$|es$/.test(words[i - 1]))) key = 'plural';
-        }
-      }
-      const piece = pieces.find(p => p.key === key);
-      if (count) record(piece, cue || text);
+      const w = text.toLowerCase(), full = line || (prefix || words.slice(0, at[0]).join(' ') + ' ') + text, own = plurals.find(p => p === w) || plurals.find(p => p + 'n' === w) || plural;
+      const got = g.LombCase.read({ line: full, words: line ? words : g.LombHeard.words(full).map(x => x.toLowerCase()), i: at[0], gender, forms: { base, plural: own, weak, adj, gens }, nouns, verbs: data.verbs });
+      const piece = got.case && pieces.find(p => p.key === got.number[0] + '.' + got.case);
+      if (!piece) return { text, box: (got.number[0] || '') + '.?' };
+      if (count) record(piece, got.cue);
       // Two plurals (Worte, Wörter): each under its own form.
-      if (key === 'plural' && own && own !== plural) return de ? 'die ' + cap(own) : own;
-      return piece ? piece.example : text;
+      return { text: piece.group === 'plural' && own !== plural ? piece.the + ' ' + cap(w) : piece.example || piece.the + ' ' + cap(w), box: piece.key };
     }
-    return { pieces, hit, noun: true };
+    return { pieces, hit, noun: true, groups: plural ? ['singular', 'plural'] : ['singular'] };
   }
 
   // nouns: the page's list of genders, to know a noun without its capital.

@@ -14,6 +14,10 @@
     de: 'Hefte Lomb an: Klicke oben in Chrome auf das Puzzleteil, dann auf die Nadel. Dort sind Jagd und Chill.',
     es: 'Fija Lomb: haz clic en la pieza de puzle de Chrome, arriba, y en la chincheta. Ahí están Caza y Chill.' } };
   const ENTRIES = [
+    { id: 'noun-bars', since: '0.91.0', langs: ['de'], text: {
+      en: 'Saved words: a noun now shows its cases, singular and plural, and which of them you have heard.',
+      de: 'Gespeicherte Wörter: Ein Nomen zeigt jetzt seine Fälle, Singular und Plural, und welche du schon gehört hast.',
+      es: 'Palabras guardadas: un sustantivo muestra sus casos, singular y plural, y cuáles has oído ya.' } },
     { id: 'whole-sentences', since: '0.90.0', langs: ['de', 'es'], text: {
       en: 'Saved words: an opened word shows the whole sentence you heard, not just the piece from one caption.',
       de: 'Gespeicherte Wörter: Ein geöffnetes Wort zeigt jetzt den ganzen Satz, nicht nur einen Untertitel.',

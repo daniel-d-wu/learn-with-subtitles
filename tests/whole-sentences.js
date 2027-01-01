@@ -45,7 +45,7 @@ export default async function wholeSentences({ c, tab, check, until, setSettings
     check(word + " opens", await until(d, "!!document.querySelector('.fam .sec-head')"));
     if (await d.ev("document.querySelector('.sec-head').getAttribute('aria-expanded')") !== "true") await d.ev("document.querySelector('.sec-head').click()");
   };
-  const LINE = "document.querySelector('.fam-heard .fam-ex').textContent", BOLD = "[...document.querySelectorAll('.fam-heard mark')].map(x=>x.textContent).join('|')", COUNT = "document.querySelector('.forms-bar').getAttribute('aria-label')";
+  const LINE = "document.querySelector('.fam-heard .fam-ex').textContent", BOLD = "[...document.querySelectorAll('.fam-heard mark')].map(x=>x.textContent).join('|')", COUNT = "[...document.querySelectorAll('.forms-bar')].map(x=>x.getAttribute('aria-label')).join(' | ')";
   await open("Koffer");
   await is("one sentence out of three captions", LINE, "Gestern haben wir, endlich den alten Koffer aus dem Keller geholt.");
   await is("the word is bold", BOLD, "Koffer");
@@ -55,14 +55,19 @@ export default async function wholeSentences({ c, tab, check, until, setSettings
   await shot("whole");
   await open("Gartenstuhl");
   await is("a word made of two parts has its plural", "document.querySelector('.fam-gram').textContent", "Plural: die Gartenstühle");
-  await is("and its sentence fills the box", COUNT, "1 of 4 heard");
+  await is("and its sentence fills the box", COUNT, "Singular 0 of 3 heard | Plural 1 of 3 heard");
   await open("Keller");
   await is("a line over two sentences: its sentence, once", "[...document.querySelectorAll('.fam-heard .fam-ex')].map(x=>x.textContent).join('|')", "Gestern haben wir, endlich den alten Koffer aus dem Keller geholt.");
   await open("Umweltschutz");
   check("no plural where the dictionary says there is none", await d.ev("!document.querySelector('.fam-gram')&&![...document.querySelectorAll('.bar-piece')].some(x=>x.textContent.includes('plural'))"));
   await open("Spiegel");
-  await is("watched without sound: the saved form counts", COUNT, "1 of 4 heard");
+  await is("watched without sound: the saved form counts", COUNT, "Singular 1 of 3 heard | Plural 0 of 3 heard");
+  // Each box under its own article, the genitive last and not counted; below the sentence what it counted for.
+  await is("the boxes of Spiegel", "[...document.querySelectorAll('.forms-bar')].map(b=>[...b.querySelectorAll('.bar-piece')].map(p=>p.querySelector('b').textContent+(p.matches('.minor')?'*':'')+(p.matches('.filled')?'!':'')).join(' ')).join(' | ')", "der den! dem des* | die die den der*");
+  await is("what the sentence counted for", "document.querySelector('.fam-heard .fam-n').textContent.split(' · ').slice(0,2).join(' · ')", "singular · accusative");
   await is("in its whole sentence", LINE, "Morgen kaufe ich mir einen Spiegel für das Bad.");
+  for (const w of [1180, 390]) { await size(w); await d.ev("document.querySelector('.forms-bar').scrollIntoView({block:'center'})"); await shot('bars-' + w); check('the bars fit at ' + w, await d.ev("[...document.querySelectorAll('.bar-piece')].every(b=>b.getBoundingClientRect().right<=innerWidth-8&&b.scrollWidth<=b.clientWidth+1)&&document.documentElement.scrollWidth<=innerWidth")); }
+  await size(1180);
   // Two lines at most, and the word always in them.
   const fits = "(()=>{const x=document.querySelector('.fam-heard .fam-ex'),m=x.querySelector('mark').getBoundingClientRect(),h=parseFloat(getComputedStyle(x).lineHeight)||parseFloat(getComputedStyle(x).fontSize)*1.5;const r=document.createRange();r.selectNodeContents(x);return [r.getBoundingClientRect().height<=h*2+4,m.width>0,document.documentElement.scrollWidth<=innerWidth].join()})()";
   for (const width of [1180, 768, 390, 320]) {

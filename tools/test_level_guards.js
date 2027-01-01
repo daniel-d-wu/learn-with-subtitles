@@ -33,8 +33,9 @@ for (const [L, w, want] of [[de, 'polnisch', '1.2'], [de, 'polnische', '1.2'], [
   [de, 'German', null], [de, 'First', null], [de, 'me', null], [de, 'Brücke', '2.1'], [es, 'polaco', '1.2'], [es, 'playa', '2.1'], [es, 'flores', '2.2'], [es, 'like', null], [es, 'friend', null]])
   check(`${w}: ${want || 'no level'}`, g(L, w) === want, g(L, w));
 // Words that only look like a compound get no estimate from the wrong part; real compounds keep theirs.
-for (const w of ['scheckig', 'opponieren', 'laminieren', 'dreizeilig', 'mehrteilig', 'Rüdesheimer', 'umklappen']) check(`${w}: not from its end`, de.find(w, { known: true })?.source !== 'compound', de.find(w, { known: true }));
-for (const [w, base] of [['mittrainieren', 'trainieren'], ['Plastikeimer', 'Eimer'], ['Schneebesen', 'Besen'], ['achteckig', 'eckig']]) check(`${w}: from ${base}`, de.find(w, { known: true })?.base === base, de.find(w, { known: true }));
+for (const w of ['scheckig', 'opponieren', 'laminieren', 'dreizeilig', 'mehrteilig', 'Rüdesheimer', 'umklappen', 'dreizeilige', 'mehrteiligen', 'scheckige']) check(`${w}: not from its end`, de.find(w, { known: true })?.source !== 'compound', de.find(w, { known: true }));
+for (const [w, base] of [['mittrainieren', 'trainieren'], ['Plastikeimer', 'Eimer'], ['Schneebesen', 'Besen'], ['achteckig', 'eckig'], ['achteckige', 'eckig'], ['Milcheimer', 'Eimer'], ['Wascheimer', 'Eimer'], ['brandeilig', 'eilig']]) check(`${w}: from ${base}`, de.find(w, { known: true })?.base === base, de.find(w, { known: true }));
+check('opponiere: not from Niere', de.find('opponiere', { known: true, base: 'opponieren' })?.source !== 'compound');
 // Real words that look English keep their level.
 for (const w of ['Rock', 'Fee', 'Last', 'Wand', 'Stock', 'Hut', 'Handy', 'also', 'bald', 'Computer', 'Baby']) check(`${w} keeps a level`, !!g(de, w), g(de, w));
 for (const w of ['pan', 'red', 'sin', 'once', 'actual', 'cesar', 'pie']) check(`${w} keeps a level`, !!g(es, w), g(es, w));

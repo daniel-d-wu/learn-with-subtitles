@@ -322,8 +322,8 @@
     "leisure": "Brettspiel Radtour Puzzle Bilderbuch Zeichentrickfilm Geige Schlagzeug Trommel Blockflöte Schlittschuh Gymnastik Schwimmbecken Schaukel Rutsche Kuscheltier viermal Weihnachtsmarkt Feuerwerk Zirkus Clown Eishockey Schach Würfel Ballon Teddybär Flöte Trompete Krimi Hexe Zwerg Fee",
     "phone_and_forms": "Anschrift Absender Anrufbeantworter Kennwort Visitenkarte Ansichtskarte Geldschein Telefonbuch Schachtel"
   },
-  "_not_compound": "Words that only look like they end with another word (scheckig: eckig; with a dash every word with this end, opponieren: Niere): no level is estimated from it.",
-  "not_compound": "-eilig -heimer -nieren bocklos bonbonniere boutonniere chiffrieren clubeigen dechiffrieren ermangeln glücklos irrevokabel karnies karniese klubeigen mehrehe paraphrasieren rauchschwaden scheckig schleckig schwade schwaden schwagerehe spompanadeln umklappen weckamin wozwischen zuklappen",
+  "_not_compound": "Words that only look like they end with another word (scheckig: eckig; with a dash every word with this end, opponieren: Niere; with a ! an end that is real after all, Milcheimer: Eimer): no level is estimated from it.",
+  "not_compound": "-zeilig -teilig !cheimer -heimer -nieren bocklos bonbonniere boutonniere chiffrieren clubeigen dechiffrieren ermangeln glücklos irrevokabel karnies karniese klubeigen mehrehe paraphrasieren rauchschwaden scheckig schleckig schwade schwaden schwagerehe spompanadeln umklappen weckamin wozwischen zuklappen",
   "_own": "Everyday words the list counted as a form of another word (Kirsche = Kirsch): their own entry, with that word's rank.",
   "own": {"Kirsche":{"from":"Kirsch","forms":"kirschen"},"Tablette":{"from":"Tablett","forms":"tabletten"}},
   "_unranked": "Their rank came from an English word linked to them by mistake (me = Mieteinnahmen): off the list, so they count as rare.",

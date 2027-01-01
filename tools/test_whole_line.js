@@ -36,6 +36,9 @@ const both = S.upsertSaved(old, { text: 'Koffer', words: ['Koffer'], lang: 'de' 
 check('an old sighting next to a new one', both.occurrences.map(o => !!o.sentence), [false, true]);
 check('taken apart and put together for the sync', S.rowOf(S.infoOf(both), both.occurrences), both);
 
+const file = JSON.parse(JSON.stringify(both)), merged = [...S.mergeSaved([file]).values()][0];
+check('out to the export file and back', merged.occurrences.map(o => o.sentence || null), [null, { text: 'Lang.', from: 0 }]);
+
 // What is looked up and shown.
 check('the whole sentence', S.wholeOf(row.occurrences[0]), { text: LONG, at: [2, 20] });
 check('places counted from the line', S.wholeOf(occ({ at: [0, 1], sentence: { text: 'Heute ruft er an.', from: 1 } })).at, [1, 2]);

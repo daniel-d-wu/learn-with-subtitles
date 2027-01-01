@@ -194,6 +194,19 @@ async function chooseMarks({ c, tab, pop, check, until, store, setSettings, focu
       }
     }
     await setSettings(pop, { nativeLang: "en" });
+    // On a phone the open part is far below the cards: a click goes there. On a wide window nothing moves.
+    for (const [width, moves] of [[375, true], [1100, false]]) {
+      await size(p, width, false);
+      for (const [mode, box] of [["chill", ".chill-part"], ["hunt", ".hunt-mode"]]) {
+        await p.ev("scrollTo({top:0,behavior:'instant'})");
+        await sleep(150);
+        await click(p, `[data-shows=${mode}]`);
+        await sleep(900);
+        const at = await p.ev(`Math.round(document.querySelector('${box}').getBoundingClientRect().top)+'|'+innerHeight+'|'+Math.round(scrollY)`), [top, height, y] = at.split("|").map(Number);
+        check(`${lang} ${width}: a click on ${mode} ${moves ? "goes to its part" : "moves nothing"}: ${at}`, moves ? y > 0 && top >= 0 && top < height / 2 : y === 0);
+        await shot(p, `mode-${mode}-${lang}-${width}`);
+      }
+    }
   }
 
   if (part) return;

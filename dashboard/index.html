@@ -299,7 +299,12 @@
     const b = e.target.closest('button'), lang = [marksLang, V.lang].find(l => l === 'de' || l === 'es') || 'de';
     if (!b || !choosing) return;
     if (b.dataset.tint) { tint = b.dataset.tint; showMarks(); return; }
-    if (b.dataset.shows) { modeShown = b.dataset.shows; showMarks(); return; }
+    if (b.dataset.shows) {
+      modeShown = b.dataset.shows; showMarks();
+      const open = $('marksList').querySelector('.hunt-mode, .chill-part');       // on a phone it starts far below the cards: go there
+      if (open && open.getBoundingClientRect().top > innerHeight * .6) open.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      return;
+    }
     const [id, look] = (b.dataset.look || '').split(':'), [, part, color] = /^(.+):(.+)$/.exec(b.dataset.dot || '') || [], x = b.dataset.usual ? { usual: true } : b.dataset.same ? { same: true } : part ? { tint: part, color } : b.dataset.mine ? { mine: true } : b.dataset.pick ? { level: b.dataset.pick } : { id, look: look || null };
     const { patch, moved } = LombHunters.choose(hunting, lang, x, LombMyLevel.myLevelFor(lang));
     hunting = Object.assign({}, hunting, patch);

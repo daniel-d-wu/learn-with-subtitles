@@ -14,6 +14,10 @@
     de: 'Hefte Lomb an: Klicke oben in Chrome auf das Puzzleteil, dann auf die Nadel. Dort sind Jagd und Chill.',
     es: 'Fija Lomb: haz clic en la pieza de puzle de Chrome, arriba, y en la chincheta. Ahí están Caza y Chill.' } };
   const ENTRIES = [
+    { id: 'save-sentence', since: '0.95.0', langs: ['de', 'es'], text: {
+      en: 'A saved word now keeps its whole sentence, also when the subtitles showed only a piece of it.',
+      de: 'Ein gespeichertes Wort behält jetzt seinen ganzen Satz, auch wenn nur ein Teil im Untertitel stand.',
+      es: 'Una palabra guardada conserva ahora su frase entera, aunque el subtítulo mostrara solo una parte.' } },
     { id: 'simple-words', since: '0.94.0', langs: ['de'], text: {
       en: 'Word levels: 700 simple German words, such as “Zahnpasta”, now have an easier level.',
       de: 'Wortstufen: 700 einfache deutsche Wörter wie „Zahnpasta“ haben jetzt eine niedrigere Stufe.',

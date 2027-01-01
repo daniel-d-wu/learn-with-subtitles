@@ -1,0 +1,36 @@
+// A film-length video with many saved words (since v0.94.2): Lomb must not freeze the page, neither while it loads nor when saved words
+// change meanwhile (the background fills in genders and meanings, the sync brings words). Made-up lines and words.
+import { sleep } from "./chrome.js";
+const WHO = ["Der Koch", "Die Lehrerin", "Mein Nachbar", "Unsere Tante", "Der alte Kapitän", "Das Kind", "Ein Gärtner", "Die Ärztin", "Der Postbote", "Meine Schwester"];
+const DOES = ["holt den Korb ab", "ruft die Werkstatt an", "macht das Fenster zu", "freut sich auf den Sommer", "wartet auf den Zug", "würde gern Suppe kochen", "stellt die Lampe auf den Tisch", "hat den Schlüssel gefunden", "denkt an die Reise", "nimmt den Mantel mit", "wird morgen abgeholt", "erinnert sich an das Lied"];
+const WHEN = ["heute", "am Abend", "nach dem Essen", "im Winter", "vor der Arbeit", "jeden Montag", "noch einmal", "ganz allein", "mit dem Hund", "ohne Eile", "in der Küche", "am See", "zum ersten Mal", "trotz Regen", "wie immer", "bei Nebel"];
+const ROWS = 1800, LIMIT = Number(Deno.env.get("LOMB_FREEZE")) || 500;
+const lines = Array.from({ length: ROWS }, (_, i) => `${WHO[i % 10]} ${DOES[(i * 7 + (i / 10 | 0)) % 12]}, ${WHEN[(i * 3 + (i / 120 | 0)) % 16]} und ${WHEN[(i * 5 + 1 + (i / 90 | 0)) % 16]}.`);
+const T = "2026-11-02T10:00:00.000Z";
+const rec = (text, more = {}) => ({ rec: "saved", schema: 4, key: text.toLowerCase(), text, words: text.split(" "), lang: "de", phrase: / /.test(text), short_gloss: "meaning", gloss: "meaning", save_count: 1, first_saved: T, last_saved: T, cue_text: text, occurrences: [{ t: T, vid: "old", cue_text: text }], ...more });
+const WORDS = [...new Set((WHO.join(" ") + " " + DOES.join(" ") + " " + WHEN.join(" ")).split(" "))].filter((w) => /^\p{Lu}\p{L}{3,}$/u.test(w));
+const PHRASES = [...WHEN.filter((w) => / /.test(w)), ...DOES.map((d) => d.split(" ").slice(1, 3).join(" ")), ...WHO].slice(0, 32);
+export default async function longVideo({ tab, check, until, setSettings, pop }) {
+  await setSettings(pop, { mode: "hunt", hunters: 2, hunts: { de: ["word", "gender", "verb", "saved"], es: [] }, overlay: true, sidebar: true, nativeLang: "en", askLang: false, askLevel: false, askHunt: false, myLevel: { de: "2", es: "2" } });
+  const saved = Object.fromEntries([...WORDS.map((w) => rec(w)), ...PHRASES.map((p) => rec(p)), ...Array.from({ length: 120 }, (_, i) => rec("Muster" + String.fromCharCode(97 + i % 26, 97 + (i / 26 | 0), 97 + i % 7) + "wort"))].map((r) => [`s:de:${r.key}`, r]));
+  await pop.ev(`chrome.storage.local.set(${JSON.stringify(saved)})`);
+  const y = await tab("https://www.youtube.com/watch?v=delong1");
+  await y.ev(`document.querySelector("video").muted=true;document.querySelector("video").pause();window.__long=[];new PerformanceObserver(l=>{for(const e of l.getEntries())window.__long.push(Math.round(e.duration))}).observe({type:'longtask'})`);
+  const body = JSON.stringify({ events: lines.map((utf8, i) => ({ tStartMs: i * 4000, dDurationMs: 3900, segs: [{ utf8 }] })) });
+  const started = Date.now();
+  await y.ev(`window.postMessage({__lomb:true,type:"timedtext",url:location.origin+"/api/timedtext?v=delong1&lang=de&fmt=json3",body:${JSON.stringify(body)}},"*")`);
+  check("all lines are there", await until(y, `document.querySelectorAll('.lomb-row').length===${ROWS}`, 60000));
+  // 20 saved words change, one by one, while the lines are still being marked.
+  const some = Object.keys(saved).slice(0, 20);
+  for (const k of some) await pop.ev(`chrome.storage.local.get(${JSON.stringify(k)}).then(x=>{const r=Object.values(x)[0];r.short_gloss='changed';return chrome.storage.local.set({${JSON.stringify(k)}:r})})`);
+  const stars = `document.querySelectorAll('.lomb-row .lomb-hs').length`, marks = `document.querySelectorAll('.lomb-row .lomb-hv').length`;
+  // Done: nothing has changed for a second.
+  let last = "", same = 0;
+  for (const end = Date.now() + 90000; same < 5 && Date.now() < end; await sleep(250)) { const now = await y.ev(`${stars}+' '+${marks}`); same = now === last && !/^0| 0$/.test(now) ? same + 1 : 0; last = now; }
+  const long = await y.ev("window.__long"), worst = Math.max(0, ...long);
+  console.log(`long video: longest freeze ${worst} ms, all over 50 ms: ${long.reduce((a, b) => a + b, 0)} ms in ${long.length}; ${last} marks after ${Math.round((Date.now() - started) / 100) / 10} s`);
+  // Every row has the marks that its words call for, also the last one.
+  check("the last line is marked", await y.ev(`!!document.querySelector('.lomb-row[data-i="${ROWS - 1}"] .lomb-hs')`));
+  check("the same line has the same marks at the start and far down " + last, await y.ev(`(()=>{const by=new Map();for(const r of document.querySelectorAll('.lomb-row')){const k=r.querySelector('.lomb-x').textContent,m=[...r.querySelectorAll('.lomb-sw')].map(w=>w.className).join('|');if(by.has(k)&&by.get(k)!==m)return false;by.set(k,m)}return by.size>100})()`));
+  check(`the page never stands still for ${LIMIT} ms: ${worst}`, worst < LIMIT);
+}

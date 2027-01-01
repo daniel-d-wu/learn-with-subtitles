@@ -93,9 +93,10 @@ export default async function wholeLine({ c, tab, check, until, setSettings, sto
       const row = `[...document.querySelectorAll('#tbl tbody tr')].find(r=>r.querySelector('.w')?.textContent.includes(${JSON.stringify(word)}))`;
       check(`My Words has ${word}`, await until(d, `!!${row}`));
       await d.ev(`if(!${row}.classList.contains('open'))${row}.querySelector('td.date').click()`);
-      await until(d, "!!document.querySelector('.fam .fam-gram, .fam details, .fam ul')");
-      await sleep(400);
-      await d.ev("for(const x of document.querySelectorAll('.fam details'))x.open=true");
+      await sleep(500);
+      await d.ev("for(const x of document.querySelectorAll('tr.fam [data-section][aria-expanded=false], .fam [data-section][aria-expanded=false]'))x.click()");
+      await sleep(500);
+      await shot(d, `whole-mywords-${word}`);
       check(`My Words without captions: the sentence of ${word} ` + (await d.ev("document.querySelector('#tbl').innerText")).slice(0, 700), await until(d, `document.querySelector('#tbl').innerText.replace(/\\s+/g,' ').includes(${JSON.stringify(text)})`));
       await shot(d, `whole-mywords-${word}`);
     }

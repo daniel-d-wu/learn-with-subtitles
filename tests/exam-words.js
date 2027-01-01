@@ -216,6 +216,8 @@ export default async function examWords({ c, tab, check, until, setSettings, pop
     for (const w of ["Haustür", "Schlüsselbein"]) {
       await click(`[data-exam="${w}"]`);
       check(`${l}, phone: ${w} fits`, await d.ev("document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('.ex-word')].every(x=>{const r=x.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})"));
+      check(`${l}, phone: ${w}: the sign stays next to the word`, await d.ev("(([a,b])=>{const s=a.getBoundingClientRect(),w=b.getBoundingClientRect();return s.right<=w.left&&s.top>=w.top&&s.bottom<=w.bottom})(document.querySelector('.ex-to').children)"));
+      await shot(`exam-${w === "Haustür" ? "two" : "not"}-${l}-390`);
     }
     await shot(`exam-page-${l}-390`);
     await size(1100);

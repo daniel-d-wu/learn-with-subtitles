@@ -16,8 +16,8 @@
   const ENTRIES = [
     { id: 'whole-sentences', since: '0.90.0', langs: ['de', 'es'], text: {
       en: 'Saved words: an opened word shows the whole sentence you heard, not just the piece from one caption.',
-      de: 'Gespeicherte Wörter: Ein geöffnetes Wort zeigt den ganzen Satz, den du gehört hast, nicht nur das Stück aus einem Untertitel.',
-      es: 'Palabras guardadas: una palabra abierta muestra la frase entera que oíste, no solo el trozo de un subtítulo.' } },
+      de: 'Gespeicherte Wörter: Ein geöffnetes Wort zeigt jetzt den ganzen Satz, nicht nur einen Untertitel.',
+      es: 'Palabras guardadas: una palabra abierta muestra la frase entera, no solo un subtítulo.' } },
     { id: 'saved-page', since: '0.88.0', langs: ['de', 'es'], text: {
       en: 'Saved words is tidier: open a word to explore its forms, the sentences you heard and its meaning.',
       de: '„Gespeicherte Wörter“ ist aufgeräumt: Öffne ein Wort und entdecke seine Formen, deine Sätze und die Bedeutung.',

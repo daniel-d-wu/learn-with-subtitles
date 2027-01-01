@@ -3,7 +3,7 @@ for (const path of ['extension/core/heard', 'dashboard/family', 'dashboard/forms
 const data = {}, genders = {};
 for (const l of ['de','es']) {
   const d = JSON.parse(Deno.readTextFileSync('dashboard/data/bar_' + l + '.json'));
-  data[l] = { ...d, same: new Set(d.same), other: new Set(d.other) };
+  data[l] = { ...d, same: new Set(d.same), none: new Set((d.none || '').split(' ')), other: new Set(d.other) };
   genders[l] = JSON.parse(Deno.readTextFileSync('dashboard/data/genders_' + l + '.json')).words;
 }
 let n = 0;

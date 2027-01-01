@@ -21,6 +21,9 @@ export default async function wholeSentences({ c, tab, check, until, setSettings
   save("Papagei", "kam plötzlich ein kleiner Papagei mit bunten Federn angeflogen", 18, 4, { gender: "m" });
   save("Geländer", "und setzte sich ganz ruhig neben die Blumen auf das Geländer.", 21, 10, { gender: "n" });
   save("Gartenstühle", "Gartenstühle aus Holz.", 27, 0, { gender: "m", noun_form: "plural", noun_base: "Gartenstuhl" });
+  // The stored line has the end of one sentence and the start of the next.
+  save("Keller", "alten Koffer [Musik] aus dem Keller geholt. Und dann", 3, 5, { gender: "m" });
+  save("Umweltschutz", "Wir reden über Umweltschutz.", 3, 3, { gender: "m" });
   save("Spiegel", "einen Spiegel für das Bad.", 3, 1, { gender: "m" }, "deWholeAA02");
   await pop.ev(`chrome.storage.local.set(${JSON.stringify(store)})`);
   await setSettings(pop, { nativeLang: "en", myLevel: { de: "1" }, askLevel: false });
@@ -53,6 +56,10 @@ export default async function wholeSentences({ c, tab, check, until, setSettings
   await open("Gartenstuhl");
   await is("a word made of two parts has its plural", "document.querySelector('.fam-gram').textContent", "Plural: die Gartenstühle");
   await is("and its sentence fills the box", COUNT, "1 of 4 heard");
+  await open("Keller");
+  await is("a line over two sentences: its sentence, once", "[...document.querySelectorAll('.fam-heard .fam-ex')].map(x=>x.textContent).join('|')", "Gestern haben wir, endlich den alten Koffer aus dem Keller geholt.");
+  await open("Umweltschutz");
+  check("no plural where the dictionary says there is none", await d.ev("!document.querySelector('.fam-gram')&&![...document.querySelectorAll('.bar-piece')].some(x=>x.textContent.includes('plural'))"));
   await open("Spiegel");
   await is("watched without sound: the saved form counts", COUNT, "1 of 4 heard");
   await is("in its whole sentence", LINE, "Morgen kaufe ich mir einen Spiegel für das Bad.");

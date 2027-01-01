@@ -1,4 +1,5 @@
 // deno run --allow-read --allow-write=dashboard/data tools/build_bar.js <large_de.msgpack.gz>
+// Then run build_plurals.js: it adds the plurals the dictionary names to bar_de.json.
 // Compact reverse index for My Words: the forms of each verb by piece of the bar, and the plurals that need a decision.
 // The first form of a group is the example on the bar. A group that starts with a space has no example: none of its forms is common enough.
 // The file is wordfreq's German list (see wordfreq.js); only the order of the forms comes from it. For Spanish no list is needed:

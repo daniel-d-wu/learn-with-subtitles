@@ -173,7 +173,7 @@
 
   function noun(lang, base, gender, plurals, data, nouns) {
     const de = lang === 'de', cap = w => de ? w[0].toUpperCase() + w.slice(1) : w, name = cap(base);
-    const same = data.same.has(base), plural = data.pl && Object.hasOwn(data.pl, base) ? data.pl[base] : (de ? plurals[0] : spanishPlural(base, plurals)) || (same ? base : de && gender === 'm' && ALONE.has(base) ? weakForm(base, '').replace(/herrn$/, 'herren') : ''), alike = de && (same || plural === base);
+    const same = data.same.has(base) && !(data.none?.has(base) && !plurals.length), plural = data.pl && Object.hasOwn(data.pl, base) ? data.pl[base] : (de ? plurals[0] : spanishPlural(base, plurals)) || (same ? base : de && gender === 'm' && ALONE.has(base) ? weakForm(base, '').replace(/herrn$/, 'herren') : ''), alike = de && (same || plural === base);
     const adj = de && gender !== 'm' && ADJ.test(base), oblique = adj ? base + 'n' : de && gender === 'm' ? weakForm(base, plural) : '';
     const labels = { m:['der','den','dem'], f:['die','der'], n:['das','dem'] };
     const cases = { m:['nom','acc','dat'], f:['nomAcc','dat'], n:['nomAcc','dat'] };

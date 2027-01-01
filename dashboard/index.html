@@ -545,7 +545,7 @@
     asked.add(lang);
     const get = (url, done) => fetch(url).then(r => r.ok ? r.json() : null).then(j => { if (j) afterPress(() => { done(j); if (D && V.lang === lang) { showLevels(); render(); } }); else listsFailed.add(lang); })
       .catch(() => listsFailed.add(lang));              // opened as a local file: no levels, and All words without articles
-    get('data/bar_' + lang + '.json?v=dev', j => { barData[lang] = { verbs: j.verbs, same: new Set(j.same), pl: j.pl, first: j.first, other: new Set(j.other) }; });
+    get('data/bar_' + lang + '.json?v=dev', j => { barData[lang] = { verbs: j.verbs, same: new Set(j.same), pl: j.pl, made: j.made, none: new Set((j.none || '').split(' ')), tails: new Set((j.tails || '').split(' ')), first: j.first, other: new Set(j.other) }; });
     if (lang === 'es') {
       get('data/genders_es.json?v=dev', j => { genders.es = j.words; });
       get('data/preps_es.json?v=dev', j => { preps.es = j.words; });
@@ -1009,7 +1009,7 @@
     // Include saves from videos missing from the viewing history.
     const from = mine.flatMap(s => (s.occurrences?.length ? s.occurrences : [s]).map(o => ({
       text: s.text, name: formOf(withNoun(s)),
-      line: o.cue_text ? LombLines.find(D.tracks[o.content_id] || D.tracks['youtube:' + o.vid], { text: o.cue_text, at: o.t || s.last_saved, s: o.vt, hits: o.at || null, vid: o.vid, x: { title: o.title, content_id: o.content_id } }, V.lang) : null
+      line: o.cue_text ? LombLines.find(D.tracks[o.content_id] || D.tracks['youtube:' + o.vid], { text: o.cue_text, word: s.text, at: o.t || s.last_saved, s: o.vt, hits: o.at || null, vid: o.vid, x: { title: o.title, content_id: o.content_id } }, V.lang) : null
     })));
     // The form it was saved in counts too, also when that line played less than half or without sound. Once for each sentence.
     const counted = new Set(got.forms.flatMap(f => f.lines.map(l => l.text)));
@@ -1052,9 +1052,10 @@
       pluralOf.set(V.lang, list);
     }
     const of = w => LombFamily.plurals(w, pluralOf.get(V.lang).get(w) || []), own = of(base), data = barData[V.lang], words = genders[V.lang];
-    const fixed = w => data?.pl && Object.hasOwn(data.pl, w) ? [data.pl[w]] : data?.same.has(w) ? [w] : null, code = w => Object.hasOwn(words, w) ? words[w].replace('?', '') : '';
-    if (!own.length && V.lang === 'de' && data && !fixed(base)) {
-      const made = LombFamily.compoundPlural({ base, gender: code(base) || gender || '', genderOf: code, pluralsOf: w => { const all = of(w); return all.length > 1 ? all : fixed(w) || all; },
+    const named = (x, w) => x && Object.hasOwn(x, w) ? [x[w]] : null, fixed = w => named(data.pl, w) || named(data.made, w) || (data.same.has(w) ? [w] : null), code = w => Object.hasOwn(words, w) ? words[w].replace('?', '') : '';
+    if (!own.length && V.lang === 'de' && data && named(data.made, base)) return named(data.made, base);
+    if (!own.length && V.lang === 'de' && data && !code(base)) {                          // not in the dictionary: from its last part
+      const made = LombFamily.compoundPlural({ base, gender: gender || '', rarely: w => data.tails.has(w) || data.none.has(w), genderOf: code, pluralsOf: w => { const all = of(w); return all.length > 1 ? all : fixed(w) || all; },
         known: w => Object.hasOwn(words, w) || levels?.find(w)?.source === 'rank' });
       return made ? [made] : [];
     }

@@ -1,7 +1,7 @@
 // The whole sentence around a heard line (since v0.90.0), put together from the stored captions as it is while watching (core/sentences.js). Only logic, no page.
 //   of(track, lang)               the sentences of a track: [{ text, parts: [{ a, b, i }], from, to }], i = the caption a part comes from
 //   join(refs, lang)              heard lines -> one per sentence and viewing, { …ref, text, own: [[a, b], …] }: own = the places that were heard
-//   find(tracks, line, lang)      a saved line { text, s, hits } -> the sentence it is in, its hits moved along; the line itself, cleaned, without one
+//   find(tracks, line, lang)      a saved line { text, s, hits, word } -> the sentence it is in, its hits moved along; the line itself, cleaned, without one
 //   cut(text, hits, max)          [from, to]: the part to show when the sentence is too long, always with the hits in it
 (g => {
   'use strict';
@@ -59,16 +59,19 @@
 
   const words = t => [...t.matchAll(g.LombHeard.WORD_RE)].map(m => m[0].toLowerCase());
   function find(tracks, line, lang) {
-    const old = String(line.text || ''), c = clean(old), said = words(c.text);
+    const old = String(line.text || ''), c = clean(old);
+    let said = words(c.text), skip = 0;
     // The word number in the old text -> in the cleaned one.
     const places = [...old.matchAll(g.LombHeard.WORD_RE)].map(m => m.index), now = [...c.text.matchAll(g.LombHeard.WORD_RE)].map(m => m.index);
     const hits = (line.hits || []).map(i => c.gone(places[i]) ? -1 : now.indexOf(c.at(places[i])));
     if (!said.length || hits.includes(-1)) return line;                    // the saved word itself is an "äh"
+    // A caption with the end of one sentence and the start of the next: the sentence with the word.
+    const want = hits[0] ?? said.indexOf(String(line.word || '').toLowerCase());
+    for (const p of g.LombSentences.splitLine({ s: 0, e: 1, t: c.text })) { const part = words(p.t); if (want < skip + part.length && part.length) { said = part; break; } skip += part.length; }
     let best = null;
     for (const track of tracks || []) {
       if (!Array.isArray(track.cues) || track.lang && lang && String(track.lang).split('-')[0].toLowerCase() !== lang) continue;
       for (const x of of(track, lang).list) {
-        if (x.text.length < c.text.length - 2) continue;
         const far = Number.isFinite(line.s) ? Math.abs(x.s - line.s) : 0;
         if (best && best.far <= far || far > 60) continue;
         const all = words(x.text), at = all.findIndex((w, k) => w === said[0] && said.every((y, j) => all[k + j] === y));
@@ -76,7 +79,7 @@
       }
     }
     const move = by => line.hits ? hits.map(i => i + by) : line.hits;
-    return best ? { ...line, text: best.text, hits: move(best.at) } : { ...line, text: c.text, hits: move(0) };
+    return best ? { ...line, text: best.text, hits: move(best.at - skip) } : { ...line, text: c.text, hits: move(0) };
   }
 
   function cut(text, hits, max) {

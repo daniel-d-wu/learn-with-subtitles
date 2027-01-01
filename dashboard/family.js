@@ -131,15 +131,14 @@
   const bare = s => lc(s).normalize('NFD').replace(/\p{M}/gu, '');
   // Longer than the word (Küche, Küchen), or with another ending of the same length (Datum, Daten).
   const plurals = (base, keys) => keys.filter(k => base.endsWith('z') && bare(k) === bare(base).slice(0, -1) + 'ces' || bare(k).startsWith(bare(base)) || k.length <= base.length + 1 && bare(k).startsWith(bare(base).slice(0, Math.max(2, base.length - 2))));
-  // The dictionary has no plural for most words made of two parts. The last part gives it, when its gender is the same and it has only one.
-  // o: { base, gender, genderOf(word), pluralsOf(word), known(word) }. Not: words nobody uses in the plural, and ones that only look like two parts.
-  const LINKS = ['', 's', 'es', 'n', 'en', 'e', 'er', 'ns'], MASS = /(?:verkehr|besitz|wasser|geschmack|schmerz|politik|technik|wetter|sinn|milch|fleisch|leben|hunger|liebe)$/;
-  const SHORT = new Set('neu alt tee bad see tag ehe hof rad ohr arm eis tür uhr weg zug tor hut not rat bau öko bio auf aus vor bei mit rot tal tod'.split(' '));
-  function compoundPlural({ base, gender, genderOf, pluralsOf, known }) {
-    if (/^[mfn]$/.test(gender) && !MASS.test(base) || /kopfschmerz$/.test(base)) for (let i = 3; i <= base.length - 4; i++) {
+  // A word of two parts that the dictionary lacks: the last part gives the plural, when its gender is the same, it has only one, and words with it mostly have one.
+  // o: { base, gender, genderOf(word), pluralsOf(word), rarely(word), known(word) }
+  const LINKS = ['', 's', 'es', 'n', 'en', 'e', 'er', 'ns'];
+  function compoundPlural({ base, gender, genderOf, pluralsOf, rarely, known }) {
+    if (/^[mfn]$/.test(gender)) for (let i = 3; i <= base.length - 4; i++) {
       const head = base.slice(0, i), tail = base.slice(i);
-      if (genderOf(tail) !== gender || i === 3 && !SHORT.has(head) || !LINKS.some(x => head.endsWith(x) && head.length - x.length > 2 && known(head.slice(0, head.length - x.length)))) continue;
-      const all = pluralsOf(tail);                                         // the longest last part decides
+      if (genderOf(tail) !== gender || !LINKS.some(x => head.endsWith(x) && head.length - x.length > 2 && known(head.slice(0, head.length - x.length)))) continue;
+      const all = rarely(tail) ? [] : pluralsOf(tail);                     // the longest last part decides
       return all.length === 1 ? head + all[0] : '';
     }
     return '';

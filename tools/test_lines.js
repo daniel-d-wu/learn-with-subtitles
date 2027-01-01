@@ -34,6 +34,8 @@ check('split verb', LombFamily.collect({ lang: 'de', base: 'umziehen', noun: fal
 const saved = find([split], { text: 'Koffer gepackt.', s: 2, hits: [0] }, 'de');
 check('saved line', [saved.text, saved.hits], ['Gestern habe ich endlich den Koffer gepackt.', [5]]);
 const other = find([split], { text: 'Der äh Zug [Musik] fährt', s: 2, hits: [2] }, 'de');
+const end = find([split], { text: 'Koffer gepackt. Der Koffer', s: 2, hits: [3] }, 'de'), start = find([split], { text: 'Koffer gepackt. Der Koffer', s: 2, word: 'Koffer' }, 'de');
+check('a line with the end of one sentence and the start of the next', [end.text, end.hits, start.text], ['Der Koffer war, schwer.', [1], 'Gestern habe ich endlich den Koffer gepackt.']);
 check('not in the captions: cleaned', [other.text, other.hits], ['Der Zug fährt', [1]]);
 check('no captions', find(undefined, { text: 'Der Zug', hits: [1] }, 'de').hits, [1]);
 check('the same words far away', find([track(...Array(60).fill('Ja.'), 'Hier ist der Zug.')], { text: 'der Zug', s: 0, hits: [1] }, 'de').text, 'der Zug');
@@ -47,15 +49,19 @@ for (const w of long.split(' ')) for (const max of [30, 56, 80]) {
   n++;
 }
 
-// The plural from the last part.
+// The plural: from the dictionary, and for a word it lacks from the last part.
 const genders = JSON.parse(Deno.readTextFileSync('dashboard/data/genders_de.json')).words, data = JSON.parse(Deno.readTextFileSync('dashboard/data/bar_de.json'));
 const levels = JSON.parse(Deno.readTextFileSync('dashboard/data/levels_de.json')), ranks = new Set([...Object.keys(levels.bases).map(x => x.toLowerCase()), ...Object.keys(levels.forms)]);
-const has = Object.hasOwn, same = new Set(data.same), list = {};
+const has = Object.hasOwn, same = new Set(data.same), none = new Set(data.none.split(' ')), tails = new Set(data.tails.split(' ')), list = {};
 for (const [k, v] of Object.entries(genders)) { const m = v.match(/\+([^?]+)/); if (m) (list[m[1].toLowerCase()] ??= []).push(k); }
-const genderOf = w => has(genders, w) ? genders[w].replace('?', '') : '', listed = w => LombFamily.plurals(w, has(list, w) ? list[w] : []), of = w => has(data.pl, w) ? [data.pl[w]] : same.has(w) ? [w] : listed(w);
-const plural = (base, gender = genderOf(base)) => LombFamily.compoundPlural({ base, gender, genderOf, pluralsOf: w => { const all = listed(w); return all.length > 1 ? all : of(w); }, known: w => has(genders, w) || ranks.has(w) });
-for (const [w, g, want] of [['gartenstuhl', 'm', 'gartenstühle'], ['küchenfenster', 'n', 'küchenfenster'], ['holzregal', 'n', 'holzregale'], ['straßenecke', 'f', 'straßenecken'],
-  ['sandbank', 'f', ''], ['bahnverkehr', 'm', ''], ['gelaber', 'n', ''], ['marschall', 'm', ''], ['gartenstuhl', 'f', ''], ['hunger', 'm', ''], ['stuhl', 'm', '']]) check('plural of ' + w, plural(w, g), want);
-const nouns = Object.keys(genders).filter(k => /^[mfn]\??$/.test(genders[k])), before = nouns.filter(k => of(k).length), gained = nouns.filter(k => !of(k).length && plural(k));
-console.log(`${n} checks ok. German nouns with a plural: ${before.length} of ${nouns.length} before, ${before.length + gained.length} now`);
-if (Deno.args[0]) Deno.writeTextFileSync(Deno.args[0], gained.map(k => k + '\t' + plural(k)).join('\n'));
+for (const [w, want] of [['schirmmütze', 'schirmmützen'], ['sandbank', 'sandbänke'], ['gartenstuhl', undefined], ['abendblatt', 'abendblätter']]) check('dictionary: ' + w, data.made[w], want);
+for (const w of ['datenschutz', 'umweltschutz', 'klimaschutz', 'wohlstand', 'sonnenschein', 'eifersucht', 'langeweile']) check('no plural: ' + w, [none.has(w), has(data.made, w), has(list, w)], [true, false, false]);
+check('none of them has both', Object.keys(data.made).filter(w => none.has(w)), []);
+const genderOf = w => has(genders, w) ? genders[w].replace('?', '') : '', listed = w => LombFamily.plurals(w, has(list, w) ? list[w] : []);
+const fixed = w => has(data.pl, w) ? [data.pl[w]] : has(data.made, w) ? [data.made[w]] : same.has(w) ? [w] : listed(w);
+const plural = (base, gender) => LombFamily.compoundPlural({ base, gender, genderOf, rarely: w => tails.has(w) || none.has(w), pluralsOf: w => { const all = listed(w); return all.length > 1 ? all : fixed(w); }, known: w => has(genders, w) || ranks.has(w) });
+for (const [w, g, want] of [['gartenstuhl', 'm', 'gartenstühle'], ['küchenfenster', 'n', 'küchenfenster'], ['holzregal', 'n', 'holzregale'], ['gartenbank', 'f', ''], ['insektenschutz', 'm', ''], ['gartenwasser', 'n', ''],
+  ['gartenstuhl', 'f', ''], ['hunger', 'm', ''], ['stuhl', 'm', '']]) check('plural of ' + w, plural(w, g), want);
+const nouns = Object.keys(genders).filter(k => /^[mfn]\??$/.test(genders[k])), before = nouns.filter(k => has(data.pl, k) || same.has(k) || listed(k).length), gained = nouns.filter(k => !before.includes(k) && has(data.made, k));
+console.log(`${n} checks ok. German nouns with a plural: ${before.length} of ${nouns.length} before, ${before.length + gained.length} now; ${nouns.filter(k => none.has(k)).length} have none`);
+if (Deno.args[0]) Deno.writeTextFileSync(Deno.args[0], gained.map(k => k + '\t' + data.made[k]).join('\n'));

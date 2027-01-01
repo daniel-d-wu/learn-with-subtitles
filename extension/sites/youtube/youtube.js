@@ -632,7 +632,7 @@
   // Another video or language in the same tab: nothing found for the last one counts, and the stars follow the new language's words.
   function freshMarks() {
     if (marksVid === S.vid + S.audio) return;
-    marksVid = S.vid + S.audio; marksOf = new Map(); baseOf = new Map(); starMemo = new Map(); savedSet = null;
+    marksVid = S.vid + S.audio; marksOf = new Map(); baseOf = new Map(); starMemo = new Map(); savedSet = null; tokensMemo = new Map();
   }
   function askMarks() {
     freshMarks();
@@ -648,23 +648,26 @@
       });
     } else if (hunts('saved') && savedItems.length) {
       const words = new Set();
-      for (const c of S.cues) for (const x of LombHeard.tokens(c.t)) { const k = baseKey(x.word, x.noun); if (!baseOf.has(k)) words.add(k); }
+      for (const c of S.cues) for (const x of tokensOf(c.t)) { const k = baseKey(x.word, x.noun); if (!baseOf.has(k)) words.add(k); }
       const some = [...words].slice(0, WORDS_AT_ONCE);
       if (some.length) askMark({ type: 'bases', words: some }, r => { for (const k of some) baseOf.set(k, r.bases && Object.hasOwn(r.bases, k) && r.bases[k] || k.replace(/#n$/, '')); if (some.length === words.size) paintHunt(); });
     }
   }
+  // A line is cut into words once, however often it is marked.
+  let tokensMemo = new Map();
+  const tokensOf = text => { let t = tokensMemo.get(text); if (!t) tokensMemo.set(text, t = LombHeard.tokens(text)); return t; };
   const baseKey = (word, noun) => clean(word).toLowerCase() + (S.audio === 'de' && noun === true ? '#n' : '');
   // ★: which words of a line were saved, or are another form of a saved word. A verb in pieces counts as one, at its first piece.
   let starMemo = new Map(), savedSet = null;
   function savedForms() {
     if (savedSet) return savedSet;
-    savedSet = { forms: new Map(), bases: new Map(), verbs: new Set(), phrases: new Set() };
+    savedSet = { forms: new Map(), bases: new Map(), verbs: new Set(), phrases: new Map() };
     for (const { rec: r } of savedItems) {
       if (String(r.lang || '').split('-')[0] !== S.audio || r.not_found) continue;
       const text = clean(r.text).toLowerCase(), base = String(r.base || r.text).toLowerCase(), several = /\s/.test(text);
       const kind = r.gender ? 'n' : /^\p{Lu}/u.test(r.text) ? '' : 'l';       // der Arm is not arm
       if (r.verb || !r.phrase) savedSet.verbs.add(base);
-      if (r.phrase && !r.verb) savedSet.phrases.add(text);
+      if (r.phrase && !r.verb) savedSet.phrases.set(text, LombHeard.words(text).map(x => x.toLowerCase()));
       else if (!several) { savedSet.forms.set(text, kind); if (!/\s/.test(base)) savedSet.bases.set(base, kind); }
     }
     return savedSet;
@@ -672,7 +675,7 @@
   function starsOf(i) {
     const k = lineKey(i);
     if (starMemo.has(k)) return starMemo.get(k);
-    const s = savedForms(), m = marksOf.get(k), out = new Set(), used = new Set(), t = LombHeard.tokens(S.cues[i].t), low = t.map(x => clean(x.word).toLowerCase());
+    const s = savedForms(), m = marksOf.get(k), out = new Set(), used = new Set(), t = tokensOf(S.cues[i].t), low = t.map(x => clean(x.word).toLowerCase());
     for (const p of (m && m.p) || []) {
       const self = p.base.toLowerCase(), plain = self.replace(/^sich /, '');
       if (s.verbs.has(self) || !p.at.some(x => m.v.has(x)) && s.verbs.has(plain)) out.add(p.at[0]);
@@ -683,8 +686,8 @@
       const base = baseOf.get(baseKey(t[x].word, t[x].noun)) || w;
       if (!used.has(x) && !t[x].sound && (s.forms.has(w) && fits(s.forms.get(w), t[x].noun) || s.bases.has(base) && fits(s.bases.get(base), t[x].noun))) out.add(x);
     });
-    for (const p of s.phrases) { const words = LombHeard.words(p).map(x => x.toLowerCase()); for (let x = 0; words.length && x + words.length <= low.length; x++) if (words.every((w, y) => low[x + y] === w)) out.add(x); }
-    if (m) starMemo.set(k, out);
+    for (const words of s.phrases.values()) for (let x = 0; words.length && x + words.length <= low.length; x++) if (words.every((w, y) => low[x + y] === w)) out.add(x);
+    starMemo.set(k, out);                       // also before the line's marks are there: paintHunt forgets it when they come
     return out;
   }
   function savedChanged() { savedSet = null; starMemo = new Map(); if (hunts('saved')) { askMarks(); paintHunt(); } }
@@ -711,12 +714,24 @@
     LombColors.paintMark(w, settings, tones);                     // the color of the level, of the verb pattern (since v0.86.0)
   }
   // Marks the words already on the page: no redraw, so an open word box or a selection stays. keys: only these lines.
+  // A film has 2,000 lines: the ones around the line being watched at once, the others in small steps, so that the page never stands still (since v0.94.2).
+  const NEAR = 40, STEP_MS = 12;
+  let toPaint = new Set(), painting = false;    // numbers of the rows still to mark
+  const paintRow = (root, i, on) => { for (const w of root.querySelectorAll('.lomb-w, .lomb-sw')) markWord(w, i, on); };
+  function paintNext() {
+    painting = false;
+    const on = looks(), end = performance.now() + (document.hidden ? 50 : STEP_MS);   // a tab in the background gets only one step a second
+    for (const i of toPaint) { toPaint.delete(i); if (panelRows[i]) paintRow(panelRows[i], i, on); if (performance.now() > end) break; }
+    paintLater();
+  }
+  function paintLater() { if (!painting && toPaint.size) { painting = true; setTimeout(paintNext, 4); } }
   function paintHunt(keys) {
     const on = looks();
     if (keys) for (const k of keys) starMemo.delete(k); else starMemo = new Map();
-    const paint = (root, i) => { if (S.cues[i] && keys && !keys.has(lineKey(i))) return; for (const w of root.querySelectorAll('.lomb-w, .lomb-sw')) markWord(w, i, on); };
-    if (ovMain) paint(ovMain, Number(ovMain.dataset.cue));
-    for (const row of panelRows) paint(row, Number(row.dataset.i));
+    const mine = i => !S.cues[i] || !keys || keys.has(lineKey(i)), here = Math.max(0, S.curIdx);
+    if (ovMain && mine(Number(ovMain.dataset.cue))) paintRow(ovMain, Number(ovMain.dataset.cue), on);
+    for (let i = 0; i < panelRows.length; i++) if (mine(i)) { if (Math.abs(i - here) <= NEAR) { toPaint.delete(i); paintRow(panelRows[i], i, on); } else toPaint.add(i); }
+    paintLater();
   }
   // Article Hunter also decides whether the articles in the word boxes and under Saved are colored (since v0.65.0; youtube.css reads this).
   const colorNouns = () => { const now = hunts('gender') ? 'gender' : 'none', at = document.documentElement.dataset; if (at.lombColors !== now) at.lombColors = now; LombColors.paint(settings); };
@@ -1961,7 +1976,11 @@
     if (lang !== S.audio || !index) return;
     S.exprList = { total: index.total, usable: index.usable, error: index.error, failed: index.failed };
     S.expr = findAllExpressions(S.cues, index);
-    renderPanelList();
+    renderPanelHeader();
+    if (!panelList) return;
+    // Only the lines with an idiom are drawn again, not the whole list.
+    panelRows.forEach((row, i) => { if (row.querySelector('.lomb-ex') || S.expr[i] && S.expr[i].length) row.querySelector('.lomb-x').replaceWith(rowText(i, true)); });
+    markSpicked();
   }
 
   // ---------- saved words / phrases ----------
@@ -2673,6 +2692,12 @@
   // The tab shows the language of the video only, as My Words does (since v0.60.3).
   const savedHere = () => S.audio ? savedItems.filter(({ rec: r }) => String(r.lang || '').split('-')[0] === S.audio) : savedItems;
   let gendersAsked = false, savedAsked = false;
+  // Several changes in a row (meanings filled in, the sync, a migration) are read and drawn once: the first after a moment, the others together.
+  let savedTimer = null, savedAt = 0;
+  function savedSoon() {
+    if (savedTimer) return;
+    savedTimer = setTimeout(() => { savedTimer = null; savedAt = Date.now(); refreshSaved(); }, Date.now() - savedAt > 1000 ? 30 : 400);
+  }
   async function refreshSaved() {
     savedAsked = true;
     const all = await chrome.storage.local.get(null);
@@ -2763,7 +2788,7 @@
   }
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local' || !Object.keys(changes).some(k => k.startsWith('s:'))) return;
-    if (panel || savedAsked) refreshSaved();
+    if (panel || savedAsked) savedSoon();
     // Keep open Save buttons in step (e.g. saved in the overlay while the sidebar card is open).
     if (hover.tip && hover.save) syncSaveBtn(hover.tip.querySelector('[data-save]'), hover.save);
     if (panelSel && S.sel && S.selRes) syncSaveBtn(panelSel.querySelector('[data-sel="save"]'), selSave());
@@ -2822,58 +2847,72 @@
     drawTr(i);
   }
 
+  // The words of one line, with its idioms. mark: also their marks (otherwise paintHunt does it, in steps).
+  function rowText(i, mark) {
+    const c = S.cues[i], on = mark && looks(), tx = document.createElement('span'); tx.className = 'lomb-x';
+    const exprs = (S.expr && S.expr[i]) || [];
+    let last = 0, wi = 0, host = tx, ex = null;
+    const tokens = tokensOf(c.t);
+    for (const m of c.t.matchAll(WORD_RE)) {
+      const startEx = exprs.find(x => x.from === wi);
+      if (startEx) {
+        if (m.index > last) host.append(c.t.slice(last, m.index));
+        ex = startEx;
+        host = document.createElement('span');
+        host.className = 'lomb-ex';
+        host.dataset.title = ex.title;
+        host.title = ex.title;
+        tx.append(host);
+      } else if (m.index > last) host.append(c.t.slice(last, m.index));
+      const w = document.createElement('span');
+      const noun = tokens[wi] ? tokens[wi].noun : null;
+      w.className = 'lomb-sw';
+      w.dataset.n = nounMark(noun);
+      w.dataset.wi = wi;
+      if (tokens[wi] && tokens[wi].sound) w.dataset.sound = 1;
+      w.textContent = m[0];
+      if (on) markWord(w, i, on);
+      host.append(w);
+      last = m.index + m[0].length;
+      if (ex && wi === ex.to) { host = tx; ex = null; }
+      wi++;
+    }
+    if (last < c.t.length) tx.append(c.t.slice(last));
+    return tx;
+  }
+
   function renderPanelList() {
     renderPanelHeader();
     if (!panelList) return;
     panelList.textContent = '';
     panelRows = [];
     S.curIdx = -1;
-    const frag = document.createDocumentFragment();
-    const canTr = LombTranslate.pair(S.audio, settings.nativeLang);
-    const huntOn = looks();
-    S.cues.forEach((c, i) => {
+    toPaint = new Set();
+    drawRows(panelList, panelRows, FIRST_ROWS);
+    applyTab();
+  }
+  // The first lines at once; the rest of a film in steps of their own, like the marks (since v0.94.2).
+  const FIRST_ROWS = 200, MORE_ROWS = 100;
+  function drawRows(list, rows, n) {
+    if (list !== panelList || rows !== panelRows) return;      // drawn anew meanwhile
+    const frag = document.createDocumentFragment(), canTr = LombTranslate.pair(S.audio, settings.nativeLang), from = rows.length, to = Math.min(from + n, S.cues.length);
+    for (let i = from; i < to; i++) {
       const row = document.createElement('div');
       row.className = 'lomb-row' + (S.seen.has(i) ? ' seen' : '');
       row.dataset.i = i;
-      const tm = document.createElement('span'); tm.className = 'lomb-t'; tm.textContent = fmtTime(c.s);
-      const tx = document.createElement('span'); tx.className = 'lomb-x';
-      const exprs = (S.expr && S.expr[i]) || [];
-      let last = 0, wi = 0, host = tx, ex = null;
-      const tokens = LombHeard.tokens(c.t);
-      for (const m of c.t.matchAll(WORD_RE)) {
-        const startEx = exprs.find(x => x.from === wi);
-        if (startEx) {
-          if (m.index > last) host.append(c.t.slice(last, m.index));
-          ex = startEx;
-          host = document.createElement('span');
-          host.className = 'lomb-ex';
-          host.dataset.title = ex.title;
-          host.title = ex.title;
-          tx.append(host);
-        } else if (m.index > last) host.append(c.t.slice(last, m.index));
-        const w = document.createElement('span');
-        const noun = tokens[wi] ? tokens[wi].noun : null;
-        w.className = 'lomb-sw';
-        w.dataset.n = nounMark(noun);
-        w.dataset.wi = wi;
-        if (tokens[wi] && tokens[wi].sound) w.dataset.sound = 1;
-        w.textContent = m[0];
-        markWord(w, i, huntOn);
-        host.append(w);
-        last = m.index + m[0].length;
-        if (ex && wi === ex.to) { host = tx; ex = null; }
-        wi++;
-      }
-      if (last < c.t.length) tx.append(c.t.slice(last));
-      row.append(tm, tx);
+      const tm = document.createElement('span'); tm.className = 'lomb-t'; tm.textContent = fmtTime(S.cues[i].s);
+      row.append(tm, rowText(i));
       if (canTr && LombTranslate.worth(S.cues[i].t)) row.append(trButton(i));
       frag.appendChild(row);
-      panelRows.push(row);
-    });
-    panelList.appendChild(frag);
-    if (canTr) for (const i of S.cues.keys()) if (shownTr.has(trKey(i))) drawTr(i);
+      rows.push(row);
+      if (from) toPaint.add(i);
+    }
+    list.appendChild(frag);
+    if (from) paintLater(); else paintHunt();
+    if (canTr) for (let i = from; i < to; i++) if (shownTr.has(trKey(i))) drawTr(i);
     markSpicked();
-    applyTab();
+    if (S.curIdx >= from && S.curIdx < to) { const i = S.curIdx; S.curIdx = -1; highlight(i); }      // the line being watched is there now
+    if (to < S.cues.length) setTimeout(() => drawRows(list, rows, MORE_ROWS), document.hidden ? 0 : 8);
   }
 
   function markRow(i) { const r = panelRows[i]; if (r) r.classList.add('seen'); }

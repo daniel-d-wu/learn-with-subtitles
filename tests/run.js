@@ -1,4 +1,5 @@
 import wholeSentences from "./whole-sentences.js";
+import longVideo from "./long-video.js";
 import verbPairs from "./verb-pairs.js";
 import reflexive from "./reflexive.js";
 import hunt from "./hunt.js";
@@ -93,6 +94,7 @@ areas.colorsde = colorsDe;
 areas.colorses = colorsEs;
 areas.popupde = popupDe;
 areas.popupes = popupEs;
+areas.longvideo = longVideo;
 const failures = [];
 // "--part=2/4": the second of four parts, every fourth area. The parts together are always all areas, also a new one.
 const split = /^--part=(\d+)\/(\d+)$/.exec(Deno.args[0] || "");

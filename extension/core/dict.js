@@ -696,6 +696,20 @@
       }
       return null;
     }
+    // selbst- before a participle or an adjective, with any ending: "selbstgestrichenes", "etwas Selbstgepflanztes" = self + paint, plant. An adjective.
+    async function withSelbst(lang, word) {
+      const x = word.toLowerCase();
+      if (!/^selbst\p{L}{4}/u.test(x)) return null;
+      for (const w of [x, ...g.LombLemmaDe.stems(x)]) {
+        const rest = w.slice(6), all = rest.length > 3 && await probe(lang, rest);
+        // "verdient" is a form of verdienen without a note: participle and "er verdient" in one.
+        const fits = u => u[0] === rest && (u[1] === 'adjective' || u[1] === 'verb' && !own(u) && (/participle/.test(u[5] || '') || !u[5] && /(t|en)$/.test(rest)));
+        if (!all || !all.some(fits)) continue;
+        const u = (await compound(lang, w) || [])[0];
+        if (u && /^(adjective|verb)$/.test(u.pos)) return [Object.assign(u, { word, pos: 'adjective' }, w === x ? {} : { base: w })];
+      }
+      return null;
+    }
     // A common word of this kind with a meaning of its own (compounds_de.json, words). form: its last part, when the word is written as a form of it.
     function ownWord(word, [base, kind, meanings], form) {
       const senses = meanings.split(' | '), noun = /^(m|f|n|pl)$/.test(kind), use = { word, pos: noun ? 'noun' : kind, gloss: senses[0], senses, list: senses };
@@ -804,7 +818,11 @@
       }
       if (!uses.length && L) { const u = await separableLoose(lang, shown); if (u) { uses = u; via = 'separable verb'; } }
       if (!uses.length && L && !inner && shown.includes('-')) { const u = await hyphenated(lang, shown); if (u) { uses = u; via = 'compound'; } }
-      if (!uses.length && L && inner !== 'base') { const u = await compound(lang, shown, why); if (u) { uses = u; via = 'compound'; } }
+      if (!uses.length && L && inner !== 'base') {
+        const lower = shown === shown.toLowerCase();
+        const u = lower && await withSelbst(lang, shown) || await compound(lang, shown, why) || !lower && await withSelbst(lang, shown);
+        if (u) { uses = u; via = 'compound'; }
+      }
       return Object.assign({ available: true, found: uses.length > 0, word: shown, uses, via }, !uses.length && why.maybe ? { maybe: true } : {});
     }
 

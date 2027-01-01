@@ -17,7 +17,7 @@ export default async function subLevels({ c, tab, check, until, setSettings, pop
       };
       store[`t:${content_id}:${lang}:standard`] = { rec: "track", content_id, vid: id, lang, audio_lang: lang, kind: "standard", fetched_at: T, cues: list.map((x, i) => [i * 3, i * 3 + 3, x]) };
     };
-    // One: 11 words of 3.1 twice, one of 3.2 three times, one once, one of 4.1 twice. Two: only a word heard once. Three: Level Hunter was on.
+    // One: 11 words of 3.1 twice, one of 3.2 three times, one once, one of 4.1 twice. Two: only a word heard once. Three: Vocabulary Hunter was on.
     video(lang + "SubLev001", "2026-12-01", [...a, ...a, b[0], b[0], b[0], b[1], up[0], up[0]], "standard");
     video(lang + "SubLev002", "2026-12-02", [up[0]], "chill");
     video(lang + "SubLev003", "2026-12-03", [a[10]], "hunt");
@@ -63,7 +63,7 @@ export default async function subLevels({ c, tab, check, until, setSettings, pop
     const { a, b, c: up } = words[lang], name = lang === "de" ? "German" : "Spanish";
     await go("suggested");
     await change("lang", lang);
-    // The 11th word was heard a third time, with Level Hunter on. Heard most often first, then the own step, then the more common word.
+    // The 11th word was heard a third time, with Vocabulary Hunter on. Heard most often first, then the own step, then the more common word.
     const ten = [a[10], b[0], ...a.slice(0, 8)];
     await is(lang + ": level 3 is now 3.1: ten words, those heard most often first", CARDS, ten.join());
     await is(lang + ": the number next to the video", text(".sug-video h3 small"), "10 words");
@@ -110,10 +110,10 @@ export default async function subLevels({ c, tab, check, until, setSettings, pop
     await d.ev("document.querySelector('#yourLevel a').click()");
     await is(lang + ": Change opens Settings", "location.hash+!document.getElementById('levelRow').hidden+document.getElementById('levelTitle').textContent", "#settingstrueYour level in " + name);
     await is(lang + ": only the chosen level is open", PRESSED, "3.1*,3.2");
-    await is(lang + ": the sentence below", text(".lvl-in p"), "Suggested words come from 3.1 and 3.2. Level Hunter marks these too, until you pick other levels.");
+    await is(lang + ": the sentence below", text(".lvl-in p"), "Suggested words come from 3.1 and 3.2. Vocabulary Hunter marks these too, until you pick other levels.");
     await shot("settings-" + lang);
     await d.ev("{const b=document.querySelector('[data-level=\"3.2\"]');b.focus();b.click()}");
-    await is(lang + ": 3.2", `${PRESSED}+${text(".lvl-in p")}`, "3.1,3.2*Suggested words come from 3.2 and 4.1. Level Hunter marks these too, until you pick other levels.");
+    await is(lang + ": 3.2", `${PRESSED}+${text(".lvl-in p")}`, "3.1,3.2*Suggested words come from 3.2 and 4.1. Vocabulary Hunter marks these too, until you pick other levels.");
     await is(lang + ": the keyboard stays on the button", "document.activeElement.dataset.level", "3.2");
     check(lang + ": 3.2 goes to the extension", await until(pop, `chrome.storage.local.get('settings').then(x=>x.settings.myLevel.${lang}==='3.2')`));
     await reload(pop);
@@ -128,11 +128,11 @@ export default async function subLevels({ c, tab, check, until, setSettings, pop
     await shot("levels-" + lang);
     await go("settings");
     await d.ev("document.querySelector('#myLevel input[value=\"1\"]').click()");
-    await is(lang + ": Level 1 has no sub-levels", `${PRESSED}+${text(".lvl-in p")}`, "Suggested words come from 1 and 2.1. Level Hunter marks these too, until you pick other levels.");
+    await is(lang + ": Level 1 has no sub-levels", `${PRESSED}+${text(".lvl-in p")}`, "Suggested words come from 1 and 2.1. Vocabulary Hunter marks these too, until you pick other levels.");
     await d.ev("document.querySelector('#myLevel input[value=\"5\"]').click()");
     await is(lang + ": Level 5 has three", PRESSED, "5.1*,5.2,5.3");
     await d.ev("document.querySelector('[data-level=\"5.3\"]').click()");
-    await is(lang + ": 5.3 is the last one", text(".lvl-in p"), "Suggested words come from 5.3. Level Hunter marks these too, until you pick other levels.");
+    await is(lang + ": 5.3 is the last one", text(".lvl-in p"), "Suggested words come from 5.3. Vocabulary Hunter marks these too, until you pick other levels.");
     await d.ev("document.querySelector('[data-level=estimate]').click()");
     await is(lang + ": the estimate", `${text(".lvl-est b")}+document.querySelectorAll('#myLevel input:checked').length`, "Estimating…0");
     await d.ev("document.querySelector('#myLevel input[value=\"4\"]').click()");

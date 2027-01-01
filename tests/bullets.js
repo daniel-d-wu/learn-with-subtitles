@@ -35,6 +35,8 @@ export default async function bullets({ c, tab, check, until, setSettings, pop, 
   const shows = async (p, tip, what, want) => check(`${tip}: ${what}, got ${await p.ev(seen(tip))}`, await until(p, `(${seen(tip)})===${JSON.stringify(JSON.stringify(want))}`));
   const VOTE = ["to vote", "to run something by someone", "to adjust, to match", "(sich) to coordinate, to agree"];
   const inside = `(()=>{const t=document.querySelector('${VIDEO}').getBoundingClientRect(),v=document.querySelector('#movie_player').getBoundingClientRect(),l=document.querySelector('.lomb-ov-main').getBoundingClientRect();return t.top>=v.top-1&&t.bottom<=l.top+1&&t.height>60})()`;
+  // 4 px, gray, half way down the first line; the text starts 12 px in.
+  const DOTS = (li) => `[...document.querySelectorAll('${li}')].every(x=>{const c=getComputedStyle(x),d=getComputedStyle(x,'::before');return c.paddingLeft==='12px'&&c.listStyleType==='none'&&d.borderTopWidth==='2px'&&d.borderTopColor!==c.color&&Math.abs(parseFloat(d.top)+2-parseFloat(c.lineHeight)/2)<1})`;
   const fits = (tip) => `(()=>{const t=document.querySelector('${tip}');return t.scrollWidth<=t.clientWidth+1})()`;
 
   const y = await open("de", "debul1");
@@ -43,6 +45,7 @@ export default async function bullets({ c, tab, check, until, setSettings, pop, 
     await point(y, tip, 0, "abstimmen");
     await shows(y, tip, "four meanings, four lines", [VOTE]);
     check(`${tip}: nothing is cut off at the side`, await y.ev(fits(tip)));
+    check(`${tip}: small dots, level with the first line`, await y.ev(DOTS(`${tip} .lomb-means li`)));
     if (tip === VIDEO) check("the box is in the video and above the line", await y.ev(inside));
     if (tip === VIDEO) check("the four meanings are there without scrolling", await y.ev(`(()=>{const t=document.querySelector('${VIDEO}'),l=[...t.querySelectorAll('li')].at(-1).getBoundingClientRect();return l.bottom<=t.getBoundingClientRect().bottom})()`));
     await shot(y, `de-four-${tip === VIDEO ? "video" : "side"}`);

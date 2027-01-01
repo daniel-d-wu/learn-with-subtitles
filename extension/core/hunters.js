@@ -4,7 +4,7 @@
 // settings.mode   'hunt' | 'chill', one for all languages. Until v0.58.0 there was 'standard' too: now it is Hunt with everything off.
 // settings.hunts  { de: ["word", "verb", "saved"] }: the hunters switched on, per learning language.
 // settings.looks  { de: { sep: "color", refl: null } }: the look picked for a concept, null = not marked, missing = its usual look.
-// settings.huntLevels { de: ["3.1", "5.1"] }: the levels picked for Level Hunter (since v0.63.0), missing = the user's own and the next one.
+// settings.huntLevels { de: ["3.1", "5.1"] }: the levels picked for Vocabulary Hunter (since v0.63.0), missing = the user's own and the next one.
 // settings.colors { hl: "green", m: "purple" }: the colors picked, for all languages (core/colors.js, since v0.74.0).
 // settings.hunters 2: these settings know the hunters (upgrade() below has run).
 (function (g) {
@@ -49,12 +49,12 @@
     es: { '1': 'puerta · comprar · respuesta · compañero · interesante', '2.1': 'aprovechar · herramienta · confianza · peligroso · montaña', '2.2': 'vergüenza · avisar · ventaja · quemar · guapo',
       '3.1': 'lágrima · brillante · incendio · reemplazar · ciego', '3.2': 'corregir · atento · saludable · lentamente · enfrentamiento', '4.1': 'rastrear · cortesía · hervir · desacuerdo · convicción', '4.2': 'dulzura · desmentir · implacable · arraigado · complicidad',
       '5.1': 'anticuado · reprochar · prudencia · contratiempo · fluidez', '5.2': 'desalentar · piadoso · rebasar · genialidad · contraproducente', '5.3': 'derrochar · augurio · roncar · premonición · irritable' } };
-  // Noun Hunter there: each article, below it other forms in the same color, and one thing to know. tools/test_marks.js: Lomb marks them just so.
+  // Article Hunter there: each article, below it other forms in the same color, and one thing to know. tools/test_marks.js: Lomb marks them just so.
   const NOUNS = {
     de: { boxes: [['{m:der Kurs}', '{m:den Kurs} · {m:die Kurse}'], ['{f:die Küche}', '{f:der Küche} · {f:die Küchen}'], ['{n:das Haus}', '{n:dem Haus} · {n:die Häuser}']], note: ['choose.pluralOnly', '{x:die Leute}'] },
     es: { boxes: [['{m:el viaje}', '{m:los viajes}'], ['{f:la noticia}', '{f:las noticias}']], note: ['choose.el', '{f:el agua}'] } };
   const SAVED = { de: [['hunt.saved', 'about.saved', '★Geduld']], es: [['hunt.saved', 'about.saved', '★ejercicio']] };
-  // word: Level Hunter · verb: Verb Hunter · gender: Noun Hunter · saved: ★, without concepts and without a look of its own to choose.
+  // word: Vocabulary Hunter · verb: Verb Hunter · gender: Article Hunter · saved: ★, without concepts and without a look of its own to choose.
   const HUNTERS = ['word', 'verb', 'gender', 'saved'], NEW = ['word', 'verb', 'saved'];
   const NAMES = { word: 'hunt.word', verb: 'hunt.verb', gender: 'hunt.gender', saved: 'hunt.saved' };
 
@@ -79,7 +79,7 @@
     return parseInt(own, 10) || parseInt(g.LombMyLevel && g.LombMyLevel.myLevelFor(lang), 10) || 2;
   }
   const looksOf = (s, lang, hunter) => { const l = conceptsOf(hunter, lang).map(c => lookOf(s, lang, c)); return LOOKS.filter(x => l.includes(x)); };
-  // ---------- the levels of Level Hunter (since v0.63.0) ----------
+  // ---------- the levels of Vocabulary Hunter (since v0.63.0) ----------
   // level: the user's own in this language, or null. Before the user picks: their own and the next one, as for Suggested words.
   const usualLevels = level => { const at = LEVELS.indexOf(String(level)); return at < 0 ? [] : LEVELS.slice(at, at + 2); };
   function pickedLevels(s, lang) {
@@ -87,7 +87,7 @@
     return ok.length ? ok : null;
   }
   const levelsOf = (s, lang, level) => pickedLevels(s, lang) || usualLevels(level);
-  // As the groups of the word list ("1.2", "3.1"), what is marked while Level Hunter is on.
+  // As the groups of the word list ("1.2", "3.1"), what is marked while Vocabulary Hunter is on.
   const stepOf = level => level === '1' ? '1.2' : level;
   const stepsOf = (s, lang, level) => huntsOf(s, lang).includes('word') && lookOf(s, lang, CONCEPTS[0]) ? levelsOf(s, lang, level).map(stepOf) : [];
   const huntsOwn = (s, lang, level) => !!level && stepsOf(s, lang, level).includes(stepOf(level));
@@ -244,7 +244,7 @@
   // ---------- the page Modes on My Words (since v0.64.0): the same explanations, and here the levels and looks are chosen ----------
   // One card for Hunt mode, in it a part per hunter (since v0.74.0, ops/pm/specs/modes-page.md). Its buttons: data-pick, data-mine, data-look="sep:color", data-look="sep:" = off. Nothing
   // looks chosen in a hunter that is off, and a choice switches it on; its part says so.
-  // dots (since v0.74.0): colors can be picked, data-dot="m:red" and data-usual; data-tint="f": which article the dots of Noun Hunter are for (tint).
+  // dots (since v0.74.0): colors can be picked, data-dot="m:red" and data-usual; data-tint="f": which article the dots of Article Hunter are for (tint).
   function dotsHtml(s, part, name) {
     const now = g.LombColors.of(s)[part], { HIGHLIGHTS, COLORS } = g.LombColors;
     return `<div class="dots" role="group" aria-label="${esc(name)}"><span aria-hidden="true">${esc(t(part === 'hl' ? 'look.highlight' : 'look.color'))}</span>` + g.LombColors.choices(part).map(c => {

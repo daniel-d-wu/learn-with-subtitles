@@ -249,7 +249,7 @@
   // choosing (since v0.64.0): the levels and looks can be chosen here. true: the extension says so (settings.canChoose), or there is none and it
   // is only to try, nothing is kept. false: an older extension, the page only explains. null: not known yet, nothing is shown for a moment.
   let hunting = {}, choosing = EXAMPLE || null, prefs = null;      // hunting: { hunts, looks, huntLevels, colors } · prefs: { hover, flags }
-  let marksShown = '', marksLang = null, noColors = theme === 'none', toMarks = false, tint = 'm';      // tint: der, die or das, whose color the dots of Noun Hunter change
+  let marksShown = '', marksLang = null, noColors = theme === 'none', toMarks = false, tint = 'm';      // tint: der, die or das, whose color the dots of Article Hunter change
   function languageButtons(id, langs, current) {
     const box = $(id);
     const html = langs.map(l => `<button type="button" data-study="${esc(l)}" aria-pressed="${l === current}">${esc(langName(l))}</button>`).join('');

@@ -51,8 +51,8 @@ export default async function marksMeaning({ c, tab, check, until, setSettings, 
     await is("Modes", "[...document.querySelectorAll('#nav [aria-current=page]')].map(x=>x.dataset.view).join()", "modes");
     await is("guide outside Settings", "!!document.querySelector('#pageModes #marks') && document.getElementById('pageSettings').hidden", true);
     await is("video language", "document.querySelector('#modeLangs [aria-pressed=true]').dataset.study", lang);
-    await is("the lines", names, lang === "de" ? "Level Hunter|Verb Hunter|Separable verbs|Reflexive verbs|Verb + preposition|hätte, wäre, könnte|Passive|Noun Hunter|der Kurs|die Küche|das Haus|★ Saved words"
-      : "Level Hunter|Verb Hunter|Reflexive verbs|Verb + preposition|sería, podría|Passive|Noun Hunter|el viaje|la noticia|★ Saved words");
+    await is("the lines", names, lang === "de" ? "Vocabulary Hunter|Verb Hunter|Separable verbs|Reflexive verbs|Verb + preposition|hätte, wäre, könnte|Passive|Article Hunter|der Kurs|die Küche|das Haus|★ Saved words"
+      : "Vocabulary Hunter|Verb Hunter|Reflexive verbs|Verb + preposition|sería, podría|Passive|Article Hunter|el viaje|la noticia|★ Saved words");
     await is("my level", "document.querySelector('#marks .own').dataset.pick", lang === "de" ? "3.1" : "2.1");
     check(lang + ": it is in view", await until(d, "(()=>{const r=document.getElementById('marks').getBoundingClientRect();return r.top<innerHeight*.75&&r.bottom>0})()"));
     await is("usual look of verbs", cls("lomb-hl-underline"), lang === "de" ? "ruft|an|freue mich|warten auf|hätte" : "Me levanto|Sueño con");
@@ -65,7 +65,7 @@ export default async function marksMeaning({ c, tab, check, until, setSettings, 
     await setSettings(pop, { ...base, colorTheme: "none" });
     await sleep(400);
     await is("an old No colors does no harm", "document.querySelectorAll('#marks [class^=lomb-hn-]').length>3", true);
-    for (const [native, title] of [["de", "Stufenjagd"], ["es", "Caza de nivel"], ["en", "Level Hunter"]]) {
+    for (const [native, title] of [["de", "Wortschatzjagd"], ["es", "Caza de vocabulario"], ["en", "Vocabulary Hunter"]]) {
       await setSettings(pop, { ...base, nativeLang: native });
       await is("the title in " + native, "document.querySelector('#marks .hunt-mode h3').textContent", title);
       // A wide font, as on Linux.

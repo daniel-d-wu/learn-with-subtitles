@@ -68,7 +68,7 @@ async function chooseMarks({ c, tab, pop, check, until, store, setSettings, focu
     const inPopup = (what, want) => is(pop, `${lang}, popup: ${what}`, "document.querySelector('[data-hunt=word]').closest('label').querySelector('.sample').textContent", want);
     const p = await open(HOME + "#modes:" + lang);
     const has = (what, js, want) => is(p, `${lang}: ${what}`, js, want);
-    await has("one card for Hunt, a part for each hunter", "[...document.querySelectorAll('#marks .hunt-mode h2,#marks .hunt-mode h3')].map(x=>x.tagName+x.textContent).join('|')+'|'+document.querySelectorAll('#marks .panel').length", "H2Hunt mode|H3Level Hunter|H3Verb Hunter|H3Noun Hunter|H3★ Saved words|1");
+    await has("one card for Hunt, a part for each hunter", "[...document.querySelectorAll('#marks .hunt-mode h2,#marks .hunt-mode h3')].map(x=>x.tagName+x.textContent).join('|')+'|'+document.querySelectorAll('#marks .panel').length", "H2Hunt mode|H3Vocabulary Hunter|H3Verb Hunter|H3Article Hunter|H3★ Saved words|1");
     await has("what Hunt mode is for", "document.querySelector('.hunt-mode p').textContent", "Helps you notice more while you watch. Each hunter marks one kind of thing in the subtitles. You choose which ones, and how they look.");
     await has("mode names are bigger than hunter names", "[...document.querySelectorAll('.hunt-mode h2,.mode-cards .panel:last-child h2,.hunt-part h3')].map(x=>parseFloat(getComputedStyle(x).fontSize)).join()", "21,15,15,15,15,21");
     await has("nothing to open", "document.querySelectorAll('#marks details').length", 0);

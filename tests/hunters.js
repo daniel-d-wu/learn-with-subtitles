@@ -57,7 +57,7 @@ export default async function hunters({ c, tab, check, until, setSettings, store
     await has(pop, lang + ": Noun on, verbs move", say, "Verb Hunter moved to Underline, so each look means one thing.");
     await both(p, lang + ": no verb in color", ".lomb-hc-verb", "");
     await both(p, lang + ": genders", ".lomb-hg-m,.lomb-hg-f,.lomb-hg-n", FIRST[lang].gender);
-    // Level Hunter chose underline before, color is taken: Verb Hunter goes off.
+    // Vocabulary Hunter chose underline before, color is taken: Verb Hunter goes off.
     await set({ hunts: { de: ["verb", "gender"], es: ["verb", "gender"] }, looks: { [lang]: { level: "underline" } } });
     await press("word");
     await has(pop, lang + ": Verb goes off", say, "Verb Hunter is off now, so each look means one thing.");

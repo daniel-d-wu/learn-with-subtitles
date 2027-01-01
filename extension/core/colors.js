@@ -5,13 +5,13 @@
 // paint() puts the shades on <html> as CSS variables. Nothing picked: no variables, and the CSS uses the colors written in it.
 //
 // The page's <html> also gets data-lomb-colors="gender" | "none": colors for nouns or not. On My Words the button "der die das" decides,
-// in the extension Noun Hunter since v0.65.0 (sites/youtube/youtube.js colorNouns); an old settings.colorTheme is not read there any more.
+// in the extension Article Hunter since v0.65.0 (sites/youtube/youtube.js colorNouns); an old settings.colorTheme is not read there any more.
 (function (g) {
   'use strict';
   const themeOf = settings => settings && settings.colorTheme === 'none' ? 'none' : 'gender';
   const apply = (settings, doc = document) => { doc.documentElement.dataset.lombColors = themeOf(settings); };
 
-  // hl: the highlight · word, verb: Level Hunter and Verb Hunter as a color · m, f, n: der, die, das
+  // hl: the highlight · word, verb: Vocabulary Hunter and Verb Hunter as a color · m, f, n: der, die, das
   const USUAL = { hl: 'yellow', word: 'orange', verb: 'purple', m: 'blue', f: 'red', n: 'green' }, TINTS = ['word', 'verb', 'm', 'f', 'n'];
   // As "red, green, blue": the CSS adds how strong it is.
   const HIGHLIGHTS = { yellow: '255, 204, 0', green: '74, 200, 104', blue: '74, 158, 255', pink: '255, 105, 170', orange: '255, 140, 50', purple: '165, 120, 255' };

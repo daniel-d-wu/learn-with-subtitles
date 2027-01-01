@@ -474,10 +474,10 @@
     catch (err) { /* Lomb was reloaded: this copy can no longer write (tick retires it) */ }
   }
 
-  // What a viewing counts as (since v0.28.0), noted while the video plays: 'hunt' once Level Hunter was on while it played (its words
-  // were marked, so a word not looked up says little), else the last of the two it played in: 'chill', or 'standard' = Level Hunter off.
+  // What a viewing counts as (since v0.28.0), noted while the video plays: 'hunt' once Vocabulary Hunter was on while it played (its words
+  // were marked, so a word not looked up says little), else the last of the two it played in: 'chill', or 'standard' = Vocabulary Hunter off.
   // The user's own level has to be among the marked ones (since v0.63.0): at 3.1, hunting only 5.1 leaves their own words unmarked.
-  // Level Hunter without a level is 'standard' too. The three names are older than v0.58.0, so old and new viewings count the same.
+  // Vocabulary Hunter without a level is 'standard' too. The three names are older than v0.58.0, so old and new viewings count the same.
   const countsAs = () => chill() ? 'chill' : LombHunters.huntsOwn(hunting() ? settings : { hunts: { [S.audio]: [] } }, S.audio, LombMyLevel.myLevelFor(S.audio)) ? 'hunt' : 'standard';
   function noteMode() {
     if (!S.exp) return;
@@ -710,7 +710,7 @@
     if (ovMain) paint(ovMain, Number(ovMain.dataset.cue));
     for (const row of panelRows) paint(row, Number(row.dataset.i));
   }
-  // Noun Hunter also decides whether the articles in the word boxes and under Saved are colored (since v0.65.0; youtube.css reads this).
+  // Article Hunter also decides whether the articles in the word boxes and under Saved are colored (since v0.65.0; youtube.css reads this).
   const colorNouns = () => { const now = hunts('gender') ? 'gender' : 'none', at = document.documentElement.dataset; if (at.lombColors !== now) at.lombColors = now; LombColors.paint(settings); };
   function huntChanged() { colorNouns(); askLevels(); askMarks(); paintHunt(); renderPanelHeader(); }
   // Words answered "I know it" in Suggested words are not hunted (storage key known, core/suggest.js).
@@ -719,7 +719,7 @@
     if (area === 'local' && changes.known) { LombLevels.setKnown(changes.known.newValue); paintHunt(); }
   });
 
-  // ---------- end-of-video note (only with Level Hunter off, since v0.28.0) ----------
+  // ---------- end-of-video note (only with Vocabulary Hunter off, since v0.28.0) ----------
   // When the video itself ends (not on leaving the page) and it has suggested words, one line in the sidebar leads to them.
   // The background worker counts them from the stored records, the same way as the dashboard (core/suggest.js).
   let endNote = null;                           // { vid, n, lang }

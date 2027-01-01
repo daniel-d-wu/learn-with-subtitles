@@ -1,4 +1,4 @@
-// Level Hunter's levels on the video page (core/hunters.js levelsOf, since v0.63.0): before a pick the user's own level and the next one,
+// Vocabulary Hunter's levels on the video page (core/hunters.js levelsOf, since v0.63.0): before a pick the user's own level and the next one,
 // after it exactly the picked ones. They are picked on My Words (tests/choose-marks.js). One made-up sentence with a word of each level.
 import { sleep } from "./chrome.js";
 export default async function pickLevels({ c, tab, check, until, setSettings, pop, focus, exposures, popupFor }) {

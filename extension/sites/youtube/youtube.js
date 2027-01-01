@@ -1041,7 +1041,7 @@
     const row = span.closest('.lomb-row, .lomb-ov-main');
     if (!row) return;
     const marks = use.pair.map(i => row.querySelector(`[data-wi="${i}"]`)).filter(Boolean);           // the others are in the next piece of the sentence
-    if (!marks.includes(span) || marks.length < 2) return;
+    if (!marks.includes(span) || marks.length < Math.min(2, use.pair.length)) return;
     owner.marks = marks;
     for (const el of marks) el.classList.add('lomb-verb-pair');
   }

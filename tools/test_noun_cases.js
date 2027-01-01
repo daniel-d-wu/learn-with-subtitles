@@ -351,6 +351,28 @@ Heute kocht die Suppe über.|Suppe|s.nom
 Heute kocht Opa die Suppe.|Suppe|s.acc
 Nur die Suppe schmeckt.|Suppe|s.nom
 Nur die Suppe esse ich.|Suppe|s.acc
+Der Laden ist klein und hat eine große Auswahl.|Auswahl|
+Der Laden ist klein, hat eine große Auswahl.|Auswahl|
+Der Laden ist klein, aber hat eine große Auswahl.|Auswahl|
+Der Laden, der klein ist, hat eine große Auswahl.|Auswahl|
+Hat eine große Auswahl.|Auswahl|
+Will die Suppe nicht.|Suppe|
+Sie kommen und wollen die Katze sehen.|Katze|
+Sie kommen und wollen die Katzen sehen.|Katzen=Katze|
+Wir sind müde und haben Hunde.|Hunde=Hund|
+Er kommt oder hat das Auto vergessen.|Auto|
+Wenn man nur Wärme und Sonne will, ist das gut.|Sonne|
+Wenn man Wärme und Sonne will ist das gut|Sonne|
+Wenn er Wärme oder Sonne hat, ist er froh.|Sonne|
+Wer Katzen und Hunde hat, hat viel Arbeit.|Hunde=Hund|
+Leute, die Katzen und Hunde haben, sind nett.|Hunde=Hund|
+Hat die Firma angerufen?|Firma|s.nom
+Haben die Kinder gegessen?|Kinder=Kind|p.nom
+Wenn es regnet, hat die Oma keine Lust.|Oma|s.nom
+Ich gehe nicht, sondern ich stelle meine Stühle raus.|Stühle=Stuhl|p.acc
+Ich koche nicht, sondern ich wasche die Teller ab.|Teller|p.acc
+Nicht ich, sondern die Kinder haben gekocht.|Kinder=Kind|p.nom
+Er schläft nicht, sondern er sucht die Katze.|Katze|s.acc
 `;
 const parse = t => t.trim().split('\n').map(l => { const [line, w, box = ''] = l.split('|'), [word, base = word] = w.split('='); return { line, word, base: base.toLowerCase(), box }; }).filter(x => LombHeard.words(x.line).includes(x.word));
 const bars = (base, n) => LombBar.create('de', base, genders[base].replace('?', ''), (all => all.length ? all : Object.hasOwn(d.made, base) ? [d.made[base]] : [])(LombFamily.plurals(base, list[base] || [])), data, '', genders);

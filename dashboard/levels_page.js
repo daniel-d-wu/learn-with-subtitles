@@ -45,9 +45,9 @@
     c5: ['Some words have no level', 'Manche Wörter haben keine Stufe', 'Algunas palabras no tienen nivel'],
     c5t: ['Names, numbers and foreign words show a dash (–).', 'Namen, Zahlen und fremdsprachige Wörter zeigen einen Strich (–).', 'Los nombres propios, los números y las palabras extranjeras muestran una raya (–).'],
     c6: ['Colors show the gender', 'Farben zeigen das Genus', 'Los colores muestran el género'],
-    c6t: [`${m('der')}, ${f('die')}, ${n('das')} in German; ${m('el')}, ${f('la')} in Spanish. Hard to tell apart? On My Words the button with the articles switches the colors off, on the video Noun Hunter does.`,
-      `${m('der')}, ${f('die')}, ${n('das')} im Deutschen; ${m('el')}, ${f('la')} im Spanischen. Schwer zu unterscheiden? Auf „Meine Wörter“ schaltet der Knopf mit den Artikeln die Farben aus, im Video die Nomenjagd.`,
-      `${m('der')}, ${f('die')}, ${n('das')} en alemán; ${m('el')}, ${f('la')} en español. ¿Te cuesta distinguirlos? En «Mis palabras» los apagas con el botón de los artículos; en el vídeo, con la caza de sustantivos.`],
+    c6t: [`${m('der')}, ${f('die')}, ${n('das')} in German; ${m('el')}, ${f('la')} in Spanish. Hard to tell apart? On My Words the button with the articles switches the colors off, on the video Article Hunter does.`,
+      `${m('der')}, ${f('die')}, ${n('das')} im Deutschen; ${m('el')}, ${f('la')} im Spanischen. Schwer zu unterscheiden? Auf „Meine Wörter“ schaltet der Knopf mit den Artikeln die Farben aus, im Video die Artikeljagd.`,
+      `${m('der')}, ${f('die')}, ${n('das')} en alemán; ${m('el')}, ${f('la')} en español. ¿Te cuesta distinguirlos? En «Mis palabras» los apagas con el botón de los artículos; en el vídeo, con la caza de artículos.`],
     // The page "Exam words": where A1, A2 and B1 come from (checked against the private list, see ops/eng/dev_log.md, 0.78.0).
     examLead: ['A1, A2 and B1 show for which German exam it helps to know a word. This is how each word got its label.', 'A1, A2 und B1 zeigen, für welche Deutschprüfung ein Wort wichtig ist. So hat jedes Wort seine Angabe bekommen.', 'A1, A2 y B1 indican para qué examen de alemán conviene saber una palabra. Así recibió cada palabra su etiqueta.'],
     examOnH: ['On the list', 'Auf der Liste', 'En la lista'],

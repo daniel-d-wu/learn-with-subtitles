@@ -45,7 +45,7 @@ for (const lang of ['de', 'es']) {
   const back = play(none, lang, 'level:underline', 'verb');
   is(lang + ': Verb on: Level goes back to its usual look', back.is, { level: 'highlight', ...VERBS[lang] });
   const taken = play(none, lang, 'gender', 'refl:color');
-  is(lang + ': color has no other place for nouns: Noun goes off', [taken.on, taken.say], [['verb'], 'Noun Hunter is off now, so each look means one thing.']);
+  is(lang + ': color has no other place for nouns: Noun goes off', [taken.on, taken.say], [['verb'], 'Article Hunter is off now, so each look means one thing.']);
   const mixed = play(none, lang, 'verb', 'refl:color', 'level:color');
   is(lang + ': only the concepts in that look move', mixed.is, { level: 'color', ...VERBS[lang] });
   // Whatever is clicked: never one look for two hunters.
@@ -101,7 +101,7 @@ for (const lang of ['de', 'es']) {
   is(lang + ': no level: the way to it, also when it is off', [all, noneOn].map(s => sample(s, lang, 'word', null).includes(`#settings:${lang}" target="_blank"`)), [true, true]);
   is(lang + ': no level, but levels were picked', text(sample({ ...all, huntLevels: { [lang]: ['5.1'] } }, lang, 'word', null)), '|5.1|');
 
-  // ---------- the levels of Level Hunter ----------
+  // ---------- the levels of Vocabulary Hunter ----------
   const on = (huntLevels, more) => ({ ...start(['word'], null, lang), ...(huntLevels ? { huntLevels: { [lang]: huntLevels } } : {}), ...more });
   const steps = (s, level) => H.stepsOf(s, lang, level).join();
   const USUAL = { 1: '1.2,2.1', 2.1: '2.1,2.2', 2.2: '2.2,3.1', 3.1: '3.1,3.2', 3.2: '3.2,4.1', 4.1: '4.1,4.2', 4.2: '4.2,5.1', 5.1: '5.1,5.2', 5.2: '5.2,5.3', 5.3: '5.3' };

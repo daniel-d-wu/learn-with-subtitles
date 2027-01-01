@@ -8,7 +8,7 @@ export default async function clearSuggestions(
     nativeLang: "en",
     myLevel: { de: "2", es: "2" },
     askLevel: false,
-    hunts: { de: [], es: [] }, // with Level Hunter on, a video gives no suggestions
+    hunts: { de: [], es: [] }, // with Vocabulary Hunter on, a video gives no suggestions
   });
   const watch = async (id) => {
     const y = await tab("https://www.youtube.com/watch?v=" + id);

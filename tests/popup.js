@@ -1,5 +1,5 @@
 // The popup (the Lomb icon) and the sidebar since v0.65.0: Hunt and Chill, the four hunters, subtitles and sidebar, each at once on the open
-// video. Noun Hunter and the colors in the word box. What Chill leaves on the page. German and Spanish, made-up sentences.
+// video. Article Hunter and the colors in the word box. What Chill leaves on the page. German and Spanish, made-up sentences.
 import { sleep } from "./chrome.js";
 export const popupDe = (ctx) => popup(ctx, "de");
 export const popupEs = (ctx) => popup(ctx, "es");
@@ -38,12 +38,12 @@ async function popup({ c, tab, pop, check, until, store, setSettings, focus, pop
   // ---------- what is there ----------
   await is(pop, "the video's language next to the name", "document.querySelector('h1').innerText", de ? "Lomb German" : "Lomb Spanish");
   await is(pop, "Hunt: at most 11 things to click", CLICKS, 11);
-  await is(pop, "the four hunters", "[...document.querySelectorAll('#switches label')].map(x=>x.firstChild.textContent).join('|')", "Level Hunter|Verb Hunter|Noun Hunter|Saved words");
+  await is(pop, "the four hunters", "[...document.querySelectorAll('#switches label')].map(x=>x.firstChild.textContent).join('|')", "Vocabulary Hunter|Verb Hunter|Article Hunter|Saved words");
   await is(pop, "Hunt says what it does", "document.getElementById('modeLine').textContent", "Words stand out while you watch.");
   await is(pop, "on at first", ON, NEW.join());
-  await is(pop, "the sample of Level Hunter", SAMPLE("word"), "3.1 and 3.2|lomb-hl-highlight");
+  await is(pop, "the sample of Vocabulary Hunter", SAMPLE("word"), "3.1 and 3.2|lomb-hl-highlight");
   await is(pop, "the sample of Verb Hunter", SAMPLE("verb"), (de ? "rufe … an" : "me acuerdo") + "|lomb-hl-underline");
-  await is(pop, "Noun Hunter is off: a gray sample", SAMPLE("gender"), (de ? "der die das" : "el la") + "|");
+  await is(pop, "Article Hunter is off: a gray sample", SAMPLE("gender"), (de ? "der die das" : "el la") + "|");
   await is(pop, "the star", SAMPLE("saved"), "★|lomb-hstar");
   await is(pop, "the way to levels and looks, in this language", "document.getElementById('change').href+'|'+document.getElementById('change').target", HOME + "#marks:" + lang + "|_blank");
   await is(pop, "gone: language, level, hover, colors, flags, export, clear", "document.querySelectorAll('#optLang,#optLevel,#optHover,#colors,#optFlags,#export,#clear').length", 0);
@@ -67,11 +67,11 @@ async function popup({ c, tab, pop, check, until, store, setSettings, focus, pop
   const LEVEL = `document.querySelectorAll('.lomb-row .lomb-hunt').length>0`;
   await setSettings(pop, { huntLevels: { [lang]: ["1", "2.1", "2.2", "3.1", "3.2", "4.1", "4.2", "5.1", "5.2", "5.3"] } });
   await is(pop, "many levels: a short sample", SAMPLE("word"), "1, 2.1 +8|lomb-hl-highlight");
-  await is(y, "Level Hunter on", LEVEL, true);
+  await is(y, "Vocabulary Hunter on", LEVEL, true);
   await press("[data-hunt=word]");
-  await is(y, "Level Hunter off", LEVEL, false);
+  await is(y, "Vocabulary Hunter off", LEVEL, false);
   await press("[data-hunt=word]");
-  await is(y, "Level Hunter on again", LEVEL, true);
+  await is(y, "Vocabulary Hunter on again", LEVEL, true);
   // Two hunters never share a look: the popup says what moved.
   await setSettings(pop, { hunts: { [lang]: ["verb"] }, looks: { [lang]: { sep: "color", refl: "color", prep: "color" } } });
   await is(pop, "verbs in color", SAMPLE("verb"), (de ? "rufe … an" : "me acuerdo") + "|lomb-hc-verb");
@@ -85,7 +85,7 @@ async function popup({ c, tab, pop, check, until, store, setSettings, focus, pop
   await sleep(600);
   await kept("five fast clicks", (s) => s.hunts[lang].join(), await pop.ev(ON));
 
-  // ---------- Noun Hunter decides the colors in the boxes and under Saved ----------
+  // ---------- Article Hunter decides the colors in the boxes and under Saved ----------
   const at = `[...document.querySelectorAll('.lomb-row[data-i="0"] .lomb-sw')].find(x=>x.textContent==='${NOUN[0]}')`;
   const sideBox = `[...document.querySelectorAll('.lomb-tip-side .lomb-g')].find(x=>x.textContent==='${NOUN[1]}')`, videoBox = `[...document.querySelectorAll('.lomb-ov .lomb-tip .lomb-g')].find(x=>x.textContent==='${NOUN[1]}')`, savedTab = `[...document.querySelectorAll('.lomb-savedlist .lomb-g')].find(x=>x.textContent==='${NOUN[1]}')`;
   // The mouse moves on, every 0.7 s, until the box is there: the new setting can redraw the line just after the mouse came, and the same spot twice is no movement.
@@ -102,8 +102,8 @@ async function popup({ c, tab, pop, check, until, store, setSettings, focus, pop
     for (const [where, el] of [["sidebar box", sideBox], ["video box", videoBox], ["Saved", savedTab]]) {
       const plain = `(x=>x&&getComputedStyle(x.parentElement).color)(${el})`;
       const there = `(!!${el}||(Date.now()-(window.__m||0)>700&&(window.__m=Date.now(),${MOVE[where]}),false))`;
-      check(`${lang}: Noun Hunter ${what}, ${where}: it is there`, await until(y, there));
-      check(`${lang}: Noun Hunter ${what}, ${where}: ${await y.ev(`(x=>x&&getComputedStyle(x).color)(${el})`)}`, await until(y, `${there}&&(x=>!!x&&getComputedStyle(x).color)(${el})===${colored ? `'${NOUN[2]}'` : plain}`));
+      check(`${lang}: Article Hunter ${what}, ${where}: it is there`, await until(y, there));
+      check(`${lang}: Article Hunter ${what}, ${where}: ${await y.ev(`(x=>x&&getComputedStyle(x).color)(${el})`)}`, await until(y, `${there}&&(x=>!!x&&getComputedStyle(x).color)(${el})===${colored ? `'${NOUN[2]}'` : plain}`));
     }
     await y.ev(`document.querySelector('[data-tab=transcript]').click();for(const w of document.querySelectorAll('.lomb-w,.lomb-sw'))w.dispatchEvent(new MouseEvent('mouseout',{bubbles:true}))`);
     await sleep(500);
@@ -174,7 +174,7 @@ async function popup({ c, tab, pop, check, until, store, setSettings, focus, pop
   await is(pop, "no video: the language watched most", "document.querySelector('h1').innerText+'|'+" + ON, (de ? "Lomb German|" : "Lomb Spanish|") + NEW.join());
 
   // ---------- the three languages, a wide font, the keyboard ----------
-  for (const [native, hunt, first] of [["de", "Jagd", "Stufenjagd"], ["es", "Caza", "Caza de nivel"], ["en", "Hunt", "Level Hunter"]]) {
+  for (const [native, hunt, first] of [["de", "Jagd", "Wortschatzjagd"], ["es", "Caza", "Caza de vocabulario"], ["en", "Hunt", "Vocabulary Hunter"]]) {
     await setSettings(pop, { nativeLang: native });
     await is(pop, "in " + native, "document.querySelector('[data-mode=hunt]').textContent+'|'+document.querySelector('#switches span').textContent", `${hunt}|${first}`);
     await pop.ev("document.head.insertAdjacentHTML('beforeend','<style>*{font-family:\"DejaVu Sans\",Verdana,sans-serif!important}</style>')");

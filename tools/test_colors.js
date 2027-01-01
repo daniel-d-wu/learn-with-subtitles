@@ -72,7 +72,7 @@ const click = (settings, lang, x) => { const r = H.choose(settings, lang, x, '2.
 LombI18n.setLang('en');
 is('die gets what der had', click(on, 'de', { tint: 'm', color: 'red' }), [{ m: 'red', f: 'blue' }, 'die is blue now, so each color means one thing.']);
 is('Verb Hunter wears a color: it says so', click(on, 'de', { tint: 'm', color: 'purple' })[1], 'Verb Hunter is blue now, so each color means one thing.');
-is('Level Hunter is highlighted: nothing to say', click(on, 'de', { tint: 'm', color: 'orange' }), [{ word: 'blue', m: 'orange' }, '']);
+is('Vocabulary Hunter is highlighted: nothing to say', click(on, 'de', { tint: 'm', color: 'orange' }), [{ word: 'blue', m: 'orange' }, '']);
 is('Spanish has no das: nothing to say', click(on, 'es', { tint: 'm', color: 'green' })[1], '');
 is('Spanish', click(on, 'es', { tint: 'f', color: 'blue' })[1], 'el is red now, so each color means one thing.');
 is('back', H.choose({ ...on, colors: { m: 'pink' } }, 'de', { usual: true }).patch, { colors: {} });
@@ -80,7 +80,7 @@ is('an older page or settings', H.choose({}, 'de', { tint: 'q', color: 'red' }).
 const html = (x, more) => H.chooseHtml({ ...on, ...x }, 'de', { level: '2.1', dots: true, ...more });
 const parts = text => [...new Set([...text.matchAll(/data-dot="(\w+):/g)].map(m => m[1]))].join();
 is('dots for what can be seen', parts(html({})), 'hl,verb,m');
-is('Level Hunter as a color, verbs underlined', parts(html({ looks: { de: { level: 'color', sep: 'underline' } } })), 'word,m');
+is('Vocabulary Hunter as a color, verbs underlined', parts(html({ looks: { de: { level: 'color', sep: 'underline' } } })), 'word,m');
 is('underline has no color', parts(html({ looks: { de: { level: 'underline', sep: 'color' } } })), 'verb,m');
 is('hunters off', parts(html({ hunts: { de: [] } })), 'm');
 is('for die', parts(html({}, { tint: 'f' })), 'hl,verb,f');

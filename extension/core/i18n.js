@@ -43,13 +43,13 @@
     'my.skip': ['Skip', 'Überspringen', 'Omitir'],
     // Hunt mode (since v0.27.0)
     // The switches of Hunt mode (since v0.45.0)
-    'hunt.word': ['Level Hunter', 'Stufenjagd', 'Caza de nivel'],
+    'hunt.word': ['Vocabulary Hunter', 'Wortschatzjagd', 'Caza de vocabulario'],
     'hunt.noLevel': ['Pick your level', 'Wähle deine Stufe', 'Elige tu nivel'],
     'hunt.levels': ['Levels to hunt', 'Stufen zum Jagen', 'Niveles para cazar'],
     'hunt.mine': ['Back to my level', 'Zurück zu meiner Stufe', 'Volver a mi nivel'],
     'hunt.own': ['Level {n}, your level', 'Stufe {n}, deine Stufe', 'Nivel {n}, tu nivel'],
     'hunt.these': ['Words at these levels', 'Wörter auf diesen Stufen', 'Palabras de estos niveles'],
-    'hunt.gender': ['Noun Hunter', 'Nomenjagd', 'Caza de sustantivos'],
+    'hunt.gender': ['Article Hunter', 'Artikeljagd', 'Caza de artículos'],
     'hunt.verb': ['Verb Hunter', 'Verbjagd', 'Caza de verbos'],
     'hunt.saved': ['★ Saved words', '★ Gespeicherte Wörter', '★ Palabras guardadas'],
     'hunt.level': ['Level {n}', 'Stufe {n}', 'Nivel {n}'],
@@ -446,7 +446,7 @@
     'd.sPhrases': ['Phrases', 'Wendungen', 'Frases'],
     'd.settings': ['Settings', 'Einstellungen', 'Ajustes'],
     'd.settingsSub': ['Your level, languages and data.', 'Deine Stufe, Sprachen und Daten.', 'Tu nivel, los idiomas y tus datos.'],
-    'd.levelDoes': ['Suggested words come from {from}. Level Hunter marks these too, until you pick other levels.', 'Vorgeschlagene Wörter kommen aus {from}. Die Stufenjagd markiert sie auch, bis du andere Stufen wählst.', 'Las palabras sugeridas son de {from}. La caza de nivel también las marca, hasta que elijas otros niveles.'],
+    'd.levelDoes': ['Suggested words come from {from}. Vocabulary Hunter marks these too, until you pick other levels.', 'Vorgeschlagene Wörter kommen aus {from}. Die Wortschatzjagd markiert sie auch, bis du andere Stufen wählst.', 'Las palabras sugeridas son de {from}. La caza de vocabulario también las marca, hasta que elijas otros niveles.'],
     'd.yourLevel': ['Your level', 'Deine Stufe', 'Tu nivel'],
     'd.change': ['Change', 'Ändern', 'Cambiar'],
     'd.setLook': ['Appearance', 'Darstellung', 'Apariencia'],
@@ -581,7 +581,7 @@
     'd.repNoteHint': ['Note (optional)', 'Notiz (optional)', 'Nota (opcional)'],
     'd.repDone': ['Done', 'Fertig', 'Listo'],
     'd.sugNoLevel': ['Pick your level to get suggestions.', 'Wähle deine Stufe, um Vorschläge zu bekommen.', 'Elige tu nivel para recibir sugerencias.'],
-    'd.sugEmpty': ['No suggested words yet. They come from videos watched with Level Hunter off or in Chill mode, with the sound on.', 'Noch keine vorgeschlagenen Wörter. Sie kommen aus Videos, die du mit Ton schaust: ohne Stufenjagd oder im Chill-Modus.', 'Todavía no hay palabras sugeridas. Salen de los vídeos que ves con sonido, sin la caza de nivel o en modo Chill.'],
+    'd.sugEmpty': ['No suggested words yet. They come from videos watched with Vocabulary Hunter off or in Chill mode, with the sound on.', 'Noch keine vorgeschlagenen Wörter. Sie kommen aus Videos, die du mit Ton schaust: ohne Wortschatzjagd oder im Chill-Modus.', 'Todavía no hay palabras sugeridas. Salen de los vídeos que ves con sonido, sin la caza de vocabulario o en modo Chill.'],
     'd.sugClear': ['Clear all suggestions…', 'Alle Vorschläge löschen…', 'Borrar todas las sugerencias…'],
     'd.sugClearAsk': [
       'Clear all suggested words for {lang}?\n\nYour saved words, known words and history stay. New suggestions come from the next videos you watch; a cleared word can come back if you hear it there.',

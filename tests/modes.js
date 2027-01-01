@@ -22,7 +22,7 @@ export default async function modes(
   );
   let st = await store(pop, "settings");
   check(
-    "a new install: Level Hunter, Verb Hunter and ★ on: " + JSON.stringify(st.hunts),
+    "a new install: Vocabulary Hunter, Verb Hunter and ★ on: " + JSON.stringify(st.hunts),
     st.mode === "hunt" && !("hunt" in st) &&
       JSON.stringify(st.hunts) === '{"de":["word","verb","saved"],"es":["word","verb","saved"]}',
   );
@@ -128,12 +128,12 @@ export default async function modes(
       await y.go("https://www.youtube.com/watch?v=" + lang + mode);
       await until(y, "document.querySelectorAll('.lomb-sw').length>0");
     };
-    // Level Hunter off: the video gives suggestions, as Standard mode did. The other hunters don't matter.
+    // Vocabulary Hunter off: the video gives suggestions, as Standard mode did. The other hunters don't matter.
     await setSettings(pop, { hunts: { de: ["verb", "saved"], es: ["verb", "saved"] } });
     await go("standard");
     await playToEnd(y);
     check(
-      lang + " Level Hunter off: end note",
+      lang + " Vocabulary Hunter off: end note",
       await until(
         y,
         "document.querySelector('.lomb-endnote')?.href.endsWith('#suggested:" +
@@ -141,7 +141,7 @@ export default async function modes(
       ),
     );
     check(
-      lang + " Level Hunter off: stored as before",
+      lang + " Vocabulary Hunter off: stored as before",
       (await exposures(pop)).some((x) => x.vid === lang + "standard" && x.mode === "standard"),
     );
     await popupFor(y);

@@ -1,4 +1,4 @@
-// Hunt mode's hunters (since v0.45.0; looks since v0.58.0): Level, Verb and Noun Hunter, and ★ for saved words, on the video and in the sidebar.
+// Hunt mode's hunters (since v0.45.0; looks since v0.58.0): Vocabulary, Verb and Article Hunter, and ★ for saved words, on the video and in the sidebar.
 import { sleep } from "./chrome.js";
 export default async function hunt(
   { tab, check, until, setSettings, pop, focus, popupFor },
@@ -152,11 +152,11 @@ export default async function hunt(
   await pop.ev("document.querySelector('[data-mode=hunt]').click()");
   await shows(de, "back in Hunt: the same mix", VIDEO, { gender: "der Küche", verb: "" });
 
-  // Without a level only Level Hunter waits.
+  // Without a level only Vocabulary Hunter waits.
   await setSettings(pop, { ...base, mode: "hunt", myLevel: {}, hunts: { de: ["word", "gender"] } });
   await shows(de, "without a level", VIDEO, { word: "", gender: "der Küche" });
   check(
-    "Level Hunter says what is missing",
+    "Vocabulary Hunter says what is missing",
     await until(pop, "document.getElementById('switches').textContent.includes('Pick your level')"),
   );
 
@@ -189,7 +189,7 @@ export default async function hunt(
     await es.ev(`document.querySelector('${row(1)}').classList.contains('lomb-hg-f')`),
   );
   await popupFor(es);
-  check("Noun Hunter in Spanish", await until(pop, "document.querySelector('[data-hunt=gender]').checked&&document.querySelector('[data-hunt=gender]').closest('label').textContent.includes('el la')"));
+  check("Article Hunter in Spanish", await until(pop, "document.querySelector('[data-hunt=gender]').checked&&document.querySelector('[data-hunt=gender]').closest('label').textContent.includes('el la')"));
   // From a German video to a Spanish one and back in the same tab, as YouTube does it: the stars follow the language.
   const word = (lang, text, base, more) => ({
     ...saved["s:es:acuerdo"],

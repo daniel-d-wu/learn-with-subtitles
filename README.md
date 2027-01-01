@@ -45,7 +45,7 @@ Click the Lomb icon at the top of Chrome and pick a mode. Chrome hides new icons
 
 | Mode | When to use it | What Lomb does |
 | --- | --- | --- |
-| **Hunt** | You want to follow the story and notice words at your level, whole verbs or genders. | Shows subtitles and sidebar and marks what you switch on: Level Hunter, Verb Hunter, Noun Hunter, saved words. The switches are in the Lomb icon; levels from 1 to 5.3 and a look for each hunter are on My Words, under **Modes**. With everything off you get plain subtitles. When your own level isn’t marked, a sidebar link appears at the end if there are words to review. |
+| **Hunt** | You want to follow the story and notice words at your level, whole verbs or genders. | Shows subtitles and sidebar and marks what you switch on: Vocabulary Hunter, Verb Hunter, Article Hunter, saved words. The switches are in the Lomb icon; levels from 1 to 5.3 and a look for each hunter are on My Words, under **Modes**. With everything off you get plain subtitles. When your own level isn’t marked, a sidebar link appears at the end if there are words to review. |
 | **Chill** | You want to relax and just watch, or the video already has subtitles built into the picture (burned-in subtitles). | Hides subtitles and the sidebar while still tracking what you hear. The Lomb icon brings Hunt back. You can review suggestions afterward. |
 
 In Chill, Lomb keeps the player’s captions running in the background so it can follow the dialogue. YouTube’s **CC** button may appear to do nothing. Switch to Hunt to bring the subtitles and the sidebar back.

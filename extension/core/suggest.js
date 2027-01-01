@@ -2,7 +2,7 @@
 // Shared by the YouTube script (end-of-video note), the background worker (the note's count) and the
 // dashboard (the Suggested words tab), so that all of them pick the same words.
 //
-// The modes themselves: core/hunters.js. A viewing keeps 'hunt' (Level Hunter was on), 'standard' (it was off) or 'chill'.
+// The modes themselves: core/hunters.js. A viewing keeps 'hunt' (Vocabulary Hunter was on), 'standard' (it was off) or 'chill'.
 // Storage (see ops/shared/data_contract.md):
 //   known   { "de|brücke": { word, lang, at, level, source: 'suggested', check } }   "I know it" (check: ~1 in 5, a later meaning check)
 //   later   { "de|brücke": { at, level } }                                          "Not now": hidden for 7 days from `at`

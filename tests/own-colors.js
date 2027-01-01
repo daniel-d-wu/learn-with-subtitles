@@ -141,7 +141,7 @@ async function ownColors({ c, tab, check, until, setSettings, store, pop, focus,
   await dark(false);
   await p.ev(`location.hash='modes:${lang}'`);
 
-  // ---------- Level Hunter and Verb Hunter as a color ----------
+  // ---------- Vocabulary Hunter and Verb Hunter as a color ----------
   await hunt(["verb"], { refl: "color", prep: "color", sep: "color" });
   await is(p, "the dots now", "[...new Set([...document.querySelectorAll('[data-dot]')].map(x=>x.dataset.dot.split(':')[0]))].join()", "verb,m");
   y = await video(lang + "colors02", [...LINES[lang]].reverse());
@@ -153,7 +153,7 @@ async function ownColors({ c, tab, check, until, setSettings, store, pop, focus,
     await is(pop, `verbs ${name}, popup`, css("#switches .lomb-hc-verb"), rgb(day));
   }
   await hunt(["word"], { level: "color" });
-  await is(p, "Level Hunter as a color", "[...new Set([...document.querySelectorAll('[data-dot]')].map(x=>x.dataset.dot.split(':')[0]))].join()", "word,m");
+  await is(p, "Vocabulary Hunter as a color", "[...new Set([...document.querySelectorAll('[data-dot]')].map(x=>x.dataset.dot.split(':')[0]))].join()", "word,m");
   for (const [name, [day, , night]] of Object.entries(COLORS).filter((x) => x[0] !== "gray")) {
     await click(`[data-dot='word:${name}']`);
     await is(y, `levels ${name}, video`, css(`${VIDEO}.lomb-hc-word`), rgb(night));

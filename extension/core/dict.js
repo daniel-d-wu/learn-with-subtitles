@@ -631,8 +631,10 @@
     const brief = x => { const p = phraseOf(x).replace(/^(an?|the) /, ''); return p.split(' ').length > 3 ? '' : p; };
     async function part(word, u, side, written = '', head = '') {
       const built = side && await getBuilt(), key = String(written).toLowerCase(), at = String(word).toLowerCase(), by = built ? built.c[side] : {};
+      // "-backen" in the file is the cheeks (Hamsterbacken): a noun there says nothing about a verb or an adjective (selbstgebacken).
+      const fits = ([w]) => side !== 'last' || !w || (w[0] !== w[0].toLowerCase()) === (u.pos === 'noun' || u.pos === 'name');
       const pair = side === 'last' && built && Object.hasOwn(built.c.pairs, at) ? built.c.pairs[at] : null;
-      const hit = pair && (pair[2].includes(head) || pair[2].includes(head.replace(/s$/, ''))) ? pair : [key, side === 'first' ? head : '', `${word} ${u.gender}`, at].map(k => Object.hasOwn(by, k) && by[k]).find(Boolean);
+      const hit = pair && (pair[2].includes(head) || pair[2].includes(head.replace(/s$/, ''))) ? pair : [key, side === 'first' ? head : '', `${word} ${u.gender}`, at].map(k => Object.hasOwn(by, k) && by[k]).find(x => x && fits(x));
       if (hit) return Object.assign({ word: hit[0] || word, gloss: hit[1], full: hit[1] }, hit === pair && pair[3] ? { gender: pair[3] } : {});
       const list = await listOf('de', word, u.gloss, u.pos) || [], all = list.length ? list : [u.gloss, ...u.senses || []];
       return { word, gloss: all.filter(x => !/…$/.test(x || '')).map(brief).find(Boolean) || '', full: list.slice(0, 2).join('; ') || (u.senses || []).slice(0, 2).join('; ') || u.gloss || '' };
@@ -693,6 +695,20 @@
           return Object.assign({ word, pos: u.pos, gloss: partsGloss(parts), senses: [], parts, tag: 'compound' }, gender ? { gender } :
             /ende(r|n|s|m)?$/.test(tail) && /ender$/.test(parts[1].word) ? {} : tailGender(u, b => start + b.toLowerCase()));      // Bahnreisende: men and women
         }));
+      }
+      return null;
+    }
+    // selbst- before a participle or an adjective, with any ending: "selbstgestrichenes", "etwas Selbstgepflanztes" = self + paint, plant. An adjective.
+    async function withSelbst(lang, word) {
+      const x = word.toLowerCase();
+      if (!/^selbst\p{L}{4}/u.test(x)) return null;
+      for (const w of [x, ...g.LombLemmaDe.stems(x)]) {
+        const rest = w.slice(6), all = rest.length > 3 && await probe(lang, rest);
+        // "verdient" is a form of verdienen without a note: participle and "er verdient" in one.
+        const fits = u => u[0] === rest && (u[1] === 'adjective' && own(u) || u[1] === 'verb' && !own(u) && (/participle/.test(u[5] || '') || !u[5] && /(t|en)$/.test(rest)));
+        if (!all || !all.some(fits)) continue;
+        const u = (await compound(lang, w) || [])[0];
+        if (u && u.pos !== 'noun') return [Object.assign(u, { word, pos: 'adjective' }, w === x ? {} : { base: w })];
       }
       return null;
     }
@@ -804,7 +820,11 @@
       }
       if (!uses.length && L) { const u = await separableLoose(lang, shown); if (u) { uses = u; via = 'separable verb'; } }
       if (!uses.length && L && !inner && shown.includes('-')) { const u = await hyphenated(lang, shown); if (u) { uses = u; via = 'compound'; } }
-      if (!uses.length && L && inner !== 'base') { const u = await compound(lang, shown, why); if (u) { uses = u; via = 'compound'; } }
+      if (!uses.length && L && inner !== 'base') {
+        const lower = shown === shown.toLowerCase();
+        const u = lower && await withSelbst(lang, shown) || await compound(lang, shown, why) || !lower && await withSelbst(lang, shown);
+        if (u) { uses = u; via = 'compound'; }
+      }
       return Object.assign({ available: true, found: uses.length > 0, word: shown, uses, via }, !uses.length && why.maybe ? { maybe: true } : {});
     }
 

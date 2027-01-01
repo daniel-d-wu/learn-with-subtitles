@@ -140,8 +140,6 @@ gehen|Geht es dir gut?|Geht|present
 halten|Halt so ein Gefühl.|Halt|
 öffnen|Das Fenster war geöffnet.|geöffnet|
 schließen|Die Küche war schon geschlossen.|geschlossen|
-machen|Ich hätte das anders gemacht.|gemacht|
-gehen|Ich wäre gern gegangen.|gegangen|
 machen|Das würde gemacht.|gemacht|
 nehmen|Nehmen Sie Zucker?|Nehmen|present
 nehmen|Nehmen Sie Zucker|Nehmen|
@@ -239,7 +237,15 @@ bringen|Das brächte uns nicht weiter.|brächte|would
 denken|Denk bitte an den Schlüssel.|Denk|command
 denken|Denk an den Schlüssel.|Denk|command
 denken|Ich dachte an dich.|dachte|past
-denken|Wer hätte das gedacht?|gedacht|
+denken|Wer hätte das gedacht?|gedacht|would
+machen|Ich hätte das anders gemacht.|gemacht|would
+gehen|Ich wäre gern gegangen.|gegangen|would
+warten|Hätten wir gewartet, wäre alles gut.|gewartet|would
+ankommen|Der Zug wäre pünktlich angekommen.|angekommen|would
+bauen|Das wäre nie gebaut worden.|gebaut|would
+schließen|Der Laden wäre jetzt geschlossen.|geschlossen|
+warten|Ich hätte warten müssen.|warten|base
+warten|Er hatte gewartet.|gewartet|pluperfect
 schlafen|Schlaf gut.|Schlaf|command
 schlafen|Schlaft gut.|Schlaft|command
 schlafen|Schläft er schon?|Schläft|present

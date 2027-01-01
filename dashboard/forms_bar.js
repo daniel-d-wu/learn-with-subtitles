@@ -163,10 +163,12 @@
         if (key === null) key = german(w, words, at, i, full);
         const rest = c.filter((_, k) => !mine.has(k) && k !== p);
         if (!key && more.own.has(w)) key = 'would';
-        // hatte or war with the participle. "War geschlossen" says how it was, "hätte gemacht" is neither: no piece.
+        // hatte or war with the participle. "War geschlossen" says how it was: no piece. "Hätte gewartet", "wäre gegangen" count as would.
         if (key === 'perfect') {
           const has = rest.filter(y => HAVE.has(y)), is = /^(?:bin|bist|ist|sind|seid|sein)$/, had = has.filter(y => /^(?:hatte|war)/.test(y));
-          if (rest.some(y => /^würde/.test(y)) || has.some(y => /^(?:hätt|wär)/.test(y))) key = '';
+          const would = has.filter(y => /^(?:hätt|wär)/.test(y));
+          if (rest.some(y => /^würde/.test(y))) key = '';
+          else if (would.length) key = has.length === would.length && !rest.some(helper) && (would.every(y => y.startsWith('hätt')) || rest.includes('worden') || g.LombVerb.usesSein(v, root, particle)) ? 'would' : '';
           else if (had.length) key = has.length > had.length ? '' : had.every(y => y.startsWith('hatte')) || rest.includes('worden') || g.LombVerb.usesSein(v, root, particle) ? 'pluperfect' : '';
           // "Der Laden ist geschlossen", "muss geschlossen sein": how it is. Only "ist gegangen" and "ist gebaut worden" say what happened.
           else if ((has.length ? has.every(y => is.test(y)) : rest.at(-1) === 'sein') && !rest.includes('worden') && !g.LombVerb.usesSein(v, root, particle)) key = '';

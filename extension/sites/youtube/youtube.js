@@ -619,7 +619,7 @@
   // around the one being watched come first. marksOf: a line's text -> { g: Map(word -> gender), v: Set(words), k: { s, r, p: Set(words) }, p: [verbs] }.
   let marksOf = new Map(), marksVid = null, asking = false, baseOf = new Map();
   const lineKey = i => S.cues[i] ? (continuesAt(i) ? '+' : '-') + S.cues[i].t : '';
-  const LINES_AT_ONCE = 60, WORDS_AT_ONCE = 500;
+  const LINES_AT_ONCE = 20, WORDS_AT_ONCE = 500;
   const askMark = (msg, done) => {
     const vid = S.vid, lang = S.audio, end = r => {
       asking = false;
@@ -730,12 +730,15 @@
   }
   // The line being watched, before the list knows it too: a film is often opened in the middle.
   const hereNow = () => { if (S.curIdx >= 0) return S.curIdx; const v = getVideo(); return Math.max(0, v ? lastStartedAt(v.currentTime) : 0); };
+  // The line the list was last moved to; null when somebody has scrolled it since: then it stays where they put it until the next line.
+  let aim = null;
+  const placeOf = row => panelList.scrollTop + row.getBoundingClientRect().top - panel.getBoundingClientRect().top - panelList.clientHeight / 3;
   // Marks make words wider: lines above the one being watched grow while the list is on its way to it (since v0.94.3).
   function keepInView() {
     const row = panelRows[S.curIdx];
-    if (!row || !panelList || panelList.matches(':hover')) return;
+    if (!row || !panelList || aim !== S.curIdx || panelList.matches(':hover')) return;
     const r = row.getBoundingClientRect(), l = panelList.getBoundingClientRect();
-    if (r.top < l.top || r.bottom > l.bottom) panelList.scrollTo({ top: row.offsetTop - panelList.clientHeight / 3 });
+    if (r.top < l.top || r.bottom > l.bottom) panelList.scrollTo({ top: placeOf(row) });
   }
   function paintLater() { if (!painting && toPaint.size) { painting = true; setTimeout(paintNext, 4); } }
   function paintHunt(keys) {
@@ -2265,6 +2268,8 @@
 
     // Click a word or an underlined expression = definition + Save; click the time = jump there.
     // A word inside an expression opens the word; the expression is a "Part of" link away.
+    panelList.addEventListener('scrollend', () => requestAnimationFrame(keepInView));      // the lines on the way had a guessed height
+    for (const type of ['wheel', 'touchmove', 'pointerdown', 'keydown']) panelList.addEventListener(type, () => { aim = null; }, { passive: true });
     panelList.addEventListener('click', e => {
       const t = e.target.closest('[data-tr]'), again = e.target.closest('[data-tr-again]');
       if (t) { toggleTr(Number(t.dataset.tr)); return; }
@@ -2960,8 +2965,8 @@
     if (row && panelList) {
       row.classList.add('cur');
       if (!panelList.matches(':hover')) {
-        const top = row.offsetTop - panelList.clientHeight / 3;
-        panelList.scrollTo({ top, behavior: 'smooth' });
+        aim = i;
+        panelList.scrollTo({ top: placeOf(row), behavior: 'smooth' });
       }
     }
   }

@@ -144,27 +144,30 @@
     'open.separable': ['Separable: {form}', 'Trennbar: {form}', 'Separable: {form}'],
     'open.reflexive': ['Reflexive: {form}', 'Reflexiv: {form}', 'Reflexivo: {form}'],
     'open.verbEnd': ['The verb goes to the end', 'Das Verb steht am Ende', 'El verbo va al final'],
-    'open.meanings': ['Meanings you saved', 'Gespeicherte Bedeutungen', 'Significados guardados'],
+    'open.forms': ['Explore every form', 'Entdecke alle Formen', 'Explora todas las formas'],
+    'open.where': ['Where you heard it', 'Wo du es gehört hast', 'Dónde lo has oído'],
+    'open.meaning': ['Meaning', 'Bedeutung', 'Significado'],
+    'open.note': ['Explanation: {text}', 'Erklärung: {text}', 'Explicación: {text}'],
     'open.savedAs': ['saved as {forms}', 'gespeichert als {forms}', 'guardada como {forms}'],
     'open.made': ['Made of: {parts}', 'Besteht aus: {parts}', 'Formada por: {parts}'],
-    'bar.total': ['{n} of {total}', '{n} von {total}', '{n} de {total}'],
+    'bar.total': ['{n} of {total} heard', '{n} von {total} gehört', '{n} de {total} oídas'],
+    'bar.tense': ['Tense', 'Zeitform', 'Tiempo'],
     'bar.missing': ['Not heard yet', 'Noch nicht gehört', 'Aún no lo has oído'],
     'bar.heard.one': ['heard once', 'einmal gehört', '1 vez'],
     'bar.heard.other': ['heard {n} times', '{n}-mal gehört', '{n} veces'],
-    'bar.base': ['Base form', 'Grundform', 'Infinitivo'],
-    'bar.present': ['Present', 'Präsens', 'Presente'],
-    'bar.past': ['Past', 'Präteritum', 'Pretérito'],
-    'bar.perfect': ['Perfect', 'Perfekt', 'Perfecto'],
-    'bar.would': ['Would', 'Konjunktiv II', 'Condicional'],
-    'bar.imperfect': ['Imperfect', 'Imperfekt', 'Imperfecto'],
-    'bar.subjunctive': ['Subjunctive', 'Subjuntivo', 'Subjuntivo'],
-    'bar.singular': ['Singular', 'Einzahl', 'Singular'],
-    'bar.plural': ['Plural', 'Mehrzahl', 'Plural'],
+    'bar.base': ['base form', 'Grundform', 'infinitivo'],
+    'bar.present': ['present', 'Präsens', 'presente'],
+    'bar.past': ['past', 'Präteritum', 'pretérito'],
+    'bar.perfect': ['perfect', 'Perfekt', 'perfecto'],
+    'bar.would': ['would', 'Konjunktiv II', 'condicional'],
+    'bar.imperfect': ['imperfect', 'Imperfekt', 'imperfecto'],
+    'bar.subjunctive': ['subjunctive', 'Subjuntivo', 'subjuntivo'],
+    'bar.singular': ['singular', 'Einzahl', 'singular'],
+    'bar.plural': ['plural', 'Mehrzahl', 'plural'],
     'bar.nom': ['nominative', 'Nominativ', 'nominativo'],
     'bar.nomAcc': ['nominative or accusative', 'Nominativ oder Akkusativ', 'nominativo o acusativo'],
     'bar.acc': ['accusative', 'Akkusativ', 'acusativo'],
     'bar.dat': ['dative', 'Dativ', 'dativo'],
-    'open.seen': ['Forms you heard', 'Formen, die du gehört hast', 'Formas que has oído'],
     'open.seeAlso': ['See also:', 'Siehe auch:', 'Ver también:'],
     'open.saved': ['Saved', 'Gespeichert', 'Guardada'],
     'open.video': ['Open this moment in the video', 'Diese Stelle im Video öffnen', 'Abrir este momento del vídeo'],
@@ -657,6 +660,8 @@
     'd.cExample': ['Last heard in', 'Zuletzt gehört in', 'Oída por última vez en'],
     'd.cMeaning': ['Meaning', 'Bedeutung', 'Significado'],
     'd.cLastSaved': ['Last saved', 'Zuletzt gespeichert', 'Guardada por última vez'],
+    'd.cVideo': ['Video', 'Video', 'Vídeo'],
+    'd.cSaved': ['Saved', 'Gespeichert', 'Guardada'],
     'd.cLine': ['From the line (latest)', 'Aus der Zeile (neueste)', 'De la línea (más reciente)'],
     'd.sortUp': ['Click: sort up', 'Klicken: aufsteigend sortieren', 'Clic: orden ascendente'],
     'd.sortDown': ['Click: sort down', 'Klicken: absteigend sortieren', 'Clic: orden descendente'],
@@ -754,6 +759,11 @@
     const m = String(day || '').match(/^(\d{4})-(\d\d)-(\d\d)/);
     return !m ? String(day || '') : lang === 'en' ? m[0] : [m[3], m[2], m[1]].join(lang === 'es' ? '/' : '.');
   };
+  // Short, for the tables of My Words (since v0.88.0): "Dec 13", "13. Dez.", "13 dic"; with the year when it isn't this one.
+  function shortDate(day, now = new Date()) {
+    const m = String(day || '').match(/^(\d{4})-(\d\d)-(\d\d)/);
+    return !m ? String(day || '') : new Intl.DateTimeFormat({ de: 'de-DE', es: 'es-ES' }[lang] || 'en-US', { day: 'numeric', month: 'short', timeZone: 'UTC', ...(+m[1] === now.getFullYear() ? {} : { year: 'numeric' }) }).format(Date.UTC(+m[1], m[2] - 1, +m[3]));
+  }
   // The name of any language in the user's language, capitalized ("Alemán"), for labels.
   function langName(code) {
     const c = String(code || '').split('-')[0].toLowerCase();
@@ -785,5 +795,5 @@
     for (const e of root.querySelectorAll('[data-i18n-placeholder]')) e.placeholder = t(e.dataset.i18nPlaceholder);
   }
 
-  g.LombI18n = { LANGS, STRINGS, t, tn, num, date, langName, pos, tag, setLang, isLang, fromBrowser, nativeOf, apply, get lang() { return lang; } };
+  g.LombI18n = { LANGS, STRINGS, t, tn, num, date, shortDate, langName, pos, tag, setLang, isLang, fromBrowser, nativeOf, apply, get lang() { return lang; } };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

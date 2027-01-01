@@ -14,6 +14,10 @@
     de: 'Hefte Lomb an: Klicke oben in Chrome auf das Puzzleteil, dann auf die Nadel. Dort sind Jagd und Chill.',
     es: 'Fija Lomb: haz clic en la pieza de puzle de Chrome, arriba, y en la chincheta. Ahí están Caza y Chill.' } };
   const ENTRIES = [
+    { id: 'saved-page', since: '0.88.0', langs: ['de', 'es'], text: {
+      en: 'Saved words is tidier: open a word to explore its forms, the sentences you heard and its meaning.',
+      de: '„Gespeicherte Wörter“ ist aufgeräumt: Öffne ein Wort und entdecke seine Formen, deine Sätze und die Bedeutung.',
+      es: '«Palabras guardadas» está más ordenado: abre una palabra y explora sus formas, tus frases y su significado.' } },
     { id: 'each-color', since: '0.86.0', langs: ['de', 'es'], text: {
       en: 'Each level and each verb pattern can have its own color now. Pick them on My Words, under “Modes”.',
       de: 'Jede Stufe und jedes Verbmuster kann jetzt eine eigene Farbe haben. Wähle sie auf Meine Wörter unter „Modi“.',

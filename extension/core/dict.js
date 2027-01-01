@@ -140,6 +140,12 @@
       const r = await lookup(lang, more.text || word, '', false, 5), fit = r.found && r.via === 'word' ? (await withList(lang, r.uses)).filter(x => x.list && (more.gender ? x.pos === 'noun' && x.gender === more.gender : x.pos !== 'noun')) : [];
       return fit.length === 1 ? fit[0].list : null;
     }
+    // The explanations our short lines leave out (since v0.88.0), for My Words: { meaning: "a mental technique to …" }, or null. They are in the dictionary's full definitions.
+    async function notesOf(lang, word, list) {
+      const all = list && list.length ? (await probe(lang, selfOf(lang, word) || word)) || [] : [], raws = all.flatMap(u => [...Array.isArray(u[3]) ? u[3] : [], u[2]]).filter(Boolean);
+      const out = Object.fromEntries((list || []).map(x => [x, g.LombSaved.noteFor(x, raws)]).filter(x => x[1]));
+      return Object.keys(out).length ? out : null;
+    }
     // "bench", saved for one sentence with die Bank: still one of its meanings, so not an old one. It stays, it says which one was meant.
     const pieces = x => String(x || '').toLowerCase().replace(/\s*\([^()]*\)/g, '').split(/[,;]/).map(y => y.trim().replace(/^(to|an?|the) /, '')).filter(Boolean);
     async function stillThere(lang, u, gloss) {
@@ -880,7 +886,7 @@
       return all && Object.hasOwn(all.verbs, verb) ? all.verbs[verb] : [];
     }
 
-    return { lookup, probe, suggest, withList, listOf, savedList, pairsOf, prepsOf, verbForms, fixes: getFixes };
+    return { lookup, probe, suggest, withList, listOf, savedList, notesOf, pairsOf, prepsOf, verbForms, fixes: getFixes };
   }
 
   g.LombDict = { listFrom, create, SPLIT_RULES, MAX_USES };

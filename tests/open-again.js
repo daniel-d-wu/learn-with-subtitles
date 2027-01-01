@@ -24,7 +24,7 @@ export default async function openAgain({ tab, check, until, setSettings, pop, f
   await setSettings(pop, { nativeLang: "en", myLevel: { de: "1", es: "1" }, askLevel: false });
   const row = (word) => `[...document.querySelectorAll('#tbl tr.opens')].find(r=>r.querySelector('td.w').firstChild.textContent.replace(/^(der|die|das|el|la) /,'')==='${word}')`;
   const click = (d, word) => d.ev(`(${row(word)}).querySelector('td.date').click()`);
-  const FORMS = "[...new Set([...document.querySelectorAll('.fam li b')].map(b=>b.textContent.replace('★ ','').trim()))].sort().join()";
+  const FORMS = "[...new Set([...document.querySelectorAll('.fam-heard li')].map(x=>x.dataset.form))].sort().join()";
   const FAM = "document.querySelector('.fam')?.textContent||''";
   const is = async (d, what, js, want, ms) => check(`${what}: wanted "${want}", got "${await d.ev(js)}"`, await until(d, `(${js})===${JSON.stringify(want)}`, ms));
   // The page's questions of a kind in `lost` never arrive. The wait for an answer is shortened from 20 seconds to 0.7.

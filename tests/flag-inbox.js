@@ -229,11 +229,11 @@ export default async function flags(
   await until(d, "!!document.querySelector('#tbl td.w .flag')", 8000);
   // A word that was not flagged on the video; found by its text, because the table is drawn anew.
   const ROW = (w) =>
-    `[...document.querySelectorAll('#tbl tbody tr')].find(r=>r.querySelector('td.ex mark')?.textContent===${
+    `[...document.querySelectorAll('#tbl tbody tr')].find(r=>(r.querySelector('td.w :is(.lomb-g-m,.lomb-g-f,.lomb-g-n)')||r.querySelector('td.w')?.firstChild)?.textContent===${
       JSON.stringify(w)
     })`;
   const word = await d.ev(
-    "[...document.querySelectorAll('#tbl tbody tr')].find(r=>r.querySelector('td.ex mark')&&!r.querySelector('.flag').classList.contains('on')).querySelector('td.ex mark').textContent",
+    "(r=>(r.querySelector('td.w :is(.lomb-g-m,.lomb-g-f,.lomb-g-n)')||r.querySelector('td.w').firstChild).textContent)([...document.querySelectorAll('#tbl tbody tr')].find(r=>r.querySelector('.flag')&&!r.querySelector('.flag').classList.contains('on')))",
   );
   const FLAG = ROW(word) + ".querySelector('td.w .flag')";
   // With wide fonts (Linux, Spanish headings) the table scrolls sideways and the flag is outside the window: scroll to it first.

@@ -247,6 +247,19 @@
     while (parts.length > 1 && parts.join(' ').length > WIDE) parts.pop();
     return parts.join(' ').replace(/\u0001/g, '(').replace(/\u0002/g, ')').replace(/[\s.:;,]+$/, '').trim();
   }
+  // The explanation that tidy leaves out, for the small sign behind a meaning on My Words (since v0.88.0): "stadium (a venue for sporting events)" -> "a venue
+  // for sporting events". raws: full definitions. It has to be the same meaning, and a whole explanation; else ''.
+  function noteFor(meaning, raws) {
+    const key = s => piecesIn(s).join('|'), core = s => key(s.replace(/\s*\([^()]*\)/g, '')), want = key(meaning), plain = core(meaning);
+    for (const raw of raws || []) {
+      const x = String(raw || '').replace(/\s*\[[^\[\]]*(\]|…?$)/g, '').replace(/^\s*(\([^()]*\)\s*[:,]?\s*)+(?=\S)/, '').trim();
+      if (core(tidy(x)) !== plain) continue;            // the first one decides: "bus (vehicle)", not "bus (on a computer mainboard)"
+      if (key(tidy(x)) !== want) return '';
+      const notes = [...x.matchAll(/\(([^()]*)\)/g)].map(m => m[1].trim()).filter(n => n && !/…/.test(n) && n.split(/\s+/).length > 2);
+      return notes.join('; ');
+    }
+    return '';
+  }
   // No meaning twice (since v0.83.0): a line goes when everything in it already stands in another line ("to wind" next to "to wind, coil"), compared
   // without to, a, an, the. The fuller line takes the place of the first one. Another note in brackets is another meaning: "wall", "wall (social media)".
   const piecesIn = x => { const out = []; for (const p of String(x).toLowerCase().split(/[,;]/)) if (out.length && /\([^)]*$/.test(out[out.length - 1])) out[out.length - 1] += ',' + p; else out.push(p); return out.map(p => p.trim().replace(/^(to|an?|the) /, '')).filter(Boolean); };
@@ -291,6 +304,14 @@
     if (!list) return meaningHtml(r);
     const mt = m && m.src === 'mt' ? small(t('box.machine')) : '';
     return list.length < 2 ? escHtml(list[0]) + mt : `<ul class="lomb-means">${list.slice(0, max).map((x, i, all) => `<li>${escHtml(x)}${i === all.length - 1 ? mt : ''}</li>`).join('')}</ul>`;
+  }
+
+  // The meanings in an opened word on My Words (since v0.88.0): a dot also for a single one, and a small sign with the explanation where there is one.
+  // notes: { meaning: explanation } from the dictionary (core/dict.js notesOf); without it from the definition it was saved with.
+  function meaningsHtml(r, notes, max = 4) {
+    const list = meaningList(r), m = localMeaning(r), mt = m && m.src === 'mt' ? small(t('box.machine')) : '';
+    const sign = x => { const note = m ? '' : notes && Object.hasOwn(notes, x) ? notes[x] : noteFor(x, [r.gloss]); return note ? ` <button type="button" class="mean-note" data-note="${escHtml(note)}" aria-label="${escHtml(t('open.note', { text: note }))}">i</button>` : ''; };
+    return `<ul class="lomb-means">${list ? list.slice(0, max).map((x, i, all) => `<li>${escHtml(x)}${sign(x)}${i === all.length - 1 ? mt : ''}</li>`).join('') : `<li>${meaningHtml(r)}</li>`}</ul>`;
   }
 
   // The line under a word: what it is a form of, and what it is made of ("pl. of die Krämerbrücke · Krämer + Brücke").
@@ -536,5 +557,5 @@
       res.found && res.uses ? partFields(res.uses[0]) : {});   // compounds: parts, and the meaning made of them
   }
 
-  g.LombSaved = { labelOf, tidy, once, tidyAll, occId, infoOf, rowOf, keyOf, pairName, plainVerb, flagWord, piecesOf, fromOffline, fieldsOf, localMeaning, needsMeaning, isPhrase, needsTranslation, withMeaning, hoverText, isLiteral, partsLine, partsFull, partFields, partsUpdate, meaningHtml, meaningList, meaningText, listKey, bulletsHtml, needsParts, fillParts, recheckCompounds, needsFill, nounFields, nounParts, nounHtml, articleOf, elWithF, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formTag: tag, formName, formNoteHtml, formNoteBold };
+  g.LombSaved = { labelOf, tidy, once, tidyAll, occId, infoOf, rowOf, keyOf, pairName, plainVerb, flagWord, piecesOf, fromOffline, fieldsOf, localMeaning, needsMeaning, isPhrase, needsTranslation, withMeaning, hoverText, isLiteral, partsLine, partsFull, partFields, partsUpdate, meaningHtml, meaningList, meaningText, listKey, bulletsHtml, meaningsHtml, noteFor, needsParts, fillParts, recheckCompounds, needsFill, nounFields, nounParts, nounHtml, articleOf, elWithF, needsGender, fillGenders, SAVED_SCHEMA, savedForm, savedKey, isMerged, occurrenceOf, hasOccurrence, upsertSaved, mergeSaved, migrateSaved, savedMeaning, formNote, formTag: tag, formName, formNoteHtml, formNoteBold };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

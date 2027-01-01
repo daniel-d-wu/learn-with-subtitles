@@ -47,6 +47,8 @@ check('Deutsch', seen('de'), ['Präteritum von gehen', 'Pl. von „das Haus“',
   'Gespräche', '1.234', '12.346', '19.12.2026', 'Deutsch', 'Unbekannte Sprache', '1-mal', '1.200-mal', 'Substantiv', 'suffix']);
 check('Español', seen('es'), ['pasado de gehen', 'pl. de das Haus', 'forma de anfangen (con «an»)', 'forma de gehen', 'Conversacional · puesto 3695', 'x + y literal',
   'Conversacional', '1234', '12.346', '19/12/2026', 'Alemán', 'Idioma desconocido', '1 vez', '1200 veces', 'sustantivo', 'suffix']);
+const short = lang => { I.setLang(lang); return ['2026-12-03', '2025-01-31', ''].map(x => I.shortDate(x, new Date('2026-12-31T12:00:00Z'))); };
+check('short days, the year only when it is another one', [short('en'), short('de'), short('es')], [['Dec 3', 'Jan 31, 2025', ''], ['3. Dez.', '31. Jan. 2025', ''], ['3 dic', '31 ene 2025', '']]);
 check('a noun is colored the same in every language', nounHtml('Haus', { gender: 'n' }), '<span class="lomb-g lomb-g-n">das Haus</span>');
 
 // The hover box says what "pl." means at a noun that is only a plural; the lists, and normal plurals, stay as they were.

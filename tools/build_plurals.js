@@ -28,8 +28,10 @@ for await (const chunk of text) { const lines = (rest + chunk).split('\n'); rest
 if (rest) read(rest);
 
 const made = {}, none = [];
+// By hand: listed, but hardly said, or the plural of another word (die Schläfe).
+const RARELY = new Set(['schlaf', 'polizei', 'musik']);
 for (const [w, x] of seen) {
-  if (x.none === x.all) none.push(w);
+  if (x.none === x.all || RARELY.has(w)) none.push(w);
   else if (x.plural.length && !listed.has(w) && !same.has(w) && !Object.hasOwn(bar.pl, w)) made[w] = x.plural[0];
 }
 none.sort();

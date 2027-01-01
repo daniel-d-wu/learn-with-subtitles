@@ -178,7 +178,8 @@
     const newest = (a, b) => String(b?.at || '').localeCompare(String(a?.at || '')) || (b?.s || 0) - (a?.s || 0);
     for (const f of forms) rows.set(key(f), { text: f.text, box: f.box, n: f.n, saved: f.saved, line: f.lines[0] });
     for (const s of from) {
-      const k = key(s), row = rows.get(k) || { text: s.text, box: s.box, n: 0 };
+      // Its sentence is gone or says nothing: with the same form that was heard.
+      const k = s.box ? key(s) : [...rows.keys()].find(x => x.startsWith(key(s))) || key(s), row = rows.get(k) || { text: s.text, box: s.box, n: 0 };
       row.saved = true;
       row.name ||= s.name;
       if (!row.line || newest(s.line, row.line) < 0) row.line = s.line;

@@ -1,7 +1,7 @@
 // deno run --allow-read tools/test_noun_cases.js
 // Which box of a noun's two bars a sentence fills (dashboard/noun_case.js). A wrong box is worse than an empty one: 200 sentences of our own, whole and
 // split over two captions, and 143 more. The first half says its case, the second half doesn't (or only in a way we don't read): there no box may be filled.
-for (const p of ['extension/core/heard', 'extension/core/sentences', 'dashboard/lines', 'dashboard/family', 'dashboard/noun_case', 'dashboard/forms_bar']) await import('../' + p + '.js');
+for (const p of ['extension/core/heard', 'extension/core/sentences', 'dashboard/lines', 'dashboard/family', 'dashboard/noun_case', 'dashboard/verb_forms', 'dashboard/forms_bar']) await import('../' + p + '.js');
 const d = JSON.parse(Deno.readTextFileSync('dashboard/data/bar_de.json')), set = x => new Set((x || '').split(' ')), genders = JSON.parse(Deno.readTextFileSync('dashboard/data/genders_de.json')).words;
 const data = { ...d, same: new Set(d.same), none: set(d.none), other: new Set(d.other) }, list = {};
 for (const [k, v] of Object.entries(genders)) { const m = v.match(/\+([^?]+)/); if (m) (list[m[1].toLowerCase()] ??= []).push(k); }
@@ -154,6 +154,9 @@ und macht die Küche sauber|Küche
 Sie kommt rein und macht die Lampe an.|Lampe
 Ich kaufe Brot und die Kinder.|Kinder=Kind
 Die Kinder und die Hunde, alle da.|Hunde=Hund
+Mach das Licht an die Kinder wollen lesen|Kinder=Kind
+Ich mache das Fenster auf die Luft ist gut|Luft
+Dem Mann die Tür aufzuhalten ist nett.|Tür
 mit dem Hund und die Katze|Katze
 Die Jacke und den Mantel.|Jacke
 Die Schule meiner Kinder, die Lehrerin.|Lehrerin

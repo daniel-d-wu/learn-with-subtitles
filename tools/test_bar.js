@@ -1,5 +1,5 @@
 // deno run --allow-read tools/test_bar.js
-for (const path of ['extension/core/heard', 'dashboard/family', 'dashboard/noun_case', 'dashboard/forms_bar']) await import('../' + path + '.js');
+for (const path of ['extension/core/heard', 'dashboard/family', 'dashboard/noun_case', 'dashboard/verb_forms', 'dashboard/forms_bar']) await import('../' + path + '.js');
 const data = {}, genders = {};
 for (const l of ['de','es']) {
   const d = JSON.parse(Deno.readTextFileSync('dashboard/data/bar_' + l + '.json'));
@@ -33,7 +33,7 @@ for (const [base, word, line, slot] of [
 ]) check(line, hear(bar(base,base === 'zimmer' ? 'n' : 'm',[base === 'zimmer' ? 'zimmer' : word.toLowerCase()]),line,word),slot);
 for (const [line, slot] of [
   ['Du musst sie fragen','base'], ['Da können wir heute noch fragen','base'],
-  ['Würde ich sie jetzt fragen','base'], ['Wir wollen gehen, aber wir fragen','present'],
+  ['Würde ich sie jetzt fragen','would'], ['Wir wollen gehen, aber wir fragen','present'],
   ['Wir fragen morgen.','present'], ['Wir fragen','present'], ['Wir lassen sie lieber fragen','base']
 ]) check(line, hear(bar('fragen'), line, 'fragen'), slot);
 check('Milk', bar('milch','f').pieces.length, 4);
@@ -52,8 +52,8 @@ for (const [v, line, word, expected] of [
   ['gehen','Wir gingen.','gingen','past'], ['gehen','zu gehen','gehen','base']
 ]) check(line, hear(bar(v),line,word),expected);
 check('split present with intervening word', hear(bar('umziehen', '', [], 'de', 'ziehen … um'), 'Wir ziehen morgen um.', 'ziehen um'), 'present');
-check('past hint',bar('anziehen').pieces[2].example,'zog … an');
-check('würde',bar('werden').pieces[4].example,'würde');
+check('past hint',bar('anziehen').pieces.find(p => p.key === 'past').example,'zog … an');
+check('würde',bar('werden').pieces.find(p => p.key === 'would').example,'würde');
 check('short form without a dictionary verb tag', LombFamily.sameKind('de', 'sein', true, 'wär', []), true);
 check('short form outside the possessive', LombFamily.sameKind('de', 'sein', false, 'wär', []), false);
 check('disputed mood', hear(bar('machen'), 'Er mache das.', 'mache'), '');
@@ -62,8 +62,8 @@ check('wär under sein', LombFamily.rowBase('de',{text:'wär',base:'sein'},null,
 const es = bar('llevar','',[],'es');
 check('empty', hear(es,'llevamos','llevamos'),'');
 for (const w of ['llevar','llevo','llevó','llevaba','llevado','lleve']) hear(es,'que ' + w,w);
-check('full',es.pieces.map(p=>p.counts.size),[1,1,1,1,1,1]);
-check('Spanish examples',es.pieces.map(p=>p.example),['llevar','lleva','llevó','llevaba','llevado','lleve']);
+check('full',es.pieces.map(p=>p.counts.size),[1,1,1,1,1,1,0]);
+check('Spanish examples',es.pieces.map(p=>p.example),['llevar','lleva','llevó','llevaba','llevado','lleve','lleva']);
 check('reflexive',hear(bar('acordarse','',[],'es'),'me acuerdo','me acuerdo'),'present');
 const b = bar('koffer','m');
 const got = LombFamily.collect({lang:'de',base:'koffer',noun:true,bar:b,baseOf:w=>w,marksOf:()=>[],
@@ -200,7 +200,7 @@ bezahlen||der Mann hat noch nicht bezahlt|perfect|bezahlt
 bezahlen||meine Chefin bezahlt das Essen|present|bezahlt
 warten||wir müssen noch warten|base
 warten||alle warten auf dich|present
-kommen||kommen Sie bitte rein|present
+kommen||kommen Sie bitte rein|command
 lachen||die Leute lachen laut|present
 schlafen||ich will nur noch schlafen|base
 schlafen||lass ihn doch schlafen|base
@@ -254,8 +254,8 @@ for (const [b, g, line, form, want] of [['pagar', '', 'Él paga la cuenta', 'pag
 // What the gray pieces show.
 for (const [b, g, want, l] of [['student', 'm', 'der Student, den Studenten, dem Studenten, des Studenten, die Studenten, die Studenten, den Studenten, der Studenten'], ['herr', 'm', 'der Herr, den Herrn, dem Herrn, des Herrn, die Herren, die Herren, den Herren, der Herren'], ['mensch', 'mn', 'der Mensch, den Menschen, dem Menschen, des Menschen, die Menschen, die Menschen, den Menschen, der Menschen'],
   ['wagen', 'm', 'der Wagen, den Wagen, dem Wagen, des Wagens, die Wagen, die Wagen, den Wagen, der Wagen'], ['mädchen', 'n', 'das Mädchen, das Mädchen, dem Mädchen, des Mädchens, die Mädchen, die Mädchen, den Mädchen, der Mädchen'], ['monat', 'm', 'der Monat, den Monat, dem Monat, des Monats, die Monate, die Monate, den Monaten, der Monate'], ['staat', 'm', 'der Staat, den Staat, dem Staat, des Staats, die Staaten, die Staaten, den Staaten, der Staaten'],
-  ['sich freuen', '', 'sich freuen, freut sich, freute sich, sich gefreut'], ['levantarse', '', 'levantarse, se levanta, se levantó, se levantaba, levantado, se levante', 'es'], ['bekommen', '', 'bekommen, bekommt, bekam, bekommen'],
-  ['schreiben', '', 'schreiben, schreibt, schrieb, geschrieben'], ['öffnen', '', 'öffnen, öffnet, öffnete, geöffnet'], ['wiederholen', '', 'wiederholen, wiederholt, wiederholte, wiederholt'], ['romper', '', 'romper, rompe, rompió, rompía, roto, rompa', 'es'],
+  ['sich freuen', '', 'sich freuen, freut sich, sich gefreut, freu, freute sich, hatte gefreut, würde freuen'], ['levantarse', '', 'levantarse, se levanta, se levantó, se levantaba, levantado, se levante, ', 'es'], ['bekommen', '', 'bekommen, bekommt, bekommen, bekomm, bekam, hatte bekommen, würde bekommen'],
+  ['schreiben', '', 'schreiben, schreibt, geschrieben, schreib, schrieb, hatte geschrieben, würde schreiben'], ['öffnen', '', 'öffnen, öffnet, geöffnet, öffne, öffnete, hatte geöffnet, würde öffnen'], ['wiederholen', '', 'wiederholen, wiederholt, wiederholt, wiederhol, wiederholte, hatte wiederholt, würde wiederholen'], ['romper', '', 'romper, rompe, rompió, rompía, roto, rompa, rompe', 'es'],
   ['vez', 'f', 'vez, veces', 'es']]) check('pieces of ' + b, real(b, g, l).pieces.map(p => p.example).join(', '), want);
 check('two plurals, each its own', real('wort', 'n').hit('Wörter', ['die', 'wörter'], [1], false, 'die ', 'die Wörter'), { text: 'Wörter', box: 'p.?' });
 check('also an adjective: only as a verb', [data.de.other.has('modern'), data.es.other.has('militar'), data.de.other.has('vergessen')], [true, true, false]);
@@ -271,8 +271,8 @@ for (const [l, words] of [['de', 'öffnen rechnen zeichnen regnen atmen begegnen
 // Read in 500 random examples (2026-12-30): the seam of split verbs, der-nouns with -en, adjectives used as nouns, two genders, amigo / amigas.
 const shown = (b, g, l, from = 1) => real(b, g, l).pieces.slice(from).map(p => p.example).join(', ');
 for (const [b, g, want, l] of [
-  ['herabsetzen', '', 'setzt … herab, setzte … herab, herabgesetzt'], ['darstellen', '', 'stellt … dar, stellte … dar, dargestellt'], ['kennenlernen', '', 'lernt … kennen, lernte … kennen, kennengelernt'], ['entlangfahren', '', 'fährt … entlang, fuhr … entlang, entlanggefahren'],
-  ['übereinstimmen', '', 'stimmt … überein, stimmte … überein, übereingestimmt'], ['bevormunden', '', 'bevormundet, , bevormundet'], ['bewegen', '', 'bewegt, bewegte, bewegt'], ['hängen', '', 'hängt, hing, gehängt'], ['überwiegen', '', 'überwiegt, überwog, überwogen'], ['saugen', '', 'saugt, saugte, gesaugt'],
+  ['herabsetzen', '', 'setzt … herab, herabgesetzt, setz … herab, setzte … herab, hatte herabgesetzt, würde herabsetzen'], ['darstellen', '', 'stellt … dar, dargestellt, stell … dar, stellte … dar, hatte dargestellt, würde darstellen'], ['kennenlernen', '', 'lernt … kennen, kennengelernt, lern … kennen, lernte … kennen, hatte kennengelernt, würde kennenlernen'], ['entlangfahren', '', 'fährt … entlang, entlanggefahren, fahr … entlang, fuhr … entlang, war entlanggefahren, würde entlangfahren'],
+  ['übereinstimmen', '', 'stimmt … überein, übereingestimmt, stimm … überein, stimmte … überein, hatte übereingestimmt, würde übereinstimmen'], ['bevormunden', '', 'bevormundet, bevormundet, bevormunde, , hatte bevormundet, würde bevormunden'], ['bewegen', '', 'bewegt, bewegt, beweg, bewegte, hatte bewegt, würde bewegen'], ['hängen', '', 'hängt, gehängt, häng, hing, hatte gehängt, würde hängen'], ['überwiegen', '', 'überwiegt, überwogen, überwieg, überwog, hatte überwogen, würde überwiegen'], ['saugen', '', 'saugt, gesaugt, saug, saugte, hatte gesaugt, würde saugen'],
   ['therapeut', 'm', 'den Therapeuten, dem Therapeuten, des Therapeuten, die Therapeuten, die Therapeuten, den Therapeuten, der Therapeuten'], ['automat', 'm', 'den Automaten, dem Automaten, des Automaten, die Automaten, die Automaten, den Automaten, der Automaten'], ['doktorand', 'm', 'den Doktoranden, dem Doktoranden, des Doktoranden, die Doktoranden, die Doktoranden, den Doktoranden, der Doktoranden'], ['zeuge', 'm', 'den Zeugen, dem Zeugen, des Zeugen, die Zeugen, die Zeugen, den Zeugen, der Zeugen'], ['glaube', 'm', 'den Glauben, dem Glauben, des Glaubens'],
   ['doktor', 'm', 'den Doktor, dem Doktor, des Doktors, die Doktoren, die Doktoren, den Doktoren, der Doktoren'], ['mast', 'm', 'den Mast, dem Mast, des Masts, die Masten, die Masten, den Masten, der Masten'], ['see', 'mf', 'den See, dem See, des Sees, die Seen, die Seen, den Seen, der Seen'], ['bundesstaat', 'm', 'den Bundesstaat, dem Bundesstaat, des Bundesstaats, die Bundesstaaten, die Bundesstaaten, den Bundesstaaten, der Bundesstaaten'],
   ['vermisste', 'f', 'die Vermisste, der Vermissten, der Vermissten, die Vermissten, die Vermissten, den Vermissten, der Vermissten'], ['härte', 'f', 'die Härte, der Härte, der Härte, die Härten, die Härten, den Härten, der Härten'], ['geisel', 'mf', 'die Geisel, der Geisel, der Geisel, die Geiseln, die Geiseln, den Geiseln, der Geiseln'], ['konsulat', 'mn', 'das Konsulat, dem Konsulat, des Konsulats, die Konsulate, die Konsulate, den Konsulaten, der Konsulate'], ['klimawandel', 'm', 'den Klimawandel, dem Klimawandel, des Klimawandels'],
@@ -314,7 +314,7 @@ wohnen|Das sind Leute, die in Berlin wohnen.|present
 abholen|Du sollst die Wäsche waschen und die Pakete abholen und kochen.|base
 kochen|Du sollst die Wäsche waschen und die Pakete abholen und kochen.|base
 kaufen|Lass uns losgehen und Blumen kaufen.|base
-kaufen|Ich würde gern bleiben und Blumen kaufen.|base
+kaufen|Ich würde gern bleiben und Blumen kaufen.|-
 kaufen|Wir kaufen Blumen.|present
 kaufen|Heute kaufen wir ein und morgen kaufen die Kinder Eis.|present
 essen|Wir sitzen im Park und essen Äpfel.|present/-

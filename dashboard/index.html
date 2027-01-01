@@ -160,6 +160,7 @@
 <script src="lines.js?v=dev"></script>
 <script src="family.js?v=dev"></script>
 <script src="noun_case.js?v=dev"></script>
+<script src="verb_forms.js?v=dev"></script>
 <script src="forms_bar.js?v=dev"></script>
 <script src="example.js?v=dev"></script>
 <script>
@@ -1014,14 +1015,17 @@
     })));
     // The form it was saved in counts too, also when that line played less than half or without sound. Once for each sentence.
     const counted = new Set(got.forms.flatMap(f => f.lines.map(l => l.text)));
-    if (bar?.noun) for (const s of from) {
+    if (bar) for (const s of from) {
       const words = LombHeard.words(s.line?.text || '').map(w => w.toLowerCase());
-      const i = s.line?.hits?.[0] ?? words.indexOf(s.text.toLowerCase());
+      // Older saves don't say where the word stands: its pieces in their order.
+      const found = []; for (const w of s.text.toLowerCase().split(' ')) found.push(words.indexOf(w, (found.at(-1) ?? -1) + 1));
+      const i = s.line?.hits?.[0] ?? (found.includes(-1) ? -1 : found[0]);
       if (i >= 0) {
         const offset = [...s.line.text.matchAll(LombHeard.WORD_RE)][i]?.index;
-        Object.assign(s, bar.hit(s.text, words, [i], !counted.has(s.line.text), s.line.text.slice(0, offset), s.line.text));
+        const places = bar.noun ? [i] : s.line.hits?.length ? s.line.hits : found;                // a split verb: all its pieces
+        Object.assign(s, bar.hit(bar.noun ? s.text : s.text.toLowerCase(), words, places, !counted.has(s.line.text), s.line.text.slice(0, offset), s.line.text));
         counted.add(s.line.text);
-        s.line.hits = [i];
+        s.line.hits = places;
       }
     }
     // "zieht … um" as it was saved, until it is heard again.
@@ -1096,13 +1100,15 @@
       (line.x && line.x.title ? ` <span class="tag">${esc(line.x.title)}</span>` : '');
   }
   const barLabels = {
-    base: 'bar.base', present: 'bar.present', past: 'bar.past', perfect: 'bar.perfect', would: 'bar.would',
+    base: 'bar.base', present: 'bar.present', past: 'bar.past', perfect: 'bar.perfect', would: 'bar.would', pluperfect: 'bar.pluperfect', command: 'bar.command',
     imperfect: 'bar.imperfect', subjunctive: 'bar.subjunctive', singular: 'bar.singular', plural: 'bar.plural',
     nom: 'bar.nom', acc: 'bar.acc', dat: 'bar.dat', gen: 'bar.gen'
   };
   // A German noun has two bars, each with its own count: "Singular 1 of 3 heard · Plural 0 of 3 heard". The genitive doesn't count.
-  const barPart = (pieces, name) => { const all = pieces.filter(p => !p.minor), count = t('bar.total', { n: all.filter(p => p.counts.size).length, total: all.length }); return (name ? t(barLabels[name]).replace(/^./, c => c.toUpperCase()) + ' ' : '') + count; };
+  const barPart = (pieces, name) => { const all = pieces.filter(p => !p.minor && !p.rare), count = t('bar.total', { n: all.filter(p => p.counts.size).length, total: all.length }); return (name ? t(barLabels[name]).replace(/^./, c => c.toUpperCase()) + ' ' : '') + count; };
   const barCount = bar => bar.groups ? bar.groups.map(x => barPart(bar.pieces.filter(p => p.group === x), x)).join(' · ') : barPart(bar.pieces);
+  const openWord = () => V.open ? V.open.id + '|' + (V.open.base || '') : '';
+  let rareOpen = '';                                                       // the opened word whose rarer forms are unfolded; the next word starts closed
   // The boxes: the form, and small below it what it is.
   const barHtml = bar => (bar.groups || ['']).map(x => barPartHtml(bar, x, x ? bar.pieces.filter(p => p.group === x) : bar.pieces)).join('');
   function barPartHtml(bar, group, pieces) {
@@ -1112,10 +1118,13 @@
       const tip = detail ? (bar.noun && p.example ? p.example + ': ' : '') + detail : t('bar.missing') + (p.example ? ': ' + p.example : '');
       // A German noun's box says its article; the noun itself stands on top.
       const form = p.the || p.example, name = label;
-      return `<button type="button" class="bar-piece${detail ? ' filled' : ''}${p.minor ? ' minor' : ''}" aria-label="${esc(label + ', ' + tip)}" data-tip="${esc(tip)}"><b>${esc(form || name)}</b>${form ? `<small>${esc(name)}</small>` : ''}</button>`;
+      return `<button type="button" class="bar-piece${detail ? ' filled' : ''}${p.minor || p.rare ? ' minor' : ''}" aria-label="${esc(label + ', ' + tip)}" data-tip="${esc(tip)}"><b>${esc(form || name)}</b>${form ? `<small>${esc(name)}</small>` : ''}</button>`;
     });
     const title = barPart(pieces, group);
-    return `<div class="bar-part"><h3>${esc((bar.noun ? '' : t('bar.tense') + ' · ') + title)}</h3><div class="forms-bar${group ? ' cases' : ''}" role="group" aria-label="${esc(title)}">${buttons.join('')}<div class="bar-tip" aria-hidden="true"></div></div></div>`;
+    // Rare forms that weren't heard wait behind "Rarer forms" (since v0.92.0). One alone needs no button.
+    const hid = pieces.map((p, i) => p.rare && !p.counts.size ? i : -1).filter(i => i >= 0), fold = hid.length > 1, out = fold && !!rareOpen && rareOpen === openWord();
+    const shown = fold ? buttons.filter((_, i) => !hid.includes(i)).join('') + `<div class="bar-rare" id="barRare"${out ? '' : ' hidden'}>${hid.map(i => buttons[i]).join('')}</div><button type="button" class="rare-btn" data-rare aria-expanded="${out}" aria-controls="barRare" aria-label="${esc(t('bar.rarer'))}"><span>${esc(t('bar.rarer'))}</span></button>` : buttons.join('');
+    return `<div class="bar-part"><h3>${esc((bar.noun ? '' : t('bar.tense') + ' · ') + title)}</h3><div class="forms-bar${group ? ' cases' : bar.noun ? '' : ' tenses'}" role="group" aria-label="${esc(title)}">${shown}<div class="bar-tip" aria-hidden="true"></div></div></div>`;
   }
   // An opened word has two sections (since v0.88.0), both closed at first. Which ones were left open is remembered for all words, in this browser.
   let sections = [];
@@ -1133,8 +1142,7 @@
       const [number, c] = (x.box || '').split('.');
       return !x.box ? '' : [number && t(number === 's' ? 'bar.singular' : 'bar.plural'), t(barLabels[c] || 'bar.unclear')].filter(Boolean).join(' · ');
     }
-    const p = !bar ? [] : bar.pieces.filter(p => bar.noun ? p.key === x.box : p.counts.has(x.text));
-    return p.length === 1 && (bar.noun || p[0].counts.get(x.text) === x.n) ? t(barLabels[p[0].key]) : '';
+    return bar && x.box ? t(barLabels[x.box]) : '';
   };
   function meaningsOf(f, r) {
     const native = LombI18n.lang, ask = [];
@@ -1334,7 +1342,7 @@
 
   // If a list cannot be drawn, say so: never leave the other tab's rows under this tab's name.
   function render() {
-    const at = document.activeElement, row = at && at.closest && at.closest('#tbl tbody tr'), was = row && at.matches('[data-open],[data-fam-more],[data-fam-base],[data-section],.mean-note') && V.open, again = was && (at.dataset.section ? `[data-section="${at.dataset.section}"]` : at.dataset.note ? `.mean-note[data-note="${CSS.escape(at.dataset.note)}"]` : '');
+    const at = document.activeElement, row = at && at.closest && at.closest('#tbl tbody tr'), was = row && at.matches('[data-open],[data-fam-more],[data-fam-base],[data-section],[data-rare],.mean-note') && V.open, again = was && (at.matches('[data-rare]') ? '[data-rare]' : at.dataset.section ? `[data-section="${at.dataset.section}"]` : at.dataset.note ? `.mean-note[data-note="${CSS.escape(at.dataset.note)}"]` : '');
     try {
       checkFilter(); drawFilter(); draw(); askLineMarks();
       if (opens()) readAhead();
@@ -1756,6 +1764,8 @@
     if (e.target.closest('[data-fam-again]')) { open.tries = 0; open.failed = false; render(); return; }
     const note = e.target.closest('.mean-note');
     if (note) { note.focus(); return; }                                                     // a tap on an iPhone gives no focus by itself
+    const rare = e.target.closest('[data-rare]');
+    if (rare) { const on = rare.getAttribute('aria-expanded') !== 'true'; rareOpen = on ? openWord() : ''; rare.setAttribute('aria-expanded', on); $('barRare').hidden = !on; return; }
     const sec = e.target.closest('[data-section]');
     if (sec) { toggleSection(sec); return; }
     const b = e.target.closest('[data-fam-base]');

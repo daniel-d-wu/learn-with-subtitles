@@ -14,6 +14,10 @@
     de: 'Hefte Lomb an: Klicke oben in Chrome auf das Puzzleteil, dann auf die Nadel. Dort sind Jagd und Chill.',
     es: 'Fija Lomb: haz clic en la pieza de puzle de Chrome, arriba, y en la chincheta. Ahí están Caza y Chill.' } };
   const ENTRIES = [
+    { id: 'verb-tenses', since: '0.92.0', langs: ['de', 'es'], text: {
+      en: 'Saved words: a verb now shows commands too, and in German its rarer forms, such as “had taken”.',
+      de: 'Gespeicherte Wörter: Ein Verb zeigt jetzt auch den Imperativ und seltenere Formen wie „hatte genommen“.',
+      es: 'Palabras guardadas: un verbo muestra ahora también el imperativo, como «ven» o «no hables».' } },
     { id: 'noun-bars', since: '0.91.0', langs: ['de'], text: {
       en: 'Saved words: a noun now shows its cases, singular and plural, and which of them you have heard.',
       de: 'Gespeicherte Wörter: Ein Nomen zeigt jetzt seine Fälle, Singular und Plural, und welche du schon gehört hast.',

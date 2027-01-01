@@ -45,7 +45,7 @@
     { id: 'verb-chains', since: '0.76.0', langs: ['de'], text: {
       en: 'New for Verb Hunter: hätte, wäre, könnte and the passive. Choose them on My Words, under “Learn Modes”.',
       de: 'Neu für die Verbjagd: hätte, wäre, könnte und das Passiv. Wähle sie auf Meine Wörter unter „Lernmodi“.',
-      es: 'Nuevo en caza de verbos: hätte, wäre, könnte y la voz pasiva. Elígelos en Mis palabras, en «Modos de aprendizaje».' } },
+      es: 'Nuevo en la caza de verbos: hätte, wäre, könnte y la voz pasiva. Elígelos en Mis palabras: «Modos de aprendizaje».' } },
     { id: 'verb-chains-es', since: '0.76.0', langs: ['es'], text: {
       en: 'New for Verb Hunter: sería, podría and the passive. Choose them on My Words, under “Learn Modes”.',
       de: 'Neu für die Verbjagd: sería, podría und das Passiv. Wähle sie auf Meine Wörter unter „Lernmodi“.',

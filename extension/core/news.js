@@ -39,21 +39,21 @@
       de: '„Gespeicherte Wörter“ ist aufgeräumt: Öffne ein Wort und entdecke seine Formen, deine Sätze und die Bedeutung.',
       es: '«Palabras guardadas» está más ordenado: abre una palabra y explora sus formas, tus frases y su significado.' } },
     { id: 'each-color', since: '0.86.0', langs: ['de', 'es'], text: {
-      en: 'Each level and each verb pattern can have its own color now. Pick them on My Words, under “Modes”.',
-      de: 'Jede Stufe und jedes Verbmuster kann jetzt eine eigene Farbe haben. Wähle sie auf Meine Wörter unter „Modi“.',
-      es: 'Cada nivel y cada patrón verbal puede tener su propio color. Elígelos en Mis palabras, en «Modos».' } },
+      en: 'Each level and each verb pattern can have its own color now. Pick them on My Words, under “Learn Modes”.',
+      de: 'Jede Stufe und jedes Verbmuster kann jetzt eine eigene Farbe haben. Wähle sie auf Meine Wörter unter „Lernmodi“.',
+      es: 'Cada nivel y cada patrón verbal puede tener su propio color. Elígelos en Mis palabras, en «Modos de aprendizaje».' } },
     { id: 'verb-chains', since: '0.76.0', langs: ['de'], text: {
-      en: 'New for Verb Hunter: hätte, wäre, könnte and the passive. Choose them on My Words, under “Modes”.',
-      de: 'Neu für die Verbjagd: hätte, wäre, könnte und das Passiv. Wähle sie auf Meine Wörter unter „Modi“.',
-      es: 'Nuevo en la caza de verbos: hätte, wäre, könnte y la voz pasiva. Elígelos en Mis palabras, en «Modos».' } },
+      en: 'New for Verb Hunter: hätte, wäre, könnte and the passive. Choose them on My Words, under “Learn Modes”.',
+      de: 'Neu für die Verbjagd: hätte, wäre, könnte und das Passiv. Wähle sie auf Meine Wörter unter „Lernmodi“.',
+      es: 'Nuevo en caza de verbos: hätte, wäre, könnte y la voz pasiva. Elígelos en Mis palabras, en «Modos de aprendizaje».' } },
     { id: 'verb-chains-es', since: '0.76.0', langs: ['es'], text: {
-      en: 'New for Verb Hunter: sería, podría and the passive. Choose them on My Words, under “Modes”.',
-      de: 'Neu für die Verbjagd: sería, podría und das Passiv. Wähle sie auf Meine Wörter unter „Modi“.',
-      es: 'Nuevo en la caza de verbos: sería, podría y la voz pasiva. Elígelos en Mis palabras, en «Modos».' } },
+      en: 'New for Verb Hunter: sería, podría and the passive. Choose them on My Words, under “Learn Modes”.',
+      de: 'Neu für die Verbjagd: sería, podría und das Passiv. Wähle sie auf Meine Wörter unter „Lernmodi“.',
+      es: 'Nuevo en la caza de verbos: sería, podría y la voz pasiva. Elígelos en Mis palabras, en «Modos de aprendizaje».' } },
     { id: 'own-colors', since: '0.74.0', langs: ['de', 'es'], text: {
-      en: 'Pick your own colors for the marks: on My Words, under “Modes”.',
-      de: 'Wähle eigene Farben für die Markierungen: auf Meine Wörter unter „Modi“.',
-      es: 'Elige tus propios colores para las marcas: en Mis palabras, en «Modos».' } },
+      en: 'Pick your own colors for the marks: on My Words, under “Learn Modes”.',
+      de: 'Wähle eigene Farben für die Markierungen: auf Meine Wörter unter „Lernmodi“.',
+      es: 'Elige tus propios colores para las marcas: en Mis palabras, en «Modos de aprendizaje».' } },
     { id: 'meaning-lines', since: '0.72.0', langs: ['de', 'es'], text: {
       en: 'Every meaning of a word on its own line, the most common first.',
       de: 'Jede Bedeutung eines Wortes steht in einer eigenen Zeile, die häufigste zuerst.',
@@ -67,25 +67,25 @@
       de: 'Jagd und Chill sind jetzt im Lomb-Symbol oben in Chrome.',
       es: 'Caza y Chill están ahora en el icono de Lomb, arriba en Chrome.' } },
     { id: 'choose-marks', since: '0.64.0', langs: ['de', 'es'], text: {
-      en: 'You now choose levels and looks on My Words: open “Modes” there.',
-      de: 'Stufen und Aussehen wählst du jetzt auf Meine Wörter: öffne dort „Modi“.',
-      es: 'Ahora eliges niveles y aspecto en Mis palabras: abre allí «Modos».' } },
+      en: 'You now choose levels and looks on My Words: open “Learn Modes” there.',
+      de: 'Stufen und Aussehen wählst du jetzt auf Meine Wörter: öffne dort „Lernmodi“.',
+      es: 'Ahora eliges niveles y aspecto en Mis palabras: abre allí «Modos de aprendizaje».' } },
     { id: 'spoken-guess', since: '0.63.4', langs: ['de', 'es'], text: {
       en: 'Lomb now also works on videos without automatic subtitles. If it isn’t sure of the language, it asks you.',
       de: 'Lomb geht jetzt auch bei Videos ohne automatische Untertitel. Ist die Sprache unklar, fragt es dich.',
       es: 'Lomb funciona ahora también en vídeos sin subtítulos automáticos. Si duda del idioma, te pregunta.' } },
     { id: 'pick-levels', since: '0.63.0', langs: ['de', 'es'], text: {
-      en: 'Pick the levels you want to hunt, from 1 to 5.3: on My Words, under “Modes”.',
-      de: 'Wähle die Stufen, auf die du Jagd machst, von 1 bis 5.3: auf Meine Wörter unter „Modi“.',
-      es: 'Elige los niveles que quieres cazar, del 1 al 5.3: en Mis palabras, en «Modos».' } },
+      en: 'Pick the levels you want to hunt, from 1 to 5.3: on My Words, under “Learn Modes”.',
+      de: 'Wähle die Stufen, auf die du Jagd machst, von 1 bis 5.3: auf Meine Wörter unter „Lernmodi“.',
+      es: 'Elige los niveles que quieres cazar, del 1 al 5.3: en Mis palabras, en «Modos de aprendizaje».' } },
     { id: 'base-rows', since: '0.61.0', langs: ['de', 'es'], text: {
       en: 'My Words now lists saved words by their basic form. Open one to see every form you saved.',
       de: 'Meine Wörter zeigt gespeicherte Wörter jetzt in der Grundform. Klicke auf eins für alle Formen.',
       es: 'Mis palabras muestra ahora la forma básica de lo que guardas. Abre una palabra para ver sus formas.' } },
     { id: 'what-marks-mean', since: '0.60.0', langs: ['de', 'es'], text: {
-      en: 'Wondering why a word is marked? “Modes” on My Words explains every mark.',
-      de: 'Warum ist ein Wort markiert? „Modi“ auf Meine Wörter erklärt jede Markierung.',
-      es: '¿Por qué está marcada una palabra? «Modos», en Mis palabras, explica cada marca.' } },
+      en: 'Wondering why a word is marked? “Learn Modes” on My Words explains every mark.',
+      de: 'Warum ist ein Wort markiert? „Lernmodi“ auf Meine Wörter erklärt jede Markierung.',
+      es: '¿Por qué está marcada una palabra? «Modos de aprendizaje», en Mis palabras, explica cada marca.' } },
     { id: 'sub-levels', since: '0.59.0', langs: ['de', 'es'], text: {
       en: 'My Words now suggests at most 10 words per video: the ones you hear most, near your level.',
       de: 'Meine Wörter schlägt jetzt höchstens 10 Wörter pro Video vor: die, die du am häufigsten hörst.',

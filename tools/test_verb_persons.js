@@ -135,6 +135,15 @@ warten|Und warten auf den Bus.|warten|
 warten|Warten auf den Bus.|Warten|
 `;
 const FRESH = `
+abholen|Und meine Mutter holt euch ab.|holt ab|er
+abholen|Aber der Lehrer holt euch ab.|holt ab|er
+kochen|Ich helfe ihr und Papa kocht.|kocht|er
+machen|Er hilft ihr und der Hund macht Lärm.|macht|er
+machen|Wenn ihr Musik hört und die Übung macht, lernt ihr viel.|macht|
+machen|Ich weiß, was ihr lest und wann ihr die Übung macht.|macht|ihr
+machen|Ich hoffe, dass ihr kommt und die Arbeit macht.|macht|
+machen|ihr das lest und die Übung macht|macht|
+merken|Ich will, dass ihr zuhört und euch die Regel merkt.|merkt|
 machen|Was macht ihr heute Abend?|macht|ihr
 machen|Was macht ihr Vater?|macht|
 machen|Was macht ihr große Angst?|macht|er

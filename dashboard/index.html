@@ -161,6 +161,7 @@
 <script src="family.js?v=dev"></script>
 <script src="noun_case.js?v=dev"></script>
 <script src="verb_forms.js?v=dev"></script>
+<script src="verb_person.js?v=dev"></script>
 <script src="forms_bar.js?v=dev"></script>
 <script src="example.js?v=dev"></script>
 <script>
@@ -1102,29 +1103,33 @@
   const barLabels = {
     base: 'bar.base', present: 'bar.present', past: 'bar.past', perfect: 'bar.perfect', would: 'bar.would', pluperfect: 'bar.pluperfect', command: 'bar.command',
     imperfect: 'bar.imperfect', subjunctive: 'bar.subjunctive', singular: 'bar.singular', plural: 'bar.plural',
-    nom: 'bar.nom', acc: 'bar.acc', dat: 'bar.dat', gen: 'bar.gen'
+    nom: 'bar.nom', acc: 'bar.acc', dat: 'bar.dat', gen: 'bar.gen',
+    ich: 'bar.first', du: 'bar.second', Sie: 'bar.formal', er: 'bar.third', wir: 'bar.firstMany', ihr: 'bar.secondMany', sie: 'bar.thirdMany',
+    yo: 'bar.first', 'tú': 'bar.second', usted: 'bar.formal', 'él': 'bar.third', nosotros: 'bar.firstMany', vosotros: 'bar.secondMany', ustedes: 'bar.formalMany', ellos: 'bar.thirdMany', person: 'bar.person'
   };
+  // Who does it, as it stands on its box (since v0.93.0).
+  const whoName = k => ({ er: 'er, sie, es', 'tú': 'tú (vos)', 'él': 'él, ella', ellos: 'ellos, ellas' })[k] || k;
   // A German noun has two bars, each with its own count: "Singular 1 of 3 heard · Plural 0 of 3 heard". The genitive doesn't count.
   const barPart = (pieces, name) => { const all = pieces.filter(p => !p.minor && !p.rare), count = t('bar.total', { n: all.filter(p => p.counts.size).length, total: all.length }); return (name ? t(barLabels[name]).replace(/^./, c => c.toUpperCase()) + ' ' : '') + count; };
-  const barCount = bar => bar.groups ? bar.groups.map(x => barPart(bar.pieces.filter(p => p.group === x), x)).join(' · ') : barPart(bar.pieces);
+  const barCount = bar => bar.groups ? bar.groups.map(x => barPart(bar.pieces.filter(p => p.group === x), x)).join(' · ') : t('bar.tense') + ' ' + barPart(bar.pieces) + (bar.people ? ' · ' + barPart(bar.people, 'person') : '');
   const openWord = () => V.open ? V.open.id + '|' + (V.open.base || '') : '';
   let rareOpen = '';                                                       // the opened word whose rarer forms are unfolded; the next word starts closed
   // The boxes: the form, and small below it what it is.
-  const barHtml = bar => (bar.groups || ['']).map(x => barPartHtml(bar, x, x ? bar.pieces.filter(p => p.group === x) : bar.pieces)).join('');
+  const barHtml = bar => (bar.groups || ['']).map(x => barPartHtml(bar, x, x ? bar.pieces.filter(p => p.group === x) : bar.pieces)).join('') + (bar.people ? barPartHtml(bar, 'person', bar.people) : '');
   function barPartHtml(bar, group, pieces) {
     const buttons = pieces.map(p => {
-      const label = t(barLabels[p.case || p.key]);
+      const person = group === 'person', label = t(barLabels[p.case || p.key]);
       const detail = [...p.counts].map(([word, n]) => bar.noun ? word + ' ' + n : word + ': ' + tn('bar.heard', n)).join(' · ');
-      const tip = detail ? (bar.noun && p.example ? p.example + ': ' : '') + detail : t('bar.missing') + (p.example ? ': ' + p.example : '');
+      const tip = detail ? (bar.noun && p.example ? p.example + ': ' : '') + detail : t('bar.missing') + (p.example && !person ? ': ' + p.example : '');
       // A German noun's box says its article; the noun itself stands on top.
-      const form = p.the || p.example, name = label;
-      return `<button type="button" class="bar-piece${detail ? ' filled' : ''}${p.minor || p.rare ? ' minor' : ''}" aria-label="${esc(label + ', ' + tip)}" data-tip="${esc(tip)}"><b>${esc(form || name)}</b>${form ? `<small>${esc(name)}</small>` : ''}</button>`;
+      const form = person ? whoName(p.key) : p.the || p.example, name = label;
+      return `<button type="button" class="bar-piece${detail ? ' filled' : ''}${p.minor || p.rare ? ' minor' : ''}" aria-label="${esc((person ? form + ', ' : '') + label + ', ' + tip)}" data-tip="${esc(tip)}"><b>${esc(form || name)}</b>${form ? `<small>${esc(name)}</small>` : ''}</button>`;
     });
     const title = barPart(pieces, group);
     // Rare forms that weren't heard wait behind "Rarer forms" (since v0.92.0). One alone needs no button.
     const hid = pieces.map((p, i) => p.rare && !p.counts.size ? i : -1).filter(i => i >= 0), fold = hid.length > 1, out = fold && !!rareOpen && rareOpen === openWord();
     const shown = fold ? buttons.filter((_, i) => !hid.includes(i)).join('') + `<div class="bar-rare" id="barRare"${out ? '' : ' hidden'}>${hid.map(i => buttons[i]).join('')}</div><button type="button" class="rare-btn" data-rare aria-expanded="${out}" aria-controls="barRare" aria-label="${esc(t('bar.rarer'))}"><span>${esc(t('bar.rarer'))}</span></button>` : buttons.join('');
-    return `<div class="bar-part"><h3>${esc((bar.noun ? '' : t('bar.tense') + ' · ') + title)}</h3><div class="forms-bar${group ? ' cases' : bar.noun ? '' : ' tenses'}" role="group" aria-label="${esc(title)}">${shown}<div class="bar-tip" aria-hidden="true"></div></div></div>`;
+    return `<div class="bar-part"><h3>${esc(group === 'person' ? title.replace(t('bar.person'), t('bar.person') + ' ·') : (bar.noun ? '' : t('bar.tense') + ' · ') + title)}</h3><div class="forms-bar${group === 'person' ? ' people' : group ? ' cases' : bar.noun ? '' : ' tenses'}" role="group" aria-label="${esc(title)}">${shown}<div class="bar-tip" aria-hidden="true"></div></div></div>`;
   }
   // An opened word has two sections (since v0.88.0), both closed at first. Which ones were left open is remembered for all words, in this browser.
   let sections = [];
@@ -1142,7 +1147,7 @@
       const [number, c] = (x.box || '').split('.');
       return !x.box ? '' : [number && t(number === 's' ? 'bar.singular' : 'bar.plural'), t(barLabels[c] || 'bar.unclear')].filter(Boolean).join(' · ');
     }
-    return bar && x.box ? t(barLabels[x.box]) : '';
+    return bar ? [x.box && t(barLabels[x.box]), x.who && whoName(x.who)].filter(Boolean).join(' · ') : '';
   };
   function meaningsOf(f, r) {
     const native = LombI18n.lang, ask = [];
@@ -1180,7 +1185,7 @@
       const about = [esc(countedFor(f.bar, x) || x.name || ''), x.n ? esc(tn('d.times', x.n)) : '', x.line?.at ? esc(shortDate(x.line.at)) : '', x.line ? lineVideo(x.line) : ''].filter(Boolean).join(' · ');
       return `<li data-form="${esc(x.text)}">${x.saved ? star : ''}<span class="fam-ex">${x.line ? lineMarked(x.line, x.text, fits) : `<b>${esc(x.text)}</b>`}</span><small class="fam-n">${about}</small></li>`;
     }).join('') + '</ul>' + (rows.length > shown.length ? `<button class="btn" data-fam-more>${esc(t('d.more'))}</button>` : '') : `<p class="fam-none">${esc(t('open.none'))}</p>`;
-    out += f.bar ? sectionHtml('forms', t('open.forms'), (f.bar.noun ? '' : t('bar.tense') + ' ') + barCount(f.bar), barHtml(f.bar) + `<div><h3>${esc(t('open.where'))}</h3>${heard}</div>`) : sectionHtml('forms', t('open.where'), '', `<div>${heard}</div>`);
+    out += f.bar ? sectionHtml('forms', t('open.forms'), barCount(f.bar), barHtml(f.bar) + `<div><h3>${esc(t('open.where'))}</h3>${heard}</div>`) : sectionHtml('forms', t('open.where'), '', `<div>${heard}</div>`);
     const meaning = meaningsOf(f, r);
     if (meaning) out += sectionHtml('meaning', t('open.meaning'), '', `<div>${meaning}</div>`);
     if (f.also.length) out += `<p class="fam-also">${esc(t('open.seeAlso'))} ${f.also.map(b => `<button data-fam-base="${esc(b)}">${esc(b)}</button>`).join(' ')}</p>`;

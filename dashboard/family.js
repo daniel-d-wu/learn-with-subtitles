@@ -77,15 +77,15 @@
       if (x.other) { others.set(x.other, (others.get(x.other) || 0) + 1); continue; }
       if (x.split) splits.set(x.split, (splits.get(x.split) || 0) + 1);
       // A noun's line says its box too: "die Küche" can be nominative or accusative.
-      const got = x.observe?.(), text = got?.text || x.text, box = got?.box || '';
-      const k = lc(text), id = k + '|' + box, f = forms.get(id) || forms.set(id, { text, box, n: 0, byText: new Map() }).get(id);
+      const got = x.observe?.(), text = got?.text || x.text, box = got?.box || '', who = got?.who || '';
+      const k = lc(text), id = k + '|' + box + '|' + who, f = forms.get(id) || forms.set(id, { text, box, who, n: 0, byText: new Map() }).get(id);
       if (text === k) f.text = text;                                       // "Zieht" at the start of a sentence is "zieht"
       f.n++;
       const had = f.byText.get(ref.text);
       if (!had || String(ref.at) > String(had.at)) f.byText.set(ref.text, Object.assign({}, ref, { hits: x.at }));
     }
     const newest = (a, b) => String(b.at).localeCompare(String(a.at)) || (b.s || 0) - (a.s || 0);
-    const list = [...forms.values()].map(f => ({ text: f.text, ...(f.box ? { box: f.box } : {}), n: f.n, lines: [...f.byText.values()].sort(newest) }));
+    const list = [...forms.values()].map(f => ({ text: f.text, ...(f.box ? { box: f.box } : {}), ...(f.who ? { who: f.who } : {}), n: f.n, lines: [...f.byText.values()].sort(newest) }));
     // The noun itself has a capital, also where its form was only seen in a line without one.
     list.sort((a, b) => b.n - a.n || newest(a.lines[0], b.lines[0]));
     const split = [...splits].sort((a, b) => b[1] - a[1])[0];
@@ -174,12 +174,12 @@
 
   // A saved sentence can also be in the viewing history. Only that history counts hearings.
   function heardRows(forms, from) {
-    const rows = new Map(), key = x => g.LombSaved.savedForm(x.text) + '|' + (x.box || '');
+    const rows = new Map(), key = x => g.LombSaved.savedForm(x.text) + '|' + (x.box || '') + (x.who ? '|' + x.who : '');
     const newest = (a, b) => String(b?.at || '').localeCompare(String(a?.at || '')) || (b?.s || 0) - (a?.s || 0);
-    for (const f of forms) rows.set(key(f), { text: f.text, box: f.box, n: f.n, saved: f.saved, line: f.lines[0] });
+    for (const f of forms) rows.set(key(f), { text: f.text, box: f.box, who: f.who, n: f.n, saved: f.saved, line: f.lines[0] });
     for (const s of from) {
       // Its sentence is gone or says nothing: with the same form that was heard.
-      const k = s.box ? key(s) : [...rows.keys()].find(x => x.startsWith(key(s))) || key(s), row = rows.get(k) || { text: s.text, box: s.box, n: 0 };
+      const k = s.box ? key(s) : [...rows.keys()].find(x => x.startsWith(key(s))) || key(s), row = rows.get(k) || { text: s.text, box: s.box, who: s.who, n: 0 };
       row.saved = true;
       row.name ||= s.name;
       if (!row.line || newest(s.line, row.line) < 0) row.line = s.line;

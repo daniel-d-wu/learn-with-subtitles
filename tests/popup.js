@@ -124,7 +124,7 @@ async function popup({ c, tab, pop, check, until, store, setSettings, focus, pop
     await is(y, what + ", back in Hunt: subtitles, sidebar and marks", `!!document.querySelector('.lomb-ov')&&getComputedStyle(document.querySelector('.lomb-ov')).display!=='none'&&document.querySelectorAll('.lomb-row').length+'|'+${marked(ROW, "verb")}`, "2|" + MARKS.verb);
   }
   await press("[data-mode=chill]");
-  await is(pop, "Chill: only what it needs", CLICKS + "+'|'+document.getElementById('modeLine').textContent", "4|Just watch. Lomb shows nothing on the page. New words for you wait on My Words.");
+  await is(pop, "Chill: only what it needs", CLICKS + "+'|'+document.getElementById('modeLine').textContent", "4|Just watch. Lomb shows nothing on the page. New words wait for you on Suggested words.");
   await shot(pop, `popup-chill-${lang}`);
   await shot(y, `page-chill-${lang}`);
   await press("[data-mode=hunt]");

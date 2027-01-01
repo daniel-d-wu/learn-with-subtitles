@@ -75,7 +75,7 @@
   <!-- #marks: what each hunter marks. Since v0.64.0 the levels and looks are chosen there too, see showMarks(). -->
   <div id="pageModes" hidden>
     <div class="mode-cards" id="modeCards">
-      <section class="panel" id="huntCard"><h2 data-i18n="d.modeHunt"></h2><p data-i18n="d.modeHuntLine"></p></section>
+      <section class="panel"><h2 data-i18n="d.modeHunt"></h2><p data-i18n="d.modeHuntLine"></p></section>
       <section class="panel"><h2 data-i18n="d.modeChill"></h2><p data-i18n="d.modeChillLine"></p></section>
     </div>
     <section id="marks" hidden aria-labelledby="marksTitle"><h2 id="marksTitle" tabindex="-1" data-i18n="about.title"></h2><p id="marksSub" data-i18n="about.sub"></p><div id="marksList"></div></section>
@@ -249,7 +249,7 @@
   // choosing (since v0.64.0): the levels and looks can be chosen here. true: the extension says so (settings.canChoose), or there is none and it
   // is only to try, nothing is kept. false: an older extension, the page only explains. null: not known yet, nothing is shown for a moment.
   let eachColor = false, hunting = {}, choosing = EXAMPLE || null, prefs = null;      // hunting: { hunts, looks, huntLevels, colors } · prefs: { hover, flags }
-  let marksShown = '', marksLang = null, noColors = theme === 'none', toMarks = false, tint = 'm';      // tint: der, die or das, whose color the dots of Article Hunter change
+  let marksShown = '', marksLang = null, noColors = theme === 'none', toMarks = false, tint = 'm', modeShown = 'hunt';      // modeShown: the mode whose part is open, it doesn't switch the mode · tint: der, die or das, whose color the dots of Article Hunter change
   function languageButtons(id, langs, current) {
     const box = $(id);
     const html = langs.map(l => `<button type="button" data-study="${esc(l)}" aria-pressed="${l === current}">${esc(langName(l))}</button>`).join('');
@@ -275,25 +275,25 @@
     const lang = [marksLang, V.lang].find(l => l === 'de' || l === 'es') || 'de';
     if (V.view === 'modes') languageButtons('modeLangs', ['de', 'es'], lang);
     if (V.view === 'stats' && D) languageButtons('statsLangs', D.langs, V.lang);
-    const level = LombMyLevel.myLevelFor(lang), box = $('marksList'), more = { level, colors: !noColors, tint, dots: !hasExtension || eachColor };
+    const level = LombMyLevel.myLevelFor(lang), box = $('marksList'), more = { level, colors: !noColors, tint, shows: modeShown, dots: !hasExtension || eachColor };
     LombColors.paint(hunting);
     const html = choosing === null ? '' : choosing ? LombHunters.chooseHtml(hunting, lang, more) : LombHunters.aboutHtml(hunting, lang, more);
     if (html !== marksShown) {
       const at = box.contains(document.activeElement) ? document.activeElement : null;
-      const had = at && ['look', 'pick', 'mine', 'tint', 'dot', 'same'].filter(x => at.dataset[x] !== undefined).map(x => `[data-${x}="${at.dataset[x]}"]`)[0];
+      const had = at && ['look', 'pick', 'mine', 'tint', 'dot', 'same', 'shows'].filter(x => at.dataset[x] !== undefined).map(x => `[data-${x}="${at.dataset[x]}"]`)[0];
       box.innerHTML = marksShown = html;
       const again = had && (box.querySelector(had) || box.querySelector('[data-pick].own'));       // drawn anew: keep the keyboard focus
       if (again) again.focus({ preventScroll: true });
     }
     $('marks').hidden = !html; $('marks').classList.toggle('choose', !!choosing);
-    $('marksTitle').hidden = $('marksSub').hidden = $('huntCard').hidden = !!choosing;
-    if (choosing && $('marks').nextElementSibling !== $('modeCards')) $('pageModes').insertBefore($('marks'), $('modeCards'));       // Chill stays below
+    $('marksTitle').hidden = $('marksSub').hidden = $('modeCards').hidden = !!choosing;       // the two cards are in chooseHtml then
     if (!choosing && toMarks && !$('pageModes').hidden && !$('marks').hidden) { $('marks').scrollIntoView(); if (document.activeElement !== $('marksTitle')) $('marksTitle').focus({ preventScroll: true }); }
   }
   $('marksList').addEventListener('click', e => {
     const b = e.target.closest('button'), lang = [marksLang, V.lang].find(l => l === 'de' || l === 'es') || 'de';
     if (!b || !choosing) return;
     if (b.dataset.tint) { tint = b.dataset.tint; showMarks(); return; }
+    if (b.dataset.shows) { modeShown = b.dataset.shows; showMarks(); return; }
     const [id, look] = (b.dataset.look || '').split(':'), [, part, color] = /^(.+):(.+)$/.exec(b.dataset.dot || '') || [], x = b.dataset.usual ? { usual: true } : b.dataset.same ? { same: true } : part ? { tint: part, color } : b.dataset.mine ? { mine: true } : b.dataset.pick ? { level: b.dataset.pick } : { id, look: look || null };
     const { patch, moved } = LombHunters.choose(hunting, lang, x, LombMyLevel.myLevelFor(lang));
     hunting = Object.assign({}, hunting, patch);

@@ -195,7 +195,7 @@ async function ownColors({ c, tab, check, until, setSettings, store, pop, focus,
   await is(p, "underline: no dots", "document.querySelectorAll('[data-dot^=hl],[data-dot^=word]').length", 0);
 
   // ---------- the rest of the page ----------
-  await is(p, "the levels as headings", "[...document.querySelectorAll('[data-hunter=verb] h4')].map(x=>x.textContent).join()", de ? "Level 1,Level 2,Level 3,Level 4" : "Level 2,Level 3,Level 4");
+  await is(p, "the level of each pattern", "[...document.querySelectorAll('[data-hunter=verb] .hunt-row small')].map(x=>x.textContent).join()", (de ? "· Level 1," : "") + "· Level 2,· Level 2,· Level 3,· Level 4");
   await is(p, "an easy and a hard verb", "document.querySelector('.hunt-hard').textContent", de ? "easy: anfangen · hard: einschüchtern" : "easy: levantarse · hard: arrepentirse");
   await hunt(["word", "gender"]);
   await setSettings(pop, { colors: { m: "pink" } });

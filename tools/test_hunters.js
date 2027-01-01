@@ -191,7 +191,15 @@ for (const lang of ['de', 'es']) {
   is(lang + ': in the look picked', rows(['1'], { looks: { [lang]: { level: 'color' } } })[0][2], 'lomb-hc-word');
   is(lang + ': the hunter is off: no look', rows(['1'], { hunts: { [lang]: [] } }), [['1', first('1', 5), '']]);
   is(lang + ': no level yet', [rows(null, {}, null).length, H.chooseHtml(s, lang, { level: null }).includes('Pick a level and you’ll see words')], [0, true]);
-  is(lang + ': the headings in order', [...H.chooseHtml(s, lang, { level: '3.1' }).matchAll(/<h([2-4])>/g)].map(m => m[1]).join(''), lang === 'de' ? '233444433' : '23344433');
+  is(lang + ': the headings in order', [...H.chooseHtml(s, lang, { level: '3.1' }).matchAll(/<h([2-4])>/g)].map(m => m[1]).join(''), '23333');
+  // The sample subtitle on the card of Hunt mode: the looks of today, and always a word of a level picked.
+  const sub = (more, level = '3.1') => H.chooseHtml({ ...s, ...more }, lang, { level, dots: true }).match(/<span class="sub"[^>]*>(.*?)<\/span><\/span>/)[1], marked = x => [...sub(x).matchAll(/<i class="([\w-]+)"[^>]*>(.*?)<\/i>/g)].map(m => m[1].slice(5) + ' ' + m[2]).join('|');
+  for (const x of H.LEVELS) is(`${lang}: the sample has a word of level ${x}`, sub({ huntLevels: { [lang]: [x] } }).includes(`lomb-hl-highlight" style="--lomb-hl:255, 204, 0">${first(x, 1)}<`), true);
+  is(lang + ': the sample in today’s looks', marked({ hunts: { [lang]: ['word', 'verb', 'gender'] }, looks: { [lang]: { refl: 'color' } } }), lang === 'de' ? 'hc-verb freue mich|hl-underline auf|hn-m den Kurs|hl-underline fängt|hl-highlight Mühe|hl-highlight einverstanden|hl-underline an' : 'hc-verb Me alegro|hn-f la casa|hl-highlight lágrima|hl-highlight corregir');
+  is(lang + ': all hunters off: nothing in it', marked({ hunts: { [lang]: [] } }), '');
+  is(lang + ': no level yet: a plain word', [/undefined/.test(sub({}, null)), /hl-highlight/.test(sub({}, null))], [false, false]);
+  const chill = H.chooseHtml(s, lang, { level: '3.1', shows: 'chill' });
+  is(lang + ': Chill: its three steps, no hunters', [(chill.match(/<li>/g) || []).length, chill.includes('hunt-part'), /data-shows="chill" aria-pressed="true"/.test(chill)], [3, false, true]);
 }
 is('no word levels, nothing to choose', [H.chooseHtml({}, 'fr'), H.choose(H.fresh(), 'fr', { level: '1' }, null).patch], ['', {}]);
 console.log(ok + ' passed, ' + bad + ' failed');

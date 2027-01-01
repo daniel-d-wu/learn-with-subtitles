@@ -21,7 +21,9 @@ async function chooseMarks({ c, tab, pop, check, until, store, setSettings, focu
   };
   const shot = async (p, name) => {
     const dir = Deno.env.get("LOMB_SHOTS");
-    if (dir) await Deno.writeFile(`${dir}/${name}.png`, Uint8Array.fromBase64((await c.send("Page.captureScreenshot", {}, p.sessionId)).result.data));
+    if (!dir) return;
+    const [width, height] = await p.ev("[innerWidth,document.documentElement.scrollHeight]");      // the whole page
+    await Deno.writeFile(`${dir}/${name}.png`, Uint8Array.fromBase64((await c.send("Page.captureScreenshot", { captureBeyondViewport: true, clip: { x: 0, y: 0, width, height, scale: 1 } }, p.sessionId)).result.data));
   };
   const is = async (p, what, js, want) => check(`${what}: wanted ${JSON.stringify(want)}, got ${JSON.stringify(await p.ev(js))}`, await until(p, `(${js})===${JSON.stringify(want)}`));
   const kept = async (what, f, want) => {
@@ -68,12 +70,22 @@ async function chooseMarks({ c, tab, pop, check, until, store, setSettings, focu
     const inPopup = (what, want) => is(pop, `${lang}, popup: ${what}`, "document.querySelector('[data-hunt=word]').closest('label').querySelector('.sample').textContent", want);
     const p = await open(HOME + "#modes:" + lang);
     const has = (what, js, want) => is(p, `${lang}: ${what}`, js, want);
-    await has("one card for Hunt, a part for each hunter", "[...document.querySelectorAll('#marks .hunt-mode h2,#marks .hunt-mode h3')].map(x=>x.tagName+x.textContent).join('|')+'|'+document.querySelectorAll('#marks .panel').length", "H2Hunt mode|H3Vocabulary Hunter|H3Verb Hunter|H3Article Hunter|H3★ Saved words|1");
-    await has("what Hunt mode is for", "document.querySelector('.hunt-mode p').textContent", "Helps you notice more while you watch. Each hunter marks one kind of thing in the subtitles. You choose which ones, and how they look.");
-    await has("mode names are bigger than hunter names", "[...document.querySelectorAll('.hunt-mode h2,.mode-cards .panel:last-child h2,.hunt-part h3')].map(x=>parseFloat(getComputedStyle(x).fontSize)).join()", "21,15,15,15,15,21");
+    await has("two modes, then a card for each hunter", "[...document.querySelectorAll('.mode-name,#marks h2,#marks h3')].filter(x=>x.offsetParent).map(x=>x.textContent).join('|')+'|'+document.querySelectorAll('#marks .panel').length", "Hunt mode|Chill mode|Your hunters|Vocabulary Hunter|Verb Hunter|Article Hunter|Saved words|4");
+    await has("what Hunt mode is for", "document.querySelector('[data-shows=hunt] .mode-says').textContent", "Notice the grammar and vocabulary you’d otherwise miss. Lomb highlights them right in the subtitles.");
+    await has("mode names are bigger than hunter names", "[...document.querySelectorAll('.mode-name,.hunt-part h3')].map(x=>parseFloat(getComputedStyle(x).fontSize)).join()", "21,21,18,18,18,18");
     await has("nothing to open", "document.querySelectorAll('#marks details').length", 0);
-    await has("one line about the switches, no switch", "document.getElementById('sub').textContent.startsWith('Two ways to watch. You switch between them in the Lomb menu.')+'|'+document.querySelectorAll('#pageModes [role=switch]').length", "true|0");
-    await has("Chill stays below, the old card and title are gone", "[...document.querySelectorAll('#pageModes h2')].filter(x=>x.offsetParent).at(-1).textContent+'|'+[...document.querySelectorAll('#huntCard,#marksTitle')].some(x=>x.offsetParent)", "Chill mode|false");
+    await has("one line about the modes, no switch", "document.getElementById('sub').textContent.startsWith('Two ways to watch. Click a mode to see how it works.')+'|'+document.querySelectorAll('#pageModes [role=switch]').length", "true|0");
+    // A click on a mode shows its part and switches nothing.
+    await has("the old cards and title are gone", "[...document.querySelectorAll('#modeCards,#marksTitle')].some(x=>x.offsetParent)", false);
+    await p.ev("document.querySelector('[data-shows=chill]').focus()");
+    await key(p, " ", 32);
+    await has("Chill: its part, no hunters", "document.querySelector('.chill-part h2')?.textContent+'|'+document.querySelectorAll('.chill-part li').length+'|'+document.querySelectorAll('.hunt-part').length+'|'+document.activeElement.dataset.shows", "Chill mode|3|0|chill");
+    await shot(p, `modes-chill-${lang}`);
+    await sleep(300);
+    await kept(lang + ": the mode is not switched", (s) => s.mode, "hunt");
+    await click(p, "[data-shows=hunt]");
+    await has("back to Hunt", "document.querySelectorAll('.hunt-part').length", 4);
+    await has("the sample has words of both levels", "[...document.querySelectorAll('.sub .lomb-hl-highlight')].map(x=>x.textContent).join()", sep ? "Mühe,einverstanden" : "lágrima,corregir");
     await has("levels at first", LEVELS, "3.1,3.2");
     await has("ring", "document.querySelector('#marks .own').dataset.pick+'|'+document.querySelector('#marks .own').getAttribute('aria-label')", "3.1|Level 3.1, your level");
     await has("ten levels", "document.querySelectorAll('#marks [data-pick]').length", 10);
@@ -168,7 +180,7 @@ async function chooseMarks({ c, tab, pop, check, until, store, setSettings, focu
     await has("older extension", "[...document.querySelectorAll('#marks button')].length+'|'+!!document.getElementById('marksTitle').offsetParent+'|'+document.querySelectorAll('#marks li').length", `0|true|${sep ? 10 : 9}`);
 
     // Languages, widths, dark, a wide font.
-    await setSettings(pop, base);
+    await setSettings(pop, { ...base, colors: {}, looks: { [lang]: { sep: "color", refl: "color", would: "color" } }, hunts: { [lang]: ["word", "verb", "gender", "saved"] } });
     for (const native of ["de", "es", "en"]) {
       await setSettings(pop, { nativeLang: native });
       await has("in " + native, "document.documentElement.lang", native);
@@ -176,7 +188,8 @@ async function chooseMarks({ c, tab, pop, check, until, store, setSettings, focu
       for (const [width, dark] of [[375, true], [760, false], [1100, false]]) {
         await size(p, width, dark);
         await sleep(150);
-        check(`${lang} ${native} ${width}: nothing sticks out`, await p.ev("document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('#pageHead *,#pageModes *')].filter(x=>x.offsetParent).every(x=>x.getBoundingClientRect().right<=innerWidth)&&[...document.querySelectorAll('#marks button')].every(x=>x.scrollWidth<=x.clientWidth+1)"));
+        check(`${lang} ${native} ${width}: nothing sticks out`, await p.ev("document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('#pageHead *,#pageModes *')].filter(x=>x.offsetParent&&!x.matches('.hill')).every(x=>x.getBoundingClientRect().right<=innerWidth)&&[...document.querySelectorAll('#marks button')].every(x=>x.scrollWidth<=x.clientWidth+1)"));
+        check(`${lang} ${native} ${width}: the sample stays in its picture`, await p.ev("((a,b)=>a.top>=b.top&&a.left>=b.left&&a.right<=b.right)(document.querySelector('.sub').getBoundingClientRect(),document.querySelector('.tv').getBoundingClientRect())"));
         await shot(p, `choose-${lang}-${native}-${width}`);
       }
     }

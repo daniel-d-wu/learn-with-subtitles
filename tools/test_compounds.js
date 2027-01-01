@@ -52,9 +52,12 @@ check('put-together words looked at', n > 12000, n);
 
 // selbst- before a participle or an adjective, with every ending (since v0.85.0); before a plain verb form it is no word.
 for (const [w, gloss, base] of [['selbstgestrichen', 'self + paint'], ['selbstgestrichene', 'self + paint', 'selbstgestrichen'], ['selbstgepflanztem', 'self + plant', 'selbstgepflanzt'], ['Selbstgepflanztes', 'self + plant', 'selbstgepflanzt'],
+  // A noun among the word ends ("-backen": cheeks, "-kosten": costs) says nothing about a verb.
+  ['selbstgebackene', 'self + bake', 'selbstgebacken'], ['selbstgebacken', 'self + bake'], ['selbstgekosteter', 'self + cost', 'selbstgekostet'], ['selbstgespielten', 'self + play', 'selbstgespielt'], ['selbstgegessenes', 'self + eat', 'selbstgegessen'], ['Hamsterbacken', 'hamster + cheek'],
+  ['selbstgesponnene', 'self + spin', 'selbstgesponnen'], ['selbstgefällten', 'self + cut down', 'selbstgefällt'], ['selbstgezeichnetes', 'self + draw', 'selbstgezeichnet'], ['selbstgelernter', 'self + learn', 'selbstgelernt'],
   ['selbstgemachtes', 'self-made', 'selbstgemacht'], ['selbstkritisches', 'self-critical', 'selbstkritisch'], ['Selbstbedienung', 'self-service']]) {
   const r = await D.lookup('de', w, ''), u = r.found && r.uses[0];
-  check(w, u && u.gloss.startsWith(gloss) && (u.base || undefined) === base && u.pos === (w === 'Selbstbedienung' ? 'noun' : 'adjective'), JSON.stringify(u));
+  check(w, u && u.gloss.startsWith(gloss) && (u.base || undefined) === base && u.pos === (/Selbstbedienung|Hamster/.test(w) ? 'noun' : 'adjective'), JSON.stringify(u));
 }
 for (const w of ['selbstgehen', 'selbstgeh', 'selbstgut']) check(w + ' is not found', !(await D.lookup('de', w, '')).found);
 console.log(`${ok} ok, ${bad} failed (${n} put-together words)`);

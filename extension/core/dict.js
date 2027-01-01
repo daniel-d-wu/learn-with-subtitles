@@ -631,8 +631,10 @@
     const brief = x => { const p = phraseOf(x).replace(/^(an?|the) /, ''); return p.split(' ').length > 3 ? '' : p; };
     async function part(word, u, side, written = '', head = '') {
       const built = side && await getBuilt(), key = String(written).toLowerCase(), at = String(word).toLowerCase(), by = built ? built.c[side] : {};
+      // "-backen" in the file is the cheeks (Hamsterbacken): a noun there says nothing about a verb or an adjective (selbstgebacken).
+      const fits = ([w]) => side !== 'last' || !w || (w[0] !== w[0].toLowerCase()) === (u.pos === 'noun' || u.pos === 'name');
       const pair = side === 'last' && built && Object.hasOwn(built.c.pairs, at) ? built.c.pairs[at] : null;
-      const hit = pair && (pair[2].includes(head) || pair[2].includes(head.replace(/s$/, ''))) ? pair : [key, side === 'first' ? head : '', `${word} ${u.gender}`, at].map(k => Object.hasOwn(by, k) && by[k]).find(Boolean);
+      const hit = pair && (pair[2].includes(head) || pair[2].includes(head.replace(/s$/, ''))) ? pair : [key, side === 'first' ? head : '', `${word} ${u.gender}`, at].map(k => Object.hasOwn(by, k) && by[k]).find(x => x && fits(x));
       if (hit) return Object.assign({ word: hit[0] || word, gloss: hit[1], full: hit[1] }, hit === pair && pair[3] ? { gender: pair[3] } : {});
       const list = await listOf('de', word, u.gloss, u.pos) || [], all = list.length ? list : [u.gloss, ...u.senses || []];
       return { word, gloss: all.filter(x => !/…$/.test(x || '')).map(brief).find(Boolean) || '', full: list.slice(0, 2).join('; ') || (u.senses || []).slice(0, 2).join('; ') || u.gloss || '' };
@@ -703,10 +705,10 @@
       for (const w of [x, ...g.LombLemmaDe.stems(x)]) {
         const rest = w.slice(6), all = rest.length > 3 && await probe(lang, rest);
         // "verdient" is a form of verdienen without a note: participle and "er verdient" in one.
-        const fits = u => u[0] === rest && (u[1] === 'adjective' || u[1] === 'verb' && !own(u) && (/participle/.test(u[5] || '') || !u[5] && /(t|en)$/.test(rest)));
+        const fits = u => u[0] === rest && (u[1] === 'adjective' && own(u) || u[1] === 'verb' && !own(u) && (/participle/.test(u[5] || '') || !u[5] && /(t|en)$/.test(rest)));
         if (!all || !all.some(fits)) continue;
         const u = (await compound(lang, w) || [])[0];
-        if (u && /^(adjective|verb)$/.test(u.pos)) return [Object.assign(u, { word, pos: 'adjective' }, w === x ? {} : { base: w })];
+        if (u && u.pos !== 'noun') return [Object.assign(u, { word, pos: 'adjective' }, w === x ? {} : { base: w })];
       }
       return null;
     }

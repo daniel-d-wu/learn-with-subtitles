@@ -418,6 +418,7 @@
   "führer": ["Führer", "leader, guide"],
   "gang": ["Gang", "course"],
   "gefühl": ["Gefühl", "feeling"],
+  "gefällt": ["fällen", "cut down"],
   "geländer": ["Geländer", "railing"],
   "gemäss": ["gemäß", "according to"],
   "gemäß": ["gemäß", "according to"],
@@ -618,6 +619,13 @@
   "zug": ["Zug", "train"]
  },
  "pairs": {
+  "gefertigt": ["fertigen", "make", ["selbst"]],
+  "gehören": ["hören", "hear", ["selbst"]],
+  "gelernt": ["lernen", "learn", ["selbst"]],
+  "genutzt": ["nutzen", "use", ["selbst"]],
+  "gezeichnet": ["zeichnen", "draw", ["selbst"]],
+  "spinnen": ["spinnen", "spin", ["selbst"]],
+  "ziehen": ["ziehen", "grow", ["selbst"]],
   "band": ["Band", "band", ["rock", "pop", "punk", "metal", "jazz", "cover", "schüler", "schul", "blues", "live", "lieblings", "boy", "girl", "vor", "party", "folk", "mädchen"], "f"],
   "bank": ["Bank", "bench", ["garten", "park", "holz", "stein", "sitz", "kirchen", "kirche", "eck", "ofen", "schul", "schule", "hobel", "werk", "dreh", "fenster", "ersatz", "reserve", "auswechsel", "spieler", "straf", "anklage", "marmor", "metall", "eisen", "balkon", "terrassen", "küchen", "ruder", "hantel", "massage", "trainer", "regierungs", "leder", "beton", "picknick", "truhen", "leg", "lehn", "anlieger", "kuschel", "lese", "bier", "wald", "ufer"]],
   "fluss": ["Fluss", "flow", ["information", "informations", "geld", "daten", "verkehr", "verkehrs", "waren", "kapital", "rede", "luft", "energie", "blut"]],

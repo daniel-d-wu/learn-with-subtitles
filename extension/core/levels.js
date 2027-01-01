@@ -28,7 +28,10 @@
     const bases = new Map(Object.entries(data.bases).map(([base, b]) => [base.toLowerCase(), Object.assign({ base }, b)]));
     const none = new Set(data.none || []);
     // Words that only look like they end with another one: scheckig (eckig), and with "-nieren" opponieren (Niere), but still mittrainieren (trainieren).
-    const falseEnd = (w, tail) => (data.alone || []).some(x => x[0] === '-' ? w.endsWith(x.slice(1)) && tail.length < x.length : w === x);
+    // "!cheimer": Milcheimer is an Eimer, Mannheimer isn't. Forms count with them: scheckige, dreizeiligen.
+    const alone = data.alone || [], plain = w => w.replace(/(ig|eigen)e[nmrs]?$/, '$1');
+    const falseEnd = (w, tail) => !alone.some(x => x[0] === '!' && w.endsWith(x.slice(1))) && alone.some(x => x[0] === '-' ? w.endsWith(x.slice(1)) && tail.length < x.length : w === x);
+    const noPart = (w, tail, base) => falseEnd(w, tail) || plain(w) !== w && falseEnd(plain(w), plain(tail)) || !!base && base !== w && falseEnd(base, tail);
 
     // German: one spelling can be a noun and another word (Grad / grad). data.nouns has the noun's base word where the list
     // takes the other one, data.lower the other one where it takes the noun. noun: true, false, or null = not known.
@@ -56,7 +59,7 @@
       if (b) return exact(b, w);
       for (let i = MIN_HEAD; lang === 'de' && i <= w.length - MIN_TAIL; i++) {      // only German builds words this way
         b = known(w.slice(i));
-        if (!b || falseEnd(w, w.slice(i))) continue;
+        if (!b || noPart(w, w.slice(i), clean(opts.base || ''))) continue;
         const at = groups.findIndex((x, j) => j > groups.indexOf(b.group) && (b.group >= '3' || x[0] > b.group[0])), up = at < 0 ? groups.length - 1 : at;
         return { group: groups[up], band: bandOf(groups[up]), base: b.base, look: String(word), rank: b.rank, source: 'compound', sort: Math.max(b.rank, starts[up]), lang };
       }

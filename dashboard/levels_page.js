@@ -124,7 +124,7 @@
     const c = examCase(word, tagOf);
     if (!c) return null;
     const [parts, why] = EXAMPLES[word], box = (w, tag, win, cls) => `<span class="ex-word${cls}"><b lang="de">${w}</b>${meanOf(w)}${tagHtml(tag, win)}</span>`, op = (sign, label) => `<span class="ex-op"${label ? ` role="img" aria-label="${label}"` : ''}>${sign}</span>`;
-    return { picture: parts.map((w, i) => box(w, c.tags[i], c.wins.includes(i), '')).join(op('+')) + (parts.length ? c.own ? op('→', x('examMakes')) : op('≠', x('examMakesNot')) : '') + box(word, c.own, false, c.own ? ' res' : ' off'), why: x(why, { level: c.own ? esc(c.own.level) : '' }) };
+    return { picture: parts.map((w, i) => box(w, c.tags[i], c.wins.includes(i), '')).join(op('+')) + (parts.length ? `<span class="ex-to">${c.own ? op('→', x('examMakes')) : op('≠', x('examMakesNot'))}` : '') + box(word, c.own, false, c.own ? ' res' : ' off') + (parts.length ? '</span>' : ''), why: x(why, { level: c.own ? esc(c.own.level) : '' }) };
   }
   // tagOf(word) -> { level, est } or null; rare: the word level of Fundbüro (LombLevels) or null; badge: its HTML; pick: the word that is open; small: the small print is open.
   function examHtml({ tagOf = () => null, rare = null, badge = '', pick = null, small = false } = {}) {

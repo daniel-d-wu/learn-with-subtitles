@@ -135,6 +135,11 @@ warten|Und warten auf den Bus.|warten|
 warten|Warten auf den Bus.|Warten|
 `;
 const FRESH = `
+abholen|Und sie holt euch um acht ab.|holt ab|er
+besuchen|Aber sie besucht euch bestimmt bald.|besucht|er
+merken|Und das merkt euch bitte gut!|merkt|
+besuchen|Ich freue mich, wenn ihr kommt und sie besucht.|besucht|
+mitkommen|Du und Anna kommt mit.|kommt mit|ihr
 abholen|Und meine Mutter holt euch ab.|holt ab|er
 abholen|Aber der Lehrer holt euch ab.|holt ab|er
 kochen|Ich helfe ihr und Papa kocht.|kocht|er

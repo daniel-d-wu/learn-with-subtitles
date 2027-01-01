@@ -135,10 +135,14 @@
     // ---- 2. a preposition right before the group ----
     const p = joined ? joined[0] : at - 1 >= 0 && !/[,;:.!?…]/.test(c.gap(at - 1)) ? words[at - 1] : '', bare = !art && !adjectives.length;
     if (p === 'als' || p === 'wie' || p === 'statt' || p === 'bis') { if (!(SUB.test(c.open) && at - 1 === c.from && p !== 'statt')) return open(); }
+    // Without signs "Mach das Licht an die Kinder wollen lesen" is two sentences: "an" belongs to "mach".
+    else if (PREP.has(p) && !joined && nounAt(at - 2) && words.slice(i + 1).some((x, k) => !nounAt(i + 1 + k) && !article(x) && (auxOf.has(x) || MODAL.test(x) || table.get(x)?.some(([, kind]) => kind === 'fin'))) && !/[.,!?;:]/.test(line.trim().slice(0, -1)) && words.slice(0, at - 1).some(x => (table.get(x) || table.get(x + 'e') || []).some(([y]) => Object.hasOwn(verbs, p + y)))) return open();
     else if (DAT.has(p) && !(p === 'zu' && adjectives.length && !art)) { const x = only(cs => cs === 'dat'); return x.length ? done(x) : open(); }
     else if (ACC.has(p)) { const x = only(cs => cs === 'acc'); if (x.length) return done(x); return p === 'um' ? done(only(cs => cs === 'dat')) : open(); }
     else if (GEN.has(p)) { const x = only(cs => cs === 'gen'); return x.length && p !== 'während' || art?.end === 'es' ? done(x) : open(); }
     else if (BOTH.has(p)) { const x = only(cs => cs === 'acc' || cs === 'dat'); return x.length === 1 && !bare ? done(x) : open(); }
+    // "die Tür aufzuhalten", "die Tür zu öffnen": what is done to it, never who does it.
+    if (!PREP.has(p) && /^(?:auf|an|aus|ab|ein|mit|vor|zu|weg|los|zurück|nach|um|durch|her|hin|fest|weiter)\p{L}*zu\p{L}+n$/u.test(words[i + 1] || '') || !PREP.has(p) && words[i + 1] === 'zu' && table.has(words[i + 2])) return cand.size === 1 ? done([...cand]) : open();
     if (GEN.has(words[i + 1]) && /wegen/.test(words[i + 1])) return open();
 
     // ---- 3. no preposition ----
@@ -246,5 +250,7 @@
     if (verb === c.from || verb === c.from + 1 && !!c.open) return open();
     return many || lonely ? done(nom) : open();
   }
-  g.LombCase = { read, article, clauseOf };
+  // Is w a finite form of some verb ("spielt", "ging"; not "heute")?
+  const finite = (w, verbs) => auxOf.has(w) || MODAL.test(w) || !SMALL.has(w) && !ADVERB.test(w) && (tableOf(verbs).get(w) || []).some(([, kind]) => kind === 'fin');
+  g.LombCase = { read, article, clauseOf, finite };
 })(globalThis);

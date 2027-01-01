@@ -28,9 +28,13 @@ for await (const chunk of text) { const lines = (rest + chunk).split('\n'); rest
 if (rest) read(rest);
 
 const made = {}, none = [];
+// By hand: listed, but hardly said, or the plural of another word (die Schläfe).
+const RARELY = new Set(['schlaf', 'polizei', 'musik']);
+// A bank for money has Banken, one to sit or work on has Bänke. The dictionary mixes them up here.
+const MONEY = /^(?:hypotheken|noten|zentral|landes|haus|kantonal|investment|volks|groß|privat|spar|kredit|handels|geschäfts|direkt|online|förder|bundes|staats|genossenschafts)bank$/;
 for (const [w, x] of seen) {
-  if (x.none === x.all) none.push(w);
-  else if (x.plural.length && !listed.has(w) && !same.has(w) && !Object.hasOwn(bar.pl, w)) made[w] = x.plural[0];
+  if (x.none === x.all || RARELY.has(w)) none.push(w);
+  else if (x.plural.length && !listed.has(w) && !same.has(w) && !Object.hasOwn(bar.pl, w)) made[w] = MONEY.test(w) ? w + 'en' : x.plural[0];
 }
 none.sort();
 // Last parts: of the known words that end in one, more than a third without a plural.

@@ -54,7 +54,7 @@ const genders = JSON.parse(Deno.readTextFileSync('dashboard/data/genders_de.json
 const levels = JSON.parse(Deno.readTextFileSync('dashboard/data/levels_de.json')), ranks = new Set([...Object.keys(levels.bases).map(x => x.toLowerCase()), ...Object.keys(levels.forms)]);
 const has = Object.hasOwn, same = new Set(data.same), none = new Set(data.none.split(' ')), tails = new Set(data.tails.split(' ')), list = {};
 for (const [k, v] of Object.entries(genders)) { const m = v.match(/\+([^?]+)/); if (m) (list[m[1].toLowerCase()] ??= []).push(k); }
-for (const [w, want] of [['schirmmütze', 'schirmmützen'], ['sandbank', 'sandbänke'], ['gartenstuhl', undefined], ['abendblatt', 'abendblätter']]) check('dictionary: ' + w, data.made[w], want);
+for (const [w, want] of [['schirmmütze', 'schirmmützen'], ['sandbank', 'sandbänke'], ['hypothekenbank', 'hypothekenbanken'], ['gartenstuhl', undefined], ['abendblatt', 'abendblätter']]) check('dictionary: ' + w, data.made[w], want);
 for (const w of ['datenschutz', 'umweltschutz', 'klimaschutz', 'wohlstand', 'sonnenschein', 'eifersucht', 'langeweile']) check('no plural: ' + w, [none.has(w), has(data.made, w), has(list, w)], [true, false, false]);
 check('none of them has both', Object.keys(data.made).filter(w => none.has(w)), []);
 const genderOf = w => has(genders, w) ? genders[w].replace('?', '') : '', listed = w => LombFamily.plurals(w, has(list, w) ? list[w] : []);

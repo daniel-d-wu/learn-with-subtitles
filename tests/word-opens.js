@@ -138,7 +138,23 @@ export default async function wordOpens(
   await is("its sentence", HEARD, "Sie zieht sich um.");
   const summary = "document.querySelector('.forms-bar')?.getAttribute('aria-label')";
   await is("present fills one piece", summary, "1 of 4 heard");
-  const past = "document.querySelectorAll('.bar-piece')[2]";
+  // Rare forms wait behind a button; they stay in the row, and don't count.
+  const BOXES = "[...document.querySelectorAll('.bar-piece')].filter(b=>b.offsetWidth).map(b=>b.querySelector('small').textContent).join()", RARE = "document.querySelector('.rare-btn')";
+  await is("the boxes of a verb", BOXES, "base form,present,perfect,command");
+  await is("the button says so", `${RARE}.textContent+' '+${RARE}.getAttribute('aria-expanded')`, "Rarer forms false");
+  await shot("verb-closed");
+  await d.ev(`${RARE}.focus();${RARE}.click()`);
+  await is("rarer forms", BOXES, "base form,present,perfect,command,past,past perfect,would");
+  await is("still the same count", summary, "1 of 4 heard");
+  await is("in one row, its words gone", `(t=>Math.max(...t)-Math.min(...t)<10?1:t.join())([...document.querySelectorAll('.bar-piece')].map(b=>b.getBoundingClientRect().top))+' '+${RARE}.innerText.trim()`, "1 ");
+  await shot("verb-rare");
+  await c.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 800, deviceScaleFactor: 1, mobile: true }, d.sessionId);
+  await sleep(300);
+  check("phone: the rarer forms stand below, inside the page", await d.ev("(()=>{const p=[...document.querySelectorAll('.bar-piece')].map(b=>b.getBoundingClientRect());return p.every(r=>r.left>=0&&r.right<=382)&&p[4].top>=p[3].bottom-1&&document.documentElement.scrollWidth<=innerWidth})()"));
+  await d.ev("document.querySelector('.forms-bar').scrollIntoView({block:'center'})"); await shot("verb-rare-phone");
+  await c.send("Emulation.clearDeviceMetricsOverride", {}, d.sessionId);
+  await sleep(300);
+  const past = "document.querySelector('.bar-rare .bar-piece')";
   await is("past is named for screen readers", past + ".getAttribute('aria-label')", "past, Not heard yet: zog sich … um");
   await d.ev(past + ".focus()");
   await is("focus reveals missing example", "document.querySelector('.bar-tip').textContent", "Not heard yet: zog sich … um");
@@ -147,6 +163,8 @@ export default async function wordOpens(
   await d.ev(past + ".click()");
   await is("tap shows example", "document.querySelector('.bar-tip').textContent", "Not heard yet: zog sich … um");
   await is("its grammar", GRAM, "Separable: zieht … um · Reflexive: sich umziehen");
+  await d.ev(`${RARE}.click()`);
+  await is("and folded again", BOXES, "base form,present,perfect,command");
   await is("the link", ALSO, "umziehen");
   check("the pieces are marked", (await d.ev("[...document.querySelectorAll('.fam-heard mark')].map(m=>m.textContent).join(' ')")) === "zieht sich um");
   await is("the sentence goes to its moment", "document.querySelector('.fam-heard .yt').href", "https://www.youtube.com/watch?v=deLaterAA01&t=3s");
@@ -250,7 +268,7 @@ export default async function wordOpens(
   await is("acordarse, saved from", FROM, "Me acuerdo de ti.");
   await is("acordarse, grammar", GRAM, "Needs: de · Reflexive: acordarse");
   await open("soñar");
-  await is("Spanish verb", "document.querySelectorAll('.bar-piece').length", 6);
+  await is("Spanish verb, with the command, without rarer forms", "document.querySelectorAll('.bar-piece').length+' '+!!document.querySelector('.rare-btn')", "7 false");
   await is("soñar", FORMS, "soñó 1, sueña 1, ★ soñé 1");
   await open("mano");
   await is("Spanish noun", summary, "2 of 2 heard");

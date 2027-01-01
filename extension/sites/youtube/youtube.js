@@ -2911,23 +2911,32 @@
     panelList.textContent = '';
     panelRows = [];
     S.curIdx = -1;
-    const frag = document.createDocumentFragment();
-    const canTr = LombTranslate.pair(S.audio, settings.nativeLang);
-    S.cues.forEach((c, i) => {
+    toPaint = new Set();
+    drawRows(panelList, panelRows, FIRST_ROWS);
+    applyTab();
+  }
+  // The first lines at once; the rest of a film in steps of their own, like the marks (since v0.94.2).
+  const FIRST_ROWS = 200, MORE_ROWS = 100;
+  function drawRows(list, rows, n) {
+    if (list !== panelList || rows !== panelRows) return;      // drawn anew meanwhile
+    const frag = document.createDocumentFragment(), canTr = LombTranslate.pair(S.audio, settings.nativeLang), from = rows.length, to = Math.min(from + n, S.cues.length);
+    for (let i = from; i < to; i++) {
       const row = document.createElement('div');
       row.className = 'lomb-row' + (S.seen.has(i) ? ' seen' : '');
       row.dataset.i = i;
-      const tm = document.createElement('span'); tm.className = 'lomb-t'; tm.textContent = fmtTime(c.s);
+      const tm = document.createElement('span'); tm.className = 'lomb-t'; tm.textContent = fmtTime(S.cues[i].s);
       row.append(tm, rowText(i));
       if (canTr && LombTranslate.worth(S.cues[i].t)) row.append(trButton(i));
       frag.appendChild(row);
-      panelRows.push(row);
-    });
-    panelList.appendChild(frag);
-    toPaint = new Set(); paintHunt();
-    if (canTr) for (const i of S.cues.keys()) if (shownTr.has(trKey(i))) drawTr(i);
+      rows.push(row);
+      if (from) toPaint.add(i);
+    }
+    list.appendChild(frag);
+    if (from) paintLater(); else paintHunt();
+    if (canTr) for (let i = from; i < to; i++) if (shownTr.has(trKey(i))) drawTr(i);
     markSpicked();
-    applyTab();
+    if (S.curIdx >= from && S.curIdx < to) { const i = S.curIdx; S.curIdx = -1; highlight(i); }      // the line being watched is there now
+    if (to < S.cues.length) setTimeout(() => drawRows(list, rows, MORE_ROWS), document.hidden ? 0 : 8);
   }
 
   function markRow(i) { const r = panelRows[i]; if (r) r.classList.add('seen'); }

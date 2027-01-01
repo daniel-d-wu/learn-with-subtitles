@@ -36,5 +36,26 @@ export default async function longVideo({ tab, check, until, setSettings, pop })
   check("the last line is marked", await y.ev(`!!${LAST}.querySelector('.lomb-hs')`));
   check("the same line has the same marks at the start and far down " + last, await y.ev(`(()=>{const by=new Map();for(const r of document.querySelectorAll('.lomb-row')){const k=r.querySelector('.lomb-x').textContent,m=[...r.querySelectorAll('.lomb-sw')].map(w=>[...w.classList].sort().join(' ')).join('|');if(by.has(k)&&by.get(k)!==m)return false;by.set(k,m)}return by.size>100})()`));
   check("the line being watched is marked in the list and in view", await until(y, `(()=>{const r=document.querySelector('.lomb-row.cur'),l=r&&r.parentElement.getBoundingClientRect(),b=r&&r.getBoundingClientRect();return r&&r.dataset.i>1400&&r.dataset.i===document.querySelector('.lomb-ov-main').dataset.cue&&b.top>=l.top&&b.bottom<=l.bottom})()`, 15000));
+  // Jumps of most of the film, there and back: the list goes along.
+  const VIEW = "(()=>{const r=document.querySelector('.lomb-row.cur'),l=r&&r.parentElement.getBoundingClientRect(),b=r&&r.getBoundingClientRect();return !!r&&r.dataset.i===document.querySelector('.lomb-ov-main')?.dataset.cue&&b.top>=l.top&&b.bottom<=l.bottom?Number(r.dataset.i):-1})()";
+  for (const at of [100, 1700, 800, 3]) {
+    await y.ev(`document.querySelector("video").currentTime=${(at * 7 + 3) / 1000}`);
+    check(`jump to line ${at}: in view`, await until(y, `Math.abs(${VIEW}-${at})<15`, 8000));
+    await sleep(700);
+    check(`jump to line ${at}: still in view`, await y.ev(`Math.abs(${VIEW}-${at})<15`));
+  }
+  // Somebody scrolls the list while the video is paused, then a saved word changes: the list stays where it is.
+  const LIST = "document.querySelector('.lomb-list')";
+  await y.ev(`${LIST}.dispatchEvent(new WheelEvent('wheel',{bubbles:true,deltaY:900}));${LIST}.scrollTop=20000`);
+  await sleep(600);
+  const where = await y.ev(`document.elementFromPoint(${LIST}.getBoundingClientRect().x+60,${LIST}.getBoundingClientRect().y+150)?.closest('.lomb-row')?.dataset.i`);
+  await pop.ev(`chrome.storage.local.get(${JSON.stringify(some[3])}).then(x=>{const r=Object.values(x)[0];r.short_gloss='changed again';return chrome.storage.local.set({${JSON.stringify(some[3])}:r})})`);
+  await sleep(2500);
+  const after = await y.ev(`document.elementFromPoint(${LIST}.getBoundingClientRect().x+60,${LIST}.getBoundingClientRect().y+150)?.closest('.lomb-row')?.dataset.i`);
+  check(`the list stays where somebody scrolled it: ${where}, ${after}`, Number(where) > 100 && Math.abs(where - after) < 3);
+  // YouTube moves its page all the time, and each time the browser lays everything out again: rows out of sight must cost nothing (since v0.94.4).
+  const layout = await y.ev(`(()=>{const t=[];for(let i=0;i<9;i++){document.body.style.paddingLeft=i%2+'px';document.querySelector('.lomb-list').style.width=(390-i%2)+'px';const a=performance.now();document.body.offsetHeight;document.querySelector('.lomb-list').scrollHeight;t.push(performance.now()-a)}document.body.style.paddingLeft=document.querySelector('.lomb-list').style.width='';return Math.round(t.sort((a,b)=>a-b)[4])})()`);
+  console.log(`long video: one page layout ${layout} ms`);
+  check(`one page layout under 50 ms: ${layout}`, layout < 50);
   check(`the page never stands still for ${LIMIT} ms: ${worst}`, worst < LIMIT);
 }

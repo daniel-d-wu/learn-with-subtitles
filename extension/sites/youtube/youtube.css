@@ -94,7 +94,10 @@ html[dark] {
 .lomb-sub { font-size: 12px; margin-top: 2px; color: var(--lomb-soft); }
 .lomb-keys { font-size: 11px; margin-top: 8px; color: var(--lomb-soft); }
 
-.lomb-list { max-height: 55vh; overflow-y: auto; padding: 4px 0; }
+.lomb-list { max-height: 55vh; overflow-y: auto; padding: 4px 0; contain: content; }
+/* A film has 2,000 lines, and YouTube moves its page all the time: the browser lays out only the lines in view (since v0.94.4). The others
+   have a guessed height until they are seen; youtube.js keepInView corrects the place of the line being watched. */
+.lomb-row { content-visibility: auto; contain-intrinsic-size: auto 44px; }
 .lomb-row {
   display: flex;
   gap: 10px;

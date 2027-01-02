@@ -138,14 +138,19 @@ export default async function examWords({ c, tab, check, until, setSettings, pop
   const ROWS = "[...document.querySelectorAll('.ex-words > :not(.ex-rare)')].map(r=>[r.querySelector('b'),r.querySelector('.ex-name .tag'),...r.querySelectorAll('.ex-parts > *')].filter(Boolean).map(x=>(x.querySelector('.tag')?[...x.children].map(y=>y.textContent).join(' '):x.textContent)+(x.querySelector('.win')?'!':'')).join(' ')+' | '+r.querySelector('p:last-child').textContent).join('\\n')";
   await is("five words, each with its parts and its sentence", ROWS, [
     "Haus Q1 | It’s on the official Q1 list. That’s all.",
-    "Haustür Q2 est. Haus Q1 + Tür Q2! | Two words in one. The harder one decides.",
-    "Bestellung Q1 est. bestellen Q1! | A noun made from a verb gets the verb’s label.",
-    "Ärztin Q1 est. Arzt Q1! | The word for a woman gets the same label as the word for a man.",
-    "Schlüsselbein No label Schlüssel Q1 + Bein Q1 | Key + leg? No, it means collarbone. You can’t guess that, so it gets no label.",
+    "Haustür Q2 est. Haus house Q1 + Tür door Q2! | Two words in one. The harder one decides.",
+    "Bestellung Q1 est. bestellen to order Q1! | A noun made from a verb gets the verb’s label.",
+    "Ärztin Q1 est. Arzt doctor Q1! | The word for a woman gets the same label as the word for a man.",
+    "Schlüsselbein No label Schlüssel key Q1 + Bein leg Q1 | Key + leg? No, it means collarbone. You can’t guess that, so it gets no label.",
   ].join("\n"));
   await is("the rare word with both labels", "[...document.querySelectorAll('.ex-rare :is(.lomb-lv,.tag)')].map(x=>x.textContent).join()", "Rare,Q2");
   await d.ev("scrollTo(0,0)");
   await shot("exam-page");
+  // Whoever goes there with the keyboard sees where they are.
+  for (const x of [".ex-go", ".ex-small summary", ".parts a"]) {
+    for (const type of ["keyDown", "keyUp"]) await c.send("Input.dispatchKeyEvent", { type, key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 }, d.sessionId);
+    check("the keyboard's place is outlined: " + x, await d.ev(`(()=>{const e=document.querySelector('${x}');e.focus({focusVisible:true});const s=getComputedStyle(e);return s.outlineStyle==='solid'&&s.outlineWidth==='2px'&&s.outlineOffset==='2px'})()`));
+  }
   await is("the small print is closed", "document.querySelector('.ex-small').open", false);
   await click(".ex-small summary");
   await tags();

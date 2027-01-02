@@ -127,7 +127,7 @@
   function examRow(word, tagOf) {
     const c = examCase(word, tagOf);
     if (!c) return null;
-    const [parts, why] = EXAMPLES[word], part = (w, i) => `<span class="ex-part"><span lang="de">${w}</span>${tagHtml(c.tags[i], c.wins.includes(i))}</span>`;
+    const [parts, why] = EXAMPLES[word], part = (w, i) => `<span class="ex-part"><span lang="de">${w}</span>${meanOf(w)}${tagHtml(c.tags[i], c.wins.includes(i))}</span>`;
     return `<div data-exam="${word}">${nameOf(word, tagHtml(c.own))}<div>${parts.length ? `<p class="ex-parts">${parts.map(part).join('<span aria-hidden="true">+</span>')}</p>` : ''}<p>${x(why, { level: c.own ? esc(c.own.level) : '' })}</p></div></div>`;
   }
   // In this form since 2027: two cards with a row for each label and each word, instead of boxes in boxes and words to click.

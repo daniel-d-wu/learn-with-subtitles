@@ -27,10 +27,10 @@ const of = more => w => { const x = { ...Q, ...more }[w]; return x ? { level: x.
 const plain = h => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), row = w => P.examHtml({ tagOf: of() }).split(`data-exam="${w}">`)[1].split('data-exam=')[0].split('</section>')[0], stage = w => plain(row(w).replace(/<div $/, ''));
 const same = (name, got, want) => check(name, got === want, got);
 same('all five', words(), 'Haus,Haustür,Bestellung,Ärztin,Schlüsselbein');
-same('two words in one', stage('Haustür'), 'Haustür Q2 est. front door Haus Q1 + Tür Q2 Two words in one. The harder one decides.');
-check('the harder part has the edge', /Tür<\/span><span class="tag exam win">Q2/.test(row('Haustür')) && row('Haustür').split(' win').length === 2, null);
+same('two words in one', stage('Haustür'), 'Haustür Q2 est. front door Haus house Q1 + Tür door Q2 Two words in one. The harder one decides.');
+check('the harder part has the edge', /Tür<\/span><small>door<\/small><span class="tag exam win">Q2/.test(row('Haustür')) && row('Haustür').split(' win').length === 2, null);
 same('on the list', stage('Haus'), 'Haus Q1 house It’s on the official Q1 list. That’s all.');
-same('no label', stage('Schlüsselbein'), 'Schlüsselbein No label collarbone Schlüssel Q1 + Bein Q1 Key + leg? No, it means collarbone. You can’t guess that, so it gets no label.');
+same('no label', stage('Schlüsselbein'), 'Schlüsselbein No label collarbone Schlüssel key Q1 + Bein leg Q1 Key + leg? No, it means collarbone. You can’t guess that, so it gets no label.');
 same('a part without a label: left out', words({ Tür: '' }), 'Haus,Bestellung,Ärztin,Schlüsselbein');
 same('on a list itself, or another label than its verb: left out', words({ Haustür: 'Q2', Bestellung: 'Q2 est' }), 'Haus,Ärztin,Schlüsselbein');
 same('a label after all: left out', words({ Schlüsselbein: 'Q1 est' }), 'Haus,Haustür,Bestellung,Ärztin');

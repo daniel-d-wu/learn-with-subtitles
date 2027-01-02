@@ -146,8 +146,8 @@ export default async function examWords({ c, tab, check, until, setSettings, pop
   await is("the rare word with both labels", "[...document.querySelectorAll('.ex-rare :is(.lomb-lv,.tag)')].map(x=>x.textContent).join()", "Rare,Q2");
   await d.ev("scrollTo(0,0)");
   await shot("exam-page");
-  // Whoever goes there with the keyboard sees where they are.
-  for (const x of [".ex-go", ".ex-small summary", ".parts a"]) {
+  // Whoever goes there with the keyboard sees where they are. In the order of the page: a Tab behind the last one leaves the page.
+  for (const x of [".parts a", ".ex-go", ".ex-small summary"]) {
     for (const type of ["keyDown", "keyUp"]) await c.send("Input.dispatchKeyEvent", { type, key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 }, d.sessionId);
     check("the keyboard's place is outlined: " + x, await until(d, `(()=>{const e=document.querySelector('${x}');e.focus({focusVisible:true});const s=getComputedStyle(e);return s.outlineStyle==='solid'&&s.outlineWidth==='2px'&&s.outlineOffset==='2px'})()`));
   }

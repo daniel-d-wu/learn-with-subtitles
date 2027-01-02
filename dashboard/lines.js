@@ -1,7 +1,7 @@
 // The whole sentence around a heard line (since v0.90.0), put together from the stored captions as it is while watching (core/sentences.js). Only logic, no page.
 //   of(track, lang)               the sentences of a track: [{ text, parts: [{ a, b, i }], from, to }], i = the caption a part comes from
 //   join(refs, lang)              heard lines -> one per sentence and viewing, { …ref, text, own: [[a, b], …] }: own = the places that were heard
-//   find(tracks, line, lang)      a saved line { text, s, hits, word } -> the sentence it is in, its hits moved along; the line itself, cleaned, without one
+//   find(tracks, line, lang)      a saved line { text, s, hits, word } -> the sentence it is in, its hits moved along; the line itself, cleaned, without one; with line.sentence that one
 //   cut(text, hits, max)          [from, to]: the part to show when the sentence is too long, always with the hits in it
 (g => {
   'use strict';
@@ -57,8 +57,16 @@
     return out;
   }
 
+  // Saved with its whole sentence (since v0.95.0): no captions needed.
+  function kept(line) {
+    const { text: old, at, from = 0 } = line.sentence, c = clean(old), index = t => [...t.matchAll(g.LombHeard.WORD_RE)].map(m => m.index), places = index(old), now = index(c.text);
+    const hits = (at || (line.hits || []).map(i => i + from)).map(i => c.gone(places[i]) ? -1 : now.indexOf(c.at(places[i])));
+    return { ...line, text: c.text, hits: hits.length && !hits.includes(-1) ? hits : null };
+  }
+
   const words = t => [...t.matchAll(g.LombHeard.WORD_RE)].map(m => m[0].toLowerCase());
   function find(tracks, line, lang) {
+    if (line.sentence && line.sentence.text) return kept(line);
     const old = String(line.text || ''), c = clean(old);
     let said = words(c.text), skip = 0;
     // The word number in the old text -> in the cleaned one.

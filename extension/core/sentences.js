@@ -262,5 +262,26 @@
     return whole(cues, lang).flatMap(c => splitLong(c, lang)).map(({ s, e, t, from, to, whole }) => whole ? { s, e, t, from, to, whole } : { s, e, t, from, to });
   }
 
-  globalThis.LombSentences = { toSentences, whole, endsSentence, splitLine, splitLong };
+  // around(cues, i): line i on screen is only a piece of a long sentence -> { text, from, last }: the sentence, how many of its words come before
+  // the line, and its last line. null when the line is a sentence of its own (since v0.95.0).
+  function around(cues, i) {
+    const text = cues[i] && cues[i].whole;
+    if (!text) return null;
+    const tight = s => s.replace(/\s+/g, ''), all = tight(text), words = s => globalThis.LombHeard.words(s);
+    let a = i;
+    while (a && cues[a - 1].whole === text) a--;
+    while (a <= i) {                                                       // the same sentence can come twice in a row
+      let b = a, got = tight(cues[a].t);
+      while (got.length < all.length && cues[b + 1] && cues[b + 1].whole === text) got += tight(cues[++b].t);
+      if (got !== all) return null;
+      if (i <= b) {
+        const from = cues.slice(a, i).reduce((n, c) => n + words(c.t).length, 0), mine = words(cues[i].t), list = words(text);
+        return mine.every((w, k) => list[from + k] === w) ? { text, from, last: b } : null;
+      }
+      a = b + 1;
+    }
+    return null;
+  }
+
+  globalThis.LombSentences = { toSentences, whole, around, endsSentence, splitLine, splitLong };
 })();

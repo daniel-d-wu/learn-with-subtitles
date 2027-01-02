@@ -91,7 +91,10 @@
   const BEFORE_VERB = new Set('me te se nos os le les lo no yo tú él ella ellos ellas usted ustedes nosotros nosotras vosotros'.split(' '));
   const ARTICLES = { m: new Set('el un del al este ese aquel los unos estos esos nuestro buen gran'.split(' ')), f: new Set('la una esta esa aquella las unas estas esas nuestra'.split(' ')) };
   // The word before `word` in its line (nothing but a space between them), lower case, or ''.
-  function wordBefore(line, word) {
+  // index: which word of the line it is; the same word can stand in it twice.
+  function wordBefore(line, word, index) {
+    const own = Number.isInteger(index) ? [...String(line || '').matchAll(g.LombHeard.WORD_RE)][index] : null;
+    if (own && own[0].toLowerCase().includes(word.toLowerCase())) return (line.slice(0, own.index).toLowerCase().match(/([\p{L}]+)\s+$/u) || [])[1] || '';
     const esc = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const m = String(line || '').toLowerCase().match(new RegExp(`([\\p{L}]+)\\s+${esc.toLowerCase()}(?![\\p{L}])`, 'u'));
     return m ? m[1] : '';

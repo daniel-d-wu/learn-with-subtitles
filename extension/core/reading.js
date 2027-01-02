@@ -120,8 +120,9 @@
       if (x.start && !x.lower && x.next && DE.subject.has(lc(x.next))) add('verb first', 'V', W.inverted);
       // An infinitive (-en) or a participle (ge…t / ge…en, …iert) at the end of a clause with a modal, haben or werden.
       const verbShape = /en$/.test(x.tok) || /^(\p{L}{0,6})?ge\p{L}{2,}(t|en)$/u.test(x.tok) || /iert$/.test(x.tok);
-      if (x.lower && !x.next && verbShape && x.clause.some(w => DE.aux.has(w))) add('clause end', 'V', W.clauseEnd);
-      else if (x.lower && !x.next && verbShape && x.clause.some(w => DE.sein.has(w))) add('clause end', 'V', W.clauseEndSein);
+      const end = !x.next || /^(?:und|oder|aber|denn|sondern)$/.test(x.next);          // "hat den Zug genannt und …": often without a comma
+      if (x.lower && end && verbShape && x.clause.some(w => DE.aux.has(w))) add('clause end', 'V', W.clauseEnd);
+      else if (x.lower && end && verbShape && x.clause.some(w => DE.sein.has(w))) add('clause end', 'V', W.clauseEndSein);
       // An object noun, then an infinitive at the end of the clause ("keinen Flug buchen", "ein Hotel buchen"). German nouns are
       // capitalized; an adjective after its noun would need sein first (caught above). The clause also ends at "und", "oder", …
       if (x.lower && (!x.next || DE.conj.has(lc(x.next))) && /en$/.test(x.tok) && x.prevAsWritten && /^\p{Lu}/u.test(x.prevAsWritten) && !x.clause.some(w => DE.sein.has(w))) add('object + infinitive', 'V', W.objectInf);

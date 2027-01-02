@@ -269,5 +269,19 @@ for (const [lang, word] of [['de', 'Brücke'], ['es', 'puente']]) { // Deleted i
   for (const d of ['extension', 'dashboard', 'tests', 'tools']) look(d);
   check('no ID in any other file', !found.length, found);
 }
+// The whole sentence of a saved word (since v0.95.0) goes along with it, next to sightings from before.
+{
+  const c = cloud(), a = computer('aaa', c), b = computer('bbb', c), k = S.savedKey('de', 'Koffer');
+  const at = (day, line, more = {}) => ({ t: `2026-01-0${day}T10:00:00.000Z`, vid: 'v' + day, content_id: 'youtube:v' + day, title: 'T', exp_id: 'e' + day, vt: 1, cue_idx: 0, cue_text: line, source: 'overlay', ...more });
+  const item = { text: 'Koffer', words: ['Koffer'], lang: 'de', phrase: false, short_gloss: 'suitcase', gloss: 'suitcase' }, sentence = { text: 'Der Koffer, den sie gestern gekauft hat, steht im Flur.', from: 0 };
+  await a.store.set({ [k]: S.upsertSaved(null, item, at(1, 'Der Koffer,', { sentence })) });
+  await b.store.set({ [k]: S.upsertSaved(null, item, at(2, 'Mein Koffer ist schwer.')) });
+  await a.signIn(); later(); await b.signIn(); later(); await a.sync(); later(); await b.sync();
+  check('sentence: both computers have the same row', same(a.row('de', 'Koffer'), b.row('de', 'Koffer')), [a.row('de', 'Koffer'), b.row('de', 'Koffer')]);
+  check('sentence: it came along, the old sighting has none', same(b.row('de', 'Koffer').occurrences.map(o => o.sentence || null), [sentence, null]), b.row('de', 'Koffer').occurrences);
+  await b.store.set({ [k]: S.upsertSaved(b.row('de', 'Koffer'), item, at(3, 'Wo ist der Koffer?')) }); later(); await b.sync(); later(); await a.sync();
+  check('sentence: still there after a change on the other computer', same(a.row('de', 'Koffer').occurrences.map(o => o.sentence || null), [sentence, null, null]), a.row('de', 'Koffer').occurrences);
+}
+
 console.log(ok + ' passed, ' + bad + ' failed');
 if (bad) Deno.exit(1);

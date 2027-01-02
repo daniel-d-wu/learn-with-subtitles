@@ -1,4 +1,5 @@
 import wholeSentences from "./whole-sentences.js";
+import wholeLine from "./whole-line.js";
 import longVideo from "./long-video.js";
 import verbPairs from "./verb-pairs.js";
 import reflexive from "./reflexive.js";
@@ -94,6 +95,7 @@ areas.colorsde = colorsDe;
 areas.colorses = colorsEs;
 areas.popupde = popupDe;
 areas.popupes = popupEs;
+areas.wholeline = wholeLine;
 areas.longvideo = longVideo;
 const failures = [];
 // "--part=2/4": the second of four parts, every fourth area. The parts together are always all areas, also a new one.

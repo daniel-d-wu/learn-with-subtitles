@@ -444,27 +444,20 @@
   }
   let examAsked = false, toExams = false;                 // toExams: "Exam words" was clicked, its heading still has to get the focus
   let examRare = null, examDrawn = null;                   // the word level of Einzelzimmer, and the page Exam words as it was last drawn
-  const examOpen = { pick: null, small: false }, labelOf = w => examTags.get(w) || null;
+  let examSmall = false;                                   // its small print is open
+  const labelOf = w => examTags.get(w) || null;
   let covLang = null;                // whose coverage the levels page shows, once picked there; else the language being learned
   function drawLevelsPage() {
     const lang = covLang || (LombMyLevel.canLearn(V.lang) ? V.lang : 'de');
     LombMyLevel.set(myLevel);
     const exams = here() === 'exams';
-    const now = exams ? LombLevelsPage.examHtml({ tagOf: labelOf, rare: examRare, badge: LombLevels.badge(examRare), ...examOpen }) : LombLevelsPage.html({ learning: lang, mine: LombMyLevel.myLevelFor(lang), yours: LombMyLevel.canLearn(V.lang) && LombMyLevel.choiceFor(V.lang) ? yourLevelHtml() : '' });
+    const now = exams ? LombLevelsPage.examHtml({ tagOf: labelOf, rare: examRare, badge: LombLevels.badge(examRare), small: examSmall }) : LombLevelsPage.html({ learning: lang, mine: LombMyLevel.myLevelFor(lang), yours: LombMyLevel.canLearn(V.lang) && LombMyLevel.choiceFor(V.lang) ? yourLevelHtml() : '' });
     if (!exams || now !== examDrawn) $('pageLevels').innerHTML = now;              // the labels arrive in several answers: what is open stays as it is
     examDrawn = exams ? now : null;
     if (hasExam && !examAsked) { examAsked = true; tell({ __lomb: 'exams', lang: 'de', words: LombLevelsPage.EXAM_WORDS, level: LombLevelsPage.RARE }); }     // is the exam list there? The answer: examTags
     if (toExams && exams) { toExams = false; scrollTo(0, 0); $('pageLevels').querySelector('h1').focus({ preventScroll: true }); }
   }
   $('pageLevels').addEventListener('click', e => {
-    const word = e.target.closest('[data-exam]');
-    if (word) {
-      examOpen.pick = word.dataset.exam;
-      const stage = LombLevelsPage.examStage(examOpen.pick, labelOf), box = $('pageLevels').querySelector('.ex-stage');
-      for (const x of word.parentNode.children) x.setAttribute('aria-pressed', x === word);
-      box.firstElementChild.outerHTML = `<div class="ex-eq">${stage.picture}</div>`; box.lastElementChild.innerHTML = stage.why;
-      return;
-    }
     if (e.target.closest('[data-exam-go]')) { V.q = ''; $('q').value = ''; filterOpen = null; V.filter = { list: new Set(['yes']) }; V.open = null; V.shown = PAGE; location.hash = 'words'; return; }
     const b = e.target.closest('[data-cov]');
     if (!b) return;
@@ -472,7 +465,7 @@
     $('pageLevels').querySelector(`[data-cov="${covLang}"]`).focus({ preventScroll: true });       // drawn anew: keep the keyboard focus
   });
 
-  $('pageLevels').addEventListener('toggle', e => { if (e.target.matches('.ex-small')) examOpen.small = e.target.open; }, true);
+  $('pageLevels').addEventListener('toggle', e => { if (e.target.matches('.ex-small')) examSmall = e.target.open; }, true);
 
   function showTexts() {
     document.documentElement.lang = LombI18n.lang;

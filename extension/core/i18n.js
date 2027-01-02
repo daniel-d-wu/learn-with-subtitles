@@ -582,7 +582,7 @@
     'd.nPhrases.other': ['{n} phrases', '{n} Wendungen', '{n} frases'],
     'd.nEntries.one': ['{n} entry', '{n} Eintrag', '{n} entrada'],
     'd.nEntries.other': ['{n} entries', '{n} Einträge', '{n} entradas'],
-    'd.modes': ['Modes', 'Modi', 'Modos'],
+    'd.modes': ['Learn Modes', 'Lernmodi', 'Modos de aprendizaje'],
     'd.modesSub': ['How Hunt and Chill work.', 'So funktionieren Jagd- und Chill-Modus.', 'Cómo funcionan los modos caza y Chill.'],
     'd.navStats': ['Stats', 'Statistik', 'Estadísticas'],
     'd.statsSub': ['What you have heard and saved so far.', 'Was du bisher gehört und gespeichert hast.', 'Lo que has oído y guardado hasta ahora.'],

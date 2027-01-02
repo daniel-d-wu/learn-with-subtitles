@@ -149,7 +149,7 @@ export default async function examWords({ c, tab, check, until, setSettings, pop
   // Whoever goes there with the keyboard sees where they are.
   for (const x of [".ex-go", ".ex-small summary", ".parts a"]) {
     for (const type of ["keyDown", "keyUp"]) await c.send("Input.dispatchKeyEvent", { type, key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 }, d.sessionId);
-    check("the keyboard's place is outlined: " + x, await d.ev(`(()=>{const e=document.querySelector('${x}');e.focus({focusVisible:true});const s=getComputedStyle(e);return s.outlineStyle==='solid'&&s.outlineWidth==='2px'&&s.outlineOffset==='2px'})()`));
+    check("the keyboard's place is outlined: " + x, await until(d, `(()=>{const e=document.querySelector('${x}');e.focus({focusVisible:true});const s=getComputedStyle(e);return s.outlineStyle==='solid'&&s.outlineWidth==='2px'&&s.outlineOffset==='2px'})()`));
   }
   await is("the small print is closed", "document.querySelector('.ex-small').open", false);
   await click(".ex-small summary");

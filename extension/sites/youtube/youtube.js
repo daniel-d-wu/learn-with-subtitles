@@ -743,6 +743,19 @@
     const r = row.getBoundingClientRect(), l = panelList.getBoundingClientRect();
     if (r.top < l.top || r.bottom > l.bottom) panelList.scrollTo({ top: placeOf(row) });
   }
+  // The lines around the new place get their real height only once they are in sight, a picture or two later: then the place is corrected
+  // (since 2027-01-01). Until nothing moves any more, at most ten pictures.
+  let settling = 0;
+  function settle() {
+    const mine = ++settling; let left = 10, still = 0;
+    const look = () => {
+      if (mine !== settling || !panelList) return;
+      const was = panelList.scrollTop; keepInView();
+      still = panelList.scrollTop === was ? still + 1 : 0;
+      if (--left > 0 && still < 3) requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  }
   function paintLater() { if (!painting && toPaint.size) { painting = true; setTimeout(paintNext, 4); } }
   function paintHunt(keys) {
     const on = looks();
@@ -2270,7 +2283,7 @@
 
     // Click a word or an underlined expression = definition + Save; click the time = jump there.
     // A word inside an expression opens the word; the expression is a "Part of" link away.
-    panelList.addEventListener('scrollend', () => requestAnimationFrame(keepInView));      // the lines on the way had a guessed height
+    panelList.addEventListener('scrollend', settle);      // the lines on the way had a guessed height
     for (const type of ['wheel', 'touchmove', 'pointerdown', 'keydown']) panelList.addEventListener(type, () => { aim = null; }, { passive: true });
     panelList.addEventListener('click', e => {
       const t = e.target.closest('[data-tr]'), again = e.target.closest('[data-tr-again]');
@@ -2968,7 +2981,10 @@
       row.classList.add('cur');
       if (!panelList.matches(':hover')) {
         aim = i;
-        panelList.scrollTo({ top: placeOf(row), behavior: 'smooth' });
+        // A skip: the list jumps. Gliding there, it would draw all the lines on the way (since 2027-01-01).
+        const top = placeOf(row), far = Math.abs(top - panelList.scrollTop) > panelList.clientHeight * 1.5;
+        panelList.scrollTo({ top, behavior: far ? 'instant' : 'smooth' });
+        if (far) settle();
       }
     }
   }

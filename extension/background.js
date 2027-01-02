@@ -3,7 +3,7 @@
 // Only builds Wiktionary URLs itself (never fetches an arbitrary URL from a page).
 
 try { importScripts('core/google_id.js'); } catch { /* usually not there: no signing in with Google (core/google.js) */ }
-importScripts('core/i18n.js', 'core/heard.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/reflexive.js', 'core/preps.js', 'core/dict.js', 'core/reading.js', 'core/marks.js', 'core/helpers.js', 'core/chains.js', 'core/levels.js', 'core/meanings.js', 'core/my_level.js', 'core/colors.js', 'core/hunters.js', 'core/suggest.js', 'core/reports.js', 'core/flag_send.js', 'core/exam.js', 'core/translate_one.js', 'core/phrase_meaning.js', 'core/news.js',
+importScripts('core/i18n.js', 'core/heard.js', 'core/sentences.js', 'core/saved.js', 'core/repair_lines.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/reflexive.js', 'core/preps.js', 'core/dict.js', 'core/reading.js', 'core/marks.js', 'core/helpers.js', 'core/chains.js', 'core/levels.js', 'core/meanings.js', 'core/my_level.js', 'core/colors.js', 'core/hunters.js', 'core/suggest.js', 'core/reports.js', 'core/flag_send.js', 'core/exam.js', 'core/translate_one.js', 'core/phrase_meaning.js', 'core/news.js',
   'core/language_data.js', 'core/sync_join.js', 'core/sync.js', 'core/google.js', 'core/sync_service.js');
 
 // Offline dictionary (dict/<lang>/, see core/dict.js): files shipped inside the extension, read on demand.
@@ -185,6 +185,10 @@ const migrate = () => migrating || (migrating = runMigration().finally(() => { m
 const runMigration = () => LombSaved.migrateSaved(chrome.storage.local)
   .then(r => { if (r.merged) console.log(`Lomb: merged ${r.merged} saved records into ${r.items} items`); })
   .catch(e => console.warn('Lomb: saved-word migration failed', e))
+  // Words that were saved with the line after theirs (before v0.95.0).
+  .then(() => LombRepairLines.repairLines(chrome.storage.local))
+  .then(r => { if (r.fixed) console.log(`Lomb: gave ${r.fixed} saved words their own line`); })
+  .catch(e => console.warn('Lomb: repairing lines failed', e))
   // Invented compound meanings saved before v0.20.1 ("Gabungen" = Gabon + gene) are checked again.
   .then(() => LombSaved.recheckCompounds(chrome.storage.local, dict.lookup, dict.suggest, (to, use) => meanings.ofUse('de', to, use)))
   .then(r => { if (r.changed) console.log(`Lomb: corrected ${r.changed} saved compounds`); })

@@ -106,6 +106,14 @@ export default async function wholeLine({ c, tab, check, until, setSettings, sto
   const es = (await save(e, "s:es:queso"))?.occurrences[0];
   check("Spanish " + JSON.stringify(es), es?.sentence.text === LINES.es[0] && es.sentence.from === 11 && es.cue_text.startsWith("compra pan"));
 
+  // Saved before v0.95.0 with the next line: the background puts the right one back (core/repair_lines.js, since v0.95.1).
+  const wrong = structuredClone(await store(pop, "s:de:trinkt"));
+  for (const o of [wrong, wrong.occurrences[0]]) Object.assign(o, { cue_text: LINES.de[2], cue_idx: 3, vt: 6 });
+  await pop.ev(`chrome.storage.local.set(${JSON.stringify({ "s:de:trinkt": wrong })}).then(()=>{chrome.runtime.sendMessage({type:'fillGenders'},()=>void chrome.runtime.lastError)})`);
+  let back = null;
+  for (let i = 0; i < 80 && back?.cue_text !== LINES.de[1]; i++) { await sleep(100); back = await store(pop, "s:de:trinkt"); }
+  check("a word saved with the next line gets its own line back " + JSON.stringify(back?.occurrences), back?.cue_text === LINES.de[1] && back.occurrences.length === 1 && back.occurrences[0].vt === 3);
+
   // A row from before, next to the new ones. Then the captions go: the sentence stays.
   const T = "2026-11-02T10:00:00.000Z", old = { rec: "saved", schema: 4, key: "laterne", text: "Laterne", words: ["Laterne"], lang: "de", phrase: false, short_gloss: "lantern", save_count: 1, first_saved: T, last_saved: T, cue_text: "Die Laterne brennt", occurrences: [{ t: T, vid: "old", cue_text: "Die Laterne brennt" }] };
   await pop.ev(`chrome.storage.local.set(${JSON.stringify({ "s:de:laterne": old })})`);

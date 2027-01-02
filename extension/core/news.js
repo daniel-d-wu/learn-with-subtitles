@@ -14,6 +14,10 @@
     de: 'Hefte Lomb an: Klicke oben in Chrome auf das Puzzleteil, dann auf die Nadel. Dort sind Jagd und Chill.',
     es: 'Fija Lomb: haz clic en la pieza de puzle de Chrome, arriba, y en la chincheta. Ahí están Caza y Chill.' } };
   const ENTRIES = [
+    { id: 'right-line', since: '0.95.1', langs: ['de', 'es'], text: {
+      en: 'Some saved words had the line after theirs. They now show the line you clicked them in.',
+      de: 'Manche gespeicherten Wörter hatten die Zeile danach. Jetzt zeigen sie die Zeile, in der du geklickt hast.',
+      es: 'Algunas palabras guardadas tenían la línea siguiente. Ahora muestran la línea en la que hiciste clic.' } },
     { id: 'save-sentence', since: '0.95.0', langs: ['de', 'es'], text: {
       en: 'A saved word now keeps its whole sentence, also when the subtitles showed only a piece of it.',
       de: 'Ein gespeichertes Wort behält jetzt seinen ganzen Satz, auch wenn nur ein Teil im Untertitel stand.',

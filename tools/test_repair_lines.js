@@ -35,7 +35,18 @@ for (const [name, text, item, o] of [
   ['a video without its track', 'trinkt', {}, occ(at('Hund'), { vid: 'v2' })],
 ]) { const { fixed, was, row: r } = await after(text, item, o); check('untouched: ' + name, [fixed, JSON.stringify(r) === was], [0, true]); }
 { const own = occ(at('Hund') - 1, { t: '2026-12-02T10:00:00.000Z' }), { row: r } = await after('trinkt', {}, occ(at('Hund')), own);
-  check('already saved with the right line too: one sighting stays', r.occurrences.map(o => o.cue_text), ['Das Kind trinkt heute Milch.']); }
+  check('already saved with the right line too: one sighting stays, with the earlier date', [r.occurrences.map(o => o.cue_text), r.first_saved, r.last_saved, r.save_count],
+    [['Das Kind trinkt heute Milch.'], '2026-12-01T10:00:00.000Z', '2026-12-01T10:00:00.000Z', 1]); }
+// The word is in its line with a sign stuck to it, and the line before has it bare: the line is right.
+for (const [word, before, line] of [['ich', 'Ich sehe den Mond nicht.', 'Aber ich- ach, egal ist es.'], ['Ein', 'Ein Vogel sitzt dort oben.', 'Der Ein- und Ausgang ist zu.'], ['Hallo', 'Hallo ist ein kurzes Wort.', "Er rief 'Hallo' und ging."],
+  ['Hallo', 'Hallo ist ein kurzes Wort.', 'Er rief ’Hallo’ und ging.'], ['Haus', 'Das Haus ist sehr alt.', 'Die Haustür steht offen.']]) {
+  const was = row(word, {}, { ...occ(0), vt: 3, cue_idx: 1, cue_text: line }), s = storeOf({ 's:de:x': was });
+  s.d['t:youtube:v1:de:asr'] = { ...track, cues: [[0, 3, before], [3, 6, line]] };
+  check('untouched: ' + line, [(await R.repairLines(s)).fixed, JSON.stringify(s.d['s:de:x']) === JSON.stringify(was)], [0, true]);
+}
+{ const s = storeOf({ 's:de:x': row('Ein', {}, { ...occ(0), vt: 3, cue_idx: 1, cue_text: 'Danach gehen wir los.' }) });
+  s.d['t:youtube:v1:de:asr'] = { ...track, cues: [[0, 3, 'Der Ein- und Ausgang ist zu.'], [3, 6, 'Danach gehen wir los.']] };
+  check('a sign at the word in the line before is no obstacle', [(await R.repairLines(s)).fixed, s.d['s:de:x'].cue_text], [1, 'Der Ein- und Ausgang ist zu.']); }
 { const other = occ(at('Katze'), { vid: 'v3', exp_id: 'e3', cue_text: 'Wer trinkt Tee?' }), { row: r } = await after('trinkt', {}, occ(at('Hund')), other);
   check('other sightings stay', r.occurrences.map(o => o.cue_text).sort(), ['Das Kind trinkt heute Milch.', 'Wer trinkt Tee?']); }
 { const i = cues.findIndex((c, k) => c.whole && cues[k + 1] && cues[k + 1].whole === c.whole), w = cues[i].t.match(/\p{L}{4,}/gu).find(x => !cues[i + 1].t.includes(x)), { row: r } = await after(w, {}, occ(i + 1)), a = Z.around(cues, i);

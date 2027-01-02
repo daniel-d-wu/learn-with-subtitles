@@ -1,15 +1,17 @@
 // Words saved from the video before v0.95.0 could get the next line instead of their own: the video stopped a moment after the click, already
 // in the line that follows. This puts the right line back (since v0.96.1). Works on the stored caption track; nothing is fetched.
 //
-// Only where it is certain: a word (no phrase, no verb with several pieces) clicked in the video, whose line doesn't contain it, while the line
-// right before, without a pause between them, does. Everything else stays as it is.
+// Only where it is certain: a word (no phrase, no verb with several pieces) clicked in the video, whose letters are nowhere in its line, while the
+// line right before, without a pause between them, has the word. Everything else stays as it is.
 (function (g) {
   'use strict';
   const MAX_PAUSE = 0.5;         // seconds between the two lines
-  const S = g.LombSaved, words = text => g.LombHeard.words(text).map(w => w.toLowerCase());
+  const S = g.LombSaved, words = text => g.LombHeard.words(text).map(w => w.toLowerCase().replace(/^['’\-]+|['’\-]+$/g, ''));
+  const letters = text => String(text).normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, '');
   const has = (line, form) => { const all = words(line), own = words(form); return own.length > 0 && all.some((_, i) => own.every((w, k) => all[i + k] === w)); };
 
-  const isWrong = (r, o) => !!r.text && !r.phrase && !r.verb && o.source === 'overlay' && !o.at && !!o.vid && o.vt != null && !!o.cue_text && !has(o.cue_text, r.text);
+  const isWrong = (r, o) => !!r.text && !r.phrase && !r.verb && o.source === 'overlay' && !o.at && !!o.vid && o.vt != null && !!o.cue_text
+    && !!letters(r.text) && !letters(o.cue_text).includes(letters(r.text));          // signs at a word ("ich-") and spaces don't count: in doubt the line is right
   // The sighting with its own line, or null. cues: the lines as they are shown (core/sentences.js).
   function repaired(r, o, cues) {
     let i = -1;
@@ -40,7 +42,13 @@
       const now = (await store.get(k))[k];                       // may have been deleted or saved again meanwhile
       if (!S.isMerged(now)) continue;
       const kept = now.occurrences.filter(o => !change.has(S.occId(o))), ids = new Set(kept.map(S.occId));
-      for (const o of now.occurrences) { const next = change.get(S.occId(o)); if (next && !ids.has(S.occId(next))) { ids.add(S.occId(next)); kept.push(next); } }
+      for (const o of now.occurrences) {
+        const next = change.get(S.occId(o)), id = next && S.occId(next);
+        if (!next) continue;
+        if (!ids.has(id)) { ids.add(id); kept.push(next); continue; }
+        const n = kept.findIndex(x => S.occId(x) === id);           // the right line is saved too: one sighting, with the earlier date
+        if (String(o.t) < String(kept[n].t)) kept[n] = Object.assign({}, kept[n], { t: o.t });
+      }
       if (!now.occurrences.some(o => change.has(S.occId(o)))) continue;
       await store.set({ [k]: S.rowOf(now, kept) });
       fixed += change.size;

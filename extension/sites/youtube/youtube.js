@@ -783,8 +783,8 @@
     savedSet = { forms: new Map(), bases: new Map(), verbs: new Set(), phrases: new Map(), here: new Map() };
     for (const { rec: r } of savedItems) {
       if (String(r.lang || '').split('-')[0] !== S.audio || r.not_found) continue;
-      // A verb whose pieces are in two lines: its first piece in the line it was saved from.
-      if (r.verb) for (const o of r.occurrences || []) if (o.sentence && o.vid === S.vid && o.at && o.at.length && o.at.length < (o.sentence.at || []).length) savedSet.here.set(o.cue_text, o.at[0]);
+      // A verb whose pieces are in two lines: its first piece in the line it was saved from, and only in that sentence.
+      if (r.verb) for (const o of r.occurrences || []) if (o.sentence && o.vid === S.vid && o.at && o.at.length && o.at.length < (o.sentence.at || []).length) savedSet.here.set(o.cue_text, [...savedSet.here.get(o.cue_text) || [], { text: o.sentence.text, from: o.sentence.from, at: o.at[0] }]);
       const text = clean(r.text).toLowerCase(), base = String(r.base || r.text).toLowerCase(), several = /\s/.test(text);
       const kind = r.gender ? 'n' : /^\p{Lu}/u.test(r.text) ? '' : 'l';       // der Arm is not arm
       if (r.verb || !r.phrase) savedSet.verbs.add(base);
@@ -794,6 +794,10 @@
     return savedSet;
   }
   function starsOf(i) {
+    const out = starsIn(i), here = savedForms().here.get(S.cues[i].t), s = here && sentenceOf(i);      // two sentences can begin with the same line
+    return s ? new Set([...out, ...here.filter(x => x.text === s.text && x.from === s.from).map(x => x.at)]) : out;
+  }
+  function starsIn(i) {
     const k = lineKey(i);
     if (starMemo.has(k)) return starMemo.get(k);
     const s = savedForms(), m = marksOf.get(k), out = new Set(), used = new Set(), t = tokensOf(S.cues[i].t), low = t.map(x => clean(x.word).toLowerCase());
@@ -807,7 +811,6 @@
       const base = baseOf.get(baseKey(t[x].word, t[x].noun)) || w;
       if (!used.has(x) && !t[x].sound && (s.forms.has(w) && fits(s.forms.get(w), t[x].noun) || s.bases.has(base) && fits(s.bases.get(base), t[x].noun))) out.add(x);
     });
-    if (s.here.has(S.cues[i].t)) out.add(s.here.get(S.cues[i].t));
     for (const words of s.phrases.values()) for (let x = 0; words.length && x + words.length <= low.length; x++) if (words.every((w, y) => low[x + y] === w)) out.add(x);
     starMemo.set(k, out);                       // also before the line's marks are there: paintHunt forgets it when they come
     return out;
@@ -1243,8 +1246,7 @@
       hover.tip.innerHTML = (isExpr && word.toLowerCase() !== shown.toLowerCase()
         ? `<div class="lomb-tip-form">${esc(tr('box.expression', { text: shown }))}</div>` : '') + (res.chain?.wish ? '' : partOf()) + renderDefinition(word, res, true);
       placeTip(span);
-      const v = getVideo();
-      const ci = v ? cueAt(S.cues, v.currentTime) : -1;
+      const ci = ovMain ? Number(ovMain.dataset.cue) : -1;                     // the line on screen: the video may have stopped a moment into the next one
       const verb = res.chain && res.chain.word || shown;                       // "muss … repariert werden": Save and the flag are about repariert
       hover.save = Object.assign({ text: verb, words: tokenizeRaw(verb), res, cueIdx: ci >= 0 ? ci : null, source: 'overlay' }, piecesIn(res, line, verb));
       syncSaveBtn(hover.tip.querySelector('[data-save]'), hover.save);

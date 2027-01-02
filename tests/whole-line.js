@@ -8,9 +8,9 @@ const LINES = {
 const AT = { de: [0.5, 2.3, 4, 7], es: [0.5, 2, 4] };                      // a moment inside each line on screen
 export default async function wholeLine({ c, tab, check, until, setSettings, store, pop }) {
   await setSettings(pop, { mode: "standard", overlay: true, sidebar: true, hoverDict: true, nativeLang: "en", askLang: false, askLevel: false, askHunt: false, myLevel: { de: "3", es: "3" } });
-  const open = async (lang, vid) => {
+  const open = async (lang, vid, lines = lang) => {
     const page = await tab("https://www.youtube.com/watch?v=" + vid);
-    const body = JSON.stringify({ events: LINES[lang].map((utf8, i) => ({ tStartMs: i * 3000, dDurationMs: 2900, segs: [{ utf8 }] })) });
+    const body = JSON.stringify({ events: LINES[lines].map((utf8, i) => ({ tStartMs: i * 3000, dDurationMs: 2900, segs: [{ utf8 }] })) });
     await page.ev(`document.querySelector("video").muted=true;document.querySelector("video").pause();document.querySelector("video").currentTime=0.5;
       window.postMessage({__lomb:true,type:"timedtext",url:location.origin+"/api/timedtext?v=${vid}&lang=${lang}&fmt=json3",body:${JSON.stringify(body)}},"*")`);
     page.lang = lang;
@@ -63,6 +63,18 @@ export default async function wholeLine({ c, tab, check, until, setSettings, sto
   await point(y, 2, 4, "Tee");
   const short = (await save(y, "s:de:tee"))?.occurrences[0];
   check("a short sentence: nothing new is stored " + JSON.stringify(short), short?.cue_text === LINES.de[1] && !("sentence" in short));
+  // The video stops a moment late: it is already in the next line, the one with the word is still on screen. Only what is on screen counts.
+  await y.ev("for(const w of document.querySelectorAll('.lomb-w'))w.dispatchEvent(new MouseEvent('mouseout',{bubbles:true}))");
+  await until(y, `!${TIP}`, 3000);
+  await y.ev(`document.querySelector("video").currentTime=${AT.de[2]}`);
+  const DRINKS = `document.querySelector('.lomb-ov-main[data-cue="2"] .lomb-w[data-wi="1"]')`;
+  check("the line with trinkt is there", await until(y, `${DRINKS}?.textContent==='trinkt'`));
+  await sleep(900);
+  await y.ev(`document.querySelector("video").currentTime=6.05;${DRINKS}.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}))`);
+  check("its box is open, the video is in the next line", await until(y, `${SAVE}?.textContent.includes('☆')&&document.querySelector("video").currentTime>6`));
+  const late = (await save(y, "s:de:trinkt"))?.occurrences[0];
+  check("saved with the line on screen, not the next one " + JSON.stringify(late), late?.cue_text === LINES.de[1] && late.vt === 3 && late.cue_idx === 2);
+  await y.ev("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))");
   // A phrase over two lines, in the sidebar.
   check("the lines on the side", (await line(y, 0)).at(-1) === "wohnt" && (await line(y, 1))[0] === "und");
   for (const [row, wi] of [[0, 11], [1, 0], [1, 1]]) {
@@ -75,6 +87,19 @@ export default async function wholeLine({ c, tab, check, until, setSettings, sto
   await y.ev(`${PICK}.click()`);
   const phrase = (await saved("s:de:wohnt und dort"))?.occurrences[0];
   check("a phrase over two lines " + JSON.stringify(phrase), phrase?.sentence?.text === LINES.de[0] && phrase.sentence.from === 0);
+
+  // Another sentence that begins with the same piece: "ruft … zu sich" was not saved, so it gets no star.
+  await setSettings(pop, { mode: "hunt", hunters: 2, hunts: { de: ["saved"], es: [] } });
+  LINES.twice = [LINES.de[0], LINES.de[0].replace("noch an.", "zu sich."), LINES.de[2]];
+  const two = await open("de", "dewhole2", "twice"), RUFT = "[...document.querySelectorAll('.lomb-row .lomb-sw')].filter(w=>w.textContent==='ruft')";
+  check("both begin with the same piece", await until(two, `${RUFT}.length===2&&new Set(${RUFT}.map(w=>w.closest('.lomb-x').textContent)).size===1`));
+  await point(two, 0, 2, "ruft");
+  await save(two, "s:de:ruft an|verb");
+  await until(two, `${SAVE}?.textContent.includes('★')`);
+  check("★ on the one that was saved", await until(two, `${RUFT}[0].classList.contains('lomb-hs')`));
+  await sleep(600);
+  check("no ★ on the other one", await two.ev(`!${RUFT}[1].classList.contains('lomb-hs')`));
+  await setSettings(pop, { mode: "standard" });
 
   const e = await open("es", "eswhole1");
   await point(e, 1, 4, "queso");

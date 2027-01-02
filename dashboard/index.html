@@ -460,7 +460,7 @@
   }
   $('pageLevels').addEventListener('click', e => {
     if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.target.closest('.parts a:not([aria-current])')) { byPart = true; return; }
-    if (e.target.closest('[data-exam-go]')) { V.q = ''; $('q').value = ''; filterOpen = null; V.filter = { list: new Set(['yes']) }; V.open = null; V.shown = PAGE; location.hash = 'words'; return; }
+    if (e.target.closest('[data-exam-go]')) { V.q = ''; $('q').value = ''; filterOpen = null; V.filter = { list: new Set(['yes']) }; V.open = null; foldAll(); V.shown = PAGE; location.hash = 'words'; return; }
     const b = e.target.closest('[data-cov]');
     if (!b) return;
     covLang = b.dataset.cov; drawLevelsPage();
@@ -1131,14 +1131,13 @@
     const shown = fold ? buttons.filter((_, i) => !hid.includes(i)).join('') + `<div class="bar-rare" id="barRare"${out ? '' : ' hidden'}>${hid.map(i => buttons[i]).join('')}</div><button type="button" class="rare-btn" data-rare aria-expanded="${out}" aria-controls="barRare" aria-label="${esc(t('bar.rarer'))}"><span>${esc(t('bar.rarer'))}</span></button>` : buttons.join('');
     return `<div class="bar-part"><h3>${esc(group === 'person' ? title.replace(t('bar.person'), t('bar.person') + ' ·') : (bar.noun ? '' : t('bar.tense') + ' · ') + title)}</h3><div class="forms-bar${group === 'person' ? ' people' : group ? ' cases' : bar.noun ? '' : ' tenses'}" role="group" aria-label="${esc(title)}">${shown}<div class="bar-tip" aria-hidden="true"></div></div></div>`;
   }
-  // An opened word has two sections (since v0.88.0), both closed at first. Which ones were left open is remembered for all words, in this browser.
+  // An opened word has two sections (since v0.88.0), both closed at first, and closed again when the word is closed or another one opens.
   let sections = [];
-  if (!EXAMPLE) try { const x = JSON.parse(remembered('lomb-sections')); if (Array.isArray(x)) sections = x.filter(s => s === 'forms' || s === 'meaning'); } catch (e) {}
   const sectionHtml = (id, name, count, body) => { const on = sections.includes(id); return `<section class="word-sec"><button type="button" class="sec-head" data-section="${id}" aria-expanded="${on}" aria-controls="sec-${id}">${esc(name)}${count ? `<span>${esc(count)}</span>` : ''}</button><div class="sec-body" id="sec-${id}"${on ? '' : ' hidden'}>${body}</div></section>`; };
+  const foldAll = () => { sections = []; rareOpen = ''; };
   function toggleSection(btn) {
     const id = btn.dataset.section, on = !sections.includes(id);
     sections = on ? [...sections, id] : sections.filter(s => s !== id);
-    keep('lomb-sections', JSON.stringify(sections));
     btn.setAttribute('aria-expanded', on); $('sec-' + id).hidden = !on;
   }
   // What a sentence counted for in the bar: only when every time it was heard is in one box.
@@ -1343,7 +1342,7 @@
     if (again) again.focus({ preventScroll: true });
   }
   function closeFilter(focus) { if (!filterOpen) return; filterOpen = null; drawFilter(); if (focus) $('filterBtn').focus({ preventScroll: true }); }
-  function setFilter(filter) { V.filter = filter; V.open = null; V.shown = PAGE; render(); }
+  function setFilter(filter) { V.filter = filter; V.open = null; foldAll(); V.shown = PAGE; render(); }
 
   // If a list cannot be drawn, say so: never leave the other tab's rows under this tab's name.
   function render() {
@@ -1779,6 +1778,7 @@
     if (!row || other && !other.matches('[data-open]') || !other && String(getSelection())) return;
     const same = V.open && V.open.id === row.dataset.id && V.open.tab === V.tab;
     open.tries = 0; open.failed = false;                                                   // another word: worth another try
+    foldAll();
     V.open = same ? null : { tab: V.tab, lang: V.lang, id: row.dataset.id, base: null, more: false };
     render();
     if (other) { const again = [...document.querySelectorAll('#tbl tr.opens')].find(x => x.dataset.id === row.dataset.id); if (again) again.querySelector('[data-open]').focus({ preventScroll: true }); }

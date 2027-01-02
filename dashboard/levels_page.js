@@ -1,4 +1,4 @@
-// The page "How word levels work" of the dashboard (index.html#levels), in the user's language.
+// The page "How labels work" of the dashboard: the word levels (index.html#levels) and, for a user who has them, the exam words (#exams), in the user's language.
 // The names of the levels come from core/i18n.js (freq.*, tier.*), so they are the same here as on the words. The long texts are only here:
 // the extension does not need them. tools/test_levels_page.js checks the numbers against tools/level_bands.js.
 //   LombLevelsPage.html({ learning, mine, yours })   learning: "de" | "es", whose coverage is shown; mine: the user's level "1", "2.1" … "5.3" or null;
@@ -22,6 +22,7 @@
     lead: ['Lomb sorts words by how often people use them. The more common a word is, the lower its level, and the sooner it pays off to learn it.',
       'Lomb ordnet Wörter danach, wie oft sie benutzt werden. Je häufiger ein Wort ist, desto niedriger ist seine Stufe und desto eher lohnt es sich, es zu lernen.',
       'Lomb ordena las palabras según la frecuencia con que se usan. Cuanto más común es una palabra, más bajo es su nivel y antes vale la pena aprenderla.'],
+    partLevels: ['Word levels', 'Stufen', 'Niveles'],
     five: ['The five levels', 'Die fünf Stufen', 'Los cinco niveles'],
     fiveSub: ['Five levels by how common a word is. Levels 2 to 5 have sub-levels.', 'Fünf Stufen danach, wie häufig ein Wort ist. Die Stufen 2 bis 5 haben Teilstufen.', 'Cinco niveles según lo común que es una palabra. Los niveles 2 a 5 tienen subniveles.'],
     range: ['{from} to {to}', '{from} bis {to}', '{from} a {to}'],
@@ -82,7 +83,10 @@
   const x = (key, vars = {}) => TEXTS[key][Math.max(0, CODES.indexOf(g.LombI18n.lang))].replace(/\{(\w+)\}/g, (_, k) => vars[k]);
   const percent = p => new Intl.NumberFormat(LOCALE[g.LombI18n.lang] || 'en-US', { style: 'percent', maximumFractionDigits: 1 }).format(p / 100);
 
-  function html({ learning, mine, yours } = {}) {
+  // The top of both parts: one title, and a switch between them. parts: there is something to switch to.
+  const top = (now, parts, lead, before = '') => `<div class="lead">${before}<h1 tabindex="-1">${esc(t('d.howLevels'))}</h1>${parts ? `<nav class="seg parts" aria-label="${esc(t('d.howLevels'))}">${[['levels', x('partLevels')], ['exams', esc(t('d.examWords'))]].map(([v, name]) => `<a href="#${v}"${v === now ? ' aria-current="page"' : ''}>${name}</a>`).join('')}</nav>` : ''}<p>${lead}</p></div>`;
+
+  function html({ learning, mine, yours, parts = false } = {}) {
     const lang = Object.hasOwn(COVERAGE, learning) ? learning : 'de', steps = Object.keys(TOP).sort();
     const row = (step, i) => {
       const level = step[0], first = !i || steps[i - 1][0] !== level, share = COVERAGE[lang][level - 1], you = mine === step;
@@ -91,7 +95,7 @@
         <td class="lad-cov" rowspan="${steps.filter(s => s[0] === level).length}"><span class="meter" aria-hidden="true"><i style="width:${share}%"></i></span><b>${percent(share)}</b></td>` : ''}</tr>`;
     };
     const about = i => `<div><h3>${x('c' + i)}</h3><p>${x('c' + i + 't', { 1: esc(t('freq.1')), 2: esc(t('freq.2')), 3: esc(t('freq.3')) })}</p></div>`;
-    return `<div class="lead">${yours ? `<p class="your-level">${yours}</p>` : ''}<h1>${esc(t('d.howLevels'))}</h1><p>${x('lead')}</p></div>
+    return `${top('levels', parts, x('lead'), yours ? `<p class="your-level">${yours}</p>` : '')}
       <section class="panel"><div class="panel-top"><div><h2>${x('five')}</h2><p>${x('fiveSub')}</p></div>
         <div class="seg" role="group" aria-label="${x('coverage')}">${Object.keys(COVERAGE).map(l => `<button type="button" data-cov="${l}" aria-pressed="${l === lang}">${esc(langName(l))}</button>`).join('')}</div></div>
         <table class="ladder"><thead><tr><th>${esc(t('d.cLevel'))}</th><th>${x('sub')}</th><th>${x('byHow')}</th><th>${x('coverage')}</th></tr></thead><tbody>${steps.map(row).join('')}</tbody></table>
@@ -128,11 +132,11 @@
   }
   // In this form since 2027: two cards with a row for each label and each word, instead of boxes in boxes and words to click.
   // tagOf(word) -> { level, est } or null; rare: the word level of Fundbüro (LombLevels) or null; badge: its HTML; small: the small print is open.
-  function examHtml({ tagOf = () => null, rare = null, badge = '', small = false } = {}) {
+  function examHtml({ tagOf = () => null, rare = null, badge = '', small = false, parts = true } = {}) {
     const rows = Object.keys(EXAMPLES).map(w => examRow(w, tagOf)).filter(Boolean), rareTag = tagOf(RARE);
     const label = (tag, k) => `<div><h3 class="ex-name">${tag}${x(k + 'H')}</h3><p>${x(k)}</p></div>`;
     if (rare && rare.band === 'Rare' && rareTag && !rareTag.est) rows.push(`<div class="ex-rare">${nameOf(RARE, badge + tagHtml(rareTag))}<div><p><b>${x('examRareH')}.</b></p><p>${x('examRare1')}</p><p>${x('examRare2')}</p></div></div>`);
-    return `<div class="exam-info"><div class="lead"><h1 tabindex="-1">${esc(t('d.examWords'))}</h1><p>${x('examLead')}</p></div>
+    return `<div class="exam-info">${top('exams', parts, x('examLead'))}
       <section class="panel"><h2>${x('examLabels')}</h2><div class="ex-rows">${label(tagHtml({ level: 'B1' }), 'examOn')}${label(tagHtml({ level: 'B1', est: true }), 'examEst')}${label('<span class="tag exam no">–</span>', 'examNo')}</div></section>
       ${rows.length ? `<section class="panel"><h2>${x('examWhy')}</h2><div class="ex-rows ex-words">${rows.join('')}</div></section>` : ''}
       <button type="button" class="btn ex-go" data-exam-go>${x('examGo')}</button>

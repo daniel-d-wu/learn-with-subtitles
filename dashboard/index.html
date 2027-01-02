@@ -341,7 +341,6 @@
     phrases: ['d.tabPhrases', 'd.sPhrases', 'd.phrasesSub', 'M4 4h16v13H9l-5 4z'],
     stats: ['d.navStats', '', 'd.statsSub', 'M5 20v-8M12 20V4M19 20v-5'],
     levels: ['d.howLevels', '', '', 'M3 20h5v-5h5v-5h5V5h3'],
-    exams: ['d.examWords', '', '', 'M9 3h6v4H9zM9 5H5v16h14V5h-4M9 14l2 2 4-4'],             // where A1, A2 and B1 come from; in the place of the levels page, only with the exam data
     modes: ['d.modes', '', 'd.modesSub', 'M3 7h18M3 17h18M8 4v6M16 14v6'],
     settings: ['d.settings', '', 'd.settingsSub', 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4v6M8 14v6'],
   };
@@ -370,12 +369,13 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && menuOpen) { e.preventDefault(); closeMenu(true); } });
   $('side').addEventListener('focusout', e => { if (menuOpen && e.relatedTarget && ![$('menuBtn'), $('main')].includes(e.relatedTarget) && !$('side').contains(e.relatedTarget)) closeMenu(false); });
   const here = () => V.view === 'words' ? V.tab : V.view === 'levels' && V.exams && examLangs.has(V.lang) ? 'exams' : V.view;
+  const navPage = () => here() === 'exams' ? 'levels' : here();                             // the entry in the sidebar: the exam words are a part of the levels page
   function showNav() {
-    $('nav').querySelector('[data-view=exams]').hidden = !examLangs.has(V.lang);           // only German, and only with the exam data
-    for (const a of [...$('nav').children, ...$('tabbar').children]) { if (a.dataset.view === here()) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
-    $('pageTitle').textContent = t(NAV[here()][0]);
+    const page = navPage();
+    for (const a of [...$('nav').children, ...$('tabbar').children]) { if (a.dataset.view === page) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+    $('pageTitle').textContent = t(NAV[page][0]);
     showMyLevel();
-    document.title = t(NAV[here()][0]) + ' · ' + t('d.title') + ' · Lomb';
+    document.title = t(NAV[page][0]) + ' · ' + t('d.title') + ' · Lomb';
     showSource();
   }
   function showView() {
@@ -442,7 +442,7 @@
     const on = V.tab !== 'suggested' && !patternOn() && Object.keys(V.filter).map(filterText), q = V.tab === 'suggested' ? '' : V.q.trim();
     $('csvInfo').textContent = V.tab === 'suggested' ? t('d.setCsvKnown') : t('d.setCsvList', { list: [t(NAV[V.tab][0]), ...(on || []), ...(q ? [t('d.setCsvSearch', { text: q })] : [])].join(' · ') });
   }
-  let examAsked = false, toExams = false;                 // toExams: "Exam words" was clicked, its heading still has to get the focus
+  let examAsked = false, toExams = false, byPart = false;  // toExams: a link to the exam words, the heading still has to get the focus; byPart: the switch was clicked, it keeps the focus
   let examRare = null, examDrawn = null;                   // the word level of Einzelzimmer, and the page Exam words as it was last drawn
   let examSmall = false;                                   // its small print is open
   const labelOf = w => examTags.get(w) || null;
@@ -451,13 +451,15 @@
     const lang = covLang || (LombMyLevel.canLearn(V.lang) ? V.lang : 'de');
     LombMyLevel.set(myLevel);
     const exams = here() === 'exams';
-    const now = exams ? LombLevelsPage.examHtml({ tagOf: labelOf, rare: examRare, badge: LombLevels.badge(examRare), small: examSmall }) : LombLevelsPage.html({ learning: lang, mine: LombMyLevel.myLevelFor(lang), yours: LombMyLevel.canLearn(V.lang) && LombMyLevel.choiceFor(V.lang) ? yourLevelHtml() : '' });
+    const now = exams ? LombLevelsPage.examHtml({ tagOf: labelOf, rare: examRare, badge: LombLevels.badge(examRare), small: examSmall }) : LombLevelsPage.html({ learning: lang, mine: LombMyLevel.myLevelFor(lang), yours: LombMyLevel.canLearn(V.lang) && LombMyLevel.choiceFor(V.lang) ? yourLevelHtml() : '', parts: examLangs.has(V.lang) });
     if (!exams || now !== examDrawn) $('pageLevels').innerHTML = now;              // the labels arrive in several answers: what is open stays as it is
     examDrawn = exams ? now : null;
     if (hasExam && !examAsked) { examAsked = true; tell({ __lomb: 'exams', lang: 'de', words: LombLevelsPage.EXAM_WORDS, level: LombLevelsPage.RARE }); }     // is the exam list there? The answer: examTags
-    if (toExams && exams) { toExams = false; scrollTo(0, 0); $('pageLevels').querySelector('h1').focus({ preventScroll: true }); }
+    if (toExams && exams) { toExams = false; scrollTo(0, 0); if (!byPart) $('pageLevels').querySelector('h1').focus({ preventScroll: true }); }
+    if (byPart) { byPart = false; $('pageLevels').querySelector('.parts [aria-current]')?.focus({ preventScroll: true }); }
   }
   $('pageLevels').addEventListener('click', e => {
+    if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.target.closest('.parts a:not([aria-current])')) { byPart = true; return; }
     if (e.target.closest('[data-exam-go]')) { V.q = ''; $('q').value = ''; filterOpen = null; V.filter = { list: new Set(['yes']) }; V.open = null; V.shown = PAGE; location.hash = 'words'; return; }
     const b = e.target.closest('[data-cov]');
     if (!b) return;
@@ -485,7 +487,7 @@
   }
   // Under the title: what this page is, and where its data comes from.
   function showSource() {
-    const line = choosing && V.view === 'modes' ? 'choose.sub' : NAV[here()][2];
+    const line = choosing && V.view === 'modes' ? 'choose.sub' : NAV[navPage()][2];
     $('sub').textContent = (line ? t(line) : '') + (V.view === 'words' && V.tab === 'suggested' && D && !canAnswer && !EXAMPLE ? ' ' + t('d.sugReadOnly') : '') + (source ? ' · ' + t(source.key, source.vars) : '');
   }
   const WORD = new RegExp(LombHeard.ABBR + '|' + /[\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*/.source, 'gu');   // "z.B." is one word (core/heard.js)

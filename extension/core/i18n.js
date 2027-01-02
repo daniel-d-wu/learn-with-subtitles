@@ -585,7 +585,7 @@
     'd.statsHeard': ['Listening', 'Hören', 'Escucha'],
     'd.statsSaved': ['Your collection', 'Deine Sammlung', 'Tu colección'],
     'd.statsHow': ['How we count', 'So zählen wir', 'Cómo contamos'],
-    'd.howLevels': ['How word levels work', 'So funktionieren die Stufen', 'Cómo funcionan los niveles'],
+    'd.howLevels': ['How labels work', 'So funktionieren die Angaben', 'Cómo funcionan las etiquetas'],
     'd.exSee': ['See an example', 'Beispiel ansehen', 'Ver un ejemplo'],
     'd.exLine': ['Example words from made-up videos. Lomb collects your own words while you watch YouTube.', 'Beispielwörter aus erfundenen Videos. Lomb sammelt deine eigenen Wörter, während du YouTube schaust.', 'Palabras de ejemplo de vídeos inventados. Lomb reúne tus propias palabras mientras ves YouTube.'],
     'd.exInstall': ['Install Lomb', 'Lomb installieren', 'Instalar Lomb'],

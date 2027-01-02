@@ -10,7 +10,7 @@ const T = "2026-11-02T10:00:00.000Z";
 const rec = (text, more = {}) => ({ rec: "saved", schema: 4, key: text.toLowerCase(), text, words: text.split(" "), lang: "de", phrase: / /.test(text), short_gloss: "meaning", gloss: "meaning", save_count: 1, first_saved: T, last_saved: T, cue_text: text, occurrences: [{ t: T, vid: "old", cue_text: text }], ...more });
 const WORDS = [...new Set((WHO.join(" ") + " " + DOES.join(" ") + " " + WHEN.join(" ")).split(" "))].filter((w) => /^\p{Lu}\p{L}{3,}$/u.test(w));
 const PHRASES = [...WHEN.filter((w) => / /.test(w)), ...DOES.map((d) => d.split(" ").slice(1, 3).join(" ")), ...WHO].slice(0, 32);
-export default async function longVideo({ tab, check, until, setSettings, pop }) {
+export default async function longVideo({ c, tab, check, until, setSettings, pop }) {
   await setSettings(pop, { mode: "hunt", hunters: 2, hunts: { de: ["word", "gender", "verb", "saved"], es: [] }, overlay: true, sidebar: true, nativeLang: "en", askLang: false, askLevel: false, askHunt: false, myLevel: { de: "2", es: "2" } });
   const saved = Object.fromEntries([...WORDS.map((w) => rec(w)), ...PHRASES.map((p) => rec(p)), ...Array.from({ length: 120 }, (_, i) => rec("Muster" + String.fromCharCode(97 + i % 26, 97 + (i / 26 | 0), 97 + i % 7) + "wort"))].map((r) => [`s:de:${r.key}`, r]));
   await pop.ev(`chrome.storage.local.set(${JSON.stringify(saved)})`);
@@ -44,6 +44,20 @@ export default async function longVideo({ tab, check, until, setSettings, pop })
     await sleep(700);
     check(`jump to line ${at}: still in view`, await y.ev(`Math.abs(${VIEW}-${at})<15`));
   }
+  // Ten skips, one after another, as on the way to a scene: the list jumps, it does not glide past a thousand lines (since 2027-01-01).
+  // Counted in page layouts, which depend less on the computer than the time does: about 6 for a skip, about 40 when it glides.
+  await c.send("Performance.enable", {}, y.sessionId);
+  const used = async () => { const m = Object.fromEntries((await c.send("Performance.getMetrics", {}, y.sessionId)).result.metrics.map((x) => [x.name, x.value])); return [m.LayoutCount, m.TaskDuration * 1000]; };
+  const before = await used(), missed = [];
+  for (const at of [150, 1300, 300, 1450, 450, 1600, 600, 1750, 900, 50]) {
+    await y.ev(`document.querySelector("video").currentTime=${(at * 7 + 3) / 1000}`);
+    await sleep(900);
+    if (!await y.ev(`Math.abs(${VIEW}-${at})<15`)) missed.push(at);
+  }
+  const [layouts, busy] = (await used()).map((x, i) => Math.round(x - before[i]));
+  console.log(`long video: ten skips, ${layouts} page layouts, busy for ${busy} ms`);
+  check("ten skips: the line is in view within a second each time " + missed, !missed.length);
+  check(`ten skips without gliding past every line: ${layouts} layouts`, layouts < 200);
   // Somebody scrolls the list while the video is paused, then a saved word changes: the list stays where it is.
   const LIST = "document.querySelector('.lomb-list')";
   await y.ev(`${LIST}.dispatchEvent(new WheelEvent('wheel',{bubbles:true,deltaY:900}));${LIST}.scrollTop=20000`);

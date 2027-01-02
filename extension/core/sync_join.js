@@ -72,7 +72,7 @@
     const set = {}, remove = [], map = k => set[k] = set[k] || Object.assign({}, all[k]);
     for (const [k, v] of changes) {
       const sk = storageKeyOf(k, device), gone = v === undefined;
-      if (DIRECT.test(k)) { if (!gone) set[k] = v; else { remove.push(k); if (k.startsWith('t:')) remove.push('p:' + k.slice(2)); } }
+      if (DIRECT.test(k)) { if (!gone) set[k] = v; else { remove.push(k); if (k.startsWith('t:')) remove.push('p:' + k.slice(2), 'punct:' + k.slice(2)); } }
       else if (sk === 'known' || sk === 'later' || sk === 'sugCleared') { const m = map(sk); if (gone) delete m[k.slice(2)]; else m[k.slice(2)] = v; }
       else if (sk === 'settings') {
         const s = map(sk);

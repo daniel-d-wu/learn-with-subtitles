@@ -1,7 +1,8 @@
 // The translate button in the sidebar (since v0.42.0), with a stand-in for our server on this computer.
 import { sleep } from "./chrome.js";
 const TEST_DAY = "2026-12-24";
-export async function withTranslator(temp) {
+// say: another server's answers (tests/punctuation.js)
+export async function withTranslator(temp, say) {
   const state = { asked: [], mode: "ok", wait: 0 };
   const cors = {
     "access-control-allow-origin": "*",
@@ -17,6 +18,11 @@ export async function withTranslator(temp) {
       state.asked.push(await r.json());
       const mode = state.mode, n = state.asked.length;
       await sleep(state.wait);
+      if (say && !Number(mode)) {
+        const good = say(state.asked[n - 1]);
+        const text = mode === "refused" ? "I cannot do that." : mode === "words" ? good.replace(/Garten/g, "Park") + " Bye!" : good;
+        return Response.json({ text }, { headers: cors });
+      }
       return mode === "ok"
         ? Response.json({ text: `Answer ${n} <b>& more</b>` }, {
           headers: cors,
@@ -54,7 +60,7 @@ export async function withTranslator(temp) {
   );
   if (fixed === source) throw Error("background.js: translator clock not found");
   await Deno.writeTextFile(background, fixed);
-  return Object.assign(state, { folder, stop: () => server.shutdown() });
+  return Object.assign(state, { folder, url: `http://127.0.0.1:${server.addr.port}`, stop: () => server.shutdown() });
 }
 
 const TEXTS = {

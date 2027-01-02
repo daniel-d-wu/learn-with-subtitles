@@ -106,7 +106,7 @@ export default async function wholeLine({ c, tab, check, until, setSettings, sto
   const es = (await save(e, "s:es:queso"))?.occurrences[0];
   check("Spanish " + JSON.stringify(es), es?.sentence.text === LINES.es[0] && es.sentence.from === 11 && es.cue_text.startsWith("compra pan"));
 
-  // Saved before v0.95.0 with the next line: the background puts the right one back (core/repair_lines.js, since v0.95.1).
+  // Saved before v0.95.0 with the next line: the background puts the right one back (core/repair_lines.js, since v0.96.1).
   const wrong = structuredClone(await store(pop, "s:de:trinkt"));
   for (const o of [wrong, wrong.occurrences[0]]) Object.assign(o, { cue_text: LINES.de[2], cue_idx: 3, vt: 6 });
   await pop.ev(`chrome.storage.local.set(${JSON.stringify({ "s:de:trinkt": wrong })}).then(()=>{chrome.runtime.sendMessage({type:'fillGenders'},()=>void chrome.runtime.lastError)})`);

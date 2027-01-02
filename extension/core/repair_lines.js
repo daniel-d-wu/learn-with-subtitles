@@ -1,5 +1,5 @@
 // Words saved from the video before v0.95.0 could get the next line instead of their own: the video stopped a moment after the click, already
-// in the line that follows. This puts the right line back (since v0.95.1). Works on the stored caption track; nothing is fetched.
+// in the line that follows. This puts the right line back (since v0.96.1). Works on the stored caption track; nothing is fetched.
 //
 // Only where it is certain: a word (no phrase, no verb with several pieces) clicked in the video, whose line doesn't contain it, while the line
 // right before, without a pause between them, does. Everything else stays as it is.

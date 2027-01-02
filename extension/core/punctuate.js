@@ -1,13 +1,15 @@
 // Punctuation for automatic subtitles that have none (since v0.96.0), through our own small server (server/punctuate/).
 // Only when "Add missing punctuation" is on in Settings (settings.punctuation). Off at first.
-// Sent, part by part and only around what is being watched: the language and the words of the subtitles. Not the video, its title or a name.
+// Sent, part by part: the part being watched and at most three ahead. One at a time, each chosen by where the video is then: nothing waits
+// to be sent, so after a skip, on another video or with the switch off, nothing of the old place follows.
+// What is sent: the language and the words of the subtitles. Not the video, its title or a name.
 // The words stay YouTube's: only signs (. , ? ! …) and capitals are taken from the answer, word by word.
 // youtube.js decides when (punctuateNext), background.js is the only one that sends.
 // Kept on this computer, `punct:<id of the track>`: { rec: 'punct', n: words of the track, parts: [[number of the first word, "the words with signs"]] },
 // next to the track, which itself stays as YouTube sent it. Never synced, not exported. punctCount: { day, n } = words sent today.
 (function (g) {
   'use strict';
-  const LANGS = ['de'];                          // 'es' works too, but is not switched on yet
+  const LANGS = ['de', 'es'];
   const URL = 'https://lomb-punctuate.flag-inbox.workers.dev/v1/punctuate';
   const PART = 130, LOOK = 30, AHEAD = 3, MAX_TEXT = 1500, A_DAY = 25000, WAIT = 20000, SAME = .9;
 

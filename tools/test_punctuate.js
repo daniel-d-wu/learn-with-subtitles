@@ -16,7 +16,12 @@ is('with signs', P.needs(cues(['Der Hund schläft', 'im Garten.', 'Ja.'])), fals
 is('one sign in ten lines is still none', P.needs(cues([...Array(9).fill('und dann weiter'), 'ja.'])), true);
 is('only sounds', P.needs(cues(['[Musik]', '♪ ♪'])), false);
 is('sounds are not sent', P.wordsOf(cues(['>> hallo [Musik spielt] du', '♪ da'])), [{ w: 'hallo', i: 0 }, { w: 'du', i: 0 }, { w: 'da', i: 1 }]);
-is('languages', [P.canLang('de'), P.canLang('en'), P.canLang('constructor')], [true, false, false]);
+is('languages', [P.canLang('de'), P.canLang('es'), P.canLang('en'), P.canLang('constructor')], [true, true, false, false]);
+// Spanish: the signs in front of a word, and accents.
+{ const raw = cues(['dónde está la llave azul', 'no lo sé qué lástima', 'pregunta a tu hermana']), t = P.track(raw), part = t.next(0);
+  t.put(0, P.take(part.words, '¿Dónde está la llave azul? No lo sé. ¡Qué lástima! Pregunta a tu hermana.', true).words);
+  is('Spanish sentences', LombSentences.toSentences(t.cues(), 'es').map(c => c.t).join(' | ').replace(/ \| /g, ' '), '¿Dónde está la llave azul? No lo sé. ¡Qué lástima! Pregunta a tu hermana.');
+  is('Spanish: only the signs changed', P.samePlain(t.cues().map(c => c.t).join(' '), raw.map(c => c.t).join(' ')), true); }
 
 // Only signs and capitals.
 for (const [old, now, want] of [['hund', 'Hund.', 'Hund.'], ['qué', '¿Qué', '¿Qué'], ['no', '¡No!', '¡No!'], ['hund', '**Hund**,', 'Hund,'], ['hund', '<b>Hund</b>', 'hund'], ['hund', '"Hund"', 'Hund'],

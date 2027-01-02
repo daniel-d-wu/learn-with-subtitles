@@ -3,7 +3,10 @@ import { sleep } from "./chrome.js";
 import { withTranslator } from "./translate.js";
 const NAMES = ["Anna", "Jonas", "Mira", "Paul", "Lena", "Oskar", "Frida", "Emil"], THINGS = ["Lampe", "Gitarre", "Suppe", "Leiter", "Decke"];
 const FILM = Array.from({ length: 1600 }, (_, i) => [`${NAMES[i % 8]} trägt die alte ${THINGS[i % 5]} langsam in den Garten hinter dem Haus.`, `Hast du schon gesehen, wo ${NAMES[(i + 3) % 8]} heute die ${THINGS[(i + 2) % 5]} gelassen hat?`, `Nein, aber ich suche nachher noch einmal im Keller.`][i % 3]).join(" ").split(" ");
-const PLAINFILM = FILM.map((w) => w.toLowerCase().replace(/[.,?]/g, "")), PER = 9;
+const bare = (w) => w.toLowerCase().replace(/[.,?!¿¡]/g, "");
+// The same in Spanish, shorter.
+const SPANISH = Array.from({ length: 150 }, (_, i) => [`${NAMES[i % 8]} lleva la ${["lámpara", "guitarra", "sopa", "escalera", "manta"][i % 5]} vieja al jardín de atrás.`, `¿Has visto dónde dejó ${NAMES[(i + 3) % 8]} la llave del sótano?`, `¡Qué lástima, mañana la busco otra vez!`][i % 3]).join(" ").split(" ");
+const PLAINFILM = FILM.map((w) => bare(w)), PER = 9;
 const LONG = Array.from({ length: Math.ceil(FILM.length / PER) }, (_, i) => ({ t: PLAINFILM.slice(i * PER, i * PER + PER).join(" "), s: i * 7, d: 6 }));
 // Most checks use its first 1,300 words.
 const SCRIPT = FILM.slice(0, 1305), PLAIN = PLAINFILM.slice(0, 1305);
@@ -13,8 +16,8 @@ const LINES = Array.from({ length: Math.ceil(PLAIN.length / PER) }, (_, i) => ({
 // The server answers with the script's words at that place; mode: how it behaves.
 export async function withPunctuation(temp) {
   const server = await withTranslator(temp, (q) => {
-    const words = q.text.split(" "), n = words.length, at = PLAINFILM.findIndex((_, k) => words.every((w, i) => PLAINFILM[k + i] === w));
-    return FILM.slice(at, at + n).join(" ");
+    const words = q.text.split(" "), n = words.length, [plain, film] = q.lang === "es" ? [SPANISH.map(bare), SPANISH] : [PLAINFILM, FILM], at = plain.findIndex((_, k) => words.every((w, i) => plain[k + i] === w));
+    return film.slice(at, at + n).join(" ");
   });
   const file = server.folder + "/core/punctuate.js", text = await Deno.readTextFile(file);
   const next = text.replace(/const URL = '[^']*';/, `const URL = '${server.url}/v1/punctuate';`);
@@ -30,11 +33,11 @@ export default async function punctuation({ tab, check, until, setSettings, pop,
     const dir = Deno.env.get("LOMB_SHOTS");
     if (dir) await Deno.writeFile(`${dir}/${name}.png`, Uint8Array.fromBase64((await c.send("Page.captureScreenshot", {}, p.sessionId)).result.data));
   };
-  const open = async (vid, lines = LINES) => {
+  const open = async (vid, lines = LINES, lang = "de") => {
     const y = await tab("https://www.youtube.com/watch?v=" + vid);
     await y.ev(`document.querySelector("video").muted=true;document.querySelector("video").pause();document.querySelector("video").currentTime=0.05`);
     const body = JSON.stringify({ events: lines.map((l) => ({ tStartMs: l.s, dDurationMs: l.d, segs: [{ utf8: l.t }] })) });
-    await y.ev(`window.postMessage({__lomb:true,type:"timedtext",url:location.origin+"/api/timedtext?v=${vid}&lang=de&kind=asr&fmt=json3",body:${JSON.stringify(body)}},"*")`);
+    await y.ev(`window.postMessage({__lomb:true,type:"timedtext",url:location.origin+"/api/timedtext?v=${vid}&lang=${lang}&kind=asr&fmt=json3",body:${JSON.stringify(body)}},"*")`);
     if (!await until(y, `document.querySelector('.lomb-row')?.textContent.toLowerCase().includes(${JSON.stringify(lines[0].t.toLowerCase().slice(0, 20))})`)) throw Error("no lines: " + vid);
     return y;
   };
@@ -203,6 +206,31 @@ export default async function punctuation({ tab, check, until, setSettings, pop,
   check(`the page never stands still for 500 ms: ${freeze}`, freeze < 500);
   check(`one page layout under 50 ms: ${layout}`, layout < 50);
   await film.go("about:blank");
+
+  // Spanish.
+  inbox.wait = 0;
+  const bareEs = SPANISH.map(bare), es = await open("esp1", Array.from({ length: Math.ceil(bareEs.length / PER) }, (_, i) => ({ t: bareEs.slice(i * PER, i * PER + PER).join(" "), s: i * 90, d: 88 })), "es"), esAt = inbox.asked.length;
+  await go(es, 1); await play(es, 1200);
+  check("Spanish: signs in front too", await until(es, `/ jardín de atrás\\. ¿Has visto dónde dejó [A-Z][a-z]+ la llave del sótano\\? ¡Qué lástima, mañana la busco otra vez! [A-Z]/.test(${ROWS}.join(' '))`, 12000));
+  check("Spanish: the language is sent along", inbox.asked.length > esAt && inbox.asked.slice(esAt).every((q) => q.lang === "es" && Object.keys(q).sort().join() === "lang,text"));
+  await es.go("about:blank");
+
+  // While an answer is still on its way: nothing of the old place follows after a skip, with the switch off, or on another video.
+  const waiting = async (vid) => { inbox.wait = 2500; const from = inbox.asked.length, p = await open(vid); await play(p, 700); for (let i = 0; i < 40 && inbox.asked.length === from; i++) await sleep(100); return [p, from]; };
+  const placeOf = (q) => PLAIN.join(" ").indexOf(q.text) / PLAIN.join(" ").length;
+  { const [p, from] = await waiting("delongpc");
+    await go(p, 12.9); await sleep(4500);
+    check("skip while waiting: the next one is from the new place", inbox.asked.length > from + 1 && inbox.asked.slice(from + 1).every((q) => placeOf(q) > .4));
+    await p.go("about:blank"); }
+  { const [p, from] = await waiting("delongpd");
+    await setSettings(pop, { punctuation: false }); await play(p, 800); await sleep(4500);
+    check("switched off while waiting: nothing more is sent", inbox.asked.length === from + 1);
+    await setSettings(pop, { punctuation: true }); await p.go("about:blank"); }
+  { const [p, from] = await waiting("delongpe");
+    await p.ev("history.pushState({},'','/watch?v=delongpf')"); await play(p, 800); await sleep(4500);
+    check("another video while waiting: nothing more of the old one is sent", inbox.asked.length === from + 1);
+    await p.go("about:blank"); }
+  inbox.wait = 0;
 
   // The day's words are used up.
   const n = inbox.asked.length;

@@ -110,7 +110,7 @@ export default async function wordOpens(
 
   await tabTo("saved");
   await is("Saved words: the columns", "[...document.querySelectorAll('#tbl thead th')].map(x=>x.textContent.replace(/[↑↓↕]/g,'').trim()).filter(Boolean).join('|')", "Word|Word level|Saved|Video");
-  // Two sections, both closed at first. What is left open stays open, in the next word and after a reload.
+  // Two sections, both closed at first, and closed again with their word.
   const HEADS = "[...document.querySelectorAll('.sec-head')].map(b=>b.textContent+(b.getAttribute('aria-expanded')==='true'?' open':' closed')+(document.getElementById(b.getAttribute('aria-controls')).offsetParent?' shown':'')).join(' | ')";
   const section = (id) => d.ev(`document.querySelector('[data-section=${id}]').click()`);
   await open("sich umziehen");
@@ -121,15 +121,21 @@ export default async function wordOpens(
   await open("blau");
   await is("an adjective has only its sentences", HEADS.replace(".join(' | ')", "[0]"), "Where you heard it closed");
   await open("warten");
-  await is("the next word: Meaning is still open", HEADS + ".split(' | ')[0]", "Explore every formTense 1 of 4 heard · Person 3 of 7 heard closed");
+  await is("the next word: closed again", HEADS, "Explore every formTense 1 of 4 heard · Person 3 of 7 heard closed");
+  await section("forms");
+  await is("its section opens", HEADS, "Explore every formTense 1 of 4 heard · Person 3 of 7 heard open shown");
+  await d.ev("document.querySelector('tr.open [data-open]').click()");
+  check("the word is closed", await until(d, "!document.querySelector('.fam')"));
+  await open("warten");
+  await is("closed and opened again: both closed", HEADS, "Explore every formTense 1 of 4 heard · Person 3 of 7 heard closed");
+  await section("forms");
   await d.ev("location.reload()");
   await sleep(1200);
   await until(d, "!document.getElementById('app').hidden");
   await pick("lang", "de");
   await tabTo("saved");
   await open("sich umziehen");
-  await is("after a reload too", HEADS, "Explore every formTense 1 of 4 heard · Person 1 of 7 heard closed | Meaning open shown");
-  await section("meaning");
+  await is("after a reload too", HEADS, "Explore every formTense 1 of 4 heard · Person 1 of 7 heard closed | Meaning closed");
   await section("forms");
   await is("and the other way round", HEADS, "Explore every formTense 1 of 4 heard · Person 1 of 7 heard open shown | Meaning closed");
   await is("one saved form across two sentences", "document.querySelectorAll('.fam-heard li').length", 1);

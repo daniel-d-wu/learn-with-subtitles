@@ -46,9 +46,7 @@ export default async function bulletsWords({ c, tab, check, until, setSettings, 
   const pick = (id, value) => d.ev(`{const x=document.getElementById('${id}');x.value='${value}';x.dispatchEvent(new Event('change',{bubbles:true}))}`);
   await pick("lang", "de");
   await d.ev("location.hash='saved'");
-  // Saved words (since v0.88.0): the meanings are in the opened word. Both sections are left open here; the page remembers it.
-  await d.ev("localStorage.setItem('lomb-sections','[\"forms\",\"meaning\"]');location.reload()");
-  await sleep(800);
+  // Saved words (since v0.88.0): the meanings are in the opened word.
   await until(d, "!document.getElementById('app').hidden");
   const rowWith = (w) => `[...document.querySelectorAll('#tbl tbody tr.opens')].find(r=>r.querySelector('.w').textContent.includes('${w}'))`;
   const MEAN = "document.querySelector('.fam #sec-meaning')", ITEMS = `[...(${MEAN}?.querySelectorAll('.lomb-means li')||[])].map(x=>x.firstChild.textContent.trim()).join('|')`;
@@ -56,6 +54,7 @@ export default async function bulletsWords({ c, tab, check, until, setSettings, 
     await until(d, `!!(${rowWith(w)})`);
     await d.ev(`{const r=${rowWith(w)};if(!r.matches('.open'))r.querySelector('[data-open]').click()}`);
     check(w + " opens", await until(d, `(${rowWith(w)}).matches('.open')&&!!document.querySelector('.fam .word-sec')`));
+    await d.ev("document.querySelectorAll('.fam [data-section][aria-expanded=false]').forEach(b=>b.click())");
   };
   // Saved phrases keep their column.
   const cell = (w) => `[...document.querySelectorAll('#tbl tbody tr:not(.fam)')].find(r=>r.querySelector('.w')?.textContent.includes('${w}'))?.querySelector('td[title]')`;
@@ -150,7 +149,6 @@ export default async function bulletsWords({ c, tab, check, until, setSettings, 
   await b.ev("window.__t=performance.now();new MutationObserver((x,o)=>{if(document.querySelectorAll('#tbl tbody tr').length>999){window.__took=Math.round(performance.now()-window.__t);o.disconnect()}}).observe(document.getElementById('tbl'),{childList:true,subtree:true});location.hash='saved'");
   check("1,000 words: the rows are there", await until(b, "window.__took>0"));
   // Opening one: as fast as before, and with today's meaning.
-  await b.ev("localStorage.setItem('lomb-sections','[\"meaning\"]')");
   await until(b, "!!document.querySelector('#tbl tr.opens')");
   await sleep(2500);
   const times = [];

@@ -136,6 +136,43 @@ export default async function punctuation({ tab, check, until, setSettings, pop,
   check("Chill: nothing is sent", inbox.asked.length === before.length);
   await setSettings(pop, base);
 
+  // A word saved and flagged, and a line translated, before the signs come: the same afterwards. The raw lines are cut elsewhere than the sentences.
+  inbox.wait = 2500; inbox.mode = "ok";
+  const s = await open("delongpa");
+  await go(s, .5);
+  const WORD = "[...document.querySelectorAll('.lomb-row .lomb-sw')].find(x=>/^leiter$/i.test(x.textContent))", SAVE = "document.querySelector('.lomb-selbox [data-sel=save]')", FLAG = "document.querySelector('.lomb-selbox .lomb-flag')";
+  await s.ev(`${WORD}.click()`);
+  check("save: the box is open", await until(s, `!!${SAVE}&&!${SAVE}.disabled`));
+  await sleep(900);      // a box that has just opened takes no click
+  await s.ev(`${SAVE}.click()`);
+  check("saved here", await until(s, `${SAVE}.disabled`));
+  await s.ev(`${FLAG}.click()`);
+  check("flagged", await until(s, `${FLAG}.classList.contains('on')`));
+  const before1 = await s.ev(`${WORD}.closest('.lomb-x').textContent`);
+  await s.ev("document.querySelector('.lomb-selbox [data-sel=clear]').click()");
+  await play(s, 3500); await go(s, 11.5); await sleep(3500);
+  const after1 = await s.ev(`${WORD}.closest('.lomb-x').textContent`);
+  check(`the line changed: ${before1} / ${after1}`, before1 !== after1 && /Leiter/.test(after1));
+  await s.ev(`${WORD}.click()`);
+  await until(s, `/Saved/.test(${SAVE}?.textContent)`);
+  const button = await s.ev(`${SAVE}.textContent+(${SAVE}.disabled?" (off)":"")`);
+  check("still saved from this line: " + button, /Saved/.test(button) && / \(off\)$/.test(button) && !/line/.test(button));
+  check("still flagged", await until(s, `${FLAG}.classList.contains('on')`));
+  check("one sighting", await pop.ev("chrome.storage.local.get(null).then(x=>Object.values(x).filter(r=>r.rec==='saved'&&/^leiter$/i.test(r.text)).map(r=>r.occurrences.length).join()==='1')"));
+  await s.go("about:blank");
+  // A line that is a whole sentence and only gets its signs: its open translation stays below it.
+  inbox.wait = 1500;
+  const SENT = FILM.slice(0, 1305).join(" ").match(/[^.?]+[.?]/g).slice(0, 120).map((x) => x.trim().toLowerCase().replace(/[.,?]/g, ""));
+  const o = await open("delongpb", SENT.map((t, i) => ({ t, s: i < 12 ? i * 1000 : 12000 + i * 15, d: i < 12 ? 990 : 14 })));
+  const ROW = "document.querySelectorAll('.lomb-row')[3]", BOX = `${ROW}.nextElementSibling`;
+  await o.ev(`${ROW}.querySelector('.lomb-tr-btn').click()`);
+  check("translated", await until(o, `${BOX}.classList.contains('lomb-tr')&&!${BOX}.classList.contains('busy')`));
+  const said = await o.ev(`${BOX}.textContent`);
+  await play(o, 3000); await go(o, 11.5);
+  check("the line got its signs", await until(o, `/^[A-ZÄÖÜ].*[.?]$/.test(${ROW}.querySelector('.lomb-x').textContent)`));
+  check("its translation is still there", said.length > 5 && await o.ev(`${BOX}.classList.contains('lomb-tr')&&${BOX}.textContent===${JSON.stringify(said)}`));
+  await o.go("about:blank");
+
   // Answers that are of no use: the lines stay.
   inbox.wait = 0;
   for (const [mode, vid] of [["503", "delongp5"], ["refused", "delongp6"], ["words", "delongp7"]]) {

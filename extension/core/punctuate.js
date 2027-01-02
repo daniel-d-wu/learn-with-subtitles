@@ -54,6 +54,21 @@
     return { upto, words: done.slice(0, upto) };
   }
 
+  // Is one of these words, in the lines first..last, the one that was in `line` at about t seconds? The lines may have been cut differently
+  // then, and without signs. So the line is looked for by its words, the place nearest to t.
+  function sameMoment(cues, first, last, words, line, t) {
+    const all = wordsOf(cues), keys = all.map(x => core(x.w)), old = wordsOf([{ t: String(line || '').split(' … ')[0] }]).map(x => core(x.w)), mine = words.map(core).filter(Boolean);
+    if (!old.length || !mine.length) return false;
+    let at = -1, far = Infinity;
+    for (let k = 0; k + old.length <= keys.length; k++) {
+      if (keys[k] !== old[0] || !old.every((w, n) => keys[k + n] === w)) continue;
+      const c = cues[all[k].i], d = t == null ? 0 : t < c.s ? c.s - t : t > c.e ? t - c.e : 0;
+      if (d < far) { far = d; at = k; }
+    }
+    return at >= 0 && old.some((w, n) => mine.includes(w) && all[at + n].i >= first && all[at + n].i <= last);
+  }
+  const samePlain = (a, b) => { const x = wordsOf([{ t: a }]).map(y => core(y.w)).join(' '); return !!x && x === wordsOf([{ t: b }]).map(y => core(y.w)).join(' '); };
+
   // The state of one track: which of its words have been looked at, and what they became.
   function track(cues, kept) {
     const words = wordsOf(cues), now = new Array(words.length).fill(undefined);      // the word with signs; undefined: not looked at yet
@@ -121,5 +136,5 @@
       } catch { return { error: 'later' }; }       // no internet, too slow, or not an answer
     };
   }
-  g.LombPunctuate = { create, track, take, align, dress, needs, canLang, wordsOf, LANGS, PART, LOOK, AHEAD, A_DAY, MAX_TEXT };
+  g.LombPunctuate = { create, track, take, align, dress, needs, canLang, wordsOf, sameMoment, samePlain, LANGS, PART, LOOK, AHEAD, A_DAY, MAX_TEXT };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

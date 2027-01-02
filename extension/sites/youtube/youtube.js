@@ -499,10 +499,14 @@
     while (a < old.length && a < next.length && same(old[a], next[a])) a++;
     while (z < old.length - a && z < next.length - a && same(old[old.length - 1 - z], next[next.length - 1 - z])) z++;
     const oldEnd = old.length - z, newEnd = next.length - z, by = next.length - old.length;
+    const trs = [];
+    for (let i = a; i < oldEnd; i++) if (shownTr.has(trKey(i))) trs.push([i, shownTr.get(trKey(i))]);
     const move = i => i < a ? i : i >= oldEnd ? i + by : -1, moved = set => new Set([...set].map(move).filter(i => i >= 0));
     S.cues = next;
     S.curIdx = move(S.curIdx); S.onScreen = move(S.onScreen); S.apArm = move(S.apArm); S.apDone = move(S.apDone);
     if (aim !== null) aim = move(aim);
+    // A translation stays with its line when the line only got its signs.
+    for (const [i, st] of trs) for (let k = a; k < newEnd; k++) if (next[k].s === old[i].s && LombPunctuate.samePlain(next[k].t, old[i].t)) shownTr.set(trKey(k), st);
     S.seen = moved(S.seen); toPaint = moved(toPaint);
     if (S.expr) S.expr = [...S.expr.slice(0, a), ...findAllExpressions(next.slice(Math.max(0, a - 2), newEnd + 2), S.exprIndex).slice(Math.min(a, 2)).slice(0, newEnd - a), ...S.expr.slice(oldEnd)];
     if (panelList && panelRows.length === old.length) {
@@ -2170,11 +2174,24 @@
     const item = Object.assign({ text: o.text, words: o.words, lang: S.audio, phrase: o.words.length > 1 && !o.at, meaning_lang: 'en' }, glossFields(o.res));
     const key = LombSaved.savedKey(S.audio, o.text, !!o.at);
     const cur = (await chrome.storage.local.get(key))[key];
-    const rec = LombSaved.upsertSaved(cur, item, sighting(o));
+    const sg = sighting(o), had = sightingIn(cur, o, sg);
+    const rec = LombSaved.upsertSaved(cur, item, had ? { ...sg, cue_text: had.cue_text } : sg);
     await chrome.storage.local.set({ [key]: rec });
     if (LombSaved.needsMeaning(rec, settings.nativeLang)) chrome.runtime.sendMessage({ type: 'fillMeanings' }, () => void chrome.runtime.lastError);
     else if (LombSaved.needsTranslation(rec, settings.nativeLang)) chrome.runtime.sendMessage({ type: 'phraseSaved', key }, () => void chrome.runtime.lastError);
     return rec;
+  }
+  // The sighting of this very moment, or null. Since v0.96.0 a line can get its signs, and another beginning and end, after a word was saved from it.
+  function sameMoment(o, line, t) {
+    const i = o.cueIdx, c = i != null && S.cues[i];
+    if (!c) return false;
+    const inLine = LombHeard.words(c.t), pieces = o.at && (sighting(o).at || []).map(k => inLine[k]).filter(Boolean);      // a verb: its pieces here, "ruft", not "anrufen"
+    return LombPunctuate.sameMoment(S.cues, i, Math.max(i, o.cueEnd || 0), pieces && pieces.length ? pieces : o.words || [o.word || o.text], line, t);
+  }
+  function sightingIn(rec, o, sg) {
+    if (!LombSaved.isMerged(rec)) return null;
+    const from = x => x.exp_id || x.vid || '';
+    return rec.occurrences.find(x => LombSaved.occId(x) === LombSaved.occId(sg)) || rec.occurrences.find(x => from(x) === from(sg) && sameMoment(o, x.cue_text, x.vt)) || null;
   }
   // Save button: "☆ Save", or "★ Saved · 2×" once the form is saved. If this line is not one of
   // its sightings yet, the button stays clickable and adds it ("+ this line").
@@ -2189,7 +2206,7 @@
   }
   function showSaveState(btn, rec, o) {
     const n = rec ? (LombSaved.isMerged(rec) ? rec.save_count : 1) : 0;
-    const here = rec && LombSaved.hasOccurrence(rec, sighting(o));
+    const here = !!sightingIn(rec, o, sighting(o));
     btn.classList.toggle('done', n > 0);
     btn.disabled = !!here;
     btn.textContent = !n ? tr('box.saveWord') : tr('box.saved', { n }) + (here ? '' : tr('box.addLine'));
@@ -2242,7 +2259,7 @@
   chrome.storage.local.get('reports').then(r => { reportMap = r.reports || {}; syncBoxes(); }).catch(() => {});
   chrome.storage.onChanged.addListener((changes, area) => { if (area === 'local' && changes.reports) { reportMap = changes.reports.newValue || {}; syncBoxes(); } });
   const flagWord = o => LombSaved.flagWord(o.word || o.text, o.res && o.res.uses && o.res.uses[0]);
-  const reportFor = o => { const at = w => LombReports.inLine(reportMap, S.audio, w, S.vid, sighting(o).cue_text || ''); return o && (at(flagWord(o)) || at(o.word || o.text)); };      // flagged as a phrase before v0.75.0
+  const reportFor = o => { const at = w => LombReports.inLine(reportMap, S.audio, w, S.vid, sighting(o).cue_text || '') || LombReports.ofWord(reportMap, S.audio, w).find(r => r.where === 'box' && r.vid === S.vid && sameMoment(o, r.line, r.t)); return o && (at(flagWord(o)) || at(o.word || o.text)); };      // flagged as a phrase before v0.75.0
   function syncFlag(root, o) {
     const btn = root.querySelector('.lomb-flag'); if (!btn) return;
     const on = !!reportFor(o), label = tr(on ? 'box.unreport' : LombReports.isWord(flagWord(o)) ? 'box.report' : 'box.reportPhrase');
@@ -2988,8 +3005,8 @@
     const done = r => {
       st.busy = false;
       if (r && r.text) st.text = r.text; else st.error = true;
-      const at = S.cues[i] && trKey(i) === key ? i : S.cues.findIndex((c, k) => trKey(k) === key);
-      if (at >= 0 && shownTr.get(key) === st) drawTr(at);
+      const mine = k => shownTr.get(trKey(k)) === st, at = S.cues[i] && mine(i) ? i : S.cues.findIndex((c, k) => mine(k));      // the line can have moved, or got its signs (swapCues)
+      if (at >= 0) drawTr(at);
     };
     try {
       chrome.runtime.sendMessage({ type: 'translateOne', from: S.audio, to: settings.nativeLang, text: S.cues[i].t }, r => done(chrome.runtime.lastError ? null : r));

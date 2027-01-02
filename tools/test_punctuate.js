@@ -86,5 +86,16 @@ reply = () => new Response(JSON.stringify({ text: good })); kept2 = { day, n: P.
 const two = await Promise.all([ask('de', said), ask('de', said)]);
 is('two at once at the limit of the day: one is sent', [two[0].text === good, two[1].error, calls.length, kept2.n], [true, 'day', 1, P.A_DAY - 8]);
 day = '2027-01-02'; is('the next day it works again', [(await make()('de', said)).text === good, kept2.n], [true, 12]);
+// The same moment in lines that were cut differently before: one sighting, not two.
+const nowCues = [{ s: 1, e: 3, t: 'Ja, genau.' }, { s: 3, e: 6, t: 'Heute kochen wir eine Suppe.' }, { s: 6, e: 9, t: '[Musik] Die Suppe ist heiß.' }, { s: 60, e: 63, t: 'Heute kochen wir eine Suppe.' }];
+const moment = (first, last, words, line, t) => P.sameMoment(nowCues, first, last, words, line, t);
+is('the same line, now with signs', moment(1, 1, ['Suppe'], 'heute kochen wir eine suppe', 3), true);
+is('the line began earlier and went on', moment(1, 1, ['Suppe'], 'ja genau heute kochen wir eine suppe die', 1), true);
+is('the word is not in the part both have', [moment(0, 0, ['Suppe'], 'ja genau heute kochen wir eine suppe die', 1), moment(2, 2, ['Suppe'], 'heute kochen wir eine suppe', 3)], [false, false]);
+is('the same words a minute later are another moment', [moment(3, 3, ['Suppe'], 'heute kochen wir eine suppe', 3), moment(1, 1, ['Suppe'], 'heute kochen wir eine suppe', 60)], [false, false]);
+is('a verb by its pieces, a phrase over two lines', [moment(1, 1, ['kochen'], 'genau heute kochen', 1), moment(0, 1, ['genau', 'heute'], 'ja genau heute', 1)], [true, true]);
+is('other words, or none', [moment(1, 1, ['Suppe'], 'morgen kochen wir eine suppe', 3), moment(1, 1, ['Suppe'], '', 3), moment(1, 1, [], 'heute kochen wir eine suppe', 3)], [false, false, false]);
+is('only signs differ', [P.samePlain('Ja, genau.', 'ja genau'), P.samePlain('ja genau', 'ja genau so'), P.samePlain('[Musik]', '[Musik]')], [true, false, false]);
+
 console.log(`${ok} ok, ${bad} failed`);
 if (bad) Deno.exit(1);

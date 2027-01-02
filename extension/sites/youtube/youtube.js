@@ -104,7 +104,7 @@
     if (area !== 'local' || !changes.settings) return;
     const wasOn = settings.enabled, wasLang = settings.nativeLang;
     const huntNow = () => JSON.stringify([mode(), settings.myLevel || {}, settings.hunts || {}, settings.looks || {}, settings.huntLevels || {}, settings.colors || {}]), wasHunt = huntNow();
-    Object.assign(settings, { looks: undefined, huntLevels: undefined, colors: undefined }, LombHunters.upgrade(changes.settings.newValue), { autopause: settings.autopause });
+    Object.assign(settings, { looks: undefined, huntLevels: undefined, colors: undefined, punctuation: undefined }, LombHunters.upgrade(changes.settings.newValue), { autopause: settings.autopause });
     LombMyLevel.set(settings.myLevel);
     if (huntNow() !== wasHunt) huntChanged();
     if (settings.nativeLang !== wasLang) changeLang();
@@ -313,7 +313,7 @@
         }
       }
       await chrome.storage.local.set(set);
-      if (wrong) await chrome.storage.local.remove(Object.keys(all).filter(k => /^[tp]:/.test(k) && all[k] && k.startsWith(k[0] + ':youtube:' + vid + ':' + wrong)));
+      if (wrong) await chrome.storage.local.remove(Object.keys(all).filter(k => all[k] && ['t', 'p', 'punct'].some(x => k.startsWith(x + ':youtube:' + vid + ':' + wrong))));
     } catch (e) {}
   }
   // A small box above the sidebar: the question, or how Lomb knows the language, with a way to change it. In Chill only the question,
@@ -390,6 +390,7 @@
   function rebuildCues() {
     S.cues = LombSentences.toSentences(S.raw, S.audio);
     S.joined = S.cues !== S.raw;
+    S.onScreen = -1;
     S.seen = new Set();
     S.curIdx = -1; S.apArm = -1; S.apDone = -1;
     dropPicks(true);
@@ -403,16 +404,134 @@
     askLevels(); askMarks();
   }
 
+  const trackId = (vid, track) => `youtube:${vid}:${track.lang}:${track.kind}`;
   function saveTrack(vid, track, cues) {
-    const key = `t:youtube:${vid}:${track.lang}:${track.kind}`;
     chrome.storage.local.set({
-      [key]: {
+      ['t:' + trackId(vid, track)]: {
         schema: SCHEMA, rec: 'track', content_id: 'youtube:' + vid, site: 'youtube', vid,
         audio_lang: S.audio, lang: track.lang, kind: track.kind, name: track.name,
         source: 'player_capture', fetched_at: new Date().toISOString(), n_cues: cues.length,
         cues: cues.map(c => [r3(c.s), r3(c.e), c.t]),
       },
     });
+  }
+
+  // ---------- missing punctuation (since v0.96.0) ----------
+  // Automatic subtitles without signs, and "Add missing punctuation" is on: the signs come part by part, around what is being watched
+  // (core/punctuate.js). The stored track stays as YouTube sent it. A new part changes the lines only when nobody is reading them.
+  // of: the track's words; shown: what the lines on the page have by now; wait: parts that came and are not shown yet.
+  let punct = null;
+  const wantsPunct = () => settings.punctuation === true && !!settings.enabled && showsUi() && !!S.track && S.raw.length > 0 && LombPunctuate.canLang(S.audio);
+  function punctuate(v) {
+    if (punct && (punct.raw !== S.raw || !wantsPunct())) {
+      const back = punct.raw === S.raw && punct.shown.some(Boolean);
+      punct = null;
+      if (back) rebuildCues();                  // switched off: YouTube's lines again
+    }
+    if (!wantsPunct()) return;
+    if (!punct) {
+      const mine = punct = { raw: S.raw, key: 'punct:' + trackId(S.vid, S.track), of: null, shown: [], wait: [], asking: false, next: 0, fails: 0, tried: '', off: !LombPunctuate.needs(S.raw) };
+      if (mine.off) return;
+      const ready = kept => { mine.of = LombPunctuate.track(mine.raw, kept); mine.wait = mine.of.record().parts.map(([at, t]) => ({ at, words: t.split(' ') })); };
+      chrome.storage.local.get(mine.key).then(r => ready(r[mine.key])).catch(() => ready(null));
+    }
+    if (punct.off || !punct.of) return;
+    if (punct.wait.length) showParts(v);
+    if (!punct.asking && Date.now() >= punct.next) askPart(v);
+  }
+  // The part being watched first, then a few ahead. Nothing before the video has played, and nothing during an ad (its time is not the video's).
+  function askPart(v) {
+    const mine = punct, i = lastStartedAt(v.currentTime);
+    mine.next = Date.now() + 500;
+    if (!S.exp || !(S.exp.play_s > 0) || getPlayer()?.classList.contains('ad-showing')) return;
+    const part = mine.of.next(i >= 0 ? S.cues[i].from : 0);
+    if (!part) return;
+    mine.asking = true;
+    const done = r => {
+      if (punct !== mine) return;
+      mine.asking = false;
+      if (r && (r.text || r.error === 'no')) {
+        const got = LombPunctuate.take(part.words, r.text, part.last), words = got.words || part.words.slice(0, got.upto);      // of no use: these words stay as they are
+        mine.fails = mine.next = 0;
+        mine.of.put(part.at, words);
+        chrome.storage.local.set({ [mine.key]: mine.of.record() }).catch(() => {});
+        if (got.words) mine.wait.push({ at: part.at, words });
+      } else if (r && r.error === 'day' || ++mine.fails >= 3) mine.next = Infinity;                                            // not again for this video
+      else mine.next = Date.now() + 15000 * mine.fails;
+    };
+    try { chrome.runtime.sendMessage({ type: 'punctuate', lang: S.audio, words: part.words }, r => done(chrome.runtime.lastError ? null : r)); } catch (e) { done(null); }
+  }
+  // The lines somebody is reading or working with: the one on screen, an open word box, a picked phrase.
+  function heldLines(now) {
+    const held = new Set();
+    if (now >= 0 && now === S.onScreen) held.add(now);
+    if (hover.open) { if (ovMain) held.add(Number(ovMain.dataset.cue)); if (hover.save && hover.save.cueIdx != null) held.add(hover.save.cueIdx); }
+    if (S.sel && S.sel.cueIdx != null) held.add(S.sel.cueIdx);
+    const row = side.span && side.span.closest('.lomb-row');
+    if (row) held.add(Number(row.dataset.i));
+    for (const x of pick.items.concat(spick.items)) held.add(x.cue);
+    held.delete(-1);
+    return held;
+  }
+  function showParts(v) {
+    if (panelList && panelRows.length < S.cues.length) return;                   // the list is still being drawn
+    const sel = getSelection();
+    if (sel && !sel.isCollapsed && [overlay, panelList].some(x => x && x.contains(sel.anchorNode))) return;
+    const now = cueAt(S.cues, v.currentTime), held = [...heldLines(now)], tried = JSON.stringify([now, held, punct.wait.length]);
+    if (punct.tried === tried) return;
+    const show = parts => {
+      const shown = punct.shown.slice();
+      for (const p of parts) p.words.forEach((w, k) => { shown[p.at + k] = w; });
+      const next = LombSentences.toSentences(punct.of.cues(shown), S.audio);
+      if (!held.every(i => next[i] && S.cues[i] && next[i].s === S.cues[i].s && next[i].t === S.cues[i].t)) return false;
+      punct.shown = shown;
+      swapCues(next);
+      return true;
+    };
+    if (show(punct.wait)) punct.wait = [];
+    else if (punct.wait.length > 1) punct.wait = punct.wait.filter(p => !show([p]));
+    punct.tried = punct.wait.length ? JSON.stringify([now, held, punct.wait.length]) : '';
+  }
+  // Other lines for a part of the video: only their rows are drawn anew, so the list keeps its place and a film stays fast.
+  function swapCues(next) {
+    const old = S.cues, same = (x, y) => x.s === y.s && x.e === y.e && x.t === y.t;
+    let a = 0, z = 0;
+    while (a < old.length && a < next.length && same(old[a], next[a])) a++;
+    while (z < old.length - a && z < next.length - a && same(old[old.length - 1 - z], next[next.length - 1 - z])) z++;
+    const oldEnd = old.length - z, newEnd = next.length - z, by = next.length - old.length;
+    const trs = [];
+    for (let i = a; i < oldEnd; i++) if (shownTr.has(trKey(i))) trs.push([i, shownTr.get(trKey(i))]);
+    const move = i => i < a ? i : i >= oldEnd ? i + by : -1, moved = set => new Set([...set].map(move).filter(i => i >= 0));
+    S.cues = next;
+    S.curIdx = move(S.curIdx); S.onScreen = move(S.onScreen); S.apArm = move(S.apArm); S.apDone = move(S.apDone);
+    if (aim !== null) aim = move(aim);
+    // A translation stays with its line when the line only got its signs.
+    for (const [i, st] of trs) for (let k = a; k < newEnd; k++) if (next[k].s === old[i].s && LombPunctuate.samePlain(next[k].t, old[i].t)) shownTr.set(trKey(k), st);
+    S.seen = moved(S.seen); toPaint = moved(toPaint);
+    if (S.expr) S.expr = [...S.expr.slice(0, a), ...findAllExpressions(next.slice(Math.max(0, a - 2), newEnd + 2), S.exprIndex).slice(Math.min(a, 2)).slice(0, newEnd - a), ...S.expr.slice(oldEnd)];
+    if (panelList && panelRows.length === old.length) {
+      const top = panelList.getBoundingClientRect().top, stays = panelRows.find((r, i) => move(i) >= 0 && r.getBoundingClientRect().bottom > top), was = stays && stays.getBoundingClientRect().top;
+      for (const r of panelRows.slice(a, oldEnd)) { const box = r.nextElementSibling; if (box && box.classList.contains('lomb-tr')) box.remove(); r.remove(); }
+      const fresh = [], frag = document.createDocumentFragment(), before = panelRows[oldEnd] || null;
+      for (let i = a; i < newEnd; i++) { const r = makeRow(i); fresh.push(r); frag.append(r); toPaint.add(i); }
+      panelList.insertBefore(frag, before);
+      panelRows = panelRows.slice(0, a).concat(fresh, panelRows.slice(oldEnd));
+      if (by) for (let i = newEnd; i < panelRows.length; i++) {
+        panelRows[i].dataset.i = i;
+        const b = panelRows[i].querySelector('.lomb-tr-btn'), box = panelRows[i].nextElementSibling, again = box && box.classList.contains('lomb-tr') && box.querySelector('[data-tr-again]');
+        if (b) b.dataset.tr = i;
+        if (again) again.dataset.trAgain = i;
+      }
+      for (let i = a; i < newEnd; i++) if (shownTr.has(trKey(i))) drawTr(i);
+      const off = stays ? stays.getBoundingClientRect().top - was : 0;
+      if (Math.abs(off) > 1) panelList.scrollTop += off;
+    }
+    if (S.exp) for (const r of S.exp.ranges) markRange(r[0], r[1]);
+    markSpicked();
+    const here = hereNow(), on = looks();
+    for (const i of [...toPaint]) if (panelRows[i] && Math.abs(i - here) <= NEAR) { toPaint.delete(i); paintRow(panelRows[i], i, on); }
+    paintLater();
+    askMarks();
   }
 
   // ---------- exposure ----------
@@ -2013,6 +2132,7 @@
     const index = await loadIdioms(lang);
     if (lang !== S.audio || !index) return;
     S.exprList = { total: index.total, usable: index.usable, error: index.error, failed: index.failed };
+    S.exprIndex = index;
     S.expr = findAllExpressions(S.cues, index);
     renderPanelHeader();
     if (!panelList) return;
@@ -2069,11 +2189,24 @@
     const item = Object.assign({ text: o.text, words: o.words, lang: S.audio, phrase: o.words.length > 1 && !o.at, meaning_lang: 'en' }, glossFields(o.res));
     const key = LombSaved.savedKey(S.audio, o.text, !!o.at);
     const cur = (await chrome.storage.local.get(key))[key];
-    const rec = LombSaved.upsertSaved(cur, item, sighting(o));
+    const sg = sighting(o), had = sightingIn(cur, o, sg);
+    const rec = LombSaved.upsertSaved(cur, item, had ? { ...sg, cue_text: had.cue_text } : sg);
     await chrome.storage.local.set({ [key]: rec });
     if (LombSaved.needsMeaning(rec, settings.nativeLang)) chrome.runtime.sendMessage({ type: 'fillMeanings' }, () => void chrome.runtime.lastError);
     else if (LombSaved.needsTranslation(rec, settings.nativeLang)) chrome.runtime.sendMessage({ type: 'phraseSaved', key }, () => void chrome.runtime.lastError);
     return rec;
+  }
+  // The sighting of this very moment, or null. Since v0.96.0 a line can get its signs, and another beginning and end, after a word was saved from it.
+  function sameMoment(o, line, t) {
+    const i = o.cueIdx, c = i != null && S.cues[i];
+    if (!c) return false;
+    const inLine = LombHeard.words(c.t), pieces = o.at && (sighting(o).at || []).map(k => inLine[k]).filter(Boolean);      // a verb: its pieces here, "ruft", not "anrufen"
+    return LombPunctuate.sameMoment(S.cues, i, Math.max(i, o.cueEnd || 0), pieces && pieces.length ? pieces : o.words || [o.word || o.text], line, t);
+  }
+  function sightingIn(rec, o, sg) {
+    if (!LombSaved.isMerged(rec)) return null;
+    const from = x => x.exp_id || x.vid || '';
+    return rec.occurrences.find(x => LombSaved.occId(x) === LombSaved.occId(sg)) || rec.occurrences.find(x => from(x) === from(sg) && sameMoment(o, x.cue_text, x.vt)) || null;
   }
   // Save button: "☆ Save", or "★ Saved · 2×" once the form is saved. If this line is not one of
   // its sightings yet, the button stays clickable and adds it ("+ this line").
@@ -2088,7 +2221,7 @@
   }
   function showSaveState(btn, rec, o) {
     const n = rec ? (LombSaved.isMerged(rec) ? rec.save_count : 1) : 0;
-    const here = rec && LombSaved.hasOccurrence(rec, sighting(o));
+    const here = !!sightingIn(rec, o, sighting(o));
     btn.classList.toggle('done', n > 0);
     btn.disabled = !!here;
     btn.textContent = !n ? tr('box.saveWord') : tr('box.saved', { n }) + (here ? '' : tr('box.addLine'));
@@ -2141,7 +2274,7 @@
   chrome.storage.local.get('reports').then(r => { reportMap = r.reports || {}; syncBoxes(); }).catch(() => {});
   chrome.storage.onChanged.addListener((changes, area) => { if (area === 'local' && changes.reports) { reportMap = changes.reports.newValue || {}; syncBoxes(); } });
   const flagWord = o => LombSaved.flagWord(o.word || o.text, o.res && o.res.uses && o.res.uses[0]);
-  const reportFor = o => { const at = w => LombReports.inLine(reportMap, S.audio, w, S.vid, sighting(o).cue_text || ''); return o && (at(flagWord(o)) || at(o.word || o.text)); };      // flagged as a phrase before v0.75.0
+  const reportFor = o => { const at = w => LombReports.inLine(reportMap, S.audio, w, S.vid, sighting(o).cue_text || '') || LombReports.ofWord(reportMap, S.audio, w).find(r => r.where === 'box' && r.vid === S.vid && sameMoment(o, r.line, r.t)); return o && (at(flagWord(o)) || at(o.word || o.text)); };      // flagged as a phrase before v0.75.0
   function syncFlag(root, o) {
     const btn = root.querySelector('.lomb-flag'); if (!btn) return;
     const on = !!reportFor(o), label = tr(on ? 'box.unreport' : LombReports.isWord(flagWord(o)) ? 'box.report' : 'box.reportPhrase');
@@ -2851,7 +2984,7 @@
   // ---------- translate one sentence (since v0.42.0) ----------
   // Translation belongs to the clicked row. Keep whole-sentence context for word lookup only.
   const shownTr = new Map(); // in memory for this tab only
-  const trKey = i => JSON.stringify([S.vid, S.audio, settings.nativeLang, i, S.cues[i].s, S.cues[i].t]);
+  const trKey = i => JSON.stringify([S.vid, S.audio, settings.nativeLang, S.cues[i].s, S.cues[i].t]);      // not its number: that can change (swapCues)
   const TR_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12.9 15l-2.5-2.5c1.7-1.9 3-4.1 3.7-6.5H17V4h-7V2H8v2H1v2h11.2c-.7 1.9-1.7 3.8-3.2 5.4C8 10.300 7.300 9.200 6.700 8h-2c.7 1.600 1.700 3.200 3 4.600L2.600 17.600 4 19l5-5 3.100 3.100.8-2.100zM18.500 10h-2L12 22h2l1.100-3h4.800l1.100 3h2l-4.500-12zm-2.600 7l1.600-4.300 1.600 4.300h-3.200z"/></svg>';
   function trButton(i) {
     const b = document.createElement('button');
@@ -2887,7 +3020,8 @@
     const done = r => {
       st.busy = false;
       if (r && r.text) st.text = r.text; else st.error = true;
-      if (S.cues[i] && trKey(i) === key && shownTr.get(key) === st) drawTr(i);
+      const mine = k => shownTr.get(trKey(k)) === st, at = S.cues[i] && mine(i) ? i : S.cues.findIndex((c, k) => mine(k));      // the line can have moved, or got its signs (swapCues)
+      if (at >= 0) drawTr(at);
     };
     try {
       chrome.runtime.sendMessage({ type: 'translateOne', from: S.audio, to: settings.nativeLang, text: S.cues[i].t }, r => done(chrome.runtime.lastError ? null : r));
@@ -2945,25 +3079,29 @@
     drawRows(panelList, panelRows, FIRST_ROWS);
     applyTab();
   }
+  function makeRow(i) {
+    const row = document.createElement('div');
+    row.className = 'lomb-row' + (S.seen.has(i) ? ' seen' : '');
+    row.dataset.i = i;
+    const tm = document.createElement('span'); tm.className = 'lomb-t'; tm.textContent = fmtTime(S.cues[i].s);
+    row.append(tm, rowText(i));
+    if (LombTranslate.pair(S.audio, settings.nativeLang) && LombTranslate.worth(S.cues[i].t)) row.append(trButton(i));
+    return row;
+  }
   // The first lines at once; the rest of a film in steps of their own, like the marks (since v0.94.2).
   const FIRST_ROWS = 200, MORE_ROWS = 100;
   function drawRows(list, rows, n) {
     if (list !== panelList || rows !== panelRows) return;      // drawn anew meanwhile
-    const frag = document.createDocumentFragment(), canTr = LombTranslate.pair(S.audio, settings.nativeLang), from = rows.length, to = Math.min(from + n, S.cues.length);
+    const frag = document.createDocumentFragment(), from = rows.length, to = Math.min(from + n, S.cues.length);
     for (let i = from; i < to; i++) {
-      const row = document.createElement('div');
-      row.className = 'lomb-row' + (S.seen.has(i) ? ' seen' : '');
-      row.dataset.i = i;
-      const tm = document.createElement('span'); tm.className = 'lomb-t'; tm.textContent = fmtTime(S.cues[i].s);
-      row.append(tm, rowText(i));
-      if (canTr && LombTranslate.worth(S.cues[i].t)) row.append(trButton(i));
+      const row = makeRow(i);
       frag.appendChild(row);
       rows.push(row);
       if (from) toPaint.add(i);
     }
     list.appendChild(frag);
     if (from) paintLater(); else paintHunt();
-    if (canTr) for (let i = from; i < to; i++) if (shownTr.has(trKey(i))) drawTr(i);
+    for (let i = from; i < to; i++) if (shownTr.has(trKey(i))) drawTr(i);
     markSpicked();
     if (S.curIdx >= from && S.curIdx < to) { const i = S.curIdx; S.curIdx = -1; highlight(i); }      // the line being watched is there now
     if (to < S.cues.length) setTimeout(() => drawRows(list, rows, MORE_ROWS), document.hidden ? 0 : 8);
@@ -3077,7 +3215,9 @@
 
     if (v && S.active && S.cues.length) {
       const t = v.currentTime;
+      punctuate(v);                             // before the next line is drawn: it may come with its signs
       const i = cueAt(S.cues, t);
+      S.onScreen = i;
       setOverlay(i >= 0 ? S.cues[i].t : '', i);
       const hi = i >= 0 ? i : lastStartedAt(t);
       if (hi >= 0) highlight(hi);

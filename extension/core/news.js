@@ -14,6 +14,10 @@
     de: 'Hefte Lomb an: Klicke oben in Chrome auf das Puzzleteil, dann auf die Nadel. Dort sind Jagd und Chill.',
     es: 'Fija Lomb: haz clic en la pieza de puzle de Chrome, arriba, y en la chincheta. Ahí están Caza y Chill.' } };
   const ENTRIES = [
+    { id: 'punctuation', since: '0.96.0', langs: ['de', 'es'], text: {
+      en: 'Subtitles without periods or commas? Lomb can add them. Turn it on in Settings on My Words.',
+      de: 'Untertitel ohne Punkt und Komma? Lomb kann sie ergänzen. Schalte es auf Meine Wörter in den Einstellungen ein.',
+      es: '¿Subtítulos sin puntos ni comas? Lomb puede añadirlos. Actívalo en los ajustes de Mis palabras.' } },
     { id: 'save-sentence', since: '0.95.0', langs: ['de', 'es'], text: {
       en: 'A saved word now keeps its whole sentence, also when the subtitles showed only a piece of it.',
       de: 'Ein gespeichertes Wort behält jetzt seinen ganzen Satz, auch wenn nur ein Teil im Untertitel stand.',

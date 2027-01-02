@@ -3,7 +3,7 @@
 // Only builds Wiktionary URLs itself (never fetches an arbitrary URL from a page).
 
 try { importScripts('core/google_id.js'); } catch { /* usually not there: no signing in with Google (core/google.js) */ }
-importScripts('core/i18n.js', 'core/heard.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/reflexive.js', 'core/preps.js', 'core/dict.js', 'core/reading.js', 'core/marks.js', 'core/helpers.js', 'core/chains.js', 'core/levels.js', 'core/meanings.js', 'core/my_level.js', 'core/colors.js', 'core/hunters.js', 'core/suggest.js', 'core/reports.js', 'core/flag_send.js', 'core/exam.js', 'core/translate_one.js', 'core/phrase_meaning.js', 'core/news.js',
+importScripts('core/i18n.js', 'core/heard.js', 'core/saved.js', 'core/lemma_de.js', 'core/lemma_es.js', 'core/reflexive.js', 'core/preps.js', 'core/dict.js', 'core/reading.js', 'core/marks.js', 'core/helpers.js', 'core/chains.js', 'core/levels.js', 'core/meanings.js', 'core/my_level.js', 'core/colors.js', 'core/hunters.js', 'core/suggest.js', 'core/reports.js', 'core/flag_send.js', 'core/exam.js', 'core/translate_one.js', 'core/punctuate.js', 'core/phrase_meaning.js', 'core/news.js',
   'core/language_data.js', 'core/sync_join.js', 'core/sync.js', 'core/google.js', 'core/sync_service.js');
 
 // Offline dictionary (dict/<lang>/, see core/dict.js): files shipped inside the extension, read on demand.
@@ -326,6 +326,13 @@ const translator = {
   today: () => { const d = new Date(), two = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; },
 };
 const translateOne = LombTranslate.create(translator);
+// Signs for automatic subtitles that have none, only while "Add missing punctuation" is on (core/punctuate.js, since v0.96.0).
+const punctuate = LombPunctuate.create({ today: translator.today,
+  count: { get: () => chrome.storage.local.get('punctCount').then(r => r.punctCount), set: v => chrome.storage.local.set({ punctCount: v }) } });
+const askPunctuation = async (lang, words) => {
+  const { settings } = await chrome.storage.local.get('settings');
+  return settings && settings.punctuation === true ? punctuate(lang, words) : { error: 'day' };
+};
 // The meaning of a saved phrase the dictionary doesn't know: only the phrase and the two languages are sent (core/phrase_meaning.js, since v0.81.0).
 const phrases = LombPhraseMeaning.create({ store: chrome.storage.local, ask: translateOne, native: nativeLang, today: translator.today });
 
@@ -365,6 +372,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
   if (msg && msg.type === 'newsClose' && typeof msg.id === 'string') { changeNews(s => ({ state: LombNews.close(s, msg.id) })).then(sendResponse).catch(() => sendResponse({})); return true; }
+  if (msg && msg.type === 'punctuate') { askPunctuation(msg.lang, msg.words).then(sendResponse).catch(() => sendResponse({ error: 'later' })); return true; }
   if (msg && msg.type === 'translateOne') { translateOne(msg.from, msg.to, msg.text).then(sendResponse); return true; }
   if (msg && msg.type === 'phraseSaved' && typeof msg.key === 'string' && msg.key.startsWith('s:')) { phrases.saved(msg.key).catch(() => {}); return; }
   if (msg && msg.type === 'oldPhrases' && LEVEL_LANGS.has(msg.lang)) { phrases.older(msg.lang); return; }          // My Words, the page Saved phrases

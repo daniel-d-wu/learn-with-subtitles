@@ -87,6 +87,7 @@
     <div class="set"><div><label for="native" data-i18n="d.interface"></label><p data-i18n="d.setLang"></p></div><select id="native"></select></div>
     <!-- hoverRow, flagsRow, exportRow, clearRow: shown once the extension says that it can (message "prefs"). The clicks on the two buttons are heard by dashboard_bridge.js. -->
     <div class="set" id="hoverRow" hidden><div><label for="hover" data-i18n="d.setHover"></label></div><input type="checkbox" role="switch" class="toggle" id="hover"></div>
+    <div class="set" id="punctRow" hidden><div><label for="punct" data-i18n="d.setPunct"></label><p id="punctWhat" data-i18n="d.setPunctInfo"></p></div><input type="checkbox" role="switch" class="toggle" id="punct" aria-describedby="punctWhat"></div>
     <div class="set" id="flagsRow" hidden><div><label for="sendFlags" data-i18n="pop.flags"></label><p id="flagsWhat" data-i18n="flags.what"></p></div><input type="checkbox" role="switch" class="toggle" id="sendFlags" aria-describedby="flagsWhat"></div>
     <!-- The same words on every computer. Shown once the extension says that it can (message "sync"); its clicks are heard by dashboard_bridge.js. -->
     <div class="set" id="syncRow" hidden><div><b data-i18n="sync.title"></b><p id="syncWhy"></p><p id="syncLine" role="status"></p><p id="syncCopy" hidden><span></span> <button type="button" class="linkbtn" data-sync="bringBack" data-i18n="sync.back"></button></p></div><div class="sync-btns" id="syncBtns"></div></div>
@@ -427,11 +428,13 @@
   }
   setInterval(() => { if (V.view === 'settings') showSync(); }, 30e3);
   $('hover').onchange = e => tell({ __lomb: 'setHover', on: e.target.checked });
+  $('punct').onchange = e => tell({ __lomb: 'setPunctuation', on: e.target.checked });
   $('sendFlags').onchange = e => tell({ __lomb: 'flagAnswer', on: e.target.checked });
   function showPrefs() {
     for (const id of ['hoverRow', 'exportRow', 'clearRow']) $(id).hidden = !prefs;
     $('flagsRow').hidden = !prefs || prefs.flags === null;
-    if (prefs) { $('hover').checked = prefs.hover; $('sendFlags').checked = !!prefs.flags; }
+    $('punctRow').hidden = !prefs || typeof prefs.punctuation !== 'boolean';      // missing: an older Lomb
+    if (prefs) { $('hover').checked = prefs.hover; $('punct').checked = !!prefs.punctuation; $('sendFlags').checked = !!prefs.flags; }
   }
   function showSettings() {
     showSync(); showPrefs();

@@ -1,5 +1,6 @@
 import wholeSentences from "./whole-sentences.js";
 import wholeLine from "./whole-line.js";
+import punctuation, { withPunctuation } from "./punctuation.js";
 import longVideo from "./long-video.js";
 import verbPairs from "./verb-pairs.js";
 import reflexive from "./reflexive.js";
@@ -97,6 +98,7 @@ areas.popupde = popupDe;
 areas.popupes = popupEs;
 areas.wholeline = wholeLine;
 areas.longvideo = longVideo;
+areas.punctuation = punctuation;
 const failures = [];
 // "--part=2/4": the second of four parts, every fourth area. The parts together are always all areas, also a new one.
 const split = /^--part=(\d+)\/(\d+)$/.exec(Deno.args[0] || "");
@@ -143,6 +145,7 @@ for (const [name, test] of Object.entries(areas)) {
     if (name === "flags") inbox = await withInbox(temp);
     // Named inbox for both: a stand-in for one of our servers, on this computer.
     if (name === "translate" || name === "phrases") inbox = await withTranslator(temp);
+    if (name === "punctuation") inbox = await withPunctuation(temp);
     if (name.startsWith("sync")) inbox = await withGoogle(temp);
     if (name === "news") inbox = await withOldVersion(temp);
     ctx = await setup(temp + "/profile", focus, !visitor, inbox?.folder);

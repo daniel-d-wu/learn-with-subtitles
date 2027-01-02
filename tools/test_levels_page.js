@@ -18,19 +18,19 @@ for (const lang of ['en', 'de', 'es']) {
   check(lang + ': one level is marked as yours', page.split(' mine"').length === 2 && /mine"[^]*?<b>3\.2<\/b>/.test(page) && !bare.includes(' mine"') && page.includes('YOURS') && !bare.includes('your-level'), null);
   check(lang + ': a row for each sub-level, none for 1.1', [...page.matchAll(/lad-sub"><b>([\d.]+)</g)].map(m => m[1]).join(' ') === '1 2.1 2.2 3.1 3.2 4.1 4.2 5.1 5.2 5.3', null);
   check(lang + ': exam labels only on their own page, with their source and the three rules', !/goethe|A1/i.test(page) && /Goethe-Institut/.test(exam) && /B1/.test(exam) && exam.split('<li>').length === 5 && !/ladder|1,000/.test(exam), null);
-  check(lang + ': no labels yet: no example, no box about a rare word', !/ex-pick|ex-rare|Haus/.test(exam), null);
+  check(lang + ': no labels yet: no example, no box about a rare word', !/ex-words|ex-rare|Haus/.test(exam), null);
 }
 I.setLang('en');
-// The five words: the picture follows the data, and what the data does not bear out is left out. Invented labels.
+// The five words: the row follows the data, and what the data does not bear out is left out. Invented labels.
 const Q = { Haus: 'Q1', Tür: 'Q2', Haustür: 'Q2 est', bestellen: 'Q1', Bestellung: 'Q1 est', Arzt: 'Q1', Ärztin: 'Q1 est', Schlüssel: 'Q1', Bein: 'Q1', Fundbüro: 'Q1' };
 const of = more => w => { const x = { ...Q, ...more }[w]; return x ? { level: x.slice(0, 2), est: x.endsWith('est') } : null; }, words = more => [...P.examHtml({ tagOf: of(more) }).matchAll(/data-exam="([^"]+)"/g)].map(m => m[1]).join();
-const plain = h => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), stage = (w, more) => { const s = P.examStage(w, of(more)); return s && plain(s.picture) + ' | ' + s.why; };
+const plain = h => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), row = w => P.examHtml({ tagOf: of() }).split(`data-exam="${w}">`)[1].split('data-exam=')[0].split('</section>')[0], stage = w => plain(row(w).replace(/<div $/, ''));
 const same = (name, got, want) => check(name, got === want, got);
 same('all five', words(), 'Haus,Haustür,Bestellung,Ärztin,Schlüsselbein');
-same('two words in one', stage('Haustür'), 'Haus house Q1 + Tür door Q2 → Haustür front door Q2 est. | Two words in one. The harder one decides.');
-check('the harder part has the edge', /Tür<\/b><small>door<\/small><span class="tag exam win">Q2/.test(P.examStage('Haustür', of()).picture) && P.examStage('Haustür', of()).picture.split(' win').length === 2, null);
-same('on the list', stage('Haus'), 'Haus house Q1 | It’s on the official Q1 list. That’s all.');
-same('no label', stage('Schlüsselbein'), 'Schlüssel key Q1 + Bein leg Q1 ≠ Schlüsselbein collarbone No label | Key + leg? No, it means collarbone. You can’t guess that, so it gets no label.');
+same('two words in one', stage('Haustür'), 'Haustür Q2 est. front door Haus house Q1 + Tür door Q2 Two words in one. The harder one decides.');
+check('the harder part has the edge', /Tür<\/span><small>door<\/small><span class="tag exam win">Q2/.test(row('Haustür')) && row('Haustür').split(' win').length === 2, null);
+same('on the list', stage('Haus'), 'Haus Q1 house It’s on the official Q1 list. That’s all.');
+same('no label', stage('Schlüsselbein'), 'Schlüsselbein No label collarbone Schlüssel key Q1 + Bein leg Q1 Key + leg? No, it means collarbone. You can’t guess that, so it gets no label.');
 same('a part without a label: left out', words({ Tür: '' }), 'Haus,Bestellung,Ärztin,Schlüsselbein');
 same('on a list itself, or another label than its verb: left out', words({ Haustür: 'Q2', Bestellung: 'Q2 est' }), 'Haus,Ärztin,Schlüsselbein');
 same('a label after all: left out', words({ Schlüsselbein: 'Q1 est' }), 'Haus,Haustür,Bestellung,Ärztin');

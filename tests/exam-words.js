@@ -33,7 +33,7 @@ export default async function examWords({ c, tab, check, until, setSettings, pop
   };
   const WORDS = "[...document.querySelectorAll('#tbl tbody tr:not(.fam) td.w')].map(x=>x.firstChild.textContent.trim().split(' ').pop()).sort().join()";
   const TAGS = "[...new Set([...document.querySelectorAll('#tbl .tag.exam')].map(x=>x.textContent))].sort().join()";
-  const BUTTON = "document.getElementById('filterBtn').textContent", ENTRY = "!!document.querySelector('#nav [data-view=exams]').offsetParent";
+  const BUTTON = "document.getElementById('filterBtn').textContent", ENTRY = "!!document.querySelector('.parts a[href=\"#exams\"]')?.offsetParent", PART = "document.querySelector('.parts [aria-current]')?.textContent";
   const SWITCH = "document.querySelector('.f-switch input')", ONLY = "Only words on the official list";
   const VIEW = "[...document.querySelectorAll('#nav [aria-current=page]')].map(x=>x.dataset.view).join()";
   // The words of the page Exam words, with invented labels; the word level of Fundbüro comes with them.
@@ -42,12 +42,12 @@ export default async function examWords({ c, tab, check, until, setSettings, pop
   await lang("de");
 
   // Without the data, as for everyone: nothing of it.
-  await is("no data: no entry in the sidebar", ENTRY, false);
   await click("#filterBtn");
   check("no data: no field, no switch", await d.ev(`!document.querySelector('[data-field=exam]')&&!${SWITCH}`));
   await click("#filterBtn");
   await d.ev("location.hash='exams'");
   await is("no data: the link shows the levels page", VIEW, "levels");
+  await is("no data: no switch to it", ENTRY, false);
   check("no data: nothing about exams there", await d.ev("!document.querySelector('.exam-info')&&scrollY===0"));
   await click("#tab-words");
 
@@ -118,48 +118,56 @@ export default async function examWords({ c, tab, check, until, setSettings, pop
   await tags();
   await click("#filterOff");
 
-  // The sidebar entry.
-  await is("in the sidebar", ENTRY, true);
-  await is("right under How word levels work", "document.querySelector('#nav [data-view=levels]').nextElementSibling.dataset.view", "exams");
-  await click("#nav [data-view=exams]");
-  const SEEN = "(()=>{const r=document.querySelector('.exam-info h1')?.getBoundingClientRect();return !!r&&r.top>=0&&r.bottom<=innerHeight})()";
+  // One entry in the sidebar; a switch at the top of the page leads to the exam words.
+  await is("no entry of its own in the sidebar", "[...document.querySelectorAll('#nav a')].map(a=>a.dataset.view).join()", "words,saved,suggested,phrases,stats,levels,modes,settings");
+  await click("#nav [data-view=levels]");
+  await is("the page opens with the word levels", PART, "Word levels");
+  await is("the switch is there", ENTRY, true);
+  await click('.parts a[href="#exams"]');
+  const SEEN = "(()=>{const r=document.querySelector('.exam-info .parts')?.getBoundingClientRect();return !!r&&r.top>=0&&r.bottom<=innerHeight})()";
   check("it opens the exam words", await until(d, SEEN));
-  check("a page of its own, not the word levels", await d.ev("!document.querySelector('#pageLevels .ladder')&&scrollY===0"));
-  await is("marked in the sidebar", VIEW, "exams");
-  await is("the title of the tab", "document.title.split(' · ')[0]", "Exam words");
-  await is("a screen reader starts there", "document.activeElement.textContent", "Exam words");
+  check("in the place of the word levels", await d.ev("!document.querySelector('#pageLevels .ladder')&&scrollY===0"));
+  await is("marked in the sidebar", VIEW, "levels");
+  await is("marked in the switch", PART, "Exam words");
+  await is("the title of the tab", "document.title.split(' · ')[0]", "How labels work");
+  await is("the switch keeps the focus", "document.activeElement.textContent", "Exam words");
   const text = await d.ev("document.querySelector('.exam-info').textContent");
   for (const x of ["See which German exam", "On the official list", "Our estimate", "B1 est.", "No label", "The small print", "The easiest exam counts", "not connected to the Goethe-Institut"]) check("the text: " + x, text.includes(x));
-  check("no labels for the examples: none shown", await d.ev("!document.querySelector('.ex-pick,.ex-rare')"));
+  check("no labels for the examples: none shown", await d.ev("!document.querySelector('.ex-words,.ex-rare')"));
   await examples();
-  const PRESSED = "[...document.querySelectorAll('.ex-pick button')].map(b=>b.textContent+(b.getAttribute('aria-pressed')==='true'?'*':'')).join()";
-  const STAGE = "[...document.querySelectorAll('.ex-word b,.ex-op,.ex-word .tag')].map(x=>x.textContent+(x.matches('.win')?'!':'')).join(' ')+' | '+document.querySelector('.ex-stage p').textContent";
-  await is("five words, Haustür is open", PRESSED, "Haus,Haustür*,Bestellung,Ärztin,Schlüsselbein");
-  for (const [w, want] of [
-    ["Haustür", "Haus Q1 + Tür Q2! → Haustür Q2 est. | Two words in one. The harder one decides."],
-    ["Haus", "Haus Q1 | It’s on the official Q1 list. That’s all."],
-    ["Bestellung", "bestellen Q1! → Bestellung Q1 est. | A noun made from a verb gets the verb’s label."],
-    ["Ärztin", "Arzt Q1! → Ärztin Q1 est. | The word for a woman gets the same label as the word for a man."],
-    ["Schlüsselbein", "Schlüssel Q1 + Bein Q1 ≠ Schlüsselbein No label | Key + leg? No, it means collarbone. You can’t guess that, so it gets no label."],
-  ]) {
-    await d.ev(`{const b=document.querySelector('[data-exam="${w}"]');b.focus();b.click()}`);
-    await is("the picture of " + w, STAGE, want);
-    await is(w + ": pressed, and the focus stays", `document.activeElement.dataset.exam+' '+document.activeElement.getAttribute('aria-pressed')+' '+document.querySelectorAll('.ex-pick [aria-pressed=true]').length`, w + " true 1");
-  }
-  check("the sentence is read out", await d.ev("document.querySelector('.ex-stage p').getAttribute('aria-live')==='polite'"));
+  const ROWS = "[...document.querySelectorAll('.ex-words > :not(.ex-rare)')].map(r=>[r.querySelector('b'),r.querySelector('.ex-name .tag'),...r.querySelectorAll('.ex-parts > *')].filter(Boolean).map(x=>(x.querySelector('.tag')?[...x.children].map(y=>y.textContent).join(' '):x.textContent)+(x.querySelector('.win')?'!':'')).join(' ')+' | '+r.querySelector('p:last-child').textContent).join('\\n')";
+  await is("five words, each with its parts and its sentence", ROWS, [
+    "Haus Q1 | It’s on the official Q1 list. That’s all.",
+    "Haustür Q2 est. Haus house Q1 + Tür door Q2! | Two words in one. The harder one decides.",
+    "Bestellung Q1 est. bestellen to order Q1! | A noun made from a verb gets the verb’s label.",
+    "Ärztin Q1 est. Arzt doctor Q1! | The word for a woman gets the same label as the word for a man.",
+    "Schlüsselbein No label Schlüssel key Q1 + Bein leg Q1 | Key + leg? No, it means collarbone. You can’t guess that, so it gets no label.",
+  ].join("\n"));
   await is("the rare word with both labels", "[...document.querySelectorAll('.ex-rare :is(.lomb-lv,.tag)')].map(x=>x.textContent).join()", "Rare,Q2");
-  await d.ev("scrollTo(0,0);document.querySelector('[data-exam=Haustür]').click()");
+  await d.ev("scrollTo(0,0)");
   await shot("exam-page");
-  await click("[data-exam=Schlüsselbein]");
+  // Whoever goes there with the keyboard sees where they are.
+  for (const x of [".ex-go", ".ex-small summary", ".parts a"]) {
+    for (const type of ["keyDown", "keyUp"]) await c.send("Input.dispatchKeyEvent", { type, key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 }, d.sessionId);
+    check("the keyboard's place is outlined: " + x, await d.ev(`(()=>{const e=document.querySelector('${x}');e.focus({focusVisible:true});const s=getComputedStyle(e);return s.outlineStyle==='solid'&&s.outlineWidth==='2px'&&s.outlineOffset==='2px'})()`));
+  }
   await is("the small print is closed", "document.querySelector('.ex-small').open", false);
   await click(".ex-small summary");
   await tags();
   await sleep(200);
-  await is("more labels arrive: the word and the small print stay open", `${PRESSED}+document.querySelector('.ex-small').open`, "Haus,Haustür,Bestellung,Ärztin,Schlüsselbein*true");
+  await is("more labels arrive: the small print stays open", "document.querySelectorAll('.ex-words > *').length+' '+document.querySelector('.ex-small').open", "6 true");
   // Headings are bigger than what stands below them.
-  await is("sizes", "['h1','.panel h2','.ex-three h2','.ex-word b','.ex-stage p','.ex-three p'].map(x=>parseFloat(getComputedStyle(document.querySelector('.exam-info '+x)).fontSize)).join()", "28,20,17,17,16,15");
+  await is("sizes", "['h1','.panel h2','.ex-rows h3','.ex-words b','.ex-rows p'].map(x=>parseFloat(getComputedStyle(document.querySelector('.exam-info '+x)).fontSize)).join()", "28,20,16,16,15");
+  // Half a window with the menu open: the text goes below the word.
+  for (const w of [1100, 900, 768, 721]) {
+    await size(w);
+    const least = await d.ev("Math.min(...[...document.querySelectorAll('.ex-rows > div > :last-child')].map(x=>Math.round(x.getBoundingClientRect().width)))");
+    check(`${w} px: the text has room: ${least}`, least >= 290);
+    await shot("exam-page-" + w);
+  }
+  await size(1100);
   await d.ev("scrollTo(0,0)");
-  await click("#nav [data-view=exams]");
+  await click('.parts a[href="#exams"]');
   check("clicked again: still there", await until(d, SEEN));
   // The button: All words, only the list, whatever was filtered before. Back returns here.
   await click("#tab-words");
@@ -178,8 +186,10 @@ export default async function examWords({ c, tab, check, until, setSettings, pop
   await click("#filterOff");
   await d.ev("location.hash='exams'");
   await until(d, SEEN);
-  await click("#nav [data-view=levels]");
-  await is("How word levels work", VIEW, "levels");
+  await is("a link to it: a screen reader starts at the title", "document.activeElement.tagName", "H1");
+  await click('.parts a[href="#levels"]');
+  await is("back to the word levels", PART, "Word levels");
+  await is("there too, the switch keeps the focus", "document.activeElement.textContent", "Word levels");
   check("starts at the top, nothing about exams", await until(d, "scrollY===0&&!!document.querySelector('#pageLevels .ladder')&&!document.querySelector('.exam-info')"));
   await d.ev("history.back()");
   check("Back: the exam words again", await until(d, SEEN));
@@ -189,18 +199,19 @@ export default async function examWords({ c, tab, check, until, setSettings, pop
   await tick(d, "exam", "list");
   await lang("es");
   await is("Spanish: the filter lets go", BUTTON, "Filter");
-  await is("Spanish: no entry", ENTRY, false);
   await click("#filterBtn");
   check("Spanish: no switch", await d.ev(`!document.querySelector('[data-field=exam]')&&!${SWITCH}`));
   await click("#filterBtn");
+  await d.ev("location.hash='exams'");
+  check("Spanish: the word levels, no switch", await until(d, `!!document.querySelector('#pageLevels .ladder')&&!${ENTRY}`));
   await lang("de");
-  await is("German again: the entry is back", ENTRY, true);
+  check("German again: the switch is back", await until(d, ENTRY));
+  await click("#tab-words");
 
   // Three languages, narrow and dark.
   await d.ev("LombAppearance.set('dark')");
   for (const [l, name, only, none, est] of [["de", "Prüfungswörter", "Nur Wörter von der offiziellen Liste", "Ohne Prüfungsangabe", "Q2 gesch."], ["es", "Palabras de examen", "Solo palabras de la lista oficial", "Sin etiqueta de examen", "Q2 est."], ["en", "Exam words", ONLY, "No exam label", "Q2 est."]]) {
     await setSettings(pop, { nativeLang: l });
-    await is(l + ": the entry", "document.querySelector('#nav [data-view=exams] span').textContent", name);
     check(l + ": the column", await until(d, `${TAGS}.includes('${est}')`));
     for (const w of [1100, 390]) {
       await size(w);
@@ -212,14 +223,13 @@ export default async function examWords({ c, tab, check, until, setSettings, pop
     }
     await d.ev("location.hash='exams'");
     check(l + ", phone: the page opens at the exam words", await until(d, SEEN));
+    await is(l + ": the switch", PART, name);
+    check(l + ", phone: the switch fits", await d.ev("[...document.querySelectorAll('.parts a')].every(a=>{const r=a.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.height<50})"));
     check(l + ", phone: nothing sticks out", await d.ev("(()=>{const s=document.querySelector('.exam-info');return s.scrollWidth<=s.clientWidth+1&&s.getBoundingClientRect().right<=innerWidth})()"));
-    for (const w of ["Haustür", "Schlüsselbein"]) {
-      await click(`[data-exam="${w}"]`);
-      check(`${l}, phone: ${w} fits`, await d.ev("document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('.ex-word')].every(x=>{const r=x.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})"));
-      check(`${l}, phone: ${w}: the sign stays next to the word`, await d.ev("(([a,b])=>{const s=a.getBoundingClientRect(),w=b.getBoundingClientRect();return s.right<=w.left&&s.top>=w.top&&s.bottom<=w.bottom})(document.querySelector('.ex-to').children)"));
-      await shot(`exam-${w === "Haustür" ? "two" : "not"}-${l}-390`);
-    }
+    check(l + ", phone: every word and label fits", await d.ev("document.documentElement.scrollWidth<=innerWidth&&document.querySelectorAll('.ex-words > *').length===6&&[...document.querySelectorAll('.ex-name > *,.ex-parts > *')].every(x=>{const r=x.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})"));
     await shot(`exam-page-${l}-390`);
+    await d.ev("scrollTo(0,650)");
+    await shot(`exam-words-${l}-390`);
     await size(1100);
     await d.ev("location.hash='words'");
   }

@@ -47,7 +47,7 @@ export default async function sidebar(
   await is("Saved words: the number", COUNT("saved"), "1");
   await is("Saved phrases: the number", COUNT("phrases"), "1");
   check("Suggested words: a number, each word once", await until(d, `Number(${COUNT("suggested")})>1`));
-  for (const [v, name] of [["saved", "Saved words"], ["suggested", "Suggested words"], ["phrases", "Saved phrases"], ["stats", "Stats"], ["levels", "How word levels work"], ["settings", "Settings"], ["words", "All words"]]) {
+  for (const [v, name] of [["saved", "Saved words"], ["suggested", "Suggested words"], ["phrases", "Saved phrases"], ["stats", "Stats"], ["levels", "How labels work"], ["settings", "Settings"], ["words", "All words"]]) {
     await click(`#nav [data-view=${v}]`);
     await is(v + ": marked", HERE, v);
     await is(v + ": heading", `[...document.querySelectorAll('h1')].filter(x=>x.offsetParent).map(x=>x.textContent).join()`, name);
